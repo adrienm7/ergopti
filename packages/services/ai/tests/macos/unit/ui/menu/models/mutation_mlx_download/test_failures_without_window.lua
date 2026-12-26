@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local world_support = require("tests.support.ai.models_mutation.mlx_download_world")
+local world_support = require("tests.support.ai.models_mutation.downloads.mlx_download_world")
 local run = world_support.run
 local eq = helpers.assert_eq
 local EXIT = world_support.EXIT

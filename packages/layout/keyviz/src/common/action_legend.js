@@ -122,7 +122,7 @@ function breakWord(word, room, ems) {
 	return (
 		breaks(word)
 			.reverse()
-			.find(([start]) => ems(start) <= room) || null
+			.find(([start]) => fits(start, room, ems)) || null
 	);
 }
 

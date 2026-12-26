@@ -3,6 +3,9 @@ package keyboard;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.inputmethodservice.InputMethodService;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.Gravity;
@@ -13,12 +16,14 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.SurroundingText;
 import android.widget.AdapterView;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Future;
 
 /** The keyboard Android shows in every application. */
 public class Clavier
@@ -42,15 +47,26 @@ public class Clavier
 	private View list;
 	/** The text of the page, when the keys write there instead of in the application. */
 	private PageInput typing;
+	/** Codes and passwords offered by Android; null before its version 11. */
+	private Autofills autofills;
+	private final Selected selected = new Selected(this);
+	/** Whether the application says that some of its text is selected. */
+	private boolean chosen;
 	private Layout layout;
-	private Hotstrings hot;
-	private boolean secret,
-		dirty = true;
+	private Future<Hotstrings> hotstrings;
+	/** Whether the application in use is set apart without hotstrings. */
+	private boolean hotless;
+	/** Read at the first word that ends while the training is on. */
+	private Lessons lessons;
+	/** The hotstring to learn from the word just ended, and what a hotstring wrote last. */
+	private Hotstrings.Entry lesson;
+	private String written = "";
+	private boolean secret, dirty;
 	private Hotstrings.Edit last;
 	private long lastAt;
 	private Captures captures;
 	private Clips clips;
-	private Learned learned;
+	private Future<Learned> learnedWords;
 	private Dictee dictee;
 	private Lecture lecture;
 	private Predictor words;
@@ -60,10 +76,11 @@ public class Clavier
 	public void onCreate() {
 		setTheme(R.style.App);
 		super.onCreate();
+		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
 		readEmojis();
 		clips = new Clips(this, this);
-		learned = new Learned(this);
+		learnedWords = Learned.reading(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
 		words = new Predictor(this);
@@ -73,6 +90,7 @@ public class Clavier
 
 	@Override
 	public void onDestroy() {
+		hand.removeCallbacks(again);
 		captures.stop();
 		clips.stop();
 		dictee.stop();
@@ -84,16 +102,26 @@ public class Clavier
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		if (
-			!"last".equals(key) && !EmojiUses.COUNTS.equals(key) && !EmojiUses.TONES.equals(key) && !"captureSeen".equals(key)
+			!"last".equals(key) &&
+			!PerApp.SEEN.equals(key) &&
+			!EmojiUses.COUNTS.equals(key) &&
+			!EmojiUses.TONES.equals(key) &&
+			!"captureSeen".equals(key)
 		) {
+			changed = true;
 			if (key != null && key.startsWith("words")) words();
 			if ("clipDays".equals(key)) clips.save();
 			if (LEARNED.equals(key)) {
-				learned = new Learned(this);
+				learnedWords = Learned.reading(this);
 				words();
 			}
 			if (
-				key == null || key.equals("layout") || key.equals("mine") || key.startsWith("own_") || key.startsWith("family_")
+				key == null ||
+				key.equals("layout") ||
+				key.equals("mine") ||
+				key.startsWith("own_") ||
+				key.startsWith("family_") ||
+				PerApp.isKey(key)
 			) dirty = true;
 			if (view != null && isInputViewShown()) refresh();
 		}
@@ -101,19 +129,71 @@ public class Clavier
 
 	private void load() {
 		if (dirty || layout == null) {
-			layout = Store.layout(this);
-			hot = Store.hotstrings(this);
+			SharedPreferences p = Store.prefs(this);
+			String id = PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Store.LAYOUT));
+			layout = Store.layout(this, id);
+			boolean off = PerApp.off(p, app, PerApp.HOT);
+			if (dirty || off != hotless) hotstrings = off ? Store.none() : Store.reading(this);
+			hotless = off;
+			lessons = null;
 			dirty = false;
 			// A layout for another language: its words are unknown here, so nothing may be called a mistake.
-			knownWords = Store.known(this);
+			knownWords = Store.known(layout);
 			if (view != null) view.setLayout(layout);
 		}
 	}
 
+	/** The hotstrings, waited for when a word needs them while they are still being read. */
+	private Hotstrings hot() {
+		return Store.waited(hotstrings);
+	}
+
+	/** The learned words, waited for in the same way. */
+	private Learned learned() {
+		return Store.waited(learnedWords);
+	}
+
+	/** Whether a setting changed since the keys were made. */
+	private boolean changed;
+	/** Whether the keyboard is being shown, which never waits for what another thread still reads. */
+	private boolean showing;
+	/** How long until the bar looks again for what was not read yet, about two frames. */
+	private static final int AGAIN_MS = 30;
+	/** Not that of the view, which keeps its work until it is on the screen. */
+	private final Handler hand = new Handler(Looper.getMainLooper());
+	private final Runnable again = new Runnable() {
+		public void run() {
+			if (!isInputViewShown() || seen != null) return;
+			showing = true;
+			try {
+				tips();
+			} finally {
+				showing = false;
+			}
+			view.invalidate();
+		}
+	};
+
+	/** Whether the bar may use what is read here: a key waits for it, the first display comes back to it. */
+	private boolean usable(Future<?> reading) {
+		if (!showing || reading.isDone()) return true;
+		late = true;
+		return false;
+	}
+
+	/** Whether the user has not sent this word away; no word is offered before that is known. */
+	private boolean allowed(String word) {
+		return usable(learnedWords) && learned().offers(word);
+	}
+
+	/** Whether the bar was made without something that was still being read. */
+	private boolean late;
+
 	private void refresh() {
 		load();
 		view.requestLayout();
-		view.rebuild();
+		if (changed) view.rebuild();
+		changed = false;
 		fond.refresh(view.colors.back);
 		words.keys(view.neighbours());
 		auto();
@@ -125,7 +205,9 @@ public class Clavier
 	public View onCreateInputView() {
 		frame = new Frame(this);
 		view = new KeyboardView(this, this);
+		// The keys wrote in a page of the former view: they go back to the application.
 		list = null;
+		typing = null;
 		fond = new Fond(this);
 		frame.addView(
 			fond,
@@ -145,6 +227,18 @@ public class Clavier
 	}
 
 	@Override
+	public android.view.inputmethod.InlineSuggestionsRequest onCreateInlineSuggestionsRequest(android.os.Bundle b) {
+		if (view == null || !Store.prefs(this).getBoolean(Autofills.ON, true)) return null;
+		if (autofills == null) autofills = new Autofills(this);
+		return autofills.ask(view.colors, view.bar);
+	}
+
+	@Override
+	public boolean onInlineSuggestionsResponse(android.view.inputmethod.InlineSuggestionsResponse r) {
+		return autofills != null && autofills.show(r, frame, view.colors, view.bar);
+	}
+
+	@Override
 	public boolean onEvaluateFullscreenMode() {
 		return false;
 	}
@@ -152,7 +246,14 @@ public class Clavier
 	@Override
 	public void onStartInput(EditorInfo a, boolean restarting) {
 		super.onStartInput(a, restarting);
+		String from = app;
 		app = a.packageName == null ? "" : a.packageName;
+		read = seen = null;
+		SharedPreferences p = Store.prefs(this);
+		if (!app.equals(from)) {
+			dirty |= PerApp.set(p, from) || PerApp.set(p, app);
+			if ((a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0) PerApp.see(p, app);
+		}
 		remember();
 		last = null;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
@@ -164,7 +265,9 @@ public class Clavier
 		learns = (a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
 		int c = a.inputType & InputType.TYPE_MASK_CLASS,
 			v = a.inputType & InputType.TYPE_MASK_VARIATION;
+		locked = ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked();
 		secret =
+			locked ||
 			(c == InputType.TYPE_CLASS_TEXT &&
 				(v == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
 					v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
@@ -184,7 +287,12 @@ public class Clavier
 		view.byHand = false;
 		view.pad(Pad.of(a.inputType));
 		numbers = Pad.of(a.inputType) != null;
-		refresh();
+		showing = true;
+		try {
+			refresh();
+		} finally {
+			showing = false;
+		}
 		fond.live(true);
 		captures.start();
 		if (micro > 0 && checkSelfPermission(Dictee.PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -196,6 +304,8 @@ public class Clavier
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
 	private boolean mails, mailField, siteField, learns;
+	/** Whether the screen is locked: whoever holds the phone sees nothing of what was copied, learned or photographed. */
+	private boolean locked;
 	/** Whether this field takes digits: no word, no hotstring and no correction there. */
 	private boolean numbers;
 	/** Whether this field takes ordinary sentences, that may be corrected. */
@@ -222,8 +332,10 @@ public class Clavier
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
 		closeList();
+		selected.stop();
+		if (autofills != null) autofills.clear();
 		remember();
-		learned.save();
+		if (learnedWords.isDone()) learned().save();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
 		view.listening = false;
@@ -235,19 +347,53 @@ public class Clavier
 	@Override
 	public void onUpdateSelection(int os, int oe, int s, int e, int cs, int ce) {
 		super.onUpdateSelection(os, oe, s, e, cs, ce);
-		if (view != null && isInputViewShown()) {
-			auto();
-			tips();
-			view.invalidate();
-		}
+		chosen = s != e;
+		read = null;
+		if (view == null || !isInputViewShown()) return;
+		// What the keys wrote comes back here: the bar already answers this very text.
+		if (seen != null && seen.equals(around())) return;
+		auto();
+		tips();
+		view.invalidate();
 	}
 
 	// ----- Text -----
 
-	/** Where the keys write: the application, or the page over them. */
+	/** Where the keys write: the application, or the page over them. Whoever asks for it may write. */
 	@Override
 	public InputConnection getCurrentInputConnection() {
+		read = null;
+		return connection();
+	}
+
+	/** The same, for a question that changes nothing. */
+	private InputConnection connection() {
 		return typing == null ? field() : typing;
+	}
+
+	/** Lets the keys write in `s`, with no page above them; null gives them back to the application. */
+	void aside(PageInput s) {
+		typing = s;
+		read = null;
+	}
+
+	boolean writes(PageInput s) {
+		return typing == s;
+	}
+
+	View keys() {
+		return view;
+	}
+
+	/** The keys, the capital and the bar follow a text changed otherwise. */
+	void followed() {
+		done();
+	}
+
+	/** Something other than the keys is about to change the text. */
+	void changing() {
+		last = null;
+		remember(History.OTHER);
 	}
 
 	/** The field of the application. */
@@ -255,11 +401,59 @@ public class Clavier
 		return super.getCurrentInputConnection();
 	}
 
+	/**
+	 * The line before the cursor, kept while nothing can have changed it: each question waits for the process of the
+	 * application, and one key used to ask the same one ten times. Null when it must be asked again.
+	 */
+	private String read;
+	/** The text around the cursor the bar was made for, or null when the bar holds something else than an answer to it. */
+	private String seen;
+
 	private String before() {
-		InputConnection c = getCurrentInputConnection();
-		CharSequence s = c == null ? null : c.getTextBeforeCursor(80, 0);
-		String t = s == null ? "" : s.toString();
+		if (read != null) return read;
+		InputConnection c = connection();
+		following = null;
+		if (c != null && Build.VERSION.SDK_INT >= 31) {
+			// The three answers in one question.
+			SurroundingText around = c.getSurroundingText(BEFORE, AFTER, 0);
+			if (around != null && around.getSelectionStart() >= 0) {
+				String all = around.getText().toString();
+				marked = around.getSelectionStart() != around.getSelectionEnd();
+				following = all.substring(Math.max(around.getSelectionStart(), around.getSelectionEnd()));
+				read = line(all.substring(0, Math.min(around.getSelectionStart(), around.getSelectionEnd())));
+				return read;
+			}
+		}
+		CharSequence s = c == null ? null : c.getTextBeforeCursor(BEFORE, 0);
+		read = line(s == null ? "" : s.toString());
+		return read;
+	}
+
+	private static String line(String t) {
 		return t.substring(t.lastIndexOf('\n') + 1);
+	}
+
+	/** How many characters are read on each side of the cursor. */
+	private static final int BEFORE = 80,
+		AFTER = 40;
+	/** What follows the cursor, and whether text is selected, as long as the line before is kept; null until asked. */
+	private String following;
+	private boolean marked;
+
+	private String following() {
+		before();
+		if (following != null) return following;
+		InputConnection c = connection();
+		CharSequence s = c == null ? null : c.getSelectedText(0),
+			t = c == null ? null : c.getTextAfterCursor(AFTER, 0);
+		marked = s != null && s.length() > 0;
+		following = t == null ? "" : t.toString();
+		return following;
+	}
+
+	/** All that the bar answers to. */
+	private String around() {
+		return before() + '\n' + following() + '\n' + marked;
 	}
 
 	/** What Undo goes back to; see `remember(int)`. */
@@ -267,7 +461,7 @@ public class Clavier
 
 	/** Keeps the text as it is now, before a change of this kind. */
 	private void remember(int kind) {
-		InputConnection c = getCurrentInputConnection();
+		InputConnection c = connection();
 		if (c != null && !secret) history.before(c, kind, SystemClock.uptimeMillis());
 	}
 
@@ -287,8 +481,18 @@ public class Clavier
 		c.endBatchEdit();
 	}
 
+	/** Looks for the hotstring that would have written the word that `ch` ends. */
+	private void teach(String before, String ch) {
+		if (!plain || before.isEmpty() || Character.isLetterOrDigit(ch.codePointAt(0)) || "'’-_@".contains(ch)) return;
+		if (!Store.prefs(this).getBoolean(Lessons.ON, false) || ch.equals(Hotstrings.MAGIC)) return;
+		if (!written.isEmpty() && before.endsWith(written)) return;
+		if (lessons == null) lessons = new Lessons(hot());
+		lesson = lessons.of(before);
+	}
+
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
+		lesson = null;
 		if (typing != null || (numbers && !ch.equals("\n"))) {
 			put(0, ch);
 			return true;
@@ -312,10 +516,12 @@ public class Clavier
 		}
 		if (!secret) {
 			String b = before();
-			Hotstrings.Edit e = hot.match(b, ch);
+			Hotstrings.Edit e = hot().match(b, ch);
 			if (e == null && accept(b, ch)) return true;
+			if (e == null) teach(b, ch);
 			if (e == null && correct(b, ch)) return true;
 			if (e == null) count(b, ch);
+			else written = e.insert.trim();
 			if (e != null) {
 				put(e.remove, e.insert);
 				last = e;
@@ -373,6 +579,13 @@ public class Clavier
 			view.invalidate();
 			return;
 		}
+		if (v.equals(Hotstrings.MAGIC)) {
+			if (selected.making()) {
+				selected.save();
+				return;
+			}
+			if (chosen && plain && typing == null && selected.make()) return;
+		}
 		for (int i = 0; i < v.length(); ) {
 			int n = Character.charCount(v.codePointAt(i));
 			type(v.substring(i, i + n));
@@ -390,6 +603,10 @@ public class Clavier
 
 	@Override
 	public void enter() {
+		if (selected.making()) {
+			selected.save();
+			return;
+		}
 		if (typing != null) {
 			((Page) list).entered();
 			return;
@@ -400,7 +617,7 @@ public class Clavier
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
 		if (!secret && !mailField && current().indexOf('@') < 0) {
-			Hotstrings.Edit e = hot.match(before(), "\n");
+			Hotstrings.Edit e = hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
@@ -492,10 +709,13 @@ public class Clavier
 			done();
 		} else {
 			if (i == 3) remember(History.OTHER);
-			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, android.R.id.paste }[i]);
+			int paste = Store.prefs(this).getBoolean(PLAIN_PASTE, false) ? android.R.id.pasteAsPlainText : android.R.id.paste;
+			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, paste }[i]);
 		}
 	}
 
+	/** Whether « Coller » leaves out bold, colors and sizes. */
+	static final String PLAIN_PASTE = "plainPaste";
 	private static final int CONTROL = KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
 
 	private static final int SHIFTED = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
@@ -647,9 +867,26 @@ public class Clavier
 
 	/** The bar: what the voice says, a fresh screenshot or copied text, the hotstrings, then the words. */
 	private void tips() {
+		seen = null;
+		late = false;
+		hand.removeCallbacks(again);
+		offer();
+		if (late) {
+			seen = null;
+			hand.postDelayed(again, AGAIN_MS);
+		}
+		// The next key asks again: the application may have changed its text meanwhile.
+		read = null;
+	}
+
+	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
-		view.ready(!secret && typing == null && hot.match(before(), Hotstrings.MAGIC) != null);
+		view.ready(!secret && typing == null && usable(hotstrings) && hot().match(before(), Hotstrings.MAGIC) != null);
+		if (selected.making()) {
+			selected.ask(l);
+			return;
+		}
 		if (!notice.isEmpty()) {
 			l.add(
 				new Tip("", notice, null) {
@@ -662,7 +899,7 @@ public class Clavier
 			);
 			return;
 		}
-		if (captures.picture != null) {
+		if (captures.picture != null && !locked) {
 			final boolean direct = image(captures.mime);
 			l.add(
 				new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) {
@@ -678,19 +915,29 @@ public class Clavier
 			return;
 		}
 		if (secret || typing != null) return;
+		if (chosen && plain && selected.offer(l)) return;
+		if (lesson != null) l.add(
+			new Tip("", lesson.trigger + " → " + Selected.one(lesson.output) + "  −" + Lessons.saves(lesson), null) {
+				public void run() {
+					lesson = null;
+					tips();
+				}
+			}
+		);
 		final String w = current();
 		token = w;
+		seen = around();
 		view.likely.putAll(words.next(before()));
 		final String copied = clips.fresh();
 		if (w.isEmpty() && copied != null) l.add(
-			new Tip(Icons.CLIPS, copied.trim().replaceAll("\\s+", " "), null) {
+			new Tip(Icons.CLIPS, Clips.brief(copied), null) {
 				public void run() {
 					clips.used();
 					paste(copied);
 				}
 			}
 		);
-		int most = Store.prefs(this).getInt("tips", 3);
+		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
 		if (touched(l, most)) return;
 		if (mails) for (final String s : Mails.suggest(Store.prefs(this), w, mailField, most))
@@ -707,7 +954,7 @@ public class Clavier
 		int start = l.size();
 		// What the star writes now comes first; a hotstring with letters left to type waits behind the likeliest words.
 		List<Tip> later = new ArrayList<Tip>();
-		for (Hotstrings.Entry e : hot.suggest(w, most)) {
+		if (w.length() >= Hotstrings.SHORTEST && usable(hotstrings)) for (Hotstrings.Entry e : hot().suggest(w, most)) {
 			final String text = Hotstrings.cased(e, w);
 			Tip t = new Tip(Hotstrings.shown(e, w), text, null) {
 				public void run() {
@@ -718,17 +965,17 @@ public class Clavier
 			if (t.starred()) l.add(t);
 			else later.add(t);
 		}
-		for (final String s : learned.suggest(Learned.last(w), most))
+		if (!w.isEmpty() && usable(learnedWords)) for (final String s : learned().suggest(Learned.last(w), most))
 			if (!words.lacksAccents(s)) l.add(
-				new Tip("", s, null) {
+				new Word(s) {
 					public void run() {
 						take(Learned.last(w).length(), s);
 					}
 				}
 			);
-		if (w.isEmpty()) for (final String s : learned.next(before(), most))
+		if (w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(before(), most))
 			l.add(
-				new Tip("", s, null) {
+				new Word(s) {
 					public void run() {
 						take(0, s);
 					}
@@ -741,9 +988,9 @@ public class Clavier
 		if (!w.isEmpty() || next) {
 			final int typed = words.word(b).length();
 			int left = fills ? Math.max(most, FULL - l.size()) : most;
-			for (final String s : words.suggest(b, fills ? FULL : most))
-				if (!offered(l, s) && left-- > 0) l.add(
-					new Tip("", s, null) {
+			for (final String s : words.suggest(b, fills ? FULL : most + SPARE))
+				if (allowed(s) && !offered(l, s) && left-- > 0) l.add(
+					new Word(s) {
 						public void run() {
 							take(typed, s);
 						}
@@ -784,7 +1031,7 @@ public class Clavier
 				}
 			}
 		);
-		final String copied = clips.fresh(),
+		final String copied = locked ? null : clips.fresh(),
 			code = Pad.code(copied);
 		if (code != null) l.add(
 			new Tip(Icons.CLIPS, code, null) {
@@ -807,18 +1054,15 @@ public class Clavier
 
 	/** The cursor put back inside a word, or on one that Space corrected: offers what the word could be instead. */
 	private boolean touched(List<Tip> l, int most) {
-		InputConnection c = getCurrentInputConnection();
-		if (c == null || !knownWords || !plain) return false;
-		CharSequence s = c.getSelectedText(0),
-			t = c.getTextAfterCursor(40, 0);
-		String b = before(),
-			a = t == null ? "" : t.toString();
+		if (!knownWords || !plain) return false;
+		String a = following(),
+			b = before();
 		int n = 0;
 		while (n < a.length() && Character.isLetter(a.charAt(n))) n++;
 		final int right = n;
 		final String head = words.word(b),
 			whole = head + a.substring(0, n);
-		if ((s != null && s.length() > 0) || head.isEmpty()) return false;
+		if (marked || head.isEmpty()) return false;
 		final String typed = mended.get(whole);
 		if (n == 0 && (typed == null || a.isEmpty())) return false;
 		if (typed != null) l.add(
@@ -830,8 +1074,8 @@ public class Clavier
 			}
 		);
 		for (final String x : words.alternatives(b + a.substring(0, n), 2 * most))
-			if (!x.equals(typed)) l.add(
-				new Tip("", x, null) {
+			if (!x.equals(typed) && allowed(x)) l.add(
+				new Word(x) {
 					public void run() {
 						instead(head.length(), right, x);
 					}
@@ -852,8 +1096,51 @@ public class Clavier
 		done();
 	}
 
+	/** A word the bar offers: a long press asks whether to forget it for good. */
+	private abstract class Word extends Tip {
+
+		Word(final String s) {
+			super("", s, null);
+			held = new Runnable() {
+				public void run() {
+					forgetting(s);
+				}
+			};
+		}
+	}
+
+	private void forgetting(final String s) {
+		List<Tip> l = new ArrayList<Tip>();
+		l.add(
+			new Tip("", "Oublier « " + s + " »", null) {
+				public void run() {
+					learned().ban(s);
+					words.forget(s);
+					tips();
+				}
+			}
+		);
+		l.add(
+			new Tip("", "Garder", null) {
+				public void run() {
+					tips();
+				}
+			}
+		);
+		view.tips = l;
+		view.invalidate();
+	}
+
+	/** What a finished word should have been, unless the user sent that word away; or null. */
+	private String mended(String before) {
+		String s = words.correct(before);
+		return s == null || !learned().offers(s) ? null : s;
+	}
+
 	/** As many suggestions as the widest bar shows. */
 	private static final int FULL = 10;
+	/** Asked for besides, since a word sent away is offered no more. */
+	private static final int SPARE = 3;
 	/** The words that stay before the emojis and the unfinished hotstrings. */
 	private static final int AHEAD = 2;
 	static final String EMOJI_TIPS = "emojiTips";
@@ -896,7 +1183,7 @@ public class Clavier
 		String w = words.word(before);
 		if (!knownWords || !plain || w.isEmpty() || refused.contains(w)) return "";
 		// Typed often, but only because its accents were never given back.
-		if (learned.owns(w) && !words.lacksAccents(w)) return "";
+		if (learned().owns(w) && !words.lacksAccents(w)) return "";
 		int at = before.length() - w.length();
 		// Part of a code, of an address or of a path: not a word.
 		if (
@@ -907,11 +1194,15 @@ public class Clavier
 		return w;
 	}
 
+	/** How a mistake is corrected in this application. */
+	private String corrects() {
+		SharedPreferences p = Store.prefs(this);
+		return PerApp.get(p, app, PerApp.CORRECT, p.getString(CORRECT, CORRECTS[0]));
+	}
+
 	/** What the end of the word will write instead of `w`, or null. */
 	private String correction(String before, String w) {
-		return w.isEmpty() || !Store.prefs(this).getString(CORRECT, CORRECTS[0]).equals(CORRECTS[0])
-			? null
-			: words.correct(before);
+		return w.isEmpty() || !corrects().equals(CORRECTS[0]) ? null : mended(before);
 	}
 
 	private boolean correct(String before, String ch) {
@@ -944,27 +1235,27 @@ public class Clavier
 
 	/** Remembers the word that ends a text. */
 	private void learn(String before) {
-		learned.typed(before);
+		learned().typed(before);
 		String w = Learned.last(before);
 		String start = before.substring(0, before.length() - w.length());
-		if (learned.takes(w) && (words.starts(start) || w.equals(Hotstrings.lower(w)))) words.learn(start, w);
+		if (learned().takes(w) && (words.starts(start) || w.equals(Hotstrings.lower(w)))) words.learn(start, w);
 	}
 
 	/** Keeps a word as it was typed, and lets it be learned. */
 	private void refuse(String w) {
 		refused.add(w);
 		if (!learns) return;
-		learned.keep(w);
+		learned().keep(w);
 		words.keep(w);
 	}
 
 	/** Offers what the word will become, and what keeps it as typed; or only what it could be. */
 	private void corrections(List<Tip> l) {
-		String how = Store.prefs(this).getString(CORRECT, CORRECTS[0]),
+		String how = corrects(),
 			b = before();
-		if (how.equals(CORRECTS[2])) return;
+		if (how.equals(CORRECTS[2]) || !usable(learnedWords)) return;
 		final String w = doubtful(b),
-			good = w.isEmpty() ? null : words.correct(b);
+			good = w.isEmpty() ? null : mended(b);
 		if (good == null) return;
 		Tip t = new Tip("", good, null) {
 			public void run() {
@@ -988,7 +1279,7 @@ public class Clavier
 		String how = Store.prefs(this).getString(Learned.TAKE, Learned.TAKES[0]);
 		if (!(how.equals("star") && ch.equals(Hotstrings.MAGIC)) && !(how.equals("space") && ch.equals(" "))) return false;
 		String w = Learned.last(before);
-		List<String> l = learned.suggest(w, 1);
+		List<String> l = learned().suggest(w, 1);
 		if (l.isEmpty() || (how.equals("space") && known(w))) return false;
 		Hotstrings.Edit e = new Hotstrings.Edit();
 		e.insert = l.get(0) + (ch.equals(" ") ? ch : "");
@@ -1016,7 +1307,7 @@ public class Clavier
 	/** Reads the dictionaries again, for the languages the user chose. */
 	private void words() {
 		words.load(
-			learned,
+			learnedWords,
 			new Runnable() {
 				public void run() {
 					if (view == null) return;
@@ -1126,6 +1417,10 @@ public class Clavier
 
 	@Override
 	public void clips() {
+		if (locked) {
+			said("Déverrouille le téléphone pour voir les textes copiés");
+			return;
+		}
 		view.stop();
 		closeList();
 		list = new ClipPage(this, clips, this, view.colors, view.getWidth());
@@ -1250,7 +1545,7 @@ public class Clavier
 	private void auto() {
 		// A Shift the user pressed waits for its letter, wherever the cursor goes.
 		if (view.shift == 2 || view.held() || view.dead != null || view.kept()) return;
-		InputConnection c = getCurrentInputConnection();
+		InputConnection c = connection();
 		EditorInfo a = getCurrentInputEditorInfo();
 		boolean up =
 			c != null &&
@@ -1341,7 +1636,7 @@ public class Clavier
 
 	/** The page of GIFs, on the words just written; a password is never searched. */
 	private void gifs() {
-		if (!Web.on(Store.prefs(this))) return;
+		if (locked || !Web.on(Store.prefs(this))) return;
 		String words = secret ? "" : Web.asked(before());
 		view.stop();
 		closeList();

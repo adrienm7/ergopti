@@ -22,6 +22,7 @@ final class Backup {
 		EmojiUses.COUNTS,
 		Mails.KNOWN,
 		Clavier.LEARNED,
+		PerApp.SEEN,
 		// The keys of the sites are secrets.
 		Web.KEY + "klipy",
 		Web.KEY + "giphy"

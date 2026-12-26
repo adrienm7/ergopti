@@ -17,94 +17,26 @@ IsModuleTest(Name) {
 		Names["unit/ai/nav_event_owner/owner_admission_fixtures.ahk"] := true
 		Names["unit/ai/nav_event_owner/presentation_fixtures.ahk"] := true
 		Names["unit/ai/nav_event_owner/terminal/terminal_registration_fixtures.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/actions_bootstrap.ahk"] := true
 		Names["unit/ai/ui_mutation/actions/actions_fixture.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/actions_lifecycle.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/actions_probes.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/actions_save.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/actions_setters.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/actions_sourced.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/actions_toggle.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/tabaccept_binding.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/tabaccept_chords.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/tabaccept_commit.ahk"] := true
-		Names["unit/ai/ui_mutation/actions/tabaccept_plan.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api2_dispatch.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/api2_fixture.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api2_load.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api2_verdict.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api2_write.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api3_apply.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api3_candidate.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api3_entries.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api3_failure.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api3_owner.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api3_page.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api3_source.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api_entries_model.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api_entries_progress.ahk"] := true
-		Names["unit/ai/ui_mutation/api_entries/api_entries_prompt.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/api_entries_support.ahk"] := true
 		Names["unit/ai/ui_mutation/browser.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/browser_page_actions.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/browser_page_payload.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/browser_page_session.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/browser_page_window.ahk"] := true
 		Names["unit/ai/ui_mutation/browser/browser_support.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/panel_actions.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/panel_construction.ahk"] := true
 		Names["unit/ai/ui_mutation/browser/panel_fixture.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/panel_models.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/panel_repair.ahk"] := true
-		Names["unit/ai/ui_mutation/browser/panel_rows.ahk"] := true
 		Names["unit/ai/ui_mutation/menu.ahk"] := true
-		Names["unit/ai/ui_mutation/menu/agentinit_agent_menu.ahk"] := true
-		Names["unit/ai/ui_mutation/menu/agentinit_init_boot.ahk"] := true
-		Names["unit/ai/ui_mutation/menu/agentinit_init_restore.ahk"] := true
-		Names["unit/ai/ui_mutation/menu/agentinit_init_runtime.ahk"] := true
-		Names["unit/ai/ui_mutation/menu/menu_main_build.ahk"] := true
-		Names["unit/ai/ui_mutation/menu/menu_main_scope.ahk"] := true
-		Names["unit/ai/ui_mutation/menu/menu_main_state.ahk"] := true
 		Names["unit/ai/ui_mutation/menu/menu_support.ahk"] := true
+		Names["unit/ai/ui_mutation/profile_kill.ahk"] := true
 		Names["unit/ai/ui_mutation/profiles.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/editor_context.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/editor_host.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/editor_opening.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/editor_persist.ahk"] := true
 		Names["unit/ai/ui_mutation/profiles/editor_world.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/profiles_actions.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/profiles_codec.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/profiles_empty_app.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/profiles_hotkeys.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/profiles_labels.ahk"] := true
-		Names["unit/ai/ui_mutation/profiles/profiles_source.ahk"] := true
 		Names["unit/ai/ui_mutation/settings.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/hotkeys_chords.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/hotkeys_identity.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/hotkeys_plan.ahk"] := true
 		Names["unit/ai/ui_mutation/settings/hotkeys_support.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/persist_codec.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/persist_saved.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/persist_sync.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/persist_updates.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/settings_predict.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/settings_prompts.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/settings_rows.ahk"] := true
-		Names["unit/ai/ui_mutation/settings/settings_snapshots.ahk"] := true
 		Names["unit/ai/ui_mutation/settings/settings_support.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/lifecycle_aux_ownership.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/lifecycle_backend_lifecycle.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/lifecycle_build_coordinator.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/lifecycle_enable_admission.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/lifecycle_fixture.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/transactions_api.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/transactions_commit.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/transactions_helpers.ahk"] := true
-		Names["unit/ai/ui_mutation/transactions/transactions_retained.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
+		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
 		Names["unit/ai/actions/test_agent_action_validation.ahk"] := true
 		Names["unit/ai/actions/test_agent_ai_off.ahk"] := true
@@ -148,6 +80,15 @@ IsModuleTest(Name) {
 		Names["unit/ai/actions/tone/test_tone_step_edges.ahk"] := true
 		Names["unit/ai/actions/tone/test_tone_step_outcomes.ahk"] := true
 		Names["unit/ai/actions/tone/test_tone_steps_and_answers.ahk"] := true
+		Names["unit/ai/actions/tone/test_tone_wrapping_quotes.ahk"] := true
+		Names["unit/ai/agent/test_agent_edges.ahk"] := true
+		Names["unit/ai/agent/test_agent_journal.ahk"] := true
+		Names["unit/ai/api/ollama/test_ollama_ownership_edges.ahk"] := true
+		Names["unit/ai/api/ollama/test_ollama_request_edges.ahk"] := true
+		Names["unit/ai/api/remote/test_remote_catalogue_edges.ahk"] := true
+		Names["unit/ai/api/remote/test_remote_dispatch_edges.ahk"] := true
+		Names["unit/ai/api/remote/test_remote_readiness_edges.ahk"] := true
+		Names["unit/ai/api/remote/test_remote_request_edges.ahk"] := true
 		Names["unit/ai/api/test_add_account_address.ahk"] := true
 		Names["unit/ai/api/test_add_production.ahk"] := true
 		Names["unit/ai/api/test_aux_cleanup_debts.ahk"] := true
@@ -261,6 +202,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/api/test_token_crypto_envelopes.ahk"] := true
 		Names["unit/ai/api/test_token_crypto_receiving.ahk"] := true
 		Names["unit/ai/api/test_token_exchange.ahk"] := true
+		Names["unit/ai/api/test_token_exchange_edges.ahk"] := true
 		Names["unit/ai/api/test_token_exchange_limits.ahk"] := true
 		Names["unit/ai/api/test_token_exchange_slots.ahk"] := true
 		Names["unit/ai/api/test_url_template.ahk"] := true
@@ -283,6 +225,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/menu/test_numeric_option_ranges.ahk"] := true
 		Names["unit/ai/menu/test_off_variant_edges.ahk"] := true
 		Names["unit/ai/menu/test_off_variant_menus.ahk"] := true
+		Names["unit/ai/menu/test_off_variant_native_states.ahk"] := true
 		Names["unit/ai/menu/test_off_variant_selection.ahk"] := true
 		Names["unit/ai/menu/test_off_variant_snapshot_key.ahk"] := true
 		Names["unit/ai/menu/test_prediction_count.ahk"] := true
@@ -291,24 +234,24 @@ IsModuleTest(Name) {
 		Names["unit/ai/menu/test_test_prediction.ahk"] := true
 		Names["unit/ai/menu/test_transactions.ahk"] := true
 		Names["unit/ai/menu/test_trigger_policy_admission.ahk"] := true
-		Names["unit/ai/nav_event_owner/terminal/test_terminal_candidate_witness.ahk"] := true
-		Names["unit/ai/nav_event_owner/terminal/test_terminal_historical_steps.ahk"] := true
-		Names["unit/ai/nav_event_owner/terminal/test_terminal_refresh_outcomes.ahk"] := true
-		Names["unit/ai/nav_event_owner/terminal/test_terminal_registration_authority.ahk"] := true
+		Names["unit/ai/nav_event_owner/terminal/test_terminal_capture_steps.ahk"] := true
+		Names["unit/ai/nav_event_owner/terminal/test_terminal_cases.ahk"] := true
+		Names["unit/ai/nav_event_owner/terminal/test_terminal_digit_source.ahk"] := true
 		Names["unit/ai/nav_event_owner/terminal/test_terminal_registration_scope.ahk"] := true
 		Names["unit/ai/nav_event_owner/terminal/test_terminal_registration_witnesses.ahk"] := true
 		Names["unit/ai/nav_event_owner/terminal/test_terminal_route_build.ahk"] := true
 		Names["unit/ai/nav_event_owner/terminal/test_terminal_route_descriptors.ahk"] := true
 		Names["unit/ai/nav_event_owner/terminal/test_terminal_route_receipts.ahk"] := true
-		Names["unit/ai/nav_event_owner/terminal/test_terminal_stop_scope.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_current_owner_claims.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_failure_reports.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_health_recovery.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_lifecycle_replay.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_native_abi.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_native_call_receipts.ahk"] := true
+		Names["unit/ai/nav_event_owner/test_native_library_lifetime.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_native_owner_lifecycle.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_native_plan_marshalling.ahk"] := true
+		Names["unit/ai/nav_event_owner/test_owner_lifecycle_steps.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_plan_commit_receipts.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_profile_order_admission.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_profile_receipts.ahk"] := true
@@ -329,6 +272,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/nav_event_owner/test_terminal_capture_admission.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_terminal_output_missing_guards.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_terminal_output_preview.ahk"] := true
+		Names["unit/ai/nav_event_owner/test_transition_edges.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_val_chord_insert.ahk"] := true
 		Names["unit/ai/navigation/test_accept_claim_dispatch.ahk"] := true
 		Names["unit/ai/navigation/test_accept_completion.ahk"] := true
@@ -351,6 +295,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/navigation/test_tab_accepts_visible_prediction.ahk"] := true
 		Names["unit/ai/prediction/bridge/test_bridge_agent_feed.ahk"] := true
 		Names["unit/ai/prediction/bridge/test_bridge_buffer_edits.ahk"] := true
+		Names["unit/ai/prediction/bridge/test_bridge_edges.ahk"] := true
 		Names["unit/ai/prediction/bridge/test_bridge_hotstring_chain.ahk"] := true
 		Names["unit/ai/prediction/bridge/test_bridge_initial_state.ahk"] := true
 		Names["unit/ai/prediction/bridge/test_bridge_injection_commit.ahk"] := true
@@ -373,11 +318,15 @@ IsModuleTest(Name) {
 		Names["unit/ai/prediction/flow/test_prediction_stream_and_batch.ahk"] := true
 		Names["unit/ai/prediction/flow/test_prediction_summary_counts.ahk"] := true
 		Names["unit/ai/prediction/flow/test_prediction_text_origin.ahk"] := true
+		Names["unit/ai/prediction/parser/test_parser_alignment.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_caret_and_empty_labels.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_correction_records.ahk"] := true
+		Names["unit/ai/prediction/parser/test_parser_journal.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_plain_completions.ahk"] := true
+		Names["unit/ai/prediction/parser/test_parser_repeated_words.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_text_and_tokens.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_ties_and_sizes.ahk"] := true
+		Names["unit/ai/prediction/parser/test_parser_typed_words_kept.ahk"] := true
 		Names["unit/ai/prediction/test_bridge_apply_expansion.ahk"] := true
 		Names["unit/ai/prediction/test_bridge_buffer_cap.ahk"] := true
 		Names["unit/ai/prediction/test_cache_hit_logs_suggested.ahk"] := true
@@ -413,6 +362,16 @@ IsModuleTest(Name) {
 		Names["unit/ai/profiles/test_prompt_editor_save_vectors.ahk"] := true
 		Names["unit/ai/profiles/test_prompt_startup_repoint.ahk"] := true
 		Names["unit/ai/profiles/test_registry_admission.ahk"] := true
+		Names["unit/ai/servers/local_models/test_local_server_fingerprint_order.ahk"] := true
+		Names["unit/ai/servers/local_models/test_models_owner_edges.ahk"] := true
+		Names["unit/ai/servers/local_models/test_port_scan_edges.ahk"] := true
+		Names["unit/ai/servers/local_models/test_servers_owner_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_end_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_flow_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_owner_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_pull_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_race_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_runtime_owner_edges.ahk"] := true
 		Names["unit/ai/servers/test_crash_orphan_cleanup.ahk"] := true
 		Names["unit/ai/servers/test_curl_literal_paths.ahk"] := true
 		Names["unit/ai/servers/test_curl_terminal_classification.ahk"] := true
@@ -520,11 +479,116 @@ IsModuleTest(Name) {
 		Names["unit/ai/tooltip/test_line_style.ahk"] := true
 		Names["unit/ai/tooltip/test_nav_consumed.ahk"] := true
 		Names["unit/ai/tooltip/test_render.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_actions_bootstrap.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_actions_lifecycle.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_actions_probes.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_actions_save.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_actions_setters.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_actions_sourced.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_actions_toggle.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_g6kill_inputs.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_g6kill_isolated.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_tabaccept_binding.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_tabaccept_chords.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_tabaccept_commit.ahk"] := true
+		Names["unit/ai/ui_mutation/actions/test_tabaccept_plan.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api2_dispatch.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api2_load.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api2_verdict.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api2_write.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api3_apply.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api3_candidate.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api3_entries.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api3_failure.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api3_owner.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api3_page.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api3_source.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api_entries_model.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api_entries_progress.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api_entries_prompt.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_apikill_edges.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_apisurv_ids.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_apisurv_page.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_browser_message_without_action.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_browser_page_actions.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_browser_page_payload.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_browser_page_session.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_browser_page_window.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_g8kill_browser.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_g8kill_ledger.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_g8kill_panel.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_panel_actions.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_panel_construction.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_panel_models.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_panel_repair.ahk"] := true
+		Names["unit/ai/ui_mutation/browser/test_panel_rows.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_agentinit_agent_menu.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_agentinit_blank_values.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_agentinit_init_boot.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_agentinit_init_restore.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_agentinit_init_runtime.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_g2kill_init.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_g2kill_labels.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_g2kill_models.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_g5kill_graph.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_g5kill_logs.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_g5kill_refusals.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_idxkill_state.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_menu_main_build.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_menu_main_scope.ahk"] := true
+		Names["unit/ai/ui_mutation/menu/test_menu_main_state.ahk"] := true
+		Names["unit/ai/ui_mutation/profile_kill/test_profkill_hotkeys.ahk"] := true
+		Names["unit/ai/ui_mutation/profile_kill/test_profkill_menu.ahk"] := true
+		Names["unit/ai/ui_mutation/profile_kill/test_profkill_panel.ahk"] := true
+		Names["unit/ai/ui_mutation/profile_kill/test_profkill_source.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_editor_context.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_editor_host.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_editor_opening.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_editor_persist.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_g7kill_editor.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_g7kill_fresh.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_g7kill_hotkeys.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_g7kill_menu.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_profiles_actions.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_profiles_codec.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_profiles_empty_app.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_profiles_hotkeys.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_profiles_labels.ahk"] := true
+		Names["unit/ai/ui_mutation/profiles/test_profiles_source.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_defaults_min_interval.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_g2kill_identity.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_g2kill_persist.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_g4kill_menus.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_g4kill_predict.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_g4kill_prompts.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_g4kill_snapshots.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_hotkeys_chords.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_hotkeys_identity.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_hotkeys_plan.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_persist_codec.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_persist_saved.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_persist_sync.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_persist_updates.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_settings_predict.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_settings_prompts.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_settings_rows.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_settings_snapshots.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_lifecycle_aux_ownership.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_lifecycle_backend_lifecycle.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_lifecycle_build_coordinator.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_lifecycle_coordinator_contract.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_lifecycle_enable_admission.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_transactions_api.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_transactions_commit.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_transactions_helpers.ahk"] := true
+		Names["unit/ai/ui_mutation/transactions/test_transactions_retained.ahk"] := true
 		Names["unit/ai/vision/test_binding_and_configuration.ahk"] := true
 		Names["unit/ai/vision/test_request_bodies.ahk"] := true
 		Names["unit/apps/test_app_picker_gaps.ahk"] := true
 		Names["unit/apps/test_app_picker_rows.ahk"] := true
+		Names["unit/apps/test_apps_menu_gaps.ahk"] := true
 		Names["unit/apps/test_apps_native_gaps.ahk"] := true
+		Names["unit/apps/test_apps_reports_gaps.ahk"] := true
 		Names["unit/apps/test_bundled_apps.ahk"] := true
 		Names["unit/apps/test_bundled_apps_launch.ahk"] := true
 		Names["unit/apps/test_bundled_apps_ports.ahk"] := true
@@ -542,6 +606,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_sync.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
+		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
@@ -967,14 +1032,23 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/composer/test_keylayout_canonical_form.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_canonical_source.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_emulation.ahk"] := true
+		Names["unit/layouts/engine/composer/test_keylayout_owner_withdrawal.ahk"] := true
+		Names["unit/layouts/engine/composer/test_keylayout_reset_observer_refusals.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_native_hkl.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_send_behaviour.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_symbols.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_pause_layout_switch.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_pause_layout_switch_behaviour.ahk"] := true
+		Names["unit/layouts/engine/emulation/test_pause_layout_switch_edges.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_quick_picker.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_altgr_binding_source.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_catalogue_edges_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_catalogue_index_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_catalogue_install_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_catalogue_refresh_edges.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_custody_acquisition_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_custody_claim_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_custody_retry_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_criteria_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_model_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_output_behaviour.ahk"] := true
@@ -982,6 +1056,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/keylayout/test_keylayout_source_driver_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_typing_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_layout_extension_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_registry_request_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_registry_transfer_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_catalogue.ahk"] := true
 		Names["unit/layouts/engine/registry/test_catalogue_refresh_owner.ahk"] := true
@@ -1015,30 +1090,52 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/registry/test_tables.ahk"] := true
 		Names["unit/layouts/engine/registry/test_watch.ahk"] := true
 		Names["unit/layouts/engine/registry/test_watch_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_accented_shortcuts_criterion.ahk"] := true
+		Names["unit/layouts/engine/test_accented_shortcuts_emit_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_digit_row_bindings.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_game_chat_keys_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_vision_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_keys.ahk"] := true
 		Names["unit/layouts/engine/test_game_keys_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_layout_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_layout_edges_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_shortcut_layout.ahk"] := true
 		Names["unit/layouts/engine/test_system_layout_install.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_actions_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_check_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_check_command_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_check_records_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_check_window_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_reads_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_reports_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_source_checks_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_source_reports_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_exact_names_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_kbd_register_core_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_kbd_register_entry_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_kbd_register_outcome_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_layout_manager_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_layout_manager_pages_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_letter_case_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_source_store_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_source_store_operations_behaviour.ahk"] := true
 		Names["unit/layouts/test_active_layout_rows.ahk"] := true
+		Names["unit/layouts/test_keyboard_layout_load_behaviour.ahk"] := true
 		Names["unit/layouts/test_keyboard_layout_switch.ahk"] := true
+		Names["unit/layouts/test_keyboard_layout_switch_reports_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_adapters_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_elevated_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_native_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_ports_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_views_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_closing_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_opening_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_requests_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_menu_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_menu_choices_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_registry_default_transport_behaviour.ahk"] := true
 		Names["unit/layouts/test_typing_trainer_window.ahk"] := true
 		Names["unit/metrics/adapters/test_apps_dom_native.ahk"] := true
 		Names["unit/metrics/adapters/test_live_restart_native.ahk"] := true
@@ -1463,28 +1560,55 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_channel_rows.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_version_row.ahk"] := true
+		Names["unit/updater/engine/test_action_admission.ahk"] := true
 		Names["unit/updater/engine/test_artifact_winhttp.ahk"] := true
 		Names["unit/updater/engine/test_asset_signature.ahk"] := true
+		Names["unit/updater/engine/test_asset_signature_refusals.ahk"] := true
+		Names["unit/updater/engine/test_asset_signature_transport.ahk"] := true
+		Names["unit/updater/engine/test_async_request_ends.ahk"] := true
+		Names["unit/updater/engine/test_async_request_owner.ahk"] := true
+		Names["unit/updater/engine/test_async_request_polls.ahk"] := true
+		Names["unit/updater/engine/test_async_request_transport.ahk"] := true
+		Names["unit/updater/engine/test_background_cadence.ahk"] := true
+		Names["unit/updater/engine/test_background_check.ahk"] := true
 		Names["unit/updater/engine/test_balloon_click_ownership.ahk"] := true
+		Names["unit/updater/engine/test_build_labels.ahk"] := true
+		Names["unit/updater/engine/test_capture_files.ahk"] := true
+		Names["unit/updater/engine/test_capture_files_end.ahk"] := true
 		Names["unit/updater/engine/test_changelog_managed_json_utf8.ahk"] := true
 		Names["unit/updater/engine/test_changelog_network_resilience.ahk"] := true
 		Names["unit/updater/engine/test_changelog_request_epoch.ahk"] := true
 		Names["unit/updater/engine/test_changelog_subscribe_channel.ahk"] := true
 		Names["unit/updater/engine/test_channel_bundle.ahk"] := true
+		Names["unit/updater/engine/test_channel_change.ahk"] := true
+		Names["unit/updater/engine/test_channel_recovery.ahk"] := true
 		Names["unit/updater/engine/test_channel_registry.ahk"] := true
+		Names["unit/updater/engine/test_channel_registry_refusals.ahk"] := true
+		Names["unit/updater/engine/test_channel_reload.ahk"] := true
 		Names["unit/updater/engine/test_channel_selection.ahk"] := true
+		Names["unit/updater/engine/test_check_interval_change.ahk"] := true
 		Names["unit/updater/engine/test_check_interval_snap.ahk"] := true
 		Names["unit/updater/engine/test_check_only_fallback.ahk"] := true
 		Names["unit/updater/engine/test_check_schedule.ahk"] := true
 		Names["unit/updater/engine/test_check_session_vectors.ahk"] := true
+		Names["unit/updater/engine/test_config_backup_files.ahk"] := true
+		Names["unit/updater/engine/test_config_backup_rules.ahk"] := true
 		Names["unit/updater/engine/test_config_restore_custody.ahk"] := true
 		Names["unit/updater/engine/test_constants_single_source.ahk"] := true
 		Names["unit/updater/engine/test_curl_artifact.ahk"] := true
 		Names["unit/updater/engine/test_curl_capture.ahk"] := true
 		Names["unit/updater/engine/test_curl_capture_move_graph.ahk"] := true
 		Names["unit/updater/engine/test_curl_capture_namespace.ahk"] := true
+		Names["unit/updater/engine/test_download_completion.ahk"] := true
+		Names["unit/updater/engine/test_download_ends.ahk"] := true
+		Names["unit/updater/engine/test_download_failure.ahk"] := true
+		Names["unit/updater/engine/test_download_watch.ahk"] := true
+		Names["unit/updater/engine/test_install_admission.ahk"] := true
 		Names["unit/updater/engine/test_install_deadlines.ahk"] := true
+		Names["unit/updater/engine/test_install_interruptions.ahk"] := true
+		Names["unit/updater/engine/test_install_launch.ahk"] := true
 		Names["unit/updater/engine/test_install_phase_owner.ahk"] := true
+		Names["unit/updater/engine/test_install_phases.ahk"] := true
 		Names["unit/updater/engine/test_last_check_vectors.ahk"] := true
 		Names["unit/updater/engine/test_latest_async_json_utf8.ahk"] := true
 		Names["unit/updater/engine/test_latest_json_utf8.ahk"] := true
@@ -1494,29 +1618,63 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_managed_json_utf8.ahk"] := true
 		Names["unit/updater/engine/test_managed_transport.ahk"] := true
 		Names["unit/updater/engine/test_managed_transport_diagnostics.ahk"] := true
+		Names["unit/updater/engine/test_manual_check.ahk"] := true
+		Names["unit/updater/engine/test_menu_redraw_between_tests.ahk"] := true
 		Names["unit/updater/engine/test_minimum_system.ahk"] := true
 		Names["unit/updater/engine/test_network_document_url.ahk"] := true
+		Names["unit/updater/engine/test_offered_install.ahk"] := true
 		Names["unit/updater/engine/test_offline_update_check.ahk"] := true
+		Names["unit/updater/engine/test_pause_notices.ahk"] := true
+		Names["unit/updater/engine/test_recovery_exit.ahk"] := true
+		Names["unit/updater/engine/test_recovery_handoff.ahk"] := true
+		Names["unit/updater/engine/test_recovery_inputs.ahk"] := true
+		Names["unit/updater/engine/test_release_addresses.ahk"] := true
+		Names["unit/updater/engine/test_release_answers.ahk"] := true
+		Names["unit/updater/engine/test_release_feed_reading.ahk"] := true
 		Names["unit/updater/engine/test_release_fetch.ahk"] := true
+		Names["unit/updater/engine/test_release_fetch_session.ahk"] := true
 		Names["unit/updater/engine/test_release_install.ahk"] := true
+		Names["unit/updater/engine/test_release_install_actions.ahk"] := true
+		Names["unit/updater/engine/test_release_install_refusals.ahk"] := true
 		Names["unit/updater/engine/test_release_list_budget.ahk"] := true
+		Names["unit/updater/engine/test_release_list_copy.ahk"] := true
+		Names["unit/updater/engine/test_release_list_reading.ahk"] := true
 		Names["unit/updater/engine/test_release_notes.ahk"] := true
+		Names["unit/updater/engine/test_release_offer.ahk"] := true
+		Names["unit/updater/engine/test_request_identity.ahk"] := true
 		Names["unit/updater/engine/test_request_pause.ahk"] := true
 		Names["unit/updater/engine/test_result_dialog_states.ahk"] := true
 		Names["unit/updater/engine/test_schedule_publication.ahk"] := true
+		Names["unit/updater/engine/test_schedule_refusals.ahk"] := true
 		Names["unit/updater/engine/test_schedule_vectors.ahk"] := true
+		Names["unit/updater/engine/test_self_update_handles.ahk"] := true
+		Names["unit/updater/engine/test_self_update_install.ahk"] := true
+		Names["unit/updater/engine/test_self_update_recovery.ahk"] := true
+		Names["unit/updater/engine/test_self_update_reports.ahk"] := true
+		Names["unit/updater/engine/test_self_update_schedule.ahk"] := true
+		Names["unit/updater/engine/test_staged_files.ahk"] := true
+		Names["unit/updater/engine/test_staged_files_debt.ahk"] := true
 		Names["unit/updater/engine/test_staging_transport.ahk"] := true
 		Names["unit/updater/engine/test_swap_cancellation.ahk"] := true
 		Names["unit/updater/engine/test_swap_cleanup.ahk"] := true
+		Names["unit/updater/engine/test_swap_exit.ahk"] := true
+		Names["unit/updater/engine/test_swap_handles.ahk"] := true
+		Names["unit/updater/engine/test_swap_interruptions.ahk"] := true
 		Names["unit/updater/engine/test_swap_receiving.ahk"] := true
 		Names["unit/updater/engine/test_swap_recovery.ahk"] := true
 		Names["unit/updater/engine/test_swap_shutdown.ahk"] := true
 		Names["unit/updater/engine/test_swap_transaction.ahk"] := true
+		Names["unit/updater/engine/test_swap_worker_owner.ahk"] := true
 		Names["unit/updater/engine/test_transport_ownership.ahk"] := true
 		Names["unit/updater/engine/test_tray_root.ahk"] := true
+		Names["unit/updater/engine/test_update_at_start.ahk"] := true
 		Names["unit/updater/engine/test_update_check_geometry_startup.ahk"] := true
+		Names["unit/updater/engine/test_update_prompt.ahk"] := true
+		Names["unit/updater/engine/test_update_prompt_layout.ahk"] := true
+		Names["unit/updater/engine/test_updater_core_ends.ahk"] := true
 		Names["unit/updater/engine/test_version_display_strips_build_metadata.ahk"] := true
 		Names["unit/updater/engine/test_version_label_vectors.ahk"] := true
+		Names["unit/updater/engine/test_version_order.ahk"] := true
 		Names["unit/updater/test_global_config_admission.ahk"] := true
 	}
 	return Names.Has(Name)
@@ -1526,94 +1684,26 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/owner_admission_fixtures.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/presentation_fixtures.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/terminal_registration_fixtures.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_bootstrap.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_fixture.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_lifecycle.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_probes.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_save.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_setters.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_sourced.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/actions_toggle.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/tabaccept_binding.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/tabaccept_chords.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/tabaccept_commit.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/tabaccept_plan.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api2_dispatch.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api2_fixture.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api2_load.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api2_verdict.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api2_write.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api3_apply.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api3_candidate.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api3_entries.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api3_failure.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api3_owner.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api3_page.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api3_source.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api_entries_model.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api_entries_progress.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api_entries_prompt.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/api_entries_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/browser_page_actions.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/browser_page_payload.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/browser_page_session.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/browser_page_window.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/browser_support.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/panel_actions.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/panel_construction.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/panel_fixture.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/panel_models.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/panel_repair.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/panel_rows.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/agentinit_agent_menu.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/agentinit_init_boot.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/agentinit_init_restore.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/agentinit_init_runtime.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/menu_main_build.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/menu_main_scope.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/menu_main_state.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/menu_support.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profile_kill.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/editor_context.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/editor_host.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/editor_opening.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/editor_persist.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/editor_world.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/profiles_actions.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/profiles_codec.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/profiles_empty_app.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/profiles_hotkeys.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/profiles_labels.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/profiles_source.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/hotkeys_chords.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/hotkeys_identity.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/hotkeys_plan.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/hotkeys_support.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/persist_codec.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/persist_saved.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/persist_sync.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/persist_updates.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/settings_predict.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/settings_prompts.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/settings_rows.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/settings_snapshots.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/settings_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_aux_ownership.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_backend_lifecycle.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_build_coordinator.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_enable_admission.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_fixture.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_api.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_commit.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_helpers.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_retained.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_action_validation.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_ai_off.ahk
@@ -1657,6 +1747,15 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/tone/test_tone_step_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/tone/test_tone_step_outcomes.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/tone/test_tone_steps_and_answers.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/actions/tone/test_tone_wrapping_quotes.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/agent/test_agent_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/agent/test_agent_journal.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/ollama/test_ollama_ownership_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/ollama/test_ollama_request_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/remote/test_remote_catalogue_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/remote/test_remote_dispatch_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/remote/test_remote_readiness_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/remote/test_remote_request_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_add_account_address.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_add_production.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_aux_cleanup_debts.ahk
@@ -1770,6 +1869,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_token_crypto_envelopes.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_token_crypto_receiving.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_token_exchange.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_token_exchange_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_token_exchange_limits.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_token_exchange_slots.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_url_template.ahk
@@ -1792,6 +1892,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_numeric_option_ranges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_off_variant_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_off_variant_menus.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_off_variant_native_states.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_off_variant_selection.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_off_variant_snapshot_key.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_prediction_count.ahk
@@ -1800,24 +1901,24 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_test_prediction.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_transactions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/menu/test_trigger_policy_admission.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_candidate_witness.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_historical_steps.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_refresh_outcomes.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_registration_authority.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_capture_steps.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_cases.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_digit_source.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_registration_scope.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_registration_witnesses.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_route_build.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_route_descriptors.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_route_receipts.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/terminal/test_terminal_stop_scope.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_current_owner_claims.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_failure_reports.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_health_recovery.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_lifecycle_replay.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_native_abi.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_native_call_receipts.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_native_library_lifetime.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_native_owner_lifecycle.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_native_plan_marshalling.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_owner_lifecycle_steps.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_plan_commit_receipts.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_profile_order_admission.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_profile_receipts.ahk
@@ -1838,6 +1939,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_capture_admission.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_missing_guards.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_preview.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_transition_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_val_chord_insert.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/navigation/test_accept_claim_dispatch.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/navigation/test_accept_completion.ahk
@@ -1860,6 +1962,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/navigation/test_tab_accepts_visible_prediction.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/bridge/test_bridge_agent_feed.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/bridge/test_bridge_buffer_edits.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/bridge/test_bridge_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/bridge/test_bridge_hotstring_chain.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/bridge/test_bridge_initial_state.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/bridge/test_bridge_injection_commit.ahk
@@ -1882,11 +1985,15 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_stream_and_batch.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_summary_counts.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_text_origin.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_alignment.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_caret_and_empty_labels.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_correction_records.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_journal.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_plain_completions.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_repeated_words.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_text_and_tokens.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_ties_and_sizes.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_typed_words_kept.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/test_bridge_apply_expansion.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/test_bridge_buffer_cap.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/test_cache_hit_logs_suggested.ahk
@@ -1922,6 +2029,16 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_prompt_editor_save_vectors.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_prompt_startup_repoint.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_registry_admission.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_local_server_fingerprint_order.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_models_owner_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_port_scan_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_servers_owner_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_end_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_flow_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_owner_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_pull_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_race_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_runtime_owner_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_crash_orphan_cleanup.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_curl_literal_paths.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_curl_terminal_classification.ahk
@@ -2029,11 +2146,116 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/tooltip/test_line_style.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/tooltip/test_nav_consumed.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/tooltip/test_render.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_actions_bootstrap.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_actions_lifecycle.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_actions_probes.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_actions_save.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_actions_setters.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_actions_sourced.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_actions_toggle.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_g6kill_inputs.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_g6kill_isolated.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_tabaccept_binding.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_tabaccept_chords.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_tabaccept_commit.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/actions/test_tabaccept_plan.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api2_dispatch.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api2_load.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api2_verdict.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api2_write.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api3_apply.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api3_candidate.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api3_entries.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api3_failure.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api3_owner.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api3_page.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api3_source.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api_entries_model.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api_entries_progress.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api_entries_prompt.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_apikill_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_apisurv_ids.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_apisurv_page.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_message_without_action.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_page_actions.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_page_payload.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_page_session.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_browser_page_window.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_g8kill_browser.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_g8kill_ledger.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_g8kill_panel.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_panel_actions.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_panel_construction.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_panel_models.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_panel_repair.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/browser/test_panel_rows.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_agentinit_agent_menu.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_agentinit_blank_values.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_agentinit_init_boot.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_agentinit_init_restore.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_agentinit_init_runtime.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_g2kill_init.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_g2kill_labels.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_g2kill_models.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_g5kill_graph.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_g5kill_logs.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_g5kill_refusals.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_idxkill_state.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_menu_main_build.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_menu_main_scope.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/menu/test_menu_main_state.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profile_kill/test_profkill_hotkeys.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profile_kill/test_profkill_menu.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profile_kill/test_profkill_panel.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profile_kill/test_profkill_source.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_editor_context.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_editor_host.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_editor_opening.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_editor_persist.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_g7kill_editor.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_g7kill_fresh.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_g7kill_hotkeys.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_g7kill_menu.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_actions.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_codec.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_empty_app.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_hotkeys.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_labels.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_source.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_defaults_min_interval.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g2kill_identity.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g2kill_persist.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g4kill_menus.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g4kill_predict.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g4kill_prompts.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g4kill_snapshots.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_hotkeys_chords.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_hotkeys_identity.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_hotkeys_plan.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_persist_codec.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_persist_saved.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_persist_sync.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_persist_updates.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_settings_predict.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_settings_prompts.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_settings_rows.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_settings_snapshots.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_lifecycle_aux_ownership.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_lifecycle_backend_lifecycle.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_lifecycle_build_coordinator.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_lifecycle_coordinator_contract.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_lifecycle_enable_admission.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_transactions_api.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_transactions_commit.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_transactions_helpers.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_transactions_retained.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/vision/test_binding_and_configuration.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/vision/test_request_bodies.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_rows.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_menu_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_native_gaps.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_reports_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_launch.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_ports.ahk
@@ -2051,6 +2273,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_sync.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk
@@ -2476,14 +2699,23 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_form.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_source.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_emulation.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_owner_withdrawal.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_reset_observer_refusals.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_native_hkl.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_send_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_symbols.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch_edges.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_quick_picker.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_altgr_binding_source.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_edges_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_index_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_install_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_refresh_edges.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_acquisition_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_claim_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_retry_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_criteria_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_model_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_output_behaviour.ahk
@@ -2491,6 +2723,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_source_driver_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_typing_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_layout_extension_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_registry_request_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_registry_transfer_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_catalogue.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_catalogue_refresh_owner.ahk
@@ -2524,30 +2757,52 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_tables.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_watch.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_watch_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_criterion.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_emit_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_digit_row_bindings.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_keys_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_vision_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_keys.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_keys_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_layout_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_layout_edges_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_shortcut_layout.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_system_layout_install.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_actions_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_command_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_records_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_window_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_reads_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_source_checks_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_source_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_exact_names_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_core_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_entry_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_outcome_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_layout_manager_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_layout_manager_pages_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_letter_case_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_source_store_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_source_store_operations_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_active_layout_rows.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_load_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_switch.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_switch_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_adapters_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_elevated_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_native_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_ports_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_views_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_closing_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_opening_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_requests_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_menu_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_menu_choices_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_registry_default_transport_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_typing_trainer_window.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/adapters/test_apps_dom_native.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/adapters/test_live_restart_native.ahk
@@ -2972,28 +3227,55 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_channel_rows.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_version_row.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_action_admission.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_artifact_winhttp.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_asset_signature.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_asset_signature_refusals.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_asset_signature_transport.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_ends.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_owner.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_polls.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_transport.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_cadence.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_check.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_balloon_click_ownership.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_build_labels.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files_end.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_managed_json_utf8.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_network_resilience.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_request_epoch.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_subscribe_channel.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_bundle.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_change.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_recovery.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_registry.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_registry_refusals.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_reload.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_selection.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_interval_change.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_interval_snap.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_only_fallback.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_schedule.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_session_vectors.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_config_backup_files.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_config_backup_rules.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_config_restore_custody.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_constants_single_source.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_artifact.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_capture.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_capture_move_graph.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_capture_namespace.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_completion.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_ends.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_failure.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_watch.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_admission.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_deadlines.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_interruptions.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_launch.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_phase_owner.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_phases.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_last_check_vectors.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_latest_async_json_utf8.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_latest_json_utf8.ahk
@@ -3003,27 +3285,61 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_json_utf8.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport_diagnostics.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_menu_redraw_between_tests.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_minimum_system.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_network_document_url.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offered_install.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offline_update_check.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_pause_notices.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_exit.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_handoff.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_inputs.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_addresses.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_answers.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_feed_reading.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_fetch.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_fetch_session.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_install.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_install_actions.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_install_refusals.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_list_budget.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_list_copy.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_list_reading.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_notes.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_offer.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_identity.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_result_dialog_states.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_publication.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_refusals.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_vectors.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_handles.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_install.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_recovery.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_reports.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_schedule.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_staged_files.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_staged_files_debt.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_staging_transport.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_cancellation.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_cleanup.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_exit.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_handles.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_interruptions.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_receiving.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_recovery.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_shutdown.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_transaction.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_worker_owner.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_transport_ownership.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_tray_root.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_at_start.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_check_geometry_startup.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_prompt.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_prompt_layout.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_updater_core_ends.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_display_strips_build_metadata.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_label_vectors.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_order.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/test_global_config_admission.ahk

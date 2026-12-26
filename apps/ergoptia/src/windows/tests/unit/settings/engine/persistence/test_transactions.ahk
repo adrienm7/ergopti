@@ -84,7 +84,9 @@ _CPT_PrepareAbsentConfig(Path) {
 _CPT_GestureFailureLeavesBothMapsUntouched(FailAt) {
 	global ConfigurationFile, _CPT_ConfigWriteCalls, _CPT_ConfigUpdates, _CPT_NotifyCalls
 	OriginalPath := ConfigurationFile
-	Path := A_Temp . "\ergopti_ahk15_persistence_" . FailAt . ".toml"
+	; A boot is owned by its path for the whole process: a case run again needs its own.
+	static Booted := 0
+	Path := A_Temp . "\ergopti_ahk15_persistence_" . FailAt . "_" . ++Booted . ".toml"
 	try FileDelete(Path)
 	ConfigurationFile := Path
 	Assignments := Map("tap_3", "copy")
@@ -128,7 +130,8 @@ Test("AHK-15-persistence: second related update failure publishes no Map",
 _CPT_GestureSuccessPublishesBothMaps() {
 	global ConfigurationFile, _CPT_ConfigWriteCalls, _CPT_NotifyCalls
 	OriginalPath := ConfigurationFile
-	ConfigurationFile := A_Temp . "\ergopti_ahk15_success.toml"
+	static Booted := 0
+	ConfigurationFile := A_Temp . "\ergopti_ahk15_success_" . ++Booted . ".toml"
 	Assignments := Map("tap_3", "copy")
 	Parameters := Map("gesture__tap_3__open_url", "https://old.example")
 	ParameterCandidate := Map(
@@ -176,7 +179,8 @@ Test("gesture assignment: an unknown action is rejected before persistence (AHK-
 _CPT_PersonalPreferenceFailureIsReturnedAndVisible() {
 	global ConfigurationFile, _CPT_ConfigWriteCalls, _CPT_ConfigUpdates, _CPT_NotifyCalls
 	SavedPath := ConfigurationFile
-	Path := A_Temp . "\ergopti_ahk15_editor_pref.toml"
+	static Booted := 0
+	Path := A_Temp . "\ergopti_ahk15_editor_pref_" . ++Booted . ".toml"
 	try FileDelete(Path)
 	ConfigurationFile := Path
 	_CPT_ResetConfigFakes(1)
@@ -199,7 +203,8 @@ Test("AHK-15-persistence: personal-editor preference failure is returned and vis
 _CPT_FailureNotifierCannotEscapePersistenceBoundary() {
 	global ConfigurationFile, _CPT_ConfigWriteCalls, _CPT_ConfigUpdates, _CPT_NotifyCalls
 	SavedPath := ConfigurationFile
-	Path := A_Temp . "\ergopti_ahk15_notifier.toml"
+	static Booted := 0
+	Path := A_Temp . "\ergopti_ahk15_notifier_" . ++Booted . ".toml"
 	try {
 		_CPT_PrepareAbsentConfig(Path)
 		ConfigurationFile := Path

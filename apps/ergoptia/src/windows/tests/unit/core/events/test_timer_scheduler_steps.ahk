@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; What the scheduler asks of SetTimer, over a stand-in of it that refuses and
 ; raises (timer_scheduler_body.ahk): what a handle keeps, what stays registered
-; and what the log says when a timer is refused, cancelled, asleep or fired.
+; and what the log says when a timer is refused, canceled, asleep or fired.
 ; A line is the answer, the timers asked, then the live and registered handles.
 ; ==============================================================================
 
@@ -83,7 +83,7 @@ _TimerStep_Asleep() {
 		"awake, by the timer that slept", P.After . " | timer(-250)" . P.One,
 		"awake", "handle ArmEpoch=1 Fired=1 Fn=0 Interval=-2000 Kind=after PrimaryArmed=0 Priority=0 RequeueSerial=1 UserCallback=set WrapperEpoch=1 | timer(-250) fired" . P.Idle,
 		"awake once", "handle ArmEpoch=1 Fired=1 Fn=0 Interval=-2000 Kind=after PrimaryArmed=0 Priority=0 RequeueSerial=1 UserCallback=set WrapperEpoch=1 | timer(-250) fired" . P.Idle,
-		"asleep then cancelled", P.After . " | timer(-250)" . P.One,
+		"asleep then canceled", P.After . " | timer(-250)" . P.One,
 		"cancelled asleep", "1 | timer(0) timer(0)" . P.Idle,
 		"cancelled", "handle ArmEpoch=1 Fired=1 Fn=0 Interval=-2000 Kind=after PrimaryArmed=0 Priority=0 RequeueSerial=1 UserCallback=set WrapperEpoch=1 | timer(0) timer(0)" . P.Idle,
 		"asleep refused", "handle ArmEpoch=1 Fired=1 Fn=0 Interval=-2000 Kind=after PrimaryArmed=0 Priority=0 RequeueSerial=1 UserCallback=set WrapperEpoch=1 | timer(-250) timer(0)" . P.Owner . " suspended one-shot re-queue failed: timer 1 refused" . P.Idle,
@@ -100,7 +100,7 @@ _TimerStep_Asleep() {
 		"second cancel refused", "0 | timer(0) timer(0) W[TimerScheduler] re-queued timer cancellation failed: timer 2 refused" . P.One]
 }
 
-; Timers cancelled.
+; Timers canceled.
 _TimerStep_Cancel() {
 	P := TimerStepPiece
 	return ["cancel", "1 | timer(0)" . P.Idle,
@@ -135,7 +135,7 @@ _TimerStep_Native() {
 		"next moment", "1 | timer(-1) open" . P.Idle,
 		"next moment cancelled", "1 | timer(0) open" . P.Idle,
 		"next moment of nothing", "TypeError TimerArmNextTick requires a callable callback at TimerArmNextTick | timer(0) open" . P.Idle,
-		"next moment of nothing cancelled", "TypeError TimerCancelNextTick requires a callable callback at TimerCancelNextTick | timer(0) open" . P.Idle,
+		"next moment of nothing canceled", "TypeError TimerCancelNextTick requires a callable callback at TimerCancelNextTick | timer(0) open" . P.Idle,
 		"callback every 5", "1 | timer(5) open" . P.Idle,
 		"callback every -5", "1 | timer(-5) open" . P.Idle,
 		"callback every 0", "1 | timer(0) open" . P.Idle,

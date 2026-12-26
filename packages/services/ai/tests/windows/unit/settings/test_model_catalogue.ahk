@@ -178,7 +178,7 @@ _LMCT_Memory() {
 Test("model catalogue: the memory a model needs", _LMCT_Memory)
 
 _LMCT_Billions() {
-	for Row in [["30.53B", 30.53], ["3b", 3], ["750M", 0.75], ["750 m", 0.75], ["7", 7], ["1.5", 1.5], ["7 B (MoE)", 7],
+	for Row in [["30.53B", 30.53], ["3b", 3], ["750M", 0.75], ["750 m", 0.75], ["500K", 0.0005], ["2 k", 0.000002], ["7", 7], ["1.5", 1.5], ["7 B (MoE)", 7],
 			["", 0.0], ["N/A", 0.0], ["about 3B", 0.0], [".5B", 0.0], [Map(), 0.0], [[], 0.0]]
 		AssertEqual(Row[2], _LLM_ParseBillions(Row[1]), "parameters, case " . A_Index)
 	for Row in [["https://x/y/tag:1b", "tag:1b"], ["/a", "a"], ["https://x/y/", ""], ["tag", ""], ["", ""]] {

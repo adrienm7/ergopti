@@ -187,7 +187,6 @@ LLM_Agent_Backend(Key, &Reason := "") {
 		Reason := Why
 		return ""
 	}
-	Reason := ""
 	return Map("backend", Parsed["backend"], "model", Model,
 		"label", LLM_Agent_BackendLabel(Parsed["backend"]))
 }
@@ -1181,8 +1180,6 @@ _LLM_Agent_Schedule(Callback, Period) {
 		throw ValueError("_LLM_Agent_Schedule: a one-shot period is negative, a cancel 0, got " . String(Period) . ".")
 	if HasMethod(_LLM_Agent_ScheduleFn, "Call")
 		return _LLM_Agent_ScheduleFn.Call(Callback, Period)
-	if (Period == 0)
-		return SetTimer(Callback, 0)
 	return SetTimer(Callback, -Abs(Period))
 }
 
@@ -1270,7 +1267,7 @@ LLM_Agent_LearnOutcome(App, Intent, Accepted) {
 	Next := LLM_Agent_Learn(LLM_Agent_Config(), LLM_Agent_Threshold(App, Intent), Accepted)
 	Key := StrLower(App)
 	if !Learning["apps"].Has(Key)
-		Learning["apps"][Key] := Map("used", 0, "intents", Map())
+		Learning["apps"][Key] := Map("intents", Map())
 	Learning["clock"] += 1
 	Learning["apps"][Key]["used"] := Learning["clock"]
 	Learning["apps"][Key]["intents"][Intent] := Round(Next * 1000)

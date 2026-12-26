@@ -136,6 +136,20 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 		end)
 	end)
 
+	-- LuaJIT built with the Lua 5.2 rules, as some distributions ship it, answers
+	-- the main thread and true where the others answer nil: the prompt then opened
+	-- and suspended the daemon itself.
+	helpers.it("(own-fields-async-prompts) await refuses the main thread that LuaJIT names", function()
+		local running, main = coroutine.running, coroutine.create(function() end)
+		with_async_dialog(function() error("no dialog may open") end, function()
+			coroutine.running = function() return main, true end
+			local ok, refusal = pcall(TextPrompt.await, "T", "P", "")
+			coroutine.running = running
+			helpers.assert_eq(ok, false)
+			helpers.assert_eq(tostring(refusal):find("call it inside text_prompt.run", 1, true) ~= nil, true)
+		end)
+	end)
+
 	-- A blocking prompt (a dialog run through core/ui/ui/modal.lua) hands the
 	-- keyboard to the desktop, so the emulation and the hotstrings do not type in
 	-- it. The prompt has no blocking entry left, and nothing may bring one back.

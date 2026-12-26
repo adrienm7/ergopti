@@ -30,9 +30,6 @@ _LNQW_PlainMapCase() {
 	}
 }
 
-; A Map that answers through a prototype of its own.
-class _LNQW_DerivedMap extends Map {
-}
 Test("terminal registration witness: a plain Map has no observer", _LNQW_PlainMapCase)
 
 _LNQW_ReferencesCase() {

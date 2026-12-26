@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_typed_counts.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_typed_counts.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Typed Counts (Linux)

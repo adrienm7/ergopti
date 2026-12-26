@@ -15,11 +15,15 @@ for _, area in ipairs({
 	require("tests.manifests.core_shared"),
 	require("tests.manifests.core_text"),
 	require("tests.manifests.diagnostics"),
+	require("tests.manifests.hotstrings_common"),
+	require("tests.manifests.hotstrings"),
 	require("tests.manifests.layouts"),
 	require("tests.manifests.menu"),
 	require("tests.manifests.metrics"),
 	require("tests.manifests.platform"),
 	require("tests.manifests.settings"),
+	require("tests.manifests.updater"),
+	require("tests.manifests.tap_hold"),
 }) do
 	for _, module_name in ipairs(area) do MODULES[#MODULES + 1] = module_name end
 end

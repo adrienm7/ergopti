@@ -43,7 +43,7 @@ local EXTENSION_PREFIX = "ext"
 --- @param value any
 --- @return boolean
 local function is_bare_segment(value)
-	return type(value) == "string" and value ~= "" and value:match("^[%w_%-]+$") ~= nil
+	return type(value) == "string" and value:match("^[%w_%-]+$") ~= nil
 end
 
 --- Canonicalizes a bare category or an ext.<id> category to its shared key.

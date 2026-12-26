@@ -31,6 +31,7 @@
 #Include engine/api/token_crypto.ahk
 #Include engine/api/ollama.ahk
 #Include engine/prediction/rewrite.ahk
+#Include engine/api/parser_overlap.ahk
 #Include engine/api/parser.ahk
 #Include ../../_shared/ai/data/local_server_auth.ahk
 #Include ../../_shared/ai/data/api_url_template.ahk

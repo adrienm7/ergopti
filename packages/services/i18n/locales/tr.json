@@ -8249,6 +8249,7 @@
 	"dialog.metrics.import_failed": "İstatistikler içe aktarılamadı. Hiçbir şey değiştirilmedi. Nedeni günlüklerde yazıyor.",
 	"dialog.metrics.backup_done": "İstatistikler ve kişisel hotstring’ler şuraya kopyalandı:\n{1}\n\nOrada her gün yeni bir kopya oluşturulur.",
 	"dialog.metrics.backup_failed": "Kopya oluşturulamadı. Nedeni günlüklerde yazıyor.",
+	"dialog.metrics.backup_purge_pending": "İstatistiklerinizin güvenlik kopyası hâlâ sildiğiniz geçmişi içeriyor. Klasörüne yazılabilir olduğunda güncellenecek.",
 	"keyboard_map.window_title": "Klavyem",
 	"keyboard_map.view.label": "Ne gösterilsin",
 	"keyboard_map.view.all": "Tümü",

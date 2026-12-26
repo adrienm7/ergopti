@@ -76,7 +76,7 @@ Stamped(Cpus, Wall := 2) {
 	BootProfile_Begin()
 	return _BootProfileStampStore("drain").Length
 }
-Play("stamps", () => Stamped([1, 3.5, 4])), Play("stamps without the time of the process", () => Stamped([1, 2]), Map("GetProcessTimes1", 0)), Play("stamps of an old process", () => (Clocks.Created := -9000000000, Stamped([1]))), Play("stamps without processor", () => Stamped([-1, -1])), Play("stamps, processor lost", () => Stamped([1, -1])), Play("stamps, processor found", () => Stamped([-1, 1])), Play("stamps at zero", () => Stamped([0, 0])), Play("stamps before a process known at zero", () => (_BootProfileStampStore("push", "s"), _BootProfileReplayStamps(0), "told"))
+Play("stamps", () => Stamped([1, 3.5, 4])), Play("stamps without the time of the process", () => Stamped([1, 2]), Map("GetProcessTimes1", 0)), Play("stamps of an old process", () => (Clocks.Created := -500000000, Stamped([1]))), Play("stamps without processor", () => Stamped([-1, -1])), Play("stamps, processor lost", () => Stamped([1, -1])), Play("stamps, processor found", () => Stamped([-1, 1])), Play("stamps at zero", () => Stamped([0, 0])), Play("stamps before a process known at zero", () => (_BootProfileStampStore("push", "s"), _BootProfileReplayStamps(0), "told"))
 Play("stamps too many", () => (Many(66), _BootProfileStampStore("drain").Length)), Play("stamps as many as may be", () => (Many(64), _BootProfileStampStore("drain").Length)), Play("stamps none", () => (_BootProfileReplayStamps(5), "told"))
 Many(Count) {
 	Loop Count

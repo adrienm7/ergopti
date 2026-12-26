@@ -1374,6 +1374,15 @@ Copy button keeps the complete text. Action: change the budget in
 Runtime category gating through `CategoryEnabled[...]` is intentionally AHK-only
 unless another driver explicitly implements equivalent ownership.
 
+### project-home-row-macos-holds-one-key-under
+
+macOS runs the home row modifiers as Karabiner rules. One key waits under a
+letter, so a third makes all three letters, and of two layer one-shots held
+together only the last arms. Kept as a known limit: nothing typed is lost and
+macOS is the more forgiving; a second slot costs 0.15 to 4 MB of rules, arming
+both about 50 kB and a mark in every layer rule. The `macos` cases of
+`_shared/tests/corpus/home_row/vectors.json` go red when this changes.
+
 ### project-declared-answered-and-absent
 
 Distinguish declared capability, answered query, and absent value. Collapsing

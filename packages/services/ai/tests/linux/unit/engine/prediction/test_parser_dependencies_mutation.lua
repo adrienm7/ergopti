@@ -73,15 +73,21 @@ end
 
 helpers.describe("parser dependencies: work limits", function()
 	helpers.it("applies the limits it reads", function()
-		local policy = { max_operand_bytes = 2, max_grid_cells = 3 }
+		local policy = { max_operand_bytes = 2, max_grid_cells = 3, max_repeated_words = 8 }
 		helpers.assert_eq(predict_with(policy, "a", "bc").to_type, " bc")
 		helpers.assert_nil(predict_with(policy, "a", "bcd"))
-		helpers.assert_nil(predict_with({ max_operand_bytes = 9, max_grid_cells = 3 }, "a", "bcd"))
-		helpers.assert_eq(predict_with({ max_operand_bytes = 1, max_grid_cells = 2 }, "a", "b").to_type, " b")
+		helpers.assert_nil(predict_with({ max_operand_bytes = 9, max_grid_cells = 3, max_repeated_words = 8 }, "a", "bcd"))
+		helpers.assert_eq(predict_with({ max_operand_bytes = 1, max_grid_cells = 2, max_repeated_words = 8 }, "a", "b").to_type, " b")
+	end)
+
+	helpers.it("looks for repeated words no further than it says", function()
+		local policy = { max_operand_bytes = 64, max_grid_cells = 64, max_repeated_words = 1 }
+		helpers.assert_eq(predict_with(policy, "a b", "b c").to_type, " c")
+		helpers.assert_eq(predict_with(policy, "a b", "a b c").to_type, " a b c")
 	end)
 
 	helpers.it("ships the limits of parser_limits.json", function()
-		helpers.assert_eq(require(TABLES).parser_limits(), { max_operand_bytes = 4096, max_grid_cells = 262144 })
+		helpers.assert_eq(require(TABLES).parser_limits(), { max_operand_bytes = 4096, max_grid_cells = 262144, max_repeated_words = 21 })
 	end)
 end)
 

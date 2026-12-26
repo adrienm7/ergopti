@@ -184,10 +184,7 @@ final class Captures {
 
 	/** Copies the screenshot where Partage may hand it to the application being typed in. */
 	File copy() throws IOException {
-		File f = new File(
-			c.getCacheDir(),
-			"capture." + (mime.endsWith("jpeg") ? "jpg" : mime.endsWith("webp") ? "webp" : "png")
-		);
+		File f = Partage.fresh(c, mime.endsWith("jpeg") ? "jpg" : mime.endsWith("webp") ? "webp" : "png");
 		copy(c.getContentResolver().openInputStream(uri), f);
 		return f;
 	}

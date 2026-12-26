@@ -110,6 +110,10 @@ function register(key) {
 		assert.deepEqual([schema, scope, epoch], [1, spec.scope, EPOCH]);
 		for (const input of INPUTS[key])
 			assert.equal(hashed[input], r.hashes(root, [input])[input], input);
+		// The scope inputs come on top of the tracked source inventory.
+		const { sourceReceipt } = require(h.diagnostics('item36_xctest_evidence.cjs'));
+		for (const [input, hash] of Object.entries(sourceReceipt(root, EPOCH.candidate).sources))
+			assert.equal(hashed[input], hash, input);
 		const unmatched = calls.filter((call) => call.args.includes('--error-unmatch'));
 		assert.deepEqual(
 			unmatched.map((call) => call.args),
@@ -147,6 +151,17 @@ function register(key) {
 		fs.symlinkSync(file, input);
 		refused(spec.special);
 		assert.throws(() => module.sourceReceipt(root, { ...EPOCH, run_id: '0' }), /epoch refused/);
+	});
+
+	// Sets of names would not show a case that started again and never ended.
+	test(`${key}: a finished case that starts again is refused`, () => {
+		const lines = spec.passing();
+		const first = lines.find((line) => line.startsWith('Test Case'));
+		const finished = lines.findIndex(
+			(line) => line.startsWith('Test Case') && / passed /.test(line)
+		);
+		lines.splice(finished + 1, 0, first);
+		assert.equal(module.evaluate(h.text(lines), 0, 0).complete, false);
 	});
 
 	registerCommands(key, spec, module, make);

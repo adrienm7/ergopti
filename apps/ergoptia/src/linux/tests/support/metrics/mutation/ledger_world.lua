@@ -119,7 +119,8 @@ end
 --- A new exporter of the same disk and store, as a restarted daemon makes.
 function M.ledger(world)
 	return world.Ledger.new({ metrics_dir = "/m", identity = world.identity, store = world.store,
-		fs = world.fs, digest_stream = digests(world), now_ts = function() return "NOW" end, logger = world.logger })
+		fs = world.fs, digest_stream = digests(world), now_ts = function() return "NOW" end, logger = world.logger,
+		after_purge = function() return true end })
 end
 
 --- Adds rows waiting in the store.

@@ -206,3 +206,51 @@ _LNQF_With(Ref, Value, Body) {
 	try Body.Call()
 	finally %Ref% := Saved
 }
+
+
+
+
+
+; ===============================
+; ===============================
+; ======= 5/ Shared parts =======
+; ===============================
+; ===============================
+; A digit cell whose ten rows name their digit.
+_LNQB_DigitCell(Changes*) {
+	Rows := Map()
+	Loop 10
+		Rows[A_Index + 1] := Map("digit", Mod(A_Index, 10) . "")
+	return _LNQF_Copy(Map("mode", "digits", "factory", _LNQB_Answer.Bind(0), "rows", Rows), Changes*)
+}
+
+; The live replay layout as a source, with ``Changes``.
+_LNQB_Source(Changes*) {
+	return _LNQF_Copy(_LNTR_Source({Caps: 0}), Changes*)
+}
+
+_LNQB_Answer(Value, *) {
+	return Value
+}
+
+; A Map that answers through a prototype of its own.
+class _LNQW_DerivedMap extends Map {
+}
+
+_LNQS_Release() {
+	global _LLM_NavEventOwnerTerminalRouteRefreshing
+	_LNQF_With(&_LLM_NavEventOwnerTerminalRouteRefreshing, false,
+		() => AssertTrue(_LNTR_StopFixtureState(), "the stop is acknowledged"))
+}
+
+; The public state of a registration, by the name the tables use.
+_LNQY_Globals() {
+	global _LLM_NavEventOwnerTerminalRouteOwner, _LLM_NavEventOwnerTerminalRouteGeneration
+	global _LLM_NavEventOwnerTerminalRouteRecipes, _LLM_NavEventOwnerTerminalRouteModels
+	global _LLM_NavEventOwnerTerminalRouteCoverage, _LLM_NavEventOwnerTerminalRouteNextRecipe
+	global _LLM_NavEventOwnerTerminalRouteNextLayout
+	return Map("owner", &_LLM_NavEventOwnerTerminalRouteOwner, "generation", &_LLM_NavEventOwnerTerminalRouteGeneration,
+		"recipes", &_LLM_NavEventOwnerTerminalRouteRecipes, "models", &_LLM_NavEventOwnerTerminalRouteModels,
+		"coverage", &_LLM_NavEventOwnerTerminalRouteCoverage, "next_recipe", &_LLM_NavEventOwnerTerminalRouteNextRecipe,
+		"next_layout", &_LLM_NavEventOwnerTerminalRouteNextLayout)
+}

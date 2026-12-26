@@ -1481,8 +1481,8 @@ local function main()
 		-- cancels a reload in flight, waits for writes and tells a waiting update
 		-- watcher, so the update is not rolled back (LCY-003).
 		quit = function(reason) return privacy_owners.user_quit(reason) end,
-		hide_preview = tooltip_preview and function() tooltip_preview.hide() end or nil,
-		hide_prediction = llm_overlay and function() llm_overlay.hide() end or nil,
+		hide_preview = function() if tooltip_preview then tooltip_preview.hide() end end,
+		hide_prediction = function() if llm_overlay then llm_overlay.hide() end end,
 		cancel_prediction = prediction_engine and type(prediction_engine.cancel) == "function"
 			and function() prediction_engine.cancel() end or nil,
 		-- A pause and a resume are announced, as on macOS (shared keys and levels).
@@ -2686,7 +2686,11 @@ local function main()
 		-- leaves it where it was.
 		local effect = "edited"
 		if one_character then
+			-- The typography layer keeps what it took from the buffer: it is told
+			-- which character went, or that the buffer had none left to give.
+			local erased = engine:current_buffer():match("[%z\1-\127\194-\244][\128-\191]*$")
 			engine:backspace()
+			require("hotstrings.engine.dynamic.typography.layer").erased(erased)
 		else
 			effect = WordReset.apply_control(engine, key_name, detail, _cached_app_id)
 		end

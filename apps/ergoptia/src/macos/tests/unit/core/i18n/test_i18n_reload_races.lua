@@ -105,15 +105,15 @@ helpers.describe("i18n: deferred reloads", function()
 		end)
 	end)
 
-	helpers.it("forgets a deferred reload it could not take over", function()
+	helpers.it("rearms a deferred reload whose spent timer cannot be stopped", function()
 		with_i18n(function(f)
 			f.plan.publish = function() fire(f, 1); f.plan.cancel = false; return true end
 			helpers.assert_eq(f.i18n.set_locale("de"), true)
 			f.plan = {}
 			f.saved = "de"
 			helpers.assert_eq(f.i18n.set_locale("de"), true)
-			helpers.assert_eq(#f.timers, 1)
-			fire(f, 1)
+			helpers.assert_eq(#f.timers, 2)
+			fire(f, 2)
 			helpers.assert_eq(f.reloads, 1)
 		end)
 	end)

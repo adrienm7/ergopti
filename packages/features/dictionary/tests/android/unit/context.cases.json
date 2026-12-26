@@ -429,6 +429,13 @@
 	],
 	"correct": [
 		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "the corporatio",
+			"answer": ["edit", "corporation"]
+		},
+		{
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",

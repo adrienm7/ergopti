@@ -123,7 +123,16 @@ Joined(Items) {
 		Text .= "<" . Tidy(Item) . ">"
 	return Text
 }
-Story.One("sweep", Swept), Story.One("sweep with an owner alive", Swept, Map("image1", "me.exe")), Story.One("sweep of its own", () => Swept("X:\BUNDLE.workspace-4-2")), Story.One("sweep of a name without a folder", () => Swept("bundle.workspace-4-2")), Story.One("sweep refused", Swept, Map("remove1", Error("held"), "remove2", Error("held too")))
+Unlisted() {
+	_Bundle_WorkspaceOwnerAlive.DefineProp("Call", {call: (*) => Raise("no process list")})
+	try return Swept()
+	finally _Bundle_WorkspaceOwnerAlive.DeleteProp("Call")
+}
+Raise(Text) {
+	throw Error(Text)
+}
+FSMake(Home . "\BUNDLE.WORKSPACE-15-1")
+Story.One("sweep without a process list", Unlisted), Story.One("sweep", Swept), Story.One("sweep with an owner alive", Swept, Map("image1", "me.exe")), Story.One("sweep of its own", () => Swept("X:\BUNDLE.workspace-4-2")), Story.One("sweep of a name without a folder", () => Swept("bundle.workspace-4-2")), Story.One("sweep refused", Swept, Map("remove1", Error("held"), "remove2", Error("held too")))
 Deferred(Before) {
 	global _BundleDir := Real, _BundleRetryRoots := ["X:\bundle.workspace-4-2"], _BundleBootSweep := Before
 	_Bundle_DeferredSweep()

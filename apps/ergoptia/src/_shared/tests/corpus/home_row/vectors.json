@@ -172,6 +172,38 @@
 			]
 		},
 		{
+			"id": "same_hand_under_a_held_modifier_left",
+			"description": "Without the opposite hand rule, a key of the same hand (the left one) struck under a modifier already down is its shortcut, every time.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyD", 300, ""],
+				["up KeyD", 340, "KeyD -KeyD"],
+				["down KeyD", 400, "KeyD"],
+				["up KeyD", 440, "-KeyD"],
+				["up KeyF", 500, "-ctrl"]
+			]
+		},
+		{
+			"id": "same_hand_under_a_held_modifier_right",
+			"description": "Without the opposite hand rule, a key of the same hand (the right one) struck under a modifier already down is its shortcut, every time.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyJ", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyK", 300, ""],
+				["up KeyK", 340, "KeyK -KeyK"],
+				["down KeyK", 400, "KeyK"],
+				["up KeyK", 440, "-KeyK"],
+				["up KeyJ", 500, "-ctrl"]
+			]
+		},
+		{
 			"id": "typing_never_waits",
 			"description": "A letter struck soon after another letter is a letter at its key-down, and can be held to repeat.",
 			"steps": [
@@ -826,6 +858,168 @@
 				],
 				["up KeyD", 360, "-KeyD"],
 				["up KeyF", 400, ""]
+			]
+		},
+		{
+			"id": "four_letters_of_a_hand_keep_the_order_struck",
+			"description": "Four letters of one hand down at once come out in the order they were struck.",
+			"steps": [
+				["down KeyF", 20, ""],
+				["down KeyD", 40, ""],
+				["down KeyS", 60, ""],
+				["down KeyA", 80, ""],
+				["up KeyA", 100, "KeyF KeyD KeyS KeyA -KeyA"],
+				["up KeyS", 120, "-KeyS"],
+				["up KeyD", 140, "-KeyD"],
+				["up KeyF", 160, "-KeyF"]
+			]
+		},
+		{
+			"id": "a_modifier_let_go_first_modifies_the_key_that_waits_left",
+			"description": "Without the opposite hand rule, a modifier held past its delay and let go before the key of its hand still makes the shortcut (left hand).",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 20, ""],
+				["tick", 320, "+ctrl"],
+				["down KeyD", 340, ""],
+				["up KeyF", 360, ""],
+				["up KeyD", 380, "KeyD -ctrl -KeyD"]
+			]
+		},
+		{
+			"id": "a_modifier_let_go_first_modifies_the_key_that_waits_right",
+			"description": "Without the opposite hand rule, a modifier held past its delay and let go before the key of its hand still makes the shortcut (right hand).",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyJ", 20, ""],
+				["tick", 320, "+ctrl"],
+				["down KeyK", 340, ""],
+				["up KeyJ", 360, ""],
+				["up KeyK", 380, "KeyK -ctrl -KeyK"]
+			]
+		},
+		{
+			"id": "three_fingers_rolled_off_newest_first_are_a_shortcut_left",
+			"description": "Without the opposite hand rule, three keys of a hand struck together and the last one let go first: the two others are its modifiers.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyA", 20, ""],
+				["down KeyS", 40, ""],
+				["down KeyD", 60, ""],
+				["up KeyD", 80, "+super +alt KeyD -KeyD"],
+				["up KeyS", 100, "-alt"],
+				["up KeyA", 120, "-super"]
+			]
+		},
+		{
+			"id": "four_fingers_rolled_off_newest_first_are_a_shortcut",
+			"description": "Without the opposite hand rule, four keys of a hand, the last one let go first, are its shortcut.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyA", 20, ""],
+				["down KeyS", 40, ""],
+				["down KeyD", 60, ""],
+				["down KeyF", 80, ""],
+				["up KeyF", 100, "+super +alt +shift KeyF -KeyF"],
+				["up KeyD", 120, "-shift"],
+				["up KeyS", 140, "-alt"],
+				["up KeyA", 160, "-super"]
+			]
+		},
+		{
+			"id": "three_fingers_from_the_index_are_a_shortcut",
+			"description": "Without the opposite hand rule, the order the three keys are struck in names the modifiers, whichever finger began.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 20, ""],
+				["down KeyD", 40, ""],
+				["down KeyS", 60, ""],
+				["up KeyS", 80, "+ctrl +shift KeyS -KeyS"],
+				["up KeyD", 100, "-shift"],
+				["up KeyF", 120, "-ctrl"]
+			]
+		},
+		{
+			"id": "two_of_a_hand_and_one_of_the_other_are_a_shortcut",
+			"description": "Without the opposite hand rule, two keys of one hand modify a key of the other struck and let go under them.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 20, ""],
+				["down KeyD", 40, ""],
+				["down KeyJ", 60, ""],
+				["up KeyJ", 80, "+ctrl +shift KeyJ -KeyJ"],
+				["up KeyD", 100, "-shift"],
+				["up KeyF", 120, "-ctrl"]
+			]
+		},
+		{
+			"id": "a_third_key_under_a_waiting_letter_let_go_first_is_a_shortcut",
+			"description": "A key struck and let go under a letter makes it a modifier, with a second key already down under it.",
+			"macos": {
+				"strokes": ["f", "j", "k"],
+				"why": "Karabiner rules hold one key under a waiting letter; a second makes the three typing. A second slot costs about 0.15 MB for home keys only, 3 to 4 MB for any key."
+			},
+			"steps": [
+				["down KeyF", 20, ""],
+				["down KeyJ", 40, ""],
+				["down KeyK", 60, ""],
+				["up KeyK", 80, "+ctrl KeyJ KeyK -KeyK"],
+				["up KeyJ", 100, "-KeyJ"],
+				["up KeyF", 120, "-ctrl"]
+			]
+		},
+		{
+			"id": "two_one_shots_held_together_and_used_by_nothing_are_both_armed",
+			"description": "Two layer one-shots held together and let go unused arm both modifiers.",
+			"settings": {
+				"tap_hold": false
+			},
+			"macos": {
+				"strokes": ["shift+j"],
+				"why": "Karabiner drops a pending tap at any other key down, so only the last one-shot arms. Arming both needs a used mark in every layer rule and a catch-all per key, about 50 kB."
+			},
+			"steps": [
+				["layer on", 20, ""],
+				["down KeyF", 40, "+ctrl"],
+				["down KeyD", 60, "+shift"],
+				["up KeyD", 80, "-shift?"],
+				["up KeyF", 100, "-ctrl?"],
+				["layer off", 120, ""],
+				["down KeyJ", 140, "+shift +ctrl KeyJ"],
+				["up KeyJ", 160, "-KeyJ -ctrl -shift"]
+			]
+		},
+		{
+			"id": "two_one_shots_released_in_the_order_struck_are_both_armed",
+			"description": "The same, the first one struck let go first.",
+			"settings": {
+				"tap_hold": false
+			},
+			"macos": {
+				"strokes": ["shift+j"],
+				"why": "As for the reverse release order: only the last one-shot struck arms."
+			},
+			"steps": [
+				["layer on", 20, ""],
+				["down KeyF", 40, "+ctrl"],
+				["down KeyD", 60, "+shift"],
+				["up KeyF", 80, "-ctrl?"],
+				["up KeyD", 100, "-shift?"],
+				["layer off", 120, ""],
+				["down KeyJ", 140, "+ctrl +shift KeyJ"],
+				["up KeyJ", 160, "-KeyJ -shift -ctrl"]
 			]
 		}
 	]

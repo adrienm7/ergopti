@@ -197,7 +197,7 @@ async function main([receiptsAt, evidenceAt, ...rest]) {
 	if (isRed(rows, context.release || process.env.GITHUB_REF_NAME === 'main')) process.exitCode = 1;
 }
 
-module.exports = { isRed, judge, lastProven, report };
+module.exports = { isRed, judge, lastProven, report, withLastProof };
 if (require.main === module)
 	main(process.argv.slice(2)).catch((error) => {
 		console.error('[FAIL] Apple silicon verdict: ' + error.message);

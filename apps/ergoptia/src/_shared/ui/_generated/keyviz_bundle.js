@@ -3214,7 +3214,7 @@ var KEYVIZ = (function(exports) {
 		});
 	}
 	function breakWord(word, room, ems) {
-		return breaks(word).reverse().find(([start]) => ems(start) <= room) || null;
+		return breaks(word).reverse().find(([start]) => fits(start, room, ems)) || null;
 	}
 	function wrap(words, room, ems) {
 		const lines = [];
@@ -3421,13 +3421,18 @@ var KEYVIZ = (function(exports) {
 				modifiers = on ? [...kept, modifier] : kept;
 			}
 			const deadKey = modifier === "shift" ? state.deadKey : null;
-			next = {
+			if (!(state.layer === "base" || state.view === "base")) next = {
 				layer: layerOf(modifiers),
 				deadKey
 			};
-			if (next.layer === "all" && state.layer === "base") next = {
-				...next,
-				layer: "base"
+			else if (modifiers.length === 0) next = {
+				layer: "base",
+				deadKey
+			};
+			else next = {
+				layer: layerOf(modifiers),
+				deadKey,
+				view: "base"
 			};
 		} else throw new Error("keyviz: unknown layer action");
 		return layerStateAvailable(model, next, overlays) ? next : state;

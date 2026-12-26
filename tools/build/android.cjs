@@ -10,6 +10,7 @@
  * USAGE:
  *   node {tools.build}/android.cjs libraries          downloads the locked libraries
  *   node {tools.build}/android.cjs test [--raise]     builds the app and runs its suites
+ *   node {tools.build}/android.cjs bench [options]    measures what the keyboard costs
  *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with
  *                                                     its checksum, and prints its version
  * ==============================================================================
@@ -47,5 +48,9 @@ function release(folder) {
 const [command, ...args] = process.argv.slice(2);
 if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
 else if (command === 'test') run('run-tests.cjs', args);
+else if (command === 'bench') run('bench.cjs', args);
 else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
-else throw new Error('usage: android.cjs libraries | test [--raise] | release <folder>');
+else
+	throw new Error(
+		'usage: android.cjs libraries | test [--raise] | bench [options] | release <folder>'
+	);

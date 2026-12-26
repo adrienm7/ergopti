@@ -158,3 +158,8 @@ test('a sentence without translation, an empty category or column stop the build
 		message: 'comparisons: no product says anything of site_only'
 	});
 });
+
+test('several categories are listed together', () => {
+	const ids = catalogue.catalogueEntries('en', ['typing', 'alone']).map(({ id }) => id);
+	assert.deepEqual(ids, ['abc', 'b', 'd', 's', 'zed']);
+});

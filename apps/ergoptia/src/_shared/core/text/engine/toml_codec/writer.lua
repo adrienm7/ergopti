@@ -1437,6 +1437,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 						end)
 						if not literal_ok then return false, "the root scalar cannot be encoded exactly" end
 						replacements[record.first] = prefix .. record.key_text .. " = " .. literal
+							.. RecordScanner.trailing_comment(scanned.lines, record.first, record.last)
 							.. scanned.lines[record.last].eol
 					end
 				end
@@ -1457,6 +1458,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				for index = record.first, record.last do removed[index] = true end
 				if not u.delete then
 					replacements[record.first] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u)
+						.. RecordScanner.trailing_comment(scanned.lines, record.first, record.last)
 						.. scanned.lines[record.last].eol
 				end
 			end

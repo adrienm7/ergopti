@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_collector_session.lua
+--- tests/unit/metrics/engine/keystats/test_collector_session.lua
 
 --- ==============================================================================
 --- MODULE: The Session Figures The Collector Answers

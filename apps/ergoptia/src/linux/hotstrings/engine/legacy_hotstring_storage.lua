@@ -77,13 +77,6 @@ local CUSTOM_PATH = { "hotstrings", "terminators" }
 -- =========================================
 -- =========================================
 
---- Whether an identity can be one canonical key path segment.
---- @param id string|nil
---- @return boolean
-local function addressable(id)
-	return type(id) == "string" and id ~= "" and not id:find(".", 1, true)
-end
-
 --- Splits a dotted path into segments.
 --- @param path string
 --- @return table
@@ -121,7 +114,8 @@ local function category_choices(raw)
 			local key = entry:sub(#ENABLED_MARK + 1)
 			local category, section = key:match("^([^.]+)%.(.+)$")
 			-- An explicit opt-out of the same section won over its opt-in there.
-			if addressable(category) and addressable(section) and not closed[key] then
+			-- A section holding a dot would name another key path.
+			if category and not section:find(".", 1, true) and not closed[key] then
 				choices[#choices + 1] = { path = { "hotstrings", "modules", category, section }, value = true }
 				if not closed[category] and not gates[category] then
 					gates[category] = true

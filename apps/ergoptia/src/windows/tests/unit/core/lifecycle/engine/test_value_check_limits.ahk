@@ -26,6 +26,12 @@ _VCL_Thrown(Body) {
 	return ""
 }
 
+_VCL_Asker(Schema) {
+	try return ValueCheckRequire("a.b", 7, Schema)
+	catch as Err
+		return Err.What
+}
+
 _VCL_StoredNumbers() {
 	Whole := Map("type", "integer", "min", 1, "max", 10, "special", [Map("value", 0, "label_key", "none")])
 	for Row in [[1, "ok Integer 1"], [10, "ok Integer 10"], [0, "ok Integer 0"], [-1, "below_minimum 1 10"], [11, "above_maximum 1 10"],
@@ -111,6 +117,7 @@ _VCL_ASettingIsFoundByName() {
 		AssertEqual("ValueError: value_check: the value schema declares no setting " . Key, _VCL_Thrown(ValueCheckEntryFor.Bind(Key, Schema)))
 	AssertEqual("TypeError: value_check: a setting key must be a string", _VCL_Thrown(ValueCheckEntryFor.Bind(5, Schema)))
 	AssertEqual(1, ValueCheckRequire("a.b", 1, Schema))
+	AssertEqual("ValueCheckRequire", _VCL_Asker(Schema), "the refusal names the boundary that refused")
 	AssertEqual("ValueError: value_check: a.b refused (wrong_type): 7", _VCL_Thrown(ValueCheckRequire.Bind("a.b", 7, Schema)))
 	AssertEqual("ValueError: value_check: a.b refused (wrong_type): Map", _VCL_Thrown(ValueCheckRequire.Bind("a.b", Map(), Schema)))
 }
@@ -134,8 +141,10 @@ _VCL_TheMessages() {
 		AssertEqual(Row[3], Say(Row[1], Row[2]))
 	AssertEqual("ValueError: value_check: no text for dialog.value_check.empty",
 		_VCL_Thrown(() => ValueCheckRenderMessage([Map("key", "dialog.value_check.empty", "args", [])], (*) => "")))
-	for Row in [[3, "3"], [3.0, "3"], [-2.0, "-2"], [0.25, "0.25"], [0.1 + 0.2, "0.3"], [1.0e20, "1e+20"]]
+	for Row in [[3, "3"], [3.0, "3"], [-2.0, "-2"], [0.25, "0.25"], [0.1 + 0.2, "0.3"], [1.0e20, "1e+20"], [2 ** 53, "9007199254740992"]]
 		AssertEqual(Row[2], ValueCheckFormatNumber(Row[1]))
+	for Row in [["", 0], ["ab", 2], [Chr(0x1F600) . "a", 2], [Chr(0x10000), 1], [Chr(0xFFFF) . "a", 2]]
+		AssertEqual(Row[2], _ValueCheckCharCount(Row[1]), "a character is counted once, however many units it takes")
 	for Row in [[0.001, 1000, 1], [0.0015, 1000, 1.5], [2, 1, 2], [0.0000001, 1, 0]] {
 		AssertEqual(Row[3], _ValueCheckScaled(Row[1], Row[2]))
 		AssertEqual(Row[3] == 1.5 ? "Float" : "Integer", Type(_ValueCheckScaled(Row[1], Row[2])), "a whole bound is shown whole")

@@ -13,7 +13,7 @@
 #Include %A_LineFile%\..\..\..\..\..\..\unit\core\fs\scratch_folder.ahk
 
 ; Texts several lines share.
-class _DSSPiece {
+class __DSSPiece {
 	static Watched := "watch(HOME\tree,1,27) timer(_DevSourceWatcherTick,1000) I<Developer source watcher started on HOME\tree (4 file(s)); Git operations are read in "
 	static Held := "S<Holding the reload while a Git operation rewrites the tree (index.lock)…>"
 	static Four := " / - files 4 burst "
@@ -21,7 +21,7 @@ class _DSSPiece {
 }
 
 ; The clone and its Git folder.
-__DSS_Clone() {
+___DSS_Clone() {
 	return ["name, a number", "raised Error identifiers.json names no dev_source.environment |",
 		"name, absent", "raised UnsetItemError Item has no value. at Given [dev_source] |",
 		"name, empty", "raised Error identifiers.json names no dev_source.environment |",
@@ -56,6 +56,7 @@ __DSS_Clone() {
 		"Git file to a file", "raised Error The gitdir of the developer clone does not exist: HOME\clone\..\work\HEAD |",
 		"no operation", "- |",
 		"operation nowhere", "- |",
+		"operation nowhere, with every file there", "- |",
 		"operation index.lock", "index.lock |",
 		"operation MERGE_HEAD", "MERGE_HEAD |",
 		"operation CHERRY_PICK_HEAD", "CHERRY_PICK_HEAD |",
@@ -73,8 +74,8 @@ __DSS_Clone() {
 }
 
 ; The files watched.
-__DSS_Watch() {
-	P := _DSSPiece
+___DSS_Watch() {
+	P := __DSSPiece
 	return ["watch", "watching files 4 burst 0 last 0 held '' since 0 said 0 | " . P.Watched . "HOME\work.>",
 		"watch without watch1", "watching files 4 burst 0 last 0 held '' since 0 said 0 | timer(_DevSourceWatcherTick,1000) I<Developer source watcher started on HOME\tree (4 file(s)); Git operations are read in HOME\work.>",
 		"watch without watch1 raising", "raised Error no watch1 |",
@@ -105,10 +106,10 @@ __DSS_Watch() {
 		"stop held", "- idle | timer(_DevSourceWatcherTick,0) unwatch(notice) W<Developer source watcher stopped while a Git operation (index.lock) held its reload.> " . P.Stop]
 }
 
-__DSS_In(Folder) {
-	Expected := __DSS_Clone()
-	Expected.Push(__DSS_Watch()*)
+___DSS_In(Folder) {
+	Expected := ___DSS_Clone()
+	Expected.Push(___DSS_Watch()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\lifecycle\dev_source_body.ahk", '"' . Folder . '"'))
 }
-__DSS_All() => CoreScratchFolder(__DSS_In)
-Test("developer source: one save gives one reload, never while Git rewrites the tree (developer-source)", __DSS_All)
+___DSS_All() => CoreScratchFolder(___DSS_In)
+Test("developer source: one save gives one reload, never while Git rewrites the tree (developer-source)", ___DSS_All)

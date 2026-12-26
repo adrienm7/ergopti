@@ -156,9 +156,7 @@ LLM_AuxRetryCleanupDebt() {
 	finally Critical(PreviousCritical)
 	for DebtId, Record in Snapshot
 		_LLM_AuxRetryCleanupRecord(DebtId, Record)
-	PreviousCritical := Critical("On")
-	try return _LLM_AuxCleanupDebt.Count = 0
-	finally Critical(PreviousCritical)
+	return _LLM_AuxCleanupDebt.Count = 0
 }
 
 _LLM_AuxCleanupOwner(Owner, CancelWork := true) {
@@ -252,8 +250,7 @@ LLM_AuxBegin(Kind, Context := 0) {
 			Owner["origin_custody"] := Context["origin_custody"]
 		_LLM_AuxOwners[Kind] := Owner
 	} finally Critical(PreviousCritical)
-	if Retired is Map
-		_LLM_AuxCleanupOwner(Retired, true)
+	_LLM_AuxCleanupOwner(Retired, true)
 	return Owner
 }
 

@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_machine_and_start.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_machine_and_start.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Machine State and Start (Linux)

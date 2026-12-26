@@ -427,6 +427,118 @@
 			"cmd": "node",
 			"args": ["tools/test/test-macos-applescripts.cjs"],
 			"repro": "node tools/test/test-macos-applescripts.cjs"
+		},
+		{
+			"id": "linux-native-module-admission",
+			"ordinal": 1143,
+			"name": "Linux native modules are admitted or refused before the daemon starts",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-native-module-admission.cjs"],
+			"repro": "npm run test:linux-native-module-admission"
+		},
+		{
+			"id": "linux-install-helpers",
+			"ordinal": 1145,
+			"name": "Linux install helpers resolve the config base, copy the registry, probe sources and stop sessions",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-install-helpers.cjs"],
+			"repro": "npm run test:linux-install-helpers"
+		},
+		{
+			"id": "linux-native-luv-build",
+			"ordinal": 1147,
+			"name": "Linux native luv is published only after its pinned source is verified and probed",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-native-luv-build.cjs"],
+			"repro": "npm run test:linux-native-luv-build"
+		},
+		{
+			"id": "linux-xkb-helpers",
+			"ordinal": 1149,
+			"name": "Linux XKB helpers are staged whole and any failed step is reported",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-xkb-helpers.cjs"],
+			"repro": "npm run test:linux-xkb-helpers"
+		},
+		{
+			"id": "linux-canonical-pack-refusals",
+			"ordinal": 1151,
+			"name": "Linux canonical pack migration refuses on doubt and records only what it finished",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-canonical-pack-refusals.cjs"],
+			"repro": "npm run test:linux-canonical-pack-refusals"
+		},
+		{
+			"id": "linux-ownership-refusals",
+			"ordinal": 1153,
+			"name": "Linux ownership receipt refuses a doubtful payload and leaves nothing behind",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-ownership-refusals.cjs"],
+			"repro": "npm run test:linux-ownership-refusals"
+		},
+		{
+			"id": "linux-start-at-login-refusals",
+			"ordinal": 1155,
+			"name": "Linux login startup leaves what it did not write",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-start-at-login-refusals.cjs"],
+			"repro": "npm run test:linux-start-at-login-refusals"
+		},
+		{
+			"id": "linux-start-at-login-recovery",
+			"ordinal": 1157,
+			"name": "Linux login startup restores a failed change and migrates the former entry",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-start-at-login-recovery.cjs"],
+			"repro": "npm run test:linux-start-at-login-recovery"
+		},
+		{
+			"id": "linux-public-names-refusals",
+			"ordinal": 1159,
+			"name": "Linux public names migration changes nothing it cannot prove its own",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-public-names-refusals.cjs"],
+			"repro": "npm run test:linux-public-names-refusals"
+		},
+		{
+			"id": "linux-desktop-entry",
+			"ordinal": 1161,
+			"name": "Linux desktop entries decode back to their path and are owned only without doubt",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-desktop-entry.cjs"],
+			"repro": "npm run test:linux-desktop-entry"
+		},
+		{
+			"id": "linux-setup-permissions",
+			"ordinal": 1163,
+			"name": "Linux permission setup enrolls desktop sessions only and keeps the administrator's files",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-setup-permissions.cjs"],
+			"repro": "npm run test:linux-setup-permissions"
+		},
+		{
+			"id": "linux-launcher-start",
+			"ordinal": 1165,
+			"name": "Linux launcher hands the bare tray request to the unit and takes the lock from no other application",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-launcher-start.cjs"],
+			"repro": "npm run test:linux-launcher-start"
+		},
+		{
+			"id": "linux-launcher-permissions",
+			"ordinal": 1167,
+			"name": "Linux launcher asks for input groups once and tells the daemon what is missing",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-launcher-permissions.cjs"],
+			"repro": "npm run test:linux-launcher-permissions"
+		},
+		{
+			"id": "linux-read-failures",
+			"ordinal": 1169,
+			"name": "Linux shell read loops end when a read fails on an error",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-read-failures.cjs"],
+			"repro": "npm run test:linux-read-failures"
 		}
 	]
 }

@@ -303,3 +303,67 @@ _INTS_UnreadableClipboardIsReported() {
 }
 Test("text sender: an unreadable clipboard refuses the paste and tells the caller",
 	_INTS_UnreadableClipboardIsReported)
+
+_INTS_ModifierSpellings() {
+	Sent := []
+	Text := _INTS_LogOf(() => Sent := _INTS_WithSender(() => (TextPressKey("a", 0), TextPressKey("a", "Ctrl Shift"),
+		TextPressKey("a", "Ctrl  Shift"))))
+	AssertEqual(3, Sent.Length)
+	AssertEqual("{a}", Sent[1], "a modifier that is not text adds no modifier")
+	AssertEqual(Sent[2], Sent[3], "a doubled space is not a modifier")
+	AssertFalse(InStr(Text, "unknown modifier token"), "and neither is reported as an unknown one")
+}
+Test("text sender: only named modifiers are pressed with a key (text-sender-modifiers)", _INTS_ModifierSpellings)
+
+_INTS_PlainSuccessRunsNoFinalizer() {
+	Results := []
+	Text := _INTS_LogOf(() => _INTS_WithSender(() => _INTS_Direct(Results, (*) => true)))
+	AssertTrue(Results[1]["ok"])
+	AssertFalse(InStr(Text, "finalizer failed"), "an injection without a finalizer runs none")
+}
+Test("text sender: a success without a finalizer reports no finalizer failure (text-sender-finalizer)",
+	_INTS_PlainSuccessRunsNoFinalizer)
+
+_INTS_ShiftAlone() {
+	try {
+		SendInput("{LShift down}")
+		AssertEqual(2, _TextSenderReadClipboardDiagnosticState()["logical"], "Shift alone counts 2")
+	} finally SendInput("{LShift up}")
+}
+Test("text sender: the diagnostic names the held modifiers one by one (text-sender-diagnostic)", _INTS_ShiftAlone)
+
+; Runs Body with the typed-output observer recorded; returns what it was told.
+_INTS_Observed(Body) {
+	Told := []
+	CapsWordAutoOffObserveOutput.DefineProp("Call", {Call: (Self, Text) => Told.Push(Text)})
+	try Body.Call()
+	finally CapsWordAutoOffObserveOutput.DeleteProp("Call")
+	return Told
+}
+
+_INTS_FailedTextIsNotTyped() {
+	global _AHK_SendText
+	Saved := _AHK_SendText
+	Results := []
+	try {
+		_AHK_SendText := _INTS_Fail
+		Told := _INTS_Observed(() => TextSend("abc", Map(), _INTS_Result.Bind(Results)))
+		AssertFalse(Results[1]["ok"])
+		AssertEqual(0, Told.Length, "text that never went out is not reported as typed")
+		_AHK_SendText := (*) => 0
+		Told := _INTS_Observed(() => TextSend("abc", Map(), _INTS_Result.Bind(Results)))
+		AssertEqual(1, Told.Length)
+		AssertEqual("abc", Told[1])
+	} finally _AHK_SendText := Saved
+}
+Test("text sender: only text that went out is reported as typed (text-sender-report)", _INTS_FailedTextIsNotTyped)
+
+_INTS_EraseAndNoCallback() {
+	Sent := []
+	Text := _INTS_LogOf(() => Sent := _INTS_WithSender(
+		() => (AssertTrue(TextEraseChars(2), "an erase that went out succeeds"), TextSend("x", Map(), 0))))
+	AssertEqual("{Backspace}", Sent[1])
+	AssertEqual("{Backspace}", Sent[2])
+	AssertFalse(InStr(Text, "callback"), "a send with no completion callback reports no callback failure")
+}
+Test("text sender: an erase succeeds and a send needs no callback (text-sender-erase)", _INTS_EraseAndNoCallback)

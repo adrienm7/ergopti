@@ -1,0 +1,507 @@
+file	line	state	operator	original	replacement
+{ergoptia.windows}/apps/ui/menu/apps.ahk	54	killed-by-later-test	condition	Env["locale"] != ""	(true)
+{ergoptia.windows}/apps/ui/menu/apps.ahk	54	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/apps/ui/menu/apps.ahk	67	killed-by-later-test	return	Map("compiled", A_IsCompiled, "script_path", A_ScriptFullPath, "ahk_path", A_AhkPath,\n\t\t"entry", A_ScriptDir . "\apps\bundled_app_entry.ahk",\n\t\t"locales_d	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	67	killed-by-later-test	string	"ahk_path"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	67	killed-by-later-test	string	"compiled"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	67	killed-by-later-test	string	"script_path"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	68	killed-by-later-test	string	"\apps\bundled_app_entry.ahk"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	68	killed-by-later-test	string	"entry"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	69	killed-by-later-test	string	"\core\i18n\data\locales"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	69	killed-by-later-test	string	"locale"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	69	killed-by-later-test	string	"locales_dir"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	80	equivalent-recorded	number	0	1
+{ergoptia.windows}/apps/ui/menu/apps.ahk	80	equivalent-recorded	number	0	1
+{ergoptia.windows}/apps/ui/menu/apps.ahk	80	equivalent-recorded	number	0	1
+{ergoptia.windows}/apps/ui/menu/apps.ahk	81	killed-by-later-test	condition	!IsObject(Env)	(false)
+{ergoptia.windows}/apps/ui/menu/apps.ahk	84	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/apps/ui/menu/apps.ahk	84	killed-by-later-test	condition	App.Get("send_to", false)	(true)
+{ergoptia.windows}/apps/ui/menu/apps.ahk	88	killed-by-later-test	string	"description"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	96	killed-by-later-test	statement	LoggerInfo("Menu", "Opening bundled app '{1}'…", App["name"])	
+{ergoptia.windows}/apps/ui/menu/apps.ahk	100	killed-by-later-test	statement	LoggerError("Menu", "Bundled app '{1}' could not start: {2}", App["name"], Err.Message)	
+{ergoptia.windows}/apps/ui/menu/apps.ahk	101	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/apps/ui/menu/apps.ahk	134	equivalent-recorded	number	0	1
+{ergoptia.windows}/apps/ui/menu/apps.ahk	141	killed-by-later-test	condition	!FileExist(Path)	(false)
+{ergoptia.windows}/apps/ui/menu/apps.ahk	142	killed-by-later-test	string	" is missing"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	142	killed-by-later-test	string	"the file "	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	143	equivalent-recorded	number	49	50
+{ergoptia.windows}/apps/ui/menu/apps.ahk	144	killed-by-later-test	string	" h"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	144	killed-by-later-test	string	"w"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	146	killed-by-later-test	string	"no icon could be read from "	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	170	killed-by-later-test	condition	Handle && ImageType != 1	(false)
+{ergoptia.windows}/apps/ui/menu/apps.ahk	171	killed-by-later-test	string	" was read as image type "	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	171	killed-by-later-test	string	", not as an icon"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	205	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/apps/ui/menu/apps.ahk	205	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/apps/ui/menu/apps.ahk	205	equivalent-recorded	string	"Applications"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	205	killed-by-later-test	return	MenuRenderer_Build("apps_menu", "Applications", "", "", Map("apps_installed", (*) => BundledApps_Rows()))	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	205	killed-by-later-test	string	"apps_installed"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	205	killed-by-later-test	string	"apps_menu"	""
+{ergoptia.windows}/apps/ui/menu/apps.ahk	210	killed-by-later-test	statement	TrayMenuStage_Add(t("menu.apps.title"), _MI_BuildAppsMenu())	
+{ergoptia.windows}/apps/ui/menu/apps.ahk	210	killed-by-later-test	string	"menu.apps.title"	""
+{ergoptia.windows}/dictionary/menu_rows.ahk	50	equivalent-recorded	number	0	1
+{ergoptia.windows}/dictionary/menu_rows.ahk	52	killed-by-later-test	condition	!IsSet(Available)	(true)
+{ergoptia.windows}/dictionary/menu_rows.ahk	58	killed-by-later-test	condition	!IsSet(DisabledApps)	(false)
+{ergoptia.windows}/dictionary/menu_rows.ahk	59	killed-by-later-test	assignment	DisabledApps := _DictionaryLayer_List(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS)	
+{ergoptia.windows}/dictionary/menu_rows.ahk	60	killed-by-later-test	condition	!HasMethod(WriteFn, "Call")	(false)
+{ergoptia.windows}/dictionary/menu_rows.ahk	67	killed-by-later-test	string	", "	""
+{ergoptia.windows}/dictionary/menu_rows.ahk	68	killed-by-later-test	string	"label"	""
+{ergoptia.windows}/onboarding/engine/import_request.ahk	54	killed-by-later-test	statement	LoggerError("Onboarding", "The pending import could not be cleared, so it is not opened.")	
+{ergoptia.windows}/onboarding/engine/import_request.ahk	67	killed-by-later-test	statement	LoggerStart("Onboarding", "Opening the import asked for in the setup wizard…")	
+{ergoptia.windows}/onboarding/engine/import_request.ahk	69	killed-by-later-test	statement	LoggerSuccess("Onboarding", "Import dialog opened.")	
+{ergoptia.windows}/onboarding/engine/import_request.ahk	72	killed-by-later-test	statement	LoggerError("Onboarding", "The import dialog asked for in the setup wizard could not be opened.")	
+{ergoptia.windows}/onboarding/ui/answers.ahk	139	cached-verdict-unchecked	-	choice" 	""
+{ergoptia.windows}/onboarding/ui/core.ahk	60	killed-by-later-test	logic	and	or
+{ergoptia.windows}/onboarding/ui/core.ahk	60	killed-by-later-test	return	IsSet(_OB_ALTGR_PASSTHROUGH) and _OB_ALTGR_PASSTHROUGH	""
+{ergoptia.windows}/onboarding/ui/core.ahk	84	killed-by-later-test	condition	FileExist(ConfigurationFile)	(false)
+{ergoptia.windows}/onboarding/ui/core.ahk	84	killed-by-later-test	condition	FileExist(ConfigurationFile)	(true)
+{ergoptia.windows}/onboarding/ui/core.ahk	87	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/onboarding/ui/core.ahk	91	killed-by-later-test	condition	!_Onboarding_TryWeb()	(false)
+{ergoptia.windows}/onboarding/ui/core.ahk	91	killed-by-later-test	condition	!_Onboarding_TryWeb()	(true)
+{ergoptia.windows}/onboarding/ui/core.ahk	91	killed-by-later-test	negation	!	
+{ergoptia.windows}/onboarding/ui/core.ahk	92	killed-by-later-test	statement	_Onboarding_ShowError("onboarding.error.open_failed")	
+{ergoptia.windows}/onboarding/ui/core.ahk	92	killed-by-later-test	string	"onboarding.error.open_failed"	""
+{ergoptia.windows}/onboarding/ui/core.ahk	93	killed-by-later-test	number	1	2
+{ergoptia.windows}/onboarding/ui/core.ahk	93	killed-by-later-test	statement	ExitApp(1)	
+{ergoptia.windows}/onboarding/ui/core.ahk	98	killed-by-later-test	comparison	!=	=
+{ergoptia.windows}/onboarding/ui/core.ahk	98	killed-by-later-test	condition	(_ob_gui != 0)	(false)
+{ergoptia.windows}/onboarding/ui/core.ahk	98	killed-by-later-test	number	0	1
+{ergoptia.windows}/onboarding/ui/core.ahk	99	killed-by-later-test	statement	Sleep(TimingsGet("ui", "onboarding_poll_ms"))	
+{ergoptia.windows}/onboarding/ui/core.ahk	99	killed-by-later-test	string	"onboarding_poll_ms"	""
+{ergoptia.windows}/onboarding/ui/core.ahk	99	killed-by-later-test	string	"ui"	""
+{ergoptia.windows}/onboarding/ui/core.ahk	103	killed-by-later-test	number	0	1
+{ergoptia.windows}/onboarding/ui/core.ahk	103	killed-by-later-test	statement	ExitApp(0)	
+{ergoptia.windows}/onboarding/ui/core.ahk	116	killed-by-later-test	condition	!_Onboarding_TryWeb()	(false)
+{ergoptia.windows}/onboarding/ui/core.ahk	116	killed-by-later-test	condition	!_Onboarding_TryWeb()	(true)
+{ergoptia.windows}/onboarding/ui/core.ahk	116	killed-by-later-test	negation	!	
+{ergoptia.windows}/onboarding/ui/core.ahk	117	killed-by-later-test	statement	_Onboarding_ShowError("onboarding.error.open_failed")	
+{ergoptia.windows}/onboarding/ui/core.ahk	117	killed-by-later-test	string	"onboarding.error.open_failed"	""
+{ergoptia.windows}/onboarding/ui/finish.ahk	45	survived	condition	!(ExpectedOld is Map)	(false)
+{ergoptia.windows}/onboarding/ui/finish.ahk	46	survived	string	"' could not be verified"	""
+{ergoptia.windows}/onboarding/ui/finish.ahk	46	survived	string	"the bytes of '"	""
+{ergoptia.windows}/onboarding/ui/finish.ahk	53	survived	condition	(Backup != "")	(false)
+{ergoptia.windows}/onboarding/ui/finish.ahk	88	survived	statement	LoggerInfo("Onboarding", "'{1}' is kept: the wizard never replaces a layer file.", Path)	
+{ergoptia.windows}/onboarding/ui/finish.ahk	337	survived	string	"absent"	""
+{ergoptia.windows}/onboarding/ui/finish.ahk	339	survived	statement	ConfigTransitionLogFailure("OnboardingRollback", RollbackResult)	
+{ergoptia.windows}/onboarding/ui/finish.ahk	339	survived	string	"OnboardingRollback"	""
+{ergoptia.windows}/onboarding/ui/finish.ahk	348	survived	statement	LoggerError("Onboarding", "Onboarding commit failed ({1}).", Key)	
+{ergoptia.windows}/onboarding/ui/finish.ahk	361	survived	string	"Icon!"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	39	survived	number	0	1
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	41	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	41	survived	comparison	||	&&
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	41	survived	condition	!(Candidate is Map) || !Candidate.Get("starting", false)	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	42	survived	string	"Onboarding gesture reservation requires a starting candidate."	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	43	survived	string	"On"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	45	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	51	survived	string	"gestures"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	51	survived	string	"worker_result_poll_ms"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	61	survived	string	"On"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	64	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	66	survived	assignment	_OnboardingGestureJob["done"] := 0	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	66	survived	string	"done"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	75	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	75	survived	condition	_OnboardingGestureJob.Get("starting", false)	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	75	survived	string	"starting"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	77	survived	condition	_OnboardingGestureJob["pid"]	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	77	survived	condition	_OnboardingGestureJob["pid"]	(true)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	80	survived	condition	FileExist(_OnboardingGestureJob["result"])	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	80	survived	condition	FileExist(_OnboardingGestureJob["result"])	(true)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	81	survived	string	"epoch"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	82	survived	condition	ProcessExist(_OnboardingGestureJob["pid"])	(true)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	85	survived	statement	_Onboarding_PollGestureAuto(_OnboardingGestureJob["epoch"])	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	85	survived	string	"epoch"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	86	survived	condition	_OnboardingGestureJob["pid"]	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	86	survived	condition	_OnboardingGestureJob["pid"]	(true)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	86	survived	string	"pid"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	87	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	100	survived	condition	TouchpadRegistrySkipsDeviceRestart(OnDone)	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	101	survived	boolean	true	false
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	104	survived	string	".ps1"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	106	survived	number	0	1
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	110	survived	statement	LoggerError("Onboarding", "Could not arm gesture auto-config completion: {1}.", err.Message)	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	111	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	113	survived	condition	!Reserved	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	114	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	116	survived	statement	FSDelete(ResultPath . ".stage")	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	116	survived	string	".stage"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	118	survived	condition	!FSWrite(ScriptPath, Chr(0xFEFF) . _GestureRestartBuildPsScript(ResultPath))	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	118	survived	number	0xFEFF	65280
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	119	survived	statement	_Onboarding_AbortGestureAutoReservation(Epoch)	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	120	survived	statement	LoggerError("Onboarding", "Could not write gesture PS script.")	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	121	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	123	survived	assignment	Pid := 0	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	123	survived	number	0	1
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	126	survived	statement	FSDelete(ScriptPath)	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	128	survived	statement	LoggerError("Onboarding", "Gesture auto-config launch failed: {1}.", err.Message)	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	131	survived	string	"On"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	133	survived	condition	(_OnboardingGestureJob["epoch"] != Epoch\n\t\t\t\t|| !_OnboardingGestureJob.Get("starting", false))	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	134	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	134	survived	comparison	||	&&
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	135	survived	string	"Onboarding gesture reservation was lost before PID publication."	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	148	survived	boolean	false	true
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	148	survived	condition	_OnboardingGestureJob.Get("starting", false)	(false)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	148	survived	string	"starting"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	149	survived	sign	-	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	149	survived	statement	SetTimer(_Onboarding_PollGestureAuto.Bind(Epoch), -TimingsGet("gestures", "worker_result_poll_ms"))	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	149	survived	string	"gestures"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	149	survived	string	"worker_result_poll_ms"	""
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	158	survived	sign	-	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	158	survived	statement	SetTimer(_Onboarding_PollGestureAuto.Bind(Epoch), -TimingsGet("gestures", "worker_result_poll_ms"))	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	170	survived	statement	FSDelete(_OnboardingGestureJob["script"])	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	171	survived	statement	FSDelete(_OnboardingGestureJob["result"])	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	175	survived	condition	IsObject(Done)	(true)
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	188	survived	statement	LoggerError("Onboarding", "Gesture auto-config result missing.")	
+{ergoptia.windows}/onboarding/ui/gesture_registration.ahk	193	survived	statement	LoggerWarn("Onboarding", "Gesture auto-config returned invalid/failing result: {1}.", Result)	
+{ergoptia.windows}/onboarding/ui/webview.ahk	70	cached-verdict-unchecked	-	alse\n	true
+{ergoptia.windows}/onboarding/ui/webview.ahk	148	cached-verdict-unchecked	-	.MarginX   := 0\n	
+{ergoptia.windows}/onboarding/ui/webview.ahk	162	cached-verdict-unchecked	-	On")	""
+{ergoptia.windows}/onboarding/ui/webview.ahk	320	cached-verdict-unchecked	-	registerGesturesManual")	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	144	survived	number	0	1
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	145	survived	number	0	1
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	148	survived	string	"'"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	148	survived	string	"feature '"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	161	survived	number	0	1
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	161	survived	number	0	1
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	165	survived	string	"the feature batch"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	176	survived	statement	LoggerWarn("FeatureIO", "{1}: unresolved v2 path '{2}' — skipped.",\n\t\t\tWriterName, V2Path)	
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	178	survived	boolean	false	true
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	195	survived	number	0	1
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	195	survived	string	"prop"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	197	survived	string	"WriteFeatureV2"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	198	survived	condition	!(Candidate is Object)	(false)
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	199	survived	boolean	false	true
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	214	survived	string	"prop"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	214	survived	string	"prop"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	216	survived	string	"WriteFeatureBatchV2"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	224	survived	return	{ noop: true }	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	251	survived	string	"prop"	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	255	survived	string	"A desired feature path could not resolve: "	""
+{ergoptia.windows}/settings/engine/preferences/feature_io.ahk	274	survived	string	"On"	""
+{ergoptia.windows}/settings/engine/preferences/personal_features.ahk	126	killed-by-later-test	string	"The personal shortcut inventory is already sealed."	""
+{ergoptia.windows}/settings/engine/preferences/personal_features.ahk	137	killed-by-later-test	string	", "	""
+{ergoptia.windows}/settings/engine/publication/registry_cache.ahk	45	cached-verdict-unchecked	-	 	-
+{ergoptia.windows}/settings/engine/publication/registry_cache.ahk	178	cached-verdict-unchecked	-	BUNDLE_VERSION")	""
+{ergoptia.windows}/settings/engine/publication/registry_cache.ahk	328	cached-verdict-unchecked	-	oggerWarn("ConfigMigration", "Registry cache could not be pu	
+{ergoptia.windows}/settings/engine/publication/write_lease.ahk	405	cached-verdict-unchecked	-	| 	&&
+{ergoptia.windows}/settings/engine/registry.ahk	91	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	96	survived	statement	LoggerDebug("registry", "Reg_ReadDword failed — {1}\{2}: {3}", keyPath, valueName, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	112	survived	comparison	||	&&
+{ergoptia.windows}/settings/engine/registry.ahk	112	survived	string	"i)^[0-9a-f]*\z"	""
+{ergoptia.windows}/settings/engine/registry.ahk	113	survived	string	"Registry binary data must be hexadecimal text."	""
+{ergoptia.windows}/settings/engine/registry.ahk	114	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	119	survived	statement	LoggerDebug("registry", "Reg_ReadBinary failed — {1}\{2}: {3}", keyPath, valueName, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	144	survived	statement	LoggerDebug("registry", "Reg_WriteDword: {1}\{2} = {3}.", keyPath, valueName, value)	
+{ergoptia.windows}/settings/engine/registry.ahk	147	survived	statement	LoggerError("registry", "Reg_WriteDword failed — {1}\{2} = {3}: {4}", keyPath, valueName, value, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	163	survived	statement	LoggerDebug("registry", "Reg_WriteString: {1}\{2} = '{3}'.", keyPath, valueName, value)	
+{ergoptia.windows}/settings/engine/registry.ahk	166	survived	statement	LoggerError("registry", "Reg_WriteString failed — {1}\{2}: {3}", keyPath, valueName, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	182	survived	statement	LoggerDebug("registry", "Reg_WriteExpandString: {1}\{2}.", keyPath, valueName)	
+{ergoptia.windows}/settings/engine/registry.ahk	185	survived	statement	LoggerError("registry", "Reg_WriteExpandString failed — {1}\{2}: {3}", keyPath, valueName, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	200	survived	condition	!(buf is Buffer)	(false)
+{ergoptia.windows}/settings/engine/registry.ahk	201	survived	string	"Registry binary writes require a Buffer."	""
+{ergoptia.windows}/settings/engine/registry.ahk	206	survived	statement	LoggerDebug("registry", "Reg_WriteBinary: {1}\{2} ({3} bytes).", keyPath, valueName, buf.Size)	
+{ergoptia.windows}/settings/engine/registry.ahk	209	survived	statement	LoggerError("registry", "Reg_WriteBinary failed — {1}\{2}: {3}", keyPath, valueName, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	234	survived	statement	LoggerDebug("registry", "Reg_DeleteValue: {1}\{2}.", keyPath, valueName)	
+{ergoptia.windows}/settings/engine/registry.ahk	243	survived	condition	(e.Number = 2)	(true)
+{ergoptia.windows}/settings/engine/registry.ahk	245	survived	statement	LoggerError("registry", "Reg_DeleteValue failed — {1}\{2}: {3}", keyPath, valueName, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	246	survived	boolean	false	true
+{ergoptia.windows}/settings/engine/registry.ahk	259	survived	statement	LoggerDebug("registry", "Reg_DeleteKey: {1}.", keyPath)	
+{ergoptia.windows}/settings/engine/registry.ahk	264	survived	condition	(e.Number = 2)	(true)
+{ergoptia.windows}/settings/engine/registry.ahk	266	survived	statement	LoggerError("registry", "Reg_DeleteKey failed — {1}: {2}", keyPath, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	267	survived	boolean	false	true
+{ergoptia.windows}/settings/engine/registry.ahk	290	survived	string	"V"	""
+{ergoptia.windows}/settings/engine/registry.ahk	298	survived	statement	results.Push({ name: name, type: type, data: "" })	
+{ergoptia.windows}/settings/engine/registry.ahk	298	survived	string	""	"mutated"
+{ergoptia.windows}/settings/engine/registry.ahk	302	survived	statement	LoggerDebug("registry", "Reg_EnumValues failed — {1}: {2}", keyPath, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	318	survived	string	""	"mutated"
+{ergoptia.windows}/settings/engine/registry.ahk	319	survived	number	2147483647	2147483648
+{ergoptia.windows}/settings/engine/registry.ahk	319	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	320	survived	number	2147483646	2147483647
+{ergoptia.windows}/settings/engine/registry.ahk	320	survived	number	2147483646	2147483647
+{ergoptia.windows}/settings/engine/registry.ahk	320	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	320	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	321	survived	number	2147483648	2147483649
+{ergoptia.windows}/settings/engine/registry.ahk	321	survived	number	2147483648	2147483649
+{ergoptia.windows}/settings/engine/registry.ahk	321	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	321	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	322	survived	number	2147483645	2147483646
+{ergoptia.windows}/settings/engine/registry.ahk	322	survived	number	2147483645	2147483646
+{ergoptia.windows}/settings/engine/registry.ahk	322	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	322	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	323	survived	number	2147483643	2147483644
+{ergoptia.windows}/settings/engine/registry.ahk	323	survived	sign	-	
+{ergoptia.windows}/settings/engine/registry.ahk	324	survived	condition	!Roots.Has(RootName)	(false)
+{ergoptia.windows}/settings/engine/registry.ahk	326	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	330	survived	boolean	false	true
+{ergoptia.windows}/settings/engine/registry.ahk	332	survived	number	3	4
+{ergoptia.windows}/settings/engine/registry.ahk	333	survived	boolean	false	true
+{ergoptia.windows}/settings/engine/registry.ahk	335	survived	number	256	257
+{ergoptia.windows}/settings/engine/registry.ahk	336	survived	arithmetic	*	/
+{ergoptia.windows}/settings/engine/registry.ahk	336	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	349	survived	comparison	>=	>
+{ergoptia.windows}/settings/engine/registry.ahk	349	survived	condition	Capacity >= 16384	(false)
+{ergoptia.windows}/settings/engine/registry.ahk	349	survived	number	16384	16385
+{ergoptia.windows}/settings/engine/registry.ahk	351	survived	arithmetic	*	/
+{ergoptia.windows}/settings/engine/registry.ahk	351	survived	arithmetic	+	-
+{ergoptia.windows}/settings/engine/registry.ahk	351	survived	number	1	2
+{ergoptia.windows}/settings/engine/registry.ahk	351	survived	number	16384	16385
+{ergoptia.windows}/settings/engine/registry.ahk	351	survived	number	2	3
+{ergoptia.windows}/settings/engine/registry.ahk	352	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	355	survived	comparison	>=	>
+{ergoptia.windows}/settings/engine/registry.ahk	355	survived	comparison	||	&&
+{ergoptia.windows}/settings/engine/registry.ahk	355	survived	condition	Status != 0 || Characters >= Capacity	(false)
+{ergoptia.windows}/settings/engine/registry.ahk	362	survived	number	1	2
+{ergoptia.windows}/settings/engine/registry.ahk	373	survived	assignment	Complete := false	
+{ergoptia.windows}/settings/engine/registry.ahk	373	survived	boolean	false	true
+{ergoptia.windows}/settings/engine/registry.ahk	396	survived	statement	LoggerDebug("registry", "Reg_EnumSubKeys failed — {1}: {2}", keyPath, e.Message)	
+{ergoptia.windows}/settings/engine/registry.ahk	411	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	412	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	413	survived	number	0x80000001	2147483650
+{ergoptia.windows}/settings/engine/registry.ahk	413	survived	string	"HKEY_CURRENT_USER"	""
+{ergoptia.windows}/settings/engine/registry.ahk	414	survived	number	0x80000002	2147483651
+{ergoptia.windows}/settings/engine/registry.ahk	414	survived	string	"HKLM"	""
+{ergoptia.windows}/settings/engine/registry.ahk	415	survived	number	0x80000000	2147483649
+{ergoptia.windows}/settings/engine/registry.ahk	415	survived	number	0x80000000	2147483649
+{ergoptia.windows}/settings/engine/registry.ahk	415	survived	string	"HKCR"	""
+{ergoptia.windows}/settings/engine/registry.ahk	415	survived	string	"HKEY_CLASSES_ROOT"	""
+{ergoptia.windows}/settings/engine/registry.ahk	416	survived	number	0x80000003	2147483652
+{ergoptia.windows}/settings/engine/registry.ahk	416	survived	string	"HKU"	""
+{ergoptia.windows}/settings/engine/registry.ahk	417	survived	number	0x80000005	2147483654
+{ergoptia.windows}/settings/engine/registry.ahk	417	survived	number	0x80000005	2147483654
+{ergoptia.windows}/settings/engine/registry.ahk	417	survived	string	"HKCC"	""
+{ergoptia.windows}/settings/engine/registry.ahk	417	survived	string	"HKEY_CURRENT_CONFIG"	""
+{ergoptia.windows}/settings/engine/registry.ahk	419	survived	statement	LoggerWarn("registry", "Reg_KeyExists received an unknown registry root: {1}.", RootName)	
+{ergoptia.windows}/settings/engine/registry.ahk	422	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	424	survived	number	0	1
+{ergoptia.windows}/settings/engine/registry.ahk	424	survived	number	0x0001	2
+{ergoptia.windows}/settings/engine/registry.ahk	426	survived	statement	DllCall("Advapi32\RegCloseKey", "Ptr", Handle, "UInt")	
+{ergoptia.windows}/settings/engine/registry.ahk	426	survived	string	"Advapi32\RegCloseKey"	""
+{ergoptia.windows}/settings/engine/registry.ahk	426	survived	string	"Ptr"	""
+{ergoptia.windows}/settings/engine/registry.ahk	426	survived	string	"UInt"	""
+{ergoptia.windows}/settings/engine/registry.ahk	429	survived	number	3	4
+{ergoptia.windows}/settings/engine/scope/scope.ahk	25	cached-verdict-unchecked	-	| 	&&
+{ergoptia.windows}/settings/engine/scope/scope.ahk	36	cached-verdict-unchecked	-	This scope does not declare a separate-file preset.")	""
+{ergoptia.windows}/settings/engine/scope/scope.ahk	85	cached-verdict-unchecked	-	(Node is Map) || !Node.Has(Part)\n	(false)
+{ergoptia.windows}/settings/engine/scope/scope.ahk	150	cached-verdict-unchecked	-	A scope row names no runtime setting: [" 	""
+{ergoptia.windows}/settings/engine/scope/scope.ahk	157	cached-verdict-unchecked	-	]." 	""
+{ergoptia.windows}/settings/engine/scope/scope.ahk	234	cached-verdict-unchecked	-	ConfigTransitionResultIs(Settled, "recovered_new")\n	(true)
+{ergoptia.windows}/settings/engine/scope/scope.ahk	268	cached-verdict-unchecked	-	((LiveFn is Integer) && LiveFn == 0) && !HasMethod(LiveFn, "	(false)
+{ergoptia.windows}/settings/engine/scope/scope.ahk	293	cached-verdict-unchecked	-	esolution := Map("status", "fatal", "kind", "rollback_threw"	
+{ergoptia.windows}/settings/engine/scope/scope.ahk	343	cached-verdict-unchecked	-	 	1
+{ergoptia.windows}/settings/engine/scope/scope.ahk	395	cached-verdict-unchecked	-	detail"]	""
+{ergoptia.windows}/settings/engine/scope/scope.ahk	406	cached-verdict-unchecked	-	eceipt["status"] := "committed"\n	
+{ergoptia.windows}/settings/engine/scope/scope.ahk	588	cached-verdict-unchecked	-	yyyyMMdd-HHmmss")	""
+{ergoptia.windows}/settings/engine/send_input_parameter.ahk	52	cached-verdict-unchecked	-	FSExists(Path)\n	(false)
+{ergoptia.windows}/settings/engine/send_input_parameter.ahk	289	cached-verdict-unchecked	-	A hotstring output must be a string.")	""
+{ergoptia.windows}/settings/engine/send_input_parameter.ahk	378	cached-verdict-unchecked	-	'.")	""
+{ergoptia.windows}/settings/engine/send_input_parameter.ahk	419	cached-verdict-unchecked	-	(Parsed is Map)\n	(false)
+{ergoptia.windows}/settings/engine/shortcuts.ahk	101	survived	assignment	raw := Trim(raw)	
+{ergoptia.windows}/settings/engine/shortcuts.ahk	110	survived	condition	(raw = "")	(false)
+{ergoptia.windows}/settings/engine/shortcuts.ahk	110	survived	string	""	"mutated"
+{ergoptia.windows}/settings/engine/shortcuts.ahk	118	survived	comparison	&&	||
+{ergoptia.windows}/settings/engine/shortcuts.ahk	121	survived	comparison	&&	||
+{ergoptia.windows}/settings/engine/shortcuts.ahk	124	survived	condition	(body = "")	(false)
+{ergoptia.windows}/settings/engine/shortcuts.ahk	124	survived	string	""	"mutated"
+{ergoptia.windows}/settings/engine/shortcuts.ahk	144	survived	assignment	token := Trim(token)	
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	comparison	&&	||
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	comparison	=	!=
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	comparison	=	!=
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	condition	(SubStr(token, 1, 1) = '"' && SubStr(token, -1) = '"')	(false)
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	number	1	2
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	number	1	2
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	number	1	2
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	sign	-	
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	string	'"'	""
+{ergoptia.windows}/settings/engine/shortcuts.ahk	145	survived	string	'"'	""
+{ergoptia.windows}/settings/engine/shortcuts.ahk	170	survived	comparison	||	&&
+{ergoptia.windows}/settings/engine/shortcuts.ahk	170	survived	string	""	"mutated"
+{ergoptia.windows}/settings/engine/shortcuts.ahk	271	survived	number	0	1
+{ergoptia.windows}/settings/engine/shortcuts.ahk	271	survived	string	"the metrics settings"	""
+{ergoptia.windows}/settings/engine/shortcuts.ahk	272	survived	number	0	1
+{ergoptia.windows}/settings/engine/shortcuts.ahk	272	survived	number	0	1
+{ergoptia.windows}/settings/engine/shortcuts.ahk	273	survived	number	0	1
+{ergoptia.windows}/settings/engine/shortcuts.ahk	273	survived	number	0	1
+{ergoptia.windows}/settings/engine/shortcuts.ahk	275	survived	condition	!(IsSet(_SaveFullConfigReady) && _SaveFullConfigReady\n\t\t\t\t&& IsSet(ConfigurationFile) && ConfigurationFile != "")	(true)
+{ergoptia.windows}/settings/engine/shortcuts.ahk	278	survived	string	"the full-config writer is not initialized"	""
+{ergoptia.windows}/settings/engine/shortcuts.ahk	282	survived	condition	!IsSet(Updates)	(false)
+{ergoptia.windows}/settings/engine/shortcuts.ahk	282	survived	condition	!IsSet(Updates)	(true)
+{ergoptia.windows}/settings/engine/shortcuts.ahk	282	survived	negation	!	
+{ergoptia.windows}/settings/engine/shortcuts.ahk	284	survived	assignment	Result := SaveFullConfig()	
+{ergoptia.windows}/settings/engine/shortcuts.ahk	285	survived	comparison	=	!=
+{ergoptia.windows}/settings/engine/shortcuts.ahk	285	survived	comparison	=	!=
+{ergoptia.windows}/settings/engine/shortcuts.ahk	285	survived	comparison	||	&&
+{ergoptia.windows}/settings/engine/shortcuts.ahk	285	survived	return	Result = CONFIG_SAVE_OK || Result = CONFIG_SAVE_DEFERRED	""
+{ergoptia.windows}/settings/engine/shortcuts.ahk	288	survived	return	ConfigCommitUpdates(ConfigurationFile, Updates, Context, WriterFn, NotifyFn,\n\t\t\t\tPublishFn, FinalizeFn, CompensateFn)	""
+{ergoptia.windows}/settings/engine/shortcuts.ahk	292	survived	number	0	1
+{ergoptia.windows}/settings/engine/shortcuts.ahk	292	survived	number	0	1
+{ergoptia.windows}/settings/engine/shortcuts.ahk	297	survived	string	"the full-config writer is not initialized"	""
+{ergoptia.windows}/settings/engine/volume.ahk	45	equivalent-recorded	number	0	1
+{ergoptia.windows}/settings/engine/volume.ahk	59	killed-by-later-test	string	"'."	""
+{ergoptia.windows}/settings/engine/volume.ahk	59	killed-by-later-test	string	"ConfigVolumeIsRemote requires an absolute path, got '"	""
+{ergoptia.windows}/settings/engine/volume.ahk	88	killed-by-later-test	statement	LoggerError("ConfigVolume", "Cannot tell whether the configuration folder is local: {1}", Err.Message)	
+{ergoptia.windows}/settings/engine/volume.ahk	89	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/settings/engine/volume.ahk	92	killed-by-later-test	statement	LoggerDebug("ConfigVolume", "Configuration folder '{1}' is on a local volume.", ConfigDir)	
+{ergoptia.windows}/settings/engine/volume.ahk	95	killed-by-later-test	statement	LoggerWarn("ConfigVolume",\n\t\t"Configuration folder '{1}' is on a network volume: every metrics or settings write waits for the network and can delay keystrok	
+{ergoptia.windows}/settings/ui/cleanup.ahk	42	survived	string	"On"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	74	survived	string	""	"mutated"
+{ergoptia.windows}/settings/ui/cleanup.ahk	75	survived	string	""	"mutated"
+{ergoptia.windows}/settings/ui/cleanup.ahk	86	survived	assignment	this.Busy := true	
+{ergoptia.windows}/settings/ui/cleanup.ahk	86	survived	boolean	true	false
+{ergoptia.windows}/settings/ui/cleanup.ahk	91	survived	condition	(Status == "removed")	(true)
+{ergoptia.windows}/settings/ui/cleanup.ahk	92	survived	assignment	this.State["keys"] := []	
+{ergoptia.windows}/settings/ui/cleanup.ahk	92	survived	string	"keys"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	95	survived	condition	(Status != "changed")	(false)
+{ergoptia.windows}/settings/ui/cleanup.ahk	96	survived	assignment	this.State["status"] := "failed"	
+{ergoptia.windows}/settings/ui/cleanup.ahk	96	survived	string	"failed"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	96	survived	string	"status"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	97	survived	assignment	Reasons := Map("backup_failed", "backup", "unreadable", "unreadable", "write_failed", "write")	
+{ergoptia.windows}/settings/ui/cleanup.ahk	97	survived	string	"backup"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	97	survived	string	"backup_failed"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	97	survived	string	"unreadable"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	97	survived	string	"unreadable"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	97	survived	string	"write"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	97	survived	string	"write_failed"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	98	survived	assignment	this.State["reason_key"] := "dialog.unused_keys.reason." . Reasons[Status]	
+{ergoptia.windows}/settings/ui/cleanup.ahk	98	survived	string	"dialog.unused_keys.reason."	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	98	survived	string	"reason_key"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	100	survived	number	0	1
+{ergoptia.windows}/settings/ui/cleanup.ahk	128	survived	condition	IsObject(Existing) && !Existing.ResetDone	(false)
+{ergoptia.windows}/settings/ui/cleanup.ahk	128	survived	negation	!	
+{ergoptia.windows}/settings/ui/cleanup.ahk	129	survived	comparison	||	&&
+{ergoptia.windows}/settings/ui/cleanup.ahk	129	survived	condition	Existing.Building || Existing.Cancelled	(false)
+{ergoptia.windows}/settings/ui/cleanup.ahk	129	survived	condition	Existing.Building || Existing.Cancelled	(true)
+{ergoptia.windows}/settings/ui/cleanup.ahk	131	survived	return	WMPresentWindow(Existing.Gui)	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	135	survived	condition	!WebView_RequireAvailable("configuration cleanup window")	(false)
+{ergoptia.windows}/settings/ui/cleanup.ahk	135	survived	string	"configuration cleanup window"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	136	survived	boolean	false	true
+{ergoptia.windows}/settings/ui/cleanup.ahk	137	survived	statement	WebViewHost._LoadManifest()	
+{ergoptia.windows}/settings/ui/cleanup.ahk	145	survived	assignment	Host.Opts := Map("RunsWhilePaused", true, "OnReady", (ReadyHost) => ReadyHost.Deliver("ready"),\n\t\t\t"OnMessage", (MessageHost, Message) => MessageHost.Delive	
+{ergoptia.windows}/settings/ui/cleanup.ahk	145	survived	boolean	true	false
+{ergoptia.windows}/settings/ui/cleanup.ahk	145	survived	string	"OnReady"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	145	survived	string	"RunsWhilePaused"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	145	survived	string	"ready"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	146	survived	string	"OnMessage"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	147	survived	assignment	ConfigCleanupWindow.Current := Host	
+{ergoptia.windows}/settings/ui/cleanup.ahk	150	survived	statement	Host.Close()	
+{ergoptia.windows}/settings/ui/cleanup.ahk	151	survived	statement	LoggerError("ConfigCleanup", "The cleanup window could not be created: {1}.", Err.Message)	
+{ergoptia.windows}/settings/ui/cleanup.ahk	152	survived	assignment	Built := false	
+{ergoptia.windows}/settings/ui/cleanup.ahk	152	survived	boolean	false	true
+{ergoptia.windows}/settings/ui/cleanup.ahk	156	survived	condition	!Built	(false)
+{ergoptia.windows}/settings/ui/cleanup.ahk	157	survived	statement	Host.Close()	
+{ergoptia.windows}/settings/ui/cleanup.ahk	158	survived	statement	NotifierSend(t("healthcheck.status.failed"), Map("title", t("dialog.unused_keys.title"), "level", "warning"))	
+{ergoptia.windows}/settings/ui/cleanup.ahk	158	survived	string	"dialog.unused_keys.title"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	158	survived	string	"healthcheck.status.failed"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	158	survived	string	"level"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	158	survived	string	"title"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	158	survived	string	"warning"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	159	survived	boolean	false	true
+{ergoptia.windows}/settings/ui/cleanup.ahk	161	survived	statement	Host.Gui.OnEvent("Escape", (*) => Host.Close())	
+{ergoptia.windows}/settings/ui/cleanup.ahk	161	survived	string	"Escape"	""
+{ergoptia.windows}/settings/ui/cleanup.ahk	172	survived	condition	this.Cancelled	(true)
+{ergoptia.windows}/settings/ui/cleanup.ahk	184	survived	number	0	1
+{ergoptia.windows}/settings/ui/cleanup.ahk	184	survived	number	0	1
+{ergoptia.windows}/settings/ui/cleanup.ahk	185	survived	comparison	||	&&
+{ergoptia.windows}/settings/ui/cleanup.ahk	185	survived	condition	this.ResetDone || this.Cancelled	(false)
+{ergoptia.windows}/settings/ui/cleanup.ahk	187	survived	condition	(Message is Map) && Message.Get("action", "") == "clean"	(true)
+{ergoptia.windows}/settings/ui/cleanup.ahk	187	survived	string	""	"mutated"
+{ergoptia.windows}/settings/ui/cleanup.ahk	188	survived	number	0	1
+{ergoptia.windows}/settings/ui/cleanup.ahk	207	survived	condition	this.Gui	(true)
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	74	cached-verdict-unchecked	-	WebView_RequireAvailable("paths editor")\n	(false)
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	86	cached-verdict-unchecked	-	+Resize +MinSize560x200",	""
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	112	cached-verdict-unchecked	-	rue\n	false
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	144	cached-verdict-unchecked	-	.AreDevToolsEnabled := false\n	
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	171	cached-verdict-unchecked	-	PathsEdWeb_StartupCurrent(SessionEpoch, g) && _PathsEdWeb_Su	(true)
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	193	cached-verdict-unchecked	-	ebView_TakeFocus(Controller)\n	
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	245	cached-verdict-unchecked	-	logs")	""
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	250	cached-verdict-unchecked	-	& 	||
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	431	cached-verdict-unchecked	-	alse\n	true
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	591	cached-verdict-unchecked	-	avedNav := IsSet(_PathsEdWeb_NavSub) ? _PathsEdWeb_NavSub : 	
+{ergoptia.windows}/settings/ui/paths_editor/init.ahk	687	cached-verdict-unchecked	-	& 	||
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	146	equivalent-recorded	assignment	Pid := 0	
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	146	equivalent-recorded	number	0	1
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	156	killed-by-later-test	statement	Run(ShellRunner_SystemProgramCommand("explorer.exe", "/select," . BundledAppsNative_QuoteArg(Path)))	
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	156	killed-by-later-test	string	"/select,"	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	156	killed-by-later-test	string	"explorer.exe"	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	168	killed-by-later-test	string	""	"mutated"
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	169	killed-by-later-test	string	""	"mutated"
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	169	killed-by-later-test	string	"description"	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	199	killed-by-later-test	number	1	2
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	199	killed-by-later-test	sign	-	
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	199	killed-by-later-test	string	'The shortcut icon must be an IconLocation "file,index": '	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	221	killed-by-later-test	assignment	ExitCode := RunWait(A_ComSpec . ' /c mklink /J ' . BundledAppsNative_QuoteArg(Link) . " "\n\t\t. BundledAppsNative_QuoteArg(Target) . " >NUL", , "Hide")	
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	221	killed-by-later-test	string	" "	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	221	killed-by-later-test	string	' /c mklink /J '	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	222	killed-by-later-test	string	" >NUL"	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	222	killed-by-later-test	string	"Hide"	""
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	223	killed-by-later-test	comparison	==	!==
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	223	killed-by-later-test	number	0	1
+{apps.package}/src/windows/adapters/bundled_apps_native.ahk	223	killed-by-later-test	return	ExitCode == 0	""
+{apps.package}/src/windows/adapters/launcher.ahk	42	equivalent-recorded	assignment	Pid := 0	
+{apps.package}/src/windows/adapters/launcher.ahk	74	equivalent-recorded	assignment	Pid := 0	
+{apps.package}/src/windows/adapters/launcher.ahk	75	killed-by-later-test	string	" "	""
+{apps.package}/src/windows/adapters/launcher.ahk	95	killed-by-later-test	number	1	2
+{apps.package}/src/windows/adapters/launcher.ahk	95	killed-by-later-test	sign	-	
+{apps.package}/src/windows/adapters/launcher.ahk	95	killed-by-later-test	string	"' failed (Win32 error "	""
+{apps.package}/src/windows/adapters/launcher.ahk	95	killed-by-later-test	string	")."	""
+{apps.package}/src/windows/adapters/launcher.ahk	107	killed-by-later-test	string	"AL_LaunchArgvStrict needs the program and its arguments."	""
+{apps.package}/src/windows/adapters/launcher.ahk	108	equivalent-recorded	assignment	CommandLine := ""	
+{apps.package}/src/windows/adapters/launcher.ahk	111	equivalent-recorded	assignment	Pid := 0	
+{apps.package}/src/windows/adapters/launcher.ahk	115	killed-by-later-test	number	1	2
+{apps.package}/src/windows/adapters/launcher.ahk	115	killed-by-later-test	number	1	2
+{apps.package}/src/windows/adapters/launcher.ahk	115	killed-by-later-test	sign	-	
+{apps.package}/src/windows/adapters/launcher.ahk	115	killed-by-later-test	string	"' failed (Win32 error "	""
+{apps.package}/src/windows/adapters/launcher.ahk	115	killed-by-later-test	string	")."	""
+{apps.package}/src/windows/adapters/launcher.ahk	115	killed-by-later-test	string	"Launching '"	""
+{apps.package}/src/windows/adapters/launcher.ahk	116	killed-by-later-test	statement	LoggerInfo("AppLauncher", "Launched '{1}' with {2} argument(s) (pid {3}).",\n\t\tAL_ProgramName(Argv[1]), Argv.Length - 1, Pid)	
+{apps.package}/src/windows/adapters/launcher.ahk	117	killed-by-later-test	arithmetic	-	+
+{apps.package}/src/windows/adapters/launcher.ahk	117	killed-by-later-test	number	1	2
+{apps.package}/src/windows/adapters/launcher.ahk	117	killed-by-later-test	number	1	2
+{apps.package}/src/windows/adapters/launcher.ahk	178	killed-by-later-test	boolean	false	true
+{apps.package}/src/windows/cloner_core.ahk	40	survived	string	"UTF-8"	""
+{apps.package}/src/windows/cloner_core.ahk	43	survived	string	"."	""
+{apps.package}/src/windows/cloner_core.ahk	55	survived	number	0	1
+{apps.package}/src/windows/cloner_core.ahk	89	survived	string	""	"mutated"
+{apps.package}/src/windows/cloner_core.ahk	107	survived	string	""	"mutated"
+{apps.package}/src/windows/cloner_core.ahk	127	survived	condition	!Values.Has(Hole[1])	(false)
+{apps.package}/src/windows/cloner_core.ahk	128	survived	number	1	2
+{apps.package}/src/windows/cloner_core.ahk	128	survived	string	"No value for {"	""
+{apps.package}/src/windows/cloner_core.ahk	128	survived	string	"}."	""
+{apps.package}/src/windows/cloner_core.ahk	133	survived	string	""	"mutated"
+{apps.package}/src/windows/cloner_core.ahk	181	survived	number	0	1
+{apps.package}/src/windows/cloner_core.ahk	220	survived	string	"i)^https?://"	""
+{apps.package}/src/windows/cloner_core.ahk	239	survived	comparison	&&	||
+{apps.package}/src/windows/cloner_core.ahk	239	survived	condition	DirExist(Link["target"]) && !FileExist(Link["link"])	(true)
+{apps.package}/src/windows/cloner_core.ahk	241	survived	string	"."	""
+{apps.package}/src/windows/cloner_core.ahk	241	survived	string	"Cannot link "	""
+{apps.package}/src/windows/cloner_core.ahk	241	survived	string	"link"	""
+{apps.package}/src/windows/cloner_core.ahk	248	survived	string	"icon"	""
+{apps.package}/src/windows/engine/picker.ahk	210	cached-verdict-unchecked	-	alse\n	true
+{apps.package}/src/windows/engine/picker.ahk	398	cached-verdict-unchecked	-	receipt.Get("durable_mode", false) 	(false)
+{apps.package}/src/windows/engine/picker.ahk	430	cached-verdict-unchecked	-	ocused_proc := ""\n	
+{apps.package}/src/windows/engine/picker.ahk	445	cached-verdict-unchecked	-	dialog.app_picker.active_suffix")	""
+{apps.package}/src/windows/engine/picker.ahk	464	cached-verdict-unchecked	-	ahk_id " 	""
+{apps.package}/src/windows/engine/picker.ahk	485	cached-verdict-unchecked	-	]	2
+{apps.package}/src/windows/engine/picker.ahk	501	cached-verdict-unchecked	-	een.Has(proc)\n	(false)
+{apps.package}/src/windows/engine/picker.ahk	547	cached-verdict-unchecked	-	\n	2
+{apps.package}/src/windows/strings.ahk	27	killed-by-later-test	string	"The bundled app strings are already loaded."	""
+{apps.package}/src/windows/strings.ahk	30	killed-by-later-test	string	"UTF-8"	""
+{apps.package}/src/windows/strings.ahk	31	killed-by-later-test	assignment	BundledAppStrings.active := BundledAppStrings.english	
+{apps.package}/src/windows/strings.ahk	33	equivalent-recorded	string	"en"	""
+{apps.package}/src/windows/strings.ahk	44	killed-by-later-test	condition	!BundledAppStrings.loaded	(false)
+{apps.package}/src/windows/strings.ahk	45	killed-by-later-test	string	"The bundled app strings are not loaded."	""
+{apps.package}/src/windows/strings.ahk	50	killed-by-later-test	string	"Missing locale key: "	""
+{dictionary.package}/src/windows/engine/layer.ahk	132	cached-verdict-unchecked	-	ayer.DisabledApps := Map()\n	
+{dictionary.package}/src/windows/engine/layer.ahk	153	cached-verdict-unchecked	-	= 	-=
+{dictionary.package}/src/windows/engine/layer.ahk	276	cached-verdict-unchecked	-	alse)	true
+{dictionary.package}/src/windows/engine/layer.ahk	362	cached-verdict-unchecked	-	Dictionary.Correct",	""
+{dictionary.package}/src/windows/engine/layer.ahk	554	cached-verdict-unchecked	-	star",	""
+{i18n.package}/src/windows/i18n.ahk	85	survived	number	0	1
+{i18n.package}/src/windows/i18n.ahk	90	survived	number	0	1
+{i18n.package}/src/windows/i18n.ahk	128	survived	number	0	1
+{i18n.package}/src/windows/i18n.ahk	193	survived	number	0	1
+{i18n.package}/src/windows/i18n.ahk	193	survived	number	0	1
+{i18n.package}/src/windows/i18n.ahk	193	survived	number	0	1
+{i18n.package}/src/windows/i18n.ahk	205	survived	string	"On"	""
+{i18n.package}/src/windows/i18n.ahk	343	survived	number	0	1
+{i18n.package}/src/windows/i18n.ahk	345	survived	number	49	50
+{i18n.package}/src/windows/locale.ahk	235	cached-verdict-unchecked	-	i18n.locale_map_loads")	""
+{i18n.package}/src/windows/locale.ahk	429	cached-verdict-unchecked	-	| 	&&

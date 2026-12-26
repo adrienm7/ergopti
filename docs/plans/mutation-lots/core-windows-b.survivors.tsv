@@ -1,0 +1,18 @@
+file	line	state	operator	original	replacement
+{ergoptia.windows}/core/logger/engine/file_read_activity.ahk	62	new-test-not-rerun	condition	Row.token != Token	(false)
+{ergoptia.windows}/core/logger/engine/logger.ahk	130	new-test-not-rerun	number	1048576	1048577
+{ergoptia.windows}/core/logger/engine/logger.ahk	232	not-judged	string	"body"	""
+{ergoptia.windows}/core/logger/engine/logger.ahk	428	new-test-not-rerun	assignment	Original := "", Result := ""	
+{ergoptia.windows}/core/logger/engine/logger.ahk	578	new-test-not-rerun	assignment	LOGGER_MIN_LEVEL := LOGGER_DEFAULT_LEVEL	
+{ergoptia.windows}/core/logger/engine/logger.ahk	735	new-test-not-rerun	assignment	RollbackSucceeded := false	
+{ergoptia.windows}/core/logger/engine/logger.ahk	735	new-test-not-rerun	boolean	false	true
+{ergoptia.windows}/core/logger/engine/logger.ahk	749	new-test-not-rerun	condition	!(Config is Map)	(false)
+{ergoptia.windows}/core/logger/engine/logger.ahk	750	new-test-not-rerun	return	_LoggerRefuseAppend(Stage)	""
+{ergoptia.windows}/core/logger/engine/logger.ahk	795	new-test-not-rerun	boolean	false	true
+{ergoptia.windows}/core/logger/engine/logger.ahk	1076	new-test-not-rerun	statement	_LoggerFlushRepeats(false)	
+{ergoptia.windows}/core/logger/engine/logger.ahk	1277	new-test-not-rerun	assignment	_LOGGER_ERROR_ENABLED := (_LOGGER_MIN_SEVERITY <= 40)	
+{ergoptia.windows}/core/logger/engine/logger.ahk	1564	new-test-not-rerun	condition	!_LOGGER_ERROR_ENABLED	(false)
+{ergoptia.windows}/core/logger/engine/logger.ahk	1565	new-test-not-rerun	comparison	+=	-=
+{ergoptia.windows}/core/logger/engine/logger.ahk	1565	new-test-not-rerun	number	1	2
+{ergoptia.windows}/core/logger/engine/logger.ahk	1691	new-test-not-rerun	comparison	>	>=
+{ergoptia.windows}/core/logger/engine/logger.ahk	1771	new-test-not-rerun	condition	IsSet(HealthCheck_RecordWarn)	(true)

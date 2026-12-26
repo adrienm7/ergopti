@@ -260,6 +260,11 @@ _LNST_CommitCase(State) {
 	AssertTrue(Old.Entry.Active && !Old.Entry.Retired,
 		"a swap that names no owner retires none")
 
+	Old.Entry.Active := false
+	AssertEqual(true, LLM_NavEventOwner_CommitSurfaceSwap(Map("native", true)))
+	AssertEqual(false, Old.Entry.Active, "nor activates one")
+	Commits.Pop(), Old.Entry.Active := true
+
 	New := _LNST_Retain(2, false, true)
 	State.Pending[1] := 1
 	Swap := Map("native", true, "ticket", 8, "old_token", 1, "new_token", 2)

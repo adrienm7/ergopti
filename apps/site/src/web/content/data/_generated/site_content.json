@@ -11258,9 +11258,9 @@
 							},
 							{
 								"name": "state",
-								"type": "{layer: string, deadKey: string|null}",
+								"type": "{layer: string, deadKey: string|null, view?: 'base'}",
 								"optional": false,
-								"description": "The current state."
+								"description": "The current state; `view` is the view its modifiers were latched from."
 							},
 							{
 								"name": "action",
@@ -11276,7 +11276,7 @@
 							}
 						],
 						"returns": {
-							"type": "{layer: string, deadKey: string|null}",
+							"type": "{layer: string, deadKey: string|null, view?: 'base'}",
 							"description": ""
 						},
 						"throws": [
@@ -52557,10 +52557,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1132,
-			"windows_ahk_files": 3102,
-			"macos_lua_files": 4087,
-			"linux_lua_files": 2314,
+			"js_checks": 1202,
+			"windows_ahk_files": 3402,
+			"macos_lua_files": 4385,
+			"linux_lua_files": 2827,
 			"shared_lua_files": 4
 		}
 	},

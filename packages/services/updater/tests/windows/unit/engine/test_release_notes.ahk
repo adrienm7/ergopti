@@ -19,6 +19,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/updater/scripted_request.ahk
+
 _URN_SeedKeepsTheBodyAsData() {
 	Body := "</script><script>window.auditCanary=1</script> " . '"quoted" \ ' . Chr(0x2028) . "é"
 	Seed := _Updater_ReleaseNotesSeed(Body, "session-token")
@@ -43,23 +45,39 @@ _URN_BridgeAcceptsOnlyTheSessionOpenUrl() {
 	PaneSource := "https://ergopti.releasenotes/ui/release_notes/index.html?cb=1"
 	Url := "https://github.com/adrienm7/ergopti/pull/1"
 	Opened := []
-	OpenFn := (Target, *) => Opened.Push(Target)
+	Bridge(Arguments*) => UpdaterDoubles_With([[_Updater_OpenManualUrl, (Resolve, *) => Opened.Push(Resolve())]],
+		() => _Updater_OnReleaseNotesMessage(Arguments*))
 	Good := '{"action":"open_url","url":"' . Url . '","session":"s1"}'
 
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource . "x", Good), OpenFn)
+	Bridge(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource . "x", Good))
 	AssertEqual(0, Opened.Length, "a message from another document must be ignored")
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0,
-		_URN_FakeArgs(PaneSource, '{"action":"open_url","url":"' . Url . '","session":"s2"}'), OpenFn)
+	Bridge(PaneSource, "s1", 0,
+		_URN_FakeArgs(PaneSource, '{"action":"open_url","url":"' . Url . '","session":"s2"}'))
 	AssertEqual(0, Opened.Length, "a message with another session must be ignored")
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0,
-		_URN_FakeArgs(PaneSource, '{"action":"fetch","url":"' . Url . '","session":"s1"}'), OpenFn)
+	Bridge(PaneSource, "s1", 0,
+		_URN_FakeArgs(PaneSource, '{"action":"fetch","url":"' . Url . '","session":"s1"}'))
 	AssertEqual(0, Opened.Length, "an action other than open_url must be ignored")
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, "not json"), OpenFn)
+	Bridge(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, "not json"))
 	AssertEqual(0, Opened.Length, "an unreadable message must be ignored")
 
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, Good), OpenFn)
+	Bridge(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, Good))
 	AssertEqual(1, Opened.Length, "the session's open_url must reach the manual URL opener")
 	AssertEqual(Url, Opened.Length ? Opened[1] : "", "the opener must receive the clicked URL")
 }
 Test("Updater release notes: the pane bridge accepts only its session's open_url (release-notes-bridge)",
 	_URN_BridgeAcceptsOnlyTheSessionOpenUrl)
+
+; Reading the message lets other events run: the channel may change meanwhile.
+_URN_OutdatedClickOpensNothing() {
+	global _UpdaterChannelEpoch
+	PaneSource := "https://ergopti.releasenotes/ui/release_notes/index.html?cb=1"
+	Saved := _UpdaterChannelEpoch, Asked := 0
+	Read(*) => (_UpdaterChannelEpoch += 1, '{"action":"open_url","url":"https://github.com/","session":"s1"}')
+	try Opened := UpdaterDoubles_With([[_Updater_OpenManualUrl, (*) => (Asked += 1, true)]],
+		() => _Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, {Source: PaneSource, TryGetWebMessageAsString: Read}))
+	finally _UpdaterChannelEpoch := Saved
+	AssertFalse(Opened, "a click of an abandoned channel is refused")
+	AssertEqual(0, Asked, "nothing is opened for it")
+}
+Test("Updater release notes: a click outlived by its channel opens nothing (release-notes-bridge)",
+	_URN_OutdatedClickOpensNothing)

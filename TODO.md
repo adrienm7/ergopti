@@ -19,17 +19,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.30.0** (emoji picker and clipboard manager included).
+- [ ] **Land the phone keyboard 0.34.0** (branch `android-016`, on `dev` up to 0.32.0): suggestions sent away by a long press, the
+      selected text changed or made a hotstring, several copies pasted together, one application apart, training.
 - [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
-- [ ] Keyboard: a long press on a suggestion forgets it for good.
-- [ ] Keyboard: create a hotstring from the keyboard: select a text, press the star key, choose the abbreviation.
-- [ ] Keyboard: change the selection: capitals, small letters, « guillemets », without accents, without extra spaces.
-- [ ] Keyboard: paste without formatting, and paste several copies in a row.
 - [ ] Keyboard: one-handed and floating keyboard, above all for the unfolded screen.
 - [ ] Keyboard: learn where this user touches each key and shift the areas, the drawing unchanged.
-- [ ] Keyboard: a layout and a set of aids remembered per application.
 - [ ] Keyboard: an optional row with Ctrl, Alt, Esc and Tab.
-- [ ] Keyboard: training: show the hotstring that would have served and the keys it saves.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
       keys of its own; pictures of the user as memes, found by the words they give them.
 - [ ] **Share more between the phone and the computers** (maintainer, 2026-12-26): only what is Android's own stays in
@@ -42,15 +37,27 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
+- [ ] **In progress on their own branches (2026-12-26, evening):** `deps-security`, `android-performance`, `android-tests`,
+      `android-audit-fixes`, `android-shared` (data shared with the computers), `android-comfort` (one-handed, floating, touch
+      areas, Ctrl row), `keyboard-languages`, `ios-keyboard`, `site-phone-keyboard`, `ci-unstable`. Each is brought up to date on
+      the `dev` that the mutation fleet announces in `conversation.md`, then landed one by one.
 - [ ] **Bring back the lint and CI commits of the phone keyboard** (`0f92e5c158`, `a6fc43daf1`).
-- [ ] **More languages in the word engine:** German first, then Spanish, Italian, Portuguese and Dutch. Afterwards, one
-      learning core shared by the phone and the computers.
-- [ ] **Land `v2-reorg-tools-7`** (it holds ranges 5 and 7) after a complete CI run on the three systems, then split
-      `tools/test` by area.
+- [ ] **More languages in the word engine:** German, Spanish, Italian, Portuguese and Dutch are ready on
+      `keyboard-intelligence` (`18726ce08f..3982b00fc8`). To land them: a `glued` line per language in `context.toml`,
+      measured with words stuck two by two; the copy of `languages/<name>/words.txt` in `make-assets.mjs`; capitals kept by a
+      correction (« Straße »); the scan records of the dictionaries, by name.
+- [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
+      and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
+- [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+- [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
+      `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
+      by area.
+- [ ] **Delete the branches ticked in [TODO-branches.md](TODO-branches.md)**: one command does it. The workflow
+      `finished-branches.yml` then removes each branch whose work is on `dev`, a day after its last push.
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
-- [ ] **Take the newer commits of the mutation fleet**, except its `updater-windows` and `hotstrings-windows` branches.
 - [ ] **Regression test for the retry on the prior release's log** in `run-compiled-save-upgrade.ps1`.
 - [ ] **`MenuRenderer_AppendFrameData` has no caller:** use it or remove it.
 - [ ] **Find why the Windows reload loses a key** in the stress job « prepared off ». It does not block a release.

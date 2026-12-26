@@ -75,6 +75,8 @@ H.describe("a purge while the dashboard is served (Linux)", function()
 			W.ask({ action = "metrics_purge", maintenance_id = 7 })
 			complete(false, nil, recorded)
 			H.assert_contains(W.pushed[1], "window.complete_metrics_maintenance.apply(null,[7,false")
+			H.assert_eq(W.pushed[1]:find('"recorded"', 1, true) ~= nil, recorded,
+				"a recorded purge is told apart from one that changed nothing")
 			local asked = false
 			for _, js in ipairs(W.pushed) do
 				if js:find("window.request_cache_reset.apply", 1, true) then asked = true end

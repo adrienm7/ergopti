@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
 
 helpers.describe("MLX start over an unprobed startup", function()
 	F.it("answers a new caller instead of queueing it behind a revoked probe", function(world)

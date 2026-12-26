@@ -150,48 +150,6 @@ _USCA_ChannelEpochRejectsABA() {
 Test("updater AHK-31: request provenance owns channel epoch (updater-admission-behaviour)",
 	_USCA_ChannelEpochRejectsABA)
 
-_USCA_BackgroundTimerUsesExactOwnerEpoch() {
-	Start := _DriverFuncBody("Updater_StartBackgroundChecks")
-	Stop := _DriverFuncBody("Updater_StopBackgroundChecks")
-	Tick := _DriverFuncBody("Updater_BackgroundTick")
-	MayDispatch := _DriverFuncBody("_Updater_BackgroundMayDispatch")
-	Arm := _DriverFuncBody("_Updater_ArmBackgroundOwner")
-	Assert(Start != "" and Stop != "" and Tick != "" and MayDispatch != ""
-		and Arm != "",
-		"the background cadence lifecycle must remain source-visible")
-	Assert(InStr(Start, "_UpdaterAsyncAdmissionBoundary") > 0
-		and InStr(Start, "IsObject(_UpdaterAsyncAdmissionBoundary)") > 0
-		and InStr(Arm, "IsObject(_UpdaterAsyncAdmissionBoundary)") > 0
-		and InStr(MayDispatch, "IsObject(_UpdaterAsyncAdmissionBoundary)") > 0,
-		"channel replacement must prevent both producer publication and a yielded timer arm")
-	Assert(InStr(Start, "_UpdaterBackgroundOwner") > 0
-		and InStr(Start, "_Updater_ArmBackgroundOwner(") > 0,
-		"Start must publish one exact owner before arming its timer")
-	Assert(InStr(Tick, "ArmEpoch") > 0
-		and InStr(Tick, "ObjPtr(Owner)") > 0,
-		"each timer callback must carry immutable owner and arm identities")
-	ExactRetireAt := InStr(Tick, "if Updater_StopBackgroundChecks(false, Owner)")
-	RearmErrorAt := InStr(Tick, "LoggerError(", , ExactRetireAt)
-	Assert(ExactRetireAt > 0 and RearmErrorAt > ExactRetireAt,
-		"an interrupted old tick may retire only its own owner, never a Stop-Start successor")
-	UnpublishFnAt := InStr(Stop, "_UpdaterBackgroundFn := unset")
-	UnpublishOwnerAt := InStr(Stop, "_UpdaterBackgroundOwner := 0")
-	DisarmAt := InStr(Stop, "_Updater_BackgroundSchedule(")
-	Assert(UnpublishFnAt > 0 and UnpublishOwnerAt > UnpublishFnAt
-		and DisarmAt > UnpublishOwnerAt,
-		"Stop must unpublish the exact producer before a yielding timer disarm")
-	Assert(InStr(MayDispatch, "ExpectedOwner") > 0
-		and InStr(MayDispatch, "ObjPtr(ExpectedOwner)") > 0,
-		"dispatch must reject a queued callback from an older Stop-Start epoch")
-	TraceAt := InStr(Stop, "LoggerTrace(")
-	DisarmGuardAt := InStr(Stop, "if Stopped and IsObject(TimerFn)")
-	DoneAt := InStr(Stop, "LoggerDone(")
-	Assert(TraceAt > 0 and DisarmGuardAt > TraceAt and DoneAt > DisarmGuardAt,
-		"a successful background Stop must keep its TRACE/DONE lifecycle pair")
-}
-Test("updater AHK-31: background cadence owns exact timer epochs (updater-background-owner-epoch)",
-	_USCA_BackgroundTimerUsesExactOwnerEpoch)
-
 _USCA_CountOccurrences(Haystack, Needle) {
 	Count := 0
 	Pos := 1

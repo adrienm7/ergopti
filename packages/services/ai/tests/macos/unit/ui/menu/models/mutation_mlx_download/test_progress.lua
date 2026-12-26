@@ -9,8 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local world_support = require("tests.support.ai.models_mutation.mlx_download_world")
-local events = require("tests.support.ai.models_mutation.mlx_download_events")
+local world_support = require("tests.support.ai.models_mutation.downloads.mlx_download_world")
+local events = require("tests.support.ai.models_mutation.downloads.mlx_download_events")
 local run = world_support.run
 local eq = helpers.assert_eq
 

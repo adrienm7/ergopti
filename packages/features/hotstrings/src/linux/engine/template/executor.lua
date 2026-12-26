@@ -122,7 +122,7 @@ function M.run(ops, options)
 					local rest = index + 1
 					sink.after(op.wait, function()
 						if options.cancelled and options.cancelled() then
-							Logger.warn(LOG, "A template was cancelled while waiting (operation %d).", rest - 1)
+							Logger.warn(LOG, "A template was canceled while waiting (operation %d).", rest - 1)
 							finish(false, "cancelled")
 							return
 						end

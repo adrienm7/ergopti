@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
 
 helpers.describe("MLX stop requested while another one is superseded", function()
 	F.it("keeps the nested request and cancels the one it replaced", function(world)

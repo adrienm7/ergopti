@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2284,
-		"total": 10708,
-		"app": 10140,
+		"files": 2282,
+		"total": 10699,
+		"app": 10132,
 		"reverse_dns": 222,
-		"lab": 346
+		"lab": 345
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -3643,7 +3643,7 @@
 			"lab": 14
 		},
 		"packages/services/metrics/src/linux/engine/keystats.lua": {
-			"lab": 3
+			"lab": 2
 		},
 		"packages/services/metrics/src/linux/engine/reader/sqlite_reader.lua": {
 			"lab": 1
@@ -3861,9 +3861,6 @@
 		"packages/services/updater/tests/linux/unit/engine/check/test_update_check_feedback.lua": {
 			"app": 1
 		},
-		"packages/services/updater/tests/linux/unit/engine/install/test_appimage_update.lua": {
-			"app": 5
-		},
 		"packages/services/updater/tests/linux/unit/engine/install/test_changelog_release_install.lua": {
 			"app": 1
 		},
@@ -3941,9 +3938,6 @@
 			"app": 1
 		},
 		"tools/audit/census-log-vocabulary.cjs": {
-			"app": 1
-		},
-		"tools/audit/hotstring-accent-gaps.cjs": {
 			"app": 1
 		},
 		"tools/audit/keystats-sql-census.cjs": {
@@ -5424,7 +5418,7 @@
 			"app": 4
 		},
 		"tools/test/test-ahk-suite-manifest.cjs": {
-			"app": 7
+			"app": 5
 		},
 		"tools/test/test-ahk-test-coverage.cjs": {
 			"app": 2

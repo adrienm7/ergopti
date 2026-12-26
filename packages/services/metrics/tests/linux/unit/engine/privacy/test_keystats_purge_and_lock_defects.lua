@@ -26,6 +26,7 @@ end
 local function purge(w)
 	local answered = nil
 	assert(w.kl.request_metrics_maintenance("purge", function(success) answered = success end))
+	World.await(w, function() return answered ~= nil end)
 	helpers.assert_eq(answered, true, "the purge is done")
 end
 
@@ -59,6 +60,7 @@ helpers.describe("keystats forgets at a purge what it remembered of the typed te
 		w.mode = "commit"
 		w.operations[#w.operations].mode = "commit"
 		w.kl.pump_flush()
+		World.await(w, function() return answered ~= nil end)
 		helpers.assert_eq(answered, true, "the purge is done")
 		w.kl.flush()
 		helpers.assert_eq(roi_rows(w, "new_trigger_candidate"), {}, "a row counted from the purged typings is written")

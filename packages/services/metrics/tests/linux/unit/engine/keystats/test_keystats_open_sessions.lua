@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_open_sessions.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_open_sessions.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Open Sessions (Linux)

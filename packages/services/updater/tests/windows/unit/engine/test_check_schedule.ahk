@@ -68,19 +68,15 @@ _UCSch_Schedule(State, TimerFn, DelayMs) {
 _UCSch_With(Record, Now, StartedAt, Interval, Body) {
 	global _UpdaterCheckStateStore, _UpdaterClockFn, _UpdaterCheckState
 	global _UpdaterStartedAt, UPDATER_CHECK_INTERVAL, UPDATER_LAST_NOTIFIED_TAG
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global _UpdaterBackgroundOwner
 	Saved := { Store: _UpdaterCheckStateStore, Clock: _UpdaterClockFn,
 		State: _UpdaterCheckState, StartedAt: _UpdaterStartedAt,
 		Interval: UPDATER_CHECK_INTERVAL, Notified: UPDATER_LAST_NOTIFIED_TAG }
-	HadFn := IsSet(_UpdaterBackgroundFn)
-	if HadFn
-		SavedFn := _UpdaterBackgroundFn
 	SavedOwner := _UpdaterBackgroundOwner
 	Store := _UCSch_Store(Record)
 	Clock := { Now: Now }
 	try {
 		try Updater_StopBackgroundChecks(false)
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		_UpdaterCheckStateStore := Store.Port
 		_UpdaterClockFn := () => Clock.Now
@@ -96,10 +92,6 @@ _UCSch_With(Record, Now, StartedAt, Interval, Body) {
 		_UpdaterStartedAt := Saved.StartedAt
 		UPDATER_CHECK_INTERVAL := Saved.Interval
 		UPDATER_LAST_NOTIFIED_TAG := Saved.Notified
-		if HadFn
-			_UpdaterBackgroundFn := SavedFn
-		else
-			_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := SavedOwner
 	}
 }

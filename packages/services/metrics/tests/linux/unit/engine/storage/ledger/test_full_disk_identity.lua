@@ -53,7 +53,8 @@ helpers.describe("Linux metrics ledger after a full disk at the first start", fu
 					digest_stream = function()
 						return { update = function() return true end, digest = function() return "" end }
 					end,
-					now_ts = function() return "NOW" end, logger = { info = function() end, warn = function() end } })
+					now_ts = function() return "NOW" end, after_purge = function() return true end,
+					logger = { info = function() end, warn = function() end } })
 			end
 			full_disk(function()
 				helpers.assert_eq(ledger():prepare(), false, "the full disk refuses the ledger")

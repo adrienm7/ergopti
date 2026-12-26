@@ -1,0 +1,366 @@
+[
+	{
+		"file": "lib/compare/figures.js",
+		"source": "const firstWins = first.value > second.value === (first.better === 'higher');",
+		"mutator": "EqualityOperator",
+		"replacement": "first.value >= second.value",
+		"reason": "Two equal values have a gap of 0, which is within 2 % of a base that is never negative (100 for a score, a count, share or distance for a measure), so the function has already returned LEVEL."
+	},
+	{
+		"file": "lib/compare/figures.js",
+		"source": "return pair[first > second ? 0 : 1].slug;",
+		"mutator": "EqualityOperator",
+		"replacement": "first >= second",
+		"reason": "Equal mean scores have a gap of 0 and return LEVEL on the line above."
+	},
+	{
+		"file": "lib/i18n/core.js",
+		"source": "if (!numbers.has(id)) numbers.set(id, new Intl.NumberFormat(locale, options));",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "The cache only saves building an identical formatter: the same locale and options print the same text."
+	},
+	{
+		"file": "lib/server/actions.server.js",
+		"source": "(word) => (word.match(/\\p{L}/gu) ?? []).length > 1 && !DRAWN_CASE.test(word)",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "Only the length of the fallback is read, and 1 is no more than 1: the word is refused either way."
+	},
+	{
+		"file": "lib/server/actions.server.js",
+		"source": "const line = byName.get(name) ?? { name, toSet: Boolean(parameter), systems: [] };",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The list is replaced on the next statement by the known systems it or the action names, which drops any other string."
+	},
+	{
+		"file": "lib/server/docs.server.js",
+		"source": "return /^.*?[.:](?=\\s|$)/.exec(plain)?.[0].replace(/:$/, '.') ?? plain;",
+		"mutator": "Regex",
+		"replacement": "/.*?[.:](?=\\s|$)/",
+		"reason": "Every run of white space, line ends included, is already one space, so a lazy match found anywhere is also found from the first character."
+	},
+	{
+		"file": "lib/server/layout-extras.server.js",
+		"source": "const at = written === undefined ? -1 : word.indexOf(written);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "indexOf(undefined) searches the text « undefined », which none of the words written in this module holds, so it answers -1 and the same error is thrown."
+	},
+	{
+		"file": "lib/server/readme.server.js",
+		"source": "const [first, ...others] = text?.tokens ?? [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The only element is a text of the fallback, which has no type: it is no link, so nothing is marked, as with no element."
+	},
+	{
+		"file": "lib/server/ai-catalogue.server.js",
+		"source": "if (b >= 10) return `${Math.round(b)} B`;",
+		"mutator": "EqualityOperator",
+		"replacement": "b > 10",
+		"reason": "At exactly 10 the line below prints the same « 10 B »: toFixed(1) gives « 10.0 », whose « .0 » is removed."
+	},
+	{
+		"file": "lib/server/ai-catalogue.server.js",
+		"source": "if (v < min) min = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v <= min",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "lib/server/ai-catalogue.server.js",
+		"source": "if (v > max) max = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v >= max",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "lib/server/ai-catalogue.server.js",
+		"source": "if (v < globalMin) globalMin = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v <= globalMin",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "lib/server/ai-catalogue.server.js",
+		"source": "if (v > globalMax) globalMax = v;",
+		"mutator": "EqualityOperator",
+		"replacement": "v >= globalMax",
+		"reason": "On equality the variable is assigned the number it already holds."
+	},
+	{
+		"file": "lib/server/ai-catalogue.server.js",
+		"source": "return (doc.provider_order ?? [])",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The providers file has no provider of that id, so the entry is mapped to null and filtered out: the list stays empty."
+	},
+	{
+		"file": "lib/server/driver-files.server.js",
+		"source": "return JSON.parse(readFileSync(path, 'utf-8'));",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "Without an encoding the file is read as a Buffer, which JSON.parse turns into the same UTF-8 string."
+	},
+	{
+		"file": "lib/server/hotstring-catalogue.server.js",
+		"source": "const order = (doc._meta?.sections_order ?? []).filter((name) => name !== '-');",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The added name is no table of the file, so the loop skips it, and it changes no key that is reported as unordered."
+	},
+	{
+		"file": "lib/server/hotstring-catalogue.server.js",
+		"source": "if (typeof entry?.output !== 'string')",
+		"mutator": "OptionalChaining",
+		"replacement": "entry.output",
+		"reason": "A value parsed from TOML is never null or undefined: TOML has no null."
+	},
+	{
+		"file": "lib/server/hotstring-catalogue.server.js",
+		"source": "if ((declared?.categories_order ?? []).includes(category))",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The fallback only matters for a category named by that very string, which names no file of the catalogue."
+	},
+	{
+		"file": "lib/server/template-variables.server.js",
+		"source": "if (files[0] !== REGISTRY_SCRIPT || last < 0)",
+		"mutator": "EqualityOperator",
+		"replacement": "last <= 0",
+		"reason": "The picker is at index 0 only when the first script is not the registry, which the left operand already refuses."
+	},
+	{
+		"file": "lib/server/board-use.server.js",
+		"source": "hand === first.hand && row === first.row && finger === first.finger + i * step",
+		"mutator": "ArithmeticOperator",
+		"replacement": "i / step",
+		"reason": "The line runs only when Math.abs(step) === 1, and a whole number divided by 1 or -1 is that number times it (0 and -0 compare equal in the addition)."
+	},
+	{
+		"file": "lib/server/layout-keys.server.js",
+		"source": "if (LETTER.test(base?.text ?? '') && !keys.has(base.text)) keys.set(base.text, code);",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The fallback is only tested against /^[a-z]$/, which refuses it as it refuses the empty string."
+	},
+	{
+		"file": "lib/server/catalogue.server.js",
+		"source": "const read = [product, ...(product.facts ?? []), ...features].map(({ source }) => source);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A string has no source: the undefined it adds is no web address and is filtered out of the list."
+	},
+	{
+		"file": "lib/server/data.server.js",
+		"source": "MEASURE_KEY.exec(key) ?? (family in MEASURE_PART ? [key, rest[MEASURE_PART[family]]] : []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "Only the second element is read, and a list of one element has none, like the empty list."
+	},
+	{
+		"file": "lib/server/data.server.js",
+		"source": "const best = [...ids].sort((a, b) => sign * (value(a) - value(b)))[0];",
+		"mutator": "ArithmeticOperator",
+		"replacement": "sign / (value(a) - value(b))",
+		"reason": "sign is 1 or -1, so the quotient has the sign of the product for unequal values; for equal ones only the order of level layouts changes, and the answer then depends on their value alone."
+	},
+	{
+		"file": "lib/server/data.server.js",
+		"source": "{ read: (r) => r.mark, better: 'higher', digits: 1 },",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "The direction is read twice: any value but « lower » takes the maximum, and any value but « none » marks the best cell."
+	},
+	{
+		"file": "lib/server/learn.server.js",
+		"source": "const FRONT_MATTER = /^---\\n([\\s\\S]*?)\\n---\\n([\\s\\S]*)$/;",
+		"mutator": "Regex",
+		"replacement": "/^---\\n([\\s\\S]*?)\\n---\\n([\\s\\S]*)/",
+		"reason": "The last group is greedy and matches any character, so without the anchor it still runs to the end of the text."
+	},
+	{
+		"file": "lib/server/learn.server.js",
+		"source": "const data = YAML.parse(match[1], { schema: 'core' });",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "« core » is already the schema the yaml package applies to a YAML 1.2 document when none, or an empty one, is named."
+	},
+	{
+		"file": "lib/server/learn.server.js",
+		"source": "const data = YAML.parse(match[1], { schema: 'core' });",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "« core » is already the schema the yaml package applies to a YAML 1.2 document when none, or an empty one, is named."
+	},
+	{
+		"file": "lib/server/learn.server.js",
+		"source": "if (!entry || language === DEFAULT_LANGUAGE) return entry;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "An English page merged with itself has the same fields, and the English typesetting changes nothing; a missing page still returns on the left operand."
+	},
+	{
+		"file": "lib/server/learn.server.js",
+		"source": "terms: (data.related_terms ?? [])",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "No page is a term of that name, so it resolves to nothing and the filter drops it."
+	},
+	{
+		"file": "lib/server/learn.server.js",
+		"source": "related: (data.related ?? []).map((page) => resolve(language, page)).filter(Boolean),",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The string names no scheme, so it resolves to nothing and the filter drops it."
+	},
+	{
+		"file": "lib/server/learn-figures.server.js",
+		"source": "})).filter(({ from, to }) => /^\\p{Lu}$/u.test(from ?? '') && to !== undefined);",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The fallback is only tested against /^\\p{Lu}$/u: a sentence is refused as the empty string is."
+	},
+	{
+		"file": "lib/server/learn-figures.server.js",
+		"source": "({ letter }) => VOWEL.test((letter ?? '').normalize('NFD'))",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The fallback is only tested against the vowel pattern: a sentence is refused as the empty string is."
+	},
+	{
+		"file": "lib/server/learn-demos.server.js",
+		"source": "const missing = events.some((event) => !found.some((step) => step.events.includes(event)));",
+		"mutator": "MethodExpression",
+		"replacement": "events.every(event => !found.some(step => step.events.includes(event)))",
+		"reason": "The value is read only when the page names one movement, where some and every are the same."
+	},
+	{
+		"file": "lib/server/learn-demos.server.js",
+		"source": "const badge = [marks[code].badge, i + 1].filter(Boolean).join('');",
+		"mutator": "MethodExpression",
+		"replacement": "[marks[code].badge, i + 1]",
+		"reason": "The only falsy item is the missing badge, which join already writes as nothing."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "while (fitted > tolerance && rgb.some((v) => v < -tolerance || v > 1 + tolerance)) {",
+		"mutator": "EqualityOperator",
+		"replacement": "v <= -tolerance",
+		"reason": "The two differ only for a linear channel that lands exactly on the bound -0.0005: a sum of cubes of floats, which no token or hue produces."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "while (fitted > tolerance && rgb.some((v) => v < -tolerance || v > 1 + tolerance)) {",
+		"mutator": "EqualityOperator",
+		"replacement": "v >= 1 + tolerance",
+		"reason": "The two differ only for a linear channel that lands exactly on 1.0005: a sum of cubes of floats, which no token or hue produces."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "const encoded = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;",
+		"mutator": "EqualityOperator",
+		"replacement": "c < 0.0031308",
+		"reason": "At the joint both branches of the sRGB curve print the same byte, and no channel is exactly that float."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;",
+		"mutator": "EqualityOperator",
+		"replacement": "c < 0.04045",
+		"reason": "c is a byte divided by 255, and no byte gives 0.04045 (it would be 10.31)."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "const darkGround = grounds.every((ground) => luminance(ground) < 0.18);",
+		"mutator": "EqualityOperator",
+		"replacement": "luminance(ground) <= 0.18",
+		"reason": "No color of the 16 777 216 of sRGB has a luminance of exactly 0.18 with these weights, checked over all of them."
+	},
+	{
+		"file": "lib/js/visitorSystem.js",
+		"source": "return /aarch64|arm/i.test(agent + (browser.platform || '')) ? 'arm' : 'linux';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The text is appended to the agent and only searched for aarch64 or arm; no start of the replacement completes either word."
+	},
+	{
+		"file": "lib/js/driverWindowHost.js",
+		"source": "for (const family of provider.families ?? []) {",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A family that is a string has no models, so its own fallback gives none: the same list of models comes out."
+	},
+	{
+		"file": "lib/js/driverWindowHost.js",
+		"source": "async function renderMetricsCharts(win, id, { animate = true } = {}) {",
+		"mutator": "BooleanLiteral",
+		"replacement": "false",
+		"reason": "Its only caller, showDriverWindow, always passes animate, which it has already defaulted to true."
+	},
+	{
+		"file": "hooks.server.js",
+		"source": "if (from === null || !Object.hasOwn(LEGACY_PAGES, from)) return resolve(event);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "Object.hasOwn(LEGACY_PAGES, null) asks for the key \"null\", which the table does not have, so the second half already returns for a null address."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "const sortedVersions = sortVersions(extractedVersions || []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "Every path before this line assigns the array filterVersions returns, so extractedVersions is never missing and the fallback is never read."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "case 'kla_ergodox':",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "Without the kla_ergodox case the name falls to default, which globs the same folder."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= Math.max(aParts.length, bParts.length)",
+		"reason": "The extra turn reads one part past both versions, where each side is 0, so nothing is returned that was not before."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {",
+		"mutator": "MethodExpression",
+		"replacement": "Math.min(aParts.length, bParts.length)",
+		"reason": "Every version comes from a three-part pattern, so both sides have the same number of parts."
+	},
+	{
+		"file": "lib/js/paramCount.js",
+		"source": "const [, value, unit] = /([\\d.]+)\\s*([BMK]?)/i.exec(raw) ?? [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "With no match, the fallback only fills the skipped first slot: value stays undefined and the function returns 0."
+	},
+	{
+		"file": "lib/publicRoot.js",
+		"source": "if (typeof entry.path === 'string' && entry.path.includes('*')) continue;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "An entry with a * segment resolves to a folder containing a *, which no root is or starts with, so it is passed over by the comparison below."
+	},
+	{
+		"file": "lib/publicRoot.js",
+		"source": "if (typeof entry.path === 'string' && entry.path.includes('*')) continue;",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "The condition is then never true, and an entry with a * segment is passed over anyway: no root is or starts with a folder containing a *."
+	},
+	{
+		"file": "text-expansion/[family]/+page.server.js",
+		"source": "const EXAMPLES = /: .*$/;",
+		"mutator": "Regex",
+		"replacement": "/: .*/",
+		"reason": "A menu label is a single line, so .* already runs to its end without the anchor."
+	}
+]

@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_start_and_midnight.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_start_and_midnight.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Start Wiring and Day Edges (Linux)

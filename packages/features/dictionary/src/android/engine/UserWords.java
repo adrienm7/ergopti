@@ -3,11 +3,13 @@ package ergopti.dictionary;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * What the user's own typing teaches: words and pairs of words, on this device
@@ -25,16 +27,38 @@ public final class UserWords {
 	private static final char LAST = '\uffff';
 
 	private static final class Use {
+		/** The word before, or null for a word alone. */
+		final String before;
+		final String word;
 		int times;
 		long last;
 		/** Its correction was taken back. */
 		boolean kept;
+
+		Use(String before, String word) {
+			this.before = before;
+			this.word = word;
+		}
 	}
+
+	/** The least used first, then the oldest; the words themselves settle the rest, so that no two are equal. */
+	private static final Comparator<Use> LEAST_USED = new Comparator<Use>() {
+		@Override
+		public int compare(Use a, Use b) {
+			if (a.times != b.times) return a.times < b.times ? -1 : 1;
+			if (a.last != b.last) return a.last < b.last ? -1 : 1;
+			if ((a.before == null) != (b.before == null)) return a.before == null ? -1 : 1;
+			int byBefore = a.before == null ? 0 : a.before.compareTo(b.before);
+			return byBefore != 0 ? byBefore : a.word.compareTo(b.word);
+		}
+	};
 
 	private final Map<String, Use> words = new HashMap<String, Use>();
 	/** The words by their folded spelling, a space and themselves, to find them by prefix. */
 	private final TreeMap<String, String> byFold = new TreeMap<String, String>();
 	private final Map<String, Map<String, Use>> pairs = new HashMap<String, Map<String, Use>>();
+	/** Every word and pair, the first to forget first: a full memory forgets one at each word typed. */
+	private final TreeSet<Use> byUse = new TreeSet<Use>(LEAST_USED);
 	private final Letters letters;
 	private final int maxEntries;
 	private final int maxLength;
@@ -64,14 +88,21 @@ public final class UserWords {
 	}
 
 	private void use(Use use, int least) {
-		use.times = Math.max(use.times + 1, least);
-		use.last = ++clock;
+		place(use, Math.max(use.times + 1, least), ++clock);
+	}
+
+	/** Changes what an entry is ordered by, out of the order and back into it. */
+	private void place(Use use, int times, long last) {
+		byUse.remove(use);
+		use.times = times;
+		use.last = last;
+		byUse.add(use);
 	}
 
 	private Use wordUse(String word) {
 		Use use = words.get(word);
 		if (use == null) {
-			use = new Use();
+			use = new Use(null, word);
 			words.put(word, use);
 			byFold.put(foldKey(word), word);
 		}
@@ -86,7 +117,7 @@ public final class UserWords {
 		}
 		Use use = after.get(word);
 		if (use == null) {
-			use = new Use();
+			use = new Use(before, word);
 			after.put(word, use);
 			pairCount++;
 		}
@@ -100,7 +131,7 @@ public final class UserWords {
 		use(wordUse(lower), 0);
 		boolean real = !context.second.equals(Context.START) && !context.second.equals(Context.BREAK);
 		if (real && isWord(context.second)) use(pairUse(context.second, lower), 0);
-		while (words.size() + pairCount > maxEntries) dropLeastUsed();
+		forgetLeastUsed();
 	}
 
 	/** The user took back the correction of a word: it is a word from now on. */
@@ -118,38 +149,26 @@ public final class UserWords {
 		return use != null && use.kept;
 	}
 
-	private static boolean less(Use a, Use b) {
-		return b == null || a.times < b.times || (a.times == b.times && a.last < b.last);
-	}
-
-	private void dropLeastUsed() {
-		String before = null;
-		String word = null;
-		Use least = null;
-		for (Map.Entry<String, Use> entry : words.entrySet()) {
-			if (!less(entry.getValue(), least)) continue;
-			least = entry.getValue();
-			word = entry.getKey();
+	private void forgetLeastUsed() {
+		while (words.size() + pairCount > maxEntries) {
+			Use least = byUse.first();
+			if (least.before == null) dropWord(least.word);
+			else dropPair(least.before, least.word);
 		}
-		for (Map.Entry<String, Map<String, Use>> after : pairs.entrySet()) {
-			for (Map.Entry<String, Use> entry : after.getValue().entrySet()) {
-				if (!less(entry.getValue(), least)) continue;
-				least = entry.getValue();
-				before = after.getKey();
-				word = entry.getKey();
-			}
-		}
-		if (before == null) dropWord(word);
-		else dropPair(before, word);
 	}
 
 	private void dropWord(String word) {
-		if (words.remove(word) != null) byFold.remove(foldKey(word));
+		Use use = words.remove(word);
+		if (use == null) return;
+		byUse.remove(use);
+		byFold.remove(foldKey(word));
 	}
 
 	private void dropPair(String before, String word) {
 		Map<String, Use> after = pairs.get(before);
-		if (after == null || after.remove(word) == null) return;
+		Use use = after == null ? null : after.remove(word);
+		if (use == null) return;
+		byUse.remove(use);
 		pairCount--;
 		if (after.isEmpty()) pairs.remove(before);
 	}
@@ -160,11 +179,18 @@ public final class UserWords {
 		if (lower == null) return;
 		dropWord(lower);
 		Map<String, Use> followed = pairs.remove(lower);
-		if (followed != null) pairCount -= followed.size();
+		if (followed != null) {
+			pairCount -= followed.size();
+			for (Use use : followed.values()) byUse.remove(use);
+		}
 		Iterator<Map<String, Use>> all = pairs.values().iterator();
 		while (all.hasNext()) {
 			Map<String, Use> after = all.next();
-			if (after.remove(lower) != null) pairCount--;
+			Use use = after.remove(lower);
+			if (use != null) {
+				byUse.remove(use);
+				pairCount--;
+			}
 			if (after.isEmpty()) all.remove();
 		}
 	}
@@ -174,6 +200,7 @@ public final class UserWords {
 		words.clear();
 		byFold.clear();
 		pairs.clear();
+		byUse.clear();
 		pairCount = 0;
 	}
 
@@ -255,10 +282,11 @@ public final class UserWords {
 			int space = fields[2].indexOf(SEPARATOR);
 			Use use = space < 0 ? wordUse(fields[2])
 				: pairUse(fields[2].substring(0, space), fields[2].substring(space + 1));
-			use.times = Integer.parseInt(fields[0]);
-			use.last = Long.parseLong(fields[1]);
+			place(use, Integer.parseInt(fields[0]), Long.parseLong(fields[1]));
 			use.kept = kept;
 			clock = Math.max(clock, use.last);
 		}
+		// Here, while the caller waits for nothing: the first word typed would forget them one by one.
+		forgetLeastUsed();
 	}
 }

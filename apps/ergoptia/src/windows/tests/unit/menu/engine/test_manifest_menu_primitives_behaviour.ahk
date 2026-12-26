@@ -281,3 +281,19 @@ _TMMP_MenuDef() {
 	} finally _MM_MANIFEST_ROOT_CACHE := Saved
 }
 Test("manifest menu: a row is found by id only when it is unique on Windows", _TMMP_MenuDef)
+
+; Two rows whose captions differ by case alone were one native item: the first
+; caption running the second row's command, the other row gone.
+_MMPB_CaseTwins() {
+	Ran := []
+	Target := Menu()
+	Rows := [Map("label", "alpha", "action", (*) => Ran.Push("first")),
+		Map("label", "Alpha", "action", (*) => Ran.Push("second"))]
+	AssertEqual(2, _MR_RenderRows(Target, Rows, "case_twins", 1))
+	AssertEqual(2, TrayMenuItemCount(Target), "each row is its own item")
+	AssertEqual("alpha", TrayMenuHandleItemText(Target.Handle, 0))
+	_MenuDispatchCallbacks[TrayMenuHandleItemId(Target.Handle, 0)].Call()
+	AssertEqual("first", Ran[1], "the first item runs the first row's command")
+	Target.Delete()
+}
+Test("manifest rows: captions differing by case stay two rows (menu-case-twin-rows)", _MMPB_CaseTwins)

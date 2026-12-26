@@ -1,0 +1,192 @@
+# Mutation lot hotstrings-windows: handover
+
+Branch `mutation/hotstrings-windows`. Scope: `packages/features/hotstrings/src/windows`
+and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy.
+Lane `windows` (AutoHotkey under Wine), configuration
+`tools/mutation/modules/hotstrings-windows.mutation.json`.
+
+## State
+
+- 43458 mutants in 97 files: 41421 killed, 625 covered by a written reason
+  (equivalent), 390 survived, 1022 not settled. The run was stopped before its end.
+- Floor of the score: 96.70 %. A mutant not settled met some of its tests only; many of
+  them should fall to tests that already exist, so finish the run before writing tests.
+- 48 of 97 files have nothing left. No file is unmeasured.
+- Most equivalents come from rules tried once on a real input, a few from the code alone. They were
+  **not** judged again with `--check-equivalents`; on lines that came back from dev
+  (see Decisions) the reason fits the text of the line but was not tried again there.
+- `hotstrings-windows.survivors.tsv` lists what is left, `survived` or `open` (not settled).
+- Integrated by the coordinator: `5daa18e0d5` and `57ee04ae6c`. After them the branch
+  holds one test commit (`caddbf735a`), the merge of the tool `f5e61313e7`, the merge of
+  dev `94b0bf23eb`, and this handover: no change of the product.
+
+## Command
+
+Take the last tool first (faster on the slow tail): restore `tools/mutation/ahk-batch.cjs`
+and `tools/mutation/ahk-compose.cjs` from `f534da20ba`, uncommitted.
+
+```sh
+node tools/mutation/run.cjs tools/mutation/modules/hotstrings-windows.mutation.json \
+	--workers=3 --mutant-budget=60 --report=<json>
+```
+
+Add `--file=<path or glob>` for a part. The final run has no `--mutant-budget` and has
+`--check-equivalents`; a run without the latter exits 1 because of the listed equivalents.
+
+## What to do next
+
+1. Finish the run (see the cache below), then review what is left file by file, the
+   largest first: `personal_toml_io.ahk`, `personal_info_editor/init.ahk`,
+   `matcher/send.ahk`, `matcher/match.ahk`, `cache.ahk`.
+2. The files of the matcher, of the send path and of the three WebView editors hold guards that
+   came back from dev on purpose. Give them a test, or a reason that names the
+   invariant; do not remove them.
+3. Final run with `--check-equivalents`; remove the entries it names stale.
+
+Product work left: none known in this lot. Reported to the other lots: the Linux daemon
+asks the reminder and the dictionary after an expired winner, and `route_bound_sources`
+raises when two extensions supply one section.
+
+## Decisions taken
+
+- No guard leaves shipped code because no test reaches it (safety, privacy, history,
+  capture, update, write), and no more shipped line is simplified: tests and reasons only.
+- HCD-1: after a hotstring typed too slowly only the magic key's fallbacks answer; the
+  reminder and the dictionary do not. Typography still writes the typed character, as
+  on macOS.
+- Two extensions that supply one built-in section: the first found (order of the roots)
+  keeps it, the later is left out whole and both are logged. Install and refresh refuse.
+- A broken extension or file is left out at the start, never stops it.
+- An integer past 64 bits refuses `config.toml` as a whole, and the log names the line.
+- The repaired triggers `=$` and `=+` also fire inside a word on macOS and Linux: left to
+  the maintainer.
+- `UserHotstringOwner.Reload` still answers 1 after a stop: a test on dev asks for it.
+
+## Pitfalls
+
+- `Critical`, the preview's rebuild check and other orders between threads cannot be
+  shown by a test: they are listed with that reason.
+- Sources of the package are mounted into the driver: run
+  `node tools/build/build-module-mounts.cjs` after an edit. `matcher/*.ahk` changes also need the
+  receipts of `behaviors.json`, then `npm run gen`.
+- JS gates quote some functions of the menu word for word (`_HS_PersonalRows`,
+  `_HS_RenderTree`, `_HS_TomlFileRow`, `_HS_LanguageSwitchRow`).
+- `feature_state.ahk` is not loaded by the unit tests: the trigger check in `config.ahk` is
+  behind `IsSet`.
+- `AssertEqual` ignores case; use `AssertExact(Expected, Actual, Why)`.
+- `Map("group", ...)` is the key a registration reads: with a capital it is ignored in silence.
+- After a merge keep this branch's side of `tools/data/check-scans.json`, then run
+  `npm run record:check-scans`: the other side records hundreds of checks again.
+- Tests that need real keys, the clipboard or git are red under the coverage run and
+  judge nothing there, so a few survivors are noise.
+- Seen red once in a full run, green alone: `test_wpm_empty_source_hold_owner.ahk`
+  (mouse activity) and `test_prepared_files.ahk` (short names under Wine).
+- Of a full Windows run, 142 tests are not executed: 130 of the layout matrix, 12 that need a
+  facility of Windows; none belongs to the hotstrings.
+
+## Verdict cache
+
+`.mutation-cache` of this session (about 120 MB) is not pushed. Without it every verdict is
+measured again: about three hours with three workers for the bulk, then the slow tail.
+
+## Scores
+
+| File                                                                            | Mutants | Killed | Equivalent | Survived | Not settled | Floor    |
+| ------------------------------------------------------------------------------- | ------- | ------ | ---------- | -------- | ----------- | -------- |
+| `{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk`                | 2784    | 2462   | 68         | 168      | 86          | 90.65 %  |
+| `{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk`                | 668     | 535    | 23         | 0        | 110         | 82.95 %  |
+| `{hotstrings}/src/windows/engine/matcher/send.ahk`                              | 1306    | 1217   | 14         | 0        | 75          | 94.20 %  |
+| `{hotstrings}/src/windows/engine/catalogue/catalogue.ahk`                       | 968     | 882    | 12         | 55       | 19          | 92.26 %  |
+| `{hotstrings}/src/windows/engine/catalogue/cache.ahk`                           | 1073    | 995    | 5          | 0        | 73          | 93.16 %  |
+| `{hotstrings}/src/windows/engine/matcher/engine_main.ahk`                       | 1175    | 1087   | 20         | 0        | 68          | 94.11 %  |
+| `{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk`      | 832     | 766    | 1          | 0        | 65          | 92.18 %  |
+| `{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk`             | 1067    | 999    | 5          | 0        | 63          | 94.07 %  |
+| `{hotstrings}/src/windows/engine/catalogue/io.ahk`                              | 1145    | 1078   | 11         | 51       | 5           | 95.06 %  |
+| `{hotstrings}/src/windows/engine/matcher/inputhook.ahk`                         | 2441    | 2341   | 45         | 0        | 55          | 97.70 %  |
+| `{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk`              | 406     | 358    | 1          | 0        | 47          | 88.40 %  |
+| `{hotstrings}/src/windows/engine/matcher/match.ahk`                             | 502     | 454    | 8          | 0        | 40          | 91.90 %  |
+| `{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk`         | 763     | 719    | 7          | 37       | 0           | 95.11 %  |
+| `{hotstrings}/src/windows/engine/matcher/dispatch.ahk`                          | 2365    | 2275   | 54         | 0        | 36          | 98.44 %  |
+| `{hotstrings}/src/windows/engine/template/functions/encodings.ahk`              | 322     | 283    | 4          | 0        | 35          | 88.99 %  |
+| `{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk`             | 982     | 938    | 15         | 0        | 29          | 97.00 %  |
+| `{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk`     | 439     | 411    | 0          | 0        | 28          | 93.62 %  |
+| `{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk`                 | 591     | 564    | 1          | 0        | 26          | 95.59 %  |
+| `{hotstrings}/src/windows/engine/catalogue/scope.ahk`                           | 640     | 616    | 3          | 0        | 21          | 96.70 %  |
+| `{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk`          | 727     | 705    | 2          | 20       | 0           | 97.24 %  |
+| `{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk`                        | 531     | 511    | 1          | 0        | 19          | 96.42 %  |
+| `{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk` | 221     | 203    | 1          | 17       | 0           | 92.27 %  |
+| `{hotstrings}/src/windows/engine/dynamic/user_code.ahk`                         | 826     | 790    | 20         | 0        | 16          | 98.01 %  |
+| `{hotstrings}/src/windows/engine/matcher/terminator_records.ahk`                | 1171    | 1155   | 1          | 0        | 15          | 98.72 %  |
+| `{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk`              | 328     | 314    | 0          | 14       | 0           | 95.73 %  |
+| `{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk`           | 143     | 128    | 2          | 13       | 0           | 90.78 %  |
+| `{hotstrings}/src/windows/engine/matcher/registry.ahk`                          | 499     | 485    | 1          | 0        | 13          | 97.39 %  |
+| `{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk`   | 380     | 363    | 5          | 0        | 12          | 96.80 %  |
+| `{hotstrings}/src/windows/engine/expander/longer_match.ahk`                     | 315     | 298    | 6          | 0        | 11          | 96.44 %  |
+| `{hotstrings}/src/windows/engine/catalogue/config.ahk`                          | 13      | 4      | 0          | 0        | 9           | 30.77 %  |
+| `{hotstrings}/src/windows/engine/template/sources.ahk`                          | 382     | 363    | 10         | 0        | 9           | 97.58 %  |
+| `{hotstrings}/src/windows/engine/magic_key_rules.ahk`                           | 47      | 39     | 1          | 0        | 7           | 84.78 %  |
+| `{hotstrings}/src/windows/engine/matcher/buffer_effects.ahk`                    | 179     | 168    | 4          | 0        | 7           | 96.00 %  |
+| `{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk`                         | 167     | 160    | 2          | 0        | 5           | 96.97 %  |
+| `{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk`                          | 2015    | 1911   | 99         | 5        | 0           | 99.74 %  |
+| `{ergoptia.windows}/hotstrings/ui/menu/switches.ahk`                            | 92      | 88     | 0          | 4        | 0           | 95.65 %  |
+| `{hotstrings}/src/windows/data/catalogue/scope_overrides.ahk`                   | 175     | 165    | 6          | 0        | 4           | 97.63 %  |
+| `{hotstrings}/src/windows/engine/catalogue/category_glyph.ahk`                  | 104     | 100    | 0          | 0        | 4           | 96.15 %  |
+| `{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk`                     | 44      | 39     | 2          | 0        | 3           | 92.86 %  |
+| `{hotstrings}/src/windows/data/catalogue/user_code.ahk`                         | 517     | 514    | 0          | 0        | 3           | 99.42 %  |
+| `{hotstrings}/src/windows/engine/text_case.ahk`                                 | 38      | 36     | 0          | 0        | 2           | 94.74 %  |
+| `{ergoptia.windows}/hotstrings/ui/hotstring_editor_shortcut.ahk`                | 199     | 198    | 0          | 1        | 0           | 99.50 %  |
+| `{hotstrings}/src/windows/engine/catalogue/app_scope.ahk`                       | 20      | 19     | 0          | 1        | 0           | 95.00 %  |
+| `{hotstrings}/src/windows/engine/catalogue/helpers.ahk`                         | 144     | 143    | 0          | 0        | 1           | 99.31 %  |
+| `{hotstrings}/src/windows/engine/catalogue/personal.ahk`                        | 19      | 18     | 0          | 1        | 0           | 94.74 %  |
+| `{hotstrings}/src/windows/engine/catalogue/text_expansion.ahk`                  | 91      | 90     | 0          | 1        | 0           | 98.90 %  |
+| `{hotstrings}/src/windows/engine/dynamic/typography/layer.ahk`                  | 167     | 163    | 3          | 0        | 1           | 99.39 %  |
+| `{hotstrings}/src/windows/engine/import_detection.ahk`                          | 54      | 53     | 0          | 1        | 0           | 98.15 %  |
+| `{hotstrings}/src/windows/hotstrings.ahk`                                       | 55      | 54     | 0          | 1        | 0           | 98.18 %  |
+| `{hotstrings}/src/windows/adapters/registry_notify.ahk`                         | 91      | 91     | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/adapters/template_desktop.ahk`                        | 371     | 371    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/adapters/user_hotstrings_native.ahk`                  | 30      | 30     | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/data/catalogue/personal_scope.ahk`                    | 238     | 237    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/data/magic_key.ahk`                                   | 123     | 117    | 6          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/catalogue/autocorrection.ahk`                  | 121     | 121    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/catalogue/distances.ahk`                       | 636     | 636    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/dynamic/hotstrings.ahk`                        | 284     | 283    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/caret_word.ahk`                       | 132     | 132    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/insertion_output.ahk`                 | 155     | 154    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/insertion_policy.ahk`                 | 358     | 355    | 3          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/opportunity.ahk`                      | 299     | 291    | 8          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/reminder.ahk`                         | 257     | 256    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/sentence_language.ahk`                | 86      | 85     | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/typed_word.ahk`                       | 294     | 294    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk`             | 1223    | 1197   | 26         | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/expander/uia_selection_worker_entry.ahk`       | 3       | 3      | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/action_entry.ahk`                      | 179     | 179    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/backspace_steps.ahk`                   | 116     | 116    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/builder.ahk`                           | 444     | 443    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/cascade.ahk`                           | 130     | 130    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/collisions.ahk`                        | 325     | 325    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/count_policy.ahk`                      | 2       | 2      | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/engine.ahk`                            | 92      | 92     | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/injection_plan.ahk`                    | 129     | 129    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/inline_completion.ahk`                 | 167     | 167    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/live_toggle.ahk`                       | 9       | 9      | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/matcher/preview_switches.ahk`                  | 23      | 23     | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/api.ahk`                              | 135     | 129    | 6          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/calc.ahk`                             | 433     | 418    | 15         | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/counters.ahk`                         | 110     | 108    | 2          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/datetime.ahk`                         | 513     | 512    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/draws.ahk`                            | 140     | 138    | 2          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/executor.ahk`                         | 277     | 276    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/expansion.ahk`                        | 474     | 468    | 6          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/filters.ahk`                          | 362     | 359    | 3          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/functions/casing.ahk`                 | 192     | 191    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/functions/line_tools.ahk`             | 111     | 107    | 4          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/functions/number_words.ahk`           | 405     | 405    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/functions/numbers.ahk`                | 337     | 337    | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/functions/typography.ahk`             | 192     | 191    | 1          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/generators.ahk`                       | 45      | 45     | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/keystrokes.ahk`                       | 92      | 92     | 0          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/regex.ahk`                            | 775     | 763    | 12         | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/renderer.ahk`                         | 710     | 680    | 30         | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/results.ahk`                          | 205     | 203    | 2          | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/tag_parser.ahk`                       | 1218    | 1193   | 25         | 0        | 0           | 100.00 % |
+| `{hotstrings}/src/windows/engine/template/util.ahk`                             | 283     | 281    | 2          | 0        | 0           | 100.00 % |

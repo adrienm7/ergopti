@@ -554,6 +554,286 @@
 			"original": "Entry.Has(\"retired_root_receipt\")",
 			"replacement": "(false)",
 			"reason": "the root receipt entry would only add 'ahk' to the listed paths, and ahk is already a whole root"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "the only consumer tests `Boot is Object`, so 0 and \"\" are both \"no boot image\""
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "BootSource := TerminalRequired ? 0 : _ConfigFullSaveCaptureOptionalBootSource(RequestPath)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a mandatory request stores 1 instead of 0 as boot source and every reader tests `is Object`"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigFullSaveRequest(true, , State, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TerminalRequired is never read once InspectState is supplied"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigArmFullSaveRetry(DelayMs, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a default of 1 is not callable, exactly like 0, so SetTimer is used either way"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "OwnerToken := _ConfigWriteLeaseTryAcquire(Path, \"targeted\")",
+			"original": "\"targeted\"",
+			"replacement": "\"\"",
+			"reason": "the lease kind label is only compared with its own receipt, never read by a caller"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "WriterFn := 0, NotifyFn := 0, DurableOutcome := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a default writer or notifier of 1 is not callable, exactly like 0"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": ": _ConfigWriteLeaseTryAcquire(Path, \"built\")",
+			"original": "\"built\"",
+			"replacement": "\"\"",
+			"reason": "the lease kind label is only compared with its own receipt, never read by a caller"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PublishFn, FinalizeFn, CompensateFn, PublishOnFinalizeFailure := false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller passes PublishOnFinalizeFailure explicitly, so the default is never used"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "&& ReconcileOwners.preserve == ConfigFullSnapshotPreserveObsoleteSource",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "&& ReconcileOwners.request_owner == _ConfigFullSaveRequest",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "|| !ReconcileOwners.path_match.Call(Path) || !_ConfigFullSaveHasPending()",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "FinalReconcileSource re-checks the request owner and the bound path before clearing any debt; only discarded collection work differs (a moved binding was tried: same refusal, debt kept)"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "|| SourceImage.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the Get default is used only when kind is absent, and neither default equals \"rendered\""
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !(Candidate is Map) || Candidate.Get(\"status\", \"\") != \"ok\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the builder gives status \"ok\" exactly when kind is \"rendered\", so the next operand refuses the same candidates"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a default EmulationFn of 1 is not callable, exactly like 0"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigPublishDesiredState(Desired, RuntimePatches, CandidateCategories := 0, CandidateTapHold := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a default of 1 is not a Map, exactly like 0"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "|| (_ConfigFullSaveRequest(true, , 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TerminalRequired is never read once InspectState is supplied"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both \"not a String\": the save is refused with the same message"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "the block calls nothing that can be interrupted from a test: only a preemption window differs"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "CollectFn := 0, PreLeaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a default PreLeaseFn of 1 is not callable, exactly like 0"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "tried under Wine: Critical(\"\") turns Critical on exactly like Critical(\"On\")"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "throw ValueError(\"Malformed paused script chord line.\", -1, Line)",
+			"original": "-",
+			"replacement": "",
+			"reason": "only the error What changes, and the one caller reads Message only"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !ConfigCommitUpdates(Path != \"\" ? Path : ConfigurationFile, [Row], \"the script chords switch\", 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a writer or notifier of 1 is not callable, exactly like 0"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return ScriptShortcutsMenuFollow(Owned.Get(\"rebuild\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a rebuild value of 1 is not callable, exactly like 0: the tray is rebuilt either way"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "throw ValueError(\"A script scope row left its section.\", -1, Row.Section)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the error What changes, and the plan builder reads Message only"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Slots[\"meta_\" . StrLower(Scan)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the keys of this freshly built Map are read for the two physical spellings"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if Scan == \"\" || KeyboardSlotPhysicalScan(\"meta_\" . Scan) == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty Scan gives KeyboardSlotPhysicalScan(\"meta_\") = \"\", so the second operand already returns"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"query_debt\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "query_debt returns before the rollback, cleanup, retention and admission arguments are read"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"reconcile_full_save\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reconcile branch returns before the rollback, cleanup, retention and admission arguments are read"
+		},
+		{
+			"file": "{ergoptia.windows}/dictionary/menu_rows.ahk",
+			"source": "DictionaryMenuRows(Available := unset, Languages := unset, App := unset, DisabledApps := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 has a Call method, so both defaults are replaced by the real list writer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/volume.ahk",
+			"source": "ConfigVolumeIsRemote(Path, DriveTypeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only tested with IsObject, false for 0 and 1 alike, so the real drive query runs."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "BundledApps_Launch(App, Env := 0, StartFn := 0, ShortcutFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of Env is only tested with IsObject, which is false for 1 as for 0, so the real one is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "BundledApps_MenuIcon(App, LoadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only tested with IsObject, false for 1 as for 0, so the real loader is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "Size := SysGet(49) ; SM_CXSMICON: the menu's icon size at the display scale.",
+			"original": "49",
+			"replacement": "50",
+			"reason": "SM_CXSMICON and SM_CYSMICON are the sides of the same square small icon, equal at every display scale."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "return MenuRenderer_Build(\"apps_menu\", \"Applications\", \"\", \"\", Map(\"apps_installed\", (*) => BundledApps_Rows()))",
+			"original": "\"Applications\"",
+			"replacement": "\"\"",
+			"reason": "The category name is read only by feature, group and action rows, and apps_menu declares a single list row."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "return MenuRenderer_Build(\"apps_menu\", \"Applications\", \"\", \"\", Map(\"apps_installed\", (*) => BundledApps_Rows()))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Dynamic handlers are consulted only behind 'is Map' or for action rows; apps_menu has only a list row."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/bundled_apps_native.ahk",
+			"source": "Pid := 0",
+			"original": "Pid := 0",
+			"replacement": "",
+			"reason": "Run writes its output variable on every success (blank when there is no process); a failure throws before Pid is read."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/bundled_apps_native.ahk",
+			"source": "Pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Run writes its output variable on every success (blank when there is no process); a failure throws before Pid is read."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "Pid := 0",
+			"original": "Pid := 0",
+			"replacement": "",
+			"reason": "In AL_Launch, Run writes the output variable on success and a failure never reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "CommandLine := \"\"",
+			"original": "CommandLine := \"\"",
+			"replacement": "",
+			"reason": "An unset variable concatenates as an empty one on the first .= (the launch tests pass without it)."
+		},
+		{
+			"file": "{apps.package}/src/windows/strings.ahk",
+			"source": "if RegExMatch(Locale, \"^[a-z][a-z]$\") && Locale != \"en\" && FileExist(Path)",
+			"original": "\"en\"",
+			"replacement": "\"\"",
+			"reason": "With 'en' let through, en.json is only parsed a second time into the active table: the same strings."
 		}
 	]
 }

@@ -756,6 +756,87 @@
 					"entries": [true, true]
 				}
 			]
+		},
+		{
+			"name": "a day rollover with no batch after it stays",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						}
+					]
+				},
+				{
+					"rollover": true
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true]
+				},
+				true
+			]
+		},
+		{
+			"name": "the newest position is the last batch written, whose offsets restarted with the day",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 9
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 08:00:00.000"
+						}
+					]
+				},
+				{
+					"rollover": true
+				},
+				{
+					"batch": {
+						"from": 0,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": false,
+					"entries": [false]
+				},
+				true,
+				{
+					"batch": true,
+					"entries": [false]
+				}
+			]
 		}
 	]
 }

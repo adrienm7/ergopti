@@ -241,6 +241,17 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		if (t != null) add(t.toString());
 	}
 
+	/** As much of a text as a card or the bar shows: a whole book is copied now and then. */
+	static String brief(String t) {
+		int from = 0;
+		while (from < t.length() && Character.isWhitespace(t.charAt(from))) from++;
+		int to = Math.min(t.length(), from + BRIEF);
+		if (to < t.length() && Character.isHighSurrogate(t.charAt(to - 1))) to--;
+		return t.substring(from, to).trim().replaceAll("\\s+", " ") + (to < t.length() ? "…" : "");
+	}
+
+	private static final int BRIEF = 400;
+
 	void add(String t) {
 		if (days(c) < 0 || place.secret() || t.trim().isEmpty() || t.length() > LONGEST) return;
 		Clip k = begin();

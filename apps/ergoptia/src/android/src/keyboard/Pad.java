@@ -53,6 +53,9 @@ final class Pad {
 		"(?<![\\d.,/:+])(?<!\\d[ -])\\d(?:[  -]?\\d){3,7}(?![  -]?\\d|[/:]|[.,]\\d)"
 	);
 
+	/** A longer text is no message with a code. */
+	private static final int MESSAGE_LONGEST = 1000;
+
 	private Pad() {}
 
 	/** What this field takes, or null when it takes letters. */
@@ -69,7 +72,7 @@ final class Pad {
 
 	/** The digits of the code a copied text holds, or null when it holds none or several. */
 	static String code(String text) {
-		if (text == null) return null;
+		if (text == null || text.length() > MESSAGE_LONGEST) return null;
 		Matcher m = CODE.matcher(text);
 		if (!m.find()) return null;
 		String r = m.group().replaceAll("\\D", "");

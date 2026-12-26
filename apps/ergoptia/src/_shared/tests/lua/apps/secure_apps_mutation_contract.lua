@@ -80,6 +80,26 @@ local function matching_cases(helpers)
 	end)
 end
 
+local function cache_cases(helpers)
+	helpers.it("builds each platform's matcher once, for the focus path", function()
+		local name = "apps.engine.secure_apps"
+		local saved = package.loaded[name]
+		package.loaded[name] = nil
+		local fresh = require(name)
+		package.loaded[name] = saved
+		local matcher, built = fresh.matcher, {}
+		fresh.matcher = function(document_read, platform)
+			built[#built + 1] = platform
+			return matcher(document_read, platform)
+		end
+		for _ = 1, 2 do
+			fresh.is_secure_app("macos", "Bitwarden")
+			fresh.is_secure_app("linux", "bitwarden")
+		end
+		helpers.assert_eq(built, { "macos", "linux" })
+	end)
+end
+
 local function refusal_cases(helpers)
 	local function refused(fn, fragment)
 		local err = tostring(helpers.assert_throws(fn, fragment))
@@ -162,6 +182,7 @@ end
 return function(helpers)
 	helpers.describe("secure application rule", function()
 		matching_cases(helpers)
+		cache_cases(helpers)
 		refusal_cases(helpers)
 	end)
 

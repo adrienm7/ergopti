@@ -90,6 +90,7 @@ helpers.describe("macOS template chooser (template-chooser)", function()
 		helpers.assert_eq(w.Chooser.run(CHOICE, w.host), false)
 		helpers.assert_eq(#w.done, 0, "the buffer is kept")
 		helpers.assert_eq(#warnings(w), 1)
+		helpers.assert_eq(w.lines[#w.lines].tag, "hotstrings.engine.template.chooser")
 		helpers.assert_true(warnings(w)[1]:find("could not open", 1, true) ~= nil)
 	end)
 

@@ -80,6 +80,7 @@ const EXEMPT = new Map([
 	['corpus-replayed', WHOLE],
 	['legacy-folder-names', WHOLE],
 	['shipped-av-surface', WHOLE],
+	['tools-ci-ci-av-surface-limits', SPAWNS],
 	['visual-geometry', COPIES],
 	['windows-receiving-census', INCLUDES]
 ]);

@@ -829,6 +829,224 @@ public class KeyboardTest {
 		Assert.assertNull(Pad.code(null));
 	}
 
+	private void lock(boolean yes) {
+		Shadows.shadowOf((android.app.KeyguardManager) k.getSystemService(Context.KEYGUARD_SERVICE)).setKeyguardLocked(yes);
+	}
+
+	/** Over the lock screen, nothing copied, learned or searched shows, whatever the field. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void lockedScreen() throws Exception {
+		start(1170);
+		ready();
+		((android.content.ClipboardManager) k.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(
+			ClipData.newPlainText("a", "493021")
+		);
+		ShadowLooper.idleMainLooper();
+		lock(true);
+		for (int type : new int[] { InputType.TYPE_CLASS_TEXT, InputType.TYPE_CLASS_NUMBER }) {
+			field(type);
+			k.captured();
+			Assert.assertFalse(bar(), bar().contains("493021"));
+			k.clips();
+			Assert.assertEquals(2, fr.getChildCount());
+			k.tool(4);
+			Assert.assertEquals(2, fr.getChildCount());
+			k.onFinishInputView(false);
+			field(type);
+			k.f.e.append("bonj");
+			k.onUpdateSelection(0, 0, 4, 4, -1, -1);
+			Assert.assertEquals("", bar());
+		}
+		lock(false);
+		field(InputType.TYPE_CLASS_NUMBER);
+		k.captured();
+		Assert.assertTrue(bar(), bar().contains("493021"));
+		k.clips();
+		Assert.assertEquals(3, fr.getChildCount());
+	}
+
+	/** The phone turns while a search is open: the keys write in the application again, and Enter works. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void turnedDuringSearch() throws Exception {
+		start(1170);
+		k.emojis();
+		k.typing(
+			new PageInput(
+				v,
+				new Runnable() {
+					public void run() {}
+				}
+			)
+		);
+		fr = (FrameLayout) k.onCreateInputView();
+		lay();
+		v = (KeyboardView) fr.getChildAt(1);
+		k.f.e.clear();
+		k.value("a");
+		eq("a");
+		k.enter();
+	}
+
+	/** A copied book does not hold the keys back. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void hugeCopy() throws Exception {
+		start(1170);
+		StringBuilder b = new StringBuilder("  Début 😀");
+		while (b.length() < 90000) b.append(" mot 1234");
+		((android.content.ClipboardManager) k.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(
+			ClipData.newPlainText("a", b)
+		);
+		ShadowLooper.idleMainLooper();
+		k.captured();
+		for (Tip t : v.tips) Assert.assertTrue(t.label.length() < 500);
+		Assert.assertTrue(Clips.brief(b.toString()).startsWith("Début 😀 mot"));
+		Assert.assertEquals("a b", Clips.brief(" a \n b "));
+		Assert.assertNull(Pad.code(b.toString()));
+		k.clips();
+		lay();
+	}
+
+	/** Every gap between two keys is the same to the pixel, side by side and one above the other. */
+	private void gaps() throws Exception {
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		List<RectF> all = new java.util.ArrayList<RectF>();
+		for (Board.Key q : ((Board) g("board")).keys) {
+			RectF r = new RectF();
+			box.invoke(v, q, r);
+			all.add(r);
+		}
+		float d = v.getResources().getDisplayMetrics().density,
+			wide = 2 * Math.round((KeyboardView.SPACE * d) / 2),
+			high = 2 * Math.round((KeyboardView.LINES * d) / 2);
+		int seen = 0;
+		for (RectF a : all)
+			for (RectF b : all) {
+				boolean beside = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 * d,
+					under = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 * d;
+				if (beside && b.left > a.left && b.left - a.right < 3 * wide) {
+					Assert.assertEquals(a + " " + b, wide, b.left - a.right, 0);
+					seen++;
+				}
+				if (under && b.top > a.top && b.top - a.bottom < 3 * high) {
+					Assert.assertEquals(a + " " + b, high, b.top - a.bottom, 0);
+					seen++;
+				}
+			}
+		Assert.assertTrue(seen > 60);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void gapsOpen() throws Exception {
+		start(1838);
+		gaps();
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void gapsFolded() throws Exception {
+		start(1170);
+		gaps();
+	}
+
+	/** The settings show the keyboard only when the button at the corner asks for it, and remember it. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void preview() throws Exception {
+		for (boolean before : new boolean[] { false, true }) {
+			Reglages r = Robolectric.buildActivity(
+				Reglages.class,
+				new android.content.Intent().putExtra(Reglages.PAGE, Reglages.STYLE)
+			)
+				.setup()
+				.get();
+			java.lang.reflect.Field frame = Reglages.class.getDeclaredField("frame"),
+				peek = Reglages.class.getDeclaredField("peek");
+			frame.setAccessible(true);
+			peek.setAccessible(true);
+			Assert.assertEquals(before ? View.VISIBLE : View.GONE, ((View) frame.get(r)).getVisibility());
+			View root = r.findViewById(android.R.id.content);
+			root.measure(
+				View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
+				View.MeasureSpec.makeMeasureSpec(2580, View.MeasureSpec.EXACTLY)
+			);
+			root.layout(0, 0, 1170, 2580);
+			shot((android.view.ViewGroup) root, "preview_" + before);
+			((View) peek.get(r)).performClick();
+			Assert.assertEquals(before ? View.GONE : View.VISIBLE, ((View) frame.get(r)).getVisibility());
+			Assert.assertNotNull(((View) peek.get(r)).getContentDescription());
+		}
+	}
+
+	/** The address given for one picture never opens the next one. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void oneAddressOnePicture() throws Exception {
+		start(1170);
+		java.io.File a = Partage.fresh(k, "png");
+		Assert.assertTrue(a.createNewFile());
+		android.net.Uri first = Partage.uri(k, a);
+		java.io.File b = Partage.fresh(k, "png");
+		Assert.assertTrue(b.createNewFile());
+		Assert.assertNotEquals(a.getName(), b.getName());
+		Assert.assertFalse(a.exists());
+		Assert.assertNotEquals(first.getPath(), Partage.uri(k, b).getPath());
+	}
+
+	/** Another application cannot bring the settings down with a page that does not exist. */
+	@Test
+	public void unknownPage() {
+		for (int page : new int[] { 99, -7, Integer.MIN_VALUE })
+			Robolectric.buildActivity(Reglages.class, new android.content.Intent().putExtra(Reglages.PAGE, page)).setup();
+	}
+
+	/** Two fingers on keys that repeat: once both are up, nothing more is erased. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void twoRepeats() throws Exception {
+		start(1170);
+		k.f.e.append("un texte assez long pour perdre beaucoup de lettres");
+		float[] back = at(Board.BACK, null);
+		java.lang.reflect.Method down = KeyboardView.class.getDeclaredMethod("down", int.class, float.class, float.class);
+		down.setAccessible(true);
+		down.invoke(v, 0, back[0], back[1]);
+		down.invoke(v, 1, back[0] + 4, back[1]);
+		v.stop();
+		int left = k.f.e.length();
+		ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals(left, k.f.e.length());
+	}
+
+	/** A suggestion tapped while a letter is still held never crashes, and writes the word that was seen or none. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void tipOverHeldLetter() throws Exception {
+		start(1170);
+		ready();
+		java.lang.reflect.Method down = KeyboardView.class.getDeclaredMethod("down", int.class, float.class, float.class);
+		down.setAccessible(true);
+		v.shift = 0;
+		for (String held : new String[] { "KeyU", "KeyZ", "KeyP" })
+			for (int i = 0; i < 4; i++) {
+				after("bonjo");
+				lay();
+				shot(fr, "held");
+				if (i >= ((java.util.List<?>) g("tipBoxes")).size()) break;
+				RectF box = tipBox(i);
+				String seen = v.tips.get(i).label;
+				float[] p = at(Board.CHAR, held);
+				down.invoke(v, 0, p[0], p[1]);
+				down.invoke(v, 1, box.centerX(), box.centerY());
+				v.stop();
+				String e = k.f.e.toString();
+				Assert.assertTrue(held + " " + seen + " " + e, e.startsWith("bonjo") || e.contains(seen));
+			}
+	}
+
 	/** Answers of the sites, in the forms their documentation gives. */
 	private static final String GIPHY =
 			"{\"data\":[{\"title\":\"Eddy Malou\",\"url\":\"https://giphy.com/gifs/x\",\"images\":{\"original\":{\"url\":\"https://media.giphy.com/o.gif?cid=1\",\"width\":\"480\"},\"fixed_height_small\":{\"url\":\"https://media.giphy.com/s.gif\",\"width\":\"200\"},\"original_still\":{\"url\":\"https://media.giphy.com/still.png\",\"width\":\"220\"}}}]}",
@@ -1744,6 +1962,52 @@ public class KeyboardTest {
 		for (int i = 0; i < t.length(); i++) k.value(t.substring(i, i + 1));
 	}
 
+	/** A long press on a suggestion asks, then sends the word away for good; the settings give it back. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void suggestionForgotten() throws Exception {
+		start(1170);
+		ready();
+		write("bonj");
+		Assert.assertEquals("bonjour", v.tips.get(0).label);
+		shot(fr, "forget_before");
+		android.graphics.RectF r = new android.graphics.RectF(tipBox(0));
+		press(0, r);
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals(":Oublier « bonjour »;:Garder;", bar());
+		eq("bonj");
+		shot(fr, "forget");
+		press(1, r);
+		v.tips.get(1).run();
+		Assert.assertTrue(bar(), bar().contains(":bonjour;"));
+		// A short press writes it once the finger leaves.
+		press(0, r);
+		eq("bonj");
+		press(1, r);
+		eq("bonjour ");
+		k.f.e.clear();
+		write("bonj");
+		v.tips.get(0).held.run();
+		v.tips.get(0).run();
+		Assert.assertFalse(bar(), bar().contains("bonjour"));
+		write("ou bonjour bonjour bonj");
+		Assert.assertFalse(bar(), bar().contains(":bonjour;"));
+		k.f.e.clear();
+		write("bonjuor ");
+		eq("bonjuor ");
+		Learned l = new Learned(k);
+		Assert.assertEquals("[bonjour]", l.banned().toString());
+		Assert.assertFalse(l.known().toString(), l.known().contains("bonjour"));
+		l.allow("bonjour");
+		Assert.assertTrue(new Learned(k).banned().isEmpty());
+	}
+
+	private void press(int action, android.graphics.RectF r) {
+		android.view.MotionEvent e = android.view.MotionEvent.obtain(0, 0, action, r.centerX(), r.centerY(), 0);
+		v.onTouchEvent(e);
+		e.recycle();
+	}
+
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void learned() throws Exception {
@@ -2338,10 +2602,25 @@ public class KeyboardTest {
 		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
 	}
 
-	/** The settings show a picture of the keyboard, except while the real one is open. */
+	/** « qu » by itself, on every layout, from the shared hotstrings; its family stays off. */
+	@Test
+	public void quByItself() throws Exception {
+		start(1170);
+		chars("qe qi qo ,a");
+		eq("que qui quo ,a");
+		chars(" que");
+		eq("que qui quo ,a que");
+		Store.prefs(k).edit().putBoolean("family_distances_reduction.qu", false).commit();
+		ShadowLooper.idleMainLooper();
+		chars(" qa");
+		eq("que qui quo ,a que qa");
+	}
+
+	/** The picture of the keyboard, once asked for, leaves while the real one is open. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void onePicture() throws Exception {
+		Store.prefs(org.robolectric.RuntimeEnvironment.getApplication()).edit().putBoolean(Reglages.PREVIEW, true).commit();
 		Reglages a = page();
 		a.show(Reglages.SHAPE);
 		java.lang.reflect.Field f = Reglages.class.getDeclaredField("frame");
@@ -3190,5 +3469,239 @@ public class KeyboardTest {
 			Assert.assertEquals(x, x.substring(at + 1), ClipKind.of(x.substring(0, at)).name());
 		}
 		Assert.assertEquals(0xffffffff, ClipKind.color("#fff"));
+	}
+
+	// ----- The text selected in the application -----
+
+	private void select(int from, int to) {
+		k.f.setSelection(from, to);
+		k.onUpdateSelection(0, 0, from, to, -1, -1);
+	}
+
+	private Tip tip(String label) {
+		for (Tip t : v.tips) if (t.label.equals(label)) return t;
+		throw new AssertionError(label + " not in " + bar());
+	}
+
+	@Test
+	public void selectionChanges() {
+		Assert.assertEquals("L’Été À Saint-Malo", Selected.turned("l’été à saint-malo"));
+		Assert.assertEquals("L’ÉTÉ À SAINT-MALO", Selected.turned("L’Été À Saint-Malo"));
+		Assert.assertEquals("l’été à saint-malo", Selected.turned("L’ÉTÉ À SAINT-MALO"));
+		Assert.assertEquals("bonjour le monde", Selected.turned("bonJour le Monde"));
+		Assert.assertEquals("A", Selected.turned("a"));
+		Assert.assertEquals("a", Selected.turned("A"));
+		Assert.assertEquals("123", Selected.turned("123"));
+		Assert.assertEquals(" «\u00a0oui\u00a0» ", Selected.quoted(" oui "));
+		Assert.assertEquals("oui", Selected.quoted("«\u202foui\u202f»"));
+		Assert.assertEquals("Ca, l'OEuvre d'Aout", Selected.bare("Ça, l'Œuvre d'Août"));
+		Assert.assertEquals("a b\nc", Selected.tidy("  a   b  \n  c "));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void selectionChanged() throws Exception {
+		start(1170);
+		ready();
+		k.f.commitText("un  été doux", 1);
+		select(0, 12);
+		Assert.assertEquals(":Hotstring;:Abc;:« »;:Espaces;:é → e;", bar());
+		lay();
+		shot(fr, "selection");
+		Assert.assertTrue("The spaces have room", ((java.util.List<?>) g("tipBoxes")).size() >= 4);
+		tip("Espaces").run();
+		eq("un été doux");
+		select(0, 11);
+		tip("é → e").run();
+		eq("un ete doux");
+		Assert.assertEquals(0, android.text.Selection.getSelectionStart(k.f.e));
+		Assert.assertEquals(11, android.text.Selection.getSelectionEnd(k.f.e));
+		select(3, 6);
+		tip("Abc").run();
+		eq("un Ete doux");
+		select(3, 6);
+		tip("« »").run();
+		eq("un «\u00a0Ete\u00a0» doux");
+		select(5, 5);
+		Assert.assertFalse(bar(), bar().contains("Hotstring;"));
+		Store.prefs(k).edit().putBoolean(Selected.ON, false).commit();
+		select(3, 6);
+		Assert.assertFalse(bar(), bar().contains(":Hotstring;"));
+	}
+
+	/** A text selected, ★, an abbreviation, ★: from then on the abbreviation writes the text. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void hotstringOfTheSelection() throws Exception {
+		start(1170);
+		ready();
+		k.f.commitText("12 rue des Lilas\n44000 Nantes", 1);
+		select(0, 29);
+		k.value("★");
+		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
+		write("adr");
+		Assert.assertEquals(":Annuler;:adr★ → 12 rue des Lilas…;", bar());
+		eq("12 rue des Lilas\n44000 Nantes");
+		lay();
+		shot(fr, "selection_hotstring");
+		Assert.assertEquals("The way out has room", 2, ((java.util.List<?>) g("tipBoxes")).size());
+		k.value("★");
+		org.robolectric.shadows.ShadowLooper.idleMainLooper();
+		select(29, 29);
+		k.f.e.clear();
+		write("adr★");
+		eq("12 rue des Lilas\n44000 Nantes");
+		// Given up: the keys write in the application again.
+		select(0, 5);
+		k.value("★");
+		tip("Annuler").run();
+		select(29, 29);
+		write(" ok");
+		eq("12 rue des Lilas\n44000 Nantes ok");
+	}
+
+	/** Several copies chosen in an order are pasted in it, one per line; one taken out leaves its place. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void clipsTogether() throws Exception {
+		start(1170);
+		history();
+		ClipPage p = clipPage();
+		clipCells(p).get(1).performLongClick();
+		settle();
+		press(p, "En choisir plusieurs");
+		clipCells(p).get(2).performClick();
+		settle();
+		clipCells(p).get(3).performClick();
+		settle();
+		Assert.assertTrue(clipCells(p).get(3).getContentDescription().toString().endsWith("choisi en position 3"));
+		shot(fr, "clips_together");
+		eq("");
+		String first = clipCells(p).get(1).getContentDescription().toString();
+		clipCells(p).get(2).performClick();
+		settle();
+		Assert.assertTrue(clipCells(p).get(3).getContentDescription().toString().endsWith("choisi en position 2"));
+		press(p, "Coller les 2");
+		String[] lines = k.f.e.toString().split("\n");
+		Assert.assertEquals(2, lines.length);
+		Assert.assertTrue(first, first.contains(lines[0]));
+		// Left without pasting, the next opening starts afresh.
+		p = clipPage();
+		Assert.assertNull(says(p, "Coller"));
+		clipCells(p).get(1).performLongClick();
+		settle();
+		press(p, "En choisir plusieurs");
+		press(p, "Annuler");
+		k.f.e.clear();
+		clipCells(p).get(1).performClick();
+		eq(lines[0]);
+	}
+
+	/** One application has its layout and fewer aids; the others keep theirs, and the settings list both. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void applicationApart() throws Exception {
+		start(1170);
+		ready();
+		android.content.SharedPreferences p = Store.prefs(k);
+		p.edit()
+			.putString(PerApp.key("org.terminal", PerApp.LAYOUT), "qwerty")
+			.putString(PerApp.key("org.terminal", PerApp.TIPS), "off")
+			.putString(PerApp.key("org.terminal", PerApp.HOT), "off")
+			.putString(PerApp.key("org.terminal", PerApp.CORRECT), "off")
+			.commit();
+		into("org.terminal");
+		Assert.assertEquals("qwerty", ((Layout) g("layout")).id);
+		write("bjr★ bonj");
+		Assert.assertEquals("", bar());
+		k.f.e.clear();
+		write("qe bonjuor ");
+		eq("qe bonjuor ");
+		k.f.e.clear();
+		into("org.mail");
+		Assert.assertEquals("ergopti", ((Layout) g("layout")).id);
+		write("qe bjr★ bonjuor ");
+		eq("que bonjour bonjour ");
+		Assert.assertEquals("org.mail", PerApp.seen(p).get(0));
+		Assert.assertEquals("org.terminal", PerApp.seen(p).get(1));
+		Assert.assertFalse("Which applications are used stays here", Backup.write(k).contains("\"apps\""));
+		Reglages a = page();
+		a.show(Reglages.APPS);
+		settle();
+		shot(a.getWindow().getDecorView(), "apps");
+		View row = says(a.getWindow().getDecorView(), "org.terminal");
+		while (!row.isClickable()) row = (View) row.getParent();
+		row.performClick();
+		settle();
+		shot(a.getWindow().getDecorView(), "apps_one");
+		press(a.getWindow().getDecorView(), "Remettre comme partout");
+		Assert.assertFalse(PerApp.set(p, "org.terminal"));
+	}
+
+	private void into(String app) {
+		k.i.packageName = app;
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		settle();
+	}
+
+	/** Training: a word typed in full recalls its hotstring, not one that a hotstring wrote. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void lessons() throws Exception {
+		start(1170);
+		ready();
+		write("bonjour ");
+		Assert.assertFalse("Off until asked for", bar().contains("b★"));
+		Store.prefs(k).edit().putBoolean(Lessons.ON, true).putString("mine", "ctd★ = comme tu dis\n").commit();
+		settle();
+		k.f.e.clear();
+		write("Bonjour ");
+		Assert.assertTrue(bar(), bar().startsWith(":b★ → bonjour  −5;"));
+		lay();
+		shot(fr, "lessons");
+		write("l");
+		Assert.assertFalse(bar(), bar().contains("b★"));
+		k.f.e.clear();
+		write("bjr★ ");
+		eq("bonjour ");
+		Assert.assertFalse(bar(), bar().contains("b★"));
+		write("comme tu dis,");
+		Assert.assertTrue(bar(), bar().startsWith(":ctd★ → comme tu dis  −8;"));
+		write(" le chat ");
+		Assert.assertFalse(bar(), bar().contains("★"));
+	}
+
+	/** The codes that Android offers take the bar, in our colors, and leave it at a touch of the cross. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void codesOfAndroid() throws Exception {
+		start(1170);
+		android.view.inputmethod.InlineSuggestionsRequest q = k.onCreateInlineSuggestionsRequest(new android.os.Bundle());
+		android.widget.inline.InlinePresentationSpec one = q.getInlinePresentationSpecs().get(0);
+		Assert.assertTrue(one.getMaxSize().getHeight() <= v.bar);
+		android.os.Bundle style = one.getStyle();
+		String version = style.getStringArrayList("androidx.autofill.inline.ui.version:key").get(0);
+		android.os.Bundle all = style.getBundle(version);
+		Assert.assertTrue(all.getBoolean("style_v1"));
+		int ink = all.getBundle("title_style").getInt("text_color");
+		Assert.assertTrue(Palette.contrast(ink, v.colors.key) >= Palette.TEXT);
+		Autofills a = new Autofills(k);
+		for (String code : new String[] { "482 913", "Mot de passe" }) {
+			TextView t = new TextView(k);
+			t.setText(code);
+			t.setTextColor(ink);
+			t.setGravity(17);
+			t.setBackground(k.getDrawable(R.drawable.chip));
+			t.getBackground().setTint(v.colors.key);
+			a.add(t, fr, v.colors, v.bar);
+		}
+		lay();
+		shot(fr, "codes");
+		Assert.assertNotNull(says(fr, "482 913"));
+		named(fr, "Revenir aux suggestions du clavier").performClick();
+		Assert.assertNull(says(fr, "482 913"));
+		Store.prefs(k).edit().putBoolean(Autofills.ON, false).commit();
+		Assert.assertNull(k.onCreateInlineSuggestionsRequest(new android.os.Bundle()));
 	}
 }

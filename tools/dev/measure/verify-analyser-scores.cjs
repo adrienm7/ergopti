@@ -1429,10 +1429,10 @@ function verifyCyanophage(dir) {
 		if (verbose) console.log(`  ${id.padEnd(11)} ${line.join('  ')}`);
 	}
 	console.log(
-		`Cyanophage optimiser: ${relative.length} points, Score ${summary(relative, 6, ' %')}`
+		`Cyanophage optimizer: ${relative.length} points, Score ${summary(relative, 6, ' %')}`
 	);
-	printMetricGaps('Cyanophage optimiser', metricGaps, 9);
-	printMetricGaps('Cyanophage optimiser without its bigrams of a missing character', slipless, 9);
+	printMetricGaps('Cyanophage optimizer', metricGaps, 9);
+	printMetricGaps('Cyanophage optimizer without its bigrams of a missing character', slipless, 9);
 }
 
 // =========================

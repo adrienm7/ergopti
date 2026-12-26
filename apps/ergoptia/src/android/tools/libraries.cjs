@@ -30,6 +30,12 @@ const repoPaths = require('#paths');
 const { NETWORK_EXIT } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const LOCK = require('./libraries.json');
 
+/**
+ * A server that accepts the connection and then sends nothing would hold the gate for
+ * ever: under this many bytes a second for this many seconds, the attempt is given up.
+ */
+const STALL = ['--connect-timeout', '20', '--speed-limit', '1000', '--speed-time', '30'];
+
 /** A download that failed for the network's reasons. */
 class NetworkError extends Error {}
 
@@ -58,7 +64,11 @@ function download(library) {
 	// curl follows the proxy and the certificates of the host, which Node's fetch does not.
 	const result = spawnSync(
 		'curl',
-		['-fsSL', '--retry', '4', '--retry-delay', '2', '--retry-all-errors', '-o', partial, url],
+		[
+			...['-fsSL', '--retry', '4', '--retry-delay', '2', '--retry-all-errors'],
+			...STALL,
+			...['-o', partial, url]
+		],
 		{ encoding: 'utf8' }
 	);
 	if (result.error) throw result.error;

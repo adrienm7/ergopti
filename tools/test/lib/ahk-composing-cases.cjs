@@ -13,8 +13,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { BatchJudge, openMutants, readSteps } = require('../../mutation/ahk-batch.cjs');
+const { BatchJudge } = require('../../mutation/ahk-batch.cjs');
 const { BATCH, composeBatches, PAID_MS } = require('../../mutation/ahk-compose.cjs');
+const { openMutants, readSteps, refusalOf } = require('../../mutation/ahk-steps.cjs');
 const { placeFinder, weave } = require('../../mutation/ahk-weave.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
 const { ended, keeper, parts } = require('./ahk-fitness-cases.cjs');
@@ -34,6 +35,19 @@ function checkComposition() {
 	assert.equal(shared(tried), 'ac b de', 'the tries of a test are paid once');
 	const known = ({ ms }) => ({ trial: 0, run: ms });
 	assert.equal(shared(known), 'a c b de', 'a known test costs its run for each mutant');
+	const both = ({ test, ms }) =>
+		test === 'quick' ? { trial: 0, run: 9 } : { trial: 2 * ms, run: 0 };
+	const slow = composeBatches([1, 2, 3], () => [long, quick], both);
+	assert.deepEqual(slow, [[1, 2, 3]], 'long tries, once paid, never send the next ones apart');
+	const capped = composeBatches([1, 2, 3, 4], () => [long], known, PAID_MS / 2);
+	assert.deepEqual(
+		capped,
+		[
+			[1, 2],
+			[3, 4]
+		],
+		'a mutant costs no more than the time it is given'
+	);
 	const many = Array.from({ length: BATCH + 1 }, (_, index) => index);
 	const sizes = composeBatches(many, () => [quick], tried).map(({ length }) => length);
 	assert.deepEqual(sizes, [BATCH, 1], 'no mutant is left out');
@@ -191,11 +205,64 @@ function checkSuspect() {
 	assert.equal(readSteps('ready\ntried\t1\t3-').tried.size, 0, 'a line still being written');
 }
 
+/** What a child script prints while tests run is no refusal of the woven script. */
+function checkChildWarning() {
+	const warning =
+		'subject.ahk (30) : ==> Warning: This variable appears to never be assigned a value.';
+	assert.equal(refusalOf(readSteps(''), warning), 30, 'a script that never started');
+	assert.equal(refusalOf(readSteps('ready\n'), warning), null);
+	assert.equal(refusalOf(readSteps('ready\n1\tstarted\n1\tsurvived\ndone\n'), warning), null);
+}
+
+/** A mutant that never ends says nothing of its tests; every one that does so in a row, of one of them. */
+async function checkStuck() {
+	const mutants = listMutants(SOURCE, 'ahk').map((one) => ({
+		...one,
+		source: SOURCE,
+		file: 'stuck.ahk'
+	}));
+	const tests = [named('near'), named('far')];
+	const { batches, ran } = judgeOver(tests, { near: 'any', far: 'any' }, new Map());
+	const { launch } = batches;
+	await batches.round(
+		[{ mutant: mutants[0] }],
+		() => tests,
+		() => {},
+		null
+	);
+	const run = async (stuck) => {
+		batches.launch = async (...given) => {
+			const result = await launch(...given);
+			const [, , , , plan] = given;
+			return stuck ? { ...result, states: new Map(), stopped: plan[0].number } : result;
+		};
+		await batches.round(
+			[{ mutant: mutants[1] }],
+			() => tests,
+			() => {},
+			null
+		);
+		return ran.at(-1);
+	};
+	assert.equal(await run(true), '1: near 0,far 0');
+	assert.equal(await run(false), '1: near 0,far 0', 'its tests are not tried again for it');
+	await run(true);
+	await run(true);
+	assert.equal(
+		await run(true),
+		'1: near 1,far 1',
+		'two in a row: one of the tests may hang by itself'
+	);
+	assert.equal(await run(true), '1: near 0,far 0', 'they passed, so the mutants are the cause');
+}
+
 /** Runs every case. */
 async function checkComposing() {
 	checkComposition();
 	checkNotes();
 	checkSuspect();
+	checkChildWarning();
+	await checkStuck();
 	await checkMemory();
 	await checkLeftOut();
 	await checkRefusedNote();

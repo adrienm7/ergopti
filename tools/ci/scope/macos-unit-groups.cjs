@@ -26,7 +26,8 @@ function unitGroups() {
 	const names = entries.map(
 		(line) => /^\t\{ name = "([a-z][a-z0-9_]*)", prefixes = /.exec(line)?.[1]
 	);
-	assert.ok(names.length > 0, 'module_groups.lua declares no group');
+	// The integration group alone would leave the lane without a Unit cell.
+	assert.ok(names.length > 1, 'module_groups.lua declares no Unit group');
 	assert.ok(names.every(Boolean), 'Every module group needs a one-line literal name');
 	assert.equal(new Set(names).size, names.length, 'Duplicate module group');
 	assert.match(

@@ -203,6 +203,7 @@ _LTSO_InputWhilePlanning() {
 		try {
 			_LTSO_With([[LLM_Tone_Plan, _TypeMeanwhile]], () => LLM_Tone_Trigger(1, false))
 			AssertEqual("", _LPP_PendingNotice(), "a step of a changed selection tells nothing")
+			AssertEqual(1, _LPP_LinesWith(Lines, "DEBUG", "its selected input changed while planning"), "but to the journal")
 		} finally _KS_PhysicalInputGeneration := Saved
 		AssertEqual(0, Calls.Length, "and sends nothing")
 	}

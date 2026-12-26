@@ -32,6 +32,7 @@ valid_owned_relative() {
 	case "$relative" in ''|*$'\n'*|*$'\r'*|*$'\t'*|*\\*) return 1 ;; esac
 	case "/$relative/" in */../*|*/./*|*//*) return 1 ;; esac
 	[[ "$relative" != */ ]] || return 1
+	# What the uninstaller may own is decided here too, whatever the callers chose.
 	case "$relative" in
 		"$OWNERSHIP_DRIVER_TREE"/*|"$OWNERSHIP_SHARED_TREE"/*|"$OWNERSHIP_LAUNCHER") return 0 ;;
 	esac

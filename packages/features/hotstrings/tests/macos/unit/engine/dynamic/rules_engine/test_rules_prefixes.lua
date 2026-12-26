@@ -325,8 +325,13 @@ helpers.describe("dynamic prefixes: a change of the personal data, part 2 (dynam
 	helpers.it("refuses a malformed call, a stopped engine and a keymap missing a step (dynamic-prefixes-refresh)", function()
 		local w = started(OLD)
 		local function never() error("must not publish") end
-		helpers.assert_eq(w.engine.refresh_personal_data("x", never), false)
+		local published = 0
+		local function count() published = published + 1 return true end
+		w.log = {}
+		helpers.assert_eq(w.engine.refresh_personal_data("x", count), false)
 		helpers.assert_eq(w.engine.refresh_personal_data(NEW, "x"), false)
+		helpers.assert_eq(published, 0, "a malformed table is never published")
+		helpers.assert_eq(#w.log, 0, "a malformed call reaches no registry step")
 		for _, capability in ipairs({ "disable_group", "enable_group", "is_group_enabled", "registry_transaction" }) do
 			local kept = w.keymap[capability]
 			w.keymap[capability] = nil

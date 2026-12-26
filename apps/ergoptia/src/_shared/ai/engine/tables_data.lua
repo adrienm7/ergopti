@@ -29,7 +29,7 @@ end
 
 --- @return table A fresh copy of parser_limits.json.
 function M.parser_limits()
-	return { max_operand_bytes = 4096, max_grid_cells = 262144 }
+	return { max_operand_bytes = 4096, max_grid_cells = 262144, max_repeated_words = 21 }
 end
 
 return M

@@ -67,12 +67,10 @@ local function slug(registry, value)
 end
 
 local function between(value, first, last)
-	local start = 1
-	if first ~= "" then
-		local _, stop = value:find(first, 1, true)
-		if not stop then return "" end
-		start = stop + 1
-	end
+	-- An empty marker is found at the start and cuts nothing.
+	local _, stop = value:find(first, 1, true)
+	if not stop then return "" end
+	local start = stop + 1
 	local rest = value:sub(start)
 	if last ~= "" then
 		local at = rest:find(last, 1, true)

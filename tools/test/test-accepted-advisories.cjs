@@ -64,6 +64,29 @@ for (const name of ['uv', 'python', 'sqlite', 'Microsoft.Web.WebView2', 'github.
 		pins.some((pin) => pin.name === name),
 		`the ${name} we ship is read`
 	);
+/** The versions pinned by a file, by name. */
+const pinnedBy = (file) =>
+	Object.fromEntries(
+		pins.filter((pin) => pin.files.includes(file)).map((pin) => [pin.name, pin.version])
+	);
+// The browser libraries we ship as files are in no lock file: js-yaml and fflate kept
+// their known flaws there for months while every lock file was clean.
+const vendored = repoPaths.rel('lab.ui', 'vendor', 'vendor-manifest.json');
+assert.deepEqual(
+	pinnedBy(vendored),
+	Object.fromEntries(
+		JSON.parse(fs.readFileSync(path.join(ROOT, vendored), 'utf8')).assets.map((asset) => [
+			asset.package,
+			asset.version
+		])
+	),
+	'every vendored browser library is read'
+);
+// So are the Python packages a workflow installs by name.
+assert.ok(
+	pinnedBy(repoPaths.rel('github', 'workflows', 'ci-macos.yml')).pillow,
+	'the Pillow of the CI is read'
+);
 
 // 4/ Python counts once its own branch has the fix; everything else always does.
 const python = { ecosystem: 'Bitnami', name: 'python', version: '3.11.16' };

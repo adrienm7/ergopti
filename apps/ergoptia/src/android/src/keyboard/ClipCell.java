@@ -17,8 +17,13 @@ import android.widget.TextView;
 /** One copied text: a tap pastes it, a long press opens its actions, a swipe pins or deletes it. */
 final class ClipCell extends LinearLayout {
 
+	/** A longer text is shown in part. */
+	private static final int LONG = 1000;
+
 	interface Host {
 		void take(Clips.Clip k);
+		/** The place of a text among those chosen together, from 1; 0 when it is not chosen. */
+		int place(Clips.Clip k);
 		void actions(Clips.Clip k, View near);
 		void pin(Clips.Clip k);
 		void delete(Clips.Clip k);
@@ -72,6 +77,9 @@ final class ClipCell extends LinearLayout {
 	private final Clips clips;
 	private final ClipApps apps;
 	private final int style, soft;
+	private final Palette colors;
+	private final Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
+	private int place;
 	private final float dp;
 	private final Sign kind, pin;
 	private final TextView text, about;
@@ -86,6 +94,8 @@ final class ClipCell extends LinearLayout {
 		this.clips = clips;
 		this.apps = apps;
 		this.style = style;
+		this.colors = colors;
+		badge.setTextAlign(Paint.Align.CENTER);
 		dp = getResources().getDisplayMetrics().density;
 		soft = Palette.readable(colors.dim, colors.key, Palette.TEXT);
 		setBackground(colors.edged(colors.key, 10 * dp, dp));
@@ -169,6 +179,7 @@ final class ClipCell extends LinearLayout {
 
 	void show(Clips.Clip k) {
 		clip = k;
+		place = host.place(k);
 		setTranslationX(0);
 		setAlpha(1);
 		ClipKind of = k.kind();
@@ -178,7 +189,7 @@ final class ClipCell extends LinearLayout {
 		picture.setVisibility(seen ? VISIBLE : GONE);
 		picture.setImageBitmap(seen ? BitmapFactory.decodeFile(clips.thumbnail(k).getPath()) : null);
 		text.setVisibility(seen && style == CARDS ? GONE : VISIBLE);
-		String s = seen ? of.title : k.text.trim();
+		String s = seen ? of.title : k.text.length() > LONG ? Clips.brief(k.text) : k.text.trim();
 		if (s.length() > PREVIEW) s = s.substring(0, PREVIEW);
 		text.setText(style == LINES ? s.replaceAll("\\s+", " ") : s);
 
@@ -192,8 +203,29 @@ final class ClipCell extends LinearLayout {
 				", " +
 				when +
 				(k.label.isEmpty() ? "" : ", " + k.label) +
-				(k.pinned ? ", épinglé" : "")
+				(k.pinned ? ", épinglé" : "") +
+				(place > 0 ? ", choisi en position " + place : "")
 		);
+	}
+
+	/** A chosen text wears its place, as its order is that of the paste. */
+	@Override
+	protected void dispatchDraw(Canvas c) {
+		super.dispatchDraw(c);
+		if (place == 0) return;
+		float line = 2 * dp,
+			side = 11 * dp,
+			x = getWidth() - side - 4 * dp,
+			y = side + 4 * dp;
+		badge.setColor(colors.accent);
+		badge.setStyle(Paint.Style.STROKE);
+		badge.setStrokeWidth(line);
+		c.drawRoundRect(line / 2, line / 2, getWidth() - line / 2, getHeight() - line / 2, 10 * dp, 10 * dp, badge);
+		badge.setStyle(Paint.Style.FILL);
+		c.drawCircle(x, y, side, badge);
+		badge.setColor(Palette.readable(colors.accentInk, colors.accent, Palette.TEXT));
+		badge.setTextSize(13 * getResources().getDisplayMetrics().scaledDensity);
+		c.drawText("" + place, x, y - (badge.ascent() + badge.descent()) / 2, badge);
 	}
 
 	/** A finger that goes sideways moves the cell; past a third of its width, it pins to the right and deletes to the left. */

@@ -37,6 +37,18 @@ helpers.describe("keyboard hook: recovering beside another keyboard", function()
 			assert_eq(s.hook.isRunning(), true)
 		end)
 	end)
+
+	helpers.it("reads the modifier before every letter, then the letters in order", function()
+		for _, modifier in ipairs({ SHIFT, 54, 100 }) do
+			Dispatch.session(nil, function(s)
+				local down, expected = { modifier }, { modifier .. ":1" }
+				for code = 16, 25 do down[#down + 1] = code; expected[#expected + 1] = code .. ":1" end
+				for code = 44, 50 do down[#down + 1] = code; expected[#expected + 1] = code .. ":1" end
+				recover(s, { [Dispatch.KEYBOARD_SLOT] = down })
+				assert_eq(s.captures, expected, "modifier " .. modifier)
+			end)
+		end
+	end)
 end)
 
 helpers.describe("keyboard hook: recovering without the grab", function()

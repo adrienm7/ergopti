@@ -97,6 +97,19 @@ local function capture_cases(helpers)
 		end
 	end)
 
+	helpers.it("calls only a factory that is a function", function()
+		local Picker, f = fresh(), factory()
+		local create = setmetatable({}, { __call = f.adapter.create })
+		helpers.assert_eq(Picker.capture({ create = create }), UNAVAILABLE)
+		helpers.assert_eq(f.creates, 0)
+	end)
+
+	helpers.it("never adopts what a factory raised, even shaped like an owner", function()
+		local Picker, f = fresh(), factory()
+		helpers.assert_eq(Picker.capture({ create = function() error(f.owner) end }), UNAVAILABLE)
+		helpers.assert_eq({ f.discovers, f.invalidations }, { 0, 0 })
+	end)
+
 	helpers.it("retires an owner whose discovery failed", function()
 		for _, discover in ipairs({ function() error("native") end, function() return nil end,
 			function() return "packet" end }) do

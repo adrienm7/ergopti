@@ -61,7 +61,8 @@ public final class Reglages
 		BACKUP = 15,
 		PRIVACY = 16,
 		PAD = 17,
-		GIFS = 18;
+		GIFS = 18,
+		APPS = 19;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -82,6 +83,7 @@ public final class Reglages
 		"Vie privée et version",
 		"Pavé numérique",
 		"GIF et mèmes",
+		"Selon l’application",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -103,6 +105,7 @@ public final class Reglages
 		Icons.LOCK,
 		Icons.DIALS,
 		Icons.GIF,
+		Icons.CARDS,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -129,9 +132,14 @@ public final class Reglages
 	private TextView title;
 	private View right;
 	private Clavier.Frame frame;
+	/** The side of the floating button. */
+	private static final int PEEK = 56;
 	private KeyboardView picture;
-	/** Whether the page shows the picture of the keyboard, and whether the real one is open, which takes its place. */
-	private boolean pictured, typing;
+	/** Whether the real keyboard is open, which takes the place of the picture. */
+	private boolean typing;
+	/** Whether the keyboard is drawn under the settings: hidden until the button at the corner asks for it, then remembered. */
+	static final String PREVIEW = "preview";
+	private FrameLayout peek;
 	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
@@ -194,7 +202,34 @@ public final class Reglages
 		root.setOrientation(LinearLayout.VERTICAL);
 		root.setBackgroundColor(ui.page);
 		root.setFitsSystemWindows(true);
-		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
+		// The button floats over the settings, right above the picture when it is shown.
+		FrameLayout over = new FrameLayout(this);
+		over.addView(panes, new FrameLayout.LayoutParams(-1, -1));
+		peek = new FrameLayout(this);
+		peek.addView(
+			new Ui.Picture(this, Icons.KEYS, ui.onHot, ui.px(26)),
+			new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+		);
+		ui.press(peek, ui.hot, ui.px(PEEK / 2));
+		peek.setElevation(ui.px(6));
+		peek.setOnClickListener(
+			new Act() {
+				void run() {
+					prefs.edit().putBoolean(PREVIEW, !prefs.getBoolean(PREVIEW, false)).apply();
+					picture();
+				}
+			}
+		);
+		FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(
+			ui.px(PEEK),
+			ui.px(PEEK),
+			Gravity.BOTTOM | Gravity.END
+		);
+		corner.setMargins(0, 0, ui.px(16), ui.px(16));
+		over.addView(peek, corner);
+		scroll.setPadding(0, 0, 0, ui.px(PEEK + 24));
+		scroll.setClipToPadding(false);
+		root.addView(over, new LinearLayout.LayoutParams(-1, 0, 1));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
 		root.setOnApplyWindowInsetsListener(
 			new View.OnApplyWindowInsetsListener() {
@@ -220,7 +255,9 @@ public final class Reglages
 	private void choose(Intent i) {
 		if (i == null) return;
 		if (i.hasExtra(PAGE)) {
-			show(i.getIntExtra(PAGE, MENU));
+			// Any application may open this page: a number that is none of ours opens the menu.
+			int asked = i.getIntExtra(PAGE, MENU);
+			show(asked >= 0 && asked < PAGES.length ? asked : MENU);
 			i.removeExtra(PAGE);
 		}
 		if (!i.getBooleanExtra(CHOOSE, false)) return;
@@ -252,7 +289,10 @@ public final class Reglages
 
 	@Override
 	public void onBackPressed() {
-		if (!wide && page != MENU) show(MENU);
+		if (page == APPS && only != null) {
+			only = null;
+			show(APPS);
+		} else if (!wide && page != MENU) show(MENU);
 		else super.onBackPressed();
 	}
 
@@ -279,11 +319,11 @@ public final class Reglages
 		final boolean same = i == page && body.getChildCount() > 0;
 		final int at = scroll.getScrollY();
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
+		if (i != APPS) only = null;
 		page = i;
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
-		pictured = (i >= LAYOUTS && i <= STYLE) || i == PAD;
 		picture.pad(i == PAD ? sample : null);
 		redraw();
 		picture();
@@ -343,6 +383,9 @@ public final class Reglages
 			case BACKUP:
 				backup();
 				break;
+			case APPS:
+				apps();
+				break;
 			case GIFS:
 				gifs();
 				break;
@@ -363,7 +406,11 @@ public final class Reglages
 	}
 
 	private void picture() {
-		frame.setVisibility(pictured && !typing ? View.VISIBLE : View.GONE);
+		boolean shown = prefs.getBoolean(PREVIEW, false);
+		frame.setVisibility(shown && !typing ? View.VISIBLE : View.GONE);
+		peek.setVisibility(typing ? View.GONE : View.VISIBLE);
+		peek.setSelected(shown);
+		peek.setContentDescription(shown ? "Masquer l’aperçu du clavier" : "Afficher l’aperçu du clavier");
 	}
 
 	private void state(Mode mode) {
@@ -464,6 +511,14 @@ public final class Reglages
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
 		entry(HOTSTRINGS, families + " familles actives, " + own + (own > 1 ? " personnelles" : " personnelle"));
+		int apart = 0;
+		for (String a : PerApp.seen(prefs)) if (PerApp.set(prefs, a)) apart++;
+		entry(
+			APPS,
+			apart == 0
+				? "Une disposition, des aides à part"
+				: apart + (apart > 1 ? " applications à part" : " application à part")
+		);
 		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
 		ui.menu("Outils");
 		entry(CLIPS, "Historique, dernière capture");
@@ -1515,6 +1570,18 @@ public final class Reglages
 		ui.toggle("Remplir la barre", "Autant de mots que la largeur le permet", KeyboardView.FILLS, true);
 		ui.toggle("Emojis du mot", "« chat » propose aussi 🐱", Clavier.EMOJI_TIPS, true);
 		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
+		ui.toggle(
+			"Agir sur le texte sélectionné",
+			"Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
+			Selected.ON,
+			true
+		);
+		if (android.os.Build.VERSION.SDK_INT >= Autofills.SINCE) ui.toggle(
+			"Codes et mots de passe d’Android",
+			"Ce que le téléphone propose pour ce champ, comme un code reçu par message. Le clavier ne le lit pas",
+			Autofills.ON,
+			true
+		);
 		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
 		ui.card(
 			"Aspect des suggestions",
@@ -1615,6 +1682,16 @@ public final class Reglages
 					}
 				}
 			);
+			if (!learned.banned().isEmpty()) ui.link(
+				"Mots oubliés",
+				"Plus jamais proposés, ni écrits par la correction",
+				"" + learned.banned().size(),
+				new Act() {
+					void run() {
+						banned(learned);
+					}
+				}
+			);
 		}
 		ui.link(
 			"Tout oublier",
@@ -1659,6 +1736,24 @@ public final class Reglages
 		show(page);
 	}
 
+	/** The words sent away by a long press; a tap offers one again. */
+	private void banned(final Learned learned) {
+		final List<String> all = learned.banned();
+		new AlertDialog.Builder(this)
+			.setTitle("Un appui propose de nouveau le mot")
+			.setItems(
+				all.toArray(new String[0]),
+				new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int i) {
+						learned.allow(all.get(i));
+						relearn();
+					}
+				}
+			)
+			.setNegativeButton("Fermer", null)
+			.show();
+	}
+
 	/** The learned words; a tap forgets one. */
 	private void learned(final Learned learned) {
 		final List<String> all = learned.known();
@@ -1679,6 +1774,102 @@ public final class Reglages
 			)
 			.setNegativeButton("Fermer", null)
 			.show();
+	}
+
+	// ----- For one application -----
+
+	/** The application whose choices are shown, or null for the list. */
+	private String only;
+
+	private void apps() {
+		if (only != null) {
+			app(only);
+			return;
+		}
+		List<String> seen = PerApp.seen(prefs);
+		ui.note(
+			seen.isEmpty()
+				? "Les applications où le clavier a servi apparaîtront ici."
+				: "Une autre disposition, ou moins d’aides, dans une seule application. Cette liste reste sur le téléphone."
+		);
+		for (int i = 0; i < 2; i++) {
+			boolean first = true;
+			for (final String a : seen) {
+				boolean own = PerApp.set(prefs, a);
+				if (own != (i == 0)) continue;
+				if (first) ui.card(own ? "À part" : "Comme partout");
+				first = false;
+				ui.link(
+					ClipApps.label(this, a),
+					"",
+					"",
+					new Act() {
+						void run() {
+							only = a;
+							show(APPS);
+						}
+					}
+				);
+			}
+		}
+	}
+
+	private void app(final String a) {
+		ui.card(ClipApps.label(this, a));
+		List<String> ids = new ArrayList<String>(),
+			names = new ArrayList<String>();
+		ids.add(PerApp.SAME);
+		names.add("Comme partout");
+		String own = prefs.getString(PerApp.key(a, PerApp.LAYOUT), PerApp.SAME);
+		// The layouts used lately are enough: the whole list has its own page.
+		List<String> last = new ArrayList<String>(
+			Arrays.asList(prefs.getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","))
+		);
+		if (!own.isEmpty() && !last.contains(own)) last.add(0, own);
+		for (Store.Item t : Store.items(this))
+			if (last.contains(t.id)) {
+				ids.add(t.id);
+				names.add(t.name);
+			}
+		ui.choice(
+			"Disposition",
+			"Parmi les dernières utilisées",
+			PerApp.key(a, PerApp.LAYOUT),
+			ids.toArray(new String[0]),
+			names.toArray(new String[0]),
+			PerApp.SAME,
+			null
+		);
+		String[] how = new String[Clavier.CORRECTS.length + 1],
+			said = new String[how.length];
+		how[0] = PerApp.SAME;
+		said[0] = "Comme partout";
+		System.arraycopy(Clavier.CORRECTS, 0, how, 1, Clavier.CORRECTS.length);
+		System.arraycopy(Clavier.CORRECT_NAMES, 0, said, 1, Clavier.CORRECTS.length);
+		ui.choice("Fautes de frappe et accents", "", PerApp.key(a, PerApp.CORRECT), how, said, PerApp.SAME, null);
+		ui.choice("Suggestions", "", PerApp.key(a, PerApp.TIPS), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
+		ui.choice("Hotstrings", "", PerApp.key(a, PerApp.HOT), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
+		ui.button(
+			"Toutes les applications",
+			true,
+			new Act() {
+				void run() {
+					only = null;
+					show(APPS);
+				}
+			}
+		);
+		ui.button(
+			"Remettre comme partout",
+			false,
+			new Act() {
+				void run() {
+					PerApp.clear(prefs, a);
+					only = null;
+					show(APPS);
+				}
+			}
+		);
 	}
 
 	// ----- Gestures -----
@@ -1859,6 +2050,12 @@ public final class Reglages
 				}
 			}
 		);
+		ui.toggle(
+			"Entraînement",
+			"Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
+			Lessons.ON,
+			false
+		);
 		ui.card("Hotstrings fournies");
 		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
 		ui.link(
@@ -1973,6 +2170,12 @@ public final class Reglages
 					if (prefs.getBoolean("captures", false)) requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
 				}
 			}
+		);
+		ui.toggle(
+			"Coller sans mise en forme",
+			"Ni gras, ni couleur, ni taille : seulement le texte",
+			Clavier.PLAIN_PASTE,
+			false
 		);
 		ui.numbers(
 			"Garder les textes copiés",
@@ -2103,7 +2306,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Internet ne sert qu’à la recherche de GIF, désactivée tant que tu ne l’actives pas : elle envoie alors les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet ne sert qu’à la recherche de GIF, désactivée tant que tu ne l’actives pas : elle envoie alors les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."

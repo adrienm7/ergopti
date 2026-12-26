@@ -1080,11 +1080,14 @@ _RollChevronEqualEmit() {
 		AddRollEqual()
 	}
 }
-AddRollEqual() {
+; @param SinceMs {Integer|String} Time since the prior hotkey, A_TimeSincePriorHotkey
+;   when omitted: "" until one has fired, which no delay makes recent.
+AddRollEqual(SinceMs?) {
+	SinceMs := IsSet(SinceMs) ? SinceMs : A_TimeSincePriorHotkey
 	LastSentCharacter := GetLastSentCharacterAt(-1)
 	if (
 		LastSentCharacter == "<" or LastSentCharacter == ">")
-	and A_TimeSincePriorHotkey < (HotstringsResolve("rolls", "chevron_equal").Delay * 1000
+	and SinceMs != "" and SinceMs < (HotstringsResolve("rolls", "chevron_equal").Delay * 1000
 	) {
 		_RollEmitCritical("=")
 	} else if ErgoptiLayout_PlusIsActive() {
@@ -1113,7 +1116,9 @@ _RollHashtagQuoteEmit() {
 		HashtagOrQuote()
 	}
 }
-HashtagOrQuote() {
+; @param SinceMs {Integer|String} As for AddRollEqual.
+HashtagOrQuote(SinceMs?) {
+	SinceMs := IsSet(SinceMs) ? SinceMs : A_TimeSincePriorHotkey
 	LastSentCharacter := GetLastSentCharacterAt(-1)
 	; The "(" / "[" → quote conversion is the paren_quote / bracket_quote roll
 	; ("(#" → "(\"" and "[#" → "[\""). Gate each on ITS OWN feature flag so the menu
@@ -1126,10 +1131,10 @@ HashtagOrQuote() {
 	if LoggerIsDebugEnabled()
 		; Neither the typed character nor the prior hotkey (a key too) is logged.
 		LoggerDebug("Rolls", "# roll: {1} ms after the prior hotkey, delay {2} s, section '{3}'.",
-			A_TimeSincePriorHotkey,
+			SinceMs,
 			HotstringsResolve("rolls", "hashtag_quote").Delay, _QuoteSection)
 	if (_QuoteSection != ""
-		and A_TimeSincePriorHotkey < (HotstringsResolve("rolls", "hashtag_quote").Delay * 1000)
+		and SinceMs != "" and SinceMs < (HotstringsResolve("rolls", "hashtag_quote").Delay * 1000)
 		and Features["hotstrings"]["rolls"].Has(_QuoteSection)
 		and Features["hotstrings"]["rolls"][_QuoteSection]["enabled"]) {
 		_RollEmitCritical('"')

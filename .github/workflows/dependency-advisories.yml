@@ -20,13 +20,14 @@ on:
       - '**/package-lock.json'
       - '**/uv.lock'
       - '**/Package.resolved'
+      - '**/vendor-manifest.json'
+      - '.github/workflows/*.yml'
       - '**/managed_ollama_runtime.json'
       - '**/managed_python_release.json'
       - '**/ollama_release.json'
       - '**/windows/vendor/**/*.dll'
       - tools/ci/security/check-advisories.cjs
       - tools/data/accepted-advisories.json
-      - .github/workflows/dependency-advisories.yml
   workflow_dispatch:
 
 permissions:

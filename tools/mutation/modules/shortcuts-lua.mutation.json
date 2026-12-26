@@ -1,0 +1,53 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{shortcuts}/src/linux/**/*.lua", "{shortcuts}/src/common/engine/**/*.lua"],
+			"tests": [
+				"{shortcuts}/tests/linux/unit/*.lua",
+				"{shortcuts}/tests/linux/unit/actions/*.lua",
+				"{shortcuts}/tests/linux/unit/caps_word/*.lua",
+				"{shortcuts}/tests/linux/unit/key_combinations/*.lua",
+				"{shortcuts}/tests/linux/unit/keyboard/*.lua",
+				"{shortcuts}/tests/linux/unit/sequences/*.lua",
+				"{shortcuts}/tests/linux/unit/text_actions/*.lua",
+				"{ergoptia.linux}/tests/unit/core/process/*.lua",
+				"{gestures}/tests/linux/unit/engine/actions/*.lua",
+				"{gestures}/tests/linux/unit/engine/config/*.lua",
+				"{gestures}/tests/linux/unit/engine/engine/*.lua",
+				"{gestures}/tests/linux/unit/engine/programs/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/scope/**/*.lua",
+				"{ergoptia.linux}/tests/unit/platform/system/vision/**/*.lua",
+				"{ergoptia.linux}/tests/unit/platform/input/keyboard_hook/dispatch/*.lua",
+				"{keyboard.package}/tests/linux/unit/tap_hold/*.lua",
+				"{ergoptia.linux}/tests/unit/core/ui/webview/test_keep_awake_*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{shortcuts}/src/common/engine/**/*.lua"],
+			"tests": [
+				"{shortcuts}/tests/macos/unit/*.lua",
+				"{shortcuts}/tests/macos/unit/adapters/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/apps/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/bindings/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/keyboard/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/lifecycle/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/pause_owners/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/pause_transaction/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/physical/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/script_control/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/sequences/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/star_slot/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/system_actions/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/text_actions/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/text_actions/clipboard/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/*.lua",
+				"{shortcuts}/tests/macos/unit/ui/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_keep_awake_*.lua"
+			]
+		}
+	]
+}

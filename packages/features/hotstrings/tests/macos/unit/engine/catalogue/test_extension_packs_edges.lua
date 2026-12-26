@@ -14,7 +14,7 @@ local NAME = "hotstrings.engine.catalogue.extension_packs"
 local function with_packs(world, callback)
 	helpers.with_fresh_modules({ NAME, "core.logger.engine.logger", "core.fs.engine.dir",
 		"core.fs.adapters.file_system", "core.text.engine.toml.reader", "core.fs.engine.paths" }, function()
-		local log = { error = {}, warn = {}, success = {}, info = {} }
+		local log = { error = {}, warn = {}, success = {}, info = {}, start = {} }
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
 			return function(_, message, ...)
 				if log[level] then log[level][#log[level] + 1] = string.format(message, ...) end
@@ -340,6 +340,36 @@ helpers.describe("extension registration", function()
 			helpers.assert_eq(#log.error, 2)
 			helpers.assert_contains(log.error[1], "/b")
 			helpers.assert_contains(log.error[2], "syntax")
+		end)
+	end)
+end)
+
+helpers.describe("extension discovery, what it says", function()
+	local function refusal(call, ...)
+		local ok, failure = pcall(call, ...)
+		helpers.assert_eq(ok, false)
+		return failure
+	end
+
+	helpers.it("names an inspection that did not commit, for a root and for a child", function()
+		local root = disk()
+		root.throws = { ["/r/"] = true }
+		with_packs(root, function(Packs)
+			helpers.assert_eq(refusal(Packs.scan, { "/r/" }), "Extension directory inspection did not commit")
+		end)
+		local child = disk()
+		child.attrs["/r/p"] = nil
+		child.lstat = { ["/r/p"] = { nil, "error" } }
+		with_packs(child, function(Packs)
+			helpers.assert_eq(refusal(Packs.scan, { "/r/" }), "Extension child inspection did not commit")
+		end)
+	end)
+
+	helpers.it("announces each discovery and refuses an early reader with its reason", function()
+		with_packs({ dirs = {} }, function(Packs, log)
+			helpers.assert_eq(refusal(Packs.catalogue), "Extension packs were read before discovery")
+			Packs.discover({ "/r" }, memory(BOUND))
+			helpers.assert_eq(log.start, { "Discovering extension packs…" })
 		end)
 	end)
 end)

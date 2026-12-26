@@ -451,7 +451,7 @@ test('generated files must exist and be what would be written now', async (t) =>
 test('only stylesheet-like links and video posters load something', (t) => {
 	const source = [
 		'<a rel="icon" href="/no-link">a</a>',
-		'<div poster="/no-video"></div>',
+		'<audio poster="/no-video"></audio>',
 		'<img src="http://plain.test/x.png" alt="x">'
 	].join('');
 	const root = folder(t, { 'index.html': source });

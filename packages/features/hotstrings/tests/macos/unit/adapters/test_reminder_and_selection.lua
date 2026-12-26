@@ -18,7 +18,10 @@ local function with_notice(alert, body)
 		"core.ui.adapters.system_accessibility" }, function()
 		local record = { logs = {}, spoken = {} }
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(_, message, ...) record.logs[#record.logs + 1] = level .. " " .. string.format(message, ...) end
+			return function(tag, message, ...)
+				record.logs[#record.logs + 1] = level .. " " .. string.format(message, ...)
+				record.tag = tag
+			end
 		end })
 		package.loaded["core.ui.adapters.system_accessibility"] = { announce_event = function(text)
 			record.spoken[#record.spoken + 1] = text
@@ -43,7 +46,9 @@ helpers.describe("reminder banner", function()
 			helpers.assert_eq(closed, { { "id1", 0 } })
 			helpers.assert_eq(record.spoken, { "first", "second" })
 			helpers.assert_eq(record.logs, {})
-			helpers.assert_throws(function() Notice.show("", 1) end)
+			local ok, why = pcall(Notice.show, "", 1)
+			helpers.assert_eq(ok, false)
+			helpers.assert_true(tostring(why):find("reminder notice: no text", 1, true) ~= nil, tostring(why))
 			helpers.assert_throws(function() Notice.show(nil, 1) end)
 		end)
 	end)
@@ -57,6 +62,7 @@ helpers.describe("reminder banner", function()
 			Notice.show("first", 1)
 			helpers.assert_eq(Notice.show("second", 1), true)
 			helpers.assert_eq(record.logs, { "warn The previous reminder could not be closed: gone." })
+			helpers.assert_eq(record.tag, "hotstrings.reminder_notice")
 			fail_show = true
 			helpers.assert_eq(Notice.show("third", 1), false)
 			helpers.assert_eq(record.logs[#record.logs], "error The reminder could not be drawn: no screen.")

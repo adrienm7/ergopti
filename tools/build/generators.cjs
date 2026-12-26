@@ -84,11 +84,11 @@ const GENERATORS = [
 		outputs: [
 			'{ergoptia.windows}/tests/support/module_tests.ahk',
 			'{ergoptia.windows}/tests/support/key_combinations_test.ahk',
-			'{ergoptia.windows}/tests/support/process_lease_test.ahk'
+			'{ergoptia.windows}/tests/support/process_lease_test.ahk',
+			'{ergoptia.windows}/tests/support/terminal_registration_fixtures.ahk'
 		]
 	},
-	// Copies of moved remote contracts at the paths installed clients fetch,
-	// registered once a contract's folder has moved (until then it writes nothing).
+	// Copies of remote contracts at the paths installed clients fetch, once their folder has moved.
 	...(remoteMirrors.mirrorOutputs().length
 		? [{ script: 'build/build-remote-mirrors.cjs', outputs: remoteMirrors.mirrorOutputs() }]
 		: []),

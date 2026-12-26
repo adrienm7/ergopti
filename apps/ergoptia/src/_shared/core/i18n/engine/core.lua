@@ -40,7 +40,7 @@ local _state = nil
 
 -- ========================================
 -- ========================================
--- ======= 1/ Init & Guard ================
+-- ======= 1/ Init ========================
 -- ========================================
 -- ========================================
 
@@ -83,7 +83,7 @@ function M.init(opts)
 		strings_en  = nil,
 		strings_fr  = nil,
 		locale      = "fr",
-		display_text = nil,
+		display_text = function(text) return text end,
 		json_decode         = opts.json_decode,
 		resolve_locale_path = opts.resolve_locale_path,
 		read_file  = opts.read_file,
@@ -144,7 +144,6 @@ local function load_locale(code)
 			report_load_failure(code, "error", "Locale '%s' names an unknown product: %s.", code, tostring(fill_err))
 			return nil
 		end
-		_state.load_failure_reported[code] = nil
 		if _state.log_debug then
 			_state.log_debug("locale", "Locale '%s' loaded (%d key(s)).", code, TableUtil.count(data))
 		end
@@ -169,6 +168,7 @@ end
 local function ensure_fallbacks()
 	-- ensure_loaded() already set the slot of an active en or fr catalogue
 	ensure_loaded()
+	-- ensure_loaded() already aliased the fallback that is the active locale.
 	if _state.locale ~= "en" then
 		_state.strings_en = _state.strings_en or load_locale("en")
 	end
@@ -228,10 +228,8 @@ function M.get(key)
 		s = _state.strings_fr and _state.strings_fr[key]
 	end
 	if type(s) ~= "string" then return "" end
-	if _state.display_text then
-		local ok, shown = pcall(_state.display_text, s, key)
-		if ok and type(shown) == "string" then s = shown end
-	end
+	local ok, shown = pcall(_state.display_text, s, key)
+	if ok and type(shown) == "string" then s = shown end
 	return s
 end
 

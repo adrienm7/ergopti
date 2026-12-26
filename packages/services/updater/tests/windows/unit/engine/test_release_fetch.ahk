@@ -438,18 +438,16 @@ _UpdaterTest_JsonStringZeroHasTypedTransportSemantics() {
 	global _UpdaterFetchCache
 	PayloadIsFailure := _UpdaterTest_ResolveFunction(
 		"_Updater_JsonPayloadIsFailure")
-	PayloadIsUsable := _UpdaterTest_ResolveFunction(
-		"_Updater_JsonPayloadIsUsable")
 	AssertEqual(false, PayloadIsFailure.Call("0"),
 		'the valid JSON String "0" must not compare equal to a false sentinel')
-	AssertEqual(true, PayloadIsUsable.Call("0"),
-		'the valid JSON String "0" must cross every non-empty payload gate')
 	AssertEqual(true, PayloadIsFailure.Call(""),
 		"the canonical empty String remains a failed payload")
 	AssertEqual(true, PayloadIsFailure.Call(false),
 		"a non-String false transport result must fail closed")
-	AssertEqual(false, PayloadIsUsable.Call(false),
-		"a non-String failure must never enter the response cache")
+	for Failed in ["", false, "0"] {
+		AssertEqual("", Updater_ParseTagName(Failed), "no payload, no release name")
+		AssertEqual("", Updater_ParseBody(Failed), "no payload, no notes")
+	}
 
 	SavedCache := _UpdaterFetchCache
 	try {
@@ -465,8 +463,6 @@ _UpdaterTest_JsonStringZeroHasTypedTransportSemantics() {
 	}
 
 	for FunctionName in [
-		"Updater_ParseTagName",
-		"Updater_ParseBody",
 		"_Updater_HandleBackgroundResult",
 		"_Updater_ShowAvailableUpdateCallback",
 		"_Updater_OneClickUpdateCallback"
@@ -590,6 +586,8 @@ _UpdaterTest_RateLimitDetail() {
 		_Updater_RateLimitDetail(429, "0", ""), "a missing reset still names the limit")
 	AssertEqual("HTTP 403: the GitHub API rate limit is exhausted",
 		_Updater_RateLimitDetail(403, "0", "soon"), "a malformed reset is not a time")
+	AssertEqual("HTTP 403: the GitHub API rate limit is exhausted",
+		_Updater_RateLimitDetail(403, "0", "99999999999999999999"), "a number past every date is not a time")
 	AssertEqual("", _Updater_RateLimitDetail(403, "12", "86400"), "calls left is another refusal")
 	AssertEqual("", _Updater_RateLimitDetail(403, "", ""), "no rate-limit header is another refusal")
 	AssertEqual("", _Updater_RateLimitDetail(500, "0", "86400"), "only 403 and 429 are rate limits")

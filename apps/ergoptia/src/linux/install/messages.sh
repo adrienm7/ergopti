@@ -12,9 +12,9 @@
 #    projects them to linux/_generated/shell_messages/<code>.msg, because these
 #    scripts run before LuaJIT, jq or Python can be assumed.
 # 2. The language follows the POSIX precedence LC_ALL, then LC_MESSAGES, then
-#    LANG. C, POSIX and an unset environment select English, the source
-#    language. A language Ergopti does not ship also selects English: that is
-#    the declared source catalogue, chosen by name, not a per-message fallback.
+#    LANG. A language Ergopti does not ship selects English, the source
+#    language, and so do C, POSIX and an unset environment: that is the declared
+#    source catalogue, chosen by name, not a per-message fallback.
 # 3. Fail fast. The catalogue is loaded when this file is sourced, so a missing
 #    one stops the script there. A key the selected catalogue does not hold is
 #    a broken install, and so is a placeholder with no argument: ergopti_msg
@@ -44,7 +44,6 @@ ergopti_messages_locale() {
 	local LC_ALL=C
 	language="${language,,}"
 	case "$language" in
-		"" | c | posix) language="$ERGOPTI_MESSAGES_SOURCE_LOCALE" ;;
 		nb | nn) language="no" ;;
 	esac
 	if [ ! -f "${ERGOPTI_MESSAGES_DIR}/${language}.msg" ]; then
@@ -62,7 +61,8 @@ _ergopti_messages_load() {
 		printf 'ergopti: message catalogue missing: %s\n' "$file" >&2
 		return 2
 	fi
-	while IFS= read -r line || [ -n "$line" ]; do
+	# A read that fails on an error keeps the last value: cleared, the loop ends.
+	while line=; IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in "" | "#"*) continue ;; esac
 		_ERGOPTI_MESSAGES["${line%%=*}"]="${line#*=}"
 	done < "$file"
@@ -98,7 +98,6 @@ ergopti_text() {
 
 # Prints one message and a newline.
 ergopti_msg() {
-	_ergopti_messages_load || return 2
 	ergopti_text "$@" || return 2
 	printf '\n'
 }

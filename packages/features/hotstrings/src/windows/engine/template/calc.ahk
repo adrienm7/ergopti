@@ -31,6 +31,8 @@ global HSTPL_CALC_DECIMALS := 10
 global HSTPL_CALC_PRECISION := 15
 ; Doubles at or above this magnitude are integral.
 global HSTPL_CALC_INTEGRAL_FLOOR := 9007199254740992.0
+; From this magnitude on, a double holds no half to round with.
+global HSTPL_CALC_ROUNDING_CEILING := 4503599627370496.0
 
 
 
@@ -301,7 +303,16 @@ _HsTplCalcFormat(Value) {
 	WholeDigits := StrLen(Format("{:.0f}", _HsTplFloorF(Abs(Value))))
 	Decimals := Max(0, Min(HSTPL_CALC_DECIMALS, HSTPL_CALC_PRECISION - WholeDigits))
 	Scale := 10.0 ** Decimals
-	Text := Format("{:." . Decimals . "f}", _HsTplFloorF(Value * Scale + 0.5) / Scale)
+	; A double that large holds no decimals, and adding a half would move it.
+	Rounded := Value
+	if (Abs(Value) < HSTPL_CALC_ROUNDING_CEILING) {
+		; Half up at a decimal, half away from zero on the whole number, as Lua and JavaScript.
+		if (Decimals > 0)
+			Rounded := _HsTplFloorF(Value * Scale + 0.5) / Scale
+		else
+			Rounded := (Value < 0 ? -1.0 : 1.0) * _HsTplFloorF(Abs(Value) + 0.5)
+	}
+	Text := Format("{:." . Decimals . "f}", Rounded)
 	return Decimals > 0 ? RTrim(RTrim(Text, "0"), ".") : Text
 }
 

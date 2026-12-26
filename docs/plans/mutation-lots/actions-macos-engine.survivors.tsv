@@ -1,0 +1,336 @@
+file	line	state	operator	original	replacement
+{actions}/src/macos/adapters/apple_shortcuts.lua	20	survived	logic	or	and
+{actions}/src/macos/adapters/apple_shortcuts.lua	46	survived	comparison	>	>=
+{actions}/src/macos/adapters/apple_shortcuts.lua	48	survived	logic	or	and
+{actions}/src/macos/adapters/apple_shortcuts.lua	52	survived	condition	data.reason == "automation_permission_refused" or data.reason == "native_refused"    or data.reason == "catalogue_limit" or data.reason == "missing"	true
+{actions}/src/macos/adapters/apple_shortcuts.lua	64	survived	logic	or	and
+{actions}/src/macos/adapters/apple_shortcuts.lua	107	survived	string	""	"mutated"
+{actions}/src/macos/adapters/apple_shortcuts.lua	149	survived	condition	entry.cancelled or generation ~= entry.epoch	false
+{actions}/src/macos/adapters/apple_shortcuts.lua	163	survived	statement	complete()	do end
+{actions}/src/macos/adapters/apple_shortcuts.lua	218	survived	string	":"	""
+{actions}/src/macos/adapters/apple_shortcuts.lua	253	survived	return	false, "busy"	nil
+{actions}/src/macos/adapters/apple_shortcuts.lua	254	survived	logic	or	and
+{actions}/src/macos/adapters/apple_shortcuts.lua	256	survived	condition	not qualified("invocation")	false
+{actions}/src/macos/adapters/apple_shortcuts.lua	277	survived	condition	entry.cancelled or generation ~= epoch	false
+{actions}/src/macos/adapters/apple_shortcuts_cli.lua	120	survived	negation	not	
+{actions}/src/macos/adapters/apple_shortcuts_cli.lua	123	survived	condition	not rows	false
+{actions}/src/macos/adapters/apple_shortcuts_cli.lua	158	survived	logic	or	and
+{actions}/src/macos/adapters/apple_shortcuts_cli.lua	160	survived	boolean	true	false
+{actions}/src/macos/adapters/apple_shortcuts_cli.lua	173	survived	boolean	false	true
+{actions}/src/macos/adapters/apple_shortcuts_cli.lua	232	survived	string	""	"mutated"
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	24	survived	condition	value > 9007199254740991	false
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	32	survived	condition	type(first) ~= "table" or first.mode ~= "file" or type(first.permissions) ~= "string"    or not first.permissions:find("x", 1, true) or hs.fs.pathToAbsolute(path) ~= path	false
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	35	survived	logic	or	and
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	116	survived	number	5	6
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	128	survived	logic	or	and
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	128	survived	number	2147483647	2147483648
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	136	survived	condition	stderr ~= nil and stderr ~= ""	false
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	137	survived	string	""	"mutated"
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	144	survived	number	1	2
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	154	survived	boolean	true	false
+{actions}/src/macos/adapters/apple_shortcuts_native.lua	183	survived	logic	and	or
+{actions}/src/macos/adapters/mouse_control.lua	61	survived	number	0	1
+{actions}/src/macos/adapters/mouse_control.lua	75	survived	number	0	1
+{actions}/src/macos/adapters/mouse_control.lua	102	survived	number	0	1
+{actions}/src/macos/adapters/mouse_control.lua	128	survived	return	screen:id()	nil
+{actions}/src/macos/adapters/mouse_control.lua	138	survived	condition	type(frame) == "table"     and pos.x >= frame.x and pos.x < frame.x + frame.w     and pos.y >= frame.y and pos.y < frame.y + frame.h	false
+{actions}/src/macos/adapters/mouse_control.lua	140	survived	logic	and	or
+{actions}/src/macos/adapters/mouse_control.lua	146	survived	negation	not	
+{actions}/src/macos/adapters/mouse_control.lua	162	survived	negation	not	
+{actions}/src/macos/adapters/mouse_control.lua	167	survived	comparison	>=	>
+{actions}/src/macos/adapters/mouse_control.lua	168	survived	comparison	<	<=
+{actions}/src/macos/adapters/mouse_control.lua	177	survived	comparison	<=	<
+{actions}/src/macos/adapters/mouse_control.lua	202	survived	condition	pressed == true	true
+{actions}/src/macos/adapters/mouse_control.lua	207	survived	condition	not _button_read_failure_logged	false
+{actions}/src/macos/adapters/screen_text_native.lua	21	uncovered	string	"/usr/sbin/screencapture"	""
+{actions}/src/macos/adapters/screen_text_native.lua	31	uncovered	logic	and	or
+{actions}/src/macos/adapters/screen_text_native.lua	53	uncovered	return	hs.pasteboard.getContents()	nil
+{actions}/src/macos/engine/actions.lua	82	survived	number	0	1
+{actions}/src/macos/engine/actions.lua	98	survived	return	lifecycle	nil
+{actions}/src/macos/engine/actions.lua	146	survived	condition	_state	false
+{actions}/src/macos/engine/actions.lua	174	survived	string	"down"	""
+{actions}/src/macos/engine/actions.lua	337	survived	string	"down_event"	""
+{actions}/src/macos/engine/actions.lua	380	survived	comparison	==	~=
+{actions}/src/macos/engine/actions.lua	399	survived	boolean	true	false
+{actions}/src/macos/engine/actions.lua	422	survived	return	scheduled == true	nil
+{actions}/src/macos/engine/actions.lua	430	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	446	survived	string	"cmd"	""
+{actions}/src/macos/engine/actions.lua	482	survived	statement	Logger.error(LOG, "Dictionary lookup mouse event types read failed: %s.",    tostring(event_types_or_error))	do end
+{actions}/src/macos/engine/actions.lua	511	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	526	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	535	survived	assignment	operation.timer_token = nil	do end
+{actions}/src/macos/engine/actions.lua	565	survived	assignment	_spaces_mod = (ok_sp and mod) or false	do end
+{actions}/src/macos/engine/actions.lua	582	survived	comparison	~=	==
+{actions}/src/macos/engine/actions.lua	587	survived	condition	ok and type(all) == "table"	true
+{actions}/src/macos/engine/actions.lua	609	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	614	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	619	survived	return	list, position - 1, nil	nil
+{actions}/src/macos/engine/actions.lua	656	survived	condition	ok and went == true	true
+{actions}/src/macos/engine/actions.lua	662	survived	comparison	>	>=
+{actions}/src/macos/engine/actions.lua	666	survived	boolean	true	false
+{actions}/src/macos/engine/actions.lua	686	survived	return	space_step(direction)	nil
+{actions}/src/macos/engine/actions.lua	696	survived	condition	math.abs(steps) == 1	false
+{actions}/src/macos/engine/actions.lua	699	survived	number	1	2
+{actions}/src/macos/engine/actions.lua	713	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	720	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	736	survived	string	"right"	""
+{actions}/src/macos/engine/actions.lua	743	survived	string	"up"	""
+{actions}/src/macos/engine/actions.lua	780	survived	string	"right"	""
+{actions}/src/macos/engine/actions.lua	787	survived	string	"cmd"	""
+{actions}/src/macos/engine/actions.lua	815	survived	string	"tap_key__"	""
+{actions}/src/macos/engine/actions.lua	817	survived	logic	and	or
+{actions}/src/macos/engine/actions.lua	818	survived	string	"shortcuts.engine.script_control"	""
+{actions}/src/macos/engine/actions.lua	823	survived	string	"system_app_switcher"	""
+{actions}/src/macos/engine/actions.lua	830	survived	condition	type(assignment) ~= "function"	false
+{actions}/src/macos/engine/actions.lua	876	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	937	survived	statement	Logger.error(LOG, "keyboard.engine exposes no get_sticky_timeout — sticky gesture is a no-op.")	do end
+{actions}/src/macos/engine/actions.lua	998	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1003	survived	statement	Logger.error(LOG, "CapsWord action could not switch CapsWord off: no running CapsWord watcher.")	do end
+{actions}/src/macos/engine/actions.lua	1013	survived	condition	not controller_ok or type(controller) ~= "table"    or type(controller.status) ~= "function"	false
+{actions}/src/macos/engine/actions.lua	1053	survived	string	"cmd"	""
+{actions}/src/macos/engine/actions.lua	1056	survived	string	"cmd"	""
+{actions}/src/macos/engine/actions.lua	1061	survived	string	"cmd"	""
+{actions}/src/macos/engine/actions.lua	1063	survived	string	"cmd"	""
+{actions}/src/macos/engine/actions.lua	1105	survived	string	"down"	""
+{actions}/src/macos/engine/actions.lua	1107	survived	string	"line end"	""
+{actions}/src/macos/engine/actions.lua	1115	survived	string	"PLAY"	""
+{actions}/src/macos/engine/actions.lua	1204	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1219	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1246	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1268	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1289	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1313	survived	statement	Logger.warn(LOG, "llm_prompt_prediction ignored for binding '%s': no valid prompt is stored ('%s').",    tostring(binding), tostring(value))	do end
+{actions}/src/macos/engine/actions.lua	1325	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1335	survived	condition	#BUILTIN_PROMPT_PROFILES == 0	false
+{actions}/src/macos/engine/actions.lua	1375	survived	condition	not Vision.is_valid(value)	true
+{actions}/src/macos/engine/actions.lua	1381	survived	string	"table"	""
+{actions}/src/macos/engine/actions.lua	1405	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	1424	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	1428	survived	condition	spec.parent	false
+{actions}/src/macos/engine/actions.lua	1435	survived	return	Mouse.teleport_mouse(current_action_parent())	nil
+{actions}/src/macos/engine/actions.lua	1444	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1481	survived	condition	not ok_apps or type(Apps) ~= "table" or type(Apps.open_chatgpt) ~= "function"	false
+{actions}/src/macos/engine/actions.lua	1502	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1512	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1565	survived	return	require("gestures.engine.user_actions").run_command(fields, parent,    M.send_vocabulary().text_max_code_points)	nil
+{actions}/src/macos/engine/actions.lua	1587	survived	return	run_user_action(fields, current_action_parent())	nil
+{actions}/src/macos/engine/actions.lua	1618	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1625	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1668	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1675	survived	string	"open personal shortcuts"	""
+{actions}/src/macos/engine/actions.lua	1681	survived	string	"open personal info"	""
+{actions}/src/macos/engine/actions.lua	1773	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1805	survived	assignment	_search_deferred_retry_armed = false	do end
+{actions}/src/macos/engine/actions.lua	1817	survived	boolean	true	false
+{actions}/src/macos/engine/actions.lua	1848	survived	logic	and	or
+{actions}/src/macos/engine/actions.lua	1849	survived	string	"search clipboard restoration refused"	""
+{actions}/src/macos/engine/actions.lua	1868	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1914	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	1924	survived	string	"restore"	""
+{actions}/src/macos/engine/actions.lua	1931	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	1938	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	1944	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	1971	survived	assignment	_search_capture_authorized = false	do end
+{actions}/src/macos/engine/actions.lua	1975	survived	statement	Logger.error(LOG, "search_web copy transaction failed: %s (restore=%s).", tostring(detail), tostring(restore_error))	do end
+{actions}/src/macos/engine/actions.lua	1988	survived	assignment	dispatch.timer_elapsed = true	do end
+{actions}/src/macos/engine/actions.lua	1995	survived	logic	and	or
+{actions}/src/macos/engine/actions.lua	2002	survived	condition	not restored and generation == _search_capture_generation	false
+{actions}/src/macos/engine/actions.lua	2017	survived	string	"search copy transaction seal refused"	""
+{actions}/src/macos/engine/actions.lua	2022	survived	statement	failed(accepted)	do end
+{actions}/src/macos/engine/actions.lua	2029	survived	string	""	"mutated"
+{actions}/src/macos/engine/actions.lua	2049	survived	assignment	_search_recovery_only = true	do end
+{actions}/src/macos/engine/actions.lua	2071	survived	statement	queue_search_restore_retry(_search_capture_generation)	do end
+{actions}/src/macos/engine/actions.lua	2124	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	2129	survived	condition	not restored	true
+{actions}/src/macos/engine/actions.lua	2144	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	2174	survived	comparison	==	~=
+{actions}/src/macos/engine/actions.lua	2183	survived	statement	Logger.error(LOG, "search_web capture timer was refused: %s (restore=%s).",    tostring(timer_error), tostring(restore_error))	do end
+{actions}/src/macos/engine/actions.lua	2190	survived	logic	and	or
+{actions}/src/macos/engine/actions.lua	2200	survived	boolean	true	false
+{actions}/src/macos/engine/actions.lua	2267	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	2311	survived	statement	Logger.error(LOG, "Click cleanup raised: %s.", tostring(click_result))	do end
+{actions}/src/macos/engine/actions.lua	2314	survived	condition	not lookup_ok	false
+{actions}/src/macos/engine/actions.lua	2329	survived	number	1	2
+{actions}/src/macos/engine/actions.lua	2340	survived	assignment	lifecycle.epoch = lifecycle.epoch + 1	do end
+{actions}/src/macos/engine/actions.lua	2354	survived	return	rollback_resume()	nil
+{actions}/src/macos/engine/actions.lua	2451	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	2499	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	2525	survived	condition	type(meta.parameter) == "string"	true
+{actions}/src/macos/engine/actions.lua	2597	survived	assignment	_send_vocabulary = decoded	do end
+{actions}/src/macos/engine/actions.lua	2642	survived	condition	spec == "search_url"	false
+{actions}/src/macos/engine/actions.lua	2643	survived	string	"dialog.gestures.param_link"	""
+{actions}/src/macos/engine/actions.lua	2645	survived	string	"program"	""
+{actions}/src/macos/engine/actions.lua	2647	survived	condition	UserActionParameter.KINDS[spec]	false
+{actions}/src/macos/engine/actions.lua	2675	survived	string	"dialog.gestures.param_wrap_pair"	""
+{actions}/src/macos/engine/actions.lua	2679	survived	number	1	2
+{actions}/src/macos/engine/actions.lua	2696	survived	condition	spec == "command"	true
+{actions}/src/macos/engine/actions.lua	2702	survived	return	fill_placeholder(i18n.get("dialog.gestures.param_err_" .. spec),    tostring(M.send_vocabulary().text_max_code_points))	nil
+{actions}/src/macos/engine/actions.lua	2709	survived	return	i18n.get("dialog.gestures.param_err_url")	nil
+{actions}/src/macos/engine/actions.lua	2719	survived	statement	error("gestures/actions: the prediction engine has no prediction count.")	do end
+{actions}/src/macos/engine/actions.lua	2736	survived	logic	and	or
+{actions}/src/macos/engine/actions.lua	2882	survived	logic	or	and
+{actions}/src/macos/engine/actions.lua	2894	survived	boolean	false	true
+{actions}/src/macos/engine/actions.lua	2922	survived	number	1	2
+{actions}/src/macos/engine/actions.lua	2932	survived	condition	not retire_program_parameters()	false
+{actions}/src/macos/engine/actions.lua	2941	survived	number	1	2
+{actions}/src/macos/engine/actions.lua	2952	survived	logic	and	or
+{actions}/src/macos/engine/actions.lua	2959	survived	comparison	~=	==
+{actions}/src/macos/engine/actions.lua	2961	survived	condition	source ~= nil and type(source) ~= "table"	false
+{actions}/src/macos/engine/actions.lua	2965	survived	comparison	==	~=
+{actions}/src/macos/engine/actions.lua	2971	survived	condition	runtime[key] ~= value	false
+{actions}/src/macos/engine/actions.lua	2973	survived	negation	not	
+{actions}/src/macos/engine/actions.lua	3083	survived	string	"'."	""
+{actions}/src/macos/engine/actions.lua	3095	survived	string	"none"	""
+{actions}/src/macos/engine/actions.lua	3192	survived	condition	not dispatch_ok	false
+{actions}/src/macos/engine/actions.lua	3217	survived	assignment	_binding_changes[receipt.binding] = nil	do end
+{actions}/src/macos/engine/actions_aux_owner.lua	20	survived	string	"gestures"	""
+{actions}/src/macos/engine/actions_aux_owner.lua	81	survived	condition	entry.scope == scope    and (entry.discard == true or entry.committed ~= true)	false
+{actions}/src/macos/engine/actions_aux_owner.lua	87	survived	condition	entry.strict == true	true
+{actions}/src/macos/engine/actions_aux_owner.lua	126	survived	assignment	entry.released = true	do end
+{actions}/src/macos/engine/actions_aux_owner.lua	131	survived	string	"table"	""
+{actions}/src/macos/engine/actions_aux_owner.lua	135	survived	logic	or	and
+{actions}/src/macos/engine/actions_aux_owner.lua	140	survived	comparison	~=	==
+{actions}/src/macos/engine/actions_aux_owner.lua	149	survived	condition	entry.acquiring == true	false
+{actions}/src/macos/engine/actions_aux_owner.lua	150	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	170	survived	condition	entry.callback_active == true	false
+{actions}/src/macos/engine/actions_aux_owner.lua	172	survived	condition	type(entry.handle) ~= "table"	false
+{actions}/src/macos/engine/actions_aux_owner.lua	178	survived	condition	entry_is_current(entry)	true
+{actions}/src/macos/engine/actions_aux_owner.lua	223	survived	logic	or	and
+{actions}/src/macos/engine/actions_aux_owner.lua	227	survived	return	false, nil	nil
+{actions}/src/macos/engine/actions_aux_owner.lua	282	survived	condition	_degraded_shells[entry.id] == entry	true
+{actions}/src/macos/engine/actions_aux_owner.lua	305	survived	condition	entry[observer_field] == handle	false
+{actions}/src/macos/engine/actions_aux_owner.lua	315	survived	condition	entry[observer_field] == handle	false
+{actions}/src/macos/engine/actions_aux_owner.lua	325	survived	boolean	true	false
+{actions}/src/macos/engine/actions_aux_owner.lua	334	survived	return	observed and ok and cancelled == true and entry[field] == nil	nil
+{actions}/src/macos/engine/actions_aux_owner.lua	338	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	348	survived	condition	type(handle) == "table"	true
+{actions}/src/macos/engine/actions_aux_owner.lua	367	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	387	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	410	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	412	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	428	survived	logic	or	and
+{actions}/src/macos/engine/actions_aux_owner.lua	437	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	471	survived	boolean	true	false
+{actions}/src/macos/engine/actions_aux_owner.lua	487	survived	boolean	true	false
+{actions}/src/macos/engine/actions_aux_owner.lua	505	survived	boolean	true	false
+{actions}/src/macos/engine/actions_aux_owner.lua	524	survived	assignment	entry.callback_active = true	do end
+{actions}/src/macos/engine/actions_aux_owner.lua	536	survived	logic	or	and
+{actions}/src/macos/engine/actions_aux_owner.lua	603	survived	condition	type(admitted) ~= "function"	false
+{actions}/src/macos/engine/actions_aux_owner.lua	609	survived	number	2147483648	2147483649
+{actions}/src/macos/engine/actions_aux_owner.lua	632	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	673	survived	logic	or	and
+{actions}/src/macos/engine/actions_aux_owner.lua	676	survived	boolean	false	true
+{actions}/src/macos/engine/actions_aux_owner.lua	694	survived	condition	scope.paused ~= true	true
+{actions}/src/macos/engine/actions_aux_owner.lua	700	survived	condition	not ok	false
+{actions}/src/macos/engine/actions_aux_owner.lua	707	survived	boolean	true	false
+{actions}/src/macos/engine/actions_aux_owner.lua	718	survived	logic	or	and
+{actions}/src/macos/engine/actions_click.lua	44	survived	boolean	false	true
+{actions}/src/macos/engine/actions_click.lua	152	survived	assignment	leftMouseTapGeneration = leftMouseTapGeneration + 1	do end
+{actions}/src/macos/engine/actions_click.lua	162	survived	comparison	==	~=
+{actions}/src/macos/engine/actions_click.lua	167	survived	assignment	leftMouseTap = nil	do end
+{actions}/src/macos/engine/actions_click.lua	191	survived	string	"isEnabled method unavailable"	""
+{actions}/src/macos/engine/actions_click.lua	208	survived	boolean	false	true
+{actions}/src/macos/engine/actions_click.lua	243	survived	statement	Logger.error(LOG, "%s cleanup remains pending: %s.", item.label, tostring(detail))	do end
+{actions}/src/macos/engine/actions_click.lua	256	survived	boolean	false	true
+{actions}/src/macos/engine/actions_click.lua	299	survived	boolean	true	false
+{actions}/src/macos/engine/actions_click.lua	306	survived	assignment	item.released = true	do end
+{actions}/src/macos/engine/actions_click.lua	343	survived	number	0	1
+{actions}/src/macos/engine/actions_click.lua	346	survived	comparison	==	~=
+{actions}/src/macos/engine/actions_click.lua	349	survived	condition	SyntheticInput.discard_mouse_event(attempt.mouse_event)	false
+{actions}/src/macos/engine/actions_click.lua	361	survived	condition	leftMouseTap == item.handle	true
+{actions}/src/macos/engine/actions_click.lua	365	survived	condition	leftMouseTap == nil and leftClickHeld ~= true   and leftClickParent == parent	true
+{actions}/src/macos/engine/actions_click.lua	367	survived	condition	rightMouseTap == nil and rightClickHeld ~= true   and rightClickParent == parent	false
+{actions}/src/macos/engine/actions_click.lua	392	survived	condition	release_shared ~= true and candidate and click_key_watcher_parent ~= nil   and click_key_watcher_parent ~= scope_id	false
+{actions}/src/macos/engine/actions_click.lua	394	survived	boolean	false	true
+{actions}/src/macos/engine/actions_click.lua	406	survived	statement	fence_side_tap(side)	do end
+{actions}/src/macos/engine/actions_click.lua	420	survived	logic	or	and
+{actions}/src/macos/engine/actions_click.lua	429	survived	arithmetic	+	-
+{actions}/src/macos/engine/actions_click.lua	432	survived	comparison	>	<=
+{actions}/src/macos/engine/actions_click.lua	435	survived	comparison	>	>=
+{actions}/src/macos/engine/actions_click.lua	450	survived	condition	construction_error	false
+{actions}/src/macos/engine/actions_click.lua	464	survived	statement	build_release(ev_types.rightMouseUp, side_parent("right") or DEFAULT_ACTION_PARENT)	do end
+{actions}/src/macos/engine/actions_click.lua	483	survived	statement	pcall(SyntheticInput.defer_after_callback,     "click-hold release diagnostic", function()     Logger.error(LOG, "Could not hand off click-hold mouseUp: %s.",      tostring(handoff_error))    end)	do end
+{actions}/src/macos/engine/actions_click.lua	494	survived	condition	release_left	true
+{actions}/src/macos/engine/actions_click.lua	498	survived	negation	not	
+{actions}/src/macos/engine/actions_click.lua	503	survived	statement	set_side_parent("right", nil)	do end
+{actions}/src/macos/engine/actions_click.lua	507	survived	condition	not key_settled	false
+{actions}/src/macos/engine/actions_click.lua	511	survived	condition	release_right	true
+{actions}/src/macos/engine/actions_click.lua	583	survived	logic	and	or
+{actions}/src/macos/engine/actions_click.lua	603	survived	assignment	detail, prepared = prepared, nil	do end
+{actions}/src/macos/engine/actions_click.lua	609	survived	logic	and	or
+{actions}/src/macos/engine/actions_click.lua	620	survived	boolean	false	true
+{actions}/src/macos/engine/actions_click.lua	648	survived	logic	or	and
+{actions}/src/macos/engine/actions_click.lua	710	survived	number	1	2
+{actions}/src/macos/engine/actions_click.lua	744	survived	comparison	~=	==
+{actions}/src/macos/engine/actions_click.lua	750	survived	string	"stale side tap cleanup refused"	""
+{actions}/src/macos/engine/actions_click.lua	764	survived	condition	not hold_acquisition_is_current(attempt)	true
+{actions}/src/macos/engine/actions_click.lua	801	survived	number	1	2
+{actions}/src/macos/engine/actions_click.lua	850	survived	assignment	attempt.mouse_event = nil	do end
+{actions}/src/macos/engine/actions_click.lua	871	survived	comparison	==	~=
+{actions}/src/macos/engine/actions_click.lua	904	survived	statement	fence_side_tap(side)	do end
+{actions}/src/macos/engine/actions_click.lua	921	survived	condition	not tap_settled or not key_settled	false
+{actions}/src/macos/engine/actions_click.lua	945	survived	boolean	false	true
+{actions}/src/macos/engine/actions_click.lua	947	survived	assignment	settled = false	do end
+{actions}/src/macos/engine/actions_click.lua	965	survived	logic	and	or
+{actions}/src/macos/engine/actions_click.lua	968	survived	condition	receipt and receipt.parent == parent and receipt.binding == binding and receipt.side == side	true
+{actions}/src/macos/engine/actions_click.lua	975	survived	condition	type(receipt) ~= "table"	false
+{actions}/src/macos/engine/actions_click.lua	993	survived	string	""	"mutated"
+{actions}/src/macos/engine/actions_click.lua	1011	survived	string	""	"mutated"
+{actions}/src/macos/engine/actions_click.lua	1026	survived	boolean	true	false
+{actions}/src/macos/engine/actions_click.lua	1030	survived	comparison	~=	==
+{actions}/src/macos/engine/ai_actions.lua	68	survived	statement	assert(type(name) == "string" and name ~= "", "ai_actions.subscribe: a layer name is required")	do end
+{actions}/src/macos/engine/ai_actions.lua	69	survived	string	"ai_actions.subscribe: a function is required"	""
+{actions}/src/macos/engine/app_switch.lua	30	survived	string	"gestures.app_switch"	""
+{actions}/src/macos/engine/app_switch.lua	59	survived	statement	Logger.debug(LOG, "The cursor is on no screen — no application to switch to on this screen.")	do end
+{actions}/src/macos/engine/app_switch.lua	132	survived	boolean	false	true
+{actions}/src/macos/engine/app_switch.lua	174	survived	statement	Logger.info(LOG, "The frontmost application cannot be cycled safely.")	do end
+{actions}/src/macos/engine/apple_shortcut_action.lua	110	survived	assignment	run.release_pending = nil	do end
+{actions}/src/macos/engine/apple_shortcut_action.lua	115	survived	string	"completed"	""
+{actions}/src/macos/engine/apple_shortcut_action.lua	125	survived	condition	not run or run.parent ~= parent	false
+{actions}/src/macos/engine/apple_shortcut_action.lua	154	survived	condition	#rows < #result.choices	false
+{actions}/src/macos/engine/apple_shortcut_action.lua	193	survived	statement	UserActions.notify("user_actions.shortcut_failed", name)	do end
+{actions}/src/macos/engine/apple_shortcut_action.lua	211	survived	condition	run.fields.output == "none"	false
+{actions}/src/macos/engine/apple_shortcut_action.lua	214	survived	logic	or	and
+{actions}/src/macos/engine/apple_shortcut_action.lua	234	survived	string	"A shortcut run"	""
+{actions}/src/macos/engine/apple_shortcut_action.lua	289	survived	boolean	false	true
+{actions}/src/macos/engine/apple_shortcut_action.lua	295	survived	boolean	false	true
+{actions}/src/macos/engine/apple_shortcut_action.lua	328	survived	statement	Logger.error(LOG, "A shortcut temporary file acquisition failed: %s.", tostring(result))	do end
+{actions}/src/macos/engine/apple_shortcut_action.lua	348	survived	string	"user_actions.shortcut_busy"	""
+{actions}/src/macos/engine/apple_shortcut_action.lua	358	survived	boolean	false	true
+{actions}/src/macos/engine/apple_shortcut_action.lua	365	survived	boolean	false	true
+{actions}/src/macos/engine/apple_shortcut_action.lua	378	survived	boolean	false	true
+{actions}/src/macos/engine/apple_shortcut_action.lua	389	survived	string	"no_selection"	""
+{actions}/src/macos/engine/pointer_actions.lua	47	survived	statement	Logger.error(LOG, "%s was refused: %s.", action, tostring(detail))	do end
+{actions}/src/macos/engine/pointer_actions.lua	64	survived	condition	event	true
+{actions}/src/macos/engine/pointer_actions.lua	75	survived	string	"pointer_actions: unknown action"	""
+{actions}/src/macos/engine/session_actions.lua	58	survived	string	"Restart the computer"	""
+{actions}/src/macos/engine/speech_actions.lua	46	survived	condition	not pressed	true
+{actions}/src/macos/engine/system_actions.lua	84	survived	string	'tell application "System Events"'	""
+{actions}/src/macos/engine/system_actions.lua	97	survived	string	'tell application "System Events"'	""
+{actions}/src/macos/engine/system_actions.lua	110	survived	string	"\tset volume input volume 0"	""
+{actions}/src/macos/engine/system_actions.lua	133	survived	string	"\tset selectedPaths to {}"	""
+{actions}/src/macos/engine/system_actions.lua	152	survived	condition	_mic_operation and _mic_operation.parent == parent	true
+{actions}/src/macos/engine/system_actions.lua	161	survived	boolean	true	false
+{actions}/src/macos/engine/system_actions.lua	187	survived	condition	ok	false
+{actions}/src/macos/engine/system_actions.lua	243	survived	condition	type(pid) ~= "number" or pid ~= math.floor(pid) or pid <= 1 or type(bundle_id) ~= "string"	false
+{actions}/src/macos/engine/system_actions.lua	281	survived	statement	Logger.error(LOG, "%s: the frontmost application could not be read.", label)	do end
+{actions}/src/macos/engine/system_actions.lua	290	survived	statement	Logger.error(LOG, "%s: unreadable frontmost application '%s'.", label, out)	do end
+{actions}/src/macos/engine/system_actions.lua	333	survived	string	"Force quit "	""
+{actions}/src/macos/engine/system_actions.lua	365	survived	statement	Logger.error(LOG, "center_mouse: no screen holds the pointer.")	do end
+{actions}/src/macos/engine/system_actions.lua	369	survived	negation	not	
+{actions}/src/macos/engine/system_actions.lua	382	survived	statement	Logger.warn(LOG, "Microphone toggle refused while an earlier toggle is still owned.")	do end
+{actions}/src/macos/engine/system_actions.lua	393	survived	condition	not ok or type(out) ~= "string"	false
+{actions}/src/macos/engine/system_actions.lua	411	survived	statement	Logger.error(LOG, "The microphone toggle could not start.")	do end
+{actions}/src/macos/engine/system_actions.lua	480	survived	string	" (read the Finder selection)"	""
+{actions}/src/macos/engine/system_actions.lua	511	survived	string	"system_actions.no_folder"	""
+{actions}/src/macos/engine/system_actions.lua	556	survived	string	"Open a terminal here"	""
+{actions}/src/macos/engine/system_actions.lua	576	survived	statement	Logger.error(LOG, "All %d new text files are taken in '%s' — none created.", M.NEW_FILE_NAME_ATTEMPTS, folder)	do end
+{actions}/src/macos/engine/user_actions.lua	127	survived	condition	value == ""	false
+{actions}/src/macos/engine/user_actions.lua	139	survived	statement	Logger.error(LOG, "%s: its output could not be copied.", label)	do end
+{actions}/src/macos/engine/user_actions.lua	152	survived	boolean	true	false
+{actions}/src/macos/engine/user_actions.lua	198	survived	statement	Logger.error(LOG, "Terminal refused the command of a run_command binding (code %s).",      type(result) == "table" and tostring(result.code) or "timeout")	do end
+{actions}/src/macos/engine/user_actions.lua	203	survived	return	started	nil
+{actions}/src/macos/engine/user_actions.lua	238	survived	string	"open_path"	""
+{actions}/src/macos/engine/user_actions.lua	240	survived	statement	Logger.success(LOG, "The stored file or folder of an open_path binding opened.")	do end
+{actions}/src/macos/engine/window_actions.lua	17	survived	string	"gestures.window_actions"	""
+{actions}/src/macos/engine/window_actions.lua	56	survived	string	"Window to the screen on the left"	""

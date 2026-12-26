@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
 
 helpers.describe("MLX requirement release after the readiness banner", function()
 	F.it("releases the request when the revoked probe ends", function(world)

@@ -89,7 +89,7 @@ class LocalServerDiscoveryController {
 				throw TypeError("Local discovery target must be a map.")
 			Captured.Push(Target.Clone())
 		}
-		Sweep := Map("generation", 0, "fresh", Map(), "identified", Map(), "pending", Captured.Length)
+		Sweep := Map("fresh", Map(), "identified", Map(), "pending", Captured.Length)
 		HasObserver := HasMethod(OnDone, "Call")
 		PreviousCritical := Critical("On")
 		try {
@@ -179,7 +179,6 @@ class LocalServerDiscoveryController {
 		if !(Order is Array) || !(Refresh is Integer) || (Refresh != 0 && Refresh != 1)
 			throw TypeError("Local discovery order requires an array and a typed refresh flag.")
 		Captured := [], Seen := Map()
-		Seen.CaseSense := "On"
 		for Id in Order {
 			if !(Id is String) || Id == "" || Seen.Has(Id)
 				throw ValueError("Local discovery order requires unique nonempty identities.")

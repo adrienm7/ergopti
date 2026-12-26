@@ -34,6 +34,12 @@ libraries of `tools/libraries.json` once. CI runs the same command
 (`.github/actions/build-android`) for a change to this folder or to the shared data
 the build reads.
 
+`npm run bench:android` measures what the keyboard costs (`tests/bench/Bench.java`): its start, its first
+display, a key, a layer, its drawing, its memory and each part of the APK. Save a run with `-- --save=<file>`,
+change one thing, then compare with `-- --against=<file>`. The times are those of the computer and only compare two
+versions; the bytes and the questions asked to the application are the same on a phone, where each question
+waits for another process.
+
 A release carries `Ergoptia-android.apk` when the repository secrets
 `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` are set; without them it goes on
 without the APK and says so. The version is the one of `data/release.json`, whose `code`

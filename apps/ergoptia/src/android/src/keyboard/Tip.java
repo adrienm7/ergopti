@@ -11,6 +11,8 @@ abstract class Tip implements Runnable {
 	boolean sure;
 	/** What is left to type for a hotstring to write it, « ★ » most often; null when this is no hotstring. */
 	String left;
+	/** What a long press on it does; null when it does nothing. Such a suggestion is written when the finger leaves. */
+	Runnable held;
 
 	/** Whether the star key writes it right now. */
 	boolean starred() {

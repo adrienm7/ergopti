@@ -231,10 +231,5 @@ _LNQS_RetainedCase(Scope, Frame) {
 	AssertEqual(1, _LNQF_Loader("close_scope", Second), "an acknowledged stop releases the loader")
 }
 
-_LNQS_Release() {
-	global _LLM_NavEventOwnerTerminalRouteRefreshing
-	_LNQF_With(&_LLM_NavEventOwnerTerminalRouteRefreshing, false,
-		() => AssertTrue(_LNTR_StopFixtureState(), "the stop is acknowledged"))
-}
 Test("terminal registration scope: an uncertain frame waits for a stop",
 	() => _LNQF_InFrame(_LNQS_RetainedCase))

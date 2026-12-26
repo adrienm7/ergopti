@@ -254,7 +254,7 @@ final class Web {
 
 	/** The picture as a file that an application may read (Partage). */
 	static File ready(Context c, byte[] b) throws IOException {
-		File f = new File(c.getCacheDir(), "web." + mime(b).substring("image/".length()));
+		File f = Partage.fresh(c, mime(b).substring("image/".length()));
 		write(f, b);
 		return f;
 	}

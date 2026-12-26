@@ -693,8 +693,8 @@ function M.classify_copy(location, app_path)
 	local path = M.decode_location(location)
 	if not path or type(app_path) ~= "string" or app_path == "" then return "unknown" end
 	local root = app_path:gsub("/+$", "")
-	local trimmed = path:gsub("/+$", "")
-	if trimmed == root or trimmed:sub(1, #root + 1) == root .. "/" then return "this" end
+	-- A trailing separator on the location still starts with the root
+	if path == root or path:sub(1, #root + 1) == root .. "/" then return "this" end
 	return "other"
 end
 

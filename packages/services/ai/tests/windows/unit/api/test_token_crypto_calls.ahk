@@ -86,6 +86,27 @@ _LTCC_EmptyAnswers() {
 }
 Test("api token crypto: an answer that holds nothing gives no key", _LTCC_EmptyAnswers)
 
+; A key that cannot be opened is told, and its envelope is never quoted.
+_LTCC_FailureTold() {
+	Kept := "", Refused := ""
+	Envelope := LLM_API_TOKEN_DPAPI_PREFIX . "YWJj"
+	Lines := _LSSC_Logged(() => (_LTCC_With(_LTCC_Answer.Bind(0, 0, 0), () => Kept := LLM_ApiToken_Decrypt(Envelope)),
+		Refused := LLM_ApiToken_Decrypt(LLM_API_TOKEN_DPAPI_PREFIX . "no base64!")))
+	AssertEqual(Envelope, Kept, "a sealed key is kept as it is")
+	AssertEqual(false, Refused)
+	; A timer of another test may write here too, so only the lines on the sealing are counted.
+	Told := []
+	for Line in Lines
+		if InStr(Line, "DPAPI")
+			Told.Push(Line)
+	AssertEqual(2, Told.Length)
+	AssertContains(Told[1], "DPAPI decryption failed")
+	AssertContains(Told[2], "Rejected a malformed DPAPI token envelope.")
+	for Line in Lines
+		AssertFalse(InStr(Line, "YWJj") || InStr(Line, "base64!"), "nothing of the key is written")
+}
+Test("api token crypto: a key that cannot be opened is told, never quoted", _LTCC_FailureTold)
+
 _LTCC_OneByte() {
 	Real(Out) {
 		; The caller frees the answer, so it is allocated as Windows does.

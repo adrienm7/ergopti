@@ -22,7 +22,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { isDefinition, isMember, killStates } = require('./ahk-kill-state.cjs');
+const { isDefinition, isMember, isTest, killStates } = require('./ahk-kill-state.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const RUNNER = 'run_all.ahk';
@@ -36,9 +36,6 @@ const FRAMEWORK = /^(?:test|assert\w*)$/;
 // The list of the tests the modules keep, and the function that names them.
 const MODULE_TESTS = 'support/module_tests.ahk';
 const NAMES_MODULE_TESTS = 'IsModuleTest(*) => true';
-
-/** Whether a path from tests/ is a test file, in the driver or beside its module. */
-const isTest = (file) => /^(?:unit|meta)\/|\/tests\/windows\/unit\//.test(file);
 
 /** The path below tests/ an #Include names, from the file holding it. */
 function included(from, target) {

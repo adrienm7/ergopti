@@ -14,8 +14,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { usedConfiguration, writeUsedConfiguration } from '../../../../dev/lib/ahk-used-config.cjs';
+import usedConfig from '../../../../dev/lib/ahk-used-config.cjs';
 import { realisticPersonalHotstrings } from '../../../lib/ahk-startup-fixture.cjs';
+
+const { usedConfiguration, writeUsedConfiguration } = usedConfig;
 
 test('every switch of the categories, the hotstrings and the metrics is turned on', () => {
 	const off = 'enabled = false\nfoo_enabled = false\nbar = false\nenabled = true';

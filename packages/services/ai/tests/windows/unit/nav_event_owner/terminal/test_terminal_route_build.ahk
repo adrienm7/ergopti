@@ -26,11 +26,6 @@ _LNQB_AssertBuild(Expected, Source, Message, Generation := 1) {
 	_LNQF_AssertRefused(Expected, _LNQB_Build.Bind(Source, Generation), Message)
 }
 
-; The live replay layout as a source, with ``Changes``.
-_LNQB_Source(Changes*) {
-	return _LNQF_Copy(_LNTR_Source({Caps: 0}), Changes*)
-}
-
 _LNQB_OwnershipCase() {
 	Refused := "Terminal route source ownership is invalid."
 	Source := Map("active", 0, "caps", 0)
@@ -184,6 +179,8 @@ _LNQB_RecipeCase() {
 	Source := _LNQB_Source()
 	Capture := Source["capture"]
 	Recipe := Capture.Call("SC010", 0, false, false)
+	; One key, so that no other one is refused in its place.
+	Source["keys"] := Map("SC010", Source["keys"]["SC010"])
 	for Value in [0, _LNQF_Without(Recipe, "model"), _LNQF_Copy(Recipe, "model", 0),
 			_LNQF_Copy(Recipe, "model", Recipe["model"].Clone()), _LNQF_Copy(Recipe, "layout_id", "other"),
 			_LNQF_Without(Recipe, "layout_id"), _LNQF_Copy(Recipe, "scan", "SC011"), _LNQF_Without(Recipe, "scan")] {
@@ -192,9 +189,6 @@ _LNQB_RecipeCase() {
 	}
 }
 
-_LNQB_Answer(Value, *) {
-	return Value
-}
 Test("terminal route build: a captured recipe names the source layout and key", () => _LNQF_WithState(_LNQB_RecipeCase))
 
 ; The registration is checked before and after each callback the source owns.
@@ -237,13 +231,6 @@ Test("terminal route build: a withdrawn registration stops the build", () => _LN
 ; ======= 4/ Issued frames =======
 ; ================================
 ; ================================
-; A digit cell whose ten rows name their digit.
-_LNQB_DigitCell(Changes*) {
-	Rows := Map()
-	Loop 10
-		Rows[A_Index + 1] := Map("digit", Mod(A_Index, 10) . "")
-	return _LNQF_Copy(Map("mode", "digits", "factory", _LNQB_Answer.Bind(0), "rows", Rows), Changes*)
-}
 
 _LNQB_AssertDigits(Built, Cell, Generation) {
 	First := Built["routes"].Length - 10

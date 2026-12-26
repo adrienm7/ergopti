@@ -5,6 +5,7 @@ import android.graphics.Paint;
 import java.io.IOException;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +25,8 @@ final class Emoji {
 	private static final String VAGUE =
 		" tres plus bien tout tous avec dans pour sans chez super comme fait bon bonne grand petit very with good well this that have from your what like nice more over open down back left right ";
 	private static final int FIRST_TONE = 0x1f3fb;
+	/** The least letters of a keyword that names an emoji. */
+	private static final int KEYWORD = 4;
 
 	/** What the font of the phone can draw; a test gives its own. */
 	interface Font {
@@ -79,21 +82,52 @@ final class Emoji {
 				e.names = " " + l.substring(0, bar).replace(";", " ; ") + " ";
 				e.words = " " + l.substring(bar + 1) + " ";
 			}
+			naming = naming();
 			searchable = true;
+		}
+
+		/**
+		 * The hash of every word that names an emoji by itself, in order. A letter asks whether its word is one: nearly
+		 * always it is not, and the names of all the emojis need no reading to say so. Two words of one hash only cost the
+		 * full search.
+		 */
+		private int[] naming;
+
+		private int[] naming() {
+			int[] found = new int[1 << 12];
+			int count = 0;
+			for (Emoji e : all)
+				for (String text : new String[] { e.names, e.words })
+					for (int from = 1, to; (to = text.indexOf(' ', from)) >= 0; from = to + 1) {
+						if (to == from || text.charAt(from) == ';') continue;
+						// A word of a longer name says too little; a keyword says enough from four letters on.
+						boolean alone =
+							text == e.words
+								? to - from >= KEYWORD
+								: (from == 1 || text.charAt(from - 2) == ';') && (to == text.length() - 1 || text.charAt(to + 1) == ';');
+						if (!alone) continue;
+						if (count == found.length) found = Arrays.copyOf(found, 2 * count);
+						found[count++] = text.substring(from, to).hashCode();
+					}
+			Arrays.sort(found, 0, count);
+			int kept = 0;
+			for (int i = 0; i < count; i++) if (i == 0 || found[i] != found[i - 1]) found[kept++] = found[i];
+			return Arrays.copyOf(found, kept);
 		}
 
 		/** The emojis a word names by itself, the usual ones first; none for a word that says too little. */
 		List<Emoji> named(String word, EmojiUses uses, int most) {
 			List<Emoji> r = new ArrayList<Emoji>();
 			String w = Words.fold(word);
-			if (!searchable || w.length() < 3 || VAGUE.contains(" " + w + " ")) return r;
+			if (!searchable || w.length() < 3 || Arrays.binarySearch(naming, w.hashCode()) < 0) return r;
+			if (VAGUE.contains(" " + w + " ")) return r;
 			for (Emoji e : find(w, uses)) {
 				if (r.size() == most) break;
 				if (
 					e.names.contains("; " + w + " ;") ||
 					e.names.startsWith(" " + w + " ;") ||
 					e.names.endsWith("; " + w + " ") ||
-					(w.length() > 3 && e.words.contains(" " + w + " "))
+					(w.length() >= KEYWORD && e.words.contains(" " + w + " "))
 				) r.add(e);
 			}
 			return r;
@@ -121,10 +155,13 @@ final class Emoji {
 			final String[] asked = split(typed);
 			List<Found> l = new ArrayList<Found>();
 			if (asked.length == 0) return new ArrayList<Emoji>();
+			String[] wholes = new String[asked.length],
+				starts = new String[asked.length];
+			for (int i = 0; i < asked.length; i++) wholes[i] = (starts[i] = " " + asked[i]) + " ";
 			for (Emoji e : all) {
 				if (!e.shown) continue;
-				boolean whole = e.has(asked, " ");
-				if (whole || e.has(asked, "")) l.add(
+				boolean whole = e.has(wholes);
+				if (whole || e.has(starts)) l.add(
 					new Found(e, whole, uses.score(e.text), EmojiUses.usual(e.text), e.length(asked, whole ? " " : ""))
 				);
 			}
@@ -219,8 +256,9 @@ final class Emoji {
 		return b.toString();
 	}
 
-	private boolean has(String[] asked, String end) {
-		for (String w : asked) if (!names.contains(" " + w + end) && !words.contains(" " + w + end)) return false;
+	/** Whether each of these texts is in the names or in the words. */
+	private boolean has(String[] asked) {
+		for (String w : asked) if (!names.contains(w) && !words.contains(w)) return false;
 		return true;
 	}
 

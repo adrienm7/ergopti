@@ -11,7 +11,8 @@
  *    union of the tests of its mutants. Those that meet the same tests go together:
  *    each one more is free there, and would pay them all again elsewhere.
  * 2. What a process learned of a mutant is lost when the run stops before its end,
- *    so a process takes no more mutants once its tests fill its time.
+ *    so a process takes no more mutants once their runs fill its time, or once the
+ *    next one would bring too many tests nobody tried.
  * ==============================================================================
  */
 
@@ -41,29 +42,42 @@ function groupByTests(jobs, listOf) {
  * @param {(job: T) => object[]} listOf The tests a job meets.
  * @param {(test: object) => {trial: number, run: number}} priceOf Milliseconds a test
  *   costs once in a process, and for each mutant.
+ * @param {number} [most] The milliseconds a mutant may take there.
  * @returns {T[][]} One list for each process; no job is left out.
  * @template T
  */
-function composeBatches(jobs, listOf, priceOf) {
+function composeBatches(jobs, listOf, priceOf, most = Infinity) {
 	const batches = [];
-	let [batch, tried, paid] = [[], new Set(), 0];
+	const empty = () => ({ jobs: [], tried: new Set(), trials: 0, runs: 0 });
+	let batch = empty();
+	const costs = (tests) => {
+		let [trials, runs] = [0, 0];
+		for (const test of tests) {
+			const { trial, run } = priceOf(test);
+			if (!batch.tried.has(test)) trials += trial;
+			runs += run;
+		}
+		return { trials, runs: Math.min(runs, most) };
+	};
+	// The tries already paid cost the next mutant nothing: they never close a process.
+	const isFull = ({ trials, runs }) =>
+		batch.jobs.length === BATCH ||
+		(trials > 0 && batch.trials + trials > PAID_MS) ||
+		(runs > 0 && batch.runs + runs > PAID_MS);
 	for (const { tests, jobs: alike } of groupByTests(jobs, listOf))
 		for (const job of alike) {
-			const cost = (known) =>
-				tests.reduce((total, test) => {
-					const { trial, run } = priceOf(test);
-					return total + run + (known.has(test) ? 0 : trial);
-				}, 0);
-			const more = cost(tried);
-			if (batch.length === BATCH || (batch.length > 0 && more > 0 && paid + more > PAID_MS)) {
-				batches.push(batch);
-				[batch, tried, paid] = [[], new Set(), 0];
+			let more = costs(tests);
+			if (batch.jobs.length > 0 && isFull(more)) {
+				batches.push(batch.jobs);
+				batch = empty();
+				more = costs(tests);
 			}
-			paid += batch.length === 0 ? cost(tried) : more;
-			batch.push(job);
-			tests.forEach((test) => tried.add(test));
+			batch.trials += more.trials;
+			batch.runs += more.runs;
+			batch.jobs.push(job);
+			tests.forEach((test) => batch.tried.add(test));
 		}
-	return batch.length > 0 ? [...batches, batch] : batches;
+	return batch.jobs.length > 0 ? [...batches, batch.jobs] : batches;
 }
 
 module.exports = { BATCH, composeBatches, PAID_MS };

@@ -945,7 +945,8 @@
 			"version": 1,
 			"shape": {
 				"max_grid_cells": ["number"],
-				"max_operand_bytes": ["number"]
+				"max_operand_bytes": ["number"],
+				"max_repeated_words": ["number"]
 			}
 		},
 		"ai-profiles": {
@@ -3736,6 +3737,7 @@
 				"backup.interval_seconds": ["number"],
 				"backup.no_folder": ["string"],
 				"backup.not_sealed": ["string"],
+				"backup.purge_retry_seconds": ["number"],
 				"backup.retry_seconds": ["number"],
 				"backup.state_file": ["string"],
 				"backup.vault_locked": ["string"],

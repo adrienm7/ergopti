@@ -40,7 +40,7 @@ __DRS_Boot() {
 		"begin at once", "now now 1 | I<Boot timing started.> " . P.Uptime . P.Load . "~0 ms.>",
 		"stamps", "0 | " . P.Begun . " " . P.First . "1.000 ms.> " . P.Second . "2.500 ms.> since(now,now) since(before,now) I<(pre-logger) s3: +7 ms (at 7 ms since process start).> I<Pre-logger phase 's3' resources: wall=2.000 ms, process_cpu=0.500 ms.>",
 		"stamps without the time of the process", "0 | I<Boot timing started.> GetCurrentProcess GetProcessTimes since(now,now) since(now,now) I<(pre-logger) s1: +7 ms (at 7 ms since process start).> I<Process CPU at first boot stamp: 1.000 ms.> since(now,now) since(now,now) I<(pre-logger) s2: +7 ms (at 7 ms since process start).> I<Pre-logger phase 's2' resources: wall=2.000 ms, process_cpu=1.000 ms.>",
-		"stamps of an old process", "0 | I<Boot timing started.> " . P.Uptime . P.Load . "~920000 ms.> since(long ago,now) since(long ago,now) I<(pre-logger) s1: +7 ms (at 7 ms since process start).> I<Process CPU at first boot stamp: 1.000 ms.>",
+		"stamps of an old process", "0 | I<Boot timing started.> " . P.Uptime . P.Load . "~70000 ms.> since(long ago,now) since(long ago,now) I<(pre-logger) s1: +7 ms (at 7 ms since process start).> I<Process CPU at first boot stamp: 1.000 ms.>",
 		"stamps without processor", "0 | " . P.Begun . " " . P.First . "unknown ms.> " . P.Second . "unknown ms.>",
 		"stamps, processor lost", "0 | " . P.Begun . " " . P.First . "1.000 ms.> " . P.Second . "unknown ms.>",
 		"stamps, processor found", "0 | " . P.Begun . " " . P.First . "unknown ms.> " . P.Second . "unknown ms.>",

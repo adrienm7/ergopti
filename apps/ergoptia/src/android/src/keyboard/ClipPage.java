@@ -49,6 +49,9 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	private ClipRows rows;
 	private View undo;
 	private Clips.Clip changing;
+	/** The texts chosen together, in the order of the touches; and the line that pastes them. */
+	private final List<Clips.Clip> several = new ArrayList<Clips.Clip>();
+	private View choice;
 
 	ClipPage(Context c, Clips clips, final Host host, Palette colors, int width) {
 		super(c, colors);
@@ -285,7 +288,16 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	}
 
 	@Override
+	public int place(Clips.Clip k) {
+		return several.indexOf(k) + 1;
+	}
+
+	@Override
 	public void take(Clips.Clip k) {
+		if (!several.isEmpty() && k.picture.isEmpty()) {
+			choose(k);
+			return;
+		}
 		clips.used();
 		if (k.picture.isEmpty()) host.paste(k.text);
 		else host.picture(k);
@@ -301,6 +313,16 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			new Runnable() {
 				public void run() {
 					pin(k);
+				}
+			}
+		);
+		if (k.picture.isEmpty()) m.add(
+			Icons.CARDS,
+			"En choisir plusieurs",
+			!several.isEmpty(),
+			new Runnable() {
+				public void run() {
+					choose(k);
 				}
 			}
 		);
@@ -355,12 +377,74 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 
 	@Override
 	public void delete(Clips.Clip k) {
+		if (several.remove(k)) chosen();
 		List<Clips.Clip> l = new ArrayList<Clips.Clip>(Collections.singletonList(k));
 		clips.remove(l);
 		removed(l);
 	}
 
+	/** Adds a text to those to paste together, or takes it out. */
+	private void choose(Clips.Clip k) {
+		if (!several.remove(k)) several.add(k);
+		chosen();
+		fill();
+	}
+
+	/** The line under the texts: how many are chosen, and what to do with them. */
+	private void chosen() {
+		if (choice != null) body.removeView(choice);
+		if (undo != null) body.removeView(undo);
+		choice = null;
+		int high = (int) ((TOP + 8) * dp);
+		list.setPadding(0, 0, 0, several.isEmpty() ? 0 : high);
+		list.setClipToPadding(false);
+		if (several.isEmpty()) return;
+		LinearLayout l = row();
+		l.setBackground(floating(colors, dp));
+		l.setElevation(6 * dp);
+		int n = several.size();
+		l.addView(
+			button(
+				"Annuler",
+				"Ne plus rien choisir",
+				new OnClickListener() {
+					public void onClick(View v) {
+						several.clear();
+						chosen();
+						fill();
+					}
+				}
+			)
+		);
+		l.addView(new View(getContext()), new LayoutParams(0, 1, 1));
+		String name = n > 1 ? "Coller les " + n : "Coller";
+		TextView paste = button(
+			name,
+			n > 1 ? "Coller les " + n + " textes choisis, un par ligne" : "Coller le texte choisi",
+			new OnClickListener() {
+				public void onClick(View v) {
+					pasted();
+				}
+			}
+		);
+		paste.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+		l.addView(paste);
+		FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, (int) (TOP * dp), Gravity.BOTTOM);
+		p.setMargins((int) (8 * dp), 0, (int) (8 * dp), (int) (8 * dp));
+		body.addView(l, p);
+		choice = l;
+	}
+
+	private void pasted() {
+		StringBuilder b = new StringBuilder();
+		for (Clips.Clip k : several) b.append(b.length() == 0 ? "" : "\n").append(k.text);
+		clips.used();
+		several.clear();
+		host.paste(b.toString());
+	}
+
 	private void removed(final List<Clips.Clip> l) {
+		if (several.removeAll(l)) chosen();
 		fill();
 		if (l.isEmpty()) return;
 		offer(

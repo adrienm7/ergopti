@@ -10,22 +10,9 @@
 
 local helpers = require("tests.helpers")
 local with_editor = require("tests.support.hotstrings.editor_fixture").with_editor
-local Json = require("core.text.engine.json")
+local Drafts = require("tests.lua.hotstrings.editor.drafts_file")
 
-local function draft(at, output)
-	return { at = at, section = "a", entry = { trigger = "", output = output } }
-end
-
-local function store(drafts)
-	return Json.encode({ version = 1, drafts = Json.array(drafts), versions = {} })
-end
-
-local function outputs(text)
-	local found = {}
-	for _, item in ipairs(Json.decode(text).drafts) do found[#found + 1] = item.entry.output end
-	table.sort(found)
-	return found
-end
+local draft, store, outputs = Drafts.draft, Drafts.store, Drafts.outputs
 
 --- Runs `run(world)` with the page open over a drafts file and a writer that
 --- refuses the personal file when `world.refuse_save` is set.

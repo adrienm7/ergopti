@@ -80,7 +80,7 @@ function boards(all) {
 	fs.writeFileSync(path.join(ASSETS, 'boards.json'), JSON.stringify(out));
 }
 
-/** The hotstring families the app offers, and whether each is on until the user chooses. */
+/** The hotstring families the app offers, or one section of a family, and whether each is on until the user chooses. */
 const FAMILIES = JSON.parse(read(path.join(ANDROID, 'data/families.json')));
 const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
@@ -97,11 +97,13 @@ function hotstrings() {
 		const list = catalogueHotstrings(
 			index,
 			families,
-			selection.filter((s) => s.startsWith(`${family}.`))
+			// A section offered on its own leaves its family, or it would be on twice.
+			selection.filter((s) => s === family || (s.startsWith(`${family}.`) && !(s in FAMILIES)))
 		).filter((h) => {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;
 		});
+		if (!list.length) throw new Error(`No hotstring in ${family}.`);
 		if (on) kept.push(...list);
 		const line = (h) =>
 			[
@@ -153,11 +155,26 @@ function cases(list, options) {
 	fs.writeFileSync(path.join(OUT, 'cases.tsv'), lines.join('\n'));
 }
 
+/**
+ * A dictionary without the lines of its completions, which the desktop engines read and the phone's does not: it ranks
+ * its own. The two marks stay, since they end the section before.
+ */
+function withoutCompletions(dictionary) {
+	const mark = '\n@completions\n';
+	const from = dictionary.indexOf(mark);
+	const to = dictionary.indexOf('\n@end\n', from);
+	if (from < 0 || to < 0) throw new Error('dictionary: its completions were not found');
+	return dictionary.slice(0, from + mark.length - 1) + dictionary.slice(to);
+}
+
 /** The dictionary of a language, and the words it expects after others. */
 function words(language, folder) {
 	const from = (...file) => feature('dictionary/catalog', ...file);
 	const to = (name) => path.join(ASSETS, 'words', name);
-	fs.copyFileSync(from('common/dictionaries', `${language}.txt`), to(`${language}.txt`));
+	fs.writeFileSync(
+		to(`${language}.txt`),
+		withoutCompletions(read(from('common/dictionaries', `${language}.txt`)))
+	);
 	fs.copyFileSync(from('languages', folder, 'context.txt'), to(`${language}-context.txt`));
 }
 

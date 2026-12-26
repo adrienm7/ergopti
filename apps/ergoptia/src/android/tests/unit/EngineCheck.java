@@ -15,7 +15,13 @@ public class EngineCheck {
 
 	public static void main(String[] a) throws Exception {
 		Hotstrings h = new Hotstrings();
-		for (String f : new String[] { "french_autocorrection", "french_magickey", "autocorrection", "magic_key" })
+		for (String f : new String[] {
+			"distances_reduction.qu",
+			"french_autocorrection",
+			"french_magickey",
+			"autocorrection",
+			"magic_key",
+		})
 			Store.read(h, new String(Files.readAllBytes(Paths.get("out/assets/hotstrings/" + f + ".tsv")), "UTF-8"));
 		int n = 0,
 			bad = 0;

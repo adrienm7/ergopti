@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_time_accounting.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_time_accounting.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Time Accounting (Linux)

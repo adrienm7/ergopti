@@ -108,4 +108,4 @@ if (require.main === module) {
 	process.exit(errors.length > 0 ? 1 : 0);
 }
 
-module.exports = { BUDGETS_PATH, platformPackages, judge };
+module.exports = { BUDGETS_PATH, platformPackages, judge, table };

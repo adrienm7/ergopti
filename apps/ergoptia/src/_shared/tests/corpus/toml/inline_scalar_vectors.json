@@ -617,7 +617,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "a.number = 9007199254740992\nfuture=[] # exact\n"
+				"content": "a.number = 9007199254740992 # owned\nfuture=[] # exact\n"
 			}
 		},
 		{
@@ -635,7 +635,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "[a]\nchild.number = 9007199254740992\nfuture=[] # exact\n"
+				"content": "[a]\nchild.number = 9007199254740992 # owned\nfuture=[] # exact\n"
 			}
 		},
 		{
@@ -653,7 +653,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "[a]\nnumber = 9007199254740992\nfuture=[] # exact\n"
+				"content": "[a]\nnumber = 9007199254740992 # owned\nfuture=[] # exact\n"
 			}
 		},
 		{

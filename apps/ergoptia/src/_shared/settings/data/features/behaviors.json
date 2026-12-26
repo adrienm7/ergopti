@@ -29,21 +29,21 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "8257df19553d0412d0d7d673a812e93399f2d2859ba547893009110b9e4da762"
+			"sha256": "b23074b44ffe943418f03dd15a0c4502e959f88d46598db86c8bfb1fbf944643"
 		},
 		{
 			"id": "macos-control",
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "8ac1143acee3e8eb578728353397689db63f813b4f46de710a0eab6a4d8182fc"
+			"sha256": "4ddb6d62b3c805121515f11dedff285d6472eb1afa7f1b131bad2a35fdef5c9b"
 		},
 		{
 			"id": "macos-undo",
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "8257df19553d0412d0d7d673a812e93399f2d2859ba547893009110b9e4da762"
+			"sha256": "b23074b44ffe943418f03dd15a0c4502e959f88d46598db86c8bfb1fbf944643"
 		},
 		{
 			"id": "linux-repeat",
@@ -57,28 +57,28 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "be53090c2b2b99c7df83c8ad0beafcadee4f28d519dc0ab054f64d88214d1ad2"
+			"sha256": "fb502d6ea22f6a4e381ea57b690972a4f7457a11bc90cc0a3845dccc6c196126"
 		},
 		{
 			"id": "windows-dead-legacy",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/layouts/engine/layout.ahk",
 			"symbol": "DeadKey(Mapping)",
-			"sha256": "edca23ad1e885cded915f15d74c10e335ea65d68d626629b6e63864e2f6acfae"
+			"sha256": "157501ce115364ab7288c399fbee17ee8ca898518e7fdaae69cfc1ecc962618b"
 		},
 		{
 			"id": "windows-dead-registry",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "ce8866c1db06f3cdaddcd0c299783275dd145537774fb07d89e811b054946098"
+			"sha256": "ca544d3d76363a08e8a342d8efc3c65bf3444901ea8a9a7c86ba53f737745a56"
 		},
 		{
 			"id": "macos-dead-native",
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "8ac1143acee3e8eb578728353397689db63f813b4f46de710a0eab6a4d8182fc"
+			"sha256": "4ddb6d62b3c805121515f11dedff285d6472eb1afa7f1b131bad2a35fdef5c9b"
 		},
 		{
 			"id": "linux-dead-capture",
@@ -99,7 +99,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "ce8866c1db06f3cdaddcd0c299783275dd145537774fb07d89e811b054946098"
+			"sha256": "ca544d3d76363a08e8a342d8efc3c65bf3444901ea8a9a7c86ba53f737745a56"
 		},
 		{
 			"id": "macos-layout-emulation",

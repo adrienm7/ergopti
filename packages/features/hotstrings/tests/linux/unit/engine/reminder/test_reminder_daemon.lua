@@ -278,7 +278,7 @@ helpers.describe("hotstring reminder in the daemon callbacks: the application's 
 		helpers.assert_eq(#turns, 1, "the boot does not wait for it")
 		turns[1]()
 		helpers.assert_eq(pcall(reminder.init, {}), false, "it is started: a second start is refused")
-		helpers.assert_eq(select(2, pcall(reminder.init, {})):find("already initialised", 1, true) ~= nil, true)
+		helpers.assert_eq(select(2, pcall(reminder.init, {})):find("already initialized", 1, true) ~= nil, true)
 		reminder._reset_for_tests()
 	end)
 end)

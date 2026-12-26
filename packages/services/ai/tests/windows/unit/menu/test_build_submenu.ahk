@@ -190,8 +190,16 @@ _LBMS_NoLocalModel() {
 ; Restoring the fixture's backend without the driver's own transition boundary
 ; left both in flight, and their completion rebuilt the menu, launching two
 ; more, inside a later test that forbids every launch.
+; Invalidating only asks the probes' curl children to stop: the fixture waits
+; until they are retired, or one outlives the test under load.
 _LBMS_LeaveBackend() {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
 	LLM_AuxInvalidate("test fixture leaves its backend")
+	Started := A_TickCount
+	while !(Retired := LLM_AuxRetryCleanupDebt() && LLM_CurlRetryCleanupDebt())
+			&& TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(10)
+	AssertTrue(Retired, "the probes the menu drew are retired")
 }
 Test("ai-test-prediction-row: the block stands with the AI on", _LBMS_AiBlock.Bind("on", (*) => 0))
 Test("ai-test-prediction-row: the block stands with the AI off", _LBMS_AiBlock.Bind("off", _LBMS_AiOff))

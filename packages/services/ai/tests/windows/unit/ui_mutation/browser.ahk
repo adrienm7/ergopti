@@ -10,13 +10,17 @@
 #Requires AutoHotkey v2.0
 
 #Include browser/browser_support.ahk
-#Include browser/browser_page_payload.ahk
-#Include browser/browser_page_actions.ahk
-#Include browser/browser_page_session.ahk
-#Include browser/browser_page_window.ahk
+#Include browser/test_browser_page_payload.ahk
+#Include browser/test_browser_page_actions.ahk
+#Include browser/test_browser_page_session.ahk
+#Include browser/test_browser_page_window.ahk
 #Include browser/panel_fixture.ahk
-#Include browser/panel_construction.ahk
-#Include browser/panel_rows.ahk
-#Include browser/panel_actions.ahk
-#Include browser/panel_repair.ahk
-#Include browser/panel_models.ahk
+#Include browser/test_panel_construction.ahk
+#Include browser/test_panel_rows.ahk
+#Include browser/test_panel_actions.ahk
+#Include browser/test_panel_repair.ahk
+#Include browser/test_panel_models.ahk
+#Include browser/test_g8kill_panel.ahk
+#Include browser/test_g8kill_ledger.ahk
+#Include browser/test_g8kill_browser.ahk
+#Include browser/test_browser_message_without_action.ahk

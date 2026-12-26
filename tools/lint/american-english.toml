@@ -1,7 +1,6 @@
 # tools/lint/american-english.toml
 
-# ===========================================================================
-# American English: the one word list
+# # American English: the one word list
 #
 # Every English text of the repository is American (maintainer decision,
 # 2026-12-23, {docs.memory}/maintainer-decisions.md). This file is the single
@@ -17,8 +16,7 @@
 # reader: « analyses » (the plural noun; the verb is « analyzes »), « afterwards »,
 # « backwards », « towards », « dialogue » (a conversation; the window is a dialog
 # box), « disc » (optical), « burnt » (burnt orange).
-# ===========================================================================
-
+# 
 # Prefixes a stem or a word may take: « unrecognised », « relabelled ».
 prefixes = ["", "re", "un", "de", "dis", "mis", "non", "over", "pre", "auto", "inter", "micro", "multi", "uni"]
 
@@ -304,3 +302,15 @@ cataloguing = "cataloging"
 "big jumps between neighbours feel bad, whichever way" = "quoted from Oxeylyzer"
 "This layout has not been analysed" = "quoted from the BEAKL site"
 "has not been analysed" = "quoted from the Halmak site"
+"ended as cancelled" = "a GitHub job result, spelled as its API answers it"
+"conclusion: 'cancelled'" = "the same value in a planted API answer"
+"[Updater] Cancelled " = "a log text of the Windows updater, quoted by its tests"
+"download cancelled from its window" = "a log text of the Windows updater, quoted by its tests"
+"retry cancelled because its exact" = "a log text of the Windows updater, quoted by its tests"
+"update check cancelled (" = "a log text of the Windows updater, quoted by its tests"
+"update check cancelled at a suspend" = "a log text of the Windows updater, quoted by its tests"
+"cancelled by suspend" = "a log text of the Windows updater, quoted by its tests"
+"generation 1 cancelled at a later suspend" = "a log text of the Windows updater, quoted by its tests"
+"not be cancelled physically" = "a log text of the Windows updater, quoted by its tests"
+"update check was cancelled;" = "a log text of the Windows updater, quoted by its tests"
+"opening cancelled after its window" = "a log text of the Windows updater, quoted by its tests"

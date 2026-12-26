@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_recording_edges.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_recording_edges.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Recording Edges (Linux)

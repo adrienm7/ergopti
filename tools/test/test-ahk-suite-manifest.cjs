@@ -1055,6 +1055,7 @@ assertReplayChildTimeoutWiring();
 // This supplemental route follows every original contract assertion. It loads
 // the authentic whole runner; the fixed data-only selection never grants a
 // production route, action emission or full-suite qualification.
+const GIT_LISTING_MAX_BYTES = 64 * 1024 * 1024;
 const SNAPSHOT16_FILTER = 'windows91 snapshots:';
 const SNAPSHOT16_RUNNER = 'apps/ergoptia/src/windows/tests/run_all.ahk';
 const SNAPSHOT16_OWNER =
@@ -1836,13 +1837,19 @@ function snapshot16EmitCaptureFailure(receipt, write) {
 
 if (ahkIndex !== -1) {
 	const crypto = require('node:crypto');
-	const { includeClosure } = require('./test-ahk-test-coverage.cjs');
+	const { includeClosure, RUNNER_TREES } = require('./test-ahk-test-coverage.cjs');
 	const root = path.resolve(__dirname, '../..');
 	const ahk = fs.realpathSync(process.argv[ahkIndex + 1]);
 	const runner = path.join(root, SNAPSHOT16_RUNNER);
 	const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 	function snapshot16Git(args) {
-		const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS });
+		const result = spawnSync('git', args, {
+			cwd: root,
+			encoding: 'utf8',
+			timeout: HANG_BOUND_MS,
+			// The listing of every package is above Node's default of one mebibyte.
+			maxBuffer: GIT_LISTING_MAX_BYTES
+		});
 		assert.ifError(result.error);
 		assert.equal(result.signal, null);
 		assert.equal(result.status, 0, 'snapshot16 native source query refused');
@@ -1861,8 +1868,7 @@ if (ahkIndex !== -1) {
 			'-z',
 			head,
 			'--',
-			'apps/ergoptia/src/windows/',
-			'apps/ergoptia/src/_shared/',
+			...RUNNER_TREES,
 			'tools/test/test-ahk-suite-manifest.cjs',
 			'tools/test/support/file-backed-native-runner.cjs',
 			'tools/test/support/ahk-local-shadow-output.cjs',

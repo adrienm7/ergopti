@@ -1,0 +1,30 @@
+[
+	{
+		"file": "scripts/action-platforms.mjs",
+		"source": "if (tag === null) return false;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "a list of driver keys never holds null, so the test below says the same"
+	},
+	{
+		"file": "scripts/driver-facts.mjs",
+		"source": "if (!(index.languages[lang]?.categories_order ?? []).includes(id)) continue;",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "the filler is no category id, so the language still counts for none"
+	},
+	{
+		"file": "scripts/driver-facts.mjs",
+		"source": "platform: def?.platform ?? 'all',",
+		"mutator": "OptionalChaining",
+		"replacement": "def.platform",
+		"reason": "an item listed here has a declaration, so it is never undefined"
+	},
+	{
+		"file": "scripts/driver-facts.mjs",
+		"source": "for (const item of doc.sg_order?.items ?? []) {",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "the filler is no declared action, so it is skipped"
+	}
+]

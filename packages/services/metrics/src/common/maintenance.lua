@@ -127,8 +127,9 @@ end
 ---   * an entry that cannot be parsed stays only when the last readable entry
 ---     before it is later than every known purge; with none before it, it goes;
 ---   * a batch stays with its surviving entries and is dropped when none stays,
----     except the newest consumed position, which stays even empty;
----   * a day rollover marker stays when the batch after it stays.
+---     except the last one written, the newest consumed position, which stays
+---     even empty: offsets restart each day in some files, so no offset ranks them;
+---   * a day rollover marker stays when the batch after it stays, or none follows.
 --- @param items table File order: a batch { batch = { from, to }, entries },
 ---   a marker { rollover = true }, or an entry standing alone. An entry is
 ---   { ts, utc_offset_min|nil } for a row, { tombstone = { ts, utc } } for a
@@ -146,7 +147,7 @@ function M.ledger_survivors(items, purges, linux)
 	for index, item in ipairs(items) do
 		if item.batch then
 			stays[index] = { batch = false, entries = {} }
-			if not position_item or item.batch.to >= items[position_item].batch.to then position_item = index end
+			position_item = index
 		end
 	end
 	local readable
@@ -167,7 +168,7 @@ function M.ledger_survivors(items, purges, linux)
 		end
 	end)
 	if position_item then stays[position_item].batch = true end
-	local following = false
+	local following = true
 	for index = #items, 1, -1 do
 		if items[index].batch then following = stays[index].batch
 		elseif items[index].rollover then stays[index] = following end

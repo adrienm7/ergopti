@@ -8249,6 +8249,7 @@
 	"dialog.metrics.import_failed": "Statistikken kunne ikke importeres. Ingenting ble erstattet. Årsaken står i loggene.",
 	"dialog.metrics.backup_done": "Statistikken og de personlige hotstringene er kopiert til:\n{1}\n\nDer lages en ny kopi hver dag.",
 	"dialog.metrics.backup_failed": "Kopien kunne ikke lages. Årsaken står i loggene.",
+	"dialog.metrics.backup_purge_pending": "Sikkerhetskopien av statistikken din inneholder fortsatt historikken du har slettet. Den oppdateres så snart det kan skrives til mappen.",
 	"keyboard_map.window_title": "Tastaturet mitt",
 	"keyboard_map.view.label": "Hva som vises",
 	"keyboard_map.view.all": "Alt",

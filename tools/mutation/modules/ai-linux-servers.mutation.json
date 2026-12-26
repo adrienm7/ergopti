@@ -551,6 +551,755 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "cold is only read when explicit is false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_error_messages.lua",
+			"source": "return M.for_result({ ok = false, error = result.error, install_failure = evidence })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "for_result reads only install_failure; the ok flag is never looked at."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first character was just checked to be a slash, so a NUL cannot stand there."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or path:sub(#parent + 2):find(\"/\", 1, true) then",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The path is already known to start with the parent and the prefix, so the characters skipped can never be a slash."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or path:sub(#parent + 2):find(\"/\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path is already known to start with the parent and the prefix, so the characters skipped can never be a slash."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or path:sub(#parent + 2):find(\"/\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "descriptors[descriptor] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is only walked with pairs, which visits a key whatever its value."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if type(asset.sha256) ~= \"string\" or #asset.sha256 ~= 64 or #tostring(digest) ~= 64",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Once the two digests are equal both lengths are equal, and unequal digests are refused by the next operand."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "for _, field in ipairs({ \"uid\", \"gid\", \"mode\", \"dev\", \"ino\", \"type\" }) do",
+			"original": "\"type\"",
+			"replacement": "\"\"",
+			"reason": "A snapshot is only taken of a directory, so both types are always equal."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not path then return nil, \"ollama_release_unreadable\" end",
+			"original": "nil, \"ollama_release_unreadable\"",
+			"replacement": "nil",
+			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if status ~= \"ok\" or type(data) ~= \"string\" then return nil, \"ollama_release_unreadable\" end",
+			"original": "nil, \"ollama_release_unreadable\"",
+			"replacement": "nil",
+			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality, so the value stays unique."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "local _failed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "schedule resets the failed flag before anything reads it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if generation ~= _generation then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller that reads the result passes the current generation, so this branch is never taken for it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_generation = _generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality, so the value stays unique."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality, so the value stays unique."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_ready_key, _chain_key, _failed = nil, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "After stop the old callbacks are stale, and the next schedule resets the flag."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if not _ports then return true end",
+			"original": "not _ports",
+			"replacement": "false",
+			"reason": "Without ports there is no timer and no request, so the function answers true either way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "finish(nil, program .. \": \" .. cause)",
+			"original": "\": \"",
+			"replacement": "\"\"",
+			"reason": "The only caller of run ignores the cause of the failure."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "finish(result.stdout or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "parse_ss finds no listener in either text."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "if admitted ~= true then finish(nil, program .. \" was not admitted\") end",
+			"original": "\" was not admitted\"",
+			"replacement": "\"\"",
+			"reason": "The only caller of run ignores the cause of the failure."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "local read_ok, raw = pcall(file.read, file, limit + (require_complete and 1 or 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both callers require a complete read, and an over long read is refused by the length check."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "local read_ok, raw = pcall(file.read, file, limit + (require_complete and 1 or 0))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both callers require a complete read, and an over long read is refused by the length check."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
+			"source": "tokens[#tokens + 1] = token",
+			"original": "1",
+			"replacement": "2",
+			"reason": "LuaJIT keeps every token referenced, so no entry is dropped."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local op={started=false};local handle,state,cancelled,listeners=nil,'acquiring',false,{}",
+			"original": "'acquiring'",
+			"replacement": "\"\"",
+			"reason": "The state is overwritten before anything reads it, or the acquiring flag already covers it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local acquiring,early=false,false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing can reach retire before acquiring is assigned."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if state=='closed' then return end",
+			"original": "'closed'",
+			"replacement": "\"\"",
+			"reason": "A second settle only walks a listener list that is already empty."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if state=='closed' then return end",
+			"original": "state=='closed'",
+			"replacement": "false",
+			"reason": "A second settle only walks a listener list that is already empty."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local pending=listeners;listeners={}",
+			"original": "listeners={}",
+			"replacement": "do end",
+			"reason": "The closed guard above prevents a second walk of the listeners."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
+			"original": "'acquiring'",
+			"replacement": "\"\"",
+			"reason": "The operation is not exposed during acquisition, so retire cannot run then."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The operation is not exposed during acquisition, so retire cannot run then."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "state='open';op.cleanup_error='native_timer_close_pending'",
+			"original": "'open'",
+			"replacement": "\"\"",
+			"reason": "canceled is already true whenever this runs, and retire treats both states alike."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if not ok then state='unknown';op.cleanup_error='native_timer_acquisition_unknown'",
+			"original": "state='unknown'",
+			"replacement": "do end",
+			"reason": "The state stays acquiring, which retire refuses in the same way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if handle then if canceled then retire()elseif early then fired()end end",
+			"original": "handle",
+			"replacement": "true",
+			"reason": "With no handle, both canceled and early are false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "return nil,nil,nil,nil",
+			"original": "nil,nil,nil,nil",
+			"replacement": "nil",
+			"reason": "Every caller assigns to fixed locals, so missing values are nil anyway."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if type(values)~='table' then return nil,nil,nil,nil end",
+			"original": "nil,nil,nil,nil",
+			"replacement": "nil",
+			"reason": "Every caller assigns to fixed locals, so missing values are nil anyway."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not unchanged(record) then records[handle]=nil;return nil end",
+			"original": "records[handle]=nil",
+			"replacement": "do end",
+			"reason": "The handle never leaves capture, and the weak keyed entry dies with it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='foreign_or_stale';return false",
+			"original": "'foreign_or_stale'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='foreign_or_stale';return false",
+			"original": "record.compensation='foreign_or_stale'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not ok or restored~=true then record.compensation='writer_refused';return false end",
+			"original": "'writer_refused'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not ok or restored~=true then record.compensation='writer_refused';return false end",
+			"original": "record.compensation='writer_refused'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "or generation()~=revision then record.compensation='restore_context_changed';return false end",
+			"original": "'restore_context_changed'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "or generation()~=revision then record.compensation='restore_context_changed';return false end",
+			"original": "record.compensation='restore_context_changed'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='native_restore_refused';return false",
+			"original": "'native_restore_refused'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='native_restore_refused';return false",
+			"original": "record.compensation='native_restore_refused'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not identity(native_get(),record,false) then record.compensation='native_restore_unknown';return false end",
+			"original": "'native_restore_unknown'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not identity(native_get(),record,false) then record.compensation='native_restore_unknown';return false end",
+			"original": "record.compensation='native_restore_unknown'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensated=true;record.compensation='restored'",
+			"original": "'restored'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensated=true;record.compensation='restored'",
+			"original": "record.compensation='restored'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if record.retired then record.writing=false;return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "record.retired is already true and never reset, and every reader of writing also rejects retired records."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if record.retired then record.writing=false;return false end",
+			"original": "record.writing=false",
+			"replacement": "do end",
+			"reason": "record.retired is already true and never reset, and every reader of writing also rejects retired records."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if not read or type(body) ~= \"string\" or not closed or acknowledged ~= true then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The only new path passes a value that is no string to the decoder, which returns nil."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if tag then aliases[#aliases + 1] = normalise_model_name(tag) end",
+			"original": "tag",
+			"replacement": "true",
+			"reason": "A nil tag normalizes to an empty name, which the alias match excludes."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The caller assigns two locals."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if not catalogue then return \"basic\" end",
+			"original": "not catalogue",
+			"replacement": "false",
+			"reason": "Without a catalogue the policy is nil too, and the recommendation is basic."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "if type(done)=='function' then pcall(done,op.result) end",
+			"original": "type(done)=='function'",
+			"replacement": "true",
+			"reason": "Calling a value that is no function fails inside pcall, which swallows it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "assert(name and name~='OLLAMA_HOST' and not row:find('\\0',1,true), 'managed serve environment invalid')",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "assert(name and name~='OLLAMA_HOST' and not row:find('\\0',1,true), 'managed serve environment invalid')",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "or not item:match('^[^=]+=' ) or item:find('\\0',1,true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_factory.lua",
+			"source": "if type(key) ~= \"string\" or type(value) ~= \"string\" or key:find(\"=\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if type(decoded) ~= \"table\" or Json.is_array(decoded) then return nil, \"ollama_release_unreadable\" end",
+			"original": "nil, \"ollama_release_unreadable\"",
+			"replacement": "nil",
+			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not loaded then return nil, \"application_directory_unreadable\" end",
+			"original": "not loaded",
+			"replacement": "false",
+			"reason": "The error value left as the folder names is refused by posix_plan with this same reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "prepared, preparing = true, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "prepared is already true, and the next call refuses on either flag alike."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "prepared, preparing = true, false",
+			"original": "prepared, preparing = true, false",
+			"replacement": "do end",
+			"reason": "preparing stays true, so the next call refuses on it with the same reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The only reader compares the status with installed, so any other word reads the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
+			"original": "\"unavailable\"",
+			"replacement": "nil",
+			"reason": "The only reader compares the status with installed, so any other word reads the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "return ok and type(verdict) == \"table\" and type(verdict.status) == \"string\" and verdict.status or \"unavailable\"",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The only reader compares the status with installed, so any other word reads the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "Without luv the value left is an error string, which the table check refuses like a missing binding."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "Without luv the value left is an error string, which the table check refuses like a missing binding."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "for _, field in ipairs({ \"uid\", \"mode\", \"dev\", \"ino\", \"size\", \"type\", \"target\", \"resolved\" }) do",
+			"original": "\"uid\"",
+			"replacement": "\"\"",
+			"reason": "Every identity is already refused unless its owner is the current user, so two receipts cannot differ by owner."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if receipt.type == \"file\" then library_files = library_files + 1 return true end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The count is only compared with zero."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if receipt.type == \"file\" then library_files = library_files + 1 return true end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count is only compared with zero."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if type(name) ~= \"string\" or name == \".\" or name == \"..\" or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if released then return true end",
+			"original": "released",
+			"replacement": "false",
+			"reason": "A second release walks the new empty listener list and returns true all the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "local pending = listeners; listeners = {}",
+			"original": "listeners = {}",
+			"replacement": "do end",
+			"reason": "release returns early from then on and on_settled calls at once, so the list is never read again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if target.type ~= \"directory\" then return unavailable(\"installed_runtime_tree_invalid\") end",
+			"original": "target.type ~= \"directory\"",
+			"replacement": "false",
+			"reason": "The inventory checks the same directory again and refuses with this same reason before listing anything."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if inode and inodes[inode] then held[inode] = true end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an inode outside the listening set may be recorded but the loop below only asks about listening ones"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not descriptors then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the caller reads ports.links(pid) or {}, so nil and an empty list are the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
+			"original": "name:match(\"^%d+$\")",
+			"replacement": "true",
+			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
+			"original": "\"^%d+$\"",
+			"replacement": "\"\"",
+			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if type(done) == \"function\" then pcall(done, removed) end",
+			"original": "type(done) == \"function\"",
+			"replacement": "true",
+			"reason": "done is called under pcall, so calling a value that is no function changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not native then return false end",
+			"original": "not native",
+			"replacement": "false",
+			"reason": "M.write calls this port under pcall, so indexing the missing binding is refused the same way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "local inner, step, watched = nil, 0, nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "step is only compared with its own earlier value, so its starting value cannot matter."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if not child or child.is_settled() == true then watched = nil; release(); return end",
+			"original": "watched = nil",
+			"replacement": "do end",
+			"reason": "Children notify once and only after settling, so a stale value can only release an empty list."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "watched = nil",
+			"original": "watched = nil",
+			"replacement": "do end",
+			"reason": "Children notify once and only after settling, so a stale value leaves no listener pending."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if inner ~= child then settle_later() else release() end",
+			"original": "inner ~= child",
+			"replacement": "true",
+			"reason": "When inner is the child it is already settled, so settle_later goes straight to release."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "step = step + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter stays unique and increasing, which is all the comparison needs."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if step == mine then inner = child end",
+			"original": "step == mine",
+			"replacement": "true",
+			"reason": "Nothing the probe or its callback can do starts another step, so the condition always holds there."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "choices = { { mode = \"direct\" } }",
+			"original": "\"direct\"",
+			"replacement": "\"\"",
+			"reason": "choose only tests whether the mode is selected, so both take the direct route."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "if not operation.finished then finish({ ok = false, error = \"proxy_cancelled\" }) end",
+			"original": "not operation.finished",
+			"replacement": "true",
+			"reason": "finish already returns early once the operation is finished."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
+			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
+			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
+			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
+			"original": "type(capture) ~= \"function\" or type(current) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "return _active == nil and _retained == nil and _retry_request == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "M.cancel() returns true only once all three slots are empty, so every operand is true when this line is reached."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if _timer then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only schedule() reads what arm() returns, and it arms after stop() succeeded, with no timer left; the other callers drop the value."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not session_id then return false end",
+			"original": "not session_id",
+			"replacement": "false",
+			"reason": "A retryable request was dispatched, so it holds a window session; without one there is none to retry or its session differs, and the next guard returns false."
 		}
 	]
 }

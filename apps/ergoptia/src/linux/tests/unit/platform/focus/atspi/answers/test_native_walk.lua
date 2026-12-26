@@ -137,7 +137,7 @@ helpers.describe("native accessibility backend without its means", function()
 			for index = 1, 2 do
 				local role, conclusive = Focus._get_native_role()
 				helpers.assert_nil(role)
-				verdicts[index] = conclusive == false and conclusive
+				verdicts[index] = conclusive
 			end
 			helpers.assert_eq({ Focus._get_native_watch_snapshot() }, { nil, false, nil, false })
 		end)

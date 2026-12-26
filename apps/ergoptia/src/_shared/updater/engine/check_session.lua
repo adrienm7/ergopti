@@ -98,20 +98,18 @@ function M.new(opts)
 		report_request = nil
 		if prior and prior.handle then
 			local ok, detail = pcall(prior.handle.cancel)
-			if not ok then opts.log("error", "The report request could not be cancelled: %s.", tostring(detail)) end
+			if not ok then opts.log("error", "The report request could not be canceled: %s.", tostring(detail)) end
 		end
 		return expected
 	end
 
 	--- Sends the current phase to the page.
 	local function publish()
-		if retired or message == nil then return false end
+		if retired or message == nil then return end
 		local ok, sent = pcall(opts.push, message)
 		if not ok or sent ~= true then
 			opts.log("error", "The update-check window could not be updated: %s.", tostring(sent))
-			return false
 		end
-		return true
 	end
 
 	--- Sends the outcome of one action to the page.
@@ -280,7 +278,7 @@ function M.new(opts)
 			elseif called and type(handle) == "table" and type(handle.cancel) == "function" then
 				handle.cancel()
 			end
-		elseif name == "open_log" then
+		else
 			local ok, missing = opts.open_log()
 			acknowledge(name, ok, missing)
 		end

@@ -8,8 +8,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Runs = require("tests.support.ai.models_mutation.ollama_runs")
-local World = require("tests.support.ai.models_mutation.ollama_world")
+local Runs = require("tests.support.ai.models_mutation.ollama.ollama_runs")
+local World = require("tests.support.ai.models_mutation.ollama.ollama_world")
 
 local with_timer = Runs.timed
 local with_probe = Runs.probed
