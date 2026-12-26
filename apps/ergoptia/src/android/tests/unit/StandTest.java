@@ -1,0 +1,364 @@
+package keyboard;
+
+import android.content.SharedPreferences;
+import android.graphics.Rect;
+import android.inputmethodservice.InputMethodService;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLooper;
+
+/** The keyboard for one hand and the floating one: Stand, Stage and Stands. */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34)
+public class StandTest {
+
+	private static final String PHONE = "w390dp-h860dp-night-480dpi",
+		DAY = "w390dp-h860dp-notnight-480dpi",
+		OPEN = "w700dp-h780dp-night-420dpi",
+		OPEN_DAY = "w700dp-h780dp-notnight-420dpi";
+
+	private final KeyboardTest t = new KeyboardTest();
+	private Stage stage;
+	private int width, height;
+	private float dp;
+
+	@Before
+	public void french() {
+		t.french();
+	}
+
+	private void start(int width, int height) throws Exception {
+		this.width = width;
+		this.height = height;
+		t.start(width);
+		dp = t.v.getResources().getDisplayMetrics().density;
+		t.k.setInputView(t.fr);
+		stage = (Stage) t.f(t.k, "stage");
+		lay();
+	}
+
+	private void lay() {
+		for (int i = 0; i < 2; i++) {
+			ShadowLooper.idleMainLooper();
+			stage.measure(
+				View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+				View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST)
+			);
+			stage.layout(0, 0, stage.getMeasuredWidth(), stage.getMeasuredHeight());
+		}
+		// What the borrowed helpers lay out again keeps the width of the place.
+		t.W = t.fr.getWidth();
+	}
+
+	private Stand stand() {
+		return stage.stand();
+	}
+
+	private void use(String where) {
+		stand().use(where);
+		lay();
+	}
+
+	/** Where a view stands on the stage. */
+	private Rect place(View v) {
+		Rect r = new Rect(0, 0, v.getWidth(), v.getHeight());
+		stage.offsetDescendantRectToMyCoords(v, r);
+		return r;
+	}
+
+	private void slide(View v, float dx, float dy) {
+		Rect r = place(v);
+		float x = r.exactCenterX(),
+			y = r.exactCenterY();
+		int[] moves = { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP };
+		float[] parts = { 0, .5f, 1, 1 };
+		long now = SystemClock.uptimeMillis();
+		for (int i = 0; i < moves.length; i++) {
+			MotionEvent e = MotionEvent.obtain(now, now, moves[i], x + dx * parts[i], y + dy * parts[i], 0);
+			stage.dispatchTouchEvent(e);
+			e.recycle();
+			if (i < moves.length - 1) lay();
+		}
+		lay();
+	}
+
+	private View named(String name) {
+		View v = t.named(stage, name);
+		Assert.assertNotNull(name, v);
+		return v;
+	}
+
+	/** Every text reads as AAA asks on what stands behind it. */
+	private void reads(View w, int behind) {
+		if (w instanceof Ui.Picture) return;
+		if (w.getBackground() instanceof android.graphics.drawable.RippleDrawable) {
+			android.graphics.drawable.Drawable d = ((android.graphics.drawable.RippleDrawable) w.getBackground()).getDrawable(0);
+			if (d instanceof android.graphics.drawable.GradientDrawable) behind = ((android.graphics.drawable.GradientDrawable) d)
+				.getColor()
+				.getDefaultColor();
+		}
+		if (w instanceof TextView) {
+			double c = Palette.contrast(((TextView) w).getCurrentTextColor(), behind);
+			Assert.assertTrue(((TextView) w).getText() + " " + c, c >= Palette.TEXT);
+		}
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) reads(
+			((ViewGroup) w).getChildAt(i),
+			behind
+		);
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void widestByDefault() throws Exception {
+		start(1170, 2580);
+		Assert.assertEquals(Stand.FULL, stand().where());
+		Assert.assertEquals(width, t.v.getWidth());
+		Assert.assertEquals(t.fr.getHeight(), stage.getHeight());
+		InputMethodService.Insets o = new InputMethodService.Insets();
+		stage.insets(o);
+		Assert.assertEquals(InputMethodService.Insets.TOUCHABLE_INSETS_FRAME, o.touchableInsets);
+	}
+
+	/** The unfolded screen does as the folded one until it has its own place, and never changes it. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void eachScreenItsPlace() throws Exception {
+		start(1170, 2580);
+		SharedPreferences p = Store.prefs(t.k);
+		Stand folded = new Stand(p, false),
+			open = new Stand(p, true);
+		folded.use(Stand.LEFT);
+		folded.set(Stand.SIDE_WIDTH, 300);
+		Assert.assertEquals(Stand.LEFT, open.where());
+		Assert.assertEquals(300, open.sideWidth());
+		open.use(Stand.FLOAT);
+		open.set(Stand.SIDE_WIDTH, 420);
+		Assert.assertEquals(Stand.LEFT, folded.where());
+		Assert.assertEquals(300, folded.sideWidth());
+		Assert.assertTrue(open.chosen());
+		open.forget();
+		Assert.assertEquals(Stand.LEFT, open.where());
+		Assert.assertEquals(300, open.sideWidth());
+		p.edit().putString("standFold", "nowhere").putInt("standWidthFold", 9999).commit();
+		Assert.assertEquals(Stand.FULL, folded.where());
+		Assert.assertEquals(Stand.MOST, folded.sideWidth());
+	}
+
+	private void oneHand(String name) throws Exception {
+		for (String where : new String[] { Stand.LEFT, Stand.RIGHT }) {
+			use(where);
+			Rect keys = place(t.v);
+			Assert.assertEquals(stand().sideWidth() * dp, keys.width(), 1);
+			Assert.assertEquals(where.equals(Stand.LEFT) ? 0 : width - keys.width(), keys.left);
+			String other = where.equals(Stand.LEFT) ? "Passer le clavier à droite" : "Passer le clavier à gauche";
+			for (String b : new String[] { other, "Clavier flottant", "Clavier sur toute la largeur" }) {
+				Rect r = place(named(b));
+				Assert.assertTrue(b, r.width() >= 48 * dp - 1 && r.height() >= 48 * dp - 1);
+				Assert.assertFalse(b, Rect.intersects(r, keys));
+				Assert.assertTrue(b, r.left >= 0 && r.right <= width);
+				// Within reach of the thumb that types, even on an unfolded screen.
+				Assert.assertTrue(b, Math.min(Math.abs(r.left - keys.right), Math.abs(keys.left - r.right)) < 8 * dp);
+			}
+			t.shot(stage, name + "_" + where);
+			named(other).performClick();
+			lay();
+			Assert.assertEquals(where.equals(Stand.LEFT) ? Stand.RIGHT : Stand.LEFT, stand().where());
+		}
+		named("Clavier sur toute la largeur").performClick();
+		lay();
+		Assert.assertEquals(width, t.v.getWidth());
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void oneHandFolded() throws Exception {
+		start(1170, 2580);
+		oneHand("stand_phone");
+		use(Stand.RIGHT);
+		t.chars("bjr★");
+		t.eq("bonjour");
+	}
+
+	/** Pushed aside on an unfolded screen, it is the keyboard of the phone, not two halves of it. */
+	@Test
+	@Config(qualifiers = OPEN)
+	public void oneHandUnfolded() throws Exception {
+		start(1838, 2048);
+		oneHand("stand_open");
+		use(Stand.LEFT);
+		Store.prefs(t.k).edit().putBoolean("digitsFold", false).commit();
+		lay();
+		for (Board.Key q : ((Board) t.g("board")).keys) Assert.assertFalse("1".equals(q.code));
+	}
+
+	private void floats(String name) throws Exception {
+		use(Stand.FLOAT);
+		Assert.assertEquals(height, stage.getHeight());
+		Rect keys = place(t.v),
+			before = place((View) t.fr.getParent());
+		t.shot(stage, name);
+		// The application keeps its height, and what is around the keyboard goes to it.
+		InputMethodService.Insets o = new InputMethodService.Insets();
+		stage.insets(o);
+		Assert.assertEquals(height, o.contentTopInsets);
+		Assert.assertEquals(height, o.visibleTopInsets);
+		Assert.assertEquals(InputMethodService.Insets.TOUCHABLE_INSETS_REGION, o.touchableInsets);
+		Assert.assertEquals(before, o.touchableRegion.getBounds());
+
+		slide(named("Déplacer le clavier"), -30 * dp, -100 * dp);
+		Rect moved = place((View) t.fr.getParent());
+		Assert.assertEquals(before.left - 30 * dp, moved.left, 3);
+		Assert.assertEquals(before.top - 100 * dp, moved.top, 3);
+		Assert.assertEquals(before.width(), moved.width());
+		// Never out of the screen, wherever the finger goes.
+		slide(named("Déplacer le clavier"), -5000, -5000);
+		Assert.assertEquals(new android.graphics.Point(0, 0), new android.graphics.Point(place(t.v).left, place(t.v).top));
+
+		float keyHeight = (float) t.g("rowH");
+		slide(named("Changer la taille du clavier"), 40 * dp, 60 * dp);
+		Rect larger = place((View) t.fr.getParent());
+		Assert.assertEquals(0, larger.left);
+		Assert.assertEquals(0, larger.top);
+		Assert.assertEquals(keys.width() + 40 * dp, larger.width(), 2 * dp);
+		Assert.assertTrue((float) t.g("rowH") > keyHeight * 1.05f);
+		Assert.assertEquals(stand().floatWidth() * dp, t.v.getWidth(), 1);
+		slide(named("Changer la taille du clavier"), -5000, -5000);
+		Assert.assertEquals(Stand.LEAST, stand().floatWidth());
+		Assert.assertEquals(Stand.KEYS_LEAST, stand().floatKeys());
+		t.shot(stage, name + "_small");
+		t.chars("bjr★");
+		t.eq("bonjour");
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void floatingFolded() throws Exception {
+		start(1170, 2580);
+		floats("float_phone");
+	}
+
+	@Test
+	@Config(qualifiers = OPEN_DAY)
+	public void floatingUnfolded() throws Exception {
+		start(1838, 2048);
+		Store.prefs(t.k).edit().putString("theme", "light").commit();
+		floats("float_open");
+	}
+
+	/** Without sliding a finger: one action per direction for a screen reader. */
+	@Test
+	@Config(qualifiers = OPEN)
+	public void movedByActions() throws Exception {
+		start(1838, 2048);
+		use(Stand.FLOAT);
+		View handle = named("Déplacer le clavier"),
+			corner = named("Changer la taille du clavier");
+		Assert.assertTrue(
+			handle
+				.createAccessibilityNodeInfo()
+				.getActionList()
+				.toString()
+				.contains("Vers le haut")
+		);
+		int x = stand().floatX(),
+			y = stand().floatY(),
+			w = stand().floatWidth();
+		handle.performAccessibilityAction(R.id.go_left, null);
+		lay();
+		Assert.assertEquals(x - 100, stand().floatX());
+		handle = named("Déplacer le clavier");
+		handle.performAccessibilityAction(R.id.go_up, null);
+		lay();
+		Assert.assertEquals(y - 100, stand().floatY());
+		corner.performAccessibilityAction(R.id.larger, null);
+		lay();
+		Assert.assertTrue(stand().floatWidth() > w);
+		Assert.assertFalse(handle.performAccessibilityAction(android.R.id.home, null));
+	}
+
+	private void picker(String name) throws Exception {
+		t.k.tool(10);
+		lay();
+		View list = t.fr.getChildAt(2);
+		Assert.assertTrue(list instanceof Stands.Over);
+		reads(list, t.v.colors.back);
+		t.shot(stage, name);
+		t.k.act("stand");
+		lay();
+		Assert.assertEquals(2, t.fr.getChildCount());
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void chosenFromTheKeyboard() throws Exception {
+		start(1170, 2580);
+		picker("stands_phone");
+		t.k.act("stand");
+		lay();
+		named("Flottant").performClick();
+		lay();
+		Assert.assertEquals(Stand.FLOAT, stand().where());
+		// From the bar of the floating window too, in its narrow width.
+		named("Place du clavier").performClick();
+		lay();
+		t.shot(stage, "stands_float");
+		Assert.assertTrue(named("Flottant, choisi").isSelected());
+		named("Toute la largeur").performClick();
+		lay();
+		Assert.assertEquals(Stand.FULL, stand().where());
+	}
+
+	@Test
+	@Config(qualifiers = OPEN_DAY)
+	public void chosenFromTheUnfoldedKeyboard() throws Exception {
+		start(1838, 2048);
+		Store.prefs(t.k).edit().putString("theme", "light").commit();
+		lay();
+		picker("stands_open");
+	}
+
+	private void settings(String name) throws Exception {
+		Reglages a = t.page();
+		ViewGroup all = (ViewGroup) ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+		for (String where : Stand.PLACES) {
+			new Stand(Store.prefs(a), name.contains("open")).use(where);
+			a.show(Reglages.SIZE);
+			for (int i = 0; i < 2; i++) {
+				ShadowLooper.idleMainLooper();
+				all.measure(
+					View.MeasureSpec.makeMeasureSpec(all.getWidth(), View.MeasureSpec.EXACTLY),
+					View.MeasureSpec.makeMeasureSpec(3 * all.getHeight(), View.MeasureSpec.EXACTLY)
+				);
+				all.layout(0, 0, all.getMeasuredWidth(), all.getMeasuredHeight());
+			}
+			t.shot(all, name + "_" + where);
+			View tile = t.named(all, Stand.NAMES[java.util.Arrays.asList(Stand.PLACES).indexOf(where)] + ", choisi");
+			Assert.assertNotNull(where, tile);
+			reads((View) tile.getParent(), Palette.of(a).card);
+			Assert.assertEquals(where.equals(Stand.FLOAT), t.named(all, "Hauteur de ses touches") != null);
+		}
+	}
+
+	@Test
+	@Config(qualifiers = DAY)
+	public void settingsFolded() throws Exception {
+		settings("stand_settings");
+	}
+
+	@Test
+	@Config(qualifiers = OPEN)
+	public void settingsUnfolded() throws Exception {
+		settings("stand_settings_open");
+	}
+}

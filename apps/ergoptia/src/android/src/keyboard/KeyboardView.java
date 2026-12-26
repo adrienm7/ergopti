@@ -169,6 +169,8 @@ final class KeyboardView extends View {
 	private boolean bubble, still;
 	private float unit, rowH, side, gap, shiftX;
 	float bar;
+	/** How high the keys are beside the usual, for a floating keyboard. */
+	private float tall = 1;
 	int shift, alt;
 	private long shiftAt, altAt;
 	String dead;
@@ -187,6 +189,7 @@ final class KeyboardView extends View {
 			Icons.HANDS,
 			Icons.EMOJI,
 			Icons.GIF,
+			Icons.STAND,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -199,14 +202,16 @@ final class KeyboardView extends View {
 			"Deux mains ou fusionné",
 			"Emojis",
 			"GIF et mèmes",
+			"À une main ou flottant",
 		};
 	/** The tools from left to right, and those the bar shows until the user chooses. */
 	private static final int EMOJI_TOOL = 8,
-		GIF_TOOL = 9;
+		GIF_TOOL = 9,
+		STAND_TOOL = 10;
 	/** The buttons of the bar stay close together, wide enough for a finger. */
 	private static final int TOOL_WIDEST = 52;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
-	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(4, 6, 7, EMOJI_TOOL, GIF_TOOL);
+	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
+	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(4, 6, 7, EMOJI_TOOL, GIF_TOOL, STAND_TOOL);
 	/** The tool a narrow screen has no use for. */
 	private static final int HANDS_TOOL = 7;
 	private final List<Integer> tools = new ArrayList<Integer>();
@@ -425,6 +430,14 @@ final class KeyboardView extends View {
 		build(getWidth());
 		requestLayout();
 		invalidate();
+	}
+
+	/** The keys are this high beside the usual; told before each measure. */
+	void stand(float tall) {
+		if (tall == this.tall) return;
+		this.tall = tall;
+		stale = true;
+		requestLayout();
 	}
 
 	/** Makes the keys again: a setting they are drawn from changed. */
@@ -667,7 +680,7 @@ final class KeyboardView extends View {
 		bold = Typeface.create(font, Typeface.BOLD);
 		float screen = getResources().getDisplayMetrics().heightPixels;
 		rowH = Math.min(
-			(padded ? s.getInt(Pad.HEIGHT, Pad.HEIGHT_USUAL) : s.getInt("height" + e, 54)) * dp,
+			(padded ? s.getInt(Pad.HEIGHT, Pad.HEIGHT_USUAL) : s.getInt("height" + e, 54)) * dp * tall,
 			(Math.max(screen * .55f, 260 * dp) - bar) / board.height()
 		);
 		round = s.getInt("round", ROUND) * dp;
@@ -1092,6 +1105,8 @@ final class KeyboardView extends View {
 				return Icons.REDO;
 			case Board.SELECT:
 				return Icons.SELECT;
+			case Board.STAND:
+				return Icons.STAND;
 			case Board.DELETE:
 				return Icons.DELETE;
 			case Board.ARROW_UP:
@@ -2015,6 +2030,9 @@ final class KeyboardView extends View {
 				break;
 			case Board.SELECT:
 				host.act("selectword");
+				break;
+			case Board.STAND:
+				host.act("stand");
 				break;
 			case Board.LAYOUTS:
 				host.list();
