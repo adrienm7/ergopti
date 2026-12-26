@@ -85,7 +85,7 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 
 ## Données
 
-<!-- translates: 74f567dcc24d -->
+<!-- translates: 5d9887d88fc0 -->
 
 - `catalog/common/db/` : `schema.sql`, `media_schema.sql`, `purge_schema.sql`, `migrations/` et `queries.sql`, les
   requêtes keystats nommées que tous les pilotes exécutent.
@@ -112,7 +112,7 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 
 ## Tests
 
-<!-- translates: 987035554d5e -->
+<!-- translates: 006bef8d9daf -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -141,7 +141,7 @@ les tests de la base.
 
 ## Enregistreur web
 
-<!-- translates: 648eb2841e7e -->
+<!-- translates: ddb7588adbdb -->
 
 L’émulation du site enregistre ce que tape un visiteur avec les mêmes mesures que celles d’un pilote. Une session
 simulée montre donc la vitesse, les corrections et l’analyse de la disposition que montrerait l’application. Elle repose

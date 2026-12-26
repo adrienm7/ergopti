@@ -95,8 +95,6 @@ _SetPersonalDefaultSection(SecName, PersonalMenu, TomlData, DefaultChild, Disamb
 			DefaultChild, Map("personal_default_label", (*) => _PrevDefaultLabel))
 		NewCaption := MenuRenderer_GroupRow("hotstring_personal_default_parent", "personal_default_caption",
 			DefaultChild, Map("personal_default_label", (*) => NewLabel))
-		if !(OldCaption is Map) || !(NewCaption is Map)
-			return false
 		Checked := (SecName == "") ? t("menu.hotstrings.default_none")
 				: (TomlData["sections"].Has(SecName) ? DisambiguatedLabels[SecName] : "")
 		if !MenuRenderer_RepaintTemplateChild(DefaultChild, PersonalMenu, OldCaption, NewCaption, Checked,

@@ -158,9 +158,11 @@ test('a conflict is named and a file with no base merges over nothing', () => {
 test('the base blob and the changed names are read from git in the repository', () => {
 	const { world } = planOne({ old: 'o', now: 'n', packaged: 'o' });
 	const where = { cwd: ROOT, maxBuffer: MAX };
+	// A refusal of these two is told with git's own message: in English everywhere.
+	const told = { ...where, env: { ...world.process.env, LC_ALL: 'C' } };
 	assert.deepEqual(world.calls, [
-		['git', ['diff', '--no-renames', '--name-only', 'BASE', '-z', '--', 'mnt'], where],
-		['git', ['ls-files', '--others', '--exclude-standard', '-z', '--', 'mnt'], where],
+		['git', ['diff', '--no-renames', '--name-only', 'BASE', '-z', '--', 'mnt'], told],
+		['git', ['ls-files', '--others', '--exclude-standard', '-z', '--', 'mnt'], told],
 		['git', ['cat-file', 'blob', 'BASE:mnt/f'], where]
 	]);
 });

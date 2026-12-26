@@ -281,7 +281,7 @@ helpers.describe("MTPLX servers owned", function()
 			helpers.assert_eq(Mtplx.servers()[1].model_id, "m1")
 			helpers.assert_eq(Mtplx.servers()[1].repo, REPO)
 			world.host.spawned[1].on_line("loading weights")
-			helpers.assert_true(LogFixture.find(world.logs, "debug", "[3470] loading weights") ~= nil)
+			helpers.assert_true(LogFixture.find(world.logs, "debug", "MTPLX server [3470]: loading weights") ~= nil)
 			helpers.assert_true(LogFixture.find(world.logs, "success", "on port 3470 as 'm1'") ~= nil)
 
 			local stopped = false

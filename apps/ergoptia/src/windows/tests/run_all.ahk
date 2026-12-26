@@ -1698,6 +1698,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/metrics/engine/metrics/test_reader_image_reset.ahk
 #Include unit/metrics/engine/metrics/test_store_edge.ahk
 #Include unit/metrics/engine/metrics/test_store_projection.ahk
+#Include unit/core/ui/webview/page_hosting/test_awaited_refusal.ahk
 #Include unit/core/ui/webview/test_script_outcomes.ahk
 #Include unit/core/ui/webview/test_range_outcomes.ahk
 #Include unit/core/ui/webview/test_range_stage_owner.ahk
@@ -1963,6 +1964,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_cache_rejection_identity.ahk
 #Include unit/metrics/engine/reader/test_klr_rebuild_publication.ahk
 #Include unit/metrics/engine/reader/test_klr_ledger_listing_failure.ahk
+#Include unit/metrics/engine/journal/test_ledger_version.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_copy_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_sql_read_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_timings.ahk

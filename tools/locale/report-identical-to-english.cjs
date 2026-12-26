@@ -27,7 +27,12 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
-const ALLOWLIST = path.join(ROOT, 'tools', 'lint', 'locale-identical-to-english-allowlist.json');
+const ALLOWLIST = path.join(
+	ROOT,
+	'tools',
+	'lint',
+	'baselines/locale-identical-to-english-allowlist.json'
+);
 const REFERENCE = 'en';
 
 // =========================================

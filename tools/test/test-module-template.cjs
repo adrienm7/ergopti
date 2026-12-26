@@ -67,23 +67,27 @@ function breaches() {
 /** The keys of a rule's breaches. */
 const keys = (found) => found.map(({ key }) => key);
 
+/** One source of each language that makes a call, and one that only looks like it. */
+const CALLS = [
+	['a.lua', 'local f = io.open(p, "r")', '-- io.open reads the file\nlocal f = reader(p)'],
+	['a.lua', 'pcall(os.date, "%Y")', 'local pos = date.year'],
+	['a.lua', 'hs.timer.doAfter(1, f)', 'local ths = self.hs.timer'],
+	['a.lua', 'local ffi = require("ffi")', 'local M = require("ffi_free.parser")'],
+	['a.lua', "require('core.fs.engine.paths')", 'require("core.fs.engine.native_path")'],
+	['a.lua', 'local s = "--" .. os.date("%Y")', 'M.EXAMPLE = [[\nreturn os.date("%H:%M")\n]]'],
+	['a.js', "const fs = require('node:fs');", "const path = require('node:path');"],
+	['a.mjs', "import { open } from 'fs';", "import { open } from './fs_port.js';"],
+	['a.js', 'const home = process.env.HOME;', "// process.env is the caller's\nchild.process.x;"],
+	['a.js', "document.title = 'x';", "const url = 'https://a.b'; const document = null;"],
+	['a.js', 'await fetch(url)', 'await ports.fetch(url)'],
+	['a.py', 'import subprocess', 'import json  # not subprocess'],
+	['a.py', 'text = open(path).read()', 'reopen(path)']
+];
+
 /** Proves each rule on a planted module. */
 function selfTest() {
 	const { impureCalls } = template;
-	for (const [file, bad, good] of [
-		['a.lua', 'local f = io.open(p, "r")', '-- io.open reads the file\nlocal f = reader(p)'],
-		['a.lua', 'pcall(os.date, "%Y")', 'local pos = date.year'],
-		['a.lua', 'hs.timer.doAfter(1, f)', 'local ths = self.hs.timer'],
-		['a.lua', 'local ffi = require("ffi")', 'local M = require("ffi_free.parser")'],
-		['a.lua', "require('core.fs.engine.paths')", 'require("core.fs.engine.native_path")'],
-		['a.js', "const fs = require('node:fs');", "const path = require('node:path');"],
-		['a.mjs', "import { open } from 'fs';", "import { open } from './fs_port.js';"],
-		['a.js', 'const home = process.env.HOME;', "// process.env is the caller's\nchild.process.x;"],
-		['a.js', "document.title = 'x';", "const url = 'https://a.b'; const document = null;"],
-		['a.js', 'await fetch(url)', 'await ports.fetch(url)'],
-		['a.py', 'import subprocess', 'import json  # not subprocess'],
-		['a.py', 'text = open(path).read()', 'reopen(path)']
-	]) {
+	for (const [file, bad, good] of CALLS) {
 		assert.ok(impureCalls(file, bad).length, `${file}: refused: ${bad}`);
 		assert.deepEqual(impureCalls(file, good), [], `${file}: accepted: ${good}`);
 	}

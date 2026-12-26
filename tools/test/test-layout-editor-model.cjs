@@ -46,7 +46,8 @@ const PAGE_SCRIPTS = [
 	'layout_editor/_generated/kbd_setup_stub.js',
 	'layout_editor/source_io.js',
 	'edit_history.js',
-	'layout_editor/editor_model.js'
+	'layout_editor/editor_model.js',
+	'layout_editor/start_lists.js'
 ];
 
 /** The scripts index.html loads, in its order, with the same global names. */
@@ -82,12 +83,12 @@ function loadEditor() {
 		vm.runInContext(source, context, { filename: file });
 	}
 	return vm.runInContext(
-		'({ IO: LayoutSourceIO, M: LayoutEditorModel, Zip: LayoutZipWriter, W: LayoutEditorWorkspace, LayerModel, LayoutComposer, DATA: LAYER_EDITOR_DATA, COMPOSER: LAYOUT_COMPOSER_DATA, STUB: LayoutKbdSetupStub })',
+		'({ IO: LayoutSourceIO, M: LayoutEditorModel, Start: LayoutEditorStart, Zip: LayoutZipWriter, W: LayoutEditorWorkspace, LayerModel, LayoutComposer, DATA: LAYER_EDITOR_DATA, COMPOSER: LAYOUT_COMPOSER_DATA, STUB: LayoutKbdSetupStub })',
 		context
 	);
 }
 
-const { IO, M, Zip, W, LayerModel, LayoutComposer, DATA, COMPOSER, STUB } = loadEditor();
+const { IO, M, Start, Zip, W, LayerModel, LayoutComposer, DATA, COMPOSER, STUB } = loadEditor();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const registry = (id) =>
 	fs.readFileSync(
@@ -1211,6 +1212,43 @@ test('an archive that does not read is refused, never half read', async () => {
 function LayoutSourceIO_preserved(doc) {
 	return IO.isPreserved(doc);
 }
+
+test('« Start from » lists the saved sources, the own layouts, then the library (saved-in-start-from)', () => {
+	const groups = Start.groups(
+		[
+			{ file: 'z.toml', name: 'zeta' },
+			{ file: 'a.toml', name: 'Alpha' }
+		],
+		[{ id: 'azerty', name: 'My AZERTY' }],
+		[{ id: 'azerty', name: 'AZERTY' }]
+	);
+	const values = (shown) => plain(shown.map((g) => [g.id, g.entries.map((e) => e.value)]));
+	assert.deepEqual(values(groups), [
+		['saved', ['saved:a.toml', 'saved:z.toml']],
+		['own', ['own:azerty']],
+		['library', ['azerty']]
+	]);
+	assert.deepEqual(values(Start.filter(groups, ' AZER ')), [
+		['own', ['own:azerty']],
+		['library', ['azerty']]
+	]);
+	assert.deepEqual(values(Start.filter(groups, 'none')), []);
+	assert.deepEqual(plain(Start.choice(groups, 'saved:z.toml')), {
+		group: 'saved',
+		id: 'z.toml',
+		layout: { file: 'z.toml', name: 'zeta' }
+	});
+	assert.equal(Start.choice(groups, 'own:azerty').layout.name, 'My AZERTY');
+	assert.equal(Start.choice(groups, 'azerty').layout.name, 'AZERTY', 'one id, two groups');
+	assert.equal(Start.choice(groups, ''), null);
+});
+
+test('base64 carries the bytes of a download whole', () => {
+	for (const size of [0, 1, 2, 3, 70000]) {
+		const bytes = Uint8Array.from({ length: size }, (unused, i) => (i * 7 + (i >> 15)) & 255);
+		assert.equal(IO.base64(bytes), Buffer.from(bytes).toString('base64'), String(size));
+	}
+});
 
 (async () => {
 	let failed = 0;

@@ -44,6 +44,16 @@ assert.strictEqual(
 	catalog.format_version,
 	'the corpus follows the catalog format'
 );
+// The header of data.sql and the store it is replayed into state one version.
+const schema = fs.readFileSync(
+	repoPaths.abs('metrics', 'catalog', 'common', 'db', 'schema.sql'),
+	'utf8'
+);
+assert.strictEqual(
+	/\('schema_version',\s*'(\d+)'\)/.exec(schema)?.[1],
+	String(catalog.ledger_version),
+	'schema.sql seeds the ledger version of ledger_rows.json'
+);
 const markers = new Set(tokens.markers);
 for (const marker of [...catalog.boundary_markers, ...Object.values(catalog.control_tokens)])
 	assert.ok(markers.has(marker), `${marker} must be a marker of keystats_tokens.json`);

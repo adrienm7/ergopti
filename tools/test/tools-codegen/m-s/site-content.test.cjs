@@ -358,7 +358,8 @@ test('an action absent from an OS without a reason stops the build', (t) => {
 
 test('each OS shows its declared status and only its real parity gaps', (t) => {
 	const p = model(t).platforms;
-	assert.deepEqual(Object.keys(p), ['windows', 'macos', 'linux']);
+	assert.deepEqual(Object.keys(p), ['windows', 'macos', 'linux', 'phone']);
+	assert.deepEqual(p.phone, { status: 'draft', gaps: [] }, 'a system without a column has no gap');
 	assert.equal(p.windows.status, null);
 	assert.equal(p.linux.status, 'beta');
 	assert.deepEqual(p.windows.gaps, [
@@ -384,9 +385,9 @@ test('each OS shows its declared status and only its real parity gaps', (t) => {
 	]);
 });
 
-test('a parity table without statuses or unowned rows is valid', (t) => {
+test('a stable system shows no status, and a table without unowned rows is valid', (t) => {
 	const p = model(t, (f) => {
-		delete f.parity.parity.platform_status;
+		delete f.stages.linux;
 		delete f.parity.parity.unowned;
 	}).platforms;
 	assert.equal(p.linux.status, null);
@@ -400,21 +401,6 @@ test('an unowned row without finding still counts as a gap', (t) => {
 
 test('a malformed parity declaration stops the build', async (t) => {
 	const cases = [
-		[
-			'unknown OS',
-			(f) => (f.parity.parity.platform_status.bsd = { status: 'x' }),
-			/platform_status\.bsd is no OS/
-		],
-		[
-			'empty status',
-			(f) => (f.parity.parity.platform_status.linux.status = ''),
-			/platform_status\.linux\.status must be a text/
-		],
-		[
-			'numeric status',
-			(f) => (f.parity.parity.platform_status.linux.status = 3),
-			/platform_status\.linux\.status must be a text/
-		],
 		[
 			'gap without English reason',
 			(f) => delete f.english['why.later'],

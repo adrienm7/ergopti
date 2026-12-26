@@ -2,7 +2,7 @@
 type: layout
 slug: hands-down
 locale: fr
-translates: '7b351be4e400'
+translates: '504ddeb3854b'
 title: 'Hands Down : origine, idée, forces et faiblesses'
 layout: Hands Down
 summary: Hands Down est une famille de dispositions de clavier pour l’anglais, commencée par Alan Reiser en 2020. Elle équilibre plusieurs mesures à la fois, ménage les auriculaires et place parfois une consonne sous le pouce.

@@ -2,7 +2,7 @@
 	"name": "@ergopti/ai",
 	"version": "0.1.0",
 	"private": true,
-	"description": "A catalogue to let users choose a language model: 50 remote providers and their API dialects, the local servers, and the open models with the memory each needs.",
+	"description": "A catalog to let users choose a language model: 50 remote providers and their API dialects, the local servers, and the open models with the memory each needs.",
 	"keywords": [
 		"llm",
 		"ai",

@@ -218,7 +218,7 @@ downloadable file at a known commit:
 
 None of these corpora is in the repository (the repository ships no
 third-party corpus whose licence it has not checked); a test against them
-belongs in the maintainer tool `tools/dev/verify-analyser-scores.cjs`, which
+belongs in the maintainer tool `tools/dev/measure/verify-analyser-scores.cjs`, which
 already downloads or reads such inputs at run time, with the tolerance of
 each tool's printed rounding.
 

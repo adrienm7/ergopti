@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Field Report Collector Tests
  * DESCRIPTION:
- * Runs the real tools/dev/collect-linux-field-report.sh in fixture clones with
+ * Runs the real tools/dev/field-report/collect-linux-field-report.sh in fixture clones with
  * a file:// origin, a stand-in luajit that names a fixture logs folder, and
  * shims for the session commands. Pins the contract it shares with the macOS
  * collector:
@@ -19,13 +19,15 @@
  * 4. a base that is not on origin is not updated and still reports;
  * 5. Ctrl-C still commits the evidence, marked interrupted;
  * 6. tracked changes are refused before anything is switched;
- * 7. the collector runs its own checks (tools/dev/linux-field-shell-checks.sh)
+ * 7. the collector runs its own checks (tools/dev/field-report/machine/linux-field-shell-checks.sh)
  *    and the shared analyser, which marks every verdict and writes
  *    analysis.md and analysis.json from the scrubbed copies only.
  * ==============================================================================
  */
 
 'use strict';
+
+const { today } = require('./lib/away-from-midnight.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -51,19 +53,19 @@ if (process.platform === 'win32') {
 }
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/collect-linux-field-report.sh';
-const FIELD_GIT = 'tools/dev/field-report-git.sh';
-const MAC_SCRIPT = 'tools/dev/collect-macos-field-report.sh';
+const SCRIPT = 'tools/dev/field-report/collect-linux-field-report.sh';
+const FIELD_GIT = 'tools/dev/field-report/field-report-git.sh';
+const MAC_SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
 const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
 const IDENTIFIERS_JSON = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
 const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/engine/app_dirs.lua';
-const LOG_SCRUB = 'tools/dev/field-log-scrub.py';
-const REPORT_REDACT = 'tools/dev/field-report-redact.py';
-const COLLISIONS = 'tools/dev/hotstring-collisions.py';
+const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
+const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
+const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
 // The collector's guided and probe steps, and the per-TODO-point summary.
-const GUIDED = 'tools/dev/field-guided.py';
+const GUIDED = 'tools/dev/field-report/field-guided.py';
 const GUIDED_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_guided_steps.json';
-const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
+const TODO_SUMMARY = 'tools/dev/field-report/field-todo-summary.py';
 const TODO_COVERAGE = 'apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json';
 // The summary fills the product placeholders from the generated names, found
 // through the generated path projection: both ship with the summary.
@@ -72,15 +74,15 @@ const TODO_SUMMARY_SOURCES = [
 	IDENTIFIERS.replace(/\.sh$/, '.py')
 ];
 const RUN_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_run_steps.json';
-const SHELL_CHECKS = 'tools/dev/linux-field-shell-checks.sh';
-const FIELD_RUN = 'tools/dev/linux-field-run.sh';
+const SHELL_CHECKS = 'tools/dev/field-report/machine/linux-field-shell-checks.sh';
+const FIELD_RUN = 'tools/dev/field-report/machine/linux-field-run.sh';
 const SERVICE = `apps/ergoptia/src/linux/${COMMAND}.service`;
 // The analyser and the declarations it reads its budgets from.
-const ANALYSER = 'tools/dev/field-log-analyse.py';
+const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
 // The step runner, the machine diagnostics and the facts builder.
-const STEPS_LIB = 'tools/dev/field-report-steps.sh';
-const DIAGNOSTICS = 'tools/dev/linux-field-diagnostics.sh';
-const FACTS = 'tools/dev/field-report-facts.py';
+const STEPS_LIB = 'tools/dev/field-report/field-report-steps.sh';
+const DIAGNOSTICS = 'tools/dev/field-report/machine/linux-field-diagnostics.sh';
+const FACTS = 'tools/dev/field-report/field-report-facts.py';
 const ANALYSER_SOURCES = JSON.parse(
 	spawnSync('python3', [path.join(ROOT, ANALYSER), '--repo', ROOT, '--describe'], {
 		encoding: 'utf8'
@@ -127,16 +129,6 @@ function git(cwd, ...args) {
 /** Writes one executable shim. */
 function shim(bin, name, body) {
 	fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
-}
-
-/** Today in the collector's date format. */
-function today() {
-	const now = new Date();
-	return [
-		now.getFullYear(),
-		String(now.getMonth() + 1).padStart(2, '0'),
-		String(now.getDate()).padStart(2, '0')
-	].join('-');
 }
 
 /**
@@ -332,7 +324,7 @@ runChecks(
 					text,
 					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/_shared\/core\/text\/data\/identifiers\.sh"$/m
 				);
-				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report-git\.sh"$/m);
+				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report\/field-report-git\.sh"$/m);
 			}
 			for (const key of ['BRANCH_PREFIX', 'FOLDER', 'BASE_CONFIG_KEY'])
 				assert.match(helper, new RegExp(`\\$\\{ERGOPTI_FIELD_REPORT_${key}\\}`));
@@ -357,7 +349,10 @@ runChecks(
 		check(
 			"the field run asks the daemon itself, with the shared declaration's folders and names",
 			() => {
-				assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/linux-field-run\.sh"$/m);
+				assert.match(
+					collector,
+					/^\. "\$REPO_ROOT\/tools\/dev\/field-report\/machine\/linux-field-run\.sh"$/m
+				);
 				assert.match(collector, /^field_linux_run "\$\{REPO_ROOT\}" "\$\{out\}"/m);
 				// The composer check needs Ergopti's Python: the collector installs it
 				// first, running it being the consent, said in one line before the download.

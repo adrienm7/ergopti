@@ -2834,7 +2834,7 @@ require("core.lifecycle.engine.driver_control").start({
 		return TerminationCoordinator.request_reload_owned(reason, on_aborted)
 	end,
 })
--- The field run (tools/dev/collect-macos-field-report.sh): a developer app
+-- The field run (tools/dev/field-report/collect-macos-field-report.sh): a developer app
 -- runs it for its clone, and an installed signed app only when the collector
 -- opened it with that clone (the launcher admits ERGOPTI_FIELD_RUN_ROOT only
 -- for a folder of this user holding the declaration); otherwise a packaged

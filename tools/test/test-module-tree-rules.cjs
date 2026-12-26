@@ -239,7 +239,7 @@ function structural(own, { more = [], kind = 'package', ...input } = {}) {
 }
 const ROOT_DIRS = '_generated, catalog, docs, locales, schema, src, tests';
 const ROOT_FILES = structure.ROOT_FILES.join(', ');
-const TEST_SIDES = 'common, windows, macos, linux, web';
+const TEST_SIDES = 'common, windows, macos, linux, web, android';
 const SIDES = `${TEST_SIDES}, node`;
 const OWN = [
 	['x/a', `x/: unknown folder (allowed: ${ROOT_DIRS})`],
@@ -253,7 +253,7 @@ const OWN = [
 	['catalog/a', 'catalog/a: unknown file (allowed: defaults.toml)'],
 	[
 		'catalog/platforms/x/a',
-		'catalog/platforms/x/: unknown folder (allowed: windows, macos, linux, web)'
+		'catalog/platforms/x/: unknown folder (allowed: windows, macos, linux, web, android)'
 	],
 	['catalog/platforms/a', 'catalog/platforms/a: unknown file (allowed: none)'],
 	[`${SRC}/web/core/a`, `${SRC}/web/core/: a shared folder is named common, never core`],
@@ -296,7 +296,7 @@ assert.deepEqual(
 	[
 		`${DIR}/${SRC}/: unknown folder (allowed: _generated, common, languages, platforms, locales, schema)`,
 		`${DIR}/docs/: unknown folder (allowed: _generated, common, languages, platforms, locales, schema)`,
-		`${DIR}/platforms/x/: unknown folder (allowed: windows, macos, linux, web)`
+		`${DIR}/platforms/x/: unknown folder (allowed: windows, macos, linux, web, android)`
 	]
 );
 {

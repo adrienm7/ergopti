@@ -53,12 +53,15 @@ const { REPO_ROOT } = repoPaths;
 const at = (root, file) => path.join(root, path.relative(REPO_ROOT, file));
 const LOCALE_PATH = shared('core/i18n/data/locales/en.json');
 const MANIFEST_PATH = shared('menu/data/menu_manifest.json');
-const BASELINE_PATH = repoPaths.abs('tools.lint', 'audit-translations-unused-baseline.json');
+const BASELINE_PATH = repoPaths.abs(
+	'tools.lint',
+	'baselines/audit-translations-unused-baseline.json'
+);
 // These name keys without using them. The antivirus surface inventory lists
 // each locale row that spells a flagged word as a bundle site.
 const NOT_READERS = [
 	BASELINE_PATH,
-	repoPaths.abs('tools.lint', 'locale-identical-to-english-allowlist.json'),
+	repoPaths.abs('tools.lint', 'baselines/locale-identical-to-english-allowlist.json'),
 	repoPaths.abs('tools.ci', 'windows-exe-av-sites.json')
 ];
 // A file this large is data, not a source that names keys.

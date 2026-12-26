@@ -203,6 +203,55 @@
 			"original": "8",
 			"replacement": "9",
 			"reason": "There is no ninth initial hash word, so nothing is stored."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/zip_writer.lua",
+			"source": "for index = 0, 255 do",
+			"original": "255",
+			"replacement": "256",
+			"reason": "A CRC index is one byte, so a 257th table entry is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/zip_writer.lua",
+			"source": "if type(name) ~= \"string\" or name == \"\" or name:sub(1, 1) == \"/\" or name:find(\"\\\\\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A backslash has no pattern meaning in Lua, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/zip_writer.lua",
+			"source": "or name:find(\"\\0\", 1, true) or seen[name] then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL byte has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local value = (a[i] or 0) + (b[i] or 0) + carry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every second operand already holds as many limbs as the longer of the two."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "local one_mont = mont_mul(ctx, mod(ctx, { 1, n = 1 }), ctx.r2)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "There is no second limb, so the value reduced is still one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
+			"source": "mont_mul = assert(load(source, \"rsa_pkcs1_mont_mul\", \"t\"))(trim, compare, sub)",
+			"original": "\"rsa_pkcs1_mont_mul\"",
+			"replacement": "\"\"",
+			"reason": "Names the compiled chunk in a traceback, and no input raises inside it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/crypto/engine/sha256.lua",
+			"source": "]], \"sha256_bit_ops\", \"t\"))",
+			"original": "\"sha256_bit_ops\"",
+			"replacement": "\"\"",
+			"reason": "Names the compiled chunk in a traceback, and no input raises inside it."
 		}
 	]
 }
