@@ -6,6 +6,7 @@
 			"mutate": ["{ai.package}/src/windows/**/*.ahk"],
 			"tests": [
 				"{ai.package}/tests/windows/unit/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/ai/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_*.ahk",
 				"{keyboard.package}/tests/windows/unit/engine/keys/test_ai_action_gate.ahk"
 			]
