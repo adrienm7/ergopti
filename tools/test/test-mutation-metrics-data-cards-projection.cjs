@@ -170,6 +170,45 @@ test('a finished projection tells the page it was drawn', () => {
 	assert.equal(drawn, 1);
 });
 
+// Every card, the speed card and the tab below them.
+const DRAWINGS = [
+	...[
+		'repetitions',
+		'sfb',
+		'distance',
+		'avg_words',
+		'ergo_bigram',
+		'ergo_trigram',
+		'errors',
+		'roi',
+		'hotstring_habit',
+		'lexical',
+		'rhythm',
+		'sessions',
+		'records',
+		'charmix',
+		'apps',
+		'wellness'
+	].map((name) => `render_${name}_kpi`),
+	'recompute_speed_kpi',
+	'render_current_tab'
+];
+
+test('every filter change redraws every card and the table, a revisit too', () => {
+	const page = opened();
+	const drawn = [];
+	for (const name of DRAWINGS) page.context[name] = () => drawn.push(name);
+	page.context.apply_local_filters();
+	assert.deepEqual(drawn, DRAWINGS);
+});
+
+test('a page that has filtered nothing reports no work', () => {
+	assert.deepEqual(
+		{ ...perf(typingPage()) },
+		{ hits: 0, misses: 0, lastAggregationMs: 0, entries: 0 }
+	);
+});
+
 /** Delivers a live application the page has not seen yet. */
 function discover(mode, selected, start = '') {
 	const page = opened();
