@@ -3147,6 +3147,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/updater/engine/test_result_dialog_states.ahk
 #Include unit/updater/ui/test_update_check_window.ahk
 #Include unit/updater/ui/test_update_check_page.ahk
+#Include unit/updater/ui/test_update_check_states.ahk
 #Include unit/updater/ui/test_update_check_answers.ahk
 #Include unit/updater/ui/test_update_check_ends.ahk
 #Include unit/updater/ui/test_versions_window.ahk
@@ -3394,6 +3395,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/shortcuts/engine/test_program_providers.ahk
 #Include unit/core/process/shell_runner/test_launch_cleanup.ahk
 #Include unit/core/process/shell_runner/test_native_launch.ahk
+#Include unit/core/process/shell_runner/test_tail_launch.ahk
 #Include unit/core/process/shell_runner/test_native_argv.ahk
 #Include unit/core/process/shell_runner/test_nul_arguments.ahk
 #Include unit/core/process/shell_runner/test_native_exit_code.ahk
@@ -3408,6 +3410,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/process/shell_runner/test_completion_pause.ahk
 #Include unit/core/process/shell_runner/test_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_tree_deferred_completion.ahk
+#Include unit/core/process/shell_runner/test_tail_settling.ahk
 #Include unit/diagnostics/adapters/crash_report/test_worker_transport.ahk
 #Include unit/diagnostics/adapters/crash_report/test_shared_document.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_mapping_drain_reentry.ahk
