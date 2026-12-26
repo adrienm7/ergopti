@@ -100,6 +100,8 @@ _TAPM_Stale(F) {
 	AssertTrue(IsObject(_ActPickWeb_Gui), "the replaced page cannot close its successor")
 	AssertEqual(0, Calls.Length)
 	AssertEqual(0, F.Browser.Scripts.Length)
+	Old.Call(F.Browser, _TAPM_Args('{"action":"confirm"}'))
+	AssertEqual(0, F.Logged("WARNING", "Refused a confirmation"), "a stale message is not even read")
 	; A message queued before the replacement is dropped too.
 	_TAPM_Send(F, '{"action":"confirm","id":"none"}')
 	_ActPickWeb_Close()

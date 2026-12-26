@@ -113,6 +113,8 @@ _TAPT_Subscribe(F) {
 		Revoke() {
 			Record.retired := true
 			_ActPickWeb_RetiredHosts.Push(Record)
+			_ActPickWeb_RetryRetiredHosts()
+			AssertEqual(0, Record.controller.Count("close controller"), "the browser outlives the call in flight")
 		}
 		Made.Browser.Hooks["subscribe message"] := Revoke
 		AssertFalse(_ActPickWeb_Subscribe(Record, "message", Handler))
