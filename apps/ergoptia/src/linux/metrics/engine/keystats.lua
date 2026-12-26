@@ -3603,16 +3603,20 @@ end
 --- @param request table The owned request.
 --- @param success boolean Whether the operation committed.
 --- @param path string|nil The Export copy.
-function _maintenance.finish(request, success, path)
+--- @param recorded boolean|nil True when a purge is committed although it failed:
+---   a file of the deleted data is still on disk.
+function _maintenance.finish(request, success, path, recorded)
 	if _maintenance.request ~= request then return end
 	_maintenance.request = nil
 	if request.kind == "purge" then _maintenance.purges = _maintenance.purges + 1 end
 	if success then
 		Logger.success(LOG, "Metrics %s done.", request.kind)
+	elseif recorded then
+		Logger.error(LOG, "Metrics %s recorded, but a file of the deleted data could not be removed.", request.kind)
 	else
 		Logger.error(LOG, "Metrics %s refused; the store is unchanged.", request.kind)
 	end
-	local called, err = pcall(request.complete, success, path)
+	local called, err = pcall(request.complete, success, path, recorded == true)
 	if not called then
 		Logger.error(LOG, "Metrics %s completion callback raised: %s.", request.kind, ErrorDescription.describe(err))
 	end
@@ -3664,9 +3668,9 @@ function _maintenance.advance()
 			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
-				return _maintenance.finish(request, false)
+				return _maintenance.finish(request, false, nil, true)
 			end
-			if not _maintenance.sweep() then return _maintenance.finish(request, false) end
+			if not _maintenance.sweep() then return _maintenance.finish(request, false, nil, true) end
 			return _maintenance.finish(request, true)
 		end
 		local Maintenance = require("metrics.engine.maintenance")

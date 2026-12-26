@@ -68,6 +68,21 @@ H.describe("a purge while the dashboard is served (Linux)", function()
 		H.assert_contains(W.pushed[1], '["kept","kept"]')
 	end)
 
+	H.it("rebuilds the page of a recorded purge even when a file stayed (purge-file-left)", function()
+		for _, recorded in ipairs({ true, false }) do
+			local complete = nil
+			local W = world({ request_metrics_maintenance = function(_, done) complete = done return true end })
+			W.ask({ action = "metrics_purge", maintenance_id = 7 })
+			complete(false, nil, recorded)
+			H.assert_contains(W.pushed[1], "window.complete_metrics_maintenance.apply(null,[7,false")
+			local asked = false
+			for _, js in ipairs(W.pushed) do
+				if js:find("window.request_cache_reset.apply", 1, true) then asked = true end
+			end
+			H.assert_eq(asked, recorded, "the page drops its figures exactly when the purge is recorded")
+		end
+	end)
+
 end)
 
 restore()

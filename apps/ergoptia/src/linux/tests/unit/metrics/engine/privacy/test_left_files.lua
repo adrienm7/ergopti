@@ -122,4 +122,14 @@ helpers.describe("files a killed daemon left (Linux)", function()
 		end)
 	end)
 
+	Home.it("report a recorded purge when one cannot be removed (left-files-refused)", function()
+		scenario(function(collector)
+			local staged = require("metrics.engine.apps.category_file").path() .. ".tmp"
+			leave(staged .. "/held")
+			local reply = Purge.run(collector)
+			assert(os.execute("rm -rf '" .. staged .. "'"))
+			helpers.assert_eq({ reply.success, reply.recorded }, { false, true })
+		end)
+	end)
+
 end)

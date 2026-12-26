@@ -359,8 +359,13 @@ local function request_maintenance(payload, state, context)
 		Logger.error(LOG, "Dashboard maintenance request without a valid owner id; ignored.")
 		return
 	end
-	local function answer(success, path)
+	local function answer(success, path, recorded)
 		Flush.call(APP_NAME, "complete_metrics_maintenance", { id, success == true, path }, state, context)
+		-- The page resets its cache itself after a success. A purge that is recorded
+		-- but left a file answers "failed", and its figures are deleted all the same.
+		if recorded == true and success ~= true then
+			Flush.call(APP_NAME, "request_cache_reset", {}, state, context)
+		end
 	end
 	local k = state.keystats
 	if not k or type(k.request_metrics_maintenance) ~= "function" then
