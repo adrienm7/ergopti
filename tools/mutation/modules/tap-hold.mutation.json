@@ -658,6 +658,13 @@
 			"original": "{}, nil",
 			"replacement": "nil",
 			"reason": "The caller reads the rows only when a frame comes with them."
+		},
+		{
+			"file": "packages/features/tap-hold/src/macos/engine/deployed_tap.lua",
+			"source": "if remap.get_tap_holds_enabled() ~= true then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "A missing second return value reads as nil, the same as a returned one."
 		}
 	]
 }
