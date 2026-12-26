@@ -442,16 +442,17 @@ class KLLedgerPurgeRows {
 	; @returns {String} What is to be written now, or "".
 	Take(Statement) {
 		Start := _KL_Mig_StatementStart(Statement), Word := SubStr(Statement, Start)
+		; A crash can leave a transaction without its end: the next one, or a change of day, closes it
+		if this.Opening != "" && (RegExMatch(Word, "i)^BEGIN\b") || RegExMatch(SubStr(Statement, 1, Start - 1), KLLedgerPurge.NEW_DAY)) {
+			Closed := this.Close("`nCOMMIT;")
+			return Closed . this.Take(Statement)
+		}
 		if RegExMatch(Word, "i)^BEGIN\b") {
 			this.Started := true, this.Opening := this.Days . Statement, this.Batch := "", this.Days := ""
 			return ""
 		}
-		if this.Opening != "" && RegExMatch(Word, "i)^(?:COMMIT|END)\b") {
-			Whole := this.Opening . this.Batch . Statement, Stays := this.Batch != ""
-			IsPlace := RegExMatch(this.Opening, KLLedgerPurge.PLACE)
-			this.Opening := "", this.Batch := ""
-			return IsPlace ? this.Follow(Whole, Stays) : Stays ? this.Put(Whole) : ""
-		}
+		if this.Opening != "" && RegExMatch(Word, "i)^(?:COMMIT|END)\b")
+			return this.Close(Statement)
 		if this.Opening == "" && (Days := this.DaysOf(SubStr(Statement, 1, Start - 1))) != ""
 			; A change of day belongs to the transaction after it, not to a row between them
 			this.Days .= Days, Statement := RegExReplace(SubStr(Statement, 1, Start - 1), KLLedgerPurge.NEW_DAY) . Word
@@ -466,10 +467,21 @@ class KLLedgerPurgeRows {
 	; What follows the last statement: a write that was cut, or comment lines. A change of day
 	; no transaction follows says that today.log starts from zero, and stays.
 	End(Rest) {
-		Last := this.Emptied . this.After . this.Days
+		Torn := this.Opening != "" && this.Batch != "" && (!this.Later || RegExMatch(Rest, KLLedgerPurge.NEW_DAY))
+			? this.Close("`nCOMMIT;") : ""
+		Last := Torn . this.Emptied . this.After . this.Days
 		if !this.Started || this.Later
 			return Last . this.Opening . this.Batch . Rest
 		return Last . this.DaysOf(this.Opening . Rest) . "`n"
+	}
+
+	; Ends the transaction being read.
+	; @param Ending {String} Its COMMIT.
+	Close(Ending) {
+		Whole := this.Opening . this.Batch . Ending, Stays := this.Batch != ""
+		IsPlace := RegExMatch(this.Opening, KLLedgerPurge.PLACE)
+		this.Opening := "", this.Batch := ""
+		return IsPlace ? this.Follow(Whole, Stays) : Stays ? this.Put(Whole) : ""
 	}
 
 	; One more transaction that tells a place: the emptied one before it is no longer the last.
