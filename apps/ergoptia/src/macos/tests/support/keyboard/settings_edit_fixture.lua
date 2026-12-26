@@ -106,6 +106,7 @@ end
 --- callback; without one the request is accepted and its terminal kept.
 local function record_regenerations(desk)
 	desk.terminals, desk.regenerate_answers, desk.regenerations = {}, {}, 0
+	desk.real_regenerate = desk.remap.regenerate
 	desk.remap.regenerate = function(on_done)
 		desk.regenerations = desk.regenerations + 1
 		desk.terminals[#desk.terminals + 1] = on_done
@@ -167,6 +168,22 @@ local function record_log(desk)
 	end
 end
 
+--- The upvalue a function closes over: a guard that every caller of today
+--- already satisfies is still exercised on the function that holds it.
+--- @param owner function
+--- @param wanted string
+--- @return integer index
+--- @return any value
+function M.upvalue(owner, wanted)
+	local index = 1
+	while true do
+		local name, value = debug.getupvalue(owner, index)
+		if name == nil then error("no upvalue " .. wanted) end
+		if name == wanted then return index, value end
+		index = index + 1
+	end
+end
+
 --- Wraps a loaded remap with the recorded ports.
 --- @param remap table keyboard.engine.
 --- @param calls table remap_transaction_fixture observations.
@@ -184,6 +201,15 @@ function M.desk(remap, calls)
 	function desk.outcomes()
 		local received = {}
 		return function(...) received[#received + 1] = table.pack(...) end, received
+	end
+	--- Puts the bridge in a state while a port is being asked, as its own
+	--- lifecycle would, and returns what puts it back.
+	function desk.force(name, value)
+		local owner = (name == "_running" or name == "_shutdown_requested") and remap.is_running
+			or remap.has_pending_settings_save
+		local index, before = M.upvalue(owner, name)
+		debug.setupvalue(owner, index, value)
+		return function() debug.setupvalue(owner, index, before) end
 	end
 	--- Gives the user their settings and forgets how they were written.
 	function desk.seed(changes)

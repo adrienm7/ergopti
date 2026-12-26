@@ -55,6 +55,9 @@ helpers.describe("restoring captured remap settings", function()
 			given.tap_hold_config[KEY].tap = "borrowed"
 			given.mod_combos_config[COMBO].tap = "borrowed"
 			helpers.assert_eq(desk.remap.snapshot_settings(), wanted, "the caller's table is not kept")
+			desk.regenerate_answers = { deploys }
+			desk.remap.restore_settings(wanted, function() error("the window closed") end)
+			helpers.assert_eq(desk.logged("error", LABEL, "the window closed"), 1)
 		end)
 	end)
 
@@ -168,6 +171,7 @@ helpers.describe("capturing the remap settings", function()
 	helpers.it("takes none before the bridge started, nor while it starts", function()
 		Fixture.with_desk(function(desk)
 			helpers.assert_nil(desk.remap.snapshot_settings())
+			helpers.assert_eq(desk.logged("error", "snapshot_settings"), 1, "the early call is named")
 			local variables = require("keyboard.adapters.karabiner.ke_variables")
 			local register, during = variables.set_recovery_observer, "never asked"
 			variables.set_recovery_observer = function(...)
