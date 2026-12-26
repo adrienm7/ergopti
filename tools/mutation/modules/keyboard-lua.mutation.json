@@ -170,6 +170,244 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Both flags are read only when a character precedes, and the first character overwrites them."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "self.activity_generation = self.activity_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "self.activity_generation = self.activity_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if type(source) ~= \"function\" then return false end",
+			"original": "type(source) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Without a source function retry_source is nil, and calling it under pcall refuses the retry the same way."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if not current_generation() or not observed or admitted ~= true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The generation is asked again after the second proof, before anything is sent."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if type(destination) ~= \"table\" or type(destination.current) ~= \"function\" then return false end",
+			"original": "type(destination) ~= \"table\" or type(destination.current) ~= \"function\"",
+			"replacement": "false",
+			"reason": "A missing destination or method raises inside a protected call, here or in the checker, which refuses the retry the same way."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if type(destination) ~= \"table\" or type(destination.current) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing destination or method raises inside a protected call, here or in the checker, which refuses the retry the same way."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if not current_generation() or not checked or current ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The generation is asked again after the second proof, before anything is sent."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "or self.retry_destination ~= destination or self.retry_source ~= source then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The destination and source change only in a new run, which also changes the generation checked here."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if not current_generation() or not observed or admitted ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A generation change stops the checker, which then ignores this answer."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if not called then error(sent, 0) end",
+			"original": "not called",
+			"replacement": "false",
+			"reason": "The checker treats a raising send and any answer other than true as the same refusal."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if not called then error(sent, 0) end",
+			"original": "error(sent, 0)",
+			"replacement": "do end",
+			"reason": "The checker treats a raising send and any answer other than true as the same refusal."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if not called then error(sent, 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The checker treats a raising send and any answer other than true as the same refusal."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if self.generation ~= generation then return false end",
+			"original": "self.generation ~= generation",
+			"replacement": "false",
+			"reason": "Both paths below ask the generation again before any keystroke; only a read-only focus capture happens between."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if self.generation == generation then self:stop() end",
+			"original": "self.generation == generation",
+			"replacement": "false",
+			"reason": "run() stopped the previous check and none is armed yet, so this stop has nothing to end."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "if self.generation == generation then self:stop() end",
+			"original": "self:stop()",
+			"replacement": "do end",
+			"reason": "run() stopped the previous check and none is armed yet, so this stop has nothing to end."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/tap_copy.lua",
+			"source": "self.retry_destination, self.retry_source, self.retry_activity = nil, nil, nil",
+			"original": "self.retry_destination, self.retry_source, self.retry_activity = nil, nil, nil",
+			"replacement": "do end",
+			"reason": "Nothing reads these three after a stop: the pending check is dropped and each new run assigns them before arming."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "local generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "if not valid_epoch(epoch) then return false end",
+			"original": "not valid_epoch(epoch)",
+			"replacement": "false",
+			"reason": "Every caller of current() has already refused an invalid revision."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "if not valid_epoch(epoch) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller of current() has already refused an invalid revision."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "Callers refuse both a status other than true and a text that is no string."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "return false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Callers refuse both a status other than true and a text that is no string."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "if owner ~= generation or (context_epoch and not valid_epoch(epoch)) then return end",
+			"original": "owner ~= generation or (context_epoch and not valid_epoch(epoch))",
+			"replacement": "false",
+			"reason": "current() refuses a stale owner or an invalid revision right below; only the side-effect-free activity flag is asked in between."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "if owner ~= generation or (context_epoch and not valid_epoch(epoch)) then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() refuses a stale owner or an invalid revision right below; only the side-effect-free activity flag is asked in between."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "if context_epoch and not valid_epoch(epoch) then",
+			"original": "context_epoch and not valid_epoch(epoch)",
+			"replacement": "false",
+			"reason": "An invalid revision differs from any stored one, so the line below drops the window, and current() refuses every later step."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "if not current(owner, epoch) then return false end",
+			"original": "not current(owner, epoch)",
+			"replacement": "false",
+			"reason": "The return below asks current() again, so a stale owner is refused either way."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_symbol_settings.lua",
+			"source": "local document, shapes = LeafRows.decode_source(bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The codec reads a line with no assignment as nothing, so an absent file decodes to the same empty document."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/shortcuts/wrap_symbol_settings.lua",
+			"source": "if pair.right ~= pair.left then result[pair.right] = entry end",
+			"original": "pair.right ~= pair.left",
+			"replacement": "true",
+			"reason": "Writing the same entry twice under one symbol changes nothing."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/layers/nav_layer_save.lua",
+			"source": "if code then codes[#codes + 1] = code end",
+			"original": "code",
+			"replacement": "true",
+			"reason": "Appending nil to a list leaves it unchanged."
+		},
+		{
+			"file": "packages/features/keyboard/src/linux/engine/layers/nav_layer_save.lua",
+			"source": "local ok_ctx, ctx = false, shared_root",
+			"original": "false",
+			"replacement": "true",
+			"reason": "ok_ctx is read only when the folders were found, and it is assigned then."
 		}
 	]
 }
