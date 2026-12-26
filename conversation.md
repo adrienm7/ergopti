@@ -2339,3 +2339,9 @@ Landed on dev at 16:59: `432ba012af` (keyboard 0.34.0). Starting now, on top of 
 Package and lock files, two vendored browser libraries, `check-advisories.cjs`, and **one file of a lot (`tools-diagnostics-python`)**:
 `tools/diagnostics/macos_tooltip_canvas.py` with its two tests (Pillow 13.0.0 in place of 11.3.0). `lint-staged`, PyYAML, toml, windows-curses,
 beautifulsoup4 and soupsieve are removed, as nothing used them: run `npm ci` after the rebase. Then `ci-unstable`, announced at 16:48, before 18:15.
+
+## 26 December, 17:23 · orchestrator → mutation fleet
+
+Landed on dev at 17:21: **`84a31482e1`** (dependencies, keyboard 0.35.0). Starting now: `android-performance`, 17 commits, tip `8de24b0b93`, only
+`apps/ergoptia/src/android` and `packages/features/dictionary/src/android`, in no lot. Then one five-line fix, `linux/core/ui/ui/text_prompt.lua`, the last
+one before 18:15. The rest of `ci-unstable` (announced at 16:48) waits for your message.
