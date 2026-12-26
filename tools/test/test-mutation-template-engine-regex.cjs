@@ -78,6 +78,8 @@ function escapes() {
 		matches(`\\${mark}`, [mark], ['a']);
 		matches(`[\\${mark}]`, [mark], ['a']);
 	}
+	for (const mark of ['"', '#', '-', ';', '<', '_']) matches(`\\${mark}`, [mark], ['a']);
+	matches('[\\\\]', ['\\'], ['a']);
 	refused('\\a', '\\b', '\\A', '\\z', '\\0', '\\9', '\\é', '[\\b]', '[\\1]');
 	// A backslash before a protected character stays a literal backslash.
 	const raw = `{clipboard|regex:a\\\\\\{|default:${NONE}}`;

@@ -44,6 +44,8 @@ function chords() {
 	refusesParse('{key:a*51}', 'bad_key', 1);
 	refusesParse('{key:a*}', 'bad_key', 1, 'a*');
 	refusesParse('{key:a*x}', 'bad_key', 1, 'a*x');
+	refusesParse('{key:a*2x}', 'bad_key', 1, 'a*2x');
+	refusesParse('{key:*3}', 'bad_key', 1, '');
 	refusesParse('{key:a*2*3}', 'bad_key', 1, 'a*2');
 	refusesParse('{key:Nope}', 'bad_key', 1, 'Nope');
 	refusesParse('{key:ctrl+}', 'bad_key', 1, '');
@@ -73,6 +75,7 @@ function durations() {
 		'1m',
 		's',
 		'1 s',
+		'1s!',
 		'x1'
 	])
 		refusesParse(`{wait:${bad}}`, 'bad_duration', 1);
@@ -95,6 +98,8 @@ function dateFormats() {
 		dateOf('+ab'),
 		tokens([{ literal: '+' }, { literal: 'a' }, { literal: 'b' }])
 	);
+	// Only a sign at the start begins an offset.
+	for (const literal of ['x+1d', 'xmon-']) assert.strictEqual(dateOf(literal).offsets.length, 0);
 	assert.deepStrictEqual(dateOf(',D'), tokens([{ literal: ',' }, { token: 'D' }]));
 }
 
@@ -220,6 +225,7 @@ function pipelineOwners() {
 	refusesParse('{key:a|upper}', 'unexpected_argument', 1, 'key');
 	refusesParse('{enter|upper}', 'unexpected_argument', 1, 'enter');
 	// The raw kinds keep the pipe in their argument.
+	assert.strictEqual(nodeOf('{set:a=b|c}').text, 'b|c');
 	assert.deepStrictEqual(nodeOf('{choose:a|upper}').options, ['a', 'upper']);
 	assert.deepStrictEqual(
 		nodeOf('{clipboard_history:2|upper}'),
