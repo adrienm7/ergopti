@@ -2,32 +2,44 @@
 
 Actions and workflows. Branch `mutation/actions-workflows-windows`. Tests: windows. Rules: [README.md](README.md).
 
-## Progress (26 December, 23:15 UTC, lot under way)
+## Progress (26 December, 23:45 UTC, lot under way)
 
-Branch actually used: `mutation/actions-workflows-windows-tests`. Scores below are the
-last intermediate reports; tests were added after several of them, so measure again.
+Branch: `mutation/actions-workflows-windows-tests`. All planned test files are written.
+**100 % is not reached nor proven**: the scores are intermediate reports, most taken
+before the latest tests, so measure again.
 
-| File                                                                                                                                         |      Mutants |                      Last score | Survived | Not judged |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | -----------: | ------------------------------: | -------: | ---------: |
-| `open_target.ahk`                                                                                                                            |          902 |                          98.1 % |       17 |          7 |
-| `take_note.ahk`                                                                                                                              |          611 |                          94.1 % |       36 |          2 |
-| `user_actions.ahk`                                                                                                                           |          862 |                          93.1 % |       59 |          8 |
-| `power_actions.ahk`                                                                                                                          |           57 |                          96.4 % |        2 |          0 |
-| `radio_actions.ahk`                                                                                                                          |           95 |                          88.2 % |       10 |          9 |
-| `window_placement.ahk`                                                                                                                       |          145 |                          95.8 % |        6 |          0 |
-| `ocr_capture.ahk`                                                                                                                            |          150 |                            98 % |        3 |          0 |
-| `ocr_capture_action.ahk`                                                                                                                     |           43 |                           100 % |        0 |          2 |
-| `speech_actions.ahk`                                                                                                                         |           56 |                          98.1 % |        1 |          3 |
-| `model.ahk`, `runner.ahk`, `interpreter.ahk`, `screen.ahk`, `step_value.ahk`, `mouse_control.ahk`, `brightness.ahk`, `screen_brightness.ahk` | 2,490 judged | 78.6 % (before their new tests) |      530 |         14 |
+| File                                                                                     | Mutants | Last score | Survived | Not judged |
+| ---------------------------------------------------------------------------------------- | ------: | ---------: | -------: | ---------: |
+| `open_target.ahk`                                                                        |     902 |     98.1 % |       17 |          7 |
+| `take_note.ahk`                                                                          |     611 |     94.1 % |       36 |          2 |
+| `user_actions.ahk`                                                                       |     862 |     93.1 % |       59 |          8 |
+| `power_actions.ahk` (the 2 left are equivalent)                                          |      57 |     96.4 % |        2 |          0 |
+| `window_placement.ahk` (the 6 left are equivalent)                                       |     145 |     95.8 % |        6 |          0 |
+| `radio_actions.ahk`                                                                      |      95 |     88.2 % |       10 |          9 |
+| `ocr_capture.ahk`                                                                        |     150 |       98 % |        3 |          0 |
+| `ocr_capture_action.ahk`                                                                 |      43 |      100 % |        0 |          2 |
+| `speech_actions.ahk`                                                                     |      56 |     98.1 % |        1 |          3 |
+| `system_actions.ahk` (partial, old tests only)                                           |     738 |          - |        - |        272 |
+| `model.ahk`, `runner.ahk`, `interpreter.ahk`, `screen.ahk`, `step_value.ahk` (old tests) |   2,490 |     78.6 % |      530 |         14 |
 
-Not measured yet: `actions.ahk`, `win.ahk`, `system_actions.ahk`, `effects.ahk`,
-`editor_host.ahk`, `program_actions.ahk`, `program_providers.ahk`. All have new tests.
-Equivalents: none listed yet. Bugs: none confirmed so far.
+Never measured: `actions.ahk`, `win.ahk`, `effects.ahk`, `editor_host.ahk`,
+`program_actions.ahk`, `program_providers.ahk`, `mouse_control.ahk`, `brightness.ahk`,
+`screen_brightness.ahk`. No equivalent is listed in the configuration yet; check each
+candidate with `--check-equivalents` before adding it.
 
-Resume: copy the configuration to a private `zz-private.mutation.json`, keep the tests
-of the file measured (the new ones are the `test_*` files this branch adds under
-`packages/features/shortcuts/tests/windows/unit/engine/`), then, one file at a time:
-`node tools/mutation/run.cjs tools/mutation/modules/zz-private.mutation.json --file=<path> --quick --mutant-budget=60`.
+Bugs fixed, each with a test seen red: `run_command` called `chcp` without a path;
+closing the workflow editor kept the « New workflow… » binding waiting (compare with
+the Linux fix of the lot `keyboard-linux` once it is pushed). Seen by reading only,
+not fixed: `runner.ahk` and the shared `runner.lua` may perform one step after a cancel
+that lands between `on_step` and `perform`.
+
+Resume, one file at a time:
+
+1. Copy the configuration to a private `zz-private.mutation.json`; add to its tests the
+   `test_*` files this branch adds under
+   `packages/features/shortcuts/tests/windows/unit/engine/` and the existing gesture
+   tests of the system actions (`packages/features/gestures/tests/windows/unit/engine/`).
+2. `node tools/mutation/run.cjs tools/mutation/modules/zz-private.mutation.json --file=<path> --quick --mutant-budget=600`.
 
 ## Work to do
 
