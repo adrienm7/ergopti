@@ -185,6 +185,14 @@ jobs:
           npx --no-install guidepup setup --ci
           npx --no-install guidepup install voiceover
 
+      # macOS opens Quick Note when the pointer, which VoiceOver moves, reaches the
+      # bottom right corner: its dialog then took the end of a window's walk.
+      - name: Turn the Quick Note screen corner off
+        run: |
+          defaults write com.apple.dock wvous-br-corner -int 1
+          defaults write com.apple.dock wvous-br-modifier -int 0
+          killall Dock
+
       - name: Install Chromium
         run: npx --no-install playwright install chromium
 

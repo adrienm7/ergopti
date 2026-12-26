@@ -21,12 +21,12 @@
 local M = {}
 
 local FUNCTIONS = { round = 1, floor = 1, ceil = 1, abs = 1, sqrt = 1, min = 0, max = 0 }
-local DECIMALS_SCALE = 1e10
 local DECIMALS = 10
 -- A double holds this many digits faithfully: past them the decimals are noise
 -- (1234567.89 printed with ten decimals reads 1234567.8899999999).
 local SIGNIFICANT_DIGITS = 15
-local INTEGRAL_FLOOR = 2 ^ 52
+-- From this magnitude on, a double holds no half to round with.
+local ROUNDING_CEILING = 2 ^ 52
 
 
 
@@ -191,15 +191,15 @@ end
 --- @param integer_max number Below it an integral result prints without decimals (registry limits.calc_integer_max).
 --- @return string
 local function format(value, integer_max)
-	-- From 2^52 on a double holds no decimals, and rounding them would only blur it.
-	local rounded = value
-	if math.abs(value) < INTEGRAL_FLOOR then rounded = math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE end
+	local integer_digits = #string.format("%.0f", math.floor(math.abs(value)))
+	local decimals = math.max(0, math.min(DECIMALS, SIGNIFICANT_DIGITS - integer_digits))
+	-- Half up at the last decimal kept, the same text as AutoHotkey and JavaScript.
+	local scale, rounded = 10 ^ decimals, value
+	if math.abs(value) < ROUNDING_CEILING then rounded = math.floor(value * scale + 0.5) / scale end
 	if rounded == 0 then return "0" end
 	if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then
 		return string.format("%.0f", rounded)
 	end
-	local integer_digits = #string.format("%.0f", math.floor(math.abs(rounded)))
-	local decimals = math.max(0, math.min(DECIMALS, SIGNIFICANT_DIGITS - integer_digits))
 	local text = string.format("%." .. decimals .. "f", rounded)
 	if decimals == 0 then return text end
 	return (text:gsub("0+$", ""):gsub("%.$", ""))

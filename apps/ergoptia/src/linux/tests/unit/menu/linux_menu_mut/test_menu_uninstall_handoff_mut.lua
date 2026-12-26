@@ -253,6 +253,13 @@ helpers.describe("uninstall handoff: the folders erasing names", function()
 		end)
 	end)
 
+	helpers.it("removes a folder named twice where it was first named (menu-mut)", function()
+		with_uninstall(function(Uninstall)
+			local found = Uninstall.data_locations(folders("/a", "/b", "/l", "/a", "/c"))
+			helpers.assert_eq(table.concat(found.folders, ","), "/a,/b,/l,/c")
+		end)
+	end)
+
 	helpers.it("refuses any folder that is not an absolute string, blaming the caller (menu-mut)", function()
 		with_uninstall(function(Uninstall)
 			local good = { "/a", "/b", "/c", "/d", "/e" }

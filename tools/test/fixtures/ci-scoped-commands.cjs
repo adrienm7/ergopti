@@ -12,6 +12,7 @@
 'use strict';
 
 const COMMON_DISPATCH = [
+	'set -euo pipefail',
 	'case "$SUITE" in',
 	'    js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;',
 	'    properties) npm run test:properties ;;',

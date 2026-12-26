@@ -40,11 +40,11 @@ var HOTSTRING_TEMPLATE = (function () {
 	const NAME_PATTERN = /^[A-Za-z0-9_]+$/;
 	const WORKFLOW_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 	const MILLISECONDS_PER_SECOND = 1000;
-	const DECIMALS_SCALE = 1e10;
 	const DECIMALS = 10;
 	// A double holds this many digits faithfully: past them the decimals are noise.
 	const SIGNIFICANT_DIGITS = 15;
-	const INTEGRAL_FLOOR = 2 ** 52;
+	// From this magnitude on, a double holds no half to round with.
+	const ROUNDING_CEILING = 2 ** 52;
 	const EXPONENT_FLOOR = 1e21;
 	const FILTERABLE_FAMILY = new Set(['text', 'time', 'generators']);
 	const ACTIONS = new Set([
@@ -660,15 +660,14 @@ var HOTSTRING_TEMPLATE = (function () {
 		Math.abs(value) < EXPONENT_FLOOR ? value.toFixed(decimals) : BigInt(value).toString();
 
 	function formatNumber(value, integerMax) {
-		// From 2^52 on a double holds no decimals, and rounding them would only blur it.
+		const digits = fixed(Math.floor(Math.abs(value)), 0).length;
+		const decimals = Math.max(0, Math.min(DECIMALS, SIGNIFICANT_DIGITS - digits));
+		// Half up at the last decimal kept, the same text as AutoHotkey and Lua.
+		const scale = 10 ** decimals;
 		const rounded =
-			Math.abs(value) < INTEGRAL_FLOOR
-				? Math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE
-				: value;
+			Math.abs(value) < ROUNDING_CEILING ? Math.floor(value * scale + 0.5) / scale : value;
 		if (rounded === 0) return '0';
 		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax) return fixed(rounded, 0);
-		const integerDigits = fixed(Math.floor(Math.abs(rounded)), 0).length;
-		const decimals = Math.max(0, Math.min(DECIMALS, SIGNIFICANT_DIGITS - integerDigits));
 		const text = fixed(rounded, decimals);
 		return text.includes('.') ? text.replace(/0+$/, '').replace(/\.$/, '') : text;
 	}

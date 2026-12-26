@@ -74,11 +74,18 @@ function numberFunctions(mutated, files) {
 	);
 }
 
+/**
+ * A file without the test files it includes: run_all.ahk names every one, and a
+ * test runs beside its own few, so a new test elsewhere changes nothing for it.
+ */
+const withoutTestList = (text) => text.replace(/^#Include (?:unit|meta)\/\S+\r?\n/gm, '');
+
 /** The state of each test file with everything it runs beside. */
 function hashFiles(suite, chosen, runner) {
 	const texts = new Map();
 	const textHash = (file) => {
-		if (!texts.has(file)) texts.set(file, digest(read(path.posix.join(suite, file))));
+		if (!texts.has(file))
+			texts.set(file, digest(withoutTestList(read(path.posix.join(suite, file)))));
 		return texts.get(file);
 	};
 	return new Map(
@@ -232,4 +239,4 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each, quick })
 	return new AhkLane({ ...parts, sources, coverage, tree, quick });
 }
 
-module.exports = { openAhkLane, stagesOf };
+module.exports = { openAhkLane, stagesOf, withoutTestList };

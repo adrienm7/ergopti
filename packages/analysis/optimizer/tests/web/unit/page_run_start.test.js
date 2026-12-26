@@ -333,8 +333,61 @@ test('while its text loads, a second click asks for nothing more', async () => {
 	await settle();
 	assert.deepEqual(asked, ['fr_swann']);
 	assert.deepEqual(status(page), { text: LOADING, error: false });
-	assert.deepEqual(launch(page), IDLE);
+	assert.deepEqual(launch(page), RUNNING);
 	assert.equal(page.workers.length, 0);
+});
+
+test('a text that never comes can be stopped, and another searched', async () => {
+	const loads = [];
+	const page = open({
+		before: corporaFrom(
+			(id, give) => new Promise((resolve, reject) => loads.push({ give, resolve, reject }))
+		)
+	});
+	page.$('lo-run').focus();
+	page.$('lo-run').click();
+	assert.deepEqual(launch(page), { ...RUNNING, focus: 'lo-stop' });
+	page.$('lo-stop').click();
+	assert.deepEqual(launch(page), { ...IDLE, focus: 'lo-run' });
+	assert.deepEqual(status(page), { text: READY('30'), error: false });
+	change(page.$('lo-seconds'), '45');
+	assert.equal(status(page).text, READY('45'));
+
+	change(page.$('lo-corpus'), 'custom');
+	change(page.$('lo-text'), TEXT);
+	await run(page);
+	assert.equal(page.workers.length, 2);
+	assert.equal(request(page).start.id, 'azerty');
+	const during = [launch(page), status(page)];
+	// The text given up arrives, or fails, during the other search.
+	loads[0].give();
+	loads[0].resolve();
+	await settle();
+	assert.equal(page.workers.length, 2);
+	assert.deepEqual([launch(page), status(page)], during);
+});
+
+test('a text given up that fails late says nothing and stops nothing', async () => {
+	const loads = [];
+	const page = open({
+		before: corporaFrom(
+			(id, give) => new Promise((resolve, reject) => loads.push({ give, resolve, reject }))
+		)
+	});
+	page.$('lo-run').click();
+	page.$('lo-stop').click();
+	page.$('lo-run').click();
+	loads[0].reject(Object.assign(new Error('late'), { code: 'text_missing' }));
+	await settle();
+	assert.deepEqual(status(page), { text: LOADING, error: false });
+	assert.deepEqual(launch(page), RUNNING, 'the second launch still loads');
+	assert.deepEqual(page.logs.error, []);
+	page.$('lo-run').click();
+	assert.equal(loads.length, 2, 'and is still the only one');
+	loads[1].give();
+	loads[1].resolve();
+	await settle();
+	assert.equal(page.workers.length, 2);
 });
 
 test('a text the page has read is not asked for again', async () => {
@@ -377,7 +430,7 @@ test('a text that fails to load is said with Try again, which searches', async (
 
 	fails = false;
 	page.$('lo-retry').click();
-	assert.deepEqual(launch(page), { ...IDLE, focus: 'lo-run' }, 'Optimize while it loads');
+	assert.deepEqual(launch(page), { ...RUNNING, focus: 'lo-stop' }, 'Stop while it loads');
 	assert.deepEqual(status(page), { text: LOADING, error: false });
 	await settle();
 	assert.deepEqual(launch(page), { ...RUNNING, focus: 'lo-stop' });

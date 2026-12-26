@@ -165,7 +165,7 @@ async function walkTarget(reader, page, target) {
 
 	const headings = await walkMoves(() => reader.nextHeading(), maxMoves('headings'));
 	spoken += headings.spoken;
-	problems.headings = phrases.headingProblems(headings.phrases, outline.headings);
+	problems.headings = phrases.headingProblems(headings.phrases, outline.headings, reader.name);
 	heard.headings = headings.phrases;
 	heard.ends = { headings: headings.end };
 

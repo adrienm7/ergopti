@@ -71,7 +71,8 @@ local function doubles(world, logger)
 			return false, "EEXIST"
 		end },
 		["core.i18n.engine.i18n"] = { get = function(key) return key == "log_export.done" and "saved %s" or "T:" .. key end },
-		["core.logger.engine.sink"] = { log_dir = function() return "/l" end },
+		["core.logger.engine.sink"] = { log_dir = function() return "/l" end,
+			capture_redactor = function() return function(line) return line end end },
 		["settings.engine.paths"] = { default_logs_dir = function() return "/d" end,
 			account_home = function() return world.home end },
 		["metrics.engine.maintenance"] = { downloads_dir = function(getenv)

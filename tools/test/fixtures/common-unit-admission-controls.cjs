@@ -431,42 +431,6 @@ async function run() {
 		value.run.conclusion = null;
 		return value;
 	};
-	const admitted = await receiveUnit(inventory, actualEnv, reader(model()).readApi, null);
-	assert.equal(admitted.result, null);
-	assert.equal(Object.keys(admitted.selected).length, 6);
-	controls++;
-	// A completed lot whose writer step record still reads "pending" is re-read,
-	// not refused, and stays refused when the record never completes (run 39785389458).
-	const laggingReader = (lagReads) => {
-		const base = reader(model()).readApi;
-		let jobReads = 0;
-		return (endpoint) => {
-			const value = base(endpoint);
-			if (!/\/jobs\?/.test(endpoint) || ++jobReads > lagReads) return value;
-			for (const job of value.jobs)
-				for (const step of job.steps || [])
-					if (step.name.startsWith('Run shared')) {
-						step.status = 'pending';
-						step.conclusion = null;
-					}
-			return value;
-		};
-	};
-	const pauses = [];
-	const recordPause = async (ms) => {
-		pauses.push(ms);
-	};
-	const caughtUp = await receiveUnit(inventory, actualEnv, laggingReader(2), null, recordPause);
-	assert.equal(Object.keys(caughtUp.selected).length, 6);
-	assert.deepEqual(pauses, [10000, 10000], 'each lagging observation waits once before a re-read');
-	controls++;
-	pauses.length = 0;
-	await assert.rejects(
-		() => receiveUnit(inventory, actualEnv, laggingReader(Infinity), null, recordPause),
-		/missing or failed Unit writer/
-	);
-	assert.equal(pauses.length, 17, 'a writer that never completes is refused after eighteen reads');
-	controls++;
 	const singleInventory = {
 		...inventory,
 		checks: inventory.features.map((feature, index) => ({
@@ -522,11 +486,48 @@ async function run() {
 				duration_ms: 2
 			}
 		]);
-	assert.equal(
-		(await receiveUnit(singleInventory, actualEnv, reader(model()).readApi, evidence)).result
-			.checks,
-		3
+	const admitted = await receiveUnit(singleInventory, actualEnv, reader(model()).readApi, evidence);
+	assert.equal(admitted.result.checks, 3);
+	controls++;
+	assert.equal(Object.keys(admitted.selected).length, 6);
+	controls++;
+	// A completed lot whose writer step record still reads "pending" is re-read,
+	// not refused, and stays refused when the record never completes (run 39785389458).
+	const laggingReader = (lagReads) => {
+		const base = reader(model()).readApi;
+		let jobReads = 0;
+		return (endpoint) => {
+			const value = base(endpoint);
+			if (!/\/jobs\?/.test(endpoint) || ++jobReads > lagReads) return value;
+			for (const job of value.jobs)
+				for (const step of job.steps || [])
+					if (step.name.startsWith('Run shared')) {
+						step.status = 'pending';
+						step.conclusion = null;
+					}
+			return value;
+		};
+	};
+	const pauses = [];
+	const recordPause = async (ms) => {
+		pauses.push(ms);
+	};
+	const caughtUp = await receiveUnit(
+		singleInventory,
+		actualEnv,
+		laggingReader(2),
+		evidence,
+		recordPause
 	);
+	assert.equal(Object.keys(caughtUp.selected).length, 6);
+	assert.deepEqual(pauses, [10000, 10000], 'each lagging observation waits once before a re-read');
+	controls++;
+	pauses.length = 0;
+	await assert.rejects(
+		() => receiveUnit(singleInventory, actualEnv, laggingReader(Infinity), evidence, recordPause),
+		/missing or failed Unit writer/
+	);
+	assert.equal(pauses.length, 17, 'a writer that never completes is refused after eighteen reads');
 	controls++;
 	const stale = evidence();
 	stale[0][0].ci_run_attempt = '1';

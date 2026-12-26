@@ -225,6 +225,8 @@ var LAYOUT_ANALYSIS = (function () {
 	// keys, on AltGr and behind a dead key all stay; more never occur in the
 	// library and would multiply the cost of the choice.
 	const MAX_WAYS = 4;
+	// Counts that add up to a total leave at most this share of it, by rounding.
+	const COUNT_ROUNDING = 1e-9;
 	// Sets of touched symbols whose closure a rule graph keeps (touchedClosure):
 	// every pair of a search's movable units (about 45 on a letter layout) fits,
 	// and a few megabytes bound what a longer stream of distinct changes holds.
@@ -628,10 +630,7 @@ var LAYOUT_ANALYSIS = (function () {
 			for (const [name, modifier] of Object.entries(modifiers))
 				for (const side of ['for_left_hand', 'for_right_hand'])
 					for (const code of modifier[side])
-						if (
-							!(modifier.tap_keys || []).includes(code) &&
-							(layout.rows[code] || []).some((cell) => cell !== null)
-						)
+						if (!(modifier.tap_keys || []).includes(code) && typesOn(layout, code))
 							fail(`types on ${code}, which holds its modifier ${name}`);
 		};
 		if (checkedLevels.has(levels) && checkedLevels.get(levels) === modifiers) {
@@ -666,8 +665,8 @@ var LAYOUT_ANALYSIS = (function () {
 		const ids = new Set();
 		const used = new Set();
 		levels.forEach((level, i) => {
-			if (!level || !LEVEL_NAME.test(level.id) || ids.has(level.id))
-				fail(`level ${i} has no id of its own`);
+			const named = level && typeof level.id === 'string' && LEVEL_NAME.test(level.id);
+			if (!named || ids.has(level.id)) fail(`level ${i} has no id of its own`);
 			ids.add(level.id);
 			if (level.shift !== undefined && typeof level.shift !== 'boolean')
 				fail(`level ${level.id}: shift is true or false`);
@@ -844,7 +843,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @throws {Error} On a malformed layout.
 	 */
 	function layoutFromRows(layout) {
-		if (!layout || typeof layout.id !== 'string' || typeof layout.rows !== 'object')
+		if (!layout || typeof layout.id !== 'string' || !layout.rows || typeof layout.rows !== 'object')
 			throw new Error('layout_analysis: a layout needs an id and rows');
 		const levels = checkLevels(layout);
 		const width = levels ? levels.length : LAYER_IDS.length;
@@ -923,8 +922,6 @@ var LAYOUT_ANALYSIS = (function () {
 				const cell = cells[layer];
 				if (!cell || cell.text !== undefined) continue;
 				const action = source.actions[cell.dead.action];
-				// The state the key enters from none names it; without one it is not a dead key.
-				if (!action || !action.none || !action.none.next) continue;
 				for (const [state, when] of Object.entries(action)) {
 					if (state === 'none') continue;
 					const rule = when.output ? when.output : when.next ? { dead: when.next } : null;
@@ -964,7 +961,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {string[]} KeyboardEvent codes.
 	 */
 	function heldCodesOf(layout) {
-		return heldCodes().filter((code) => !(layout.rows[code] || []).some((cell) => cell !== null));
+		return heldCodes().filter((code) => !typesOn(layout, code));
 	}
 
 	/**
@@ -1132,6 +1129,14 @@ var LAYOUT_ANALYSIS = (function () {
 		return true;
 	}
 
+	/** Whether offerWay would add a way to this list, or replace one of it. */
+	function betters(list, candidate) {
+		if (!list) return true;
+		const held = list.find((way) => sameWayKeys(way, candidate));
+		if (held) return betterWay(candidate, held);
+		return list.length < MAX_WAYS || betterWay(candidate, list[MAX_WAYS - 1]);
+	}
+
 	/** Array a then array b, in a new array: Array#concat without its generic, slower path. */
 	function joined(a, b) {
 		const out = a.slice();
@@ -1139,18 +1144,18 @@ var LAYOUT_ANALYSIS = (function () {
 		return out;
 	}
 
-	/** Way a then way b; state: the dead state a enters, or null for two characters in a row. */
-	function joinWays(a, b, state) {
+	/** Way a then way b, for two characters in a row. */
+	function joinWays(a, b) {
 		return {
 			keys: joined(a.keys, b.keys),
 			layers: joined(a.layers, b.layers),
 			shift: a.shift + b.shift,
 			altgr: a.altgr + b.altgr,
 			held: joinHeld(a.held, b.held),
-			dead: state !== null || a.dead || b.dead,
+			dead: a.dead || b.dead,
 			cost: a.cost + b.cost,
-			level: state === null ? b.level : `${state}/${b.level}`,
-			state: state === null ? b.state : state
+			level: b.level,
+			state: b.state
 		};
 	}
 
@@ -1223,6 +1228,20 @@ var LAYOUT_ANALYSIS = (function () {
 		return board.hand[k] === 0 && f !== LEFT_THUMB && f !== RIGHT_THUMB ? 0 : 1;
 	}
 
+	/**
+	 * Whether a key can be typed on a level: the board has a key for each of
+	 * the level's modifiers, and none is this key itself (a tap-hold key would
+	 * have to hold for itself).
+	 * @param {object} levels - From levelTable().
+	 * @param {object} board - From keyboard().
+	 * @param {number} k - The key's index.
+	 * @param {number} layer - The level's index.
+	 */
+	function reachesLevel(levels, board, k, layer) {
+		const held = levels.held[layer][heldSide(board, k)];
+		return held !== null && !held.includes(k);
+	}
+
 	/** The held keys of way a then way b, sharing an array when one holds none. */
 	function joinHeld(a, b) {
 		if (b.length === 0) return a;
@@ -1293,8 +1312,6 @@ var LAYOUT_ANALYSIS = (function () {
 	// way it keeps, into a table every young way's entry stays in until a full
 	// collection.
 	const WAY_TIME = Symbol('wayTime');
-	// Passes a partial compile may take before it gives up and compiles whole.
-	const PARTIAL_PASS_LIMIT = 4 * MAX_DEAD_DEPTH;
 	// No key changed (planTyping's from.changed when the compile is the same).
 	const NO_KEYS = new Set();
 
@@ -1312,10 +1329,9 @@ var LAYOUT_ANALYSIS = (function () {
 		return 0;
 	}
 
-	/** Whether two ways on the same keys read alike (labels, levels, flags). */
+	/** Whether two ways one rule makes on the same keys read alike (label, levels). */
 	function sameLabels(a, b) {
-		if (a.level !== b.level || a.state !== b.state) return false;
-		if (a.terminated !== b.terminated || a.width !== b.width) return false;
+		if (a.level !== b.level) return false;
 		for (let i = 0; i < a.layers.length; i++) if (a.layers[i] !== b.layers[i]) return false;
 		return true;
 	}
@@ -1364,8 +1380,8 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	/**
-	 * Fills in a joined way of a partial compile (followRules) as joinWays
-	 * would, once offerTimed may keep it: its levels, its label, the thumb
+	 * Fills in a joined way of a partial compile (followRules) as a whole one
+	 * does, once offerTimed may keep it: its levels, its label, the thumb
 	 * that closes it (terminated) and the characters it types (width).
 	 * @param {object} way - keys, shift, altgr, dead, cost and state set.
 	 * @param {{p: object, t: object, width: number}} time - Its prefix and tail.
@@ -1418,8 +1434,8 @@ var LAYOUT_ANALYSIS = (function () {
 		const count = order === null ? rules.length : order.length;
 		// By position in the order: each rule is in it once.
 		const lastPass = new Array(count);
-		const passes = partial ? PARTIAL_PASS_LIMIT : MAX_DEAD_DEPTH;
-		for (let depth = 0; depth < passes; depth++) {
+		// A partial compile ends by itself: every offer it makes betters a list.
+		for (let depth = 0; partial || depth < MAX_DEAD_DEPTH; depth++) {
 			let changed = false;
 			for (let i = 0; i < count; i++) {
 				const r = order === null ? i : order[i];
@@ -1448,12 +1464,14 @@ var LAYOUT_ANALYSIS = (function () {
 					map = texts;
 					target = rule.outText;
 				}
+				// The lists as the rule finds them: what it adds to its own tails is
+				// read on the next pass, whichever prefix added it (readablePass).
+				const ends = tails.slice();
 				for (const prefix of prefixes.slice())
-					for (const tail of tails.slice()) {
+					for (const tail of ends) {
 						if (partial) {
 							// A partial compile settles a tie of keys on the labels too (offerTimed).
 							const d = Math.max(readablePass(prefix, r), readablePass(tail, r));
-							if (d >= MAX_DEAD_DEPTH) continue;
 							// Built in full only when offerTimed keeps it or compares labels.
 							const candidate = {
 								keys: joined(prefix.keys, tail.keys),
@@ -1466,6 +1484,12 @@ var LAYOUT_ANALYSIS = (function () {
 								level: null,
 								state: rule.state
 							};
+							if (d >= MAX_DEAD_DEPTH) {
+								// A whole compile never makes this offer, and may keep in its
+								// place one made from a way replaced since, unknown here.
+								if (betters(map.get(target), candidate)) return false;
+								continue;
+							}
 							const time = {
 								d,
 								r,
@@ -1527,6 +1551,14 @@ var LAYOUT_ANALYSIS = (function () {
 		return core;
 	}
 
+	/** How many characters some ways type, those of the texts included. */
+	function distinctChars(ways, texts) {
+		const extra = new Set();
+		for (const text of texts.keys())
+			for (const char of textPoints(text)) if (!ways.has(char)) extra.add(char);
+		return ways.size + extra.size;
+	}
+
 	/**
 	 * The distinct characters, the substitutes and the cheapest way of each
 	 * character, from the ways before the substitutes.
@@ -1535,18 +1567,14 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {{ways, texts, best, distinct}} As compileWays.
 	 */
 	function finishWays(ways, texts) {
-		let distinct = ways.size;
-		const extra = new Set();
-		for (const text of texts.keys())
-			for (const char of textPoints(text)) if (!ways.has(char)) extra.add(char);
-		distinct += extra.size;
+		const distinct = distinctChars(ways, texts);
 		// A typographic character the layout lacks is typed as its plain form; a
 		// copy, so the plain character's own way stays unmarked.
 		for (const [fancy, plain] of Object.entries(data().model.substitutions)) {
 			if (ways.has(fancy)) continue;
 			const parts = textPoints(plain).map((c) => ways.get(c));
 			if (parts.some((part) => !part)) continue;
-			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b, null));
+			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b));
 			ways.set(fancy, [Object.assign({}, way, { substituted: true })]);
 		}
 		const best = new Map();
@@ -1565,14 +1593,14 @@ var LAYOUT_ANALYSIS = (function () {
 	 * whose base letter was, are counted again.
 	 * @param {object} previous - The finishWays() result of the core before.
 	 * @param {object} core - From compileCoreFrom(), with changedChars.
-	 * @param {{ways, best}} [spares] - spareMaps() a score session writes the
+	 * @param {{ways, best}} spares - spareMaps() a score session writes the
 	 *   finished maps into, instead of copies of the previous ones.
 	 * @returns {object} As finishWays, plus changed: the characters whose
 	 *   lists may differ from previous.ways.
 	 */
 	function finishWaysFrom(previous, core, spares) {
-		const ways = spares ? spares.ways.copyOf(previous.ways) : new Map(previous.ways);
-		const best = spares ? spares.best.copyOf(previous.best) : new Map(previous.best);
+		const ways = spares.ways.copyOf(previous.ways);
+		const best = spares.best.copyOf(previous.best);
 		const changed = new Set(core.changedChars);
 		const substitutions = substitutionParts();
 		// The previous substitutes leave (a cell's own list is never a substitute).
@@ -1593,25 +1621,19 @@ var LAYOUT_ANALYSIS = (function () {
 				best.delete(char);
 			}
 		}
-		let distinct = core.ways.size;
-		const extra = new Set();
-		for (const text of core.texts.keys())
-			for (const char of textPoints(text)) if (!core.ways.has(char)) extra.add(char);
-		distinct += extra.size;
+		const distinct = distinctChars(core.ways, core.texts);
 		for (const [fancy, plain] of substitutions) {
 			if (ways.has(fancy)) continue;
 			const parts = plain.map((c) => ways.get(c));
 			if (parts.some((part) => !part)) continue;
-			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b, null));
+			const way = parts.map((list) => list[0]).reduce((a, b) => joinWays(a, b));
 			const list = [Object.assign({}, way, { substituted: true })];
 			ways.set(fancy, list);
 			best.set(fancy, list[0]);
 			changed.add(fancy);
 		}
-		if (spares) {
-			spares.ways.mark(changed);
-			spares.best.mark(changed);
-		}
+		spares.ways.mark(changed);
+		spares.best.mark(changed);
 		const out = { ways, texts: core.texts, best, distinct, changed };
 		if (!previous.accents) previous.accents = accentCounts(previous.ways);
 		let { accented, mnemonic } = previous.accents;
@@ -1837,10 +1859,13 @@ var LAYOUT_ANALYSIS = (function () {
 			const T = codePoints(rule.text);
 			const C = rule.after === null ? [] : codePoints(rule.after);
 			const L = T.length;
-			let m = estimate(C.concat(T));
+			const whole = estimate(C.concat(T));
+			let m = whole;
 			if (rule.after === null)
 				for (const other of rule.others) m -= estimate(codePoints(other).concat(T));
-			if (!(m > 0.5)) return;
+			// What the other rules leave, but for a rounding: a share of the count,
+			// since a blend of texts counts in parts of an occurrence.
+			if (!(m > whole * COUNT_ROUNDING)) return;
 			const S = rule.text + CONTEXT_SEP + 't' + index;
 			tokens.set(S, { text: rule.text, keys: rule.keys });
 			const W = C.concat(T);
@@ -1989,14 +2014,13 @@ var LAYOUT_ANALYSIS = (function () {
 				: { token: t + CONTEXT_SEP + keys.join(','), keys };
 		};
 		const classMemo = new Map();
-		const tokenOf = (t, before) => {
+		// The token of t after some tokens: a text's (textTokenTable) reads as the text it types.
+		const tokenOf = (t, ...known) => {
+			const before = known.map((token) => token.split(CONTEXT_SEP)[0]).join('');
 			const memoKey = t + TOKEN_SEP + before;
-			let token = classMemo.get(memoKey);
-			if (token !== undefined) return token;
-			const found = classify(t, before);
-			token = found.token;
-			if (found.keys !== null && !tokens.has(token))
-				tokens.set(token, { char: t, keys: found.keys });
+			if (classMemo.has(memoKey)) return classMemo.get(memoKey);
+			const { token, keys } = classify(t, before);
+			if (keys !== null && !tokens.has(token)) tokens.set(token, { char: t, keys });
 			classMemo.set(memoKey, token);
 			return token;
 		};
@@ -2018,6 +2042,11 @@ var LAYOUT_ANALYSIS = (function () {
 			return Array.from(counts, ([token, n]) => [token, n / total]);
 		};
 		const add = (counts, token, n) => counts.set(token, (counts.get(token) || 0) + n);
+		// What a count leaves to the token with nothing known before it, but for a rounding.
+		const addRest = (counts, token, rest, whole) => {
+			if (rest > whole * COUNT_ROUNDING) add(counts, token, rest);
+			else if (counts.size === 0) add(counts, token, 1);
+		};
 		// The tokens t is after p (one token known before it), from the triples.
 		const givenMemo = new Map();
 		const given = (p, t) => {
@@ -2026,13 +2055,13 @@ var LAYOUT_ANALYSIS = (function () {
 			let dist = givenMemo.get(key);
 			if (dist) return dist;
 			const counts = new Map();
-			let rest = bi.get(key) || 0;
+			const n = bi.get(key) || 0;
+			let rest = n;
 			for (const [y, m] of triBefore.get(key) || []) {
-				add(counts, tokenOf(t, y + p), m);
+				add(counts, tokenOf(t, y, p), m);
 				rest -= m;
 			}
-			// The pairs with nothing before p.
-			if (rest > 0 || counts.size === 0) add(counts, tokenOf(t, p), Math.max(rest, 1));
+			addRest(counts, tokenOf(t, p), rest, n);
 			givenMemo.set(key, (dist = normal(counts)));
 			return dist;
 		};
@@ -2048,11 +2077,10 @@ var LAYOUT_ANALYSIS = (function () {
 				for (const [token, share] of given(p, t)) add(counts, token, m * share);
 				rest -= m;
 			}
-			if (rest > 0 || counts.size === 0) add(counts, tokenOf(t, ''), Math.max(rest, 1));
+			addRest(counts, tokenOf(t), rest, total);
 			anyMemo.set(t, (dist = normal(counts)));
 			return dist;
 		};
-		const uniCount = new Map(table.uni.map(([t, n]) => [t, n]));
 		const uni = [];
 		for (const entry of table.uni) {
 			const [t, n] = entry;
@@ -2071,19 +2099,16 @@ var LAYOUT_ANALYSIS = (function () {
 			if (dist) return dist;
 			const n = bi.get(key) || 0;
 			const before = triBefore.get(key) || [];
-			// Tables cut to their most frequent n-grams may hold more triples than their pair.
-			let known = 0;
-			for (const [, m] of before) known += m;
-			const scale = known > n ? n / known : 1;
 			const parts = new Map();
+			// Tables cut to their most frequent n-grams may hold more triples than their
+			// pair, or no pair at all: the shares are those of the triples then.
 			let rest = n;
 			for (const [x, m] of before) {
-				const tb = tokenOf(b, x + a);
-				for (const [ta, share] of given(x, a)) add(parts, pairKey(ta, tb), m * scale * share);
-				rest -= m * scale;
+				const tb = tokenOf(b, x, a);
+				for (const [ta, share] of given(x, a)) add(parts, pairKey(ta, tb), m * share);
+				rest -= m;
 			}
-			if (rest > 0 || parts.size === 0)
-				add(parts, pairKey(tokenOf(a, ''), tokenOf(b, a)), Math.max(rest, 1));
+			addRest(parts, pairKey(tokenOf(a), tokenOf(b, a)), rest, n);
 			pairMemo.set(key, (dist = normal(parts)));
 			return dist;
 		};
@@ -2103,7 +2128,7 @@ var LAYOUT_ANALYSIS = (function () {
 				triOut.push(entry);
 				continue;
 			}
-			const tc = tokenOf(c, a + b);
+			const tc = tokenOf(c, a, b);
 			const dist = pairTokens(a, b).map(([key, share]) => [key + TOKEN_SEP + tc, share]);
 			if (same(dist, entry, 3)) triOut.push(entry);
 			else for (const [key, share] of dist) triOut.push(key.split(TOKEN_SEP).concat([n * share]));
@@ -2194,18 +2219,22 @@ var LAYOUT_ANALYSIS = (function () {
 		return closure;
 	}
 
-	/** Whether two cells (or dead-key rule results) are alike: null and undefined are no cell. */
+	/** Whether two cells (or dead-key rule results) are alike: the same text, state or nothing. */
 	function sameCell(a, b) {
-		if (a === b) return true;
-		if (a === undefined || b === undefined)
-			return (a === undefined ? null : a) === (b === undefined ? null : b);
-		return (
-			a !== null &&
-			b !== null &&
-			typeof a === 'object' &&
-			typeof b === 'object' &&
-			a.dead === b.dead
-		);
+		return a === b || (isDeadCell(a) && isDeadCell(b) && a.dead === b.dead);
+	}
+
+	/** Whether a cell (or a dead-key rule result) is a dead state. */
+	const isDeadCell = (cell) => cell !== null && typeof cell === 'object';
+
+	/** The keys of two layouts' rows, or the entries of two tables, those of the first first. */
+	const unionKeys = (a, b) => new Set(Object.keys(a).concat(Object.keys(b)));
+
+	/** The levels on which two rows of one width differ, a missing row being empty: [cell, cell]. */
+	function differingCells(a, b) {
+		if (a === b) return [];
+		const pairs = (a || b).map((_, i) => [a ? a[i] : null, b ? b[i] : null]);
+		return pairs.filter(([x, y]) => !sameCell(x, y));
 	}
 
 	/**
@@ -2281,7 +2310,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @param {object} previous - From compileCore() or compileCoreFrom(), on the same board.
 	 * @param {object} layout - Library shape.
 	 * @param {object} board - From keyboard().
-	 * @param {{coreWays, deadWays, texts}} [spares] - spareMaps() a score session
+	 * @param {{coreWays, deadWays, texts}} spares - spareMaps() a score session
 	 *   writes the new lists into, instead of copies of the previous maps.
 	 * @returns {object} As compileCore, plus whole: true when compiled from
 	 *   nothing, or changedChars: the characters compiled again.
@@ -2290,27 +2319,16 @@ var LAYOUT_ANALYSIS = (function () {
 		const before = previous.layout;
 		const touched = new Set();
 		const touch = (cell) => {
-			if (cell === null || cell === undefined) return;
+			if (cell === null) return;
 			if (typeof cell !== 'string') touched.add(`d${cell.dead}`);
 			else if (codeLength(cell) === 1) touched.add(`c${cell}`);
 			else if (cell.length > 0) touched.add(`t${cell}`);
 		};
-		const compareRows = (a, b) => {
-			if (a === b) return;
-			const width = Math.max(a ? a.length : 0, b ? b.length : 0);
-			for (let layer = 0; layer < width; layer++) {
-				const ca = a ? a[layer] : null;
-				const cb = b ? b[layer] : null;
-				if (sameCell(ca, cb)) continue;
-				touch(ca);
-				touch(cb);
-			}
-		};
-		for (const code of Object.keys(layout.rows))
-			if (board.index.has(code)) compareRows(before.rows[code], layout.rows[code]);
-		for (const code of Object.keys(before.rows))
-			if (board.index.has(code) && !(code in layout.rows))
-				compareRows(before.rows[code], undefined);
+		for (const code of unionKeys(layout.rows, before.rows))
+			if (board.index.has(code))
+				differingCells(before.rows[code], layout.rows[code]).forEach((cells) =>
+					cells.forEach(touch)
+				);
 		const rules = deadRules(layout.dead);
 		const graph = ruleGraph(rules);
 		const { outputs } = graph;
@@ -2318,16 +2336,11 @@ var LAYOUT_ANALYSIS = (function () {
 			const changedStates = new Set();
 			const compareStates = (ra, rb, state) => {
 				if (ra === rb) return;
-				const a = ra || {};
-				const b = rb || {};
-				for (const t of Object.keys(a)) if (!sameCell(a[t], b[t])) return changedStates.add(state);
-				for (const t of Object.keys(b))
-					if (!(t in a) && !sameCell(a[t], b[t])) return changedStates.add(state);
+				const [a, b] = [ra || {}, rb || {}];
+				for (const t of unionKeys(a, b)) if (!sameCell(a[t], b[t])) return changedStates.add(state);
 			};
-			for (const state of Object.keys(layout.dead))
+			for (const state of unionKeys(layout.dead, before.dead))
 				compareStates(before.dead[state], layout.dead[state], state);
-			for (const state of Object.keys(before.dead))
-				if (!(state in layout.dead)) compareStates(before.dead[state], undefined, state);
 			// Every output of a changed state's rules, before and after, is compiled again.
 			if (changedStates.size) {
 				const previousRules = deadRules(before.dead);
@@ -2344,18 +2357,18 @@ var LAYOUT_ANALYSIS = (function () {
 		const { only, order } = touchedClosure(graph, touched);
 		// The previous maps, less the lists compiled again: only those keys are written.
 		const without = (map, keys, spare) => {
-			const out = spare ? spare.copyOf(map) : new Map(map);
+			const out = spare.copyOf(map);
 			for (const key of keys) out.delete(key);
-			if (spare) spare.mark(keys);
+			spare.mark(keys);
 			return out;
 		};
 		const core = {
 			layout,
 			// The characters whose lists were compiled again (finishWaysFrom).
 			changedChars: only.chars,
-			ways: without(previous.ways, only.chars, spares && spares.coreWays),
-			deadWays: without(previous.deadWays, only.dead, spares && spares.deadWays),
-			texts: without(previous.texts, only.texts, spares && spares.texts)
+			ways: without(previous.ways, only.chars, spares.coreWays),
+			deadWays: without(previous.deadWays, only.dead, spares.deadWays),
+			texts: without(previous.texts, only.texts, spares.texts)
 		};
 		offerCells(core, layout, board, null, only);
 		if (!followRules(core, rules, order, board, 'partial'))
@@ -2395,12 +2408,11 @@ var LAYOUT_ANALYSIS = (function () {
 		const levels = levelTable(layout, board);
 		for (const code in layout.rows) {
 			if (!board.index.has(code) || missing.has(code)) continue;
-			const side = heldSide(board, board.index.get(code));
+			const k = board.index.get(code);
 			const row = layout.rows[code];
 			for (let layer = 0; layer < row.length; layer++) {
 				const cell = row[layer];
-				// As offerCells: a level the board holds no modifier key for types nothing.
-				if (cell === null || levels.held[layer][side] === null) continue;
+				if (cell === null || !reachesLevel(levels, board, k, layer)) continue;
 				if (typeof cell !== 'string') {
 					const s = graph.stateId.get(cell.dead);
 					if (s !== undefined) hasState[s] = 1;
@@ -2807,9 +2819,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {boolean}
 	 */
 	function typesOnOptionalKeys(layout) {
-		return data().model.optional_keys.some((code) =>
-			(layout.rows[code] || []).some((cell) => cell !== null)
-		);
+		return data().model.optional_keys.some((code) => typesOn(layout, code));
 	}
 
 	/**
@@ -2841,6 +2851,11 @@ var LAYOUT_ANALYSIS = (function () {
 
 	const layoutBoardCache = new WeakMap();
 
+	/** Whether a layout puts anything on a key. */
+	function typesOn(layout, code) {
+		return (layout.rows[code] || []).some((cell) => cell !== null);
+	}
+
 	/**
 	 * The one key the left thumb types on for a layout (maintainer, 2026-11-21:
 	 * its second key is Alt, or Cmd on macOS, and the others are further away):
@@ -2852,10 +2867,9 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {string} A code of board.leftThumbCodes, or the rest key.
 	 */
 	function leftThumbKey(board, layout) {
-		const cells = (code) => layout.rows[code] || [];
-		const used = board.leftThumbCodes.filter((code) => cells(code).some((cell) => cell !== null));
+		const used = board.leftThumbCodes.filter((code) => typesOn(layout, code));
 		return (
-			used.find((code) => cells(code).some((cell) => cell === ' ')) ||
+			used.find((code) => layout.rows[code].includes(' ')) ||
 			(used.length === 0 || used.includes(board.leftThumbRest) ? board.leftThumbRest : used[0])
 		);
 	}
@@ -2887,10 +2901,9 @@ var LAYOUT_ANALYSIS = (function () {
 	function leftThumbKeys(board, layout) {
 		const first = leftThumbKey(board, layout);
 		if (!board.leftThumbTogether.includes(first)) return [first];
-		const typed = (code) => (layout.rows[code] || []).some((cell) => cell !== null);
 		return [first].concat(
 			board.leftThumbTogether.filter(
-				(code) => code !== first && board.leftThumbCodes.includes(code) && typed(code)
+				(code) => code !== first && board.leftThumbCodes.includes(code) && typesOn(layout, code)
 			)
 		);
 	}
@@ -2907,24 +2920,21 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {object} The board, or its copy.
 	 */
 	function layoutBoard(board, layout) {
-		const typed = (code) => (layout.rows[code] || []).some((cell) => cell !== null);
 		const kept = leftThumbKeys(board, layout);
-		const dropped = board.leftThumbCodes.filter((code) => !kept.includes(code) && typed(code));
-		// A left thumb key typed together with the first (the ErgoDox's outer
-		// 2-unit key, board code Space) takes part in the pairs like a thumb key
-		// when it types no space.
+		const dropped = board.leftThumbCodes.filter(
+			(code) => !kept.includes(code) && typesOn(layout, code)
+		);
+		const typesSpace = (code) => (layout.rows[code] || []).includes(' ');
+		// A left thumb key typed together with another (the ErgoDox's outer 2-unit key, board
+		// code Space) takes part in the pairs when it types characters but no space.
 		const letterKeys = kept
-			.slice(1)
-			.filter((code) => !(layout.rows[code] || []).some((cell) => cell === ' '))
+			.filter((code) => board.leftThumbTogether.includes(code) && typesOn(layout, code))
+			.filter((code) => !typesSpace(code))
 			.map((code) => board.index.get(code))
 			.filter((k) => board.outOfPairs[k] === 1);
 		const spaceKeys = data()
-			.model.thumb_keys.filter(
-				(code) =>
-					board.index.has(code) &&
-					!dropped.includes(code) &&
-					(layout.rows[code] || []).some((cell) => cell === ' ')
-			)
+			.model.thumb_keys.filter((code) => board.index.has(code) && !dropped.includes(code))
+			.filter(typesSpace)
 			.map((code) => board.index.get(code));
 		if (spaceKeys.length === 0 && dropped.length === 0 && letterKeys.length === 0) return board;
 		let copies = layoutBoardCache.get(board);
@@ -4485,16 +4495,19 @@ var LAYOUT_ANALYSIS = (function () {
 			total: totalOf(firstLayout, compiled, walked.c, walked.counts, walked.keyCount, formValues)
 		};
 
-		/** Whether a form keeps the same cells on its keys in both layouts. */
+		/** Whether a form can type the same cells on its keys in both layouts. */
 		function sameForm(before, after, codes, missing) {
+			// The session keeps its levels, so both layouts read one table.
+			const levels = levelTable(after, board);
 			const tokens = (layout) => {
 				const out = [];
 				for (const code of codes) {
 					if (!board.index.has(code) || missing.has(code)) continue;
-					for (const cell of layout.rows[code] || []) {
+					const k = board.index.get(code);
+					(layout.rows[code] || []).forEach((cell, layer) => {
 						const token = cellToken(cell);
-						if (token !== null) out.push(token);
-					}
+						if (token !== null && reachesLevel(levels, board, k, layer)) out.push(token);
+					});
 				}
 				return out.sort().join('\u0000');
 			};
@@ -4502,25 +4515,10 @@ var LAYOUT_ANALYSIS = (function () {
 		}
 
 		/** The keys whose cells differ between two layouts. */
-		function changedCodes(before, after) {
-			const out = [];
-			const cellAt = (layout, code, i) =>
-				layout.rows[code] && layout.rows[code][i] !== undefined ? layout.rows[code][i] : null;
-			const differs = (code) => {
-				if (before.rows[code] === after.rows[code]) return false;
-				const width = Math.max(
-					before.rows[code] ? before.rows[code].length : 0,
-					after.rows[code] ? after.rows[code].length : 0
-				);
-				for (let i = 0; i < width; i++)
-					if (!sameCell(cellAt(before, code, i), cellAt(after, code, i))) return true;
-				return false;
-			};
-			for (const code of Object.keys(after.rows)) if (differs(code)) out.push(code);
-			for (const code of Object.keys(before.rows))
-				if (!(code in after.rows) && differs(code)) out.push(code);
-			return out;
-		}
+		const changedCodes = (before, after) =>
+			[...unionKeys(after.rows, before.rows)].filter(
+				(code) => differingCells(before.rows[code], after.rows[code]).length > 0
+			);
 
 		// The maps the trials write their compile and plan into (spareMaps): a
 		// trial's maps are its own until the next trial.
@@ -4656,6 +4654,23 @@ var LAYOUT_ANALYSIS = (function () {
 			};
 		}
 
+		/** Empties the buffers a trial's changes go to, and gives the visitor that fills them. */
+		function startDelta() {
+			for (const name of names) delta.c[name] = 0;
+			delta.counts.fill(0);
+			delta.keyCount.fill(0);
+			return deltaVisitor;
+		}
+
+		/** The state's counters with the trial's changes added, in copies. */
+		function withDelta(changed) {
+			const c = streamCounts();
+			for (const name of names) c[name] = state.c[name] + delta.c[name];
+			const counts = state.counts.map((n, j) => n + delta.counts[j]);
+			const keyCount = state.keyCount.map((n, k) => n + delta.keyCount[k]);
+			return { c, counts, keyCount, changed };
+		}
+
 		/**
 		 * The counters of a trial whose characters each have one way: the
 		 * current ones, less the n-grams holding a changed character walked with
@@ -4663,11 +4678,7 @@ var LAYOUT_ANALYSIS = (function () {
 		 * @returns {{c, counts, keyCount, changed}} changed: characters whose sequence changed.
 		 */
 		function walkChanged(old, seqs) {
-			// The trial's changes go to the delta buffers, then onto a copy of the state.
-			for (const name of names) delta.c[name] = 0;
-			delta.counts.fill(0);
-			delta.keyCount.fill(0);
-			const visit = deltaVisitor;
+			const visit = startDelta();
 			stamp += 1;
 			let changed = 0;
 			for (let ch = 0; ch < chars.length; ch++) {
@@ -4701,13 +4712,7 @@ var LAYOUT_ANALYSIS = (function () {
 					walkTriple(seqs[a], seqs[b], seqs[d], n, visit);
 				}
 			}
-			const nextC = streamCounts();
-			for (const name of names) nextC[name] = state.c[name] + delta.c[name];
-			const nextCounts = state.counts.slice();
-			for (let j = 0; j < nextCounts.length; j++) nextCounts[j] += delta.counts[j];
-			const nextKeys = state.keyCount.slice();
-			for (let k = 0; k < K; k++) nextKeys[k] += delta.keyCount[k];
-			return { c: nextC, counts: nextCounts, keyCount: nextKeys, changed };
+			return withDelta(changed);
 		}
 
 		/**
@@ -4720,10 +4725,7 @@ var LAYOUT_ANALYSIS = (function () {
 		 * @returns {{c, counts, keyCount, changed}} changed: tokens whose ways changed.
 		 */
 		function walkContext(old, plan) {
-			for (const name of names) delta.c[name] = 0;
-			delta.counts.fill(0);
-			delta.keyCount.fill(0);
-			const visit = deltaVisitor;
+			const visit = startDelta();
 			const { dirty, picks, leftKeys, rightKeys, tokens } = plan.changed;
 			const was = old.ctx;
 			const now = plan.ctx;
@@ -4805,13 +4807,7 @@ var LAYOUT_ANALYSIS = (function () {
 				const p = rightKeys.list[j];
 				for (let k = byLast.start[p]; k < byLast.start[p + 1]; k++) triple(byLast.items[k]);
 			}
-			const nextC = streamCounts();
-			for (const name of names) nextC[name] = state.c[name] + delta.c[name];
-			const nextCounts = state.counts.slice();
-			for (let j = 0; j < nextCounts.length; j++) nextCounts[j] += delta.counts[j];
-			const nextKeys = state.keyCount.slice();
-			for (let k = 0; k < K; k++) nextKeys[k] += delta.keyCount[k];
-			return { c: nextC, counts: nextCounts, keyCount: nextKeys, changed: dirty.size };
+			return withDelta(dirty.size);
 		}
 
 		return {
@@ -5013,7 +5009,8 @@ var LAYOUT_ANALYSIS = (function () {
 					const k = rest % KEY_BASE;
 					if (!top.has(k)) top.set(k, []);
 					const list = top.get(k);
-					if (list.length && list[list.length - 1][0] === id) continue;
+					// The key types twice in this group: listed once.
+					if (list.some(([group]) => group === id)) continue;
 					if (list.length === WORST_GROUPS && list[WORST_GROUPS - 1][1] >= n) continue;
 					list.push([id, n]);
 					list.sort((x, y) => y[1] - x[1] || x[0] - y[0]);
@@ -9006,12 +9003,15 @@ var LAYOUT_ANALYSIS = (function () {
 	function markIndex(total, reference) {
 		if (!Number.isFinite(total) || !Number.isFinite(reference))
 			throw new Error('layout_analysis: a mark needs a finite total and a finite QWERTY total');
-		if (!(reference < 0))
+		if (!(reference < 0)) {
+			// Taken from 0, not negated: a total of 0 costs 0, which a page would write « -0 ».
+			const cost = 0 - reference;
 			throw new AnalysisError(
 				'mark_reference_cost',
-				{ cost: -reference },
-				`QWERTY costs ${-reference} points on these settings; the mark needs it to cost more than 0`
+				{ cost },
+				`QWERTY costs ${cost} points on these settings; the mark needs it to cost more than 0`
 			);
+		}
 		return 100 * (2 - total / reference);
 	}
 

@@ -365,7 +365,6 @@ function M.picker_tree(items, tag_of, resolve)
 		local resolved, code = resolve(tag)
 		if resolved then return resolved.type end
 		if code == "mode_required" then return "switch" end
-		if code == "value_required" then return "choices" end
 		return nil
 	end
 	local active = {}
@@ -382,7 +381,7 @@ function M.picker_tree(items, tag_of, resolve)
 				if kind == "list" then
 					kind = type(row.menu) ~= "table" and (RowEntries.is_switch(row) and "check" or "command") or nil
 				end
-				if kind == "choices" or (kind == nil and type(row.menu) == "table") then
+				if kind == nil and type(row.menu) == "table" then
 					local children = build(row.menu, at)
 					if #children > 0 then nodes[#nodes + 1] = { label = label, children = children } end
 				elseif kind ~= nil then

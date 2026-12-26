@@ -2160,13 +2160,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/common/template/calc.lua",
-			"source": "local INTEGRAL_FLOOR = 2 ^ 52",
-			"original": "52",
-			"replacement": "53",
-			"reason": "Between 2^52 and 2^53 a double is integral, so rounding it changes nothing."
-		},
-		{
-			"file": "{hotstrings}/src/common/template/calc.lua",
 			"source": "return { t = \"number\", value = tonumber(number) + 0.0 }",
 			"original": "+",
 			"replacement": "-",
@@ -2220,13 +2213,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "Equal values: swapping one for the other prints the same text."
-		},
-		{
-			"file": "{hotstrings}/src/common/template/calc.lua",
-			"source": "if math.abs(value) < INTEGRAL_FLOOR then rounded = math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "At exactly 2^52 the value is integral, so rounding it changes nothing."
 		},
 		{
 			"file": "{hotstrings}/src/common/template/calc.lua",

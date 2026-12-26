@@ -471,6 +471,22 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       Done 2026-12-24: the cases-replay gate (`test-corpus-replayed.cjs`): each of the 405 shared tables is read by a
       check and replayed on every OS, or `corpus-replay-ledger.json` says why not. Left: emptying both ledgers (in the
       second, 3 tables to replay and 12 to decide), and requiring a `module.json` in every `packages/<group>/` child.
+- [ ] **After 2.0: a keyboard app for Android, then possibly iOS** (maintainer, 2026-12-25). For the on-screen keyboard and
+      for a Bluetooth physical keyboard. What matters: type with any layout, above all those of our catalog (about 800),
+      and the hotstrings. Everything else comes later. The platform limits below are to verify on real devices.
+  - [ ] 1. **High.** Android on-screen keyboard: choose any layout of the catalog or import one, and see it drawn from
+       the same data as everywhere else. The grid must take layouts of every shape, their layers and their dead keys.
+       Decide between our own code and HeliBoard (GPL v3, which would bind our version).
+  - [ ] 2. **High.** Android physical keyboard: the same choice of layout. Decide between layouts supplied to the system
+       settings and keys translated by the input method, which also serves imported layouts.
+  - [ ] 3. **High.** Hotstrings, in both keyboards: the shipped lists and the user's own, the magic key, the
+       autocorrection, undo with Backspace; the engine replays the shared case tables of the three desktop drivers.
+       Nothing is read or stored in a password field.
+  - [ ] 4. **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
+       keyboard only. Find what a physical keyboard can get (layout in the keyboard's firmware).
+  - [ ] 5. **Low.** AI prediction: suggestions above the keyboard, a local model or a server the user chooses. Measure
+       speed, memory and battery use first.
+  - [ ] 6. **Low.** The rest of Ergoptia: typing statistics, tap-hold, actions.
 - [ ] **After 2.0: mutation testing per module at 100 %** (postponed by the maintainer on 2026-12-24; 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit

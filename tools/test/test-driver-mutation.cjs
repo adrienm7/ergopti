@@ -35,6 +35,7 @@ const { holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
 const { checkKillOrder } = require('./lib/kill-order-cases.cjs');
+const { checkMutationCache } = require('./lib/mutation-cache-cases.cjs');
 const { checkLuaCoverage } = require('./lib/lua-coverage-cases.cjs');
 
 /** The mutated sources of one text, as « original -> replacement ». */
@@ -252,6 +253,8 @@ for (const [known, tests, expected] of [
 		holds(known, tests, (file) => states[file]),
 		expected
 	);
+
+checkMutationCache();
 
 const configs = gitPaths(REPO_ROOT, ['ls-files', '-z']).filter((file) =>
 	file.endsWith(CONFIG_SUFFIX)
