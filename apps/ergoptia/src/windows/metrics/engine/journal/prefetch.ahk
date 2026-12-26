@@ -31,6 +31,7 @@
 #Include ../../../core/logger/engine/tick_count.ahk
 #Include prefetch_seed.ahk
 #Include maintenance.ahk
+#Include purge_receipts.ahk
 #Include ../../adapters/left_files.ahk
 
 
@@ -102,6 +103,8 @@ class KLPFWorker {
 		; Workers whose private read was delivered while they still save the reader
 		; image: generation -> process handle, kept until the worker exits.
 		static settling := Map()
+		; The store each of them read, for what it found there: generation -> folder.
+		static settling_stores := Map()
 		; Test seam: production watches the Studio stage through SetTimer.
 		static stage_watch_fn := 0
 		; Why the last KLPF_RequestBuild returned false, "" after one that started:
@@ -561,6 +564,7 @@ KLPF_RequestBuild(which, metrics_dir, mode := "full", epoch := 0, on_terminal :=
 		job := Map(
 				"generation", generation,
 				"purge", KL_MetricsPurgeGeneration(),
+				"store", metrics_dir,
 				"foreground", 0,
 				"epoch", epoch,
 				"stage", stage,
@@ -689,6 +693,7 @@ KLPF_RequestRange(which, metrics_dir, query, epoch := 0, on_terminal := unset) {
 		job := Map(
 				"generation", generation,
 				"purge", KL_MetricsPurgeGeneration(),
+				"store", metrics_dir,
 				"epoch", epoch,
 				"stage", stage,
 				"handle", 0,
@@ -823,7 +828,7 @@ _KLPF_RequestPrivateRead(mode, label, stage_name, metrics_dir, extra_args, on_te
 		generation := ++KLPFWorker.generation
 		stage := A_Temp . "\" . stage_name . ".stage." . KLPFWorker.process_id . "."
 				. KLPFWorker.owner_id . "." . generation . ".json"
-		job := Map("generation", generation, "purge", KL_MetricsPurgeGeneration(), "epoch", 0, "stage", stage, "handle", 0,
+		job := Map("generation", generation, "purge", KL_MetricsPurgeGeneration(), "store", metrics_dir, "epoch", 0, "stage", stage, "handle", 0,
 				"kind", mode, "mode", mode, "label", label, "on_terminal", on_terminal)
 		KLPFWorker.jobs[job_key] := job
 		if !KLPF_DeletePrivateStage(stage) {
@@ -933,6 +938,7 @@ KLPF_PollStudioStage(Token, job_key, generation, *) {
 				if Ready {
 						Stage := KLPFWorker.jobs[job_key]["stage"]
 						KLPFWorker.settling[generation] := KLPFWorker.jobs[job_key]["handle"]
+						KLPFWorker.settling_stores[generation] := KLPFWorker.jobs[job_key]["store"]
 				}
 		} finally {
 				Critical(PreviousCritical)
@@ -1139,12 +1145,21 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 }
 
 KLPF_OnWorkerDone(which, generation, exit_code, stdout, stderr) {
-		if KLPFWorker.settling.Has(generation)
-				return KLPF_SettleStudioWorker(generation, exit_code, stdout, stderr)
+		if KLPFWorker.settling.Has(generation) {
+				settled := KLPF_SettleStudioWorker(generation, exit_code, stdout, stderr)
+				if KLPFWorker.settling_stores.Has(generation)
+						_KLPF_LookForPurges(KLPFWorker.settling_stores.Delete(generation))
+				return settled
+		}
 		if !KLPFWorker.jobs.Has(which)
 				return
 		job := KLPFWorker.jobs[which]
 		if (job["generation"] != generation)
+				return
+		; It may have read a purge that this job and the others began before
+		if job.Has("store")
+				_KLPF_LookForPurges(job["store"])
+		if !KLPFWorker.jobs.Has(which) || KLPFWorker.jobs[which] != job
 				return
 		stage := job["stage"]
 		status := A_IsSuspended ? "canceled" : ((exit_code != 0) || !FSExists(stage) ? "failed" : "ok")
@@ -1159,6 +1174,13 @@ KLPF_OnWorkerDone(which, generation, exit_code, stdout, stderr) {
 				KLPF_NoteReadCompleteness(which . ":" . job.Get("mode", "range"), status = "ok",
 						KLPF_WorkerDiagnostic(stdout, stderr))
 		KLPF_CompleteJob(which, generation, status, stage)
+}
+
+; A list that cannot be read leaves the read that ended as it is, and is read again.
+_KLPF_LookForPurges(store) {
+		try KL_FinishForeignPurges(store)
+		catch as err
+				LoggerError("KLReader", "The purges of the other devices could not be looked for: {1}.", err.Message)
 }
 
 ; Pair the warning of an incomplete history read with the info of the first
@@ -2093,15 +2115,17 @@ KLPF_RebuildProgressPath(metrics_dir) {
 ; openings. The workers that read before the purge are stopped first, or they would
 ; write their copy again.
 ; @param metrics_dir {String} Absolute metrics store directory.
+; @param KeepImage {Boolean} True when the reader image has applied the purge.
 ; @returns {Boolean} True when none is left; one that is held is tried again until it goes.
-KLPF_ForgetPurged(metrics_dir) {
+KLPF_ForgetPurged(metrics_dir, KeepImage := false) {
 		global KLPF_LAST_JSON, KLPF_MANIFEST_CACHE
 		Jobs := KLPFWorker.jobs.Clone(), Saves := KLPFWorker.settling.Clone()
 		KLPF_CancelAll()
 		KLPF_InitializeCleanup()
 		Forget(Path, DeleteFn := FSDelete) => KLPF_DeletePrivateStage(Path, _KLPF_DeleteOnceIdle.Bind(Jobs, Saves, DeleteFn))
 		Forget(KLR_StudioSnapshotPath(metrics_dir), (*) => KLR_StudioSnapshotRetire(metrics_dir))
-		Forget(KLR_CachePath(metrics_dir), (*) => KLR_CacheRetire(metrics_dir))
+		if !KeepImage
+				Forget(KLR_CachePath(metrics_dir), (*) => KLR_CacheRetire(metrics_dir))
 		KLPF_MANIFEST_CACHE := unset
 		Forget(KLPF_RebuildProgressPath(metrics_dir))
 		for which in ["typing", "apps"] {

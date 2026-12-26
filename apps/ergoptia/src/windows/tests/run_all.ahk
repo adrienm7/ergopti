@@ -2020,6 +2020,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_projection_late_page_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_publication_order.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_save_cadence.ahk
+#Include unit/metrics/engine/journal_edges/test_foreign_purge.ahk
 #Include unit/core/fs/sqlite/test_readonly_clone.ahk
 #Include unit/core/fs/sqlite/test_clone_page_size.ahk
 #Include unit/metrics/engine/reader/test_klr_resident_refresh.ahk

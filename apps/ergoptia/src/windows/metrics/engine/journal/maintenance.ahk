@@ -115,10 +115,11 @@ KL_MetricsPurgeGeneration() {
 
 ; Removes the saved copies of what a purge deleted. The purge itself is done by then:
 ; whatever happens here, it did not fail.
+; @param KeepImage {Boolean} True when the reader image has applied the purge.
 ; @returns {Boolean} False while a copy stays.
-_KL_ForgetPurgedCopies(MetricsDir) {
+_KL_ForgetPurgedCopies(MetricsDir, KeepImage := false) {
 	try {
-		if KLPF_ForgetPurged(MetricsDir)
+		if KLPF_ForgetPurged(MetricsDir, KeepImage)
 			return true
 		LoggerWarn("Keystats", "Metrics purge applied; a saved copy is still in use and goes as soon as it is free.")
 	} catch as err
@@ -128,9 +129,9 @@ _KL_ForgetPurgedCopies(MetricsDir) {
 
 ; Drops what this computer saved, shows or is reading of a history that was deleted by no
 ; page of its own: the open dashboards are told, since they keep what they showed.
-KL_DropPurgedCopies(MetricsDir) {
+KL_DropPurgedCopies(MetricsDir, KeepImage := false) {
 	KLMaintenance.purge_generation += 1
-	_KL_ForgetPurgedCopies(MetricsDir)
+	_KL_ForgetPurgedCopies(MetricsDir, KeepImage)
 	KLWV_HistoryDeleted(MetricsDir)
 }
 
