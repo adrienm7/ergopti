@@ -7,14 +7,15 @@ Text, application, system and mouse actions. Branch `mutation/actions-macos-shor
 Branch `mutation/actions-macos-shortcuts-tests` (this replaces the name above). New tests are in
 `packages/features/shortcuts/tests/macos/unit/engine/{apps_actions,keep_awake,mouse_and_pixel,screenshots,text_actions/transform,text_actions/wrap}/`.
 
-- Tests written and committed: `apps.lua`, `system.lua`, `auto_click.lua`, `screenshot_save.lua`,
-  `screen_capture_flow.lua`, `ocr_capture.lua`.
-- Under way when written: `text.lua`, `text_dispatch.lua`, `text_transform_grace.lua`,
-  `text_continuation.lua`, `system_mouse.lua`, `system_pixel.lua`.
-- Measured: `ocr_capture.lua` 94.87 % (2 alive), `screen_capture_flow.lua` 98.64 % (4), `screenshot_save.lua`
-  88.21 % (110). Most of those left look equivalent (redundant pause generation, return values no
-  caller reads): each still needs an input tried before it is listed in `equivalents`.
-- Still to measure: every other file.
+- Tests written and committed for every file of the lot.
+- Measured on 27 December: `ocr_capture.lua` 94.87 % (2 alive), `screen_capture_flow.lua` 98.64 % (4),
+  `screenshot_save.lua` 88.21 % (110), `apps.lua` 86.30 % (181), `auto_click.lua` 96.25 % (6),
+  `system.lua` 94.93 % (58), `system_mouse.lua` 89.37 % (135), `system_pixel.lua` 85.04 % (102).
+  The TSV lists what is left of these. Most of it looks equivalent (counters, return values no caller
+  reads, a second guard doing the same job): each still needs an input tried before it is listed in
+  `equivalents`.
+- Under way: the measurement of `text.lua`, `text_dispatch.lua`, `text_transform_grace.lua` and
+  `text_continuation.lua`; their TSV rows are the old ones until then.
 - Bugs fixed, each with its test: the plain paste replaced a clipboard holding no text (an image, a file)
   with an empty string and sent Cmd+V; a screen reading never answered when `sips` refused to start.
   Windows and Linux do not have either.
