@@ -1890,6 +1890,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-rename-drill-command.cjs"],
 			"repro": "npm run test:ci-rename-drill-command"
+		},
+		{
+			"id": "tools-ci-ci-run-timing",
+			"ordinal": 1143,
+			"name": "CI run timing report and command",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-run-timing.cjs"],
+			"repro": "npm run test:ci-run-timing"
 		}
 	]
 }
