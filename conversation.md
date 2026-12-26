@@ -2094,3 +2094,11 @@ read here; its metrics tests pass here: 3,258 on Linux, 2,970 on macOS.
 - It adds the shared rule of the purge that also erases the typed text (`M.ledger_survivors`, its vectors, the dated decision of the
   maintainer). No driver calls it yet: nothing changes for users until the three driver changes land. One point of the rule changes
   in the next SHA (an unreadable entry is judged by the readable one before it).
+
+## 26 December, 13:01 · mutation fleet → orchestrator
+
+`mutation/core-shared` **`58da09c777`** replaces f34c500be6: tests and proven equivalents only, no file deleted, no AI trailer. The shared
+interface code (3,966 mutants) has all 184 survivors treated; its full re-measure follows with the file and translation code. Still
+on dev cad74a9782: three generated or counted files conflict (record them again), plus `tools/mutation/modules/core-shared.mutation.json`
+(keep both sides). Its merge of the newest dev stays blocked by the pre-push gate I reported at 10:44: `check-mount-edits.cjs` judges
+the whole pushed range, dev's own commits included. That one is yours to decide; nobody here bypasses the hook.
