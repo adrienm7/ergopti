@@ -284,6 +284,671 @@
 			"original": "type(state.on_config_changed) == \"function\"",
 			"replacement": "true",
 			"reason": "pcall of a non-function returns false without effect"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if #result > 0 and is_separator(result[#result]) then result[#result] = nil end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first kept entry is never a separator, so a one-element list never ends with one"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not ManifestMenu then",
+			"original": "not ManifestMenu",
+			"replacement": "false",
+			"reason": "unreachable: _build_hotstrings returns before this when the renderer is missing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "Logger.warn(LOG, \"Manifest renderer unavailable — the hotstrings submenu loses its declared rows.\")",
+			"original": "Logger.warn(LOG, \"Manifest renderer unavailable — the hotstrings submenu loses its declared rows.\")",
+			"replacement": "do end",
+			"reason": "unreachable: _build_hotstrings returns before this when the renderer is missing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "unreachable: _build_hotstrings returns before this when the renderer is missing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if flattened ~= id then set[flattened] = true end",
+			"original": "flattened ~= id",
+			"replacement": "true",
+			"reason": "re-adding the same id to the set changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local key = kind .. \":\" .. tostring(id)",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "\"category\" and \"section\" are no prefix of one another, so keys stay distinct without the colon"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local locale = \"en\"",
+			"original": "\"en\"",
+			"replacement": "\"\"",
+			"reason": "locale \"\" finds no description and falls back to description.en (no pack has a \"\" locale)"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "type(current) == \"string\" and current ~= \"\"",
+			"replacement": "true",
+			"reason": "an invalid locale value finds no description and falls back to description.en"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an invalid locale value finds no description and falls back to description.en"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an invalid locale value finds no description and falls back to description.en"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local called, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both flags are overwritten by the pcall, or one staying false still refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local called, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both flags are overwritten by the pcall, or one staying false still refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(config.set_categories_sections) == \"function\" then",
+			"original": "type(config.set_categories_sections) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a missing writer returns false: same refusal"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local count = category and category.count or 0",
+			"original": "or",
+			"replacement": "and",
+			"reason": "local count is never read"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local count = category and category.count or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "local count is never read"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if #sections > 0 then",
+			"original": "#sections > 0",
+			"replacement": "true",
+			"reason": "the loop over an empty list does nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if #sections > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the loop over an empty list does nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if section and section.extension then goto continue_section end",
+			"original": "section and section.extension",
+			"replacement": "false",
+			"reason": "unreachable: discovered holds no extension section"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local rendered = ManifestMenu.build(\"hotstring_category_menu\", \"Hotstrings\", nil, nil,",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "ManifestMenu.build never reads its category argument"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not category or not category.path then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if personal then",
+			"original": "personal",
+			"replacement": "true",
+			"reason": "for a non-personal category current_source is true, so admission returns the rows unchanged"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "added = added + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "added is only compared with 0"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "added = added + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "added is only compared with 0"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local ok, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both flags are overwritten by the pcall, or one staying false still refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local ok, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both flags are overwritten by the pcall, or one staying false still refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(setter) == \"function\" then ok, committed = pcall(setter, ...) end",
+			"original": "type(setter) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a missing setter returns false: same refusal"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not boundaries then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(ctx.on_persist_terminators) == \"function\" then",
+			"original": "type(ctx.on_persist_terminators) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a missing persister returns false: same rollback"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if def.key and not def.custom and def.type ~= \"separator\" then",
+			"original": "\"separator\"",
+			"replacement": "\"\"",
+			"reason": "separator entries have no key, so the def.key test already excludes them"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "elseif def.key then",
+			"original": "def.key",
+			"replacement": "true",
+			"reason": "every catalogue entry is a separator or has a key"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if delete_row then sub[#sub + 1] = RowEntries.mark(delete_row, key) end",
+			"original": "delete_row",
+			"replacement": "true",
+			"reason": "appending nil to the list changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: word_expanders_ready always returns true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if add_row then sub[#sub + 1] = add_row end",
+			"original": "add_row",
+			"replacement": "true",
+			"reason": "appending nil to the list changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not entries then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local rendered_expanders = ManifestMenu.build(\"word_expanders_menu\", \"HotstringsParams\", nil, nil,",
+			"original": "\"HotstringsParams\"",
+			"replacement": "\"\"",
+			"reason": "ManifestMenu.build never reads its category argument"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not children then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not source then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not rows or not magic_frame_current(ManifestMenu, source) then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not captions then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not sub then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return rows",
+			"original": "rows",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "and type(rawget(row, \"action\")) == \"function\" and rawget(row, \"disabled\") == nil",
+			"original": "\"disabled\"",
+			"replacement": "\"\"",
+			"reason": "a row with a disabled field is still refused by the extra-key loop below"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return rows",
+			"original": "rows",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "for index in next, boundaries do if index ~= 1 then return rows end end",
+			"original": "rows",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "for key in next, boundaries[1] do if key ~= \"separator\" then return rows end end",
+			"original": "rows",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local rendered = ManifestMenu.build(\"hotstring_category_menu\", \"Hotstrings\", nil, nil,",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "ManifestMenu.build never reads its category argument"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "hotstring_category_file = function() return {} end,",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local preferences_present, close_on_add, close_action = false, false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "close_on_add is assigned before any reader whenever its row is drawn"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(sub) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(projected_default) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "added = added + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "added is only compared with 0"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "added = added + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "added is only compared with 0"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "added = added + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "added is only compared with 0"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "added = added + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "added is only compared with 0"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(controls) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "[\"personal_main_boundary\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the extra rule is adjacent to another or trailing and the renderer drops it"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "[\"personal_tree_boundary\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the extra rule is adjacent to another or trailing and the renderer drops it"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "[\"personal_custom_boundary\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the extra rule is adjacent to another or trailing and the renderer drops it"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(rows) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(ManifestMenu.status_rows) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if bound_sections[extension_id] and #packs > 0 then",
+			"original": "bound_sections[extension_id] and #packs > 0",
+			"replacement": "true",
+			"reason": "the extra boundary only appears leading, doubled or trailing and the renderer drops it"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if bound_sections[extension_id] and #packs > 0 then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the extra boundary only appears leading, doubled or trailing and the renderer drops it"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if bound_sections[extension_id] and #packs > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the extra boundary only appears leading, doubled or trailing and the renderer drops it"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if row then choices[#choices + 1] = row end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "appending nil to the list changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if row then choices[#choices + 1] = row end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "appending nil to the list changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if row then choices[#choices + 1] = row end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "appending nil to the list changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if glyph_row then glyph_rows[#glyph_rows + 1] = glyph_row end",
+			"original": "glyph_row",
+			"replacement": "true",
+			"reason": "appending nil to the list changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if announce_row then announce_rows[#announce_rows + 1] = announce_row end",
+			"original": "announce_row",
+			"replacement": "true",
+			"reason": "appending nil to the list changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not children then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer skips a list provider returning nil or an empty table alike"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_handlers[\"word_expanders\"] = nil",
+			"original": "params_handlers[\"word_expanders\"] = nil",
+			"replacement": "do end",
+			"reason": "params_handlers only serves action rows; the group declares none with these ids"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_handlers[\"word_expanders\"] = nil",
+			"original": "\"word_expanders\"",
+			"replacement": "\"\"",
+			"reason": "params_handlers only serves action rows; the group declares none with these ids"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_handlers[\"magic_key_config\"] = nil",
+			"original": "params_handlers[\"magic_key_config\"] = nil",
+			"replacement": "do end",
+			"reason": "params_handlers only serves action rows; the group declares none with these ids"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_handlers[\"magic_key_config\"] = nil",
+			"original": "\"magic_key_config\"",
+			"replacement": "\"\"",
+			"reason": "params_handlers only serves action rows; the group declares none with these ids"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_handlers[\"delays_colors\"] = nil",
+			"original": "params_handlers[\"delays_colors\"] = nil",
+			"replacement": "do end",
+			"reason": "params_handlers only serves action rows; the group declares none with these ids"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_handlers[\"delays_colors\"] = nil",
+			"original": "\"delays_colors\"",
+			"replacement": "\"\"",
+			"reason": "params_handlers only serves action rows; the group declares none with these ids"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return ManifestMenu.build(\"hotstrings_dictionary_group\", \"Hotstrings\", nil, nil, dictionary_ctx, providers)",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "ManifestMenu.build never reads its category argument"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return ManifestMenu.build(\"hotstrings_typography_group\", \"Hotstrings\", nil, nil, typography_ctx, providers)",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "ManifestMenu.build never reads its category argument"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_ctx.commands = {}",
+			"original": "params_ctx.commands = {}",
+			"replacement": "do end",
+			"reason": "params commands are then written into a table no other menu row reads"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "params_ctx.state_getters = {}",
+			"original": "params_ctx.state_getters = {}",
+			"replacement": "do end",
+			"reason": "params getters are then written into a table no other menu row reads"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "return ManifestMenu.build(\"hotstrings_params_group\", \"HotstringsParams\",",
+			"original": "\"HotstringsParams\"",
+			"replacement": "\"\"",
+			"reason": "ManifestMenu.build never reads its category argument"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local rows = ManifestMenu.build(\"hotstrings_menu\", \"Hotstrings\", nil, group_builders, hs_ctx, providers)",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "ManifestMenu.build never reads its category argument"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local children = ManifestMenu.render_rows(status_rows, \"linux_hotstrings_absent_rows\")",
+			"original": "\"linux_hotstrings_absent_rows\"",
+			"replacement": "\"\"",
+			"reason": "the list id only names render warnings"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "hotstrings_parent_total = function() return 0 end, hotstrings_parent_count_present = function() return false end })",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the Linux count is shown only when present and positive; either alone keeps it hidden"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "hotstrings_parent_total = function() return 0 end, hotstrings_parent_count_present = function() return false end })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the Linux count is shown only when present and positive; either alone keeps it hidden"
 		}
 	]
 }

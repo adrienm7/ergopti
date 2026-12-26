@@ -14,6 +14,9 @@ local DRIVER = "/opt/fixture-root/driver.d/"
 local ENTRY = DRIVER .. "../_shared/?.lua"
 local ELSEWHERE = "./elsewhere/?.lua"
 local WRAPPER = "hotstrings.engine.engine"
+-- One ordinary load: the named loads below run the same source under another
+-- chunk name, which does not tell that this file runs the wrapper.
+helpers.fresh_module(WRAPPER)
 
 --- Loads the wrapper as the chunk `name`, over the search path `before`.
 --- @return boolean ok

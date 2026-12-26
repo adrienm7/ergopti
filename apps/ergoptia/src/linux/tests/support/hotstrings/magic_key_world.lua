@@ -44,10 +44,13 @@ local function doubles(w, logger)
 			end,
 		}, { __index = RealFiles }),
 		["core.text.engine.toml_codec.writer"] = setmetatable({
-			read_classified = function() return "", w.case.status or "ok", w.case.detail end,
+			read_classified = function() return w.case.content or "", w.case.status or "ok", w.case.detail end,
 		}, { __index = writer }),
 		["settings.engine.paths"] = { config = function(name) return "/config/" .. name end },
-		["layouts.engine.registry.emulation"] = { configured_base = function() return w.case.emulated end },
+		["layouts.engine.registry.emulation"] = { configured_base = function(config)
+			w.config = config
+			return w.case.emulated
+		end },
 		["layouts.adapters.keyboard_layout"] = {
 			base_symbol = function(code)
 				w.asked[#w.asked + 1] = code
@@ -59,7 +62,7 @@ local function doubles(w, logger)
 		},
 		["hotstrings.engine.matcher.preferences"] = {
 			is_explicit = function() return w.stored ~= nil end,
-			get = function() return w.stored end,
+			get = function() return w.stored or w.manifest end,
 			set = function(_, value)
 				if w.case.refuse then return false end
 				w.stored = value ~= w.manifest and value or nil

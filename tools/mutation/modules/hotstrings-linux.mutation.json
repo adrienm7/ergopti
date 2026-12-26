@@ -548,6 +548,13 @@
 			"original": "0xE0",
 			"replacement": "225",
 			"reason": "only the E0 lead changes branch, landing in U+0820..U+083F, which no cluster rule reads"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/magic_key.lua",
+			"source": "on_change = nil",
+			"original": "on_change = nil",
+			"replacement": "do end",
+			"reason": "Every call of the stored callback first checks that it is a function, so a kept non-function is never called."
 		}
 	]
 }

@@ -52,6 +52,20 @@ helpers.describe("the layout default of the session (linux-magic-key-session)", 
 		end)
 	end)
 
+	helpers.it("asks the emulation about the configuration as written", function()
+		World.run({ content = "[layouts]\nprobe = 1\n" }, function(magic, w)
+			magic.resolve_session_default()
+			helpers.assert_eq(w.config.layouts.probe, 1)
+		end)
+	end)
+
+	helpers.it("does not take the layout default for a choice of the user", function()
+		World.run({}, function(magic)
+			magic.resolve_session_default()
+			helpers.assert_true(not magic.is_customised())
+		end)
+	end)
+
 	helpers.it("reads an absent configuration as empty", function()
 		World.run({ status = "absent" }, function(magic)
 			helpers.assert_eq(magic.resolve_session_default(), "ù")
@@ -91,6 +105,7 @@ helpers.describe("what stops the reading of the magic key (linux-magic-key-sessi
 			end)
 			helpers.assert_true(not ok)
 			helpers.assert_contains(tostring(problem), "magic_key: the shared magic key data is unreadable")
+			helpers.assert_contains(tostring(problem), "magic_key.lua:", "the reader is blamed, not its caller")
 		end)
 	end)
 
