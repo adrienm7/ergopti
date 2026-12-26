@@ -262,6 +262,13 @@ test('the heatmap leaves doublings out on its own, without touching the card', (
 	assert.equal(button.classList.contains('active'), true);
 });
 
+test('a key met in a single pair keeps its heat without doublings', () => {
+	const page = shown({ history: { de: item(1) } });
+	page.context.toggle_sfb_heatmap_same_key();
+	assert.deepEqual(page.heat().keys, { 2: 1, 14: 1 });
+	assert.deepEqual(Object.keys(page.heat().pairs), ['2', '14']);
+});
+
 test('the heatmap receives the strokes of each key, and nothing before any', () => {
 	for (const include of [true, false]) {
 		const page = shown({ history: HEAT });
