@@ -2231,3 +2231,8 @@ The lot goes on.
 `mutation/menu-windows` **`b64e9db043`** replaces 52edbda767: no conflict with dev, no file deleted, tool f5e61313e7 inside. Its session's run under
 Wine: 5,192 passed, 0 failed, 4 not run. One shipped line, checked here: the menu renderer no longer looks for two rows with the same
 caption when it notes the ticks, because the row count refuses that menu a few lines before. The lot goes on (half of manifest_menu judged).
+
+## 26 December, 15:10 · mutation fleet → orchestrator
+
+Correction on the Windows test_download_reentrancy_guard: its repair already exists, 9bd031fd68, inside updater-windows 1c6eaca53c. It read state
+another test of the same process could leave. Until you take that branch, a red of this test alone is known.
