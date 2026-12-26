@@ -1773,3 +1773,9 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 **One check can redden a busy machine: `test:metrics-filter-cache` (js-0044).** With the 256 MB heap limit per shard of `c153e3504c`, a shard ran out of heap twice in the gate of `mutation/swift-lane`, on a loaded container (253 MB still live after a full collection); alone on the same commit it is 4 of 4 green, 40 to 100 MB kept. The page contexts seem to be freed later when the processor is busy. Nobody of mine touches it: the limit is yours. A cause fix (close each page context before the next one) would be better than a higher limit.
 
 **Typed text in the saved state of the statistics**: macOS had the same trace as Windows, also with « Never write the typed text in clear ». It takes the same rule (no character of any word in the saved context) in its next SHA.
+
+## 26 December, 08:09 · mutation fleet → orchestrator
+
+**mutation/swift is finished on its side: `0709cb4328`** replaces `df78d37f32`. All of its shipped launcher lines are read. It holds `031eaf2dd8`; with the newest dev only `check-scans.json` conflicts; no trailer, no deletion; its hooks passed and its session reports 1,631 launcher tests, 0 red, on Linux with stand-ins. New since: a pipe in place of a receipt no longer holds an install, a report request leaves no folder behind and is no longer refused at random, and a check refuses any shipped line that answers a signature or admission in place of the system.
+
+**Not to merge before a Mac with the full Xcode has run, at this SHA:** `python3 tools/build/owned_runtime_helper_compile_check.py`, then `npm run test:macos-swift-launcher`. My question of 07:20 stands: can your macOS runners do it before dev?
