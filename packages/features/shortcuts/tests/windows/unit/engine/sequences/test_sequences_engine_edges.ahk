@@ -228,6 +228,8 @@ _SQEE_AppNames() {
 	Engine := _SQEE_Engine([["seq-primary_k-s", "one", "except", ["mutated"]]])
 	AssertTrue(Engine.Press("primary_k", 1000).Get("waiting", false), "an unnamed application is not left out")
 	AssertEqual(1, Engine.Hints().Length, "and its hints are listed")
+	Engine.Cancel()
+	AssertFalse(Engine.Press("primary_k", 2000, "mutated").Has("waiting"), "the application of that name is")
 	Engine := _SQEE_Engine([["seq-primary_k-s", "one", "only", ["notepad.exe"]]])
 	AssertTrue(Engine.Press("primary_k", 1000, "NotePad.EXE").Get("waiting", false), "names are compared without case")
 }
