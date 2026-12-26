@@ -22,7 +22,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
-const { PLATFORM_GATES, PRODUCT_PLATFORM_GATES, parseArgs } = require('../ci/rename-drill.cjs');
+const { drillTarget, parseArgs } = require('../ci/rename-drill.cjs');
 const { preloadPatch } = require('./lib/preload-patch.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 
@@ -38,7 +38,7 @@ const FAKE_SPAWN = `(() => {
 	return { spawnSync: (cmd, args, options) => {
 		// Only the drill's own commands inherit the console; the generators read Git.
 		if (options?.stdio !== 'inherit') return real(cmd, args, options);
-		fs.appendFileSync(process.env.DRILL_LOG, JSON.stringify({ cmd, args, cwd: options.cwd, lua: options.env.LUA }) + '\\n');
+		fs.appendFileSync(process.env.DRILL_LOG, JSON.stringify({ cmd, args, cwd: options.cwd, lua: options.env.LUA, git: options.env.GIT_DIR, shell: options.shell }) + '\\n');
 		if (args[0] === 'archive') fs.writeFileSync(args[args.indexOf('-o') + 1], 'tar');
 		if (cmd === 'tar') {
 			const manifest = path.join(options.cwd, ${JSON.stringify(repoPaths.MANIFEST_REL)});
@@ -53,7 +53,7 @@ const FAKE_SPAWN = `(() => {
 })()`;
 
 /** Runs the drill; `files` maps each scanned file to its text. */
-function drill(work, args, { files = {}, env = {} } = {}) {
+function drill(work, args, { files = {}, env = {}, extra = '', given = true } = {}) {
 	const run = fs.mkdtempSync(path.join(work, 'run-'));
 	const log = path.join(run, 'calls');
 	const preload = path.join(run, 'preload.cjs');
@@ -64,18 +64,23 @@ function drill(work, args, { files = {}, env = {} } = {}) {
 			`require.cache[${JSON.stringify(GENERATORS)}] = { loaded: true, exports: { allOutputs: () => [] } };\n` +
 			preloadPatch([
 				[
+					require.resolve('../lib/git-paths.cjs'),
+					`{ gitPaths: () => ${JSON.stringify(Object.keys(files))} }`
+				],
+				[
 					require.resolve('../lib/literal-ratchet.cjs'),
-					`{ scannedFiles: () => ${JSON.stringify(Object.keys(files))}, readText: (file) => (${JSON.stringify(files)})[file] }`
+					`{ readText: (file) => (${JSON.stringify(files)})[file] }`
 				]
-			])
+			]) +
+			extra
 	);
 	const scratch = path.join(run, 'scratch');
 	const done = childProcess.spawnSync(
 		process.execPath,
-		['--require', preload, SCRIPT, ...args, '--scratch', scratch],
+		['--require', preload, SCRIPT, ...args, ...(given ? ['--scratch', scratch] : [])],
 		{
 			encoding: 'utf8',
-			env: { ...process.env, GITHUB_RUN_ID: '', AHK: '', DRILL_LOG: log, ...env }
+			env: { ...process.env, GITHUB_RUN_ID: '', AHK: '', DRILL_LOG: log, GIT_DIR: 'hooked', ...env }
 		}
 	);
 	const calls = fs.existsSync(log)
@@ -89,7 +94,13 @@ function drill(work, args, { files = {}, env = {} } = {}) {
 }
 
 const words = (call) => [path.basename(call.cmd), ...call.args].join(' ');
-const gitOf = (call) => call.args.filter((arg) => !/^(-c|user\.|core\.)/.test(arg)).join(' ');
+const gitOf = (call) =>
+	[call.cmd, ...call.args.filter((arg) => !/^(-c|user\.|core\.)/.test(arg))].join(' ');
+const linked = (done) =>
+	assert.equal(
+		fs.realpathSync(path.join(done.scratch, 'node_modules')),
+		fs.realpathSync(path.join(ROOT, 'node_modules'))
+	);
 
 /** The anchors the drill would find, and literals that keep one of them. */
 const movable = repoPaths.manifest.movable;
@@ -124,9 +135,9 @@ function aFolderMoveRunsEveryGate(work) {
 	assert.equal(done.calls[0].cwd, ROOT);
 	assert.match(lines[1], /^tar -xf rename-drill-\d+\.tar$/);
 	assert.deepEqual(done.calls.slice(2, 5).map(gitOf), [
-		'init -q',
-		'add -A',
-		'commit -q -m drill base'
+		'git init -q',
+		'git add -A',
+		'git commit -q -m drill base'
 	]);
 	assert.ok(done.calls[4].args.includes('core.hooksPath=/dev/null'));
 	assert.ok(done.calls[4].args.includes('user.email=drill@invalid'));
@@ -154,16 +165,18 @@ function aFolderMoveRunsEveryGate(work) {
 		gate('test-i18n-product-placeholders.cjs')
 	]);
 	assert.deepEqual(done.calls.slice(13, 16).map(gitOf), [
-		'add -A -- . :(exclude)node_modules',
-		'commit -q -m drill moved',
-		`archive --format=tar -o ${path.join(work, 'moved.tar')} HEAD`
+		'git add -A -- . :(exclude)node_modules',
+		'git commit -q -m drill moved',
+		`git archive --format=tar -o ${path.join(work, 'moved.tar')} HEAD`
 	]);
 	assert.ok(served.length > 0);
 	assert.equal(lines.length, 16);
 	assert.match(done.stdout, new RegExp(`^Site build skipped: ${served.join(', ')} is served`, 'm'));
 	assert.match(done.stdout, /^Rename drill passed: .+ -> zz_drill/m);
 	assert.ok(done.stdout.includes(`$ git init -q\n`));
-	assert.ok(fs.lstatSync(path.join(done.scratch, 'node_modules')).isSymbolicLink());
+	linked(done);
+	// A hook's Git variables stay out, and no argument passes through a shell.
+	assert.ok(done.calls.every((call) => call.git === undefined && call.shell === false));
 	assert.ok(
 		!fs.existsSync(path.join(path.dirname(done.scratch), path.basename(done.calls[0].args[3])))
 	);
@@ -179,9 +192,10 @@ function theBuildRunsWhenNoServedRootMoves(work) {
 	assert.equal(words(built.calls.at(-1)), 'npm run build');
 	assert.doesNotMatch(built.stdout, /Site build skipped/);
 	const skipped = drill(work, ['--skip-build'], { files });
+	assert.equal(skipped.status, 0, skipped.stderr);
 	assert.ok(!skipped.calls.map(words).includes('npm run build'));
 	// Without --emit nothing is committed after the move.
-	assert.ok(!skipped.calls.map(gitOf).includes('commit -q -m drill moved'));
+	assert.ok(!skipped.calls.map(gitOf).includes('git commit -q -m drill moved'));
 }
 
 function aFailedCommandStopsTheDrill(work) {
@@ -194,26 +208,49 @@ function aFailedCommandStopsTheDrill(work) {
 	assert.equal(broken.calls.length, 1);
 }
 
+const PWSH = 'pwsh -NoProfile -File';
+const AHK = 'ahk.exe /ErrorStdOut tests/run_all.ahk';
+const LUA = (os, ...args) => [os, ['lua5.4', 'tests/run.lua', ...args].join(' ')];
+const JIT = (name) => ['linux', `luajit tests/run.lua --only ${name}`];
+/** What each platform must run, as [folder the command starts in, command line]. */
+const GATES = {
+	folder: {
+		windows: [
+			['build', `${PWSH} build_windows_nav_owner.ps1`],
+			['build', `${PWSH} build_windows_screen_vision.ps1`],
+			['build', `${PWSH} build_windows_script_assemblies.ps1`],
+			['build', `${PWSH} build_windows_network_pac.ps1 -Publish`],
+			['windows', `${AHK} --dry-run`],
+			['windows', `${AHK} --module=meta`]
+		],
+		macos: [LUA('macos', '--module=meta'), ['macos', 'swift build --package-path launcher']]
+	},
+	product: {
+		linux: [JIT('legacy-folder-migration'), JIT('product-names-2026-12-17')],
+		macos: [LUA('macos', '--only', 'legacy-folder-migration')],
+		windows: [
+			['windows', `${AHK} --only legacy folder`],
+			['windows', `${AHK} --only product-names-2026-12-17`]
+		]
+	}
+};
+
 /** The commands of one platform's gates in the moved copy. */
 function expectGates(done, gates, from) {
 	const ran = done.calls.slice(from, from + gates.length);
 	assert.deepEqual(
-		ran.map((call) => [call.cwd, call.cmd, call.args, call.lua]),
-		gates.map(([id, command, args]) => [
-			path.join(done.scratch, repoPaths.rel(id)),
-			command === '{ahk}' ? 'ahk.exe' : command,
-			args,
-			'lua5.4'
-		])
+		ran.map((call) => [path.basename(call.cwd), [call.cmd, ...call.args].join(' '), call.lua]),
+		gates.map(([folder, line]) => [folder, line, 'lua5.4'])
 	);
+	for (const call of ran) assert.ok(call.cwd.startsWith(`${done.scratch}${path.sep}`), call.cwd);
 }
 
 function aMovedTreeRunsOnlyItsPlatformGates(work) {
 	const archive = path.join(work, 'tree.tar');
 	fs.writeFileSync(archive, 'tar');
 	for (const [product, table] of [
-		[[], PLATFORM_GATES],
-		[['--product'], PRODUCT_PLATFORM_GATES]
+		[[], GATES.folder],
+		[['--product'], GATES.product]
 	])
 		for (const [platform, gates] of Object.entries(table)) {
 			const done = drill(work, ['--moved', archive, '--platform', platform, ...product], {
@@ -221,12 +258,13 @@ function aMovedTreeRunsOnlyItsPlatformGates(work) {
 			});
 			assert.equal(done.status, 0, done.stderr);
 			assert.deepEqual(done.calls.slice(1, 5).map(gitOf), [
-				'init -q',
-				'add -A',
-				'commit -q -m drill moved',
-				'update-ref refs/remotes/origin/dev HEAD'
+				'git init -q',
+				'git add -A',
+				'git commit -q -m drill moved',
+				'git update-ref refs/remotes/origin/dev HEAD'
 			]);
 			expectGates(done, gates, 5);
+			linked(done);
 			assert.equal(done.calls.length, 5 + gates.length);
 			assert.ok(
 				done.stdout.endsWith(`Rename drill passed the ${platform} gates in the moved tree.\n`)
@@ -237,7 +275,7 @@ function aMovedTreeRunsOnlyItsPlatformGates(work) {
 	assert.match(nothing.stderr, /Set AHK to the AutoHotkey64\.exe path for the Windows gates\./);
 	const inPlace = drill(work, ['--platform', 'macos']);
 	assert.equal(inPlace.status, 0, inPlace.stderr);
-	expectGates(inPlace, PLATFORM_GATES.macos, 13);
+	expectGates(inPlace, GATES.folder.macos, 13);
 }
 
 function aProductRenameRunsItsGates(work) {
@@ -252,10 +290,10 @@ function aProductRenameRunsItsGates(work) {
 		.replace(/[^a-z]/g, '');
 	const name = reversed[0].toUpperCase() + reversed.slice(1);
 	assert.deepEqual(done.calls.slice(2, 6).map(gitOf), [
-		'init -q',
-		'add -A',
-		'commit -q -m drill base',
-		'update-ref refs/remotes/origin/dev HEAD'
+		'git init -q',
+		'git add -A',
+		'git commit -q -m drill base',
+		'git update-ref refs/remotes/origin/dev HEAD'
 	]);
 	const tool = (id, file, ...args) =>
 		[node, path.join(done.scratch, repoPaths.rel(id, file)), ...args].join(' ');
@@ -280,15 +318,19 @@ function aProductRenameRunsItsGates(work) {
 		tool('tools.test', 'test-generator-output-ownership.cjs'),
 		tool('tools.test', 'test-i18n-product-placeholders.cjs', '--expect-app', name)
 	]);
-	expectGates(done, PRODUCT_PLATFORM_GATES.linux, 13);
-	const after = 13 + PRODUCT_PLATFORM_GATES.linux.length;
+	expectGates(done, GATES.product.linux, 13);
+	linked(done);
+	const archived = done.calls[0].args[3];
+	assert.ok(!fs.existsSync(path.join(path.dirname(done.scratch), path.basename(archived))));
+	const after = 13 + GATES.product.linux.length;
 	assert.deepEqual(done.calls.slice(after).map(gitOf), [
-		'add -A -- . :(exclude)node_modules',
-		'commit -q -m drill renamed',
-		`archive --format=tar -o ${emitted} HEAD`
+		'git add -A -- . :(exclude)node_modules',
+		'git commit -q -m drill renamed',
+		`git archive --format=tar -o ${emitted} HEAD`
 	]);
 	assert.match(done.stdout, new RegExp(`the application is now ${name} in the scratch copy\\.`));
 	const plain = drill(work, ['--product']);
+	assert.equal(plain.status, 0, plain.stderr);
 	assert.equal(plain.calls.length, 13);
 }
 
@@ -322,6 +364,58 @@ function theArgumentsAreClosed(work) {
 	assertSilentImport(SCRIPT);
 }
 
+/** A literal or a climb in one file, and which roots it keeps from moving. */
+function onlyRealLiteralsBlock(work) {
+	const spelled = movable.map((id) => `const at = '${repoPaths.rel(id)}/a';`).join('\n');
+	const every = `Movable roots ready for the drill: ${movable.join(', ')}\n`;
+	const names = ['x.md', `${path.posix.dirname(repoPaths.MANIFEST_REL)}/x.json`];
+	names.push('a/package-lock.json', 'uv.lock', '.claude/x.js');
+	const exempt = Object.fromEntries(names.map((name) => [name, spelled]));
+	assert.equal(drill(work, ['--list'], { files: exempt }).stdout, every);
+	const blocked = drill(work, [], { files: { 'x.js': spelled } });
+	assert.equal(blocked.status, 0, blocked.stderr);
+	assert.ok(blocked.stdout.startsWith('Movable roots ready for the drill: (none)\n'));
+	assert.ok(blocked.stdout.endsWith('No root is ready yet; the drill has nothing to move.\n'));
+	assert.deepEqual(blocked.calls, []);
+	// A climb out of its own root keeps that root, and no other, from moving.
+	const home = repoPaths.rel('ergoptia');
+	const climbing = drill(work, ['--list'], {
+		files: { [`${home}/src/x.js`]: `require('${'../'.repeat(2)}x');\n` }
+	});
+	const rest = movable.filter((id) => id !== 'ergoptia').join(', ');
+	assert.equal(climbing.stdout.split('\n')[0], `Movable roots ready for the drill: ${rest}`);
+}
+
+function theLayoutIsChecked(work) {
+	const anchors = (more) =>
+		`Object.assign(require(${JSON.stringify(require.resolve('../lib/repo-paths.cjs'))}).manifest.anchors, ${JSON.stringify(more)});\n`;
+	const two = drill(work, ['--list'], { extra: anchors({ 'other.windows': '{tools}' }) });
+	assert.notEqual(two.status, 0);
+	assert.match(two.stderr, /Expected one \.windows driver anchor, found 2\./);
+}
+
+function theTargetsAreNamedAfterTheirRoot() {
+	assert.match(drillTarget('tools.test', '9'), /\/zz_drill_tools_test_9$/);
+	// Of two serving folders, the nearer one keeps the root published.
+	const { public: served } = repoPaths.manifest;
+	served.push({ url: 'x', from: 'ergoptia.linux' });
+	try {
+		const target = drillTarget('ergopti.linux.xkb_installation', '9');
+		assert.equal(path.posix.dirname(target), repoPaths.rel('ergoptia.linux'));
+	} finally {
+		served.pop();
+	}
+}
+
+function aScratchFolderIsMadeWhenNoneIsGiven(work) {
+	const temp = fs.mkdtempSync(path.join(work, 'runner-'));
+	const done = drill(work, ['--product'], { env: { RUNNER_TEMP: temp }, given: false });
+	assert.equal(done.status, 0, done.stderr);
+	const [made] = fs.readdirSync(temp);
+	assert.match(made, /^rename-drill-/);
+	assert.equal(done.calls[1].cwd, path.join(temp, made));
+}
+
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'drill-command-'));
 try {
 	theReadyRootsAreListed(work);
@@ -331,6 +425,10 @@ try {
 	aMovedTreeRunsOnlyItsPlatformGates(work);
 	aProductRenameRunsItsGates(work);
 	theArgumentsAreClosed(work);
+	onlyRealLiteralsBlock(work);
+	theLayoutIsChecked(work);
+	theTargetsAreNamedAfterTheirRoot();
+	aScratchFolderIsMadeWhenNoneIsGiven(work);
 	console.log('PASS rename drill: the commands it chains in each mode, and what stops it');
 } finally {
 	fs.rmSync(work, { recursive: true, force: true });

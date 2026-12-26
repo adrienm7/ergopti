@@ -469,4 +469,4 @@ function productDrill(opts) {
 
 if (require.main === module) main();
 
-module.exports = { readyRoots, drillTarget, parseArgs, PLATFORM_GATES, PRODUCT_PLATFORM_GATES };
+module.exports = { readyRoots, drillTarget, parseArgs, PLATFORM_GATES };
