@@ -23,6 +23,23 @@
 			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
 			"reason": "Windows writes this value before anything reads it."
 		},
 		{
@@ -156,6 +173,7 @@
 			"source": "return Buffer(0, 0)",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 2,
 			"reason": "An empty buffer has no byte to fill. The other zero, its size, is killed."
 		},
 		{
@@ -226,6 +244,23 @@
 			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
 			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
 		},
 		{
@@ -2361,6 +2396,7 @@
 			"source": "if !(Path is String) || Path == \"\" || !(Line is String)",
 			"original": "||",
 			"replacement": "&&",
+			"occurrence": 1,
 			"reason": "The append refuses a path that is empty or no text by itself, and writes nothing."
 		},
 		{
@@ -2389,6 +2425,7 @@
 			"source": "NextBytes := CurrentBytes + PayloadBytes + (CurrentBytes == 0 ? BomBytes : 0)",
 			"original": "+",
 			"replacement": "-",
+			"occurrence": 2,
 			"reason": "The term is 0 for a file that is there, and a new file has room: the line and its first bytes were checked against the cap above."
 		},
 		{
@@ -2466,7 +2503,7 @@
 			"source": "OldestAge := -1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "No age is negative."
+			"reason": "No age is negative, so the first streak is older than both numbers."
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
@@ -2536,6 +2573,7 @@
 			"source": "Retired .= (Retired == \"\" ? \"\" : \"|\") . \"\\Q\" . Prefix . \"\\E\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 1,
 			"reason": "Adds an empty first choice, and every name searched starts with a prefix, never with its date."
 		},
 		{
@@ -4160,6 +4198,31 @@
 			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
 			"original": "+",
 			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 4,
 			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
 		},
 		{
