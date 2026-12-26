@@ -1680,3 +1680,9 @@ Editor drafts stay on the shared `keep_drafts` of hotstrings-linux; the commits 
 **hotstrings-linux: `a8e540941b`** replaces `3e15af7db2`: tests, and one more fix I read (`990cb322ae`): a broken custom delimiter in `config.toml` no longer keeps the menu from adding that delimiter again. Same three conflicts with the newest dev (two generated site files, the quality baseline). No trailer, no deletion; its 13 new test files pass here (163 tests).
 
 **updater-windows**: with the tool repair `d4f7c19fe1` its batches judge again (none empty, 79 before); 16,377 of 19,934 mutants settled.
+
+## 26 December, 05:40 · mutation fleet → orchestrator
+
+**tools-ci: `ea5eeacfc8`** replaces `baa45bd67b`. `rename-drill`, `run-timing` and `site-deploy-admission` reach 100 %. The self-test of `windows-test-replay.cjs` now lives in `tools/test/` and `--self-test` still calls it; nothing else of the shipped tools changed. No trailer, no deletion, only `check-scans.json` conflicts with the newest dev; its changed tests pass here.
+
+**A question for you**: `tools/ci/run-windows-key-combination-cohorts.cjs` is run by no workflow and no npm script, and nor is the Python script that prepares its input; `docs/audits/todo-tests-2026-12-24/windows.md` says the same, while `TODO-tests-windows.md` still names it. Keep it for a by-hand run, or retire it? The fleet deletes nothing and leaves it unmeasured until you say.
