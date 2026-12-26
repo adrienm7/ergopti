@@ -13,6 +13,8 @@
  *    desktop lanes and never built the app.
  * 2. EngineCheck printed its differences and ended with success, so no run of it
  *    could fail.
+ * 3. JaCoCo watched the keyboard's package alone: every line of the word engine
+ *    counted as untested, whatever ran it.
  * ==============================================================================
  */
 
@@ -33,6 +35,7 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
+const { byClass, measured } = require(path.join(TOOLS, 'run-tests.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
@@ -259,6 +262,40 @@ function checkEngineCheck() {
 }
 
 checkBudgets();
+/** The figures of the coverage: an inner class counts with its file, and R is not ours. */
+function checkCoverage() {
+	const csv = [
+		'GROUP,PACKAGE,CLASS,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED',
+		'g,keyboard,Page,1,3,0,10',
+		'g,keyboard,Page.Row,1,0,5,5',
+		'g,ergopti.dictionary,Rules,0,0,0,20',
+		'g,keyboard,R.color,0,0,9,0',
+		''
+	].join('\n');
+	assert.deepEqual(measured(csv), { lines: 87.5, branches: 60 });
+	assert.deepEqual(byClass(csv), [
+		{
+			name: 'Page',
+			lines: { covered: 15, all: 20, share: 75 },
+			branches: { covered: 3, all: 5, share: 60 }
+		},
+		{
+			name: 'Rules',
+			lines: { covered: 20, all: 20, share: 100 },
+			branches: { covered: 0, all: 0, share: 100 }
+		}
+	]);
+	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
+	const watched = /OURS = '([^']+)'/.exec(runner)[1].split(':');
+	const engine = repoPaths.abs('dictionary.package', 'src', 'android', 'engine');
+	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), engine])
+		for (const file of fs.readdirSync(folder)) {
+			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));
+			assert.ok(watched.includes(`${name}.*`), `${file}: JaCoCo watches ${name}`);
+		}
+}
+
+checkCoverage();
 checkScope();
 checkPlan();
 checkDownloads();

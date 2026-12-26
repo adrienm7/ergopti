@@ -17,8 +17,9 @@
  * 4. A download the network refused has its own exit code (libraries.cjs).
  * 5. The build is watched: a shared file it reads and android-app.cjs does not name
  *    fails the run, since a change to that file would test nothing.
+ * 6. --classes prints what is left to test in each class, the least tested first.
  *
- * USAGE:  npm run test:android [-- --raise]
+ * USAGE:  npm run test:android [-- --raise | --classes]
  * ==============================================================================
  */
 
@@ -42,6 +43,8 @@ const FLOOR = path.join(ANDROID, 'tests', 'coverage.json');
 /** Coverage moves by a branch or two with the time of day and the order of the suites. */
 const SLACK = 0.2;
 const PERCENT = 100;
+/** The packages of the app: the keyboard, and the word engine of the dictionary module. */
+const OURS = 'keyboard.*:ergopti.dictionary.*';
 /** Installed packages, how Node resolves a module, and the watch itself. */
 const IGNORED = /(?:^|\/)(?:node_modules\/|package\.json$)|read-watch\.cjs$/;
 const classpath = (...entries) => entries.flat().join(path.delimiter);
@@ -110,21 +113,55 @@ function sdkFolder() {
 	return folder;
 }
 
-/** The share of lines and of branches the suites ran, from JaCoCo's table of the classes. */
-function measured(csv) {
-	const [head, ...rows] = csv
+/** The rows of JaCoCo's table, without R: aapt writes that one and nothing of ours is in it. */
+function classRows(csv) {
+	const [head, ...lines] = csv
 		.trim()
 		.split('\n')
 		.map((line) => line.split(','));
-	const sum = (name) => {
-		const column = head.indexOf(name);
-		return rows.reduce((total, row) => total + Number(row[column]), 0);
-	};
-	const share = (what) => {
-		const covered = sum(`${what}_COVERED`);
-		return Number(((PERCENT * covered) / (covered + sum(`${what}_MISSED`))).toFixed(1));
-	};
-	return { lines: share('LINE'), branches: share('BRANCH') };
+	return lines
+		.map((line) => Object.fromEntries(head.map((name, column) => [name, line[column]])))
+		.filter((row) => !/^R(?:\.|$)/.test(row.CLASS));
+}
+
+/** The lines or branches of some rows: how many ran, how many exist, and the share in percent. */
+function tally(rows, what) {
+	const sum = (name) => rows.reduce((total, row) => total + Number(row[name]), 0);
+	const covered = sum(`${what}_COVERED`);
+	const all = covered + sum(`${what}_MISSED`);
+	return { covered, all, share: all ? Number(((PERCENT * covered) / all).toFixed(1)) : PERCENT };
+}
+
+/** The share of lines and of branches the suites ran, from JaCoCo's table of the classes. */
+function measured(csv) {
+	const rows = classRows(csv);
+	return { lines: tally(rows, 'LINE').share, branches: tally(rows, 'BRANCH').share };
+}
+
+/**
+ * The same shares for each class of a source file, its inner classes counted with it.
+ * @param {string} csv JaCoCo's table.
+ * @returns {{name: string, lines: object, branches: object}[]} The most left to test first.
+ */
+function byClass(csv) {
+	const groups = Map.groupBy(classRows(csv), (row) => row.CLASS.split('.')[0]);
+	const left = ({ lines, branches }) =>
+		lines.all - lines.covered + (branches.all - branches.covered);
+	return [...groups]
+		.map(([name, rows]) => ({
+			name,
+			lines: tally(rows, 'LINE'),
+			branches: tally(rows, 'BRANCH')
+		}))
+		.sort((a, b) => left(b) - left(a) || a.name.localeCompare(b.name));
+}
+
+/** Prints what each class still lacks. */
+function printClasses(csv) {
+	const cell = ({ covered, all, share }) => `${share} % (${covered}/${all})`.padStart(20);
+	console.log(`${'Class'.padEnd(16)}${'Lines'.padStart(20)}${'Branches'.padStart(20)}`);
+	for (const { name, lines, branches } of byClass(csv))
+		console.log(`${name.padEnd(16)}${cell(lines)}${cell(branches)}`);
 }
 
 /** Holds the coverage to its floor, or raises the floor. */
@@ -147,8 +184,8 @@ function judge(coverage, raise) {
 
 function main() {
 	const [option, ...rest] = process.argv.slice(2);
-	if (rest.length > 0 || (option !== undefined && option !== '--raise'))
-		throw new Error('usage: run-tests.cjs [--raise]');
+	if (rest.length > 0 || !['--raise', '--classes', undefined].includes(option))
+		throw new Error('usage: run-tests.cjs [--raise | --classes]');
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
 	buildWatched();
@@ -165,7 +202,7 @@ function main() {
 	]);
 	// Both packages of the app are counted, so both are watched.
 	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
-	const watch = `-javaagent:${agent}=destfile=${record},includes=keyboard.*:ergopti.dictionary.*,inclnolocationclasses=true`;
+	const watch = `-javaagent:${agent}=destfile=${record},includes=${OURS},inclnolocationclasses=true`;
 	run('java', [
 		...[watch, '-cp', classpath(api, CLASSES, TESTS)],
 		...['keyboard.EngineCheck', repoPaths.abs('layouts.registry')]
@@ -188,10 +225,21 @@ function main() {
 		{ encoding: 'utf8' }
 	);
 	if (report.status !== 0) throw new Error(`JaCoCo failed: ${report.stderr}`);
-	judge(measured(fs.readFileSync(table, 'utf8')), option !== undefined);
-	run('node', [path.join(__dirname, 'bench.cjs'), '--no-build', option ? '--tighten' : '--check']);
+	const csv = fs.readFileSync(table, 'utf8');
+	if (option === '--classes') printClasses(csv);
+	judge(measured(csv), option === '--raise');
+	const bench = option === '--raise' ? '--tighten' : '--check';
+	run('node', [path.join(__dirname, 'bench.cjs'), '--no-build', bench]);
 }
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ CLASSES, asJar, classpath, describeApp, measured, sdkFolder });
+module.exports = Object.freeze({
+	CLASSES,
+	asJar,
+	byClass,
+	classpath,
+	describeApp,
+	measured,
+	sdkFolder
+});
