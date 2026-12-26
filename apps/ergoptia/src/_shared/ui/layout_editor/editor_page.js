@@ -2706,8 +2706,14 @@ var LayoutEditorPage = (function () {
 			});
 		}
 
-		/** What a mapping types, in words, for the differences table. */
-		function differenceCell(d, mapping) {
+		/**
+		 * What one side of a difference types, in words, for the differences table.
+		 * A side without the override of the row's OS types the shared mapping.
+		 */
+		function differenceCell(d, change, own) {
+			const layer = (d.layers || []).find((entry) => entry.id === change.layer);
+			const shared = change.scope !== 'all' && layer && layer.keys[change.code];
+			const mapping = own || shared;
 			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
@@ -2756,8 +2762,8 @@ var LayoutEditorPage = (function () {
 					el('td', {
 						text: change.scope === 'all' ? layer : `${layer} (${tl(`scope.${change.scope}`)})`
 					}),
-					el('td', { text: differenceCell(before, change.before) }),
-					el('td', { text: differenceCell(now, change.after) })
+					el('td', { text: differenceCell(before, change, change.before) }),
+					el('td', { text: differenceCell(now, change, change.after) })
 				]);
 			});
 			return el('section', { class: 'le-version-diff', id: 'le-version-diff' }, [
