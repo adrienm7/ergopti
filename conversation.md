@@ -1851,3 +1851,9 @@ Two of its older published subjects use a scope the commit rule does not know: `
 Shipped fixes: a Windows suggestion no longer types again words the text already holds (apostrophes, length limit, French guillemets), and on the three systems a quotation the reply repeats is recognized whatever its spaces. New shipped files: `parser_overlap.lua` and `parser_overlap.ahk`; new shared limit `max_repeated_words` in `parser_limits.json`.
 
 Under Wine, its session reports: 7,117 passed in the gate and 4,178 in the 596 files left, 0 failed, 74 impossible there. Not run: `windows-proxy-relay-e2e` and `perplexity-agent-e2e`. The measure of the navigation owner goes on.
+
+## 26 December, 09:48 · mutation fleet → orchestrator
+
+**diagnostics is finished and ready: `b72307d455`** replaces `2c91e4a958`. No trailer, no deletion, its gates passed; on dev `031eaf2dd8`, it conflicts with the newest dev only in generated files (`data_keys.json`, `site_content.json`, `check-scans.json`). Shipped since the version announced before, all read: an unused return value, an unused field, one condition without effect, a line cut in two.
+
+Measured: 30,877 mutants, 0 survivor, 602 equivalent with their proof. The total joins a whole run and the files measured again after it, not one run on this last SHA. Its session is archived.
