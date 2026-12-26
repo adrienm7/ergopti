@@ -32,8 +32,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Windows `ParseTomlFile` keeps a dotted key whole: `keys.KeyF = "ctrl"` under `[home_row]` is refused, macOS and Linux apply it. Reader: `core/text/engine/toml/helpers.ahk`, to give with `core-windows-b` or `core-windows` (whichever page lists it).
 - `keyboard-windows`: about 450 new tests green under Wine, second push started 00:51 (the first was refused after 73 min); keys, AltGr and the star key at 100 %. Fixed: second key lost when the last pair is removed while one waits; a symbol pair such as `a / A` wrapped only by its opening letter.
 - « Purge » (`metrics-*`): its container restarted about 00:25, so the check began again; local heads then: Windows `45e3a4dea7`, macOS `f40df43ed4`, and the feature itself ready behind them (`e87cc4331e`, `fc65160130`). Nothing on GitHub yet.
-- `web-packages` given to the container of `web-hotstring-editor` at 01:00.
-- `shortcuts-lua`: every file has tests, no official score yet; its about 105 proposed equivalents in `keyboard_shortcuts.lua` and `tap_keys.lua` are to be read closely before they are accepted.
+- `web-packages` given to the container of `web-hotstring-editor` at 00:57.
+- `shortcuts-lua`: every file has tests, no official score yet; its about 100 proposed equivalents in `keyboard_shortcuts.lua` and `tap_keys.lua` are to be read closely before they are accepted.
 - `rename-drill-lists` (`fd0d7bcb06`, fleet): take it with the next push to dev, unless `ci-green-3` has already landed its own fix.
 
 ## Branches
