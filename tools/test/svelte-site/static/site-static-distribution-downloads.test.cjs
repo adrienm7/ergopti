@@ -191,12 +191,12 @@ async function checksDownloadSizes() {
 const NEWEST = 'https://api.test/releases';
 
 /** Run downloads.js over a stable release and a releases list, each with one optional button. */
-async function optional(stable, releases, files = '.apk') {
+async function optional(stable, releases, ...after) {
 	const list = new Element('p', {
 		dataset: { release: 'https://api.test/latest', locale: 'en-US' }
 	});
 	const button = new Element('a', {
-		dataset: { files, releases: NEWEST, found: 'Download', missing: 'None yet' },
+		dataset: { files: '.apk', releases: NEWEST, found: 'Download', missing: 'None yet' },
 		href: 'fallback',
 		text: 'See files',
 		removeAttribute(name) {
@@ -205,7 +205,7 @@ async function optional(stable, releases, files = '.apk') {
 	});
 	const document = new Element('document', { createElement: (tag) => new Element(tag) })
 		.on('[data-release]', list)
-		.on('[data-files]', button);
+		.on('[data-files]', button, ...after);
 	const requests = [];
 	const script = run('downloads.js', {
 		document,
@@ -249,7 +249,10 @@ async function checksOptionalFile() {
 	assert.equal(none.button.textContent, 'None yet');
 	assert.equal('href' in none.button, false);
 
-	const refused = await optional(lacking, null);
+	// A refused list of releases leaves that button alone, and the ones after it are still filled.
+	const next = new Element('a', { dataset: { files: '.exe' }, href: 'fallback' });
+	const refused = await optional(lacking, null, next);
+	assert.equal(next.href, 'https://dl.test/other.exe');
 	assert.equal(refused.button.textContent, 'See files');
 	assert.equal(refused.button.href, 'fallback');
 }
