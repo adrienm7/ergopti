@@ -1973,10 +1973,31 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"port\", 0, \"successor\", 0, \"launch_tick\", 0,",
+			"original": "\"port\"",
+			"replacement": "\"\"",
+			"reason": "A record is claimed, stopped or closed only once it is launched, and the launch gives it its port first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousOwnershipCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"close_acknowledged\"] := false",
+			"original": "\"close_acknowledged\"",
+			"replacement": "\"\"",
+			"reason": "The field is false since the record was made, and the handle is closed once only."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
@@ -1990,6 +2011,13 @@
 			"source": "Record[\"stop_request_ok\"] := false",
 			"original": "\"stop_request_ok\"",
 			"replacement": "\"\"",
+			"reason": "The field is false since the record was made, and the successor is told to end once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"stop_request_ok\"] := false",
+			"original": "Record[\"stop_request_ok\"] := false",
+			"replacement": "",
 			"reason": "The field is false since the record was made, and the successor is told to end once only."
 		},
 		{
