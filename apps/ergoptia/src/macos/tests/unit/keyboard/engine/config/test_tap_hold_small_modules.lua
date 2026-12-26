@@ -118,7 +118,7 @@ local function apart(body)
 	local File = { physical_keys = function() return KEYS end,
 		key_binding = function(entry, at, path, key_id)
 			asked[#asked + 1] = { at = at, path = path, key_id = key_id }
-			return { tap = entry.tap_action, hold = entry.hold_modifier, timeout_ms = entry.time_activation_seconds and 250 or nil }
+			return { tap = entry.tap_action ~= "gone" and entry.tap_action or nil, hold = entry.hold_modifier, timeout_ms = entry.time_activation_seconds and 250 or nil }
 		end }
 	local infos = {}
 	local module, restore = fresh("tap_hold.engine.keyboards_apart", { ["tap_hold.engine.file"] = File,
@@ -224,7 +224,92 @@ local function chord_cases()
 	end)
 end
 
+local function chord_binding_cases()
+	helpers.it("names a chord's binding by its place in the file, an empty one as none", function()
+		apart(function(Apart, _, _, asked)
+			local result = Apart.read(document({}, { alt_KeyA = "gone", ctrl_CapsLock = "copy" }), nil, DEFS, "f")
+			helpers.assert_eq(asked[1], { at = "keyboards.built_in.chords.alt_KeyA", path = "f", key_id = "KeyA" })
+			helpers.assert_eq({ result.built_in.chords[1].tap, result.built_in.chords[1].key_id }, { "none" })
+		end)
+	end)
+
+	helpers.it("keeps each modifier key what it is: any modifier with it, and no typing", function()
+		apart(function(Apart)
+			local names = { "ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight" }
+			local set = {}
+			for _, name in ipairs(names) do
+				KEYS[name] = KEYS[name] or { karabiner = { key_code = name } }
+				set[name] = {}
+			end
+			local result = Apart.read(document(set), nil, DEFS, "f")
+			for _, key_def in ipairs(result.built_in.definitions) do
+				helpers.assert_eq({ key_def.typing, key_def.from.modifiers.optional }, { false, { "any" } }, key_def.id)
+			end
+			helpers.assert_eq(#result.built_in.definitions, #names)
+		end)
+	end)
+end
+
+helpers.describe("keyboards set apart: chord bindings (mac-small-modules)", chord_binding_cases)
 helpers.describe("tap-hold notices (mac-small-modules)", notice_cases)
 helpers.describe("deployed tap (mac-small-modules)", deployed_cases)
 helpers.describe("keyboards set apart: keys (mac-small-modules)", key_cases)
 helpers.describe("keyboards set apart: chords (mac-small-modules)", chord_cases)
+
+local CATALOGUE = { magic_key_result = "J", results = { { char = " ", result = "-" } } }
+
+local function shift_cases()
+	helpers.it("refuses a result catalogue that is not whole, by name", function()
+		local Shift = require("tap_hold.engine.one_shot_shift")
+		local function refused(data, message)
+			local ok, err = pcall(Shift.new, data)
+			helpers.assert_true(not ok and tostring(err):find(message, 1, true) ~= nil, message .. ": " .. tostring(err))
+		end
+		local whole = "invalid one-shot result catalogue"
+		refused(nil, whole)
+		refused("x", whole)
+		refused({ magic_key_result = "J" }, whole)
+		refused({ results = {} }, whole)
+		refused({ results = {}, magic_key_result = 3 }, whole)
+		for _, entry in ipairs({ { char = "", result = "a" }, { char = 3, result = "a" }, { char = "a", result = "" },
+			{ char = "a", result = 3 }, { char = " ", result = "x" } }) do
+			refused({ magic_key_result = "J", results = { CATALOGUE.results[1], entry } }, "invalid or duplicate one-shot result")
+		end
+	end)
+
+	helpers.it("takes a timeout from none to any finite number of seconds, and nothing else", function()
+		local owner = require("tap_hold.engine.one_shot_shift").new(CATALOGUE)
+		for _, bad in ipairs({ { "1", 1 }, { 1, "1" }, { 1, -1 }, { 1, math.huge } }) do
+			local ok, err = pcall(owner.arm, owner, bad[1], bad[2])
+			helpers.assert_true(not ok and tostring(err):find("requires a valid configured timeout", 1, true) ~= nil,
+				tostring(err))
+		end
+		owner:arm(1, 0)
+		helpers.assert_true(owner:active())
+	end)
+
+	helpers.it("spends itself up to its last instant, and stops being active once canceled", function()
+		local owner = require("tap_hold.engine.one_shot_shift").new(CATALOGUE)
+		local function take(now) return owner:take(1, nil, "a", now, "*", function() return true end) end
+		owner:arm(10, 2)
+		helpers.assert_eq(take(12), "shift")
+		owner:arm(10, 2)
+		helpers.assert_eq(take(12.001), nil)
+		owner:arm(10, 2)
+		owner:disarm()
+		helpers.assert_eq({ owner:active(), take(10) }, { false })
+		owner:arm(10, 2)
+		owner:commit(5, "shift")
+		owner:reset()
+		helpers.assert_eq({ owner:active(), owner:claims(5) }, { false, false })
+	end)
+
+	helpers.it("claims a key only under a kind it knows", function()
+		local owner = require("tap_hold.engine.one_shot_shift").new(CATALOGUE)
+		local ok, err = pcall(owner.commit, owner, 4, "other")
+		helpers.assert_true(not ok and tostring(err):find("invalid one-shot ownership kind", 1, true) ~= nil, tostring(err))
+		helpers.assert_eq(owner:claims(4), false)
+	end)
+end
+
+helpers.describe("one-shot Shift owner (mac-small-modules)", shift_cases)
