@@ -601,6 +601,7 @@ local MODULES = {
 	"tests.unit.core.ui.editors.test_bridge_handlers_locale_routing_i18n",
 	"tests.unit.core.ui.editors.test_bridge_handlers_paths_editor",
 	"tests.unit.core.ui.editors.test_bridge_handlers_personal_editor_fixture",
+	"tests.unit.core.ui.editors.test_hotstring_editor_broken_line",
 	"tests.unit.core.ui.editors.test_hotstring_editor_autoclose",
 	"tests.unit.core.ui.editors.test_hotstring_editor_backup",
 	"tests.unit.core.ui.editors.test_hotstring_editor_empty_arrays",

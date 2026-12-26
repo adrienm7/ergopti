@@ -518,9 +518,9 @@ helpers.describe("hotstring editor classified source admission", function()
 			elseif mode == "missing_parse" or mode == "missing_classified" then
 				helpers.assert_eq(obs.opened, false, "the missing required opening owner must refuse")
 			elseif mode == "malformed" then
-				helpers.assert_eq(obs.opened, false)
+				helpers.assert_eq(obs.opened, true)
 				helpers.assert_true(obs.source_reads > 0, "the actual malformed source must be read")
-				helpers.assert_true(obs.epochs > 0, "a real current epoch must precede source refusal")
+				helpers.assert_true(obs.epochs > 0, "a real current epoch must precede the refusal")
 			else
 				helpers.assert_eq(obs.opened, false, "the source/parse fault must refuse opening itself")
 			end
