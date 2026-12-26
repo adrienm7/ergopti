@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-State on 27 December, 00:11 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 00:49 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -21,8 +21,13 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 ### Bugs
 
 - Corrected: a settings edit whose rules could not be deployed left `config.toml` at the refused values; a `tap_hold.toml` held by another program locked every keyboard setting until the next launch.
+- Corrected: a layout change while the guardian awaited its approval ended the recovery for good; a resume overtaken by a quit was told that it had succeeded.
 - Open, minor: a refused disable can be answered `(false, "ready")` when the lease controller gives no reason (`init.lua`, `finish_recovery`).
 - Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
+- Open, minor: an accent inside a flag emoji counts as one cursor step (`composed_text.lua`, Windows counts two); pinned in `test_composed_text_boundaries.lua`.
+- To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
+
+The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second reading: they are a shutdown guard that its only provider cannot reach today.
 
 ### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
 
@@ -30,40 +35,46 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 
 **Done**
 
-- Tests written for every function of the part: `enable_transaction/test_{enabled_requests_refused, enabled_publication_once,
-disable_after_installer, disable_refused, disable_file_recovery, enable_refused, enable_file_recovery, legacy_rules_refusals,
-setting_accessors, remap_state_readers, owned_runtime_requests, recommended_refusals}.lua`, over
-  `tests/support/keyboard/{enabled_state_world, remap_setting_cases}.lua`.
-- Setters and readers (3676-3742, 4938-5701), measured with the lane before test_recommended_refusals.lua and the edit_document cases existed:
-  787 mutants, 629 killed, 115 alive, 43 not run. Of the 115, most are debug lines of a committed setting; those of 5585-5662 belong to the
-  recommended keys, whose tests came after and are not measured yet.
-- 296-361 and 3289-3444: screened (below), survivors handled, a last pass is left.
+- Tests for every function of the part, in `enable_transaction/`: test*enabled*{requests*refused,publication_once,late_answers},
+  test_disable*{after*installer,refused,file_recovery}, test_enable*{refused,file_recovery}, test_legacy_rules_refusals, test_setting_accessors,
+  test_remap_state_readers, test_owned_runtime_requests, test_recommended_refusals; support in
+  `tests/support/keyboard/{enabled_state_world,remap_setting_cases}.lua`.
+- Screened with a one-process runner (not the lane): all 1,836 mutants of the part; 1,693 killed, 143 named equivalent with their reason in
+  a1.equivalents.json (143 entries, checked by the reader of tools/mutation/config.cjs), none left without an answer.
 
 **Under way**
 
-- 3743-4219 (`M.set_enabled`): screened up to line 3924, survivors handled one by one.
+- The lane itself over the same lines, with only this folder's tests, to turn the screening into verdicts.
+
+**Left**
+
+- Add the entries of a1.equivalents.json to the lot's configuration, then the lane's full run.
 
 **For a successor**
 
-- The lane takes 10 to 30 s a mutant here, for a survivor meets every case. A screening of one process runs only the cases that reach the line:
-  `a1.go.sh <name> <from-to[,..]> <earlier tsv or -> <test file names>` writes `a1q/<name>.tsv`.
-  It is no verdict of the lane: only the lane's numbers count. It needs `node a1_mutants.cjs a1_mutants.lua` again
-  after any edit of init.lua.
 - The commit hook regenerates the two test counts of apps/site; the working copy keeps the measured ones, so they always show as modified: never add them.
+- The screening: `a1.go.sh <name> <from-to[,..]> <earlier tsv or -> <test file names>` writes `a1q/<name>.tsv`; it runs
+  only the cases that reach the line, in one process, 1 s a mutant instead of 10 to 30. Any part of init.lua can use it.
 - Suspected defect: a1.bugs.md.
-- Equivalents found are in a1.equivalents.json.
 
 ### Regeneration and layout changes: `init.lua` 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901
 
 **Agent 2: regeneration and layout changes (init.lua 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901)**
 
-Tests: packages/features/keyboard/tests/macos/unit/engine/regeneration/ (10 files), fixture
+Tests: packages/features/keyboard/tests/macos/unit/engine/regeneration/ (11 files at most), fixture
 apps/ergoptia/src/macos/tests/support/keyboard/regeneration_fixture.lua.
 
-- Measured with a quick harness that takes the mutants of the tool's own lister, new tests only, before the last additions:
-  362-431 and 494-643: 153 of 184 killed. The survivors of 402-427, 495-541 have since received tests, not measured again.
-- Under way: 1180-1540, 2846-3191, 6340-6901, first measure running; survivors to close or prove equivalent.
-- Equivalents: not written yet.
+Measured with a quick harness over the mutants of the tool's own lister, new tests only, first pass:
+
+- 362-431 and 494-643 (output set, managed rules, handles, fences): 153/184
+- 1180-1540 (retain, restart, replay): 349/468
+- 2846-3191 (settled refresh, retries, timers): 346/422
+- 6340-6901 (M.regenerate): 628/708
+
+Most of those survivors received tests since; a second pass over the survivors is running.
+Left: list the equivalents (a2.equivalents.json), then the official run over the whole test list.
+Good to know: the enable intent, the navigation inventory (6423, 6443, 6594) and _deploy_serial (6658) are pinned by the existing
+layout/test_activation_layout_barrier\_\_, enable*transaction/test_bulk_owner*_ tests, not by the new ones.
 
 ### Lease and guardian recovery: `init.lua` 432-493, 644-1179, 1541-2845
 
@@ -90,13 +101,22 @@ apps/ergoptia/src/macos/tests/support/keyboard/regeneration_fixture.lua.
 
 ### Lifecycle: `init.lua` 1-295, 3192-3288, 3445-3675, 6902-7880
 
-No status written yet; see the commits.
+**Agent 4, lifecycle (init.lua 1-295, 3192-3288, 3445-3675, 6902-7880; 1,635 mutants)**
+
+- Done: every function of the part. 17 test files in packages/features/keyboard/tests/macos/unit/engine/lifecycle_resources/
+  over apps/ergoptia/src/macos/tests/support/keyboard/remap_lifecycle.lua (one recording port per collaborator).
+- Verdicts: 1,530 killed, 105 alive and listed equivalent in a4.equivalents.json, by a pre-screen in one
+  process (a4x/quick.lua), NOT by the official tool. The official tool has judged with the final files only lines
+  190, 3199, 6953-6956 and 7730-7745: 44 killed of 44.
+- Left: the official run over all the lines, with the equivalents in the configuration; decide the suspected bug (a4.bugs.md).
+- Successor: 34 of the equivalents are progress log lines. The pre-commit hook regenerates two site JSON files that count test
+  files, which changes the tool's data digest and so its cached verdicts.
 
 ### Bulk settings, backups, restore: `init.lua` 4220-4937, 5702-6339
 
 **Agent 5: settings the user edits (init.lua 4220-4937, 5702-6339; 1,898 mutants)**
 
-Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (16 files, 120 cases, all green and committed).
+Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (17 files, 126 cases, all green and committed).
 Support: tests/support/keyboard/settings_edit_fixture.lua (recorded save, files, deploy, log) and navigation_inventory_fixture.lua.
 
 **Done**
@@ -104,15 +124,16 @@ Support: tests/support/keyboard/settings_edit_fixture.lua (recorded save, files,
 - Tests written for every function of the part, the navigation inventory (5735-6012) included.
 - Measured with an early version of the tests: 5702-5734 + 6013-6078 + 4220-4267: 135 killed of 140. The 5 alive got tests since, except
   6078 `return 0 -> nil` (equivalent: `tonumber(nil) or 0` is 0).
-- 4268-4600: 260 killed of 339, before test_scope_layer, test_scope_backup, test_edit_ownership and test_edit_retry existed.
+- 4268-4600 (save, deploy, recovery, lifecycle boundary): 334 killed of 339, the 5 alive are equivalent (a5.equivalents.json).
+- 4601-4937 (backup, bulk owner, one setting): test_admitted_source.lua written for the survivors of the first measure.
 
 **Under way**
 
-- Measuring 4220-4937 again, by function, with only the settings_edit tests selected (a5.mutation.json).
+- Measuring 4601-4937, then 6079-6339, 5702-5734 + 6013-6078 + 4220-4267, 5735-5850, 5851-6012, with only the settings_edit tests selected (a5.mutation.json).
 
 **Left**
 
-- Measure 4601-4937, 6079-6339 and 5735-6012 (736 mutants, never measured); list the equivalents.
+- Whatever a5.<range>.log does not show complete (5735-6012 has 736 mutants); list the equivalents.
 - a5.full.mutation.json also selects the older tests that reach these lines: run the last survivors with it.
 
 **To know**

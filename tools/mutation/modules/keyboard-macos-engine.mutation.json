@@ -543,6 +543,773 @@
 			"original": "\"script chord rules: no event raises \"",
 			"replacement": "\"\"",
 			"reason": "M.apply_sequence calls this only after sets_variable found, with the same three comparisons over the same list, an event that raises the holder: the loop always returns first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local _wizard_timer_committed   = false -- Fences queued callbacks before native cancellation",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No timer exists before schedule_first_run_wizard, whose first call sets the flag to false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local _wake_watcher_committed   = false -- Fences callbacks until native activation commits",
+			"original": "false",
+			"replacement": "true",
+			"reason": "release_wake_watcher sets the flag to false before the first watcher is built, and no watcher callback exists before."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local _lifecycle_epoch          = 0     -- Invalidates async callbacks retained past M.stop()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local _shutdown_requested       = false -- Rejects new work while the exact fence is pending",
+			"original": "false",
+			"replacement": "true",
+			"reason": "M.init assigns it before any reader that a loaded but uninitialized bridge lets through: every public reader first requires _state."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local _lease_user_intent_revision = 0  -- Fences late recovery callbacks after an explicit lease Stop",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The intent revision is only compared for equality with a value captured from itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local _deploy_serial = 0 -- Counts karabiner.json deploy attempts, for bulk inverse redeploys",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The deploy count is only compared for equality with a value captured from itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local _DATA_DIR = (require(\"core.fs.engine.native_path\").directory_prefix(debug.getinfo(1, \"S\").source:sub(2)) or \"./\") .. \"../data/\"",
+			"original": "\"./\"",
+			"replacement": "\"\"",
+			"reason": "directory_prefix is nil only for a source path without a folder, and the loader always finds this module under keyboard/engine/."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_wake_watcher_committed = false",
+			"original": "_wake_watcher_committed = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Before each call the flag is false already (boot) or the lifecycle has ended (teardown), and a wake callback also requires the current lifecycle."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _wake_watcher == watcher then _wake_watcher = nil end",
+			"original": "_wake_watcher == watcher",
+			"replacement": "true",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No other watcher can therefore take the slot while this one stops."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _wizard_timer == timer then _wizard_timer = nil end",
+			"original": "_wizard_timer == timer",
+			"replacement": "true",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No other first-run timer can take the slot while this one is canceled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if cancel_first_run_wizard_timer(\"First-run wizard replacement\") ~= true then",
+			"original": "cancel_first_run_wizard_timer(\"First-run wizard replacement\") ~= true",
+			"replacement": "false",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No earlier timer is therefore owned here, and the call answers true."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if cancel_first_run_wizard_timer(\"First-run wizard replacement\") ~= true then",
+			"original": "\"First-run wizard replacement\"",
+			"replacement": "\"\"",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No earlier timer is therefore owned here, and the label is never printed."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 62,
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No earlier timer is therefore owned here, and this refusal is never taken."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_wizard_timer_committed = false",
+			"original": "_wizard_timer_committed = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The next line calls cancel_first_run_wizard_timer, whose first statement is the same assignment."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_wizard_timer_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The next line calls cancel_first_run_wizard_timer, whose first statement sets the flag to false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not _state or _state.enabled ~= true then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "_state is never cleared once set, and each way to turn the integration off stops this timer first, so neither operand can hold alone here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if candidate then _wizard_timer = candidate end",
+			"original": "candidate",
+			"replacement": "true",
+			"reason": "Without a candidate the slot is empty already: a retained timer would have ended the loop."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_wizard_timer_committed = false",
+			"original": "_wizard_timer_committed = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "cancel_first_run_wizard_timer has already set this flag to false, and nothing sets it to true before this line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local detail = first_run_settled and \"onboarding-not-loaded\"",
+			"original": "\"onboarding-not-loaded\"",
+			"replacement": "\"\"",
+			"reason": "The detail of a success of this half: its callers read the detail of a refusal only."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invoke_public_callback(\"onboarding stop\", on_done, false, \"stop-unavailable\")",
+			"original": "\"onboarding stop\"",
+			"replacement": "\"\"",
+			"reason": "The label names a callback that raised, and every callback that receives this refusal contains its own errors."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local callback_succeeded = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "This initial value is never read: the same call assigns the variable before each path that reads it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local pending_onboarding_ok = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only once callback_fired is set, together with it, or beside pending_detail ~= nil, which needs the same completion."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 67,
+			"reason": "Each caller that passes a callback ignores the returned value once the callback has fired, which it has on this path."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return callback_succeeded",
+			"original": "callback_succeeded",
+			"replacement": "nil",
+			"reason": "Each caller that passes a callback ignores the returned value once the callback has fired, which it has on this path."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lease_user_intent_revision = _lease_user_intent_revision + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The intent revision is only compared for equality with a captured value: a step of the other sign is as different."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lease_user_intent_revision = _lease_user_intent_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The intent revision is only compared for equality with a captured value: a step of two is as different."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local callback_succeeded = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This initial value is never read: the same call assigns the variable before each path that reads it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lease_less_resume_waiters[finish_resume] = nil",
+			"original": "_lease_less_resume_waiters[finish_resume] = nil",
+			"replacement": "do end",
+			"reason": "A released waiter that is called again returns at once (callback_fired), so forgetting it only frees memory."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "elseif removed then",
+			"original": "removed",
+			"replacement": "true",
+			"reason": "The branch only writes a debug progress line; the refusal has its own error line in remove_managed_rules."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "elseif removed then",
+			"original": "removed",
+			"replacement": "false",
+			"reason": "The branch only writes a debug progress line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _state or settle_bulk_settings_before_lifecycle(\"Karabiner initialization\", \"local-teardown\") ~= true then",
+			"original": "\"local-teardown\"",
+			"replacement": "\"\"",
+			"reason": "The reason selects how an edit waiting for the guardian is saved, and no edit can wait before the first M.init: without _state every edit is refused."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if runtime == M._owned.paths.RUNTIME_OWNED then",
+			"original": "runtime == M._owned.paths.RUNTIME_OWNED",
+			"replacement": "true",
+			"reason": "On the shared runtime the branch resolves the same shared path again and records shared_config, which only an owned boot reads."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(begin_lease_recovery) ~= \"function\" then",
+			"original": "type(begin_lease_recovery) ~= \"function\"",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "begin_lease_recovery is assigned while the module loads, before M.init can run."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.error(LOG, \"Karabiner variable-writer recovery API is unavailable.\")",
+			"original": "Logger.error(LOG, \"Karabiner variable-writer recovery API is unavailable.\")",
+			"replacement": "do end",
+			"reason": "begin_lease_recovery is assigned while the module loads, so this branch is never taken."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _state.enabled then",
+			"original": "_state.enabled",
+			"replacement": "true",
+			"reason": "The branch only writes a progress line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _state.enabled then",
+			"original": "_state.enabled",
+			"replacement": "false",
+			"reason": "The branch only writes a progress line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_layout_event_serial = _layout_event_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Serials only order the physical layout events: a step of two keeps every comparison (<, ==, >=) between two of them the same."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_layout_event_serial = _layout_event_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Serials only order the physical layout events: a step of two keeps every comparison (<, ==, >=) between two of them the same."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not is_current_lifecycle(wake_epoch) then return end",
+			"original": "not is_current_lifecycle(wake_epoch)",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "schedule_layout_refresh makes the same check first and refuses; the serial raised between them is read by nothing after the lifecycle ended."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if release_wake_watcher(\"Previous wake watcher\") ~= true then",
+			"original": "release_wake_watcher(\"Previous wake watcher\") ~= true",
+			"replacement": "false",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No previous watcher exists here, and the call answers true."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if release_wake_watcher(\"Previous wake watcher\") ~= true then",
+			"original": "\"Previous wake watcher\"",
+			"replacement": "\"\"",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No previous watcher exists here, and the label is never printed."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.error(LOG, \"Wake watcher construction refused while exact cleanup is pending.\")",
+			"original": "Logger.error(LOG, \"Wake watcher construction refused while exact cleanup is pending.\")",
+			"replacement": "do end",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No previous watcher exists here, and this branch is never taken."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_wake_watcher_committed = false",
+			"original": "_wake_watcher_committed = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "release_wake_watcher has just set the flag to false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_wizard_ran_this_session = true",
+			"original": "_wizard_ran_this_session = true",
+			"replacement": "do end",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. The flag it sets is read only here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_wizard_ran_this_session = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. The flag it sets is read only here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_pending_layout_refresh = nil",
+			"original": "_pending_layout_refresh = nil",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running. The retained layout is therefore never replayed."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _shutdown_requested then",
+			"original": "not _shutdown_requested",
+			"replacement": "true",
+			"reason": "A second revocation would only raise the epoch again; the callbacks of the ended lifecycle are stale already."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 4,
+			"reason": "The bump itself is what matters: the epoch is only compared for equality with a value captured before, and a step of another size or sign is as different."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The bump itself is what matters: the epoch is only compared for equality with a value captured before, and a step of another size or sign is as different."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_pending_layout_refresh = nil",
+			"original": "_pending_layout_refresh = nil",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "Each reader of the retained layout first checks _shutdown_requested or the epoch, both changed above, and drops it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local callback_succeeded = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "This initial value is never read: the same call assigns the variable before each path that reads it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local onboarding_succeeded = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only once onboarding_done is set, together with it by the callback; the refusal without a callback does not exist (stop_loaded_onboarding always calls back)."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if callback_fired then",
+			"original": "callback_fired",
+			"replacement": "false",
+			"occurrence": 8,
+			"reason": "settle_join_if_ready returns once callback_fired is set and is the only caller of settle_revoke, so a second settlement never reaches it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.warn(LOG, \"Duplicate Ergopti Karabiner revocation completion ignored.\")",
+			"original": "Logger.warn(LOG, \"Duplicate Ergopti Karabiner revocation completion ignored.\")",
+			"replacement": "do end",
+			"reason": "settle_join_if_ready returns once callback_fired is set and is the only caller of settle_revoke, so a second settlement never reaches it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if onboarding_done then",
+			"original": "onboarding_done",
+			"replacement": "false",
+			"reason": "stop_loaded_onboarding filters duplicate completions itself (callback_fired there), so its callback runs once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.warn(LOG, \"Duplicate onboarding half of Karabiner revocation ignored.\")",
+			"original": "Logger.warn(LOG, \"Duplicate onboarding half of Karabiner revocation ignored.\")",
+			"replacement": "do end",
+			"reason": "stop_loaded_onboarding filters duplicate completions itself (callback_fired there), so its callback runs once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if onboarding_accepted ~= true and not onboarding_done then",
+			"original": "onboarding_accepted ~= true and not onboarding_done",
+			"replacement": "false",
+			"reason": "stop_loaded_onboarding calls its callback before every return other than true, so a refusal that arrives without a callback does not exist; only this defensive branch names it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "onboarding_done = true",
+			"original": "onboarding_done = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "stop_loaded_onboarding calls its callback before every return other than true, so a refusal that arrives without a callback does not exist; only this defensive branch names it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "onboarding_done = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "stop_loaded_onboarding calls its callback before every return other than true, so a refusal that arrives without a callback does not exist; only this defensive branch names it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "onboarding_detail = \"onboarding-stop-rejected\"",
+			"original": "onboarding_detail = \"onboarding-stop-rejected\"",
+			"replacement": "do end",
+			"reason": "stop_loaded_onboarding calls its callback before every return other than true, so a refusal that arrives without a callback does not exist; only this defensive branch names it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "onboarding_detail = \"onboarding-stop-rejected\"",
+			"original": "\"onboarding-stop-rejected\"",
+			"replacement": "\"\"",
+			"reason": "stop_loaded_onboarding calls its callback before every return other than true, so a refusal that arrives without a callback does not exist; only this defensive branch names it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local callback_succeeded = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "This initial value is never read: the same call assigns the variable before each path that reads it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Script chords' source registered.\")",
+			"original": "Logger.debug(LOG, \"Script chords' source registered.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Listed games' source registered.\")",
+			"original": "Logger.debug(LOG, \"Listed games' source registered.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Caps Lock level's source registered.\")",
+			"original": "Logger.debug(LOG, \"Caps Lock level's source registered.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Login Items approval presenter registered.\")",
+			"original": "Logger.debug(LOG, \"Login Items approval presenter registered.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"Stopping the exact Ergopti Karabiner lease by user request…\")",
+			"original": "Logger.start(LOG, \"Stopping the exact Ergopti Karabiner lease by user request…\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.success(LOG, \"Exact Ergopti Karabiner lease stopped by user request.\")",
+			"original": "Logger.success(LOG, \"Exact Ergopti Karabiner lease stopped by user request.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner pause already satisfied by fail-closed lease phase '%s'.\", phase)",
+			"original": "Logger.info(LOG, \"Karabiner pause already satisfied by fail-closed lease phase '%s'.\", phase)",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner pause is joining the in-flight exact lease fence.\")",
+			"original": "Logger.info(LOG, \"Karabiner pause is joining the in-flight exact lease fence.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner pause committed after the exact lease fence settled.\")",
+			"original": "Logger.info(LOG, \"Karabiner pause committed after the exact lease fence settled.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"Pausing ErgoptiPlus Karabiner remapping…\")",
+			"original": "Logger.start(LOG, \"Pausing ErgoptiPlus Karabiner remapping…\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping paused (script-control rules retained).\")",
+			"original": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping paused (script-control rules retained).\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Resume skipped — Karabiner disable fencing is in progress.\")",
+			"original": "Logger.debug(LOG, \"Resume skipped — Karabiner disable fencing is in progress.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"Resuming ErgoptiPlus Karabiner remapping…\")",
+			"original": "Logger.start(LOG, \"Resuming ErgoptiPlus Karabiner remapping…\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping resumed after paused preparation.\")",
+			"original": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping resumed after paused preparation.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner resume transaction superseded by its exact stop, remaining fail-closed: %s.\",",
+			"original": "Logger.info(LOG, \"Karabiner resume transaction superseded by its exact stop, remaining fail-closed: %s.\",\n\t\t\t\ttostring(reason))",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"Binding the owned Karabiner runtime…\")",
+			"original": "Logger.start(LOG, \"Binding the owned Karabiner runtime…\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Reloading so that Ergopti's own Karabiner runtime starts again.\")",
+			"original": "Logger.info(LOG, \"Reloading so that Ergopti's own Karabiner runtime starts again.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.success(LOG, \"Owned Karabiner runtime bound.\")",
+			"original": "Logger.success(LOG, \"Owned Karabiner runtime bound.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Shared karabiner.json left alone: this boot's output path is overridden.\")",
+			"original": "Logger.info(LOG, \"Shared karabiner.json left alone: this boot's output path is overridden.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"No earlier ErgoptiPlus rule in '%s' (%s).\", shared, detail)",
+			"original": "Logger.debug(LOG, \"No earlier ErgoptiPlus rule in '%s' (%s).\", shared, detail)",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Owned Karabiner runtime activation: %s.\", action)",
+			"original": "Logger.info(LOG, \"Owned Karabiner runtime activation: %s.\", action)",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"Initializing Karabiner bridge…\")",
+			"original": "Logger.start(LOG, \"Initializing Karabiner bridge…\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"KE config path overridden by ERGOPTI_KARABINER_OUT: '%s'.\", KARABINER_OUT)",
+			"original": "Logger.info(LOG, \"KE config path overridden by ERGOPTI_KARABINER_OUT: '%s'.\", KARABINER_OUT)",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"KE config path resolved: '%s'.\", KARABINER_OUT)",
+			"original": "Logger.info(LOG, \"KE config path resolved: '%s'.\", KARABINER_OUT)",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Ergopti's own Karabiner runtime is selected.\")",
+			"original": "Logger.info(LOG, \"Ergopti's own Karabiner runtime is selected.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Owned KE config path resolved: '%s'.\", KARABINER_OUT)",
+			"original": "Logger.info(LOG, \"Owned KE config path resolved: '%s'.\", KARABINER_OUT)",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG,",
+			"original": "Logger.debug(LOG,\n\t\t\t\t\"Ignoring obsolete variable-writer failure for retired Karabiner generation %s.\",\n\t\t\t\ttostring(token))",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Ergopti does not use Karabiner — no lease or guardian will be acquired.\")",
+			"original": "Logger.info(LOG, \"Ergopti does not use Karabiner — no lease or guardian will be acquired.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Integration enabled — deploy will be triggered from init.lua boot completion.\")",
+			"original": "Logger.info(LOG, \"Integration enabled — deploy will be triggered from init.lua boot completion.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Wake found no live Karabiner lease; re-acquiring it.\")",
+			"original": "Logger.info(LOG, \"Wake found no live Karabiner lease; re-acquiring it.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"Stopping Karabiner bridge…\")",
+			"original": "Logger.start(LOG, \"Stopping Karabiner bridge…\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.success(LOG, \"Karabiner bridge stopped.\")",
+			"original": "Logger.success(LOG, \"Karabiner bridge stopped.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"Revoking the exact Ergopti Karabiner lease…\")",
+			"original": "Logger.start(LOG, \"Revoking the exact Ergopti Karabiner lease…\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.success(LOG, \"Ergopti Karabiner lease revocation requested; stock Karabiner left untouched.\")",
+			"original": "Logger.success(LOG, \"Ergopti Karabiner lease revocation requested; stock Karabiner left untouched.\")",
+			"replacement": "do end",
+			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
 		}
 	]
 }
