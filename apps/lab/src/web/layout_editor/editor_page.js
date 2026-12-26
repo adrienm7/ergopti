@@ -2111,9 +2111,20 @@ var LayoutEditorPage = (function () {
 			return Array.from(name).length === 1 ? name.toUpperCase() : name;
 		}
 
+		/**
+		 * The usual level a layer of the document holds, or undefined. Matched by
+		 * id: the model hands out a fresh copy of its layers on every call.
+		 */
+		function levelOf(id) {
+			return LayoutSourceIO.LEVEL_LAYERS.find((each) => {
+				const layer = levelLayer(each);
+				return layer !== null && layer.id === id;
+			});
+		}
+
 		/** A layer's name as its tab shows it: a usual level by its name, another by its modifiers. */
 		function layerName(layer) {
-			const level = LayoutSourceIO.LEVEL_LAYERS.find((each) => levelLayer(each) === layer);
+			const level = levelOf(layer.id);
 			return level ? tl(`fill.level.${level.id}`) : layerLabel(layer);
 		}
 
@@ -2728,10 +2739,7 @@ var LayoutEditorPage = (function () {
 			const found = LayoutEditorModel.differences(before, now);
 			// A layer by its level's name when the layout shown has it, else by its modifiers.
 			const layerTitle = (d, id) => {
-				const level = LayoutSourceIO.LEVEL_LAYERS.find((each) => {
-					const layer = levelLayer(each);
-					return layer !== null && layer.id === id;
-				});
+				const level = levelOf(id);
 				if (level && d === now) return tl(`fill.level.${level.id}`);
 				const layer = (d.layers || []).find((entry) => entry.id === id);
 				return layer ? layerLabel(layer) : id;
