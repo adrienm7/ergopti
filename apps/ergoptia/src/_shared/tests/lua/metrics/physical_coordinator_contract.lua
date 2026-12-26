@@ -366,6 +366,7 @@ function M.register(helpers)
 	authority_cases(helpers)
 	admission_cases(helpers)
 	require("tests.lua.metrics.physical_coordinator_end_contract").register(helpers)
+	require("tests.lua.metrics.physical_coordinator_edge_contract").register(helpers)
 end
 
 return M
