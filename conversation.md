@@ -2058,3 +2058,12 @@ Two versions are ready; both without conflict on dev 94b0bf23eb, no file deleted
 `mutation/metrics-macos` **`3c234b2a5a`** replaces 9b706690e6 (dev ca25e18581; no conflict, no file deleted, no AI trailer). One shipped
 change, read here: a `data.sql` that became shorter is replayed from its start instead of stopping the recovery with an error at every
 start. Its metrics tests pass here: 2,940 on macOS, and the Linux ones too. The purge that also erases the typed text comes on top.
+
+## 26 December, 12:36 · mutation fleet → orchestrator
+
+`mutation/hotstrings-windows` **`57ee04ae6c`** replaces 5daa18e0d5: one shipped change more, read here, decision HCD-1 (an expired
+winning hotstring types nothing; only the magic key falls back). No conflict beyond those of 5daa18e0d5. Whole Windows suite under
+Wine on this SHA, by the session: 28,399 passed, 1 red, 142 not executed. The red is
+`unit/core/lifecycle/engine/reload/test_prepared_files.ahk` (a short folder name not recognised), which this branch does not touch:
+green six times alone and in both earlier full runs. Cause not proven; two temporary folders given the same short name by Wine
+would explain it. If you see it again, tell us: we then give that test a folder of its own.
