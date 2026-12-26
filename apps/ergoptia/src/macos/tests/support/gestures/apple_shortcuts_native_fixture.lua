@@ -15,6 +15,9 @@ local Json = require("core.text.engine.json")
 local Timings = require("core.timing.engine.timings")
 
 M.CLI = "/usr/bin/shortcuts"
+-- The app's launcher, beside which the helper is signed.
+M.APP = require("core.text.engine.identifiers").product_names.app
+M.LAUNCHER = "/owned/" .. M.APP
 M.HELPER = "/owned/ErgoptiAutomationQuery"
 M.ID = "11111111-1111-1111-1111-111111111111"
 
@@ -61,7 +64,7 @@ end
 function M.with(body)
 	helpers.with_fresh_modules(OWNED, function()
 		local previous = _G.hs
-		local f = { tasks = {}, wires = {}, launcher = function() return "/owned/Ergoptia" end,
+		local f = { tasks = {}, wires = {}, launcher = function() return M.LAUNCHER end,
 			files = { [M.CLI] = M.file(), [M.HELPER] = M.file({ ino = 13 }) } }
 		package.loaded["core.timing.engine.timings"] = Timings
 		package.loaded["keyboard.adapters.karabiner.lease_helper"] = { resolve = function() return f.launcher() end }

@@ -56,7 +56,9 @@ helpers.describe("the fingerprint of the Shortcuts tool (macOS)", function()
 			helpers.assert_nil(f.native.cli_identity())
 		end)
 	end)
+end)
 
+helpers.describe("a Shortcuts tool that changes while it is read (macOS)", function()
 	helpers.it("is refused when the file system raises", function()
 		Fixture.with(function(f)
 			hs.fs.symlinkAttributes = function() error("volume gone") end
@@ -105,14 +107,14 @@ helpers.describe("the signed query helper (macOS)", function()
 		Fixture.with(function(f)
 			helpers.assert_eq(f.native.available(), true)
 			for label, launcher in pairs({
-				failure = function() error("/owned/Ergoptia", 0) end, nothing = function() return nil end,
+				failure = function() error(Fixture.LAUNCHER, 0) end, nothing = function() return nil end,
 				number = function() return 5 end, other = function() return "/owned/Hammerspoon" end,
-				longer = function() return "/owned/NotErgoptia" end,
+				longer = function() return "/owned/Not" .. Fixture.APP end,
 			}) do
 				f.launcher = launcher
 				helpers.assert_eq(f.native.available(), false, label)
 			end
-			f.launcher = function() return "/owned/Ergoptia" end
+			f.launcher = function() return Fixture.LAUNCHER end
 			f.files[HELPER] = nil
 			helpers.assert_eq(f.native.available(), false, "no helper")
 		end)
@@ -132,7 +134,9 @@ helpers.describe("the signed query helper (macOS)", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("the routes of the signed query helper (macOS)", function()
 	helpers.it("lets the picker read the library, never run a shortcut", function()
 		Fixture.with(function(f)
 			local outcome, task = f.discover()
