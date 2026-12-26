@@ -12,7 +12,8 @@
 --- 1. Each way of failing to read either file, apart from a malformed text.
 --- 2. Each file is read once.
 --- 3. The registry gives every key once, but no button, no holder and no fn.
---- 4. A plan, a slot or a holder that cannot make a rule is refused.
+--- 4. The slots are published to the settings only once read.
+--- 5. A plan, a slot or a holder that cannot make a rule is refused.
 --- ==============================================================================
 
 local helpers  = require("tests.helpers")
@@ -219,6 +220,11 @@ helpers.describe("Script chord catalogue source", function()
 			end
 			for _, text in ipairs({ "{", "5" }) do refused(Recorded.handle(text), path .. " is malformed", text) end
 			refused(Recorded.handle("{}"), "the catalogue declares no slot", "an empty catalogue")
+			-- « __ » separates the parts of a stored binding: such an id could not be read back.
+			refuses("invalid published slot set", "an ambiguous slot id", function()
+				Recorded.with_shipped_file(CATALOGUE, Recorded.handle(Json.encode({ paused_actions = { "script_pause" },
+					slots = { { id = "script__enter", karabiner = "return_or_enter" } } })), function() catalogue.get() end)
+			end)
 			helpers.assert_eq(#catalogue.get().slots, 4, "a refused file is not kept")
 		end)
 		Recorded.with(CATALOGUE_MODULE, { ["core.fs.engine.paths"] = { shared = function() return nil end } },
@@ -236,6 +242,22 @@ helpers.describe("Script chord catalogue source", function()
 				catalogue.get()
 				helpers.assert_eq(opens.count, 2)
 			end)
+		end)
+	end)
+
+	helpers.it("publishes the slots it read, and none before a read or after a reset", function()
+		with_catalogue({}, function(catalogue)
+			local slots = {}
+			for _, id in ipairs({ "enter", "backspace", "delete", "escape" }) do slots["script_altgr_" .. id] = true end
+			helpers.assert_nil(catalogue.published_binding_catalogue(), "publishing reads no file")
+			catalogue.get()
+			local published = catalogue.published_binding_catalogue()
+			helpers.assert_eq(published, { prefix = "script__", slots = slots })
+			published.slots.script_altgr_enter = nil
+			local Publication = require("settings.engine.publication.binding_publication")
+			helpers.assert_eq(Publication.current("script", CATALOGUE_MODULE, catalogue), { prefix = "script__", slots = slots })
+			catalogue._reset()
+			helpers.assert_nil(catalogue.published_binding_catalogue())
 		end)
 	end)
 

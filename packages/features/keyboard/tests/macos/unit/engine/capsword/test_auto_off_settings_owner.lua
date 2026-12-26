@@ -98,6 +98,12 @@ helpers.describe("CapsWord auto-off settings owner on macOS", function()
 		end)
 	end)
 
+	helpers.it("starts with a single declared kind", function()
+		with_owner(function(owner)
+			helpers.assert_eq(owner.pointer_kinds(), { "gesture" })
+		end, function(declared) declared[POINTER] = { { id = "gesture", platforms = { "hs" } } } end)
+	end)
+
 	helpers.it("refuses to start on a manifest it cannot use", function()
 		local cases = {
 			{ says = "the manifest declares no macOS kind in " .. POINTER,
