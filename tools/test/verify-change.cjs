@@ -426,7 +426,7 @@ const RULES = [
 	{
 		gate: 'format',
 		why: 'CI checks actual Prettier/Ruff formatting before suites; formatter self-tests do not validate source files',
-		match: (f) => PRETTIER_EXTENSIONS.has(path.extname(f)) || f.endsWith('.py')
+		match: (f) => PRETTIER_EXTENSIONS.has(path.extname(f)) || /\.(?:py|java)$/.test(f)
 	},
 	{
 		gate: 'ahk-encoding',
