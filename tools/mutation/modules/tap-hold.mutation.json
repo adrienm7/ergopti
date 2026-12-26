@@ -574,6 +574,48 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Each usage is a key of one table, so two names are never equal."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"source": "if type(config.hold_modifier) ~= \"string\" or config.hold_modifier == \"\" then return {} end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty modifier names no part, so it gives the same empty list."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"source": "return #entry.mods > 0 and not entry.layer and not roll_keys[entry.id]",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Every entry with no modifier and no layer fires at key-down, which the same test excludes."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"source": "return (mods.ctrl and 1 or 0) + (mods.alt and 2 or 0) + (mods.shift and 4 or 0) + ((mods.super or mods.meta) and 8 or 0)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The numbers only have to differ between two sets of modifiers, which any sign and any of these weights keep true."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"source": "return (mods.ctrl and 1 or 0) + (mods.alt and 2 or 0) + (mods.shift and 4 or 0) + ((mods.super or mods.meta) and 8 or 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "The numbers only have to differ between two sets of modifiers, which any sign and any of these weights keep true."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"source": "if not self.chords or source == nil or code >= KEYBOARD_CODE_OFFSET then return M.code(self, code, source) end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "No key has evdev code 0, so no key set apart is coded the offset itself."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"source": "local of_keyboard = self.chords[self.keyboard_of(source) or \"\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No keyboard is named by either string."
 		}
 	]
 }

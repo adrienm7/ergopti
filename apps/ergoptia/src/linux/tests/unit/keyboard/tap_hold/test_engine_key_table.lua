@@ -137,6 +137,19 @@ local function apart_cases()
 		helpers.assert_eq(engine({}, { keyboards = {} }).keyboards, false)
 	end)
 
+	helpers.it("counts only a key that types as one of the typing keys", function()
+		local keys = { caps_lock = own(58, { tap_action = "caps_lock", hold_modifier = "ctrl" }),
+			KeyA = own(30, { tap_action = "", hold_modifier = "ctrl" }, true) }
+		local e = engine({}, { keyboards = { a = { keys = keys } }, keyboard_of = function() return "a" end })
+		helpers.assert_eq({ e.by_code[APART + 58].roll, e.by_code[APART + 30].roll }, { false, true })
+	end)
+
+	helpers.it("asks for no keyboard without a source, or when none is set apart", function()
+		helpers.assert_eq(engine({}):key_code(30, "A"), 30)
+		local e = apart({ keyboard_of = function(source) assert(source ~= nil, "a source") return "a" end })
+		helpers.assert_eq({ e:key_code(58), e:key_code(58, "x") }, { 58, APART + 58 })
+	end)
+
 	helpers.it("needs the held modifiers for chords, the keyboard of a source, and each key's code", function()
 		local err = refused(function() apart({ held_modifiers = 3 }) end, "a chord needs held_modifiers")
 		helpers.assert_true(err:find("engine%.lua:%d+: ") ~= nil, err)

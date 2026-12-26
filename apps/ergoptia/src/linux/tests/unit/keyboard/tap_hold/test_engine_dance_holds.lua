@@ -276,6 +276,112 @@ local function chord_cases()
 	end)
 end
 
+local LAYER_KEY = { hold_layer = "nav", tap_action = "backspace", time_activation_seconds = TERM }
+
+local function shared_state_cases()
+	helpers.it("counts its own layer only, whatever else holds one", function()
+		local e = engine({ caps_lock = dance(), left_alt = LAYER_KEY })
+		play(e, { { 58, 1, 1000 }, { "t", 1300 }, { 56, 1, 1310 } })
+		helpers.assert_eq(e.layer_depth, 1)
+		local rows, frame = e:combination_lift(58)
+		helpers.assert_eq({ spell(rows), e.layer_depth }, { "29^", 1 })
+		helpers.assert_eq({ spell(e:combination_restore(frame)), e.layer_depth }, { "29v", 1 })
+		play(e, { { 58, 0, 1400 } })
+		helpers.assert_eq(e.layer_depth, 1)
+		play(e, { { 58, 1, 3000 }, { "t", 3300 } })
+		e:combination_lift(58)
+		play(e, { { 58, 0, 3400 } })
+		helpers.assert_eq(e.layer_depth, 1)
+		local layered = engine({ caps_lock = dance({ hold_modifier = "", hold_layer = "nav" }) })
+		play(layered, { { 58, 1, 1000 }, { "t", 1300 } })
+		layered:combination_hold({ layer = true })
+		helpers.assert_eq(layered.layer_depth, 2)
+		play(layered, { { 58, 0, 1400 } })
+		helpers.assert_eq(layered.layer_depth, 1, "a pair's layer stays")
+	end)
+
+	helpers.it("lends every modifier of a combination", function()
+		local e = engine({ caps_lock = dance({ hold_modifier = "ctrl+shift" }) })
+		play(e, { { 58, 1, 1000 }, { "t", 1300 } })
+		local rows, frame = e:combination_lift(58)
+		helpers.assert_eq({ spell(rows), spell(e:combination_restore(frame)) }, { "42^ 29^", "29v 42v" })
+	end)
+
+	helpers.it("runs a later count's action hold after the first count was held", function()
+		local e = engine({ caps_lock = dance({ tap_action = "enter", hold_after_taps_1 = "paste" }) })
+		play(e, { { 58, 1, 1000 }, { "t", 1300 }, { 58, 0, 1400 }, { "t", 2000 } })
+		helpers.assert_eq(play(e, { { 58, 1, 3000 }, { 58, 0, 3060 }, { 58, 1, 3100 }, { "t", 3400 }, { 58, 0, 3450 } }),
+			"(29v)(29^)()t(paste<tap_hold__caps_lock>)()")
+	end)
+
+	helpers.it("spoils the tap of a tap-hold key held under it", function()
+		local e = engine({ tab = { tap_action = "copy", hold_modifier = "alt", time_activation_seconds = TERM },
+			caps_lock = dance() })
+		helpers.assert_eq(play(e, { { 15, 1, 1000 }, { 58, 1, 1010 }, { 15, 0, 1060 }, { 58, 0, 1500 } }), "(56v)(29v)(56^)(29^ copy<tap_hold__caps_lock>)", "the Tab let go types no tap")
+	end)
+
+	helpers.it("knows a dance key is down, and no longer once it is up, for the keys bound with it", function()
+		local e = engine({ caps_lock = dance(), left_ctrl = dance({ tap_action = "paste" }) })
+		play(e, { { 58, 1, 1000 } })
+		helpers.assert_eq(play(e, { { 29, 1, 1010 }, { 29, 0, 1100 }, { "t", 1600 } }):find("paste", 1, true), nil)
+		play(e, { { 58, 0, 1700 }, { "t", 2500 } })
+		helpers.assert_true(play(e, { { 29, 1, 3000 }, { 29, 0, 3100 }, { "t", 3600 } }):find("paste", 1, true) ~= nil)
+	end)
+
+	helpers.it("types no Backspace for a layer Left Alt let go with CapsLock down", function()
+		local keys = { left_alt = { tap_action = "backspace", hold_layer = "nav", time_activation_seconds = TERM, tap_action_2 = "cut" } }
+		local e = engine(keys)
+		local plain = play(e, { { 56, 1, 1000 }, { 56, 0, 1100 }, { "t", 1600 } })
+		local under = play(engine(keys), { { 56, 1, 1000 }, { 58, 1, 1020 }, { 56, 0, 1100 }, { 58, 0, 1110 }, { "t", 1600 } })
+		helpers.assert_true(plain:find("14v", 1, true) ~= nil, plain)
+		helpers.assert_eq(under:find("14v", 1, true), nil, under)
+	end)
+
+	helpers.it("takes a second press of one keyboard as the same press", function()
+		local e = engine({ caps_lock = dance() })
+		helpers.assert_eq(play(e, { { 58, 1, 1000 }, { 58, 1, 1010 }, { 58, 0, 1100 }, { "t", 1600 } }),
+			"(29v)()(29^ copy<tap_hold__caps_lock>)t()")
+	end)
+end
+
+local function shape_cases()
+	helpers.it("gives a key held as nothing no first hold, and reads only filled slots", function()
+		local built = engine({ tab = { tap_action = "copy", tap_action_2 = "cut", time_activation_seconds = 1 } }).dances[15]
+		helpers.assert_eq({ built.holds[1], built.shape.term_ms, built.shape.lone_tap_ms, built.shape.tap_min_ms }, { nil, 1000, 0, 0 })
+		for _, empty in ipairs({ "", 3 }) do
+			helpers.assert_eq(engine({ tab = { tap_action = "copy", tap_action_2 = empty } }).dances, nil)
+		end
+	end)
+
+	helpers.it("treats a key set apart that types as itself under a modifier, another as not", function()
+		for _, typing in ipairs({ true, false }) do
+			local apart = { pad = { keys = { KeyA = { code = "KeyA", evdev = 30, typing = typing, binding = "b",
+				config = dance({ tap_action = "paste" }) } }, chords = {} } }
+			local e = engine({}, { keyboards = apart, keyboard_of = function() return "pad" end })
+			helpers.assert_eq(e.dances[e:key_code(30, "a")].native_under_modifier, typing)
+		end
+	end)
+
+	helpers.it("points a field name defect at who built the engine, and asks nothing about a one-shot", function()
+		local ok, err = pcall(engine, { caps_lock = dance() }, { tap_dance_fields = 3 })
+		helpers.assert_true(not ok and tostring(err):find("engine%.lua:%d+: ") ~= nil, tostring(err))
+		local asked = {}
+		local e = engine({ caps_lock = dance({ tap_action = "one_shot_shift" }) }, { key_text = function() end,
+			plan_text = function() end, one_shot_result = function() end,
+			tap_blocked = function(tap) asked[#asked + 1] = tap return true end })
+		play(e, { { 58, 1, 1000 }, { 58, 0, 1100 }, { "t", 1600 } })
+		helpers.assert_eq({ asked, e.one_shot_until ~= nil }, { {}, true })
+	end)
+
+	helpers.it("types the tap of a release partner struck without its partner", function()
+		local e = engine({ left_ctrl = dance() }, { release_partners = { [29] = { 42 } }, partners_live = function() return true end })
+		helpers.assert_eq(play(e, { { 29, 1, 1000 }, { 29, 0, 1100 }, { "t", 1500 } }),
+			"(29v)(29^ copy<tap_hold__left_ctrl>)t()")
+	end)
+end
+
+helpers.describe("tap-dance keys: shared state (engine-dance-holds)", shared_state_cases)
+helpers.describe("tap-dance keys: shapes (engine-dance-holds)", shape_cases)
 helpers.describe("tap-dance keys: building (engine-dance-holds)", building_cases)
 helpers.describe("tap-dance keys: holds (engine-dance-holds)", hold_cases)
 helpers.describe("tap-dance keys: taps (engine-dance-holds)", tap_cases)
