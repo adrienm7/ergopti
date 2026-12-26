@@ -164,6 +164,16 @@ helpers.describe("reminder counts what was erased and rewritten", function()
 		end)
 	end)
 
+	helpers.it("counts none of the letters that stood there after a rewrite", function()
+		with({}, function(_, world)
+			started(world, "reminder")
+			typing(world, "q")
+			world.core.buffer = "say h"
+			word(world, "ello")
+			helpers.assert_eq(#world.shown, 0, "the h was not typed")
+		end)
+	end)
+
 	helpers.it("takes erased letters out of a long run", function()
 		with({ buffer = "say hel" }, function(owner, world)
 			started(world, "reminder")
