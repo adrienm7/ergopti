@@ -609,4 +609,23 @@ public class GuardTest {
 		t.k.onFinishInputView(true);
 		Assert.assertNull(get(l, Lecture.class, "waiting"));
 	}
-}
+
+	/** Android's own class, which finds no engine here and says so from its constructor. */
+	@Implements(android.speech.tts.TextToSpeech.class)
+	public static class NoEngine {}
+
+	/** The button says so each time, not only the first. */
+	@Test
+	@Config(shadows = NoEngine.class)
+	public void missingReadingEngineIsToldEachTime() {
+		final List<String> said = new ArrayList<String>();
+		Lecture l = new Lecture(t.k, new Lecture.Host() {
+			public void said(String m) {
+				said.add(m);
+			}
+		});
+		for (int i = 1; i < 4; i++) {
+			l.toggle("bonjour");
+			Assert.assertEquals(i, said.size());
+		}
+	}}
