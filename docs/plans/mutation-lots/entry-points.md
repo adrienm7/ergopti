@@ -2,6 +2,27 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Drop generated files when their header says so. Branch `mutation/entry-points`. Tests: per file. Rules: [README.md](README.md).
 
+## State (27 December, 00:30)
+
+Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wip`). No file has a score yet.
+
+- **Tests committed, not measured:** `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, the demo `menu.lua`,
+  the Linux `menu_tap_holds.lua`, `{ergoptia.macos}/init.lua` (first boot tests).
+- **Under way:** `{ergoptia.macos}/init.lua`, the Linux Encryptor, `dance_rows.lua`, `delay_prompts.lua`,
+  `Ergoptia.ahk`, the shared `.ahk` files and the demo `menu.ahk`.
+- **Left:** measure every file, then kill the survivors. In `menu_tap_holds.lua` of macOS the guardian, legacy
+  rules, close-other-Karabiner and owned runtime rows have no new test.
+- **Bugs fixed:** a Linux Encryptor file name holding a line break was cut; the macOS refusal line reported a
+  launcher that is not running as « unknown ».
+- **Commit trap:** a commit that adds tests regenerates the two site JSON files of `apps/site/src/web/content/data/_generated`:
+  add them to the same commit. The scope `entry-points` is refused.
+
+Resume (as a normal user, one measurement at a time; `--quick --mutant-budget=60` for the `.ahk` files):
+
+```bash
+node tools/mutation/run.cjs tools/mutation/modules/entry-points.mutation.json --file=<path> --report=/tmp/<name>.json
+```
+
 ## Work to do
 
 Measured in a non-root copy, Lua files only, with the test folders of the configuration. « sample »
