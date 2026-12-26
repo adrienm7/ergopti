@@ -207,7 +207,11 @@ for (const [name, o, detail] of [
 		'Add lost the handwritten record'
 	],
 	['a lost comment', { comment: '' }, 'Add lost the comment above the handwritten records'],
-	['no stored state', { off: '' }, 'the toggle stored no state; a restart lost the toggle'],
+	[
+		'no stored state',
+		{ off: '', rows: ['Currency', 'Currency', 'n'] },
+		'the toggle stored no state; a restart lost the toggle'
+	],
 	[
 		'a row still ticked',
 		{ rows: ['Currency', 'Currency  [checked]', 'Currency', 'n'] },
@@ -218,7 +222,11 @@ for (const [name, o, detail] of [
 		{ rows: ['Currency', 'Currency', 'Currency [checked]', 'n'] },
 		'a restart lost the toggle'
 	],
-	['a state lost at a start', { restartOff: '' }, 'a restart lost the toggle'],
+	[
+		'a state lost at a start',
+		{ restartOff: '', rows: ['Currency', 'Currency', 'n'] },
+		'a restart lost the toggle'
+	],
 	[
 		'a Delete of the wrong one',
 		{ deleted: [CUSTOM], last: [ADDED] },
