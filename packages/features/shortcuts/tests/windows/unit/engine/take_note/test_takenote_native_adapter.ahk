@@ -73,13 +73,13 @@ _TNAD_Schedule() {
 	Callback := () => Fired[1] += 1
 	try {
 		AssertEqual(true, _TakeNoteNative.Schedule(Callback, 300))
-		Sleep(30)
+		Sleep(30) ; host-bound: the native one-shot timer must not have fired yet
 		AssertEqual(0, Fired[1], "the poll waits for its interval")
-		Sleep(600)
+		Sleep(600) ; host-bound: a native one-shot timer past its delay, fired once
 		AssertEqual(1, Fired[1], "one scheduled poll runs once")
 		Fired[1] := 0
 		_TakeNoteNative.Schedule(Callback, 0)
-		Sleep(150)
+		Sleep(150) ; host-bound: a native one-shot timer past its delay, fired once
 		AssertEqual(1, Fired[1], "a zero delay still runs once")
 	} finally SetTimer(Callback, 0)
 }
@@ -142,7 +142,7 @@ _TNAD_OwnWindow() {
 		AssertEqual(false, _TakeNoteNative.IsExactWindow(0x7FFFFFF0, Name), "a vanished window is not the note")
 		AssertEqual(0, _TakeNoteNative.FindWindow(Name), "another program's window of that title is ignored")
 		AssertEqual(true, _TakeNoteNative.Activate(Hwnd))
-		AssertTrue(WinWaitActive("ahk_id " . Hwnd, , 3))
+		AssertTrue(WinWaitActive("ahk_id " . Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000))
 		AssertEqual(true, _TakeNoteNative.IsActive(Hwnd))
 		AssertEqual(false, _TakeNoteNative.IsActive(0x7FFFFFF0))
 		AssertEqual(false, _TakeNoteNative.Activate(0x7FFFFFF0))
@@ -163,8 +163,8 @@ _TNAD_StartNotepad(Directory, Title, &Pid) {
 		. 'Sleep(60000)`n', Script, "UTF-8")
 	Run('"' . Exe . '" /ErrorStdOut "' . Script . '" "' . Title . '" "' . Receipt . '"', Directory, , &Pid)
 	Start := A_TickCount
-	while !FileExist(Receipt) && A_TickCount - Start < 15000
-		Sleep(20)
+	while !FileExist(Receipt) && A_TickCount - Start < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(20) ; host-bound: polls for the private window receipt
 	Assert(FileExist(Receipt), "SETUP: the private window opened")
 	return Integer(FileRead(Receipt))
 }
@@ -172,14 +172,14 @@ _TNAD_StartNotepad(Directory, Title, &Pid) {
 _TNAD_Stop(Pid, Directory) {
 	if Pid {
 		ProcessClose(Pid)
-		ProcessWaitClose(Pid, 10)
+		ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 	}
 	loop 50 {
 		try {
 			DirDelete(Directory, true)
 			return
 		}
-		Sleep(100)
+		Sleep(100) ; host-bound: Windows releases the stopped image after its exit
 	}
 }
 
@@ -206,7 +206,7 @@ _TNAD_FindsTheNotepadWindow() {
 		if StorePid
 			ProcessClose(StorePid)
 		if StorePid
-			ProcessWaitClose(StorePid, 10)
+			ProcessWaitClose(StorePid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 		_TNAD_Stop(Pid, Directory)
 	}
 }
@@ -331,8 +331,8 @@ _TNAD_Launch() {
 		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Child . '" "' . Recorder . '" "' . Receipt . '" "' . Note . '"')
 		AssertEqual(0, Code, "the launch reports its start")
 		Start := A_TickCount
-		while !FileExist(Receipt) && A_TickCount - Start < 15000
-			Sleep(20)
+		while !FileExist(Receipt) && A_TickCount - Start < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(20) ; host-bound: polls for the recorder receipt
 		AssertEqual("notepad.exe|" . Note, FileRead(Receipt, "UTF-8"), "Notepad is given the exact note path")
 	} finally _TNAD_Stop(0, Directory)
 }
