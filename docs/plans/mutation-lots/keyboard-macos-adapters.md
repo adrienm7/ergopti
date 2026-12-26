@@ -48,6 +48,9 @@ in [keyboard-macos-adapters.survivors.tsv](keyboard-macos-adapters.survivors.tsv
 
 Total: 2252 judged, score 65.3 %, 781 survivors, 0 no test reaches, 47 not run.
 
+When measuring again, write `--report` files outside the checkout: the tool counts an untracked
+JSON file as test data and measures every test's coverage again.
+
 Across files, three kinds of survivor recur: a removed or blanked log line (assert the variant and
 the message's facts through the logger port), a dropped or emptied refusal reason (assert the second
 return value), and an `or` turned `and` in a chain of guards (one refused input per operand).
