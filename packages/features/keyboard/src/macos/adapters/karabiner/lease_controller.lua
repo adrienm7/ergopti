@@ -1520,6 +1520,9 @@ send_command = function(generation, command)
 	-- inside set_input().
 	generation.awaiting = command.ack
 	set_phase(generation, command.kind == "pause" and "pausing" or "resuming")
+	-- The listener may have stopped this generation, which settled this command:
+	-- written now, it could replace the STOP still pending in the worker's input.
+	if generation.stop_requested then return true end
 	local write_ok, wrote = pcall(generation.handle.set_input, command.wire .. "\n")
 	if not write_ok or not wrote then
 		fail_generation(generation, "could not send " .. command.wire)
