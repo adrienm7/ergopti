@@ -22,7 +22,7 @@ const { typingPage, words } = require('./metrics-data-page.cjs');
 function insightsPage({ data = {}, days = {}, live = null, apps, start = '', end = '' } = {}) {
 	const page = typingPage();
 	const seen = [...Object.values(days), live || {}].flatMap((day) =>
-		Object.keys(day).map((key) => key.replace(/^~/, ''))
+		Object.keys(day || {}).map((key) => key.replace(/^~/, ''))
 	);
 	Object.assign(page.state.data, data);
 	page.context.metrics_manifest = days;
@@ -69,4 +69,4 @@ function label(page, key) {
 	return page.context._t(['ui_typing', key].join('.'));
 }
 
-module.exports = { insightsPage, shown, card, head, firstCells, label };
+module.exports = { insightsPage, shown, card, head, firstCells, label, words };
