@@ -146,7 +146,7 @@ ResolveHoldModifierKey(Modifier, KeyId) {
 		return "RShift"
 	if (KeyId == "right_ctrl" && Modifier == "ctrl")
 		return "RCtrl"
-	return Map("ctrl", "LCtrl", "shift", "LShift", "alt", "LAlt", "alt_gr", "RAlt", "win", "LWin")[Modifier]
+	return Map("ctrl", "LCtrl", "shift", "LShift", "alt", "LAlt", "alt_gr", IsSet(KS_AltGrKeyName) ? KS_AltGrKeyName() : "RAlt", "win", "LWin")[Modifier]
 }
 
 ; The owners of a press.
@@ -196,7 +196,7 @@ TapHoldDispatchTap(KeyId, TapFn, Proven := false) {
 	if !KeyNote("tap(" . KeyKnown(KeyId) . ")")
 		return false
 	Result := TapFn.Call()
-	if !Result
+	if (Result is Integer && !Result) ; a callback with no verdict answers ""
 		KeyTrace("untapped")
 	return Result
 }
