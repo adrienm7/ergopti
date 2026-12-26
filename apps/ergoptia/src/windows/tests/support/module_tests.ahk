@@ -37,6 +37,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
+		Names["unit/shortcuts/engine/a4_selection_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
 		Names["unit/ai/actions/test_agent_action_validation.ahk"] := true
 		Names["unit/ai/actions/test_agent_ai_off.ahk"] := true
@@ -1530,6 +1531,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_menu_blocks.ahk"] := true
 		Names["unit/shortcuts/engine/test_menu_groups_unique.ahk"] := true
 		Names["unit/shortcuts/engine/test_ocr_capture.ahk"] := true
+		Names["unit/shortcuts/engine/test_ocr_capture_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_open_target_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
@@ -1538,6 +1540,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_run_program_actions_custody.ahk"] := true
 		Names["unit/shortcuts/engine/test_send_input_actions.ahk"] := true
 		Names["unit/shortcuts/engine/test_shortcuts.ahk"] := true
+		Names["unit/shortcuts/engine/test_speech_selection_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_selection_action.ahk"] := true
@@ -1699,6 +1702,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/a4_selection_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_action_validation.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_ai_off.ahk
@@ -3192,6 +3196,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_menu_blocks.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_menu_groups_unique.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_ocr_capture.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_ocr_capture_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_open_target_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
@@ -3200,6 +3205,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions_custody.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_send_input_actions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcuts.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_speech_selection_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_selection_action.ahk
