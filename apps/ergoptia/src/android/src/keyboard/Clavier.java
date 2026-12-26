@@ -86,6 +86,7 @@ public class Clavier
 		words = new Predictor(this);
 		words();
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
+		Web.clear(this);
 	}
 
 	@Override
