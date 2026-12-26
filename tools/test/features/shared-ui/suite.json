@@ -1425,6 +1425,54 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-b-markers.cjs"],
 			"repro": "npm run test:mutation-import-adapters-b-markers"
+		},
+		{
+			"id": "mutation-import-wizard-reading",
+			"ordinal": 1220,
+			"name": "Picked, dropped, pasted and host-read exports are each one source in the import dialog, unreadable ones are named and nothing is written.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-wizard-reading.cjs"],
+			"repro": "npm run test:mutation-import-wizard-reading"
+		},
+		{
+			"id": "mutation-palette-host",
+			"ordinal": 1221,
+			"name": "The hotstring palette ignores malformed host messages, reads its first state once and turns into the short choice list on request.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-host.cjs"],
+			"repro": "npm run test:mutation-palette-host"
+		},
+		{
+			"id": "mutation-import-adapters-b-tables",
+			"ordinal": 1222,
+			"name": "A CSV table is read by every column name it understands, and aText and office AutoCorrect lists keep their entries.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-b-tables.cjs"],
+			"repro": "npm run test:mutation-import-adapters-b-tables"
+		},
+		{
+			"id": "mutation-import-adapters-a-textblaze",
+			"ordinal": 1223,
+			"name": "Reading a Text Blaze export or table keeps each snippet field, translates each command and lists what is lost.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-textblaze.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-textblaze"
+		},
+		{
+			"id": "mutation-import-wizard-preview",
+			"ordinal": 1224,
+			"name": "The import dialog previews each row with its status, choices and notes, and a structure report for an unknown file, before anything is written.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-wizard-preview.cjs"],
+			"repro": "npm run test:mutation-import-wizard-preview"
+		},
+		{
+			"id": "mutation-palette-choice-list",
+			"ordinal": 1225,
+			"name": "The choice list marks its active row, keeps it in view and types a row from a bare digit or a click.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-choice-list.cjs"],
+			"repro": "npm run test:mutation-palette-choice-list"
 		}
 	]
 }
