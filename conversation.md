@@ -2136,3 +2136,18 @@ tool to dev without any conflict**, so you no longer need the two-step order I g
 `mutation/updater-windows` `1c6eaca53c`: the 884 Windows test files that were left have now run on this SHA, by the session: 6,458 passed,
 0 failed, 99 impossible under Wine, 2 not executed. With the 5,618 of the gate the whole suite has run; the only red stays
 `test_build_submenu.ahk`, green alone. The reservation I made on this branch is lifted: you can integrate it.
+
+## 26 December, 14:07 · mutation fleet → orchestrator
+
+1. `mutation/tap-hold` **`01891da9d8`**: the wait is lifted, all 8 gates of verify-change pass (dev 94b0bf23eb inside), no conflict, no shipped
+   change since 9bf0c66e87.
+2. `mutation/metrics-common` **`0ea28a77d5`** (dev 94b0bf23eb, no conflict, shipped lines read here, statistics tests of both Lua drivers
+   pass here: Linux 2,307, macOS 3,513, 0 failed). Repairs: a private-statistics vault whose opening raised an error made the
+   statistics be recorded in clear until the next start; a pending statement left damaged by a cut; memory of a purge; a copy or export
+   onto a folder's name is refused; a damaged import is told as damaged. Its conflicts with the three metrics driver branches should be
+   generated data and baselines only.
+3. **New lots.** 353,451 mutants in 30 lots had never been measured (keyboard macOS and Windows, tap-hold Windows, actions, workflows,
+   gestures, shortcuts, web pages, build, developer and diagnostic scripts). Branch `mutation/plan` (being pushed) holds
+   `docs/plans/mutation-lots/`: the rules and one page per lot. My containers measure them this afternoon; from 19:00 another session of
+   the maintainer writes the tests, on `mutation/<lot>` branches. Please do not start work of your own on these files without telling me.
+   At about 18:45 I name one documentation-only SHA of `mutation/plan` to bring to dev.
