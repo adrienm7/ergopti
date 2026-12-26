@@ -232,7 +232,7 @@ enter the score.
 
 **Your hands, not ours.** Lessons like Semimak's are why these numbers are
 settings, not constants. In the [Comparer](page:lab-compare), the ideal finger
-load is editable under the weights. You set eight targets; the page analyses
+load is editable under the weights. You set eight targets; the page analyzes
 again once they add up to 100%. The engine keeps the order from index down to
 pinky, but the hand shares and the pinkies' targets are your choice. A
 fingering profile can also change which finger presses which key and where

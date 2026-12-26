@@ -97,7 +97,7 @@ const pinned = [];
 const perFileReads = [];
 const readIds = [];
 let reads = 0;
-for (const file of collectLuaTests(TESTS_DIR, [])) {
+for (const file of collectLuaTests(TESTS_DIR)) {
 	const src = fs.readFileSync(file, 'utf8');
 	const rel = path.relative(TESTS_DIR, file).replace(/\\/g, '/');
 	// Only literals resolving to a real file count: a test asserting a module is

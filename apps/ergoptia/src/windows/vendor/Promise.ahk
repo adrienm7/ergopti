@@ -115,6 +115,8 @@ class Promise {
 	 * @returns {T}
 	 */
 	await2(timeout := -1) {
+		; Local change: see await.
+		this.thrown := true
 		WaitStarted := A_TickCount, old := Critical(0)
 		while (pending := !ObjHasOwnProp(this, 'status'))
 			&& (timeout < 0 || ((A_TickCount - WaitStarted) & 0xFFFFFFFF) < timeout)
@@ -133,6 +135,10 @@ class Promise {
 		static hEvent := DllCall('CreateEvent', 'ptr', 0, 'int', 1, 'int', 0, 'ptr', 0, 'ptr')
 		static __del := { Ptr: hEvent, __Delete: this => DllCall('CloseHandle', 'ptr', this) }
 		static msg := Buffer(4 * A_PtrSize + 16)
+		; Local change: the waiting caller receives the refusal. The promise's own timer can
+		; run before the wait resumes, and then threw it a second time where nobody listens:
+		; during the start-up that ends the driver.
+		this.thrown := true
 		WaitSliceStarted := A_TickCount, r := 258, old := Critical(0)
 		while (pending := !ObjHasOwnProp(this, 'status')) && timeout &&
 			(DllCall('PeekMessage', 'ptr', msg, 'ptr', 0, 'uint', 0, 'uint', 0, 'uint', 0) ||

@@ -4,7 +4,7 @@
 MODULE: Windows Screen Vision Assembly Builder
 DESCRIPTION:
 Compiles the screen vision worker's C# (capture and matcher, under
-apps/ergoptia/src/windows/shortcuts/native) into vendor/ergopti_screen_vision.dll,
+apps/ergoptia/src/windows/platform/script_native) into vendor/ergopti_screen_vision.dll,
 the assembly vendor/ergopti_screen_vision_worker.ps1 loads. The Windows CI
 jobs run it before the AHK suites and before the static bundle; a source run
 on Windows runs it once after a checkout or a change to the C# sources.
@@ -31,7 +31,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$NativeDir = Join-Path $RepoRoot "apps\ergoptia\src\windows\shortcuts\native"
+$NativeDir = Join-Path $RepoRoot "apps\ergoptia\src\windows\platform\script_native"
 $Output = Join-Path $RepoRoot "apps\ergoptia\src\windows\vendor\ergopti_screen_vision.dll"
 $Sources = @("ergopti_screen_vision_matcher.cs", "ergopti_screen_vision_capture.cs") |
 	ForEach-Object { Join-Path $NativeDir $_ }

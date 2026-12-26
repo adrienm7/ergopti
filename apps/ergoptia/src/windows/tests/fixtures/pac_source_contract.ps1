@@ -52,9 +52,9 @@ trap {
     }
     break
 }
-# The worker's own assembly, built from windows/shortcuts/native/script_assemblies (assemblies.json).
+# The worker's own assembly, built from windows/platform/script_native/script_assemblies (assemblies.json).
 [void][Reflection.Assembly]::LoadFrom((Join-Path (Split-Path -Parent $WorkerPath) 'ergopti_network_pac.dll'))
-$SourcePath = Join-Path (Split-Path -Parent (Split-Path -Parent $WorkerPath)) 'shortcuts\native\script_assemblies\ergopti_network_pac.cs'
+$SourcePath = Join-Path (Split-Path -Parent (Split-Path -Parent $WorkerPath)) 'platform\script_native\script_assemblies\ergopti_network_pac.cs'
 $Definition = [IO.File]::ReadAllText($SourcePath, [Text.UTF8Encoding]::new($false, $true))
 $Flags = [Reflection.BindingFlags]'NonPublic,Static'
 $Same = [ErgoptiNetworkPac].GetMethod('SameAuthority', $Flags)

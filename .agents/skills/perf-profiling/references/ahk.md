@@ -26,10 +26,10 @@ zero work. For uncovered code, use a standalone harness around production code
 with `QueryPerformanceCounter`, warm-up, a real input, and enough repetitions to
 report median and tail values.
 
-`node tools/dev/bench-ahk-keystroke.cjs` boots the real driver in a private copy
-and times each callback of a keystroke; `tools/dev/bench-ahk-startup.cjs` times
+`node tools/dev/ahk/bench-ahk-keystroke.cjs` boots the real driver in a private copy
+and times each callback of a keystroke; `tools/dev/ahk/bench-ahk-startup.cjs` times
 the boot; its `--profile` names the functions a used driver's boot spends its time in.
-`tools/dev/bench-ahk-reload.cjs --compiled` prints the stages of the compiled driver, whose
+`tools/dev/ahk/bench-ahk-reload.cjs --compiled` prints the stages of the compiled driver, whose
 boot does work no source run does. `bench.yml` runs them all on a hosted Windows, on demand
 for any branch, and its `baseline` input times another version on the same machine.
 Under Wine (`--wine`) native calls are inflated, so compare Wine only with Wine.

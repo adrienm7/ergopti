@@ -111,10 +111,11 @@ function alwaysKept(files, production, owner) {
  * Reads the suite of one checkout.
  * @param {string} tests Its windows/tests folder.
  * @param {string[]} [extra] Test files run_all.ahk may not include yet.
- * @returns {{write: (selected: string[]) => string, dependencies: (file: string) => string[]}}
+ * @returns {{write: (selected: string[]) => string, dependencies: (file: string) => string[], registering: Set<string>}}
  *   write() gives the text of a runner holding the selected files, paths below
  *   tests/; dependencies() lists what a test file runs with, itself included:
- *   the test files kept beside it and the suite's own framework and support.
+ *   the test files kept beside it and the suite's own framework and support;
+ *   registering holds the listed test files that register tests, whatever their name.
  */
 function openRunner(tests, extra = []) {
 	const files = readTree(tests, extra);
@@ -161,7 +162,10 @@ function openRunner(tests, extra = []) {
 	};
 	const support = [...files.keys()].filter((file) => !isTest(file) && !file.startsWith('../'));
 	const dependencies = (file) => [...new Set([...closure([file]), ...support])].sort();
-	return { dependencies, write };
+	const registering = new Set(
+		[...listed].filter((file) => isTest(file) && files.get(file).calls.has('test'))
+	);
+	return { dependencies, registering, write };
 }
 
 module.exports = { openRunner };

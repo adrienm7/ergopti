@@ -53,6 +53,7 @@ const extract = require('../lib/site-content.cjs');
 const { jsApi } = require('../lib/site-js-api.cjs');
 const { hotstrings, layouts } = require('../lib/site-analyzer-data.cjs');
 const platformParity = require('./codegen-platform-parity.cjs');
+const { manifest: stages, stageOf } = require('../lib/platform-stages.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 
@@ -319,22 +320,17 @@ function actions() {
  * of the others) and that OS's real parity gaps the badge links to.
  * @param {Record<string, string>} en The English catalogue.
  * @returns {Record<string, {status: string|null, gaps: object[]}>} By OS.
- * @throws {Error} On a status for an unknown OS or a gap without its English reason.
+ * @throws {Error} On a gap without its English reason.
  */
 function platformStatus(en) {
 	const { table, parity } = platformParity.build();
-	const declared = parity.platform_status || {};
-	for (const os of Object.keys(declared))
-		if (!Object.hasOwn(OS, os))
-			throw new Error(`platform_parity.toml: platform_status.${os} is no OS`);
 	const out = {};
-	for (const os of Object.keys(OS)) {
-		const status = declared[os] ? declared[os].status : null;
-		if (status !== null && (typeof status !== 'string' || !status))
-			throw new Error(`platform_parity.toml: platform_status.${os}.status must be a text`);
+	for (const os of Object.keys(stages.systems)) {
+		const status = stageOf(os).shown;
 		// A real gap: possible on that OS but not delivered (kind not_yet), or
 		// declared supported while no code of that driver reads it (unowned).
-		const gaps = table
+		// The Android keyboard has no driver to compare, so no column in the table.
+		const gaps = (Object.hasOwn(OS, os) ? table : [])
 			.filter((row) => {
 				const cell = row.cells[os];
 				const kind = cell.reason_key ? parity.reasons[cell.reason_key]?.kind : null;

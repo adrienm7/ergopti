@@ -9,7 +9,7 @@
  * literal spellings of the application's current and former names
  * (« Ergopti+ », ErgoptiPlus, ergoptiplus, ergopti-plus, ergopti_plus,
  * ERGOPTI_PLUS), the reverse-DNS root and the Lab's display name, and holds
- * them to tools/lint/product-name-literal-baseline.json, which may only
+ * them to tools/lint/baselines/product-name-literal-baseline.json, which may only
  * shrink. The bare « Ergopti » is also the project brand and the layout's name,
  * so it is not counted; « Ergopti+ » still names both the app and the layout
  * variant, which rename phase 0b tells apart by hand.
@@ -40,7 +40,7 @@ const products = require('../lib/products.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { compare, runCli } = require('../lib/literal-ratchet.cjs');
 
-const BASELINE_REL = repoPaths.rel('tools.lint', 'product-name-literal-baseline.json');
+const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json');
 // The Windows driver's anchor, found by its role so its product name stays out.
 const WINDOWS_DRIVER_ID = Object.keys(repoPaths.manifest.anchors).find((id) =>
 	id.endsWith('.windows')

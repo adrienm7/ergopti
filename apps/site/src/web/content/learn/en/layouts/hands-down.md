@@ -39,7 +39,7 @@ last_reviewed: 2026-12-23
 
 Alan Reiser began Hands Down in the autumn of 2020, after trying
 [Workman](term:workman) on a new split keyboard. Workman did not suit Reiser,
-who first drew a layout called Notarise. Feedback on it led to Hands Down and
+who first drew a layout called Notarize. Feedback on it led to Hands Down and
 its website.
 
 Hands Down is a family. Neu came out in early summer 2021. Versions with a

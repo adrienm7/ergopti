@@ -2,7 +2,7 @@
 type: article
 slug: what-is-keyboard-layout-optimization
 locale: fr
-translates: '2b6f5e4940b4'
+translates: 'c6fc5c805dec'
 title: Comment optimise-t-on une disposition de clavier ?
 summary: Optimiser une disposition de clavier, c’est choisir la place de chaque lettre pour taper ses textes habituels avec moins d’effort. On compte les suites de deux et trois lettres d’un grand texte et on donne un coût à chaque type de mouvement. On cherche ensuite la disposition au total le plus bas.
 description: Comment on mesure et optimise les dispositions de clavier, de l’histoire de QWERTY et du brevet de Dvorak aux analyseurs, mesures et méthodes d’aujourd’hui.

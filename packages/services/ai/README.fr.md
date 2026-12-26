@@ -2,7 +2,7 @@
 
 # @ergopti/ai
 
-<!-- translates: 8f4bf2bcd171 -->
+<!-- translates: 54420d393a88 -->
 
 Fait tourner des modèles de langage locaux et distants pour la prédiction de texte. Le paquet réunit le
 catalogue des modèles, les serveurs Ollama et MLX que l’application installe et le moteur de requêtes de
@@ -11,7 +11,7 @@ les modèles ouverts, avec la mémoire que chacun demande.
 
 ## Rôle
 
-<!-- translates: ca0f5324e323 -->
+<!-- translates: a1d54064c320 -->
 
 L’application prédit la fin d’un mot ou d’une phrase avec un modèle de langage. Celui-ci
 peut tourner sur un serveur local qu’elle installe et gère elle-même : Ollama sur tous les systèmes, MLX sur
@@ -29,7 +29,7 @@ réécrivent.
 
 ## API publique
 
-<!-- translates: 8abdf43846fb -->
+<!-- translates: 179234f22fcf -->
 
 Le point d’entrée public est `catalog/common/models.json`, le catalogue des modèles (nom, taille, mémoire
 estimée, moteurs compatibles). Dans `src/common/engine/` se trouve le moteur Lua partagé (préparation des
@@ -58,7 +58,7 @@ tentatives réseau.
 
 ## Tests
 
-<!-- translates: eb975b487f22 -->
+<!-- translates: c545fe6879e1 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 

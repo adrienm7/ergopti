@@ -103,14 +103,21 @@ Test("api_providers.json: the reload fixture knows every global the load publish
 ; Reloading the catalogue from a fixture is only sound through this pair; a test
 ; that reloads without it leaves the fixture's catalogue to every later test.
 _RemoteCatalog_ReloadsAreRestored() {
+	global TEST_REGISTRY
 	Reloaders := 0
-	loop files A_ScriptDir . "\unit\*.ahk", "R" {
-		Source := _StripFullLineComments(FileRead(A_LoopFileFullPath, "UTF-8"))
+	; The registry names every test file, wherever it is kept.
+	Files := Map()
+	for Entry in TEST_REGISTRY {
+		if InStr(_TestFileKey(Entry.file), "unit/") == 1
+			Files[Entry.file] := true
+	}
+	for File in Files {
+		Source := _StripFullLineComments(FileRead(File, "UTF-8"))
 		if !InStr(Source, "_LLMRemote_LoadCatalog(")
 			continue
 		Reloaders += 1
 		AssertTrue(InStr(Source, "_RemoteCatalog_SnapshotPublished(") && InStr(Source, "_RemoteCatalog_RestorePublished("),
-			A_LoopFileName . " reloads the catalogue without restoring what the load publishes")
+			File . " reloads the catalogue without restoring what the load publishes")
 	}
 	AssertTrue(Reloaders >= 1, "the scan must find the fixture that reloads the catalogue")
 }

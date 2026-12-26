@@ -24,7 +24,7 @@ test('one missing value fails a strict run', (t) => {
 	const repoPaths = tree.require(`${repoPath('{tools.lib}')}/repo-paths.cjs`);
 	tree.write(`${LOCALES_REL}/en.json`, { 'a.one': 'One' });
 	tree.write(`${LOCALES_REL}/fr.json`, {});
-	tree.write(repoPaths.rel('tools.lint', 'locale-identical-to-english-allowlist.json'), {
+	tree.write(repoPaths.rel('tools.lint', 'baselines/locale-identical-to-english-allowlist.json'), {
 		entries: {}
 	});
 	const run = tree.run(SCRIPT, ['--strict']);
