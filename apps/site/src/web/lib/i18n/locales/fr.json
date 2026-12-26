@@ -2148,6 +2148,290 @@
 			}
 		}
 	},
+	"phone": {
+		"name": "Téléphone",
+		"link": "Le clavier pour Android",
+		"title": "{@app}, un clavier tactile pour Android",
+		"description": "Un clavier tactile gratuit pour Android : plus de {count} dispositions, des abréviations, deux moitiés sur grand écran et aucun accès à Internet.",
+		"heading": "La même disposition, sur le téléphone.",
+		"lead": "{@app} pour Android est un clavier tactile. Il écrit avec la disposition habituelle, développe les abréviations et corrige les fautes de frappe, sans accès à Internet.",
+		"pictures": {
+			"star": {
+				"alt": "Le clavier {@layout} sur un téléphone. Sa barre montre une étoile et le mot « bonjour ».",
+				"caption": "Après « bjr », la touche ★ écrit « bonjour »."
+			},
+			"azerty": {
+				"alt": "Le clavier avec la disposition AZERTY.",
+				"caption": "AZERTY"
+			},
+			"bepo": {
+				"alt": "Le clavier avec la disposition bépo.",
+				"caption": "Bépo"
+			},
+			"altgr": {
+				"alt": "Le clavier avec sa couche AltGr ouverte : crochets, accolades, guillemets et autres signes.",
+				"caption": "La couche AltGr d’{@layout}"
+			},
+			"hands": {
+				"alt": "Le clavier sur un écran large : une moitié des lettres de chaque côté, les flèches et les touches de correction au milieu.",
+				"caption": "Sur un téléphone déplié"
+			},
+			"accents": {
+				"alt": "Le clavier pendant la frappe de « regle ». Sa barre montre le signe de l’espace et « règle ».",
+				"caption": "Après « regle », la touche Espace écrit « règle »."
+			},
+			"glued": {
+				"alt": "Le clavier pendant la frappe de « jesuis ». Sa barre montre le signe de l’espace et « je suis ».",
+				"caption": "Après « jesuis », la touche Espace écrit « je suis »."
+			},
+			"themes": {
+				"alt": "La page des thèmes de l’application, au-dessus du clavier : douze thèmes, chacun avec un aperçu de ses touches.",
+				"caption": "Les thèmes"
+			},
+			"list": {
+				"alt": "La liste des dispositions sur le clavier : un champ de recherche, des filtres par langue et des façons de trier.",
+				"caption": "La liste des dispositions"
+			},
+			"start": {
+				"alt": "La première page de l’application : le bouton qui active le clavier, un champ pour l’essayer et la liste des réglages.",
+				"caption": "La première page de l’application"
+			}
+		},
+		"layouts": {
+			"kicker": "Dispositions",
+			"title": "Plus de {count} dispositions.",
+			"lead": "Chacune garde ses propres couches : Maj, AltGr et les touches mortes écrivent la même chose que sur un ordinateur.",
+			"own": "Une disposition peut aussi venir d’un fichier .keylayout, et chaque touche peut écrire autre chose.",
+			"link": "Les dispositions les plus connues"
+		},
+		"hotstrings": {
+			"kicker": "Hotstrings",
+			"title": "Quelques lettres, le mot entier.",
+			"lead": "La touche ★ termine une abréviation, et la barre montre ce qu’elle va écrire avant l’appui.",
+			"items": {
+				"ready": {
+					"title": "Des listes prêtes",
+					"text": "Les accents français, des abréviations, des noms de marques et des symboles sont actifs dès le départ. D’autres listes attendent dans les réglages."
+				},
+				"own": {
+					"title": "Les siennes",
+					"text": "Une abréviation ajoutée se développe après Espace, ou tout de suite si elle finit par ★."
+				},
+				"undo": {
+					"title": "Une touche pour annuler",
+					"text": "Un appui sur Retour arrière, juste après, rend ce qui était tapé."
+				}
+			},
+			"link": "Tout sur les hotstrings"
+		},
+		"hands": {
+			"kicker": "Deux mains",
+			"title": "Sur un écran large, une moitié pour chaque main.",
+			"lead": "Sur un téléphone déplié ou une tablette, le clavier se sépare en deux pour que les pouces atteignent toutes les lettres.",
+			"items": {
+				"center": {
+					"title": "Des touches au milieu",
+					"text": "La place libre reçoit les flèches, l’annulation et l’effacement. Ces touches se choisissent."
+				},
+				"joined": {
+					"title": "En un seul morceau",
+					"text": "Un bouton de la barre réunit les deux moitiés, puis les sépare de nouveau."
+				},
+				"apart": {
+					"title": "Des réglages séparés",
+					"text": "L’écran étroit et l’écran large gardent chacun leur forme, leur taille et leurs touches."
+				}
+			}
+		},
+		"words": {
+			"kicker": "Corrections",
+			"title": "Les accents et les mots collés, corrigés.",
+			"lead": "La touche Espace termine le mot et le corrige, en français et en anglais. La barre montre la correction avant qu’elle soit faite.",
+			"items": {
+				"accents": {
+					"title": "Les accents oubliés",
+					"text": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider."
+				},
+				"glued": {
+					"title": "Les mots collés",
+					"text": "Deux mots courants tapés sans leur espace sont séparés, comme dans « tout lemonde »."
+				},
+				"back": {
+					"title": "Le dernier mot",
+					"text": "Un appui sur Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte."
+				},
+				"left": {
+					"title": "Seulement au besoin",
+					"text": "Les corrections peuvent être faites, seulement proposées, ou coupées."
+				}
+			}
+		},
+		"adjust": {
+			"kicker": "Réglages",
+			"title": "Tout se règle.",
+			"lead": "La page des réglages montre le clavier : chaque changement se voit aussitôt.",
+			"items": {
+				"shapes": {
+					"title": "Huit formes",
+					"text": "Du clavier d’ordinateur aux lettres en colonnes, comme sur le Corne ou le Moonlander."
+				},
+				"keys": {
+					"title": "La rangée du bas",
+					"text": "Ses touches se déplacent, s’élargissent et s’ajoutent. L’une d’elles peut écrire un texte au choix."
+				},
+				"touch": {
+					"title": "Le toucher",
+					"text": "La durée de l’appui long, la taille des touches et l’aide pour les appuis à côté."
+				},
+				"gestures": {
+					"title": "Les gestes",
+					"text": "Deux ou trois doigts peuvent copier, coller, annuler, ou faire autre chose au choix."
+				},
+				"colors": {
+					"title": "Les couleurs",
+					"text": "Des thèmes prêts, des couleurs choisies une à une, ou une image derrière les touches."
+				},
+				"bluetooth": {
+					"title": "Un vrai clavier aussi",
+					"text": "Un clavier Bluetooth ou USB écrit avec la même disposition."
+				}
+			}
+		},
+		"privacy": {
+			"kicker": "Vie privée",
+			"title": "Le texte tapé reste sur le téléphone.",
+			"lead": "L’application ne demande pas à Android l’accès à Internet : elle ne peut donc rien envoyer elle-même. Elle n’a ni compte, ni publicité, ni télémétrie.",
+			"kept": {
+				"title": "Ce qu’elle garde, sur le téléphone seulement",
+				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
+				"addresses": "Les dernières adresses e-mail tapées, pour les proposer de nouveau. Cette liste peut être coupée.",
+				"emojis": "Le nombre d’usages de chaque emoji, pour montrer d’abord les plus utilisés.",
+				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Ce qu’Android signale comme un mot de passe n’est pas gardé."
+			},
+			"outside": {
+				"title": "Ce qui passe par une autre application",
+				"voice": "La dictée et la lecture à voix haute utilisent le moteur vocal choisi. Celui d’Android, ou d’une autre application, peut utiliser Internet.",
+				"shared": "Un texte partagé ou des réglages exportés vont là où ils sont envoyés."
+			}
+		},
+		"install": {
+			"kicker": "L’installer",
+			"title": "Trois étapes.",
+			"lead": "Pour Android 8 et les versions suivantes. Le fichier vient de nos versions publiées, et non de Google Play.",
+			"link": "En cas de problème"
+		},
+		"guide": {
+			"kicker": "Premiers réglages",
+			"title": "Six réglages pour commencer.",
+			"lead": "Ils peuvent tous attendre : le clavier fonctionne tel quel.",
+			"menu": "Dans l’application :",
+			"items": {
+				"layout": {
+					"title": "Choisir la disposition",
+					"text": "Elle se cherche par son nom. Un appui sur le nom affiché à gauche de la barre ouvre la même liste.",
+					"menu": "Disposition"
+				},
+				"shape": {
+					"title": "Choisir une forme",
+					"text": "Le clavier commence avec des lettres en colonnes. La forme « ISO » ressemble à un clavier d’ordinateur.",
+					"menu": "Format et rangées"
+				},
+				"languages": {
+					"title": "Indiquer les langues écrites",
+					"text": "Français, anglais ou les deux : les corrections et les mots proposés suivent la langue de la phrase.",
+					"menu": "Suggestions"
+				},
+				"hotstrings": {
+					"title": "Ajouter une abréviation",
+					"text": "Une adresse ou une signature font de bons débuts.",
+					"menu": "Hotstrings"
+				},
+				"theme": {
+					"title": "Choisir un thème",
+					"text": "« Système » est clair ou sombre, comme le téléphone.",
+					"menu": "Thème et fond"
+				},
+				"backup": {
+					"title": "Sauvegarder les réglages",
+					"text": "Un fichier exporté permet de les retrouver sur un autre téléphone.",
+					"menu": "Sauvegarde"
+				}
+			}
+		},
+		"help": {
+			"name": "Questions sur le clavier Android",
+			"title": "Questions sur {@app} pour Android",
+			"description": "Des réponses courtes sur le clavier {@app} pour Android : vie privée, mots de passe, dispositions, corrections, installation, mises à jour et prix.",
+			"heading": "Le clavier Android, en questions.",
+			"lead": "Des réponses courtes, vérifiées dans le code source de l’application.",
+			"items": {
+				"internet": {
+					"question": "Ce que je tape quitte-t-il mon téléphone ?",
+					"answer": "Non. L’application n’a pas la permission d’utiliser Internet, et Android refuse alors le réseau. Seuls un moteur vocal choisi ou un partage volontaire passent par une autre application."
+				},
+				"warning": {
+					"question": "Pourquoi Android prévient-il qu’il peut collecter ce que je tape ?",
+					"answer": "Android le dit pour chaque clavier ajouté, car un clavier voit ce qui est tapé. Le code source de celui-ci est public."
+				},
+				"passwords": {
+					"question": "Que fait-il dans un champ de mot de passe ?",
+					"answer": "Il coupe les hotstrings et les suggestions, n’apprend rien et ne garde rien."
+				},
+				"learned": {
+					"question": "Peut-il oublier les mots appris ?",
+					"answer": "Oui. Les réglages en donnent la liste : un appui sur un mot l’oublie, et tout peut être effacé. L’apprentissage peut aussi être coupé."
+				},
+				"voice": {
+					"question": "La dictée utilise-t-elle Internet ?",
+					"answer": "Cela dépend du moteur. Le clavier prend celui qui fonctionne sur le téléphone s’il y en a un, sinon celui d’Android, qui peut utiliser Internet. Un autre peut être choisi dans les réglages."
+				},
+				"layout": {
+					"question": "Ma disposition est-elle dans la liste ?",
+					"answer": "Probablement : il y en a plus de {count}, dont l’AZERTY, le QWERTY, le bépo, Colemak, Dvorak et {@layout}."
+				},
+				"import": {
+					"question": "Puis-je utiliser ma propre disposition ?",
+					"answer": "Oui, à partir d’un fichier .keylayout. Il est aussi possible de partir d’une disposition de la liste et de changer ses touches."
+				},
+				"wrong": {
+					"question": "Il a corrigé un mot que je voulais garder. Que faire ?",
+					"answer": "Un appui sur Retour arrière, juste après, rend le mot tapé. Les corrections peuvent aussi être seulement proposées, ou coupées."
+				},
+				"bluetooth": {
+					"question": "Fonctionne-t-il avec un clavier physique ?",
+					"answer": "Oui. Un clavier Bluetooth ou USB écrit avec la disposition choisie dans l’application. Cette option peut être coupée."
+				},
+				"wide": {
+					"question": "Convient-il à un téléphone pliable ou à une tablette ?",
+					"answer": "Oui. Sur un écran large, il se sépare en deux, et il garde d’autres réglages pour l’écran étroit."
+				},
+				"language": {
+					"question": "L’application est-elle en français ?",
+					"answer": "Oui, et en français seulement pour le moment. Le clavier lui-même écrit toutes les langues de ses dispositions, et il corrige le français et l’anglais."
+				},
+				"store": {
+					"question": "Est-il sur Google Play ?",
+					"answer": "Non. Le fichier se télécharge depuis ce site, et Android demande de l’autoriser."
+				},
+				"update": {
+					"question": "Comment le mettre à jour ?",
+					"answer": "Sans Internet, il ne peut pas annoncer une nouvelle version. Le nouveau fichier s’installe par-dessus l’ancien, et les réglages restent."
+				},
+				"return": {
+					"question": "Comment revenir à mon ancien clavier ?",
+					"answer": "Il suffit de le choisir dans la liste des claviers d’Android. Il reste installé à côté de celui-ci."
+				},
+				"iphone": {
+					"question": "Existe-t-il une version pour iPhone ?",
+					"answer": "Non, ni pour iPhone ni pour iPad."
+				},
+				"price": {
+					"question": "Combien coûte-t-il ?",
+					"answer": "Rien. Il n’a ni version payante, ni compte, ni publicité."
+				}
+			}
+		}
+	},
 	"settings": {
 		"name": "Réglages",
 		"title": "Réglages, langues et mises à jour d’{@app}",

@@ -1729,6 +1729,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-palette-edges.cjs"],
 			"repro": "npm run test:mutation-palette-edges"
+		},
+		{
+			"id": "site-phone-page",
+			"ordinal": 1134,
+			"name": "the site says of the Android keyboard what its manifest, its settings and its pictures say",
+			"cmd": "node",
+			"args": ["tools/test/test-site-phone-page.cjs"],
+			"repro": "npm run test:site-phone-page"
 		}
 	]
 }

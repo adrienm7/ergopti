@@ -1450,7 +1450,7 @@
 		},
 		{
 			"id": "touch-keyboard-data",
-			"ordinal": 1135,
+			"ordinal": 1136,
 			"name": "the data the phone keyboards share agrees with itself and with the catalogs it names",
 			"cmd": "node",
 			"args": ["tools/test/test-touch-keyboard-data.cjs"],

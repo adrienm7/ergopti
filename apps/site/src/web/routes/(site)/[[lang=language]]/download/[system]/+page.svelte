@@ -66,6 +66,10 @@
 			values={data.features.values}
 			pairs
 		/>
+		<p class="next-page actions">
+			<a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a>
+			<a class="more" {...link(ROUTES.phoneHelp)}>{t('phone.help.name')}</a>
+		</p>
 	</Section>
 {/if}
 
