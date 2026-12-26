@@ -19,7 +19,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.29.0** (emoji picker and clipboard manager included).
+- [ ] **Land the phone keyboard 0.30.0** (emoji picker and clipboard manager included).
 - [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
 - [ ] Keyboard: a long press on a suggestion forgets it for good.
 - [ ] Keyboard: create a hotstring from the keyboard: select a text, press the star key, choose the abbreviation.
@@ -30,9 +30,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] Keyboard: a layout and a set of aids remembered per application.
 - [ ] Keyboard: an optional row with Ctrl, Alt, Esc and Tab.
 - [ ] Keyboard: training: show the hotstring that would have served and the keys it saves.
-- [ ] **GIF and memes in the phone keyboard** (maintainer, 2026-12-26): a button beside the emojis, a search in as many
-      providers as possible, and one offered for the words typed (« Eddy Malou »). To decide first: the keyboard has no
-      access to the Internet today. An add-on app that alone goes online would keep it so. Each provider needs its key.
+- [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
+      keys of its own; pictures of the user as memes, found by the words they give them.
 - [ ] **Share more between the phone and the computers** (maintainer, 2026-12-26): only what is Android's own stays in
       `apps/ergoptia/src/android`. To move into packages: the emoji list and its search, the clipboard rules, the shapes and
       columns of the keyboard, the palettes, and the settings, described once as data and drawn by each system.
