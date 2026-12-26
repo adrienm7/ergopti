@@ -25,6 +25,7 @@ return {
 	"tests.unit.core.i18n.test_engine_locale_core",
 	"tests.unit.core.lifecycle.engine.test_engine_base64",
 	"tests.unit.core.lifecycle.engine.test_engine_entry_guard",
+	"tests.unit.core.lifecycle.engine.test_engine_lifecycle_edges",
 	"tests.unit.core.lifecycle.engine.test_engine_facade_capture",
 	"tests.unit.core.lifecycle.engine.test_engine_init_guard",
 	"tests.unit.core.lifecycle.engine.test_engine_quit_admission",

@@ -252,6 +252,293 @@
 			"original": "\"sha256_bit_ops\"",
 			"replacement": "\"\"",
 			"reason": "Names the compiled chunk in a traceback, and no input raises inside it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "for high = 0, 63 do",
+			"original": "63",
+			"replacement": "64",
+			"reason": "Entry 64 is past the alphabet: it is either overwritten by the next row or has an index no 12-bit value reaches."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "for low = 0, 63 do",
+			"original": "63",
+			"replacement": "64",
+			"reason": "Entry 64 is past the alphabet: it is either overwritten by the next row or has an index no 12-bit value reaches."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "local first, second, third = value:byte(offset, offset + 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "One extra byte is returned by value:byte and no local receives it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "local first, second = value:byte(whole + 1, whole + 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "One extra byte is returned by value:byte and no local receives it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "local combined = first * 65536 + (second or 0) * 256",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second byte only feeds the low 12 bits, whose characters a one-byte tail replaces with padding."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "local combined, padding = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It only changes bits no output byte reads: above bit 23, or below the bytes that padding discards."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "if offset + 3 ~= #value or index < 2 then return nil end",
+			"original": "offset + 3 ~= #value or index < 2",
+			"replacement": "false",
+			"reason": "Every input this check refuses also differs from the canonical re-encoding, which decode compares before answering."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "if offset + 3 ~= #value or index < 2 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every input this check refuses also differs from the canonical re-encoding, which decode compares before answering."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "elseif not digit or padding > 0 then",
+			"original": "not digit or padding > 0",
+			"replacement": "false",
+			"reason": "Every input this check refuses also differs from the canonical re-encoding, which decode compares before answering."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "elseif not digit or padding > 0 then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every input this check refuses also differs from the canonical re-encoding, which decode compares before answering."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "elseif not digit or padding > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every input this check refuses also differs from the canonical re-encoding, which decode compares before answering."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "combined = combined * 64 + (digit and digit - 1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It only changes bits no output byte reads: above bit 23, or below the bytes that padding discards."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua",
+			"source": "output[#output + 1] = string.char(math.floor(combined / 65536) % 256)",
+			"original": "256",
+			"replacement": "257",
+			"reason": "The quotient is below 256 for four 6-bit digits, so both moduli leave it unchanged."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua",
+			"source": "if not b1 then return nil, nil, i end",
+			"original": "not b1",
+			"replacement": "false",
+			"reason": "Every caller reads at a position within the string, so the first byte is never missing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua",
+			"source": "if n > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Zero has already returned nil above, so > and >= select the same branch."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua",
+			"source": "if target <= 0 then return nil end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A zero target reaches utf8_offset(s, 0), which answers nil as well."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua",
+			"source": "if type(s) ~= \"string\" then return end",
+			"original": "type(s) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Without the guard a non-string gets the empty iterator from utf8_codes and nothing is unpacked."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/entry_guard.lua",
+			"source": "local MARKER = \"ergopti_boot_guard\"",
+			"original": "\"ergopti_boot_guard\"",
+			"replacement": "\"\"",
+			"reason": "The marker key is written and read through this one local, so any spelling marks the guarded run alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "local current, paused, generation = nil, false, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "local desired_paused = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "release reads it only while paused, which only stop sets, after setting desired_paused itself."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "if current ~= entry then return end",
+			"original": "current ~= entry",
+			"replacement": "false",
+			"reason": "A second guard or a flag already set stops the released entry before anything a caller can see changes."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "generation = generation + 1",
+			"original": "generation = generation + 1",
+			"replacement": "do end",
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "if type(parsed) ~= \"table\" or type(admission) ~= \"function\" or paused or generation ~= epoch or entry.cancelled then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "stop sets paused, bumps the generation and cancels together, so each condition it joins implies the refusal alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "entry.acquiring = false",
+			"original": "entry.acquiring = false",
+			"replacement": "do end",
+			"reason": "The entry is released or cancelled on the next statement through paths that never read acquiring on it again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "entry.acquiring = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The entry is released or cancelled on the next statement through paths that never read acquiring on it again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "if paused or generation ~= epoch or current ~= entry or entry.cancelled then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "stop sets paused, bumps the generation and cancels together, so each condition it joins implies the refusal alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "if type(ports.observed) == \"function\" then pcall(ports.observed, entry.status) end",
+			"original": "type(ports.observed) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a missing observer is caught by the pcall around it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "if paused or generation ~= epoch or entry.cancelled then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "stop sets paused, bumps the generation and cancels together, so each condition it joins implies the refusal alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "if paused or generation ~= epoch or current ~= entry or entry.cancelled then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "stop sets paused, bumps the generation and cancels together, so each condition it joins implies the refusal alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "error(\"native worker timer acquisition revoked\")",
+			"original": "\"native worker timer acquisition revoked\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the surrounding pcall and its text is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "if result ~= 0 and result ~= true then error(\"native worker timer refused\") end",
+			"original": "\"native worker timer refused\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the surrounding pcall and its text is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
+			"source": "or (current ~= nil and not admitted()) or generation ~= epoch or paused then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "stop sets paused, bumps the generation and cancels together, so each condition it joins implies the refusal alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua",
+			"source": "if (tonumber(distinct_count) or 0) > M.BULK_THRESHOLD then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing count read as 0 or 1 stays below the bulk threshold of 3."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua",
+			"source": "if not parent or parent == \"\" then return nil end",
+			"original": "not parent or parent == \"\"",
+			"replacement": "false",
+			"reason": "The walk loop already stops on an empty or missing parent, and an absolute path never has the parent 'mutated'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua",
+			"source": "if not parent or parent == \"\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The walk loop already stops on an empty or missing parent, and an absolute path never has the parent 'mutated'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua",
+			"source": "if not parent or parent == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The walk loop already stops on an empty or missing parent, and an absolute path never has the parent 'mutated'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua",
+			"source": "if type(start_dir) ~= \"string\" or start_dir == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The documented argument is an absolute path, and an empty one still ends the walk with nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_admission.lua",
+			"source": "local decision = M.decide({ owner_available = true, exit_pending = true, reload_pending = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An exit already pending decides the refusal before the reload, writer and publication facts are read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_admission.lua",
+			"source": "writer_active = false, publication_pending = false })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An exit already pending decides the refusal before the reload, writer and publication facts are read."
 		}
 	]
 }
