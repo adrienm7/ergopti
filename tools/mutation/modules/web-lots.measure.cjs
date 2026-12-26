@@ -15,13 +15,15 @@
  *    mutants: a page assembled from several scripts is executed all the same.
  * 3. The mutant is written to the file and to its byte-identical mounts, in a
  *    copy of the checkout: the working tree never holds one.
- * 4. Verdicts are kept in .mutation-cache/web/. A killed one is reused while
+ * 4. A run traces the checks its configurations list and every new
+ *    test-mutation-* file; --all-checks searches the whole suite again.
+ * 5. Verdicts are kept in .mutation-cache/web/. A killed one is reused while
  *    the source is unchanged, a survivor while its checks are unchanged too.
  *
  * USAGE:
  *   node web-lots.measure.cjs <lot>.web.json [...]
  *       [--file=<part of a path>] [--sample=<count per file>] [--budget=<seconds>]
- *       [--workers=<count>] [--retrace] [--report] [--tsv=<folder>]
+ *       [--workers=<count>] [--retrace] [--all-checks] [--report] [--tsv=<folder>]
  * ==============================================================================
  */
 
@@ -66,7 +68,7 @@ function parseArguments(argv) {
 		if (!argument.startsWith('--')) options.configs.push(argument);
 		else if (name === 'file') options.file = value;
 		else if (['workers', 'sample', 'budget'].includes(name)) options[name] = Number(value);
-		else if (name === 'retrace' || name === 'report') options[name] = true;
+		else if (['retrace', 'report', 'all-checks'].includes(name)) options[name] = true;
 		else if (name === 'tsv') options.tsv = value;
 		else throw new Error(`unknown option ${argument}`);
 	}
@@ -77,17 +79,20 @@ function parseArguments(argv) {
 /** The files of one lot, in the order they are measured. */
 function readLot(file) {
 	const found = fs.existsSync(file) ? file : path.join(__dirname, file);
-	const { lot, files } = JSON.parse(fs.readFileSync(found, 'utf8'));
-	return { lot, files: files.map(expand) };
+	const { lot, files, checks = [] } = JSON.parse(fs.readFileSync(found, 'utf8'));
+	return { lot, files: files.map(expand), checks: checks.map(expand) };
 }
 
-/** Every file of every lot: the trace serves them all. */
-function allTargets() {
+/** Every lot: one trace serves them all. */
+function allLots() {
 	return fs
 		.readdirSync(__dirname)
 		.filter((name) => name.endsWith('.web.json'))
-		.flatMap((name) => readLot(path.join(__dirname, name)).files);
+		.map((name) => readLot(path.join(__dirname, name)));
 }
+
+/** A check written to kill mutants: traced although no configuration lists it yet. */
+const NEW_CHECK = /(?:^|\/)test-mutation-[^/]*$/;
 
 /** Runs `job(item, worker)` over the items, one at a time per worker. */
 async function each(items, workers, job) {
@@ -121,58 +126,35 @@ async function traceCheck(check, sandbox, { base, worker, list, owner }) {
 	return { name: check.name, args: check.args, ms: result.ms, green, reads, scripts };
 }
 
-/** Where a trace is kept: a run of one file traces only what names it. */
-const traceFile = ({ file }) =>
-	path.join(CACHE, file ? `trace-${digest(file)}.jsonl` : 'trace.jsonl');
-
 /** The rows of the trace an earlier run wrote. */
-function readTrace(options) {
-	const file = traceFile(options);
+function readTrace() {
+	const file = path.join(CACHE, 'trace.jsonl');
 	if (!fs.existsSync(file)) return [];
 	return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(JSON.parse);
 }
 
-/** The text of a check and of the helpers it requires from the test folder. */
-function checkText(script, seen = new Set()) {
-	const file = path.resolve(REPO_ROOT, script);
-	if (seen.has(file) || !fs.existsSync(file)) return '';
-	seen.add(file);
-	const text = fs.readFileSync(file, 'utf8');
-	const helpers = [...text.matchAll(/require\('(\.[^']*(?:support|lib)\/[^']*)'\)/g)];
-	return helpers.reduce(
-		(all, [, name]) => all + checkText(path.resolve(path.dirname(file), name), seen),
-		text
-	);
-}
-
-/** Whether a check names a target or its folder: tree-wide lints are not traced. */
-function namesTarget(script, targets) {
-	const words = new Set(
-		targets.flatMap((target) => [
-			path.posix.basename(target),
-			path.posix.basename(path.posix.dirname(target))
-		])
-	);
-	const text = checkText(script);
-	return [...words].some((word) => text.includes(word));
-}
-
-/** Finds, once, what every check that names a target executes. */
-async function trace(targets, tree, sandboxes, options) {
-	const file = traceFile(options);
+/**
+ * Finds, once, what the checks execute: those the configurations list and the new
+ * ones, or with --all-checks every check that names a mutated file.
+ */
+async function trace(lots, tree, sandboxes, options) {
+	const file = path.join(CACHE, 'trace.jsonl');
 	if (options.retrace) fs.rmSync(file, { force: true });
-	const found = readTrace(options);
+	const found = readTrace();
 	const known = new Set(found.map(({ name }) => name));
+	const targets = [...new Set(lots.flatMap(({ files }) => files))];
+	const listed = new Set(lots.flatMap(({ checks }) => checks));
 	const reaching = reachingScripts(REPO_ROOT, tree);
 	const reached = new Set(targets.flatMap((target) => [...reaching(target)]));
-	const checks = nodeChecks(REPO_ROOT, tree).filter(
-		({ name, script, exclusive, seconds }) =>
-			!known.has(name) &&
-			!exclusive &&
-			seconds * 1000 <= CHECK_CEILING_MS &&
-			!script.includes('/browser/') &&
+	const wanted = ({ name, script, seconds }) =>
+		listed.has(name) ||
+		NEW_CHECK.test(script) ||
+		(options['all-checks'] &&
 			reached.has(script) &&
-			namesTarget(script, targets)
+			seconds * 1000 <= CHECK_CEILING_MS &&
+			!script.includes('/browser/'));
+	const checks = nodeChecks(REPO_ROOT, tree).filter(
+		(check) => !known.has(check.name) && !check.exclusive && wanted(check)
 	);
 	if (checks.length === 0) return found;
 	console.log(`tracing ${checks.length} checks`);
@@ -382,7 +364,7 @@ async function main() {
 	fs.mkdirSync(CACHE, { recursive: true });
 	const lots = options.configs.map(readLot);
 	if (options.report) {
-		const traced = readTrace(options);
+		const traced = readTrace();
 		for (const lot of lots) report(lot, traced, options);
 		return;
 	}
@@ -391,8 +373,7 @@ async function main() {
 	const copies = openSandboxes(options.workers, tree);
 	try {
 		const sandboxes = copies.roots.map((root) => new NodeSandbox(REPO_ROOT, root));
-		const targets = allTargets().filter((name) => !options.file || name.includes(options.file));
-		const traced = await trace(targets, tree, sandboxes, options);
+		const traced = await trace(allLots(), tree, sandboxes, options);
 		for (const lot of lots)
 			for (const file of lot.files) {
 				if (options.file && !file.includes(options.file)) continue;

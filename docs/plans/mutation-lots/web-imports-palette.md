@@ -4,7 +4,7 @@ Hotstring and remap importers, palette. Branch `mutation/web-imports-palette`. T
 
 ## Work to do
 
-Measured on 2026-12-26 at 16:53 (Paris time): 6,145 mutants of the 6,913 judged in the files a check loads, 3,421 killed (**56 %**), 1,477 survived, 1,247 that no check executes. Files judged almost in full: 87 of 101; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-imports-palette.survivors.tsv](web-imports-palette.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 17:59 (Paris time): 6,692 mutants of the 6,913 judged in the files a check loads, 3,724 killed (**56 %**), 1,667 survived, 1,301 that no check executes. Files judged almost in full: 95 of 101; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-imports-palette.survivors.tsv](web-imports-palette.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -23,7 +23,7 @@ node tools/mutation/modules/web-lots.measure.cjs web-imports-palette.web.json --
 node tools/mutation/modules/web-lots.measure.cjs web-imports-palette.web.json --file=<the same> --report --tsv=.mutation-cache
 ```
 
-The first command traces which checks execute the file (a few minutes, kept in `.mutation-cache/web/`), then judges every mutant; a new test file is traced by the next run. After **editing** an existing check, add `--retrace`. `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-imports-palette.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test may be a new `tools/test/test-*.cjs` or `tools/test/**/*.test.js`: it must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+The first command traces the checks the lot's configuration lists (about two minutes, kept in `.mutation-cache/web/`), then judges every mutant. A new test must be named `tools/test/test-mutation-*.cjs` to be picked up; after **editing** any traced check, add `--retrace`; `--all-checks` searches the whole suite again (15 minutes). `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-imports-palette.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
 
 ### State per file
 
@@ -32,7 +32,7 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `remap_import/adapters/kanata.js`                        |     192 |    192 |  59 % |       63 |           15 |     11 |
 | `hotstring_import/adapters/alfred.js`                    |     190 |    190 |  57 % |       38 |           44 |     11 |
 | `hotstring_import/adapters/breevy.js`                    |     188 |    188 |  63 % |       54 |           16 |     11 |
-| `hotstring_palette/page/choice_list.js`                  |     179 |     12 |  83 % |        2 |            0 |      2 |
+| `hotstring_palette/page/choice_list.js`                  |     179 |     60 |  85 % |        9 |            0 |      2 |
 | `hotstring_import/adapters/textblaze.js`                 |     166 |    166 |  60 % |       48 |           19 |     11 |
 | `hotstring_import/adapters/beeftext.js`                  |     158 |    158 |  61 % |       36 |           26 |     11 |
 | `remap_import/adapters/karabiner.js`                     |     158 |    158 |  56 % |       59 |           10 |     11 |
@@ -45,7 +45,7 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `remap_import/adapters/powertoys.js`                     |     126 |    126 |  49 % |       59 |            5 |     11 |
 | `hotstring_import/adapters/parts/autohotkey_script.js`   |     120 |    120 |  80 % |       14 |           10 |     11 |
 | `hotstring_import/adapters/parts/autohotkey_send.js`     |     120 |    120 |  43 % |       62 |            6 |     11 |
-| `hotstring_palette/page/shell.js`                        |     115 |     12 |  50 % |        3 |            3 |      1 |
+| `hotstring_palette/page/shell.js`                        |     115 |     60 |  48 % |       18 |           13 |      1 |
 | `hotstring_import/adapters/circut.js`                    |     109 |    109 |  64 % |       24 |           15 |     11 |
 | `hotstring_import/readers/dates.js`                      |     108 |    108 |  44 % |       40 |           21 |     11 |
 | `hotstring_import/adapters/textexpander.js`              |     107 |    107 |  82 % |       14 |            5 |     11 |
@@ -59,22 +59,22 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `hotstring_import/plan/toml.js`                          |      86 |     86 |  52 % |       17 |           24 |     11 |
 | `hotstring_import/plan/apply.js`                         |      84 |     84 |  75 % |       18 |            3 |     11 |
 | `hotstring_import/adapters/parts/espanso_variables.js`   |      81 |     81 |  58 % |       21 |           13 |     11 |
-| `hotstring_palette/search/match.js`                      |      80 |     12 |  33 % |        6 |            2 |      1 |
+| `hotstring_palette/search/match.js`                      |      80 |     60 |  47 % |       25 |            7 |      1 |
 | `hotstring_import/adapters/parts/espanso_match.js`       |      78 |     78 |  69 % |       14 |           10 |     11 |
-| `hotstring_palette/page/create.js`                       |      73 |     12 |  50 % |        6 |            0 |      1 |
+| `hotstring_palette/page/create.js`                       |      73 |     60 |  57 % |       25 |            1 |      1 |
 | `hotstring_import/adapters/phraseexpress.js`             |      71 |     71 |  42 % |       30 |           11 |     11 |
 | `hotstring_import/adapters/typinator.js`                 |      71 |     71 |  63 % |       21 |            5 |     11 |
-| `hotstring_palette/page/movement.js`                     |      69 |     12 |  83 % |        2 |            0 |      1 |
+| `hotstring_palette/page/movement.js`                     |      69 |     60 |  77 % |       13 |            1 |      1 |
 | `remap_import/adapters/autohotkey_remaps.js`             |      69 |     69 |  49 % |       35 |            0 |     11 |
 | `hotstring_import/readers/bytes.js`                      |      68 |     68 |  26 % |       33 |           17 |     11 |
 | `hotstring_import/adapters/csv.js`                       |      65 |     65 |  42 % |       38 |            0 |     11 |
-| `hotstring_palette/page/rows.js`                         |      65 |     12 |  33 % |        7 |            1 |      1 |
+| `hotstring_palette/page/rows.js`                         |      65 |     60 |  37 % |       35 |            3 |      1 |
 | `hotstring_import/wizard/reading.js`                     |      64 |     64 |   0 % |        2 |           62 |      7 |
 | `hotstring_import/core/collector.js`                     |      62 |     62 |  76 % |        8 |            7 |     11 |
 | `hotstring_import/readers/plist.js`                      |      60 |     60 |  83 % |        7 |            3 |     11 |
 | `hotstring_import/adapters/espanso.js`                   |      60 |     60 |  68 % |       16 |            3 |     11 |
 | `hotstring_import/adapters/autocorrect.js`               |      59 |     59 |  88 % |        6 |            1 |     11 |
-| `hotstring_palette/page/digits.js`                       |      59 |     12 |  50 % |        3 |            3 |      1 |
+| `hotstring_palette/page/digits.js`                       |      59 |     59 |  37 % |       20 |           17 |      1 |
 | `hotstring_import/plan/plan.js`                          |      58 |     58 |  81 % |       10 |            1 |     11 |
 | `hotstring_import/readers/plist_scanner.js`              |      58 |     58 |  69 % |       11 |            7 |     11 |
 | `hotstring_import/wizard/found.js`                       |      57 |     57 |   0 % |        2 |           55 |      7 |
@@ -82,30 +82,30 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `hotstring_import/core/output.js`                        |      56 |     56 |  86 % |        7 |            1 |     11 |
 | `hotstring_import/wizard/dialog.js`                      |      56 |     56 |   0 % |        2 |           54 |      7 |
 | `hotstring_import/plan/advise_texts.js`                  |      55 |     55 |  91 % |        5 |            0 |     11 |
-| `hotstring_palette/page/navigation.js`                   |      55 |     12 |  67 % |        4 |            0 |      1 |
+| `hotstring_palette/page/navigation.js`                   |      55 |     55 |  60 % |       21 |            1 |      1 |
 | `hotstring_import/wizard/remaps.js`                      |      53 |     53 |   0 % |        5 |           48 |      7 |
 | `hotstring_import/wizard/ways_in.js`                     |      53 |     53 |   0 % |        2 |           51 |      7 |
 | `hotstring_import/readers/spreadsheet.js`                |      52 |     52 |  62 % |       10 |           10 |     11 |
 | `hotstring_import/wizard/group_parts.js`                 |      52 |     52 |   0 % |        2 |           50 |      7 |
 | `remap_import/core/judge.js`                             |      51 |     51 |  86 % |        4 |            3 |     11 |
-| `hotstring_palette/page/host.js`                         |      50 |     12 |  42 % |        4 |            3 |      1 |
+| `hotstring_palette/page/host.js`                         |      50 |     50 |  48 % |       13 |           13 |      1 |
 | `hotstring_import/plan/import_model.js`                  |      48 |     48 |  88 % |        6 |            0 |     11 |
 | `hotstring_import/core/dependencies.js`                  |      48 |     48 |  58 % |       19 |            1 |     11 |
-| `hotstring_palette/page/actions_menu.js`                 |      48 |     12 |  42 % |        4 |            3 |      1 |
+| `hotstring_palette/page/actions_menu.js`                 |      48 |     48 |  38 % |       18 |           12 |      1 |
 | `remap_import/core/parsing.js`                           |      48 |     48 |  71 % |        8 |            6 |     11 |
 | `hotstring_import/wizard/preview.js`                     |      47 |     47 |   0 % |        2 |           45 |      7 |
 | `hotstring_import/adapters/own_export.js`                |      46 |     46 |  87 % |        5 |            1 |     11 |
 | `hotstring_import/adapters/autohotkey.js`                |      42 |     42 |  76 % |       10 |            0 |     11 |
 | `hotstring_import/core/vocabulary.js`                    |      42 |     42 |  81 % |        8 |            0 |     11 |
 | `hotstring_import/plan/advise_triggers.js`               |      42 |     42 |  81 % |        8 |            0 |     11 |
-| `hotstring_palette/search/commands.js`                   |      42 |     12 |  75 % |        3 |            0 |      1 |
+| `hotstring_palette/search/commands.js`                   |      42 |     42 |  64 % |       14 |            1 |      1 |
 | `hotstring_import/readers/table.js`                      |      41 |     41 |  88 % |        4 |            1 |     11 |
 | `hotstring_import/adapters/macos_text_replacements.js`   |      41 |     41 |  73 % |        7 |            4 |     11 |
 | `remap_import/core/vocabulary.js`                        |      41 |     41 |  39 % |       25 |            0 |     11 |
 | `hotstring_import/readers/table_row.js`                  |      40 |     40 |  65 % |       12 |            2 |     11 |
 | `hotstring_import/core/translate.js`                     |      40 |     40 |  85 % |        4 |            2 |     11 |
 | `hotstring_import/wizard/advice_actions.js`              |      39 |     39 |   0 % |        2 |           37 |      7 |
-| `hotstring_palette/page/actions.js`                      |      38 |     12 |  58 % |        5 |            0 |      1 |
+| `hotstring_palette/page/actions.js`                      |      38 |     38 |  50 % |       19 |            0 |      1 |
 | `hotstring_import/core/diagnose.js`                      |      37 |     37 |  43 % |       10 |           11 |     11 |
 | `hotstring_import/core/registry.js`                      |      37 |     37 |  59 % |       10 |            5 |     11 |
 | `hotstring_import/core/structure.js`                     |      35 |     35 |  66 % |        4 |            8 |     11 |
@@ -114,9 +114,9 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `hotstring_import/wizard/table.js`                       |      33 |     33 |   0 % |        2 |           31 |      7 |
 | `remap_import/core/sexp.js`                              |      33 |     33 |  85 % |        5 |            0 |     11 |
 | `hotstring_import/wizard/planning.js`                    |      32 |     32 |   0 % |        2 |           30 |      7 |
-| `hotstring_palette/page/state.js`                        |      32 |     12 |  75 % |        3 |            0 |      1 |
+| `hotstring_palette/page/state.js`                        |      32 |     32 |  69 % |       10 |            0 |      1 |
 | `hotstring_import/core/parsing.js`                       |      31 |     31 |  74 % |        5 |            3 |     11 |
-| `hotstring_palette/search/query.js`                      |      31 |     12 |  58 % |        5 |            0 |      1 |
+| `hotstring_palette/search/query.js`                      |      31 |     31 |  77 % |        7 |            0 |      1 |
 | `hotstring_import/plan/advise_losses.js`                 |      29 |     29 |  66 % |        5 |            5 |     11 |
 | `hotstring_import/readers/entities.js`                   |      28 |     28 |  39 % |        7 |           10 |     11 |
 | `hotstring_import/wizard/finish.js`                      |      28 |     28 |   0 % |        2 |           26 |      7 |

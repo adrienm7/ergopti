@@ -4,7 +4,7 @@ Pages of the typing and application statistics. Branch `mutation/web-metrics`. T
 
 ## Work to do
 
-Measured on 2026-12-26 at 16:53 (Paris time): 526 mutants of the 12,140 judged in the files a check loads, 176 killed (**33 %**), 324 survived, 26 that no check executes. Files judged almost in full: 4 of 24; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-metrics.survivors.tsv](web-metrics.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 17:59 (Paris time): 1,691 mutants of the 12,140 judged in the files a check loads, 457 killed (**27 %**), 1,114 survived, 120 that no check executes. Files judged almost in full: 7 of 24; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-metrics.survivors.tsv](web-metrics.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -23,34 +23,34 @@ node tools/mutation/modules/web-lots.measure.cjs web-metrics.web.json --file=<pa
 node tools/mutation/modules/web-lots.measure.cjs web-metrics.web.json --file=<the same> --report --tsv=.mutation-cache
 ```
 
-The first command traces which checks execute the file (a few minutes, kept in `.mutation-cache/web/`), then judges every mutant; a new test file is traced by the next run. After **editing** an existing check, add `--retrace`. `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-metrics.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test may be a new `tools/test/test-*.cjs` or `tools/test/**/*.test.js`: it must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+The first command traces the checks the lot's configuration lists (about two minutes, kept in `.mutation-cache/web/`), then judges every mutant. A new test must be named `tools/test/test-mutation-*.cjs` to be picked up; after **editing** any traced check, add `--retrace`; `--all-checks` searches the whole suite again (15 minutes). `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-metrics.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
 
 ### State per file
 
 | File                                     | Mutants | Judged | Score | Survived | Not executed | Checks |
 | ---------------------------------------- | ------: | -----: | ----: | -------: | -----------: | -----: |
-| `metrics_typing/data.js`                 |    4270 |     12 |   0 % |       12 |            0 |     19 |
-| `metrics_typing/table.js`                |    2496 |     12 |   8 % |       11 |            0 |      7 |
-| `metrics_apps/state.js`                  |     940 |     12 |  33 % |        8 |            0 |      6 |
-| `metrics_typing/state.js`                |     899 |     12 |  17 % |       10 |            0 |     11 |
-| `metrics_apps/cards.js`                  |     609 |     12 |   8 % |       11 |            0 |      4 |
-| `metrics_typing/heatmap_win.js`          |     356 |     12 |  67 % |        4 |            0 |     12 |
-| `metrics_apps/main.js`                   |     290 |     12 |  25 % |        5 |            4 |      4 |
-| `metrics_typing/format.js`               |     274 |     12 |  17 % |       10 |            0 |     10 |
-| `metrics_apps/modal.js`                  |     230 |     12 |   0 % |        0 |           12 |      3 |
-| `metrics_typing/hotstring_habit.js`      |     225 |     12 |  58 % |        5 |            0 |     10 |
-| `metrics_typing/find_bar.js`             |     204 |     12 |   0 % |       12 |            0 |      7 |
-| `metrics_typing/main.js`                 |     186 |     12 |   8 % |       11 |            0 |      6 |
-| `metrics_apps/helpers.js`                |     180 |     12 |  58 % |        5 |            0 |      6 |
-| `metrics_typing/modal.js`                |     170 |     12 |  25 % |        9 |            0 |     10 |
-| `metrics_typing/time_axis.js`            |     168 |     12 |   0 % |       12 |            0 |      5 |
+| `metrics_typing/data.js`                 |    4270 |     60 |   7 % |       56 |            0 |     19 |
+| `metrics_typing/table.js`                |    2496 |     60 |  12 % |       53 |            0 |      7 |
+| `metrics_apps/state.js`                  |     940 |     60 |  32 % |       41 |            0 |      6 |
+| `metrics_typing/state.js`                |     899 |    289 |  11 % |      258 |            0 |     11 |
+| `metrics_apps/cards.js`                  |     609 |     60 |  10 % |       54 |            0 |      4 |
+| `metrics_typing/heatmap_win.js`          |     356 |     60 |  67 % |       20 |            0 |     12 |
+| `metrics_apps/main.js`                   |     290 |     60 |  32 % |       26 |           15 |      4 |
+| `metrics_typing/format.js`               |     274 |     60 |  13 % |       52 |            0 |     10 |
+| `metrics_apps/modal.js`                  |     230 |     60 |   0 % |        0 |           60 |      3 |
+| `metrics_typing/hotstring_habit.js`      |     225 |     60 |  63 % |       22 |            0 |     10 |
+| `metrics_typing/find_bar.js`             |     204 |     60 |   0 % |       60 |            0 |      7 |
+| `metrics_typing/main.js`                 |     186 |     60 |   5 % |       57 |            0 |      6 |
+| `metrics_apps/helpers.js`                |     180 |     60 |  62 % |       23 |            0 |      6 |
+| `metrics_typing/modal.js`                |     170 |     60 |  32 % |       41 |            0 |     10 |
+| `metrics_typing/time_axis.js`            |     168 |     62 |   0 % |       62 |            0 |      5 |
 | `metrics_typing/filters.js`              |     154 |    154 |  29 % |      110 |            0 |     12 |
 | `metrics_typing/maintenance.js`          |     108 |    108 |  64 % |       39 |            0 |      7 |
-| `metrics_typing/hotstring_usage.js`      |     105 |     12 |  58 % |        5 |            0 |      6 |
-| `metrics_answer_parts.js`                |      98 |     12 |   0 % |        2 |           10 |      6 |
-| `metrics_numbers.js`                     |      59 |     12 |  58 % |        5 |            0 |     11 |
-| `metrics_typing/table_rows.js`           |      52 |     12 |   8 % |       11 |            0 |      6 |
-| `metrics_typing/key_tokens.js`           |      43 |     12 |  75 % |        3 |            0 |     10 |
+| `metrics_typing/hotstring_usage.js`      |     105 |     60 |  70 % |       18 |            0 |      6 |
+| `metrics_answer_parts.js`                |      98 |     60 |   7 % |       11 |           45 |      6 |
+| `metrics_numbers.js`                     |      59 |     59 |  54 % |       27 |            0 |     11 |
+| `metrics_typing/table_rows.js`           |      52 |     52 |   4 % |       50 |            0 |      6 |
+| `metrics_typing/key_tokens.js`           |      43 |     43 |  77 % |       10 |            0 |     10 |
 | `metrics_typing/answers/answer_parts.js` |      12 |     12 |   0 % |       12 |            0 |      5 |
 | `metrics_typing/answers/finger_names.js` |      12 |     12 |   0 % |       12 |            0 |      6 |
 

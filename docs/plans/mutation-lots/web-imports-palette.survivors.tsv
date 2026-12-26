@@ -758,8 +758,15 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/adapters/breevy.js	142	survived	condition	closing	false
 {lab.ui}/hotstring_import/adapters/breevy.js	145	uncovered	string	''	'mutated'
 {lab.ui}/hotstring_import/adapters/breevy.js	147	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/choice_list.js	35	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/choice_list.js	35	survived	number	1	2
+{lab.ui}/hotstring_palette/page/choice_list.js	52	survived	string	'result-'	''
+{lab.ui}/hotstring_palette/page/choice_list.js	55	survived	string	'active'	''
+{lab.ui}/hotstring_palette/page/choice_list.js	57	survived	string	'output'	''
 {lab.ui}/hotstring_palette/page/choice_list.js	66	survived	statement	keycap.setAttribute('aria-hidden', 'true')	void 0
+{lab.ui}/hotstring_palette/page/choice_list.js	100	survived	string	'result-'	''
 {lab.ui}/hotstring_palette/page/choice_list.js	101	survived	condition	row && typeof row.scrollIntoView === 'function'	false
+{lab.ui}/hotstring_palette/page/choice_list.js	101	survived	string	'function'	''
 {lab.ui}/hotstring_import/adapters/textblaze.js	26	survived	string	'tab'	''
 {lab.ui}/hotstring_import/adapters/textblaze.js	27	survived	string	'escape'	''
 {lab.ui}/hotstring_import/adapters/textblaze.js	28	survived	string	'escape'	''
@@ -1308,12 +1315,37 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	83	survived	condition	key	true
 {lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	83	survived	condition	repeated[2]	true
 {lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	84	uncovered	return	ctx.SKIP.UNSUPPORTED_VARIABLE	undefined
+{lab.ui}/hotstring_palette/page/shell.js	25	survived	boolean	true	false
 {lab.ui}/hotstring_palette/page/shell.js	30	survived	statement	el('search').removeAttribute('aria-activedescendant')	void 0
+{lab.ui}/hotstring_palette/page/shell.js	30	survived	string	'aria-activedescendant'	''
+{lab.ui}/hotstring_palette/page/shell.js	38	survived	sign	-	
+{lab.ui}/hotstring_palette/page/shell.js	46	survived	condition	page.choiceList || event.isComposing || event.keyCode === 229	false
+{lab.ui}/hotstring_palette/page/shell.js	46	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/shell.js	46	survived	number	229	230
+{lab.ui}/hotstring_palette/page/shell.js	50	survived	comparison	<	<=
+{lab.ui}/hotstring_palette/page/shell.js	50	survived	number	0	1
+{lab.ui}/hotstring_palette/page/shell.js	51	survived	statement	event.preventDefault()	void 0
 {lab.ui}/hotstring_palette/page/shell.js	56	survived	condition	!page.modifierHeld(event)	true
+{lab.ui}/hotstring_palette/page/shell.js	59	survived	string	'blur'	''
+{lab.ui}/hotstring_palette/page/shell.js	60	survived	string	'modifier-held'	''
 {lab.ui}/hotstring_palette/page/shell.js	61	survived	condition	page.state	false
+{lab.ui}/hotstring_palette/page/shell.js	65	survived	statement	document.addEventListener('click', function (event) { var row = event.target.closest('li[role="option"]'); if (!row) ret	void 0
+{lab.ui}/hotstring_palette/page/shell.js	66	uncovered	string	'li[role="option"]'	''
+{lab.ui}/hotstring_palette/page/shell.js	67	uncovered	condition	!row	false
+{lab.ui}/hotstring_palette/page/shell.js	68	uncovered	condition	row.id !== 'result-pause'	true
 {lab.ui}/hotstring_palette/page/shell.js	68	uncovered	comparison	!==	===
+{lab.ui}/hotstring_palette/page/shell.js	68	uncovered	string	'result-pause'	''
+{lab.ui}/hotstring_palette/page/shell.js	68	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/shell.js	71	survived	statement	el('pills').addEventListener('click', function (event) { var pill = event.target.closest('button.pill'); if (!pill || !p	void 0
+{lab.ui}/hotstring_palette/page/shell.js	71	survived	string	'click'	''
 {lab.ui}/hotstring_palette/page/shell.js	73	uncovered	condition	!pill || !page.state	true
+{lab.ui}/hotstring_palette/page/shell.js	73	uncovered	negation	!	
+{lab.ui}/hotstring_palette/page/shell.js	73	uncovered	negation	!	
+{lab.ui}/hotstring_palette/page/shell.js	75	uncovered	statement	el('search').focus()	void 0
+{lab.ui}/hotstring_palette/page/shell.js	77	survived	statement	document.addEventListener('i18n:applied', function () { if (page.choiceList) { page.choiceList.render(); return; } page.	void 0
 {lab.ui}/hotstring_palette/page/shell.js	78	uncovered	condition	page.choiceList	true
+{lab.ui}/hotstring_palette/page/shell.js	79	uncovered	statement	page.choiceList.render()	void 0
+{lab.ui}/hotstring_palette/page/shell.js	83	uncovered	statement	page.render()	void 0
 {lab.ui}/hotstring_import/adapters/circut.js	25	survived	string	'lower'	''
 {lab.ui}/hotstring_import/adapters/circut.js	26	survived	string	'capitalize'	''
 {lab.ui}/hotstring_import/adapters/circut.js	27	survived	string	'trim'	''
@@ -1643,12 +1675,36 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	58	uncovered	condition	field	false
 {lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	64	survived	condition	variable	true
 {lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	64	survived	number	2	3
+{lab.ui}/hotstring_palette/search/match.js	29	survived	condition	fold(entry.trigger).indexOf(term) >= 0	false
 {lab.ui}/hotstring_palette/search/match.js	29	survived	comparison	>=	>
+{lab.ui}/hotstring_palette/search/match.js	31	survived	condition	word !== '' && triggerWord(entry.trigger).indexOf(word) >= 0	false
 {lab.ui}/hotstring_palette/search/match.js	31	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/search/match.js	31	survived	comparison	>=	>
+{lab.ui}/hotstring_palette/search/match.js	31	survived	number	0	1
+{lab.ui}/hotstring_palette/search/match.js	31	uncovered	boolean	true	false
+{lab.ui}/hotstring_palette/search/match.js	32	survived	comparison	>=	>
+{lab.ui}/hotstring_palette/search/match.js	32	survived	number	0	1
 {lab.ui}/hotstring_palette/search/match.js	33	survived	condition	fold(entry.category_label).indexOf(term) >= 0	false
+{lab.ui}/hotstring_palette/search/match.js	33	survived	comparison	>=	>
+{lab.ui}/hotstring_palette/search/match.js	33	survived	number	0	1
+{lab.ui}/hotstring_palette/search/match.js	33	uncovered	boolean	true	false
+{lab.ui}/hotstring_palette/search/match.js	34	survived	return	(entry.keywords || []).some(function (keyword) { return fold(keyword).indexOf(term) >= 0; })	undefined
 {lab.ui}/hotstring_palette/search/match.js	35	uncovered	return	fold(keyword).indexOf(term) >= 0	undefined
+{lab.ui}/hotstring_palette/search/match.js	35	uncovered	comparison	>=	>
+{lab.ui}/hotstring_palette/search/match.js	35	uncovered	comparison	>=	<
+{lab.ui}/hotstring_palette/search/match.js	46	survived	condition	terms.length !== 1	true
+{lab.ui}/hotstring_palette/search/match.js	46	survived	condition	terms.length !== 1	false
 {lab.ui}/hotstring_palette/search/match.js	46	survived	comparison	!==	===
+{lab.ui}/hotstring_palette/search/match.js	46	uncovered	boolean	false	true
+{lab.ui}/hotstring_palette/search/match.js	48	survived	condition	fold(entry.trigger) === term	true
+{lab.ui}/hotstring_palette/search/match.js	48	survived	comparison	===	!==
 {lab.ui}/hotstring_palette/search/match.js	48	uncovered	boolean	true	false
+{lab.ui}/hotstring_palette/search/match.js	50	survived	return	word !== '' && triggerWord(entry.trigger) === word	undefined
+{lab.ui}/hotstring_palette/search/match.js	50	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/search/match.js	50	survived	logic	&&	||
+{lab.ui}/hotstring_palette/search/match.js	73	survived	number	1	2
+{lab.ui}/hotstring_palette/search/match.js	74	survived	condition	isExactTrigger(entry, parsed.terms)	true
+{lab.ui}/hotstring_palette/search/match.js	74	survived	condition	isExactTrigger(entry, parsed.terms)	false
 {lab.ui}/hotstring_palette/search/match.js	74	survived	number	1	2
 {lab.ui}/hotstring_palette/search/match.js	78	survived	arithmetic	-	+
 {lab.ui}/hotstring_import/adapters/parts/espanso_match.js	18	survived	logic	||	&&
@@ -1675,12 +1731,32 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/adapters/parts/espanso_match.js	59	survived	condition	name === 'clipboard'	true
 {lab.ui}/hotstring_import/adapters/parts/espanso_match.js	73	survived	condition	!triggers.length	false
 {lab.ui}/hotstring_import/adapters/parts/espanso_match.js	73	uncovered	statement	collect.skip(ctx.SKIP.NO_TRIGGER, label, where)	void 0
+{lab.ui}/hotstring_palette/page/create.js	25	survived	string	''	'mutated'
 {lab.ui}/hotstring_palette/page/create.js	26	survived	condition	clip.concealed === true	false
+{lab.ui}/hotstring_palette/page/create.js	26	survived	boolean	true	false
 {lab.ui}/hotstring_palette/page/create.js	27	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/create.js	28	survived	condition	clip.concealed === true	true
 {lab.ui}/hotstring_palette/page/create.js	29	survived	condition	clip.text	true
+{lab.ui}/hotstring_palette/page/create.js	29	survived	condition	clip.text	false
+{lab.ui}/hotstring_palette/page/create.js	29	survived	string	'hotstring_palette.new.from_clipboard'	''
+{lab.ui}/hotstring_palette/page/create.js	32	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/create.js	33	survived	statement	el('create-trigger').focus()	void 0
+{lab.ui}/hotstring_palette/page/create.js	39	survived	boolean	false	true
+{lab.ui}/hotstring_palette/page/create.js	40	survived	statement	el('search').focus()	void 0
+{lab.ui}/hotstring_palette/page/create.js	45	survived	statement	event.preventDefault()	void 0
 {lab.ui}/hotstring_palette/page/create.js	46	survived	condition	page.busy || !page.state	false
+{lab.ui}/hotstring_palette/page/create.js	46	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/create.js	49	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/create.js	49	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/create.js	50	survived	string	'hotstring_palette.new.missing'	''
+{lab.ui}/hotstring_palette/page/create.js	51	survived	condition	trigger === ''	true
+{lab.ui}/hotstring_palette/page/create.js	51	survived	condition	trigger === ''	false
+{lab.ui}/hotstring_palette/page/create.js	51	survived	comparison	===	!==
 {lab.ui}/hotstring_palette/page/create.js	51	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/create.js	51	uncovered	string	'create-output'	''
+{lab.ui}/hotstring_palette/page/create.js	54	survived	boolean	true	false
 {lab.ui}/hotstring_palette/page/create.js	66	survived	statement	el('create-cancel').addEventListener('click', closeCreate)	void 0
+{lab.ui}/hotstring_palette/page/create.js	66	survived	string	'click'	''
 {lab.ui}/hotstring_import/adapters/phraseexpress.js	28	survived	return	source.files.length === 1 && /\{#(insertclipboard|autotext|input)\b/i.test(source.files[0].text) ? 0.6 : 0	undefined
 {lab.ui}/hotstring_import/adapters/phraseexpress.js	28	survived	condition	source.files.length === 1 && /\{#(insertclipboard|autotext|input)\b/i.test(source.files[0].text)	false
 {lab.ui}/hotstring_import/adapters/phraseexpress.js	28	survived	comparison	===	!==
@@ -1748,8 +1824,20 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/adapters/typinator.js	57	survived	string	'D'	''
 {lab.ui}/hotstring_import/adapters/typinator.js	58	uncovered	statement	builder.lookalike(ctx.LOOKALIKE.DATE_TOKEN_APPROXIMATED)	void 0
 {lab.ui}/hotstring_import/adapters/typinator.js	59	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/movement.js	22	survived	comparison	>=	>
 {lab.ui}/hotstring_palette/page/movement.js	31	survived	number	0	1
+{lab.ui}/hotstring_palette/page/movement.js	32	survived	statement	page.render()	void 0
+{lab.ui}/hotstring_palette/page/movement.js	38	survived	condition	field	false
+{lab.ui}/hotstring_palette/page/movement.js	44	survived	comparison	<	<=
 {lab.ui}/hotstring_palette/page/movement.js	44	survived	number	0	1
+{lab.ui}/hotstring_palette/page/movement.js	46	survived	comparison	>	>=
+{lab.ui}/hotstring_palette/page/movement.js	48	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/movement.js	53	survived	condition	page.state	true
+{lab.ui}/hotstring_palette/page/movement.js	56	survived	condition	!field || event.shiftKey || !offered.length	false
+{lab.ui}/hotstring_palette/page/movement.js	56	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/movement.js	56	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/movement.js	56	uncovered	boolean	false	true
+{lab.ui}/hotstring_palette/page/movement.js	58	survived	boolean	true	false
 {lab.ui}/remap_import/adapters/autohotkey_remaps.js	21	survived	string	'ah2'	''
 {lab.ui}/remap_import/adapters/autohotkey_remaps.js	23	survived	number	0.8	1.8
 {lab.ui}/remap_import/adapters/autohotkey_remaps.js	30	survived	string	'escape'	''
@@ -1823,14 +1911,44 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/adapters/csv.js	65	survived	string	'trigger'	''
 {lab.ui}/hotstring_import/adapters/csv.js	65	survived	string	'output'	''
 {lab.ui}/hotstring_import/adapters/csv.js	65	survived	string	'label'	''
+{lab.ui}/hotstring_palette/page/rows.js	20	survived	number	120	121
 {lab.ui}/hotstring_palette/page/rows.js	27	survived	condition	isolated	true
+{lab.ui}/hotstring_palette/page/rows.js	27	survived	condition	isolated	false
+{lab.ui}/hotstring_palette/page/rows.js	27	survived	string	'auto'	''
+{lab.ui}/hotstring_palette/page/rows.js	35	survived	statement	row.setAttribute('role', 'option')	void 0
 {lab.ui}/hotstring_palette/page/rows.js	35	survived	string	'role'	''
+{lab.ui}/hotstring_palette/page/rows.js	35	survived	string	'option'	''
+{lab.ui}/hotstring_palette/page/rows.js	36	survived	string	'false'	''
 {lab.ui}/hotstring_palette/page/rows.js	44	survived	string	'result-'	''
+{lab.ui}/hotstring_palette/page/rows.js	44	survived	condition	chosen	true
+{lab.ui}/hotstring_palette/page/rows.js	44	survived	condition	chosen	false
+{lab.ui}/hotstring_palette/page/rows.js	44	survived	string	'active'	''
+{lab.ui}/hotstring_palette/page/rows.js	44	survived	string	''	'mutated'
 {lab.ui}/hotstring_palette/page/rows.js	46	survived	condition	output.length > OUTPUT_PREVIEW_CHARS	true
+{lab.ui}/hotstring_palette/page/rows.js	46	survived	condition	output.length > OUTPUT_PREVIEW_CHARS	false
+{lab.ui}/hotstring_palette/page/rows.js	46	survived	comparison	>	>=
+{lab.ui}/hotstring_palette/page/rows.js	46	survived	comparison	>	<=
+{lab.ui}/hotstring_palette/page/rows.js	46	uncovered	number	0	1
 {lab.ui}/hotstring_palette/page/rows.js	46	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_palette/page/rows.js	46	uncovered	string	'…'	''
+{lab.ui}/hotstring_palette/page/rows.js	47	survived	condition	entry.personal === true	true
+{lab.ui}/hotstring_palette/page/rows.js	48	survived	string	'span'	''
+{lab.ui}/hotstring_palette/page/rows.js	48	survived	string	'trigger'	''
+{lab.ui}/hotstring_palette/page/rows.js	48	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/rows.js	49	survived	string	'span'	''
+{lab.ui}/hotstring_palette/page/rows.js	49	survived	string	'output'	''
+{lab.ui}/hotstring_palette/page/rows.js	49	survived	boolean	true	false
 {lab.ui}/hotstring_palette/page/rows.js	50	survived	string	'category'	''
+{lab.ui}/hotstring_palette/page/rows.js	51	survived	condition	index < page.digits.length	true
+{lab.ui}/hotstring_palette/page/rows.js	51	survived	comparison	<	<=
 {lab.ui}/hotstring_palette/page/rows.js	52	survived	string	'kbd'	''
+{lab.ui}/hotstring_palette/page/rows.js	52	survived	string	'keycap'	''
+{lab.ui}/hotstring_palette/page/rows.js	53	survived	statement	keycap.setAttribute('aria-hidden', 'true')	void 0
+{lab.ui}/hotstring_palette/page/rows.js	53	survived	string	'aria-hidden'	''
 {lab.ui}/hotstring_palette/page/rows.js	53	survived	string	'true'	''
+{lab.ui}/hotstring_palette/page/rows.js	61	survived	string	'result-pause'	''
+{lab.ui}/hotstring_palette/page/rows.js	61	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/rows.js	61	survived	string	'active command'	''
 {lab.ui}/hotstring_import/wizard/reading.js	14	survived	statement	(function (parts) { 'use strict'; const { state, t } = parts; function onDragOver(event) { event.preventDefault(); event	void 0
 {lab.ui}/hotstring_import/wizard/reading.js	20	uncovered	statement	event.preventDefault()	void 0
 {lab.ui}/hotstring_import/wizard/reading.js	21	uncovered	string	'copy'	''
@@ -1922,11 +2040,42 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/adapters/autocorrect.js	53	survived	logic	&&	||
 {lab.ui}/hotstring_import/adapters/autocorrect.js	71	survived	condition	/^\s*\uFEFF?#\s*Office AutoCorrect/i.test(file.text)	true
 {lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'2'	''
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'3'	''
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'4'	''
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'5'	''
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'6'	''
 {lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'7'	''
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'8'	''
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'9'	''
+{lab.ui}/hotstring_palette/page/digits.js	23	survived	condition	!page.state	false
+{lab.ui}/hotstring_palette/page/digits.js	23	uncovered	boolean	false	true
+{lab.ui}/hotstring_palette/page/digits.js	24	survived	condition	page.state.keys.modifier === 'meta'	false
+{lab.ui}/hotstring_palette/page/digits.js	24	survived	string	'meta'	''
+{lab.ui}/hotstring_palette/page/digits.js	29	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/digits.js	32	survived	condition	key >= 0	true
+{lab.ui}/hotstring_palette/page/digits.js	32	survived	condition	key >= 0	false
 {lab.ui}/hotstring_palette/page/digits.js	32	survived	comparison	>=	>
+{lab.ui}/hotstring_palette/page/digits.js	32	survived	comparison	>=	<
+{lab.ui}/hotstring_palette/page/digits.js	32	survived	number	0	1
+{lab.ui}/hotstring_palette/page/digits.js	32	survived	sign	-	
+{lab.ui}/hotstring_palette/page/digits.js	32	survived	number	1	2
+{lab.ui}/hotstring_palette/page/digits.js	41	survived	condition	Array.isArray(keys.digits) && keys.digits.length === DEFAULT_DIGITS.length	false
+{lab.ui}/hotstring_palette/page/digits.js	41	uncovered	comparison	===	!==
+{lab.ui}/hotstring_palette/page/digits.js	46	survived	condition	!keyboard || typeof keyboard.getLayoutMap !== 'function'	true
+{lab.ui}/hotstring_palette/page/digits.js	46	uncovered	comparison	!==	===
+{lab.ui}/hotstring_palette/page/digits.js	46	uncovered	string	'function'	''
 {lab.ui}/hotstring_palette/page/digits.js	47	uncovered	statement	keyboard.getLayoutMap().then( function (map) { page.digits = DEFAULT_DIGITS.map(function (digit) { var label = map.get('	void 0
+{lab.ui}/hotstring_palette/page/digits.js	50	uncovered	string	'Digit'	''
+{lab.ui}/hotstring_palette/page/digits.js	50	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	return	typeof label === 'string' && label !== '' ? label.toUpperCase() : digit	undefined
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	condition	typeof label === 'string' && label !== ''	true
 {lab.ui}/hotstring_palette/page/digits.js	51	uncovered	condition	typeof label === 'string' && label !== ''	false
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	comparison	===	!==
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	string	'string'	''
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	logic	&&	||
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	comparison	!==	===
 {lab.ui}/hotstring_palette/page/digits.js	51	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/digits.js	53	uncovered	statement	redraw()	void 0
 {lab.ui}/hotstring_import/wizard/found.js	14	survived	statement	(function (parts) { 'use strict'; const { el, t } = parts; // A path reads left to right inside a right-to-left sentence	void 0
 {lab.ui}/hotstring_import/wizard/found.js	20	uncovered	return	`\u2066${path}\u2069`	undefined
 {lab.ui}/hotstring_import/wizard/found.js	20	uncovered	string	`\u2066${path}\u2069`	``
@@ -2045,9 +2194,27 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/plan/advise_texts.js	33	survived	string	'existing'	''
 {lab.ui}/hotstring_import/plan/advise_texts.js	38	survived	logic	&&	||
 {lab.ui}/hotstring_import/plan/advise_texts.js	75	survived	number	0	1
+{lab.ui}/hotstring_palette/page/navigation.js	23	survived	number	1	2
 {lab.ui}/hotstring_palette/page/navigation.js	29	survived	statement	page.moveTo(0, field)	void 0
+{lab.ui}/hotstring_palette/page/navigation.js	30	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/navigation.js	33	survived	arithmetic	-	+
+{lab.ui}/hotstring_palette/page/navigation.js	34	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/navigation.js	38	survived	return	!field && KEYS.PageUp(count, field)	undefined
+{lab.ui}/hotstring_palette/page/navigation.js	38	survived	negation	!	
+{lab.ui}/hotstring_palette/page/navigation.js	38	survived	logic	&&	||
+{lab.ui}/hotstring_palette/page/navigation.js	45	survived	condition	!count || (field && input.selectionStart !== input.value.length)	false
+{lab.ui}/hotstring_palette/page/navigation.js	45	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/navigation.js	45	uncovered	boolean	false	true
+{lab.ui}/hotstring_palette/page/navigation.js	47	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/navigation.js	54	survived	boolean	true	false
+{lab.ui}/hotstring_palette/page/navigation.js	56	survived	string	' '	''
+{lab.ui}/hotstring_palette/page/navigation.js	57	survived	return	!field && KEYS.Enter()	undefined
 {lab.ui}/hotstring_palette/page/navigation.js	57	survived	negation	!	
+{lab.ui}/hotstring_palette/page/navigation.js	57	survived	logic	&&	||
+{lab.ui}/hotstring_palette/page/navigation.js	63	survived	condition	event.isComposing || event.keyCode === 229	false
 {lab.ui}/hotstring_palette/page/navigation.js	63	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/navigation.js	63	survived	number	229	230
+{lab.ui}/hotstring_palette/page/navigation.js	64	survived	condition	!Object.prototype.hasOwnProperty.call(KEYS, event.key)	false
 {lab.ui}/hotstring_palette/page/navigation.js	66	survived	statement	event.preventDefault()	void 0
 {lab.ui}/hotstring_import/wizard/remaps.js	12	survived	statement	(function (parts) { 'use strict'; const { el, state, t } = parts; // Each id has its import.remap.col.* key. const REMAP	void 0
 {lab.ui}/hotstring_import/wizard/remaps.js	18	survived	string	'key'	''
@@ -2214,13 +2381,32 @@ file	line	state	operator	original	replacement
 {lab.ui}/remap_import/core/judge.js	59	uncovered	return	fail(parts.REASON.HOLD_NOT_AVAILABLE)	undefined
 {lab.ui}/remap_import/core/judge.js	68	survived	condition	setting.tap_action === undefined	false
 {lab.ui}/remap_import/core/judge.js	68	uncovered	return	fail(parts.REASON.TAP_NOT_AN_ACTION)	undefined
+{lab.ui}/hotstring_palette/page/host.js	20	uncovered	condition	page.choiceList || page.state	true
 {lab.ui}/hotstring_palette/page/host.js	20	uncovered	condition	page.choiceList || page.state	false
+{lab.ui}/hotstring_palette/page/host.js	20	uncovered	logic	||	&&
+{lab.ui}/hotstring_palette/page/host.js	25	uncovered	return	page.digits	undefined
+{lab.ui}/hotstring_palette/page/host.js	28	uncovered	statement	page.loadDigits(message.keys, page.choiceList.render)	void 0
 {lab.ui}/hotstring_palette/page/host.js	29	uncovered	statement	page.choiceList.render()	void 0
+{lab.ui}/hotstring_palette/page/host.js	42	survived	condition	!message || typeof message.session !== 'string' || !Array.isArray(message.entries)	false
 {lab.ui}/hotstring_palette/page/host.js	42	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/host.js	42	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/host.js	43	survived	condition	message.mode === 'choose'	false
 {lab.ui}/hotstring_palette/page/host.js	43	survived	string	'choose'	''
+{lab.ui}/hotstring_palette/page/host.js	44	uncovered	statement	openChoiceList(message)	void 0
+{lab.ui}/hotstring_palette/page/host.js	52	survived	condition	Array.isArray(message.history)	true
+{lab.ui}/hotstring_palette/page/host.js	53	survived	condition	typeof message.query === 'string'	true
 {lab.ui}/hotstring_palette/page/host.js	53	survived	condition	typeof message.query === 'string'	false
+{lab.ui}/hotstring_palette/page/host.js	53	survived	comparison	===	!==
+{lab.ui}/hotstring_palette/page/host.js	53	survived	string	'string'	''
+{lab.ui}/hotstring_palette/page/host.js	55	uncovered	string	'search'	''
 {lab.ui}/hotstring_palette/page/host.js	57	survived	statement	page.loadDigits(message.keys, page.render)	void 0
+{lab.ui}/hotstring_palette/page/host.js	61	survived	condition	el('create').hidden && !page.panel	true
+{lab.ui}/hotstring_palette/page/host.js	61	survived	logic	&&	||
+{lab.ui}/hotstring_palette/page/host.js	64	uncovered	condition	bridge === 'hotstring_palette_bridge'	true
+{lab.ui}/hotstring_palette/page/host.js	64	uncovered	condition	bridge === 'hotstring_palette_bridge'	false
 {lab.ui}/hotstring_palette/page/host.js	64	uncovered	comparison	===	!==
+{lab.ui}/hotstring_palette/page/host.js	64	uncovered	string	'hotstring_palette_bridge'	''
+{lab.ui}/hotstring_palette/page/host.js	65	uncovered	statement	window.receiveHotstringPalette(decodeHostBridgeResponse(base64, payload))	void 0
 {lab.ui}/hotstring_import/core/dependencies.js	28	survived	condition	value === undefined	false
 {lab.ui}/hotstring_import/core/dependencies.js	28	uncovered	statement	throw new Error(`hotstring import: the page must load ${name} first`);	{}
 {lab.ui}/hotstring_import/core/dependencies.js	33	survived	condition	typeof jsyaml !== 'undefined'	true
@@ -2241,13 +2427,36 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/core/dependencies.js	57	survived	condition	typeof HOTSTRING_TEMPLATE_RESULTS !== 'undefined'	true
 {lab.ui}/hotstring_import/core/dependencies.js	57	survived	string	'undefined'	''
 {lab.ui}/hotstring_import/core/dependencies.js	60	survived	string	'HOTSTRING_TEMPLATE_RESULTS'	''
+{lab.ui}/hotstring_palette/page/actions_menu.js	22	survived	statement	Array.prototype.forEach.call(items, function (item, at) { item.tabIndex = at === page.panelActive ? 0 : -1; })	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	condition	at === page.panelActive	true
 {lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	condition	at === page.panelActive	false
+{lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	comparison	===	!==
+{lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	number	0	1
+{lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	sign	-	
 {lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	number	1	2
+{lab.ui}/hotstring_palette/page/actions_menu.js	25	survived	statement	items[page.panelActive].focus()	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	31	survived	statement	focusAction(page.panelActive + 1)	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	31	survived	arithmetic	+	-
 {lab.ui}/hotstring_palette/page/actions_menu.js	31	survived	number	1	2
+{lab.ui}/hotstring_palette/page/actions_menu.js	34	uncovered	statement	focusAction(page.panelActive - 1)	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	34	uncovered	arithmetic	-	+
+{lab.ui}/hotstring_palette/page/actions_menu.js	34	uncovered	number	1	2
 {lab.ui}/hotstring_palette/page/actions_menu.js	37	uncovered	statement	focusAction(0)	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	37	uncovered	number	0	1
+{lab.ui}/hotstring_palette/page/actions_menu.js	40	uncovered	statement	focusAction(-1)	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	40	uncovered	sign	-	
 {lab.ui}/hotstring_palette/page/actions_menu.js	40	uncovered	number	1	2
 {lab.ui}/hotstring_palette/page/actions_menu.js	46	survived	string	' '	''
+{lab.ui}/hotstring_palette/page/actions_menu.js	47	survived	condition	!chosen && !Object.prototype.hasOwnProperty.call(KEYS, event.key)	false
+{lab.ui}/hotstring_palette/page/actions_menu.js	47	survived	negation	!	
+{lab.ui}/hotstring_palette/page/actions_menu.js	48	survived	statement	event.preventDefault()	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	50	survived	statement	KEYS[event.key]()	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	52	survived	statement	el('action-list').addEventListener('click', function (event) { var item = event.target.closest('[role="menuitem"]'); if 	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	52	survived	string	'click'	''
+{lab.ui}/hotstring_palette/page/actions_menu.js	53	uncovered	string	'[role="menuitem"]'	''
+{lab.ui}/hotstring_palette/page/actions_menu.js	54	uncovered	condition	item	true
 {lab.ui}/hotstring_palette/page/actions_menu.js	54	uncovered	condition	item	false
+{lab.ui}/hotstring_palette/page/actions_menu.js	54	uncovered	statement	page.act(item.dataset.action, page.panel)	void 0
 {lab.ui}/remap_import/core/parsing.js	22	survived	condition	!format || typeof format.id !== 'string' || typeof format.detect !== 'function' || typeof format.parse !== 'function'	false
 {lab.ui}/remap_import/core/parsing.js	22	survived	logic	||	&&
 {lab.ui}/remap_import/core/parsing.js	23	survived	logic	||	&&
@@ -2342,8 +2551,20 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/plan/advise_triggers.js	36	survived	condition	trigger.length < settings.short_instant_trigger_letters	true
 {lab.ui}/hotstring_import/plan/advise_triggers.js	36	survived	comparison	<	<=
 {lab.ui}/hotstring_palette/search/commands.js	16	survived	string	/\s+/	/(?!)/
+{lab.ui}/hotstring_palette/search/commands.js	26	survived	string	''	'mutated'
 {lab.ui}/hotstring_palette/search/commands.js	27	survived	condition	text === '' || BLANKS.test(text.charAt(text.length - 1))	false
+{lab.ui}/hotstring_palette/search/commands.js	27	survived	string	''	'mutated'
 {lab.ui}/hotstring_palette/search/commands.js	27	survived	logic	||	&&
+{lab.ui}/hotstring_palette/search/commands.js	27	survived	arithmetic	-	+
+{lab.ui}/hotstring_palette/search/commands.js	27	survived	number	1	2
+{lab.ui}/hotstring_palette/search/commands.js	30	survived	condition	last.charAt(0) === '#'	true
+{lab.ui}/hotstring_palette/search/commands.js	41	survived	condition	prefix === null	false
+{lab.ui}/hotstring_palette/search/commands.js	43	survived	number	0	1
+{lab.ui}/hotstring_palette/search/commands.js	43	survived	logic	||	&&
+{lab.ui}/hotstring_palette/search/commands.js	43	survived	number	0	1
+{lab.ui}/hotstring_palette/search/commands.js	54	survived	logic	||	&&
+{lab.ui}/hotstring_palette/search/commands.js	54	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_palette/search/commands.js	56	survived	number	0	1
 {lab.ui}/hotstring_import/adapters/macos_text_replacements.js	25	survived	logic	&&	||
 {lab.ui}/hotstring_import/adapters/macos_text_replacements.js	26	survived	logic	&&	||
 {lab.ui}/hotstring_import/adapters/macos_text_replacements.js	29	survived	number	0.98	1.98
@@ -2425,11 +2646,25 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/wizard/advice_actions.js	67	uncovered	string	'import.advice.keep_one'	''
 {lab.ui}/hotstring_import/wizard/advice_actions.js	68	uncovered	return	keepOnly(keep, entry.triggers)	undefined
 {lab.ui}/hotstring_import/wizard/advice_actions.js	73	survived	statement	Object.assign(parts, { adviceAction })	void 0
+{lab.ui}/hotstring_palette/page/actions.js	22	survived	string	'hotstring_palette.action.insert'	''
 {lab.ui}/hotstring_palette/page/actions.js	23	survived	string	'hotstring_palette.action.copy'	''
+{lab.ui}/hotstring_palette/page/actions.js	24	survived	string	'hotstring_palette.action.edit'	''
+{lab.ui}/hotstring_palette/page/actions.js	25	survived	string	'hotstring_palette.action.share'	''
+{lab.ui}/hotstring_palette/page/actions.js	31	survived	condition	!entry	false
+{lab.ui}/hotstring_palette/page/actions.js	33	survived	number	0	1
 {lab.ui}/hotstring_palette/page/actions.js	34	survived	string	'hotstring_palette.actions_label'	''
+{lab.ui}/hotstring_palette/page/actions.js	36	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/actions.js	38	survived	string	'li'	''
+{lab.ui}/hotstring_palette/page/actions.js	39	survived	statement	item.setAttribute('role', 'menuitem')	void 0
 {lab.ui}/hotstring_palette/page/actions.js	39	survived	string	'role'	''
+{lab.ui}/hotstring_palette/page/actions.js	39	survived	string	'menuitem'	''
+{lab.ui}/hotstring_palette/page/actions.js	40	survived	condition	index === 0	true
 {lab.ui}/hotstring_palette/page/actions.js	40	survived	condition	index === 0	false
+{lab.ui}/hotstring_palette/page/actions.js	40	survived	comparison	===	!==
 {lab.ui}/hotstring_palette/page/actions.js	40	survived	number	0	1
+{lab.ui}/hotstring_palette/page/actions.js	40	survived	number	0	1
+{lab.ui}/hotstring_palette/page/actions.js	40	survived	sign	-	
+{lab.ui}/hotstring_palette/page/actions.js	40	survived	number	1	2
 {lab.ui}/hotstring_import/core/diagnose.js	17	survived	number	20	21
 {lab.ui}/hotstring_import/core/diagnose.js	18	survived	number	4096	4097
 {lab.ui}/hotstring_import/core/diagnose.js	22	uncovered	string	/\r?\n/	/(?!)/
@@ -2583,9 +2818,16 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/wizard/planning.js	55	uncovered	statement	keepResolutions(previous)	void 0
 {lab.ui}/hotstring_import/wizard/planning.js	56	uncovered	statement	parts.draw()	void 0
 {lab.ui}/hotstring_import/wizard/planning.js	59	survived	statement	Object.assign(parts, { refresh })	void 0
+{lab.ui}/hotstring_palette/page/state.js	18	survived	boolean	false	true
+{lab.ui}/hotstring_palette/page/state.js	20	survived	number	0	1
+{lab.ui}/hotstring_palette/page/state.js	22	survived	sign	-	
 {lab.ui}/hotstring_palette/page/state.js	22	survived	number	1	2
+{lab.ui}/hotstring_palette/page/state.js	25	survived	number	0	1
 {lab.ui}/hotstring_palette/page/state.js	30	survived	boolean	false	true
 {lab.ui}/hotstring_palette/page/state.js	46	survived	condition	typeof value === 'string'	true
+{lab.ui}/hotstring_palette/page/state.js	54	survived	condition	value === undefined	false
+{lab.ui}/hotstring_palette/page/state.js	60	survived	string	'pause'	''
+{lab.ui}/hotstring_palette/page/state.js	60	survived	string	'hotstring_palette.pause_word'	''
 {lab.ui}/hotstring_import/core/parsing.js	24	survived	number	0	1
 {lab.ui}/hotstring_import/core/parsing.js	28	uncovered	number	0	1
 {lab.ui}/hotstring_import/core/parsing.js	32	survived	return	b.score - a.score	undefined
@@ -2597,6 +2839,8 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_palette/search/query.js	18	survived	string	/\s+/	/(?!)/
 {lab.ui}/hotstring_palette/search/query.js	34	survived	condition	token.length > 1	true
 {lab.ui}/hotstring_palette/search/query.js	34	survived	comparison	>	>=
+{lab.ui}/hotstring_palette/search/query.js	34	survived	number	1	2
+{lab.ui}/hotstring_palette/search/query.js	52	survived	number	0	1
 {lab.ui}/hotstring_palette/search/query.js	52	survived	logic	||	&&
 {lab.ui}/hotstring_palette/search/query.js	53	survived	number	0	1
 {lab.ui}/hotstring_import/plan/advise_losses.js	19	survived	condition	status === parts.STATUS.NEW	true

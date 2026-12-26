@@ -102,5 +102,21 @@
 		"{lab.ui}/hotstring_import/advice.js",
 		"{lab.ui}/hotstring_import/core.js",
 		"{lab.ui}/remap_import/core.js"
+	],
+	"checks": [
+		"{tools.test}/test-app-colour-contrast.cjs",
+		"{tools.test}/test-hotstring-choice-page.cjs",
+		"{tools.test}/test-hotstring-editor-action-entry.cjs",
+		"{tools.test}/test-hotstring-editor-collapsed-sections.cjs",
+		"{tools.test}/test-hotstring-editor-strict-case.cjs",
+		"{tools.test}/test-hotstring-editor-template-tokens.cjs",
+		"{tools.test}/test-hotstring-editor-token-literals.cjs",
+		"{tools.test}/test-hotstring-editor-trailing-enter.cjs",
+		"{tools.test}/test-hotstring-import-choices.cjs",
+		"{tools.test}/test-hotstring-import-command-line.cjs",
+		"{tools.test}/test-hotstring-import.cjs",
+		"{tools.test}/test-hotstring-palette-page.cjs",
+		"{tools.test}/test-hotstring-template-windows-gate.cjs",
+		"{tools.test}/test-lib-hotstring-import.cjs"
 	]
 }

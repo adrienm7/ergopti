@@ -4,7 +4,7 @@ Behaviors the site and the pages share, Windows keyboard DLL generator, Android 
 
 ## Work to do
 
-Measured on 2026-12-26 at 16:53 (Paris time): 311 mutants of the 7,753 judged in the files a check loads, 194 killed (**62 %**), 117 survived, 0 that no check executes. Files judged almost in full: 1 of 27; in the others the score is that of a sample spread over the file. Files no check loads: 1. Survivors: [web-packages.survivors.tsv](web-packages.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 17:59 (Paris time): 406 mutants of the 7,753 judged in the files a check loads, 267 killed (**66 %**), 139 survived, 0 that no check executes. Files judged almost in full: 1 of 27; in the others the score is that of a sample spread over the file. Files no check loads: 1. Survivors: [web-packages.survivors.tsv](web-packages.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -23,7 +23,7 @@ node tools/mutation/modules/web-lots.measure.cjs web-packages.web.json --file=<p
 node tools/mutation/modules/web-lots.measure.cjs web-packages.web.json --file=<the same> --report --tsv=.mutation-cache
 ```
 
-The first command traces which checks execute the file (a few minutes, kept in `.mutation-cache/web/`), then judges every mutant; a new test file is traced by the next run. After **editing** an existing check, add `--retrace`. `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-packages.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test may be a new `tools/test/test-*.cjs` or `tools/test/**/*.test.js`: it must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+The first command traces the checks the lot's configuration lists (about two minutes, kept in `.mutation-cache/web/`), then judges every mutant. A new test must be named `tools/test/test-mutation-*.cjs` to be picked up; after **editing** any traced check, add `--retrace`; `--all-checks` searches the whole suite again (15 minutes). `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-packages.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
 
 ### State per file
 
@@ -35,7 +35,7 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `_shared/core/network/data/pac_helpers.js`       |     630 |     12 |  58 % |        5 |            0 |      2 |
 | `kbd-dll/emit-c.cjs`                             |     526 |     12 |  75 % |        3 |            0 |      9 |
 | `kbd-dll/installer.cjs`                          |     482 |     12 |  42 % |        7 |            0 |      4 |
-| `keyboard-web/src/web/caps_word.js`              |     401 |     12 |  83 % |        2 |            0 |      7 |
+| `keyboard-web/src/web/caps_word.js`              |     401 |     60 |  85 % |        9 |            0 |      7 |
 | `_shared/core/ui/data/tooltip/caret.js`          |     389 |     12 |  92 % |        1 |            0 |      1 |
 | `tap-hold/src/web/events.js`                     |     314 |     12 |  75 % |        3 |            0 |      6 |
 | `kbd-dll/constants.cjs`                          |     267 |     12 |  92 % |        1 |            0 |     16 |
@@ -47,7 +47,7 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `tap-hold/src/web/taps.js`                       |     171 |     12 |  42 % |        7 |            0 |      4 |
 | `_shared/core/text/data/domain/PromptBuilder.js` |     143 |     12 |  33 % |        8 |            0 |      5 |
 | `tap-hold/src/web/output.js`                     |     136 |     12 |  58 % |        5 |            0 |      4 |
-| `keyboard-web/src/web/nav_layer.js`              |     127 |     12 |  83 % |        2 |            0 |      7 |
+| `keyboard-web/src/web/nav_layer.js`              |     127 |     59 |  71 % |       17 |            0 |      7 |
 | `keyboard-web/src/web/caps_word_session.js`      |     110 |     12 |  83 % |        2 |            0 |      7 |
 | `keyboard-web/src/web/repeat_key.js`             |      81 |     12 |  83 % |        2 |            0 |      7 |
 | `kbd-dll/build.cjs`                              |      70 |     12 |  67 % |        4 |            0 |      4 |
@@ -98,7 +98,7 @@ Imitate: test-kbd-installer.cjs (needs makensis on PATH).
 #### Agent D
 
 Sources: `keyboard-web/src/web/*`, `tap-hold/src/web/*`.
-New tests: `packages/features/{keyboard-web,tap-hold}/tests/web/unit/*.test.js (new files)`.
+New tests: `test-mutation-keyboard-web-*.cjs, test-mutation-tap-hold-*.cjs`.
 Imitate: the existing unit tests and test-keyboard-web-corpora.cjs.
 
 - CapsWord ends on each delimiter, delay and pointer kind; navigation layer per OS; repeat and magic key.

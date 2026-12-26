@@ -4,7 +4,7 @@ Small dialogs: action picker, news, health check, sequences, first run, updates.
 
 ## Work to do
 
-Measured on 2026-12-26 at 16:53 (Paris time): 5,140 mutants of the 8,567 judged in the files a check loads, 3,163 killed (**62 %**), 1,689 survived, 288 that no check executes. Files judged almost in full: 11 of 20; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-dialogs.survivors.tsv](web-dialogs.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 17:59 (Paris time): 5,755 mutants of the 8,567 judged in the files a check loads, 3,369 killed (**59 %**), 2,098 survived, 288 that no check executes. Files judged almost in full: 14 of 20; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-dialogs.survivors.tsv](web-dialogs.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -23,31 +23,31 @@ node tools/mutation/modules/web-lots.measure.cjs web-dialogs.web.json --file=<pa
 node tools/mutation/modules/web-lots.measure.cjs web-dialogs.web.json --file=<the same> --report --tsv=.mutation-cache
 ```
 
-The first command traces which checks execute the file (a few minutes, kept in `.mutation-cache/web/`), then judges every mutant; a new test file is traced by the next run. After **editing** an existing check, add `--retrace`. `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-dialogs.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test may be a new `tools/test/test-*.cjs` or `tools/test/**/*.test.js`: it must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+The first command traces the checks the lot's configuration lists (about two minutes, kept in `.mutation-cache/web/`), then judges every mutant. A new test must be named `tools/test/test-mutation-*.cjs` to be picked up; after **editing** any traced check, add `--retrace`; `--all-checks` searches the whole suite again (15 minutes). `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-dialogs.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
 
 ### State per file
 
 | File                                         | Mutants | Judged | Score | Survived | Not executed | Checks |
 | -------------------------------------------- | ------: | -----: | ----: | -------: | -----------: | -----: |
 | `action_picker/script.js`                    |    1782 |   1782 |  59 % |      730 |            0 |      6 |
-| `changelog/script.js`                        |    1489 |     12 | 100 % |        0 |            0 |     22 |
+| `changelog/script.js`                        |    1489 |     60 | 100 % |        0 |            0 |     22 |
 | `onboarding/script.js`                       |    1157 |   1157 |  98 % |       19 |            0 |     16 |
-| `healthcheck/script.js`                      |     576 |     12 | 100 % |        0 |            0 |      6 |
+| `healthcheck/script.js`                      |     576 |     60 |  92 % |        5 |            0 |      6 |
 | `shortcut_sequences_editor/script.js`        |     544 |    544 |   2 % |      531 |            0 |      2 |
-| `keep_awake_library/script.js`               |     453 |    181 |   1 % |      180 |            0 |      4 |
+| `keep_awake_library/script.js`               |     453 |    453 |   3 % |      439 |            0 |      4 |
 | `shortcut_sequences.js`                      |     444 |    444 |  80 % |       79 |           11 |      3 |
-| `update_check/script.js`                     |     372 |     12 |  83 % |        2 |            0 |      4 |
+| `update_check/script.js`                     |     372 |     60 |  80 % |       12 |            0 |      4 |
 | `shortcut_sequences_engine.js`               |     327 |    327 |  78 % |       41 |           32 |      1 |
-| `emulation_picker/script.js`                 |     326 |     12 |  58 % |        5 |            0 |      3 |
-| `field_report/script.js`                     |     316 |     12 |   0 % |       12 |            0 |      1 |
+| `emulation_picker/script.js`                 |     326 |     60 |  60 % |       24 |            0 |      3 |
+| `field_report/script.js`                     |     316 |     60 |   0 % |       60 |            0 |      1 |
 | `shortcut_sequences_recorder.js`             |     275 |    275 |  71 % |       68 |           12 |      2 |
 | `shortcut_sequences_editor/words.js`         |     172 |    172 |   0 % |        3 |          169 |      1 |
-| `numeric_prompt/script.js`                   |      93 |     12 |   0 % |       12 |            0 |      1 |
+| `numeric_prompt/script.js`                   |      93 |     60 |   0 % |       60 |            0 |      1 |
 | `shortcut_sequences_editor/step_controls.js` |      64 |     64 |   0 % |        0 |           64 |      1 |
-| `token_prompt/script.js`                     |      55 |     12 |  75 % |        3 |            0 |      3 |
+| `token_prompt/script.js`                     |      55 |     55 |  65 % |       19 |            0 |      3 |
 | `onboarding/import_step_view.js`             |      54 |     54 | 100 % |        0 |            0 |     15 |
 | `onboarding/practice_step_view.js`           |      33 |     33 | 100 % |        0 |            0 |     15 |
-| `release_notes/script.js`                    |      24 |     12 |  83 % |        2 |            0 |      2 |
+| `release_notes/script.js`                    |      24 |     24 |  75 % |        6 |            0 |      2 |
 | `release_notes/pane.js`                      |      11 |     11 |  82 % |        2 |            0 |      4 |
 
 Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.

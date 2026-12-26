@@ -4,7 +4,7 @@ Hotstring editor and its templates. Branch `mutation/web-hotstring-editor`. Test
 
 ## Work to do
 
-Measured on 2026-12-26 at 16:53 (Paris time): 5,382 mutants of the 10,987 judged in the files a check loads, 762 killed (**14 %**), 4,616 survived, 4 that no check executes. Files judged almost in full: 17 of 25; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 17:59 (Paris time): 7,848 mutants of the 10,987 judged in the files a check loads, 2,569 killed (**33 %**), 5,248 survived, 31 that no check executes. Files judged almost in full: 19 of 25; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -23,19 +23,19 @@ node tools/mutation/modules/web-lots.measure.cjs web-hotstring-editor.web.json -
 node tools/mutation/modules/web-lots.measure.cjs web-hotstring-editor.web.json --file=<the same> --report --tsv=.mutation-cache
 ```
 
-The first command traces which checks execute the file (a few minutes, kept in `.mutation-cache/web/`), then judges every mutant; a new test file is traced by the next run. After **editing** an existing check, add `--retrace`. `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-hotstring-editor.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test may be a new `tools/test/test-*.cjs` or `tools/test/**/*.test.js`: it must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+The first command traces the checks the lot's configuration lists (about two minutes, kept in `.mutation-cache/web/`), then judges every mutant. A new test must be named `tools/test/test-mutation-*.cjs` to be picked up; after **editing** any traced check, add `--retrace`; `--all-checks` searches the whole suite again (15 minutes). `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-hotstring-editor.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
 
 ### State per file
 
 | File                                    | Mutants | Judged | Score | Survived | Not executed | Checks |
 | --------------------------------------- | ------: | -----: | ----: | -------: | -----------: | -----: |
 | `hotstring_editor/script.js`            |    2975 |   2975 |   5 % |     2820 |            0 |     10 |
-| `hotstring_template.js`                 |    2904 |     12 |  75 % |        3 |            0 |     12 |
-| `hotstring_template_text.js`            |     704 |     12 | 100 % |        0 |            0 |     11 |
-| `hotstring_template_numbers.js`         |     597 |     12 |  92 % |        1 |            0 |     11 |
-| `hotstrings_config_window/script.js`    |     448 |     12 |  33 % |        8 |            0 |      7 |
-| `hotstring_template_picker.js`          |     429 |     12 |  67 % |        4 |            0 |      7 |
-| `hotstring_template_dates.js`           |     404 |     12 |  83 % |        1 |            1 |     11 |
+| `hotstring_template.js`                 |    2904 |    946 |  74 % |      244 |            0 |     12 |
+| `hotstring_template_text.js`            |     704 |    289 |  89 % |       30 |            2 |     11 |
+| `hotstring_template_numbers.js`         |     597 |    286 |  92 % |       20 |            3 |     11 |
+| `hotstrings_config_window/script.js`    |     448 |    280 |  41 % |      165 |            0 |      7 |
+| `hotstring_template_picker.js`          |     429 |    276 |  57 % |      111 |            9 |      7 |
+| `hotstring_template_dates.js`           |     404 |    270 |  80 % |       47 |            8 |     11 |
 | `hotstring_editor/editor_store.js`      |     282 |    282 |   1 % |      278 |            0 |      9 |
 | `hotstring_editor/entry_form.js`        |     272 |    272 |  30 % |      190 |            0 |     10 |
 | `hotstring_trigger_conflicts.js`        |     238 |    238 |  75 % |       57 |            3 |     12 |
@@ -45,8 +45,8 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `hotstring_editor/template_tools.js`    |     167 |    167 |   3 % |      162 |            0 |      9 |
 | `hotstring_editor/library_export.js`    |     114 |    114 |  30 % |       80 |            0 |      9 |
 | `hotstring_editor/library_history.js`   |     111 |    111 |  14 % |       96 |            0 |      9 |
-| `hotstring_template_results.js`         |     109 |     12 |  92 % |        1 |            0 |     11 |
-| `hotstring_template_transform.js`       |     106 |     12 |  92 % |        1 |            0 |     12 |
+| `hotstring_template_results.js`         |     109 |    109 |  90 % |        6 |            5 |     11 |
+| `hotstring_template_transform.js`       |     106 |    106 |  73 % |       28 |            1 |     12 |
 | `hotstring_editor/list_keys.js`         |     104 |    104 |   1 % |      103 |            0 |      8 |
 | `hotstring_editor/test_zone.js`         |      97 |     97 |   0 % |       97 |            0 |      8 |
 | `hotstring_editor/clipboard_prefill.js` |      80 |     80 |   1 % |       79 |            0 |      9 |

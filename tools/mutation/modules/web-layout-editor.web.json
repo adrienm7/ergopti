@@ -11,5 +11,24 @@
 		"{lab.ui}/keyboard_map/list.js",
 		"{lab.ui}/keyboard_map/routes.js",
 		"{lab.ui}/layout_editor/standalone.js"
+	],
+	"checks": [
+		"{tools.test}/test-app-colour-contrast.cjs",
+		"{tools.test}/test-heat-scale.cjs",
+		"{tools.test}/test-keyboard-map-view.cjs",
+		"{tools.test}/test-layout-comparer-page.cjs",
+		"{tools.test}/test-layout-editor-levels.cjs",
+		"{tools.test}/test-layout-editor-target-exports.cjs",
+		"{tools.test}/test-layout-formats.cjs",
+		"{tools.test}/test-layout-optimizer-page.cjs",
+		"{tools.test}/test-module-graph.cjs",
+		"{tools.test}/test-module-mounts.cjs",
+		"{tools.test}/test-site-locale-packs.cjs",
+		"{tools.test}/test-site-public-map.cjs",
+		"{tools.test}/test-studio-edit-history.cjs",
+		"{tools.test}/test-studio-try.cjs",
+		"{tools.test}/test-web-text-admission.cjs",
+		"{tools.test}/ui-pages/pages/keyboards-editor-page-keys.test.cjs",
+		"{tools.test}/ui-pages/pages/keyboards-editor-page.test.cjs"
 	]
 }

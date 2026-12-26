@@ -4,7 +4,7 @@ Layout editor page, keyboard map, layout trial, home row. Branch `mutation/web-l
 
 ## Work to do
 
-Measured on 2026-12-26 at 16:53 (Paris time): 84 mutants of the 7,489 judged in the files a check loads, 10 killed (**12 %**), 74 survived, 0 that no check executes. Files judged almost in full: 0 of 10; in the others the score is that of a sample spread over the file. Files no check loads: 3. Survivors: [web-layout-editor.survivors.tsv](web-layout-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 17:59 (Paris time): 372 mutants of the 7,489 judged in the files a check loads, 49 killed (**13 %**), 323 survived, 0 that no check executes. Files judged almost in full: 0 of 10; in the others the score is that of a sample spread over the file. Files no check loads: 3. Survivors: [web-layout-editor.survivors.tsv](web-layout-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -23,19 +23,19 @@ node tools/mutation/modules/web-lots.measure.cjs web-layout-editor.web.json --fi
 node tools/mutation/modules/web-lots.measure.cjs web-layout-editor.web.json --file=<the same> --report --tsv=.mutation-cache
 ```
 
-The first command traces which checks execute the file (a few minutes, kept in `.mutation-cache/web/`), then judges every mutant; a new test file is traced by the next run. After **editing** an existing check, add `--retrace`. `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-layout-editor.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test may be a new `tools/test/test-*.cjs` or `tools/test/**/*.test.js`: it must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+The first command traces the checks the lot's configuration lists (about two minutes, kept in `.mutation-cache/web/`), then judges every mutant. A new test must be named `tools/test/test-mutation-*.cjs` to be picked up; after **editing** any traced check, add `--retrace`; `--all-checks` searches the whole suite again (15 minutes). `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-layout-editor.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
 
 ### State per file
 
 | File                           | Mutants | Judged | Score | Survived | Not executed | Checks |
 | ------------------------------ | ------: | -----: | ----: | -------: | -----------: | -----: |
 | `layout_editor/editor_page.js` |    5637 |     12 |   0 % |       12 |            0 |     10 |
-| `keyboard_map/script.js`       |     291 |     12 |   0 % |       12 |            0 |      1 |
-| `layout_try/try_page.js`       |     268 |     12 |   0 % |       12 |            0 |      7 |
-| `keyboard_map/words.js`        |     199 |     12 |  33 % |        8 |            0 |      3 |
-| `layout_editor/board_keys.js`  |     193 |     12 |   0 % |       12 |            0 |      7 |
-| `keyboard_map/routes.js`       |      96 |     12 |  50 % |        6 |            0 |      1 |
-| `layout_editor/standalone.js`  |      94 |     12 |   0 % |       12 |            0 |      7 |
+| `keyboard_map/script.js`       |     291 |     60 |   0 % |       60 |            0 |      1 |
+| `layout_try/try_page.js`       |     268 |     60 |   2 % |       59 |            0 |      7 |
+| `keyboard_map/words.js`        |     199 |     60 |  28 % |       43 |            0 |      3 |
+| `layout_editor/board_keys.js`  |     193 |     60 |   0 % |       60 |            0 |      7 |
+| `keyboard_map/routes.js`       |      96 |     60 |  45 % |       33 |            0 |      1 |
+| `layout_editor/standalone.js`  |      94 |     60 |   7 % |       56 |            0 |      7 |
 
 Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
 
