@@ -68,6 +68,16 @@ do
 	entropy:close()
 	math.randomseed(((a % 128) * 256 + b) * 65536 + c * 256 + d)
 end
+-- LuaJIT's compiled code holds the objects it met as constants, so a dead one
+-- survived a full collection whenever its lines had been compiled, on some hosts
+-- and in some orders only. A test that collects everything drops that code first.
+if type(jit) == "table" then
+	local collect = collectgarbage
+	_G.collectgarbage = function(option, ...)
+		if option == nil or option == "collect" then jit.flush() end
+		return collect(option or "collect", ...)
+	end
+end
 -- Production spawns run with poisoned fakes first on PATH: a command that
 -- names a program without its absolute path fails the run
 -- (_shared/tests/lua/core/runner_poisoned_path.lua).
