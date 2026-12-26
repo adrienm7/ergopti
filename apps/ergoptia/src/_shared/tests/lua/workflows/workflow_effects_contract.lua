@@ -157,7 +157,7 @@ local function register_conditions(helpers)
 	local ROWS = {
 		{ "empty", nil, "", true }, { "empty", nil, "x", false },
 		{ "equals", "ab", "ab", true }, { "equals", "ab", "abc", false }, { "equals", nil, "", true },
-		{ "contains", "b.", "ab.c", true }, { "contains", "b.", "abc", false }, { "contains", nil, "abc", true },
+		{ "contains", "b.", "ab.c", true }, { "contains", "b.", "abc", false }, { "contains", "ab", "abc", true }, { "contains", nil, "abc", true },
 		{ "starts_with", "ab", "abc", true }, { "starts_with", "bc", "abc", false }, { "starts_with", nil, "abc", true },
 	}
 

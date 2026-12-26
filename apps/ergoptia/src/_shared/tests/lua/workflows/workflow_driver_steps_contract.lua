@@ -115,16 +115,33 @@ local function register_steps(helpers, with)
 				["then"] = Json.array({ { kind = "type_text", text = "yes" } }),
 				["else"] = Json.array({ { kind = "type_text", text = "no" } }) } }
 		end
-		for _, row in ipairs({ { "firefox", "yes" }, { "ORG.MOZILLA.FIREFOX", "yes" }, { "chrome", "no" } }) do
+		for _, row in ipairs({ { "firefox", "yes" }, { "ORG.MOZILLA.FIREFOX", "yes" }, { "org.moz", "yes" },
+			{ "chrome", "no" }, { "mozill.", "no" } }) do
 			with(function(Workflows, world)
 				World.run(helpers, world, Workflows, steps(row[1]))
 				helpers.assert_eq(world.typed, { row[2] }, row[1])
 			end)
 		end
+		-- A front window that names no application matches none, not even one letter
+		-- or a name left empty by its variable.
+		for _, app in ipairs({ "nil", "t", "{{empty}}" }) do
+			with(function(Workflows, world)
+				world.app_id = nil
+				local flow = steps(app)
+				table.insert(flow, 1, { kind = "set_variable", name = "empty", value = "" })
+				World.run(helpers, world, Workflows, flow)
+				helpers.assert_eq(world.typed, { "no" }, app)
+			end)
+		end
+	end)
+end
+
+--- Registers the log tag check.
+local function register_log(helpers, with)
+	helpers.it("workflows: a driver's workflow module logs under its own name", function()
 		with(function(Workflows, world)
-			world.app_id = nil
-			World.run(helpers, world, Workflows, steps("nil"))
-			helpers.assert_eq(world.typed, { "no" })
+			Workflows.init()
+			helpers.assert_eq(world.tags, { "shortcuts.engine.workflows" })
 		end)
 	end)
 end
@@ -205,6 +222,7 @@ function M.register(helpers, with, reader_options)
 	helpers.describe("workflows: driver steps", function()
 		register_services(helpers, with)
 		register_steps(helpers, with)
+		register_log(helpers, with)
 		register_stops(helpers, with, reader_options)
 		register_targets(helpers, with)
 	end)

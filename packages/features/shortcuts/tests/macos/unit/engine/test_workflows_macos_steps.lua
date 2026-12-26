@@ -90,8 +90,8 @@ local function register_files()
 	end)
 
 	helpers.it("a shared data file that is missing or not JSON stops the initialization", function()
-		for _, row in ipairs({ { field = "shared_unreadable", value = true, says = "cannot read _shared/" },
-			{ field = "shared_text", value = "not json", says = " is not JSON" } }) do
+		for _, row in ipairs({ { field = "shared_unreadable", value = true, says = "workflows: cannot read _shared/shortcuts" },
+			{ field = "shared_text", value = "not json", says = "workflows: _shared/shortcuts/data/workflows/steps.json is not JSON" } }) do
 			with(function(Workflows, world)
 				world[row.field] = row.value
 				local ok, message = pcall(Workflows.init)

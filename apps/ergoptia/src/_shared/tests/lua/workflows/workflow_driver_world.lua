@@ -28,7 +28,7 @@ M.PNG = "iVBORw0KGgoAAAA="
 
 local LEVELS = { "debug", "trace", "done", "info", "start", "success", "warn", "error" }
 local LISTS = { "runs", "timers", "caches", "sent", "typed", "executed", "menu", "copied", "moves", "clicked",
-	"notices", "regions", "matches", "reads", "searches", "decodes" }
+	"notices", "regions", "matches", "reads", "searches", "decodes", "tags" }
 -- Reloaded per world, so they capture the world's logger and services.
 local RELOADED = { "shortcuts.engine.workflows", "shortcuts.engine.workflows.owner",
 	"shortcuts.engine.workflows.runner", "shortcuts.engine.workflows.effects",
@@ -281,7 +281,10 @@ function M.driver(driver, shared_path)
 		local world = new_world(shared_path)
 		local logger = {}
 		for _, level in ipairs(LEVELS) do
-			logger[level] = function(_, format, ...) record(world, "lines", level .. ": " .. format:format(...)) end
+			logger[level] = function(tag, format, ...)
+				record(world, "tags", tag)
+				record(world, "lines", level .. ": " .. format:format(...))
+			end
 		end
 		local services = driver == "linux" and linux_services or macos_services
 		local stubs = services(world, vision_of(world))

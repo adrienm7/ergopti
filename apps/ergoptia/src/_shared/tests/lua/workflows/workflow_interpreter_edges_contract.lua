@@ -53,7 +53,7 @@ local function register_conditions(helpers, catalogue)
 		local ROWS = {
 			{ "empty", "", nil, "then" }, { "empty", "x", nil, "else" },
 			{ "equals", "ab", "ab", "then" }, { "equals", "abc", "ab", "else" },
-			{ "contains", "xa.b", "a.", "then" }, { "contains", "xab", "a.", "else" },
+			{ "contains", "xa.b", "a.", "then" }, { "contains", "a.b", "a.", "then" }, { "contains", "xab", "a.", "else" },
 			{ "starts_with", "abc", "ab", "then" }, { "starts_with", "abc", "bc", "else" },
 		}
 		for _, row in ipairs(ROWS) do
@@ -98,6 +98,14 @@ end
 
 --- Registers the branch and repeat checks.
 local function register_branches(helpers, catalogue)
+	helpers.it("workflows: an unknown variable in a value stops the run there", function()
+		local run = run_of(catalogue, { { kind = "set_variable", name = "v", value = "{{nope}}" }, typed("never") })
+		local outcome = run.next()
+		helpers.assert_eq(outcome, { op = "failed", reason = "unknown_variable", path = "1", kind = "set_variable" })
+		helpers.assert_eq(run.status, "failed")
+		helpers.assert_nil(run.variables.v)
+	end)
+
 	helpers.it("workflows: only a true answer of a probe takes the first branch", function()
 		for _, row in ipairs({ { value = true, text = "then" }, { value = "yes", text = "else" },
 			{ value = false, text = "else" } }) do
@@ -242,6 +250,10 @@ local function register_guards(helpers, catalogue)
 		helpers.assert_eq(run.status, "done")
 	end)
 
+end
+
+--- Registers the programming-error checks.
+local function register_misuse(helpers, catalogue)
 	helpers.it("workflows: a run misused by its driver says how", function()
 		local run = run_of(catalogue, { typed("a") })
 		refusal(helpers, function() run.complete({ ok = true }) end, "no workflow effect is pending")
@@ -276,6 +288,14 @@ local function register_guards(helpers, catalogue)
 		end
 	end)
 
+	helpers.it("workflows: a driver answering an undeclared reason is told inside the run", function()
+		local run = run_of(catalogue, { typed("a") })
+		run.next()
+		local message = refusal(helpers, function() run.complete({ ok = false, reason = "bogus" }) end,
+			"undeclared workflow run reason bogus")
+		helpers.assert_true(message:find("interpreter%.lua:%d+: ") ~= nil, message)
+	end)
+
 	helpers.it("workflows: a reason the catalogue does not declare is refused", function()
 		local silent = with(catalogue, "run_reasons", { "step_failed" })
 		local run = run_of(silent, { typed("{{nope}}") })
@@ -294,6 +314,7 @@ function M.register(helpers, shared_path)
 		register_branches(helpers, catalogue)
 		register_effects(helpers, catalogue)
 		register_guards(helpers, catalogue)
+		register_misuse(helpers, catalogue)
 	end)
 end
 

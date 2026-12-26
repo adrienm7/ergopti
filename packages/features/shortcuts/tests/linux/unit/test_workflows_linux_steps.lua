@@ -134,7 +134,56 @@ local function register_files()
 	end)
 end
 
+--- Runs the module's initialization with the shared data tree replaced.
+--- @param replacement function relative -> the path read instead.
+--- @return boolean ok, string message, integer left_open
+local function init_reading(replacement)
+	local open_file = io.open
+	local ok, message, left_open = nil, nil, 0
+	with(function(Workflows)
+		local real = package.loaded["core.fs.engine.paths"]
+		package.loaded["core.fs.engine.paths"] = setmetatable({ shared = replacement }, { __index = real })
+		package.loaded["shortcuts.engine.workflows"] = nil
+		io.open = function(...)
+			local file, reason = open_file(...)
+			if not file then return file, reason end
+			left_open = left_open + 1
+			return { read = function(_, how) return file:read(how) end,
+				close = function() left_open = left_open - 1; return file:close() end }
+		end
+		ok, message = pcall(require("shortcuts.engine.workflows").init)
+		io.open = open_file
+		package.loaded["core.fs.engine.paths"] = real
+		package.loaded["shortcuts.engine.workflows"] = Workflows
+		Workflows.stop()
+	end)
+	return ok, tostring(message), left_open
+end
+
+--- Registers the shared data checks.
+local function register_data()
+	helpers.it("every shared data file is closed once read", function()
+		local ok, message, left_open = init_reading(shared)
+		helpers.assert_eq(ok, true, message)
+		helpers.assert_eq(left_open, 0)
+	end)
+
+	helpers.it("a shared data file that is missing or not JSON stops the initialization", function()
+		local CATALOGUE = "shortcuts/data/workflows/steps.json"
+		local ok, message = init_reading(function(relative) return "/nonexistent/" .. relative end)
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(message:find("workflows: cannot open /nonexistent/" .. CATALOGUE, 1, true) ~= nil, message)
+		local broken = os.tmpname()
+		local file = assert(io.open(broken, "wb")); file:write("not json"); file:close()
+		ok, message = init_reading(function() return broken end)
+		os.remove(broken)
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(message:find("workflows: " .. broken .. " is not JSON", 1, true) ~= nil, message)
+	end)
+end
+
 helpers.describe("workflow steps on Linux", function()
 	register_programs()
+	register_data()
 	register_files()
 end)

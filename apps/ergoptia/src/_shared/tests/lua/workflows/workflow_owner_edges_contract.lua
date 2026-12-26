@@ -30,17 +30,20 @@ end
 
 --- The owner module, its log lines recorded.
 local function load_owner()
-	local lines = {}
+	local lines, tags = {}, {}
 	local logger = {}
 	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error" }) do
-		logger[level] = function(_, format, ...) lines[#lines + 1] = level .. ": " .. format:format(...) end
+		logger[level] = function(tag, format, ...)
+			tags[tag] = true
+			lines[#lines + 1] = level .. ": " .. format:format(...)
+		end
 	end
 	local saved = { package.loaded[OWNER], package.loaded[RUNNER], package.loaded[SHIM] }
 	package.loaded[OWNER], package.loaded[RUNNER], package.loaded[SHIM] = nil, nil, logger
 	local ok, Owner = pcall(require, OWNER)
 	package.loaded[OWNER], package.loaded[RUNNER], package.loaded[SHIM] = saved[1], saved[2], saved[3]
 	assert(ok, Owner)
-	return Owner, lines
+	return Owner, lines, tags
 end
 
 local function typed(text) return { kind = "type_text", text = text } end
@@ -96,9 +99,9 @@ end
 
 --- An owner over one config folder.
 local function harness(context, text)
-	local Owner, lines = load_owner()
+	local Owner, lines, tags = load_owner()
 	local world = new_world(text)
-	world.lines, world.module = lines, Owner
+	world.lines, world.tags, world.module = lines, tags, Owner
 	world.options = options_of(context, world)
 	return Owner.new(world.options), world
 end
@@ -209,6 +212,13 @@ local function register_refusals(helpers, context)
 		helpers.assert_eq(world.notices[2], world.notices[1])
 	end)
 
+	helpers.it("workflows: the owner and its runs log under the workflows tag", function()
+		local owner, world = harness(context, file_of({ typed("a") }))
+		owner.start("wf_1")
+		owner.start("gone")
+		helpers.assert_eq(world.tags, { workflows = true })
+	end)
+
 	helpers.it("workflows: a second trigger of a running workflow only logs", function()
 		local owner, world = harness(context, file_of({ nap() }))
 		local ends = {}
@@ -244,6 +254,18 @@ local function register_refusals(helpers, context)
 		helpers.assert_eq(owner.abort("wf_1"), false)
 		helpers.assert_true(owner.catalogue() == context.catalogue)
 		helpers.assert_true(owner.context() == world.options.store.context)
+	end)
+end
+
+--- Registers the checks of what a refused nested run leaves behind.
+local function register_leftovers(helpers, context)
+	helpers.it("workflows: a child that could not start is not remembered as a child", function()
+		local owner, world = harness(context, file_of({ call("wf_2") }))
+		owner.start("wf_1")
+		-- The file now holds it, and it runs the workflow that once asked for it.
+		world.files["/cfg/workflows.json"] = file_of({ typed("back") }, { call("wf_1") })
+		helpers.assert_eq(owner.start("wf_2"), true)
+		helpers.assert_eq(world.typed, { "back" })
 	end)
 end
 
@@ -405,6 +427,7 @@ function M.register(helpers, shared_path)
 		register_helpers_checks(helpers, context)
 		register_refusals(helpers, context)
 		register_nested(helpers, context)
+		register_leftovers(helpers, context)
 		register_module(helpers, context)
 	end)
 end
