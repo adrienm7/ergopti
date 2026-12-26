@@ -1421,7 +1421,7 @@
 						},
 						"private": {
 							"title": "Private by default",
-							"text": "What you type stays on your phone. Only the search for GIFs, off until you turn it on, uses the Internet. It has no AI."
+							"text": "What you type stays on your phone. {internet} It has no AI."
 						}
 					}
 				},
@@ -1568,7 +1568,7 @@
 				},
 				"warning_android": {
 					"question": "Android warns that the keyboard may collect what I type",
-					"answer": "Android says so for every keyboard you add. {@app} uses the Internet only for the search of GIFs, which is off until you turn it on, and its source code is public."
+					"answer": "Android says so for every keyboard you add. {internet} Its source code is public."
 				},
 				"missing_android": {
 					"question": "The keyboard does not appear",
@@ -2324,7 +2324,8 @@
 		"privacy": {
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
-			"lead": "The app has no account, no ads and no telemetry. It uses the Internet for one thing, the search of GIFs and memes, which is off until you turn it on.",
+			"lead": "The app has no account, no ads and no telemetry. {internet}",
+			"internet": "The app uses the Internet for one thing: the search of GIFs and memes, which is off until you turn it on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
@@ -2398,7 +2399,7 @@
 			"items": {
 				"internet": {
 					"question": "Does what I type leave my phone?",
-					"answer": "Not by default. The app goes on the Internet only for the search of GIFs, which is off until you turn it on. A speech engine you choose, or what you share yourself, also goes through another app."
+					"answer": "Not by default. {internet} A speech engine you choose, or what you share yourself, also goes through another app."
 				},
 				"gifs": {
 					"question": "What does the search of GIFs send?",
@@ -2466,7 +2467,7 @@
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
-					"answer": "The microphone, for dictation, and your photos, to offer the last screenshot. You can refuse both. Android grants access to the Internet without asking you: only the search of GIFs uses it."
+					"answer": "The microphone, for dictation, and your photos, to offer the last screenshot. You can refuse both. Android grants access to the Internet without asking you. {internet}"
 				}
 			}
 		}

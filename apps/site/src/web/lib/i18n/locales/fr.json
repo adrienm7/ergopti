@@ -1421,7 +1421,7 @@
 						},
 						"private": {
 							"title": "Privé par défaut",
-							"text": "Le texte tapé reste sur le téléphone. Seule la recherche de GIF, désactivée au départ, utilise Internet. L’application n’a pas d’IA."
+							"text": "Le texte tapé reste sur le téléphone. {internet} Elle n’a pas d’IA."
 						}
 					}
 				},
@@ -1568,7 +1568,7 @@
 				},
 				"warning_android": {
 					"question": "Android prévient que le clavier peut collecter ce que je tape",
-					"answer": "Android affiche ce message pour chaque clavier ajouté. {@app} n’utilise Internet que pour la recherche de GIF, désactivée au départ, et son code source est public."
+					"answer": "Android affiche ce message pour chaque clavier ajouté. {internet} Son code source est public."
 				},
 				"missing_android": {
 					"question": "Le clavier n’apparaît pas",
@@ -2324,7 +2324,8 @@
 		"privacy": {
 			"kicker": "Vie privée",
 			"title": "Par défaut, rien de ce qui est tapé ne sort du téléphone.",
-			"lead": "L’application n’a ni compte, ni publicité, ni télémétrie. Elle n’utilise Internet que pour la recherche de GIF et de mèmes, désactivée au départ.",
+			"lead": "Aucun compte, aucune publicité, aucune télémétrie. {internet}",
+			"internet": "L’application n’utilise Internet que pour la recherche de GIF et de mèmes, désactivée au départ.",
 			"kept": {
 				"title": "Ce qu’elle garde, sur le téléphone seulement",
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
@@ -2398,7 +2399,7 @@
 			"items": {
 				"internet": {
 					"question": "Ce que je tape quitte-t-il mon téléphone ?",
-					"answer": "Non, par défaut. L’application n’utilise Internet que pour la recherche de GIF, désactivée au départ. Un moteur vocal choisi ou un partage volontaire passent aussi par une autre application."
+					"answer": "Non, par défaut. {internet} Un moteur vocal choisi ou un partage volontaire passent aussi par une autre application."
 				},
 				"gifs": {
 					"question": "Qu’envoie la recherche de GIF ?",
@@ -2466,7 +2467,7 @@
 				},
 				"permissions": {
 					"question": "Quelles permissions demande-t-il ?",
-					"answer": "Le micro, pour la dictée, et les photos, pour proposer la dernière capture. Les deux peuvent être refusés. Android accorde l’accès à Internet sans le demander : seule la recherche de GIF s’en sert."
+					"answer": "Le micro, pour la dictée, et les photos, pour proposer la dernière capture. Les deux peuvent être refusés. Android accorde l’accès à Internet sans le demander. {internet}"
 				}
 			}
 		}

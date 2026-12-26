@@ -33,7 +33,8 @@ export function load({ params }) {
 	const { t } = translator(params.lang);
 	const values = {
 		count: libraryHundreds(),
-		// What the search of GIFs sends is written once, in the privacy part of the page.
+		// What the Internet serves, and what the search of GIFs sends, are written once, in the privacy part of the page.
+		internet: t('phone.privacy.internet'),
 		sends: t('phone.privacy.gifs.words'),
 		memes: t('phone.privacy.gifs.memes')
 	};
