@@ -92,6 +92,7 @@ return {
 	"tests.unit.metrics.engine.storage.test_ledger_rebuild_rows",
 	"tests.unit.metrics.engine.storage.test_ledger_refused_write",
 	"tests.unit.metrics.engine.storage.test_open_rows",
+	"tests.unit.metrics.engine.storage.test_reader_rules",
 	"tests.unit.metrics.engine.storage.test_studio_snapshot_refusals",
 	"tests.unit.metrics.settings.test_connectivity_probes",
 	"tests.unit.metrics.settings.test_preferences_contract",
