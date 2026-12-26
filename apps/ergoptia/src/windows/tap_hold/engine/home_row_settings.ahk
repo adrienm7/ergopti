@@ -63,12 +63,29 @@ _HomeRowReadValues(Stored, Board, Report) {
 	return Values
 }
 
+; The table Name of the home row, "keys" or "hands": its section, or the inline table
+; that means the same in TOML. "" when the file has none.
+_HomeRowTableOf(Sections, Name, Report) {
+	if Sections.Has("home_row." . Name)
+		return Sections["home_row." . Name]
+	Stored := Sections.Get("home_row", Map())
+	if !Stored.Has(Name)
+		return ""
+	if (Stored[Name] is Map)
+		return Stored[Name]
+	Report.Call("home_row." . Name, "it must be a table of keys")
+	return ""
+}
+
 ; The hand of each key: the shared board's, then the user's own changes.
+; Stored is the user's table, "" for none.
 _HomeRowReadHands(Stored, Board, Report) {
 	Hands := Map()
 	for Hand in ["left", "right"]
 		for Code in Board["hands"][Hand]
 			Hands[Code] := Hand
+	if (Stored == "")
+		return Hands
 	for Code, Hand in Stored {
 		if !Hands.Has(Code) || !(Hand == "left" || Hand == "right")
 			Report.Call("home_row.hands." . Code, "a key of the typing block is under left or right")
@@ -108,12 +125,13 @@ _HomeRowReadKeys(Settings, Sections, Board, System, Report) {
 	if (Preset == "")
 		Preset := Board["default_preset"][System]
 	Allowed := HomeRowPresetKeys(Board, Preset)
-	if !Sections.Has("home_row.keys") {
+	Stored := _HomeRowTableOf(Sections, "keys", Report)
+	if (Stored == "") {
 		Settings["keys"] := Allowed, Settings["preset"] := Preset
 		return
 	}
 	Keys := Map(), Known := _HomeRowSetOf(Board["modifiers"]["order"])
-	for Code, Modifier in Sections["home_row.keys"] {
+	for Code, Modifier in Stored {
 		if !Allowed.Has(Code)
 			Report.Call("home_row.keys." . Code, "it is not a key of the home row")
 		else if (Modifier == "")
@@ -134,7 +152,7 @@ _HomeRowReadKeys(Settings, Sections, Board, System, Report) {
 ; @returns {Map} The fields of [defaults], plus "keys", "hands" and "preset".
 HomeRowReadSettings(Sections, Board, System, Report) {
 	Settings := _HomeRowReadValues(Sections.Get("home_row", Map()), Board, Report)
-	Settings["hands"] := _HomeRowReadHands(Sections.Get("home_row.hands", Map()), Board, Report)
+	Settings["hands"] := _HomeRowReadHands(_HomeRowTableOf(Sections, "hands", Report), Board, Report)
 	_HomeRowReadKeys(Settings, Sections, Board, System, Report)
 	return Settings
 }
