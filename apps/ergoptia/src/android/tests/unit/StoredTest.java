@@ -115,6 +115,39 @@ public class StoredTest extends Bench {
 		Assert.assertEquals("offered once", "", bar());
 	}
 
+	/** Leaving a field before the learned words are read neither waits for them nor writes over them. */
+	@Test
+	public void leftBeforeTheWordsAreRead() throws Exception {
+		start(1170);
+		java.lang.reflect.Field reading = Clavier.class.getDeclaredField("learnedWords");
+		reading.setAccessible(true);
+		Object read = reading.get(k);
+		reading.set(k, new java.util.concurrent.FutureTask<Learned>(() -> null) {
+			@Override
+			public Learned get() {
+				throw new AssertionError("waited for the learned words");
+			}
+		});
+		try {
+			k.onFinishInputView(true);
+			k.onFinishInput();
+		} finally {
+			reading.set(k, read);
+		}
+		Assert.assertEquals("the field is left", "", k.app());
+	}
+
+	/** With a physical keyboard alone the view never opens: leaving the field saves what was learned. */
+	@Test
+	public void savedWithoutTheView() throws Exception {
+		start(1170);
+		ready();
+		((java.util.concurrent.Future<Learned>) f(k, "learnedWords")).get().keep("zorblax");
+		k.onFinishInput();
+		written();
+		Assert.assertTrue(Store.text(Learned.file(k)).contains("zorblax"));
+	}
+
 	/** The lesson of a hotstring leaves with a tap. */
 	@Test
 	public void lessonLeft() throws Exception {
