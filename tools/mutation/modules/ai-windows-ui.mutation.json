@@ -2007,6 +2007,587 @@
 			"original": "IsSet(RetiredController)",
 			"replacement": "(true)",
 			"reason": "Reading an unset RetiredController raises inside the try, which is swallowed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "global _LLM_LocalServerPanel := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader tests the global with `is LLM_LocalServerPanel`; 0 and 1 both fail it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "ClaimCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "The claim guards one assignment (of a panel over 0, or of the busy flag back to false); no code can run between two halves of a single statement, and the finally still restores the caller's Critical from the earlier claim."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "_Error(Kind, Detail, Id := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No catalogue server is named 'mutated' or '', so the Servers.Has() test answers the same and the logged provider stays empty."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The rows are inert (or only their labels are read): LocalServerMenuRows installs no action, so the Owner bound into the unused callbacks is never observed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if this.Writing",
+			"original": "this.Writing",
+			"replacement": "(false)",
+			"reason": "Unreachable: _PreparationCurrent() on the line above already requires !Writing, and no thread can return to this one with Writing still set (every writer restores it in a finally)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
+			"original": "this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
+			"replacement": "\"\"",
+			"reason": "Unreachable: _PreparationCurrent() on the line above already requires !Writing, and no thread can return to this one with Writing still set (every writer restores it in a finally)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Unreachable: _PreparationCurrent() on the line above already requires !Writing, and no thread can return to this one with Writing still set (every writer restores it in a finally)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Unreachable: _PreparationCurrent() on the line above already requires !Writing, and no thread can return to this one with Writing still set (every writer restores it in a finally)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "\"active\", 0, \"entry_ids\", Map(), \"backend\", Entries[\"backend\"], \"sweeping\", Projection[\"sweeping\"],",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every consumer of this sentinel tests `is Map`; 0 and 1 are the same 'none'."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "this.LastSnapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every consumer of this sentinel tests `is Map`; 0 and 1 are the same 'none'."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "Shown[\"active\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every consumer of this sentinel tests `is Map`; 0 and 1 are the same 'none'."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return this._Render(Shown, true, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The rows are inert (or only their labels are read): LocalServerMenuRows installs no action, so the Owner bound into the unused callbacks is never observed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if !(Snapshot is Map) || !(_LLM_Menu is Map) || _LLM_Menu.Get(\"backend\", \"\") != \"api\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is compared only with 'api'; '' and 'mutated' are both different."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "|| !(_LLM_Menu.Get(\"api_entry_id\", \"\") == Snapshot[\"active_id\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default applies only to a menu without api_entry_id; with an empty active_id the label returned is the fallback either way (no row can be checked for an empty id)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "for Row in this._Render(Snapshot, true, 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the labels of the checked row are read; an inert or live render yields the same labels and the actions are discarded."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "for Row in this._Render(Snapshot, true, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The rows are inert (or only their labels are read): LocalServerMenuRows installs no action, so the Owner bound into the unused callbacks is never observed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "&& (_LLM_Menu.Get(\"backend\", \"\") == \"api\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is compared only with 'api'; '' and 'mutated' are both different."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "&& (_LLM_Menu.Get(\"api_entry_id\", \"\") == Snapshot[\"active_id\"]) ? Label : Fallback",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Reached with a menu lacking api_entry_id only when active_id is empty, where no row is checked and Label already equals Fallback; both arms return the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "_ApplyNonCritical(Owner, Id, Fields, Model := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_Apply is the only caller and always passes Model."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "The claim guards the single assignment Writing := false; there is no intermediate state to interrupt, and Critical is restored as before."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "NotifyPausedRefusal(\"The local server rescan\", this.Options.Get(\"paused_send\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "paused_send is used only if it IsObject(); 0 and 1 both send through NotifierSend."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "&& this.RepairRecords.Get(ObjPtr(Record), 0) == Record && this._PreparationFence(Record)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RepairRecords.Get() is only compared with Record, which is always a Map; neither 0 nor 1 equals it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Record[\"busy\"] || this.RepairRecords.Get(ObjPtr(Record), 0) != Record",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RepairRecords.Get() is only compared with Record, which is always a Map; neither 0 nor 1 equals it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if !this._PreparationCurrent(Record)",
+			"original": "!this._PreparationCurrent(Record)",
+			"replacement": "(false)",
+			"reason": "A stale record reaches the same _DropRepair by the other paths: _ArmRepair drops a non-current record, and _PrepareRows returns at once so Ready stays false."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if this.Discovery != Prior || !PriorCurrent || !this._DiscoveryCurrent(Prior)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "First || only (the second is killed). Discovery != Prior implies !_DiscoveryCurrent(Prior), so the two forms differ only with Discovery == Prior, Prior current and PriorCurrent false, a state the preceding _DropRepair(Prior) excludes (no code reinstalls a dropped discovery record)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "&& this.RepairRecords.Get(ObjPtr(Record), 0) == Record",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RepairRecords.Get() is only compared with Record, which is always a Map; neither 0 nor 1 equals it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "else this._Error(\"rescan\", Error(\"Deferred local discovery was refused.\"))",
+			"original": "\"Deferred local discovery was refused.\"",
+			"replacement": "\"\"",
+			"reason": "_Error logs the provider and kind only and discards Detail, so the message of this Error is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Record.Get(\"kind\", \"\") == \"view\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Lifecycle records have no 'kind'; '' and 'mutated' are both unequal to 'view' and 'discovery'."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Record.Get(\"kind\", \"\") == \"discovery\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Lifecycle records have no 'kind'; '' and 'mutated' are both unequal to 'view' and 'discovery'."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "Held := this.RepairRecords.Get(ObjPtr(Record), 0) == Record",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RepairRecords.Get() is only compared with Record, which is always a Map; neither 0 nor 1 equals it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "Callback := Held ? Record[\"timer\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Callback is used only when Held is true; the other arm returns at _DropRepair before reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Unreachable: _DropRepair returns true or throws."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if this.RepairRecords.Get(ObjPtr(Record), 0) != Record",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RepairRecords.Get() is only compared with Record, which is always a Map; neither 0 nor 1 equals it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if this.RepairRecords.Get(ObjPtr(Record), 0) == Record {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RepairRecords.Get() is only compared with Record, which is always a Map; neither 0 nor 1 equals it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "this.Repair := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Repair, Discovery and Preparation are only tested with `is Map` or compared with a record Map; 0 and 1 behave alike."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "this.Discovery := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Repair, Discovery and Preparation are only tested with `is Map` or compared with a record Map; 0 and 1 behave alike."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "this.Preparation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Repair, Discovery and Preparation are only tested with `is Map` or compared with a record Map; 0 and 1 behave alike."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Period == 0",
+			"original": "Period == 0",
+			"replacement": "(false)",
+			"reason": "Period is an integer <= 0 here: at 0 both branches call SetTimer(Callback, 0), since -Abs(0) is 0, and it is never 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Period == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Period is an integer <= 0 here: at 0 both branches call SetTimer(Callback, 0), since -Abs(0) is 0, and it is never 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "web := \"\", RefusalEpoch := 0, Failure := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "`web` is overwritten by the opening, and when that throws IsObject() is false for '' and 'mutated' alike."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "web := \"\", RefusalEpoch := 0, Failure := \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_LLM_ModelBrowser_ShowWeb assigns RefusalEpoch := 0 as its first statement, before anything can throw."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "global _LLM_MBW_Ready      := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader of Ready also needs a window or a WebView, which only an opening publishes, and each opening sets Ready := false first."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "global _LLM_MBW_SessionEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The session epoch is only compared for equality with values captured from itself, or offset by one; its origin is immaterial."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Installed := false, FactoryFailed := false, ResetForRefusal := false, Host := 0",
+			"original": "false",
+			"replacement": "true",
+			"reason": "ResetForRefusal is read after a factory failure only, and the finally assigns it first on that path."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Installed := false, FactoryFailed := false, ResetForRefusal := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Host is read only through IsObject(); 0 and 1 are both not objects, and BeginSubscriptions overwrites it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "If the session is no longer current, falling through sets FactoryFailed but the finally's Reset refuses the retired session, so the same window is returned with the same refusal token."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "_LLM_MBW_BeginSubscriptions repeats the same currency check and returns 0, and the next line returns g."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "_LLM_MBW_Subscribe repeats the same currency check and returns false, and the next line returns g."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if IsSet(Controller)",
+			"original": "IsSet(Controller)",
+			"replacement": "(true)",
+			"reason": "`try Controller.Close()` swallows the unset-variable error the guard avoids."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial value is read only after the subscription threw (Host.message is then never read, only reset) or is overwritten before use (FailureType, FailureValue)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The initial value is read only after the subscription threw (Host.message is then never read, only reset) or is overwritten before use (FailureType, FailureValue)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Subscription := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Drops the local reference after Host.message took it; the local is not read again."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Id := _LLM_MenuApiEntryGet(Entry, \"Id\", \"\"), ProviderId := _LLM_MenuApiEntryGet(Entry, \"Provider\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "ProviderId default only ('' or 'mutated' name no provider, so both give an unsupported format). The Id default on the same line is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "|| LLM_ApiToken_Unusable(_LLM_MenuApiEntryGet(Entry, \"Token\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither '' nor 'mutated' is an encrypted token, so LLM_ApiToken_Unusable answers false for both."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "_LLM_MenuApiEntryGet(Entry, \"BaseUrl\", \"\"), LLM_LOCAL_API_SERVERS))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither '' nor 'mutated' parses as a loopback address, so admission is identical."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Id := _LLM_MenuApiEntryGet(Entry, \"Id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only entries with a non-empty Id are ever queued."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "DefaultModel := _LLM_DefaultFor(\"llm_model\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is used only without an llm_model setting, and no catalogue model is named '' or 'mutated'."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if IsInstalled",
+			"original": "IsInstalled",
+			"replacement": "(true)",
+			"reason": "Seen is only queried for keys of Installed, and only with Has(); extra keys and the stored value are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Seen[StrLower(Tag)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is only queried for keys of Installed, and only with Has(); extra keys and the stored value are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": ". \",is_moe:\" . ((ActiveB > 0 && ActiveB < Params) ? \"true\" : \"false\")",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "ActiveB <= 0 is replaced by Params, so ActiveB == 0 implies Params == 0, where ActiveB < Params is false."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !(Top is Map) || Top.Get(\"separator\", false)",
+			"original": "\"separator\"",
+			"replacement": "\"\"",
+			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Label := Top.Get(\"label\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "OtherLabel . \" \u2014 \" . Child.Get(\"label\", \"\"), Child[\"action\"]))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "ChildLabel := Child.Get(\"label\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Name := Server . \"/\" . Child.Get(\"label\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": ". \",runtime_name:\" . JsonStringLiteral(Child.Get(\"label\", \"\")) . \",provider:\" . JsonStringLiteral(Server)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "SetTimer(_LLM_MBW_RunScript.Bind(Js, SessionEpoch), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot of 1 ms and of 2 ms both run on the next timer tick (about 15.6 ms); order and effect are identical."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "SetTimer(_LLM_MBW_RunScript.Bind(Work.Js, Work.Epoch), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot of 1 ms and of 2 ms both run on the next timer tick (about 15.6 ms); order and effect are identical."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "SetTimer(_LLM_MBW_SessionCall.Bind(ExpectedEpoch, _LLM_MBW_OnClose), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot of 1 ms and of 2 ms both run on the next timer tick (about 15.6 ms); order and effect are identical."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Url := Payload.Has(\"url\") ? Payload[\"url\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No catalogue URL or model name equals '' or 'mutated'; the message is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Name := Payload.Has(\"name\") ? Payload[\"name\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No catalogue URL or model name equals '' or 'mutated'; the message is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "SetTimer(Deferred, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot of 1 ms and of 2 ms both run on the next timer tick (about 15.6 ms); order and effect are identical."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "SetTimer(() => (ExpectedEpoch == _LLM_MBW_SessionEpoch && LLM_ModelBrowser_Refresh()), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot of 1 ms and of 2 ms both run on the next timer tick (about 15.6 ms); order and effect are identical."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Id := Payload.Has(\"id\") && Payload[\"id\"] is String ? Payload[\"id\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Row actions are named set_key and address only; '' and 'mutated' both miss."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if (Applied == 1 && _LLM_Menu.Get(\"backend\", \"\") != \"ollama\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is compared only with 'ollama'; '' and 'mutated' are both different."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !(Url is String) || Url == \"\"",
+			"original": "!(Url is String) || Url == \"\"",
+			"replacement": "(false)",
+			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !(Url is String) || Url == \"\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !(Url is String) || Url == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if FileExist(json_path)",
+			"original": "FileExist(json_path)",
+			"replacement": "(true)",
+			"reason": "Reading a missing file throws inside `try`, leaving json_str at '{}'."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "n := v + 0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "v + 0 and v - 0 give the same number for every numeric v."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Window := IsSet(ExpectedWindow) ? ExpectedWindow : (IsSet(_LLM_MBW_Gui) ? _LLM_MBW_Gui : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without a window, Reset ignores ExpectedWindow when no Gui is set, and IsObject() is false for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if IsSet(_LLM_MBW_Controller)",
+			"original": "IsSet(_LLM_MBW_Controller)",
+			"replacement": "(true)",
+			"reason": "With no controller, reading it inside `try` throws and is swallowed: nothing is fitted either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "} else if IsSet(RetiredController)",
+			"original": "IsSet(RetiredController)",
+			"replacement": "(true)",
+			"reason": "`try RetiredController.Close()` swallows the unset-variable error the guard avoids."
 		}
 	]
 }
