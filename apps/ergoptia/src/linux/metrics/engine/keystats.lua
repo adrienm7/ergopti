@@ -729,6 +729,8 @@ function M.init(opts)
 		end
 	end
 	_pointer.bind_fractions(_sqlite_path, _device_id)
+	-- Before the ledger starts: what a killed daemon left holds typed words.
+	_maintenance.sweep(identity and (options.metrics_dir or ConfigPaths.config("metrics")) .. "/by_device/" .. _device_id)
 	-- Verify the real device registration before any n-gram rewrite. A schema
 	-- can contain the word "linux" in an unrelated constraint and still reject
 	-- this OS; a failed transactional registration must leave keys untouched.
@@ -2478,7 +2480,7 @@ function M.set_enabled(enabled)
 		return false
 	end
 	_enabled = wanted
-	if not wanted then _live = new_live_tracker() end
+	if not wanted then _live = new_live_tracker(); _maintenance.sweep() end
 	settle_capture_policy()
 	Logger.debug(LOG, "Metrics collection: %s.", tostring(_enabled))
 	return true
@@ -2727,6 +2729,7 @@ function M.apply_configuration(candidate)
 	for index, app in ipairs(candidate.disabled_apps) do _disabled_list[index] = app end
 	_disabled_apps = exclusion_set(_disabled_list)
 	settle_capture_policy()
+	if not _enabled then _maintenance.sweep() end
 	Logger.debug(LOG, "Collector configuration applied without historical conversion.")
 	return true
 end
@@ -3578,6 +3581,11 @@ function M.get_ngrams(n)
 	return Metrics.get_ngrams(n)
 end
 
+--- Removes the files a stopped job left (metrics/engine/left_files.lua).
+function _maintenance.sweep(ledger)
+	return require("metrics.engine.left_files").sweep({ store = _sqlite_path, ledger = ledger })
+end
+
 --- Completes the dashboard request once, with its receipt.
 --- @param request table The owned request.
 --- @param success boolean Whether the operation committed.
@@ -3642,6 +3650,7 @@ function _maintenance.advance()
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
 				return _maintenance.finish(request, false)
 			end
+			if not _maintenance.sweep() then return _maintenance.finish(request, false) end
 			return _maintenance.finish(request, true)
 		end
 		local Maintenance = require("metrics.engine.maintenance")

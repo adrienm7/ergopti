@@ -752,6 +752,8 @@ local MODULES = {
 	"tests.unit.platform.focus.atspi.test_state_round_trips",
 	"tests.unit.platform.focus.atspi.test_text_automation_status",
 	"tests.unit.metrics.engine.privacy.test_paused_driver_records_no_keys",
+	"tests.unit.metrics.engine.privacy.test_left_files",
+	"tests.unit.metrics.engine.privacy.test_metrics_off_writes_nothing",
 	"tests.unit.metrics.engine.privacy.test_resident_text_identity",
 	"tests.unit.metrics.engine.aggregation.test_aggregate_walker_ngram_nine_families",
 	"tests.unit.metrics.engine.aggregation.test_aggregate_walker_streaks_layout_exists",
