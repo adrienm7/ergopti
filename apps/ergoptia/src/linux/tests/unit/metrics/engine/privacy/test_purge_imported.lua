@@ -34,7 +34,9 @@ end
 
 --- The ledger of another computer whose user purged the history.
 --- @param metrics_dir string
-local function purge_elsewhere(metrics_dir)
+--- @param instant string|nil UTC instant of the purge; far ahead by default.
+local function purge_elsewhere(metrics_dir, instant)
+	instant = instant or "2099-01-01 10:00:00.000"
 	local folder = metrics_dir .. "/by_device/" .. OTHER
 	assert(os.execute("mkdir -p '" .. folder .. "'"))
 	write(folder .. "/device.json", string.format('{"device_id":"%s","name":"Other","os":"linux",'
@@ -43,9 +45,29 @@ local function purge_elsewhere(metrics_dir)
 		.. "-- This file is APPEND-ONLY. Do not edit by hand.\nPRAGMA foreign_keys = OFF;\n"
 		.. "\n-- === ingest batch 2026-11-06 09:00:00 (offset 0 -> 1, 1 entry(ies)) ===\nBEGIN TRANSACTION;\n"
 		.. "INSERT OR IGNORE INTO events_system (device_id, id, ts, date, action, metadata_json) VALUES ('" .. OTHER
-		.. "', 1, '2099-01-01 10:00:00.000', '2099-01-01', 'metrics_purge', '{\"utc\":\"2099-01-01 10:00:00.000\"}');"
+		.. "', 1, '" .. instant .. "', '" .. instant:sub(1, 10) .. "', 'metrics_purge', '{\"utc\":\""
+		.. instant .. "\"}');"
 		.. "\nCOMMIT;\n")
 end
+
+--- Types characters a tenth of a second apart, the last one now.
+local function type_now(collector, chars)
+	local now = require("core.logger.engine.monotonic").now_ms()
+	for index, char in ipairs(chars) do
+		collector.on_keydown(char, now - (#chars - index) * 100, "editor")
+	end
+end
+
+--- What sqlite3 itself answers on the store.
+local function stored(path, query)
+	local pipe = assert(io.popen("sqlite3 '" .. path .. "' \"" .. query .. "\""))
+	local answer = pipe:read("*a")
+	pipe:close()
+	return answer
+end
+
+--- The sessions a crashed daemon would still be owed.
+local OPEN_SESSIONS = "SELECT value FROM meta WHERE key LIKE 'open_walk%';"
 
 --- Ticks the ledger as the daemon does until `done()` or the time is spent.
 local function tick(collector, done)
@@ -91,6 +113,31 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 			Monotonic.now_ms = real
 			assert(ok, failure)
 			helpers.assert_true(exists(saved), "the same purge removes nothing again")
+		end)
+	end)
+
+	Home.it("forgets the word still being typed when the purge arrived (purge-imported-word)", function()
+		Native.with(function(collector)
+			local metrics_dir, database = Home.path("metrics"), Home.fresh_db()
+			assert(collector.init(Home.options({ sqlite_path = database, metrics_dir = metrics_dir })))
+			require("tests.support.metrics.consent_fixture").enable(collector)
+			type_now(collector, { "s", "e", "c", "r" })
+			Native.flush(collector)
+			require("core.events.input_activity")._reset()
+			local generation = collector.purge_generation()
+			helpers.assert_true(stored(database, OPEN_SESSIONS):find("editor", 1, true) ~= nil, "a session is open")
+
+			purge_elsewhere(metrics_dir, os.date("!%Y-%m-%d %H:%M:%S.000", os.time() + 1))
+			helpers.assert_true(tick(collector, function() return collector.purge_generation() > generation end),
+				"the purge arrives")
+			helpers.assert_nil(stored(database, OPEN_SESSIONS):find("editor", 1, true),
+				"a daemon killed now would count the purged session again")
+			require("luv").sleep(2100)
+			type_now(collector, { "e", "t", " " })
+			Native.flush(collector)
+			local words = stored(database, "SELECT token FROM ngram_words ORDER BY token;")
+			helpers.assert_nil(words:find("secr", 1, true), "the purged letters are counted again: " .. words)
+			helpers.assert_true(words:find("et", 1, true) ~= nil, "what is typed after the purge is counted: " .. words)
 		end)
 	end)
 

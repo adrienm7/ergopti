@@ -717,10 +717,7 @@ function M.init(opts)
 	local sqlite_opened = open_called and open_result == true
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
-	DeviceLedger.reset(SqliteWriter, function()
-		_maintenance.purges = _maintenance.purges + 1
-		return M.clear_cache() and _maintenance.sweep()
-	end)
+	DeviceLedger.reset(SqliteWriter, function() return _maintenance.purged_elsewhere() end)
 	local identity = nil
 	if sqlite_opened then
 		local resolved, identity_or_reason = pcall(DeviceLedger.resolve, hostname, options.metrics_dir)
@@ -1968,14 +1965,9 @@ function M.forget_manifest()
 	return true
 end
 
---- The dashboard's reset control: the cached projection, and Ergopti Studio's
---- saved « My typing » read, derived from the same store (Windows retires both
---- on the same reset).
----
---- The reset clears the filters and expects the next payload to be a clean
---- rebuild. Linux answered nothing at all, so the button reset the page and
---- left the backend serving the same cached manifest it had before — the one
---- visible symptom being that a reset changed nothing.
+--- The dashboard's reset control: forgets the cached projection and Ergopti
+--- Studio's saved « My typing » read, so the next payload is a clean rebuild
+--- (Windows retires both on the same reset).
 --- @return boolean True once neither remains.
 function M.clear_cache()
 	if not M.forget_manifest() then return false end
@@ -3600,6 +3592,16 @@ end
 --- Removes the files a stopped job left (metrics/engine/left_files.lua).
 function _maintenance.sweep(ledger)
 	return require("metrics.engine.left_files").sweep({ store = _sqlite_path, ledger = ledger })
+end
+
+--- After another computer's purge: drops what is kept from before it (the open
+--- word and sessions, a return estimate). A flush under way would restore them.
+function _maintenance.purged_elsewhere()
+	if _flush_state or not SqliteWriter.upsert_open_walk(_device_id, "[]") then return false end
+	_maintenance.purges, _persisted_open_walk = _maintenance.purges + 1, "[]"
+	_walker_contexts, _recovered_walks = {}, nil
+	Roi.owner.discard(Roi.state)
+	return M.clear_cache() and _maintenance.sweep()
 end
 
 --- Completes the dashboard request once, with its receipt.
