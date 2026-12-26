@@ -630,6 +630,83 @@
 			"original": "64",
 			"replacement": "65",
 			"reason": "xor_bytes reads as many bytes as the 64-byte key has, so a 65th pad byte is never used (either pad)"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "local quote = sql:find(\"'\", from, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is one quote, which means the same searched as text or as a pattern"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if sql:byte(quote + 1) ~= 39 then return quote + 1 end",
+			"original": "sql:byte(quote + 1) ~= 39",
+			"replacement": "true",
+			"reason": "a doubled quote then ends one literal and opens the next, so both callers reach the same position"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "elseif sql:byte(found + 1) == 45 then",
+			"original": "+",
+			"replacement": "-",
+			"reason": "two dashes in a row are still found, at the second one, and the same line is skipped from it"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "local line = sql:find(\"\\n\", found, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is one newline, which means the same searched as text or as a pattern"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not at then return #sql + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a position past the end either way: the head read from it is empty, so no table is named"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "local line = sql:find(\"\\n\", at, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is one newline, which means the same searched as text or as a pattern"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not line then return #sql + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a position past the end either way: the head read from it is empty, so no table is named"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not open then return nil, \"unreadable row\" end",
+			"original": "nil, \"unreadable row\"",
+			"replacement": "nil",
+			"reason": "only a staged statement can lack a list here (convert and replace_value matched the \"(\"), and holds ignores the reason"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not open then return nil, \"unreadable row\" end",
+			"original": "\"unreadable row\"",
+			"replacement": "\"\"",
+			"reason": "only a staged statement can lack a list here (convert and replace_value matched the \"(\"), and holds ignores the reason"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if changed == 0 then return sql, 0, kept end",
+			"original": "changed == 0",
+			"replacement": "false",
+			"reason": "splicing nothing returns the statement itself, with the same counts"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(value) ~= \"string\" then value = tostring(value == nil and \"\" or value) end",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "converting a text to text gives the same text, so only the other types change either way"
 		}
 	]
 }

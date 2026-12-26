@@ -287,6 +287,37 @@ local function setup_cases()
 	end)
 end
 
+--- A typing row padded so that its column list opens at the given character.
+local function padded(at, text)
+	local prefix = "INSERT OR IGNORE INTO events_typing "
+	return (row(text):gsub("events_typing %(", "events_typing " .. string.rep(" ", at - #prefix - 1) .. "(", 1))
+end
+
+--- What a statement's head is read over, and the statements it does not name.
+local function head_cases()
+	helpers.it("(ledger-rewrite-edge) reads the head of a statement over 81 characters", function()
+		local within, beyond = padded(81), padded(82)
+		helpers.assert_eq(converted(within), { padded(81, sealed("clear")), 1, 0 })
+		helpers.assert_eq(converted(beyond), { false, "unsupported statement on events_typing", false })
+		helpers.assert_eq(Rewrite.holds(within, padded(81, sealed("clear")), cipher()), true)
+		helpers.assert_eq(Rewrite.holds(beyond, padded(82, sealed("clear")), cipher()), false)
+		local function upper(value) return value:upper() end
+		local replaced, changed = Rewrite.replace_value(within, "events_typing", "text", upper)
+		helpers.assert_eq({ replaced, changed }, { padded(81, "'CLEAR'"), 1 })
+		helpers.assert_eq({ Rewrite.replace_value(beyond, "events_typing", "text", upper) }, { beyond, 0, 0 })
+	end)
+
+	helpers.it("(ledger-rewrite-edge) refuses a sealed table read into another one", function()
+		helpers.assert_eq(converted("INSERT OR IGNORE INTO other SELECT * FROM events_typing;"),
+			{ false, "unsupported statement on events_typing", false })
+	end)
+
+	helpers.it("(ledger-rewrite-edge) holds nothing for a row of another table", function()
+		local other = "INSERT OR IGNORE INTO other (device_id, id) VALUES ('" .. DEVICE .. "', 1);"
+		helpers.assert_eq(Rewrite.holds(other, other, cipher()), false)
+	end)
+end
+
 --- Registers the contract with a driver's test helpers.
 --- @param test_helpers table Test helpers of the driver suite.
 function M.register(test_helpers)
@@ -298,6 +329,7 @@ function M.register(test_helpers)
 		conversion_cases()
 		holds_cases()
 		lost_row_cases()
+		head_cases()
 		replace_cases()
 		step_cases()
 		setup_cases()
