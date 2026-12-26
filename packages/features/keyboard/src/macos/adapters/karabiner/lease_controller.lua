@@ -2082,6 +2082,13 @@ local function start_generation(initial_paused, on_done)
 
 	Logger.start(LOG, "Starting Karabiner lease watchdog %s…", generation.token)
 	set_phase(generation, "starting")
+	-- The listener may have stopped this generation. That stop already answered
+	-- every caller, so a worker launched now would run with nobody owning it.
+	if generation.stop_requested then
+		Logger.info(LOG, "Karabiner lease watchdog %s not launched: stopped while its start was announced.",
+			generation.token)
+		return false
+	end
 	generation.launched_at = TimerScheduler.awake_time()
 	local worker_stderr = ""
 	local handle, helper_error = spawn_current_helper(
