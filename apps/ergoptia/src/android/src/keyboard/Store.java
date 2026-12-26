@@ -178,10 +178,20 @@ final class Store {
 		return d;
 	}
 
+	/** The file of an imported layout: its name in plain letters, and a sign of its own when some are of another script. */
+	static String id(String name) {
+		String plain = Words.fold(name);
+		return (
+			"own-" +
+			plain.replaceAll("[^a-z0-9]+", "-") +
+			(plain.matches("(?s).*[\\p{L}&&[^a-z]].*") ? "-" + Integer.toHexString(name.hashCode()) : "")
+		);
+	}
+
 	static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {
 		String s = new String(file, "UTF-8");
 		JSONObject o = s.trim().startsWith("{") ? json(s) : Keylayout.read(file);
-		String id = "own-" + Words.fold(o.getString("name")).replaceAll("[^a-z0-9]+", "-");
+		String id = id(o.getString("name"));
 		Layout.parse(id, o.toString());
 		write(new java.io.File(imported(c), id + ".json"), o.toString());
 		return id;
