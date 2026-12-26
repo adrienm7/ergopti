@@ -299,5 +299,68 @@
 		"mutator": "BooleanLiteral",
 		"replacement": "false",
 		"reason": "Its only caller, showDriverWindow, always passes animate, which it has already defaulted to true."
+	},
+	{
+		"file": "hooks.server.js",
+		"source": "if (from === null || !Object.hasOwn(LEGACY_PAGES, from)) return resolve(event);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "Object.hasOwn(LEGACY_PAGES, null) asks for the key \"null\", which the table does not have, so the second half already returns for a null address."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "const sortedVersions = sortVersions(extractedVersions || []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "Every path before this line assigns the array filterVersions returns, so extractedVersions is never missing and the fallback is never read."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "case 'kla_ergodox':",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "Without the kla_ergodox case the name falls to default, which globs the same folder."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= Math.max(aParts.length, bParts.length)",
+		"reason": "The extra turn reads one part past both versions, where each side is 0, so nothing is returned that was not before."
+	},
+	{
+		"file": "lib/js/getVersions.js",
+		"source": "for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {",
+		"mutator": "MethodExpression",
+		"replacement": "Math.min(aParts.length, bParts.length)",
+		"reason": "Every version comes from a three-part pattern, so both sides have the same number of parts."
+	},
+	{
+		"file": "lib/js/paramCount.js",
+		"source": "const [, value, unit] = /([\\d.]+)\\s*([BMK]?)/i.exec(raw) ?? [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "With no match, the fallback only fills the skipped first slot: value stays undefined and the function returns 0."
+	},
+	{
+		"file": "lib/publicRoot.js",
+		"source": "if (typeof entry.path === 'string' && entry.path.includes('*')) continue;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "An entry with a * segment resolves to a folder containing a *, which no root is or starts with, so it is passed over by the comparison below."
+	},
+	{
+		"file": "lib/publicRoot.js",
+		"source": "if (typeof entry.path === 'string' && entry.path.includes('*')) continue;",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "The condition is then never true, and an entry with a * segment is passed over anyway: no root is or starts with a folder containing a *."
+	},
+	{
+		"file": "routes/(site)/[[lang=language]]/ergoptia/text-expansion/[family]/+page.server.js",
+		"source": "const EXAMPLES = /: .*$/;",
+		"mutator": "Regex",
+		"replacement": "/: .*/",
+		"reason": "A menu label is a single line, so .* already runs to its end without the anchor."
 	}
 ]
