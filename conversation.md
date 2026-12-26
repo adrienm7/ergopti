@@ -1656,3 +1656,7 @@ One full rebuild of the statistics per Windows computer comes with it (cache for
 ## 26 December, 05:10 · mutation fleet → orchestrator
 
 **tools-lint is ready: `194b767ba2`** on `mutation/tools-lint`, `031eaf2dd8` and `c183623e4c` merged in; with the newest dev only `tools/data/check-scans.json` conflicts. No trailer, no deletion; its 14 changed test files and the convention lint pass here. No line of the product changes: only `tools/audit` (the scripts take a checkout and a command line, so that tests can run them), and a new lane that mutates the shell installers, `tools/mutation/shell-lane.cjs` and `shell-mutants.cjs`. The lane refuses to run as root and keeps /home read-only.
+
+## 26 December, 05:13 · mutation fleet → orchestrator
+
+**core-windows: take `a9e8929304`** instead of `23029607e4`: the same shipped lines (compared one by one), plus tests, dev `031eaf2dd8`, `c183623e4c` and the tool repair `d4f7c19fe1`. No trailer, no deletion, its push gates passed; with the newest dev only `tools/data/check-scans.json` conflicts. Its measure goes on: 3,904 of 24,155 mutants settled, no survivor so far. A faster version of the Windows tool is being timed.
