@@ -998,6 +998,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/test_magic_key_rules.ahk"] := true
 		Names["unit/hotstrings/test_user_hotstrings_native.ahk"] := true
 		Names["unit/hotstrings/ui/test_config_window_lists.ahk"] := true
+		Names["unit/hotstrings/ui/test_config_window_moments.ahk"] := true
 		Names["unit/hotstrings/ui/test_config_window_page.ahk"] := true
 		Names["unit/hotstrings/ui/test_config_window_values.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_drafts.ahk"] := true
@@ -2705,6 +2706,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/test_magic_key_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/test_user_hotstrings_native.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_config_window_lists.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_config_window_moments.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_config_window_page.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_config_window_values.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_drafts.ahk
