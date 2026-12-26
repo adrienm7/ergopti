@@ -164,6 +164,8 @@ final class Store {
 		java.io.FileOutputStream o = new java.io.FileOutputStream(f);
 		try {
 			o.write(s.getBytes("UTF-8"));
+			// On the disk before the file takes its name, or a phone that stops now would keep an empty one.
+			o.getFD().sync();
 		} finally {
 			o.close();
 		}
