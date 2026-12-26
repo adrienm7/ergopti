@@ -50,8 +50,7 @@ final class Center {
 	/** A row left free. */
 	private static final String NOTHING = "-";
 	/** Free space around the keys, and the least width worth drawing, in key units. */
-	private static final float MARGIN = .3f,
-		LEAST = .5f;
+	private static final float LEAST = .5f;
 	static final float LOWEST = .5f,
 		HIGHEST = 3;
 
@@ -107,14 +106,15 @@ final class Center {
 	}
 
 	/** How far apart the two halves must stand to hold these rows. */
-	static float gap(String s) {
+	/** The width of its rows, in keys; 0 when there is none. */
+	static float width(String s) {
 		float w = 0;
 		for (Row r : parse(s)) w = Math.max(w, r.width());
-		return w == 0 ? 0 : w + 2 * MARGIN;
+		return w;
 	}
 
 	/** Draws the rows from the top of the keyboard, each centered in the space its neighbors leave. */
-	static void draw(Board b, String s) {
+	static void draw(Board b, String s, float apart) {
 		List<Row> rows = parse(s);
 		float all = 0,
 			y = 0;
@@ -126,7 +126,7 @@ final class Center {
 		for (Row r : rows) {
 			float h = r.h * scale;
 			float[] free = free(halves, y, y + h);
-			float room = free[1] - free[0] - 2 * MARGIN,
+			float room = free[1] - free[0] - 2 * apart,
 				u = Math.min(1, room / r.width()),
 				x = (free[0] + free[1] - u * r.width()) / 2;
 			if (room >= LEAST) for (Bottom.Cell c : r.cells) {

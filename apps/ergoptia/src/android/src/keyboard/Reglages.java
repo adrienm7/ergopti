@@ -1044,10 +1044,19 @@ public final class Reglages
 			new String[] { "Au centre", "À gauche", "À droite" },
 			0
 		);
-		if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
+		if (!mode.center(prefs).isEmpty()) ui.slider(
+			"Marges des touches du milieu",
+			"",
+			"apart" + e,
+			mode.apart(prefs),
+			prefs.getInt("space", KeyboardView.SPACE),
+			150,
+			1
+		);
+		else if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
 		ui.slider("Marge sur les côtés", "", "side" + e, mode.side(prefs), 0, 80, 1);
 		ui.slider("Marge sous le clavier", "", "below" + e, 4, 0, 80, 1);
-		reset("height", "width", "hand", "gap", "side", "below");
+		reset("height", "width", "hand", "gap", "side", "below", "apart");
 	}
 
 	// ----- Theme -----

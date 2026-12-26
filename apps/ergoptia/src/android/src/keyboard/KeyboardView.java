@@ -519,6 +519,41 @@ final class KeyboardView extends View {
 		return r;
 	}
 
+	/** A key of the letters is never made narrower than this, in dp, by the margins of the middle. */
+	private static final int KEY_LEAST = 26;
+
+	/** The keys, their halves this far apart in key widths: on a whole keyboard, and on one of columns. */
+	private Board board(
+		SharedPreferences s,
+		Mode mode,
+		String shape,
+		boolean digits,
+		String row,
+		String last,
+		float whole,
+		float columns
+	) {
+		return padded()
+			? Pad.board(s, pad, order)
+			: sym
+				? Board.signs()
+				: compact
+					? Board.compact(
+							layout,
+							columns,
+							digits,
+							row,
+							last,
+							mode.middle(s),
+							mode.edge(s),
+							mode.zero(s),
+							mode.beyond(s)
+						)
+					: shape.equals("iso") || shape.equals("ansi")
+						? Board.iso(layout, whole, digits, row, shape.equals("ansi"), last.equals("hide"))
+						: Board.columns(layout, Store.board(getContext(), shape), columns, digits, row, last.equals("hide"));
+	}
+
 	private void build(int w) {
 		SharedPreferences s = prefs();
 		colors(s);
@@ -531,7 +566,6 @@ final class KeyboardView extends View {
 		bubble = s.getBoolean("bubble", true);
 		boolean digits = mode.digits(s);
 		String last = mode.last(s);
-		boolean hidden = last.equals("hide");
 		// Half the space between two keys already lies around each of them.
 		float margin = Math.max(0, mode.side(s) - s.getInt("space", SPACE) / 2f) * dp;
 		side = margin;
@@ -545,39 +579,24 @@ final class KeyboardView extends View {
 			hand = java.util.Arrays.asList(Pad.PLACES).indexOf(s.getString(Pad.PLACE, Pad.PLACES[0]));
 		}
 		String center = sym || padded ? "" : mode.center(s);
-		float least = Center.gap(center);
-		gap = Math.max(least, (cut * 15) / (1 - cut));
 		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + mode.row(s);
 		third = s.getString("third", THIRDS[0]);
-		board = padded
-			? Pad.board(s, pad, order)
-			: sym
-				? Board.signs()
-				: compact
-					? Board.compact(
-							layout,
-							Math.max(least, (cut * 12) / (1 - cut)),
-							digits,
-							row,
-							last,
-							mode.middle(s),
-							mode.edge(s),
-							mode.zero(s),
-							mode.beyond(s)
-						)
-					: shape.equals("iso") || shape.equals("ansi")
-						? Board.iso(layout, gap, digits, row, shape.equals("ansi"), hidden)
-						: Board.columns(
-								layout,
-								Store.board(getContext(), shape),
-								Math.max(least, (cut * 12) / (1 - cut)),
-								digits,
-								row,
-								hidden
-							);
-		if (!center.isEmpty()) Center.draw(board, center);
 		float all = w - 2 * side,
-			used = all * size;
+			used = all * size,
+			between = Center.width(center);
+		if (between == 0) {
+			gap = cut / (1 - cut);
+			board = board(s, mode, shape, digits, row, last, 15 * gap, 12 * gap);
+		} else {
+			// The margins of the keys in the middle are a length, whatever the width of the screen: the first board tells how
+			// many keys share the rest. On a narrower screen they give way before the keys get too small.
+			board = board(s, mode, shape, digits, row, last, between, between);
+			float apart = Math.max(0, mode.apart(s) - s.getInt("space", SPACE)) * dp;
+			apart = Math.min(apart, Math.max(0, (used - board.width * KEY_LEAST * dp) / 2));
+			float units = (apart * board.width) / (used - 2 * apart);
+			if (units > 0) board = board(s, mode, shape, digits, row, last, between + 2 * units, between + 2 * units);
+			Center.draw(board, center, units);
+		}
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
 		side += shiftX;
 		unit = used / board.width;

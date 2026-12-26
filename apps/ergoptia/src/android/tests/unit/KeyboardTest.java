@@ -684,6 +684,38 @@ public class KeyboardTest {
 		barEnds("bar_open");
 	}
 
+	/** The keys between the hands stand as far from them as two keys do, or as far as the user wants. */
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void middleApart() throws Exception {
+		start(1838);
+		float d = v.getResources().getDisplayMetrics().density;
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		for (int want : new int[] { -1, 0, 20, 60, 150 }) {
+			if (want >= 0) Store.prefs(k).edit().putInt("apartOpen", want).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "apart_" + want);
+			RectF five = new RectF(),
+				six = new RectF(),
+				left = new RectF(),
+				right = new RectF();
+			for (Board.Key q : ((Board) g("board")).keys)
+				if (q.y == 0) {
+					if ("5".equals(q.code)) box.invoke(v, q, five);
+					if ("6".equals(q.code)) box.invoke(v, q, six);
+					if (q.kind == Board.UNDO) box.invoke(v, q, left);
+					if (q.kind == Board.REDO) box.invoke(v, q, right);
+				}
+			float gap = Math.max(want < 0 ? KeyboardView.SPACE : want, KeyboardView.SPACE) * d;
+			Assert.assertEquals(left.left - five.right, six.left - right.right, 1);
+			if (want < 150) Assert.assertEquals("" + want, gap, left.left - five.right, 1);
+			Assert.assertTrue(five.width() >= 21 * d);
+			Assert.assertTrue(at("Minus").x + 1 <= ((Board) g("board")).width + .001f);
+		}
+	}
+
 	private void field(int type) throws Exception {
 		k.f.e.clear();
 		k.i.inputType = type;

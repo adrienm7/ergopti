@@ -19,7 +19,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.28.1** (emoji picker and clipboard manager included).
+- [ ] **Land the phone keyboard 0.29.0** (emoji picker and clipboard manager included).
 - [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
 - [ ] Keyboard: a long press on a suggestion forgets it for good.
 - [ ] Keyboard: create a hotstring from the keyboard: select a text, press the star key, choose the abbreviation.
@@ -30,6 +30,16 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] Keyboard: a layout and a set of aids remembered per application.
 - [ ] Keyboard: an optional row with Ctrl, Alt, Esc and Tab.
 - [ ] Keyboard: training: show the hotstring that would have served and the keys it saves.
+- [ ] **GIF and memes in the phone keyboard** (maintainer, 2026-12-26): a button beside the emojis, a search in as many
+      providers as possible, and one offered for the words typed (« Eddy Malou »). To decide first: the keyboard has no
+      access to the Internet today. An add-on app that alone goes online would keep it so. Each provider needs its key.
+- [ ] **Share more between the phone and the computers** (maintainer, 2026-12-26): only what is Android's own stays in
+      `apps/ergoptia/src/android`. To move into packages: the emoji list and its search, the clipboard rules, the shapes and
+      columns of the keyboard, the palettes, and the settings, described once as data and drawn by each system.
+- [ ] **Prepare the iOS keyboard** (maintainer, 2026-12-26): the word engine and the hotstrings are plain Java without
+      Android; try to translate them (J2ObjC) before writing them again in Swift, and replay the same recorded cases. Build
+      and test on the simulator in CI. Testing on an iPhone needs TestFlight, so an Apple developer account.
+- [ ] **Autofilled codes:** show the code of a message that Android offers to keyboards (inline suggestions, Android 11).
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.

@@ -65,6 +65,11 @@ enum Mode {
 		return p.getInt("side" + key, p.getInt("space", KeyboardView.SPACE));
 	}
 
+	/** What is left at both sides of the keys between the hands, in dp: the space between two keys until the user chooses. */
+	int apart(SharedPreferences p) {
+		return p.getInt("apart" + key, p.getInt("space", KeyboardView.SPACE));
+	}
+
 	/** The one a screen shows. */
 	static Mode now(SharedPreferences p, boolean wide) {
 		return !wide ? NARROW : p.getBoolean("whole", false) ? WHOLE : SPLIT;
