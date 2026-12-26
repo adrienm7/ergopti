@@ -875,6 +875,11 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_staged_files.ahk
 #Include unit/updater/engine/test_staged_files_debt.ahk
 #Include unit/updater/engine/test_updater_core_ends.ahk
+#Include unit/updater/engine/test_self_update_install.ahk
+#Include unit/updater/engine/test_self_update_handles.ahk
+#Include unit/updater/engine/test_self_update_schedule.ahk
+#Include unit/updater/engine/test_self_update_reports.ahk
+#Include unit/updater/engine/test_self_update_recovery.ahk
 #Include unit/updater/engine/test_config_restore_custody.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_source_run.ahk

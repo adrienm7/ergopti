@@ -2023,13 +2023,6 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/release_install.ahk",
-			"source": "global _ReleaseInstallTerminal := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "no failure is any value that is not an object: tried by asking for an action before any install"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/release_install.ahk",
 			"source": "global _ReleaseInstallOperation := 0",
 			"original": "0",
 			"replacement": "1",
@@ -2301,6 +2294,22 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterBalloon.ShowPending := false",
+			"original": "_UpdaterBalloon.ShowPending := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "only a balloon the updater owns is looked at, and owning one sets this mark again: tried an offer given up, another balloon, then a new offer"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterBalloon.ShowPending := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "only a balloon the updater owns is looked at, and owning one sets this mark again: tried an offer given up, another balloon, then a new offer"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "global _UpdaterStagingTransportCounter := 0",
 			"original": "0",
 			"replacement": "1",
@@ -2322,10 +2331,40 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterCurlCaptureRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with the first file that stays held"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterCurlCaptureRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with a timer that is refused, then accepted"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterCurlCaptureRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with files held twice in a row"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "global _UpdaterSwapCleanupDebtCounter := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterSwapCleanupRetryTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with the first handle that stays open"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2341,6 +2380,20 @@
 			"replacement": "2",
 			"occurrence": 1,
 			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (CandidatePath == \"\")",
+			"original": "(CandidatePath == \"\")",
+			"replacement": "(false)",
+			"reason": "an empty path is no recovery copy, so the next test clears it again and returns: tried with nothing left behind"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (CandidatePath == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path is no recovery copy, so the next test clears it again and returns: tried with nothing left behind"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2360,10 +2413,45 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "G.WVC := 0",
+			"original": "G.WVC := 0",
+			"replacement": "",
+			"reason": "closing the window looks for this name before it reads it: tried by closing an offer before its page exists"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "G.WVC := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "closing the window tries to close it and goes on when it cannot: tried by closing an offer before its page exists"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "G.Show(\"w740 AutoSize\")",
+			"original": "\"w740 AutoSize\"",
+			"replacement": "\"\"",
+			"reason": "AutoSize sets the size whatever width is asked, and a window shown first sizes itself: tried by measuring the window, 728 wide both ways"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if G.HasProp(\"WVSub\")",
+			"original": "G.HasProp(\"WVSub\")",
+			"replacement": "(true)",
+			"reason": "an empty value is put on a window about to be destroyed: tried by closing a window without a page"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "G.WVSub := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "only an object counts here, 0 and 1 are both none: tried by closing the offer with and without its page: the subscription is freed by either"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if G.HasProp(\"WVC\") && G.WVC",
+			"original": "G.HasProp(\"WVC\") && G.WVC",
+			"replacement": "(true)",
+			"reason": "the closing is tried and its failure ignored: tried by closing a window without a page"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2438,10 +2526,46 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the names are looked for, never their value: tried with a field written twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "_JsonParseValue(&Stdout, &Position, 1)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "the depth is only compared with the greatest allowed one, which JsonParse has already refused: tried with a report nested to the limit"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if StrCompare(Key, \"native_cleanup_debt\", true) == 0 {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the exact names of the fields are checked before: tried with the name in capitals, which is refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if StrCompare(Token, \"true\", true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the reader of the report refuses every other spelling before: tried with TRUE, which is refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "else if StrCompare(Token, \"false\", true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the reader of the report refuses every other spelling before: tried with False, which is refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "NativeDebt := false",
+			"original": "NativeDebt := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "it is still false there, as it was when the reading began: tried with false in the report"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2477,6 +2601,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "a missing field reads as a value none of the admitted ones equals, 0 or 1: tried with a report without that field"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Resources[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the names are looked for, never their value: tried with the seven names and with others"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2591,6 +2722,13 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "it is read only by the start of a worker, and without it a canceled start fails in silence as well: tried by canceling once the worker is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "Capture := 0",
 			"original": "0",
 			"replacement": "1",
@@ -2613,11 +2751,32 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "throw Error(\"Curl capture allocation crossed transaction retirement.\")",
+			"original": "\"Curl capture allocation crossed transaction retirement.\"",
+			"replacement": "\"\"",
+			"reason": "a download that is over never becomes the current one again, so these words are never logged: tried by canceling while its files are made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 11,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if IsObject(Capture)",
+			"original": "IsObject(Capture)",
+			"replacement": "(true)",
+			"reason": "retiring what is no capture does nothing and answers true: tried with a signed size of 0, refused before any file is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if IsObject(Capture)",
+			"original": "IsObject(Capture)",
+			"replacement": "(false)",
+			"reason": "retiring what is no capture does nothing and answers true: tried with a signed size of 0, refused before any file is made"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2641,6 +2800,20 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "any number below 0 is no percentage yet, and the first one shown differs from it: tried from the first byte"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Received := 0",
+			"original": "Received := 0",
+			"replacement": "",
+			"reason": "the reading sets it or the function returns: tried with bytes received and with a reading that fails"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Received := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reading sets it or the function returns: tried with bytes received and with a reading that fails"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2691,10 +2864,32 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if IsObject(Worker)",
+			"original": "IsObject(Worker)",
+			"replacement": "(true)",
+			"reason": "the end is tried and its failure ignored: tried by canceling an update without a worker"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (Owner is Map)",
+			"original": "(Owner is Map)",
+			"replacement": "(true)",
+			"reason": "closing what is no swap does nothing and answers true: tried by canceling an update without a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "_Updater_RequestMayPublish(Request, true, 0, true)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a request or an install without a second listener"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "NotifyFn := 0, CancelFn := _Updater_CancelSelfUpdateTransaction, ExpectedEpoch := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object is called to tell the user, 0 and 1 are both none: tried with a deadline the watch meets"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2754,6 +2949,22 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_CancelSelfUpdateTransaction(\"Staging completion lacked its original install observation.\", false, false, StagingEpoch)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "no install reaches this end without its record, and only the redraw of the tray row would differ: tried by taking the record away from a started download"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)",
+			"original": "!_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)",
+			"replacement": "(false)",
+			"occurrence": 12,
+			"reason": "the two steps below ask the same question themselves: tried by canceling once the swap has started, followed by a window and not"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "_UpdaterSwapCleanupDebtCounter += 1",
 			"original": "1",
 			"replacement": "2",
@@ -2801,6 +3012,14 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !Handle",
+			"original": "!Handle",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "no handle makes no debt, and the debt number 0 that is then drained does not exist: tried by closing 0"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -2809,11 +3028,26 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterSwapCleanupRetryTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried by trying the kept handles again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 27,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if Pending",
+			"original": "Pending",
+			"replacement": "(true)",
+			"reason": "the timer is asked for only when a handle is owed, by that function itself: tried with no handle left"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2903,11 +3137,67 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a worker created and one refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a worker created and one refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a command line read back whole"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a command line read back whole"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the command line and its end mark are written over it, and nothing is read past them: tried with a command line read back whole"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "StartupInfo := Buffer(A_PtrSize == 8 ? 104 : 68, 0)",
+			"original": "68",
+			"replacement": "69",
+			"reason": "only a 32-bit process reads this size: tried on the 64-bit one, whose record is 104 bytes long"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "Owner[\"ProcessInfo\"] := 0",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "LocalHandles[Name] := 0",
+			"original": "LocalHandles[Name] := 0",
+			"replacement": "",
+			"reason": "no step after this one can fail, so the list is never closed: tried with a worker created, and with one canceled just before"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "LocalHandles[Name] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no step after this one can fail, so the list is never closed: tried with a worker created, and with one canceled just before"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -2962,6 +3252,22 @@
 			"original": "++",
 			"replacement": "--",
 			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (Claimed is Map)",
+			"original": "(Claimed is Map)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "closing what is no swap does nothing and answers true: tried by closing no swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (Claimed is Map)",
+			"original": "(Claimed is Map)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "closing what is no swap does nothing and answers true: tried by canceling a swap while its worker starts"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -3096,6 +3402,13 @@
 			"replacement": "\"\"",
 			"occurrence": 46,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !InvocationPublished",
+			"original": "!InvocationPublished",
+			"replacement": "(true)",
+			"reason": "a refused exit ends the thread that asked for it, so nothing after it runs: tried with an exit refused and with one not asked"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",

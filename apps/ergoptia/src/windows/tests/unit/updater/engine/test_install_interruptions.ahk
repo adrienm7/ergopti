@@ -141,7 +141,7 @@ _TIIN_Started() {
 		AssertEqual("show:v9.9.9,update:50", _TDCO_LastWindow(), "half of the signed size is half of the download")
 		_Updater_CancelSelfUpdateTransaction("test", false)
 		Tiny := {Url: "https://example.invalid/x", Digest: "", Size: 1}
-		UpdaterDoubles_With([[_Updater_FindAsset, (*) => Tiny]], () => _TIAD_Try(Install, UpdaterInstall_Release()))
+		UpdaterDoubles_With([[_Updater_FindAsset, (*) => Tiny], [AssetSignature_AllowsInstall, (*) => true]], () => _TIAD_Try(Install, UpdaterInstall_Release()))
 		AssertEqual(true, Install.Result, "any size above zero can be followed")
 		_Updater_CancelSelfUpdateTransaction("test", false)
 		Install.Starts := false
