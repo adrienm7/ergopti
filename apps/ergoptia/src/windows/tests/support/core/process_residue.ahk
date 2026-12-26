@@ -13,11 +13,12 @@
 ; What nobody owns is simply put back before each test: the files the driver
 ; refuses to write until it restarts, the navigation layer, the submenus waiting
 ; for their rows, the registered hotstrings, an expansion the next Backspace would
-; undo, the time of the last key, the application in front, the one the metrics
-; time and the counts they have not written, the log's level and the lines it holds
-; back, the prediction on screen, the pollers of finished child processes, a warm-up
-; to ask again, the open latency frames, the hotstring categories a menu build added
-; and the owners of the keyboard output.
+; undo, the keyboard asked for a held modifier, the time of the last key, the
+; application in front, the one the metrics time and the counts they have not
+; written, the log's level and the lines it holds back, the prediction on screen, the
+; pollers of finished child processes, a warm-up to ask again, the open latency
+; frames, the hotstring categories a menu build added and the owners of the keyboard
+; output.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -76,7 +77,8 @@ ProcessStatePutBack() {
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_Ollama_WarmupRetryFn
 	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
-	static MinLevel := LOGGER_MIN_LEVEL
+	global _PrefixModifierIsDown
+	static MinLevel := LOGGER_MIN_LEVEL, ModifierIsDown := _PrefixModifierIsDown
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
 	; tests of configuration writes in some orders, the first one far away.
@@ -90,6 +92,8 @@ ProcessStatePutBack() {
 	HSE_RegistryClear()
 	HSE_Undoable := ""
 	_PrefixIdleForgotten := 0
+	; A test answers in place of the keyboard, and the next one read its keys as held.
+	_PrefixModifierIsDown := ModifierIsDown
 	; The key of an earlier test would read as a pause, which starts a new word.
 	_PrefixLastKeyTick := ""
 	; The logger withholds a line equal to a recent one: a test that expects its line

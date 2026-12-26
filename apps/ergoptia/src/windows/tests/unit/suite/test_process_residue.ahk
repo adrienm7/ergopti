@@ -63,7 +63,7 @@ _TPR_UnownedStateIsPutBack() {
 	global LayerEnabled, _ConfigBootReadFailed, _FLAT_HOTSTRING_V1_CATS, _V1CatToV2CatMap, _LegacyTopCategoryMap
 	global _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
-	global _LLM_AcceptInProgress, _Stub_LlmTooltipText
+	global _LLM_AcceptInProgress, _Stub_LlmTooltipText, _PrefixModifierIsDown
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
@@ -79,7 +79,9 @@ _TPR_UnownedStateIsPutBack() {
 	HotPath_Now()
 	_SR_TreeEnsurePoller(), _SR_EnsurePoller()
 	_LLM_Ollama_WarmupRetryFn := () => 0
+	Asked := _PrefixModifierIsDown, _PrefixModifierIsDown := (*) => true
 	ProcessStatePutBack()
+	Assert(_PrefixModifierIsDown == Asked, "the keyboard is asked for a held modifier again")
 	AssertEqual(Categories, _FLAT_HOTSTRING_V1_CATS.Length, "the categories a menu build added are gone")
 	AssertFalse(_V1CatToV2CatMap.Has("Residue") || _LegacyTopCategoryMap.Has("Residue"), "from the three tables")
 	AssertFalse(_LLM_NavEventOwnerStarted, "no keyboard owner is left started")
