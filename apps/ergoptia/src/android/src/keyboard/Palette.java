@@ -111,6 +111,42 @@ final class Palette {
 		BELOW_LIGHT = .16f;
 	private static final float LIGHTEST = .35f;
 	/** How much of the accent the Enter key takes, in percent. */
+	/** The color of Enter: a shade of the theme, so that the accent is left to ★ and to what is on. */
+	static final String ENTER = "enterColor";
+	static final String[] ENTERS = { "soft", "lighter", "pale", "neon", "deep", "accent" },
+		ENTER_NAMES = {
+			"Couleur du thème, douce",
+			"Couleur du thème, un peu plus claire que les touches",
+			"Couleur du thème, pâle",
+			"Couleur du thème, néon",
+			"Couleur du thème, profonde",
+			"Couleur d’accent",
+		};
+	/** The saturation and the brightness of each shade; on a light theme it is darker, to stand out as much. */
+	private static final float[][] ENTER_SHADES = {
+		{ .5f, .72f },
+		{ .5f, .48f },
+		{ .12f, .93f },
+		{ .8f, .88f },
+		{ .82f, .5f },
+	};
+	private static final float ENTER_BY_DAY = .66f;
+
+	/** The shade of Enter; a theme without a hue gives a gray. */
+	private int entering(String name) {
+		int i = java.util.Arrays.asList(ENTERS).indexOf(name);
+		if (i < 0 || i >= ENTER_SHADES.length) return deep;
+		float[] hsv = new float[3];
+		boolean day = luminance(back) > .18;
+		Color.colorToHSV(day ? back : key, hsv);
+		boolean gray = hsv[1] < .12f;
+		return Color.HSVToColor(new float[] {
+			hsv[0],
+			gray ? hsv[1] : ENTER_SHADES[i][0],
+			ENTER_SHADES[i][1] * (day ? ENTER_BY_DAY : 1),
+		});
+	}
+
 	static final int VIVID = 100,
 		VIVID_LEAST = 20;
 	/** Ready-made sets of the user's own colors: background, keys, accent. */
@@ -195,7 +231,7 @@ final class Palette {
 		p.accent = accent;
 		p.accentInk = ink(accent);
 		p.deep = readable(accent, WHITE, DEEP);
-		p.vivid = mix(p.key, p.deep, s.getInt("vivid", VIVID) / 100f);
+		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", VIVID) / 100f);
 		p.pale = mix(WHITE, accent, .1f);
 		p.paleInk = readable(accent, p.pale, TEXT);
 		int enter = mix(p.key, accent, .32f);

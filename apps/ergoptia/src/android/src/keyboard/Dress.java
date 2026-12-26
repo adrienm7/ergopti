@@ -5,7 +5,7 @@ final class Dress {
 
 	static final String[] STYLES = { "glow", "quiet", "gradient", "floating", "plain" };
 	static final String[] STYLE_NAMES = {
-		"Lueur : ★ pâle, Entrée profonde, le reste teinté",
+		"Lueur : ★ pâle, Entrée en couleur, le reste teinté",
 		"Discret : icônes en couleur, fond des lettres",
 		"Dégradé : l’accent monte vers la droite",
 		"Flottant : icônes sans touche, pastilles rondes",

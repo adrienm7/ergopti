@@ -1040,12 +1040,21 @@ public final class Reglages
 	private void theme() {
 		ui.card("Thème");
 		themes();
-		ui.card("Accent", "Une seule couleur ; ★, Entrée, touches mortes et réglages en prennent des teintes.");
+		ui.card("Accent", "Une seule couleur ; ★, couches actives, touches mortes et réglages en prennent des teintes.");
 		if (!Palette.dynamic(prefs)) {
 			accents();
 			color("Autre couleur d’accent", "cHot", picture.colors.accent);
 		}
-		ui.slider("Force de l’accent sur Entrée", " %", "vivid", Palette.VIVID, Palette.VIVID_LEAST, 100, 1);
+		ui.choice(
+			"Couleur d’Entrée",
+			"L’accent reste à ★ et aux couches actives",
+			Palette.ENTER,
+			Palette.ENTERS,
+			Palette.ENTER_NAMES,
+			Palette.ENTERS[0],
+			null
+		);
+		ui.slider("Force de la couleur d’Entrée", " %", "vivid", Palette.VIVID, Palette.VIVID_LEAST, 100, 1);
 		if (!Palette.theme(prefs).equals("custom")) ui.slider(
 			"Teinte des touches de commande",
 			"",

@@ -641,6 +641,32 @@ public class KeyboardTest {
 		eq("la maisno est");
 	}
 
+	/** Enter wears the hue of the theme and stays readable; ★ and what is on keep the accent. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void enterColor() throws Exception {
+		start(1170);
+		for (String s : Palette.ENTERS) {
+			Store.prefs(k).edit().putString(Palette.ENTER, s).commit();
+			for (String theme : new String[] { Palette.theme(Store.prefs(k)), "dark", "light" }) {
+				Palette p = Palette.of(k, theme);
+				Dress d = Dress.of(Dress.STYLES[0], p, Board.ENTER, 1, false);
+				Assert.assertTrue(s + theme, Palette.contrast(d.ink, d.fill) >= Palette.SIGN);
+				Assert.assertTrue(s + theme, Palette.contrast(d.fill, p.key) >= 1.3);
+				Assert.assertEquals(p.deep, Dress.of(Dress.STYLES[0], p, Board.SHIFT, 0, true).fill);
+				if (theme.equals("dark") || theme.equals("light") || s.equals("accent")) continue;
+				float[] a = new float[3],
+					b = new float[3];
+				android.graphics.Color.colorToHSV(p.key, a);
+				android.graphics.Color.colorToHSV(d.fill, b);
+				Assert.assertEquals(s, a[0], b[0], 6);
+			}
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "enter_" + s);
+		}
+	}
+
 	/** The line around a key is lighter on a dark theme and darker on a light one, unless the settings say otherwise. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
