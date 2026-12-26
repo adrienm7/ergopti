@@ -405,4 +405,23 @@ public class GuardTest {
 		Assert.assertTrue(clips().all.isEmpty());
 		Assert.assertTrue(new Clips(t.k, t.k).all.isEmpty());
 	}
+
+	/** A list that cannot be read is not quoted in the log, and costs none of the screenshots. */
+	@Test
+	public void brokenListsAreNeitherToldNorPunished() throws Exception {
+		field(TEXT, 0);
+		clips().add(screenshot(), "image/png");
+		String name = clips().all.get(0).picture;
+		Store.write(Clips.file(t.k), "[[1,0,\"texte discret\"");
+		Store.write(Learned.file(t.k), "{\"words\":{\"mot discret\"");
+		Clips again = new Clips(t.k, t.k);
+		new Learned(t.k);
+		StringBuilder log = new StringBuilder();
+		for (ShadowLog.LogItem i : ShadowLog.getLogsForTag("Clavier")) log.append(i.msg).append(i.throwable);
+		Assert.assertTrue(log.toString(), log.toString().contains("unreadable"));
+		Assert.assertFalse(log.toString(), log.toString().contains("discret"));
+		Assert.assertEquals(1, again.all.size());
+		Assert.assertEquals(name, again.all.get(0).picture);
+		Assert.assertTrue(again.picture(again.all.get(0)).exists());
+	}
 }
