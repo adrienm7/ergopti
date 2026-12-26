@@ -327,6 +327,42 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
+			"file": "bench/metrics-windows.cjs",
+			"line": 57,
+			"column": 2,
+			"mutator": "MethodExpression",
+			"source": "values.slice().sort((a, b) => a - b)[Math.floor((values.length - 1) / 2)];",
+			"replacement": "values",
+			"reason": "The array sorted is a fresh one made by the caller's map."
+		},
+		{
+			"file": "bench/metrics-windows.cjs",
+			"line": 70,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "const file = path.join(root, name.replace(/^\\/demo\\//, '/'));",
+			"replacement": "\"\"",
+			"reason": "path.join gives the same path with or without the leading slash."
+		},
+		{
+			"file": "bench/metrics-windows.cjs",
+			"line": 159,
+			"column": 15,
+			"mutator": "UpdateOperator",
+			"source": "if (worse) slower++;",
+			"replacement": "slower--",
+			"reason": "The count is only used as true or false, and a negative count is as true."
+		},
+		{
+			"file": "bench/metrics-windows.cjs",
+			"line": 193,
+			"column": 45,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(data, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "The folder was made by this run, so it exists when removed."
+		},
+		{
 			"file": "build/bench-hotstring.cjs",
 			"line": 135,
 			"column": 45,
@@ -1153,6 +1189,42 @@
 			"source": "const data = JSON.parse(fs.readFileSync(RECIPIENT_LIBRARIES, 'utf8'));",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/compact-bundle-sources.cjs",
+			"line": 47,
+			"column": 51,
+			"mutator": "Regex",
+			"source": "const breaks = source.slice(start, end).replace(/[^\\n]+/g, '') || ' ';",
+			"replacement": "/[^\\n]/g",
+			"reason": "Removing runs or single characters other than newlines leaves the same newlines."
+		},
+		{
+			"file": "build/compact-bundle-sources.cjs",
+			"line": 66,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (between !== null && /^[ \\t]*\\n[ \\t]*$/.test(between)) block.push(comment);",
+			"replacement": "true",
+			"reason": "The pattern does not match the word null."
+		},
+		{
+			"file": "build/compact-bundle-sources.cjs",
+			"line": 95,
+			"column": 39,
+			"mutator": "Regex",
+			"source": "const comments = [...source.matchAll(/^[ \\t]*#.*$/gm)].map((match) => ({",
+			"replacement": "/^[ \\t]*#.*/gm",
+			"reason": "The greedy dot already ends at the line end."
+		},
+		{
+			"file": "build/compact-bundle-sources.cjs",
+			"line": 128,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "const files = JSON.parse(fs.readFileSync(0, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "An empty encoding returns a Buffer, which JSON.parse decodes as UTF-8."
 		},
 		{
 			"file": "build/compact-lua-payload.cjs",
@@ -3450,6 +3522,15 @@
 			"reason": "without a match the method and name stay undefined with either fallback"
 		},
 		{
+			"file": "dev/lib/ahk-used-config.cjs",
+			"line": 30,
+			"column": 16,
+			"mutator": "StringLiteral",
+			"source": "let section = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "Lines before the first header belong to no used section under either value."
+		},
+		{
 			"file": "dev/measure-issue-url-limits.cjs",
 			"line": 37,
 			"column": 86,
@@ -3676,12 +3757,39 @@
 		},
 		{
 			"file": "dev/verify-analyser-scores.cjs",
+			"line": 470,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "line",
+			"replacement": "line",
+			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
 			"line": 472,
 			"column": 11,
 			"mutator": "Regex",
 			"source": ".split(/\\s+/)",
 			"replacement": "/\\s/",
 			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 479,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "line",
+			"replacement": "line",
+			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 479,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "line",
+			"replacement": "line.trim().split(/\\s+/)",
+			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
 		},
 		{
 			"file": "dev/verify-analyser-scores.cjs",
@@ -3754,6 +3862,24 @@
 			"source": ".map((f) => Object.assign({ file: f }, genkeyLayout(path.join(data, 'layouts', f))))",
 			"replacement": "{}",
 			"reason": "Only the layout and usable fields of these entries are read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 553,
+			"column": 43,
+			"mutator": "Regex",
+			"source": "for (const m of run(['rank']).matchAll(/^(.*?)\\s+(-?[0-9.]+)\\s*$/gm))",
+			"replacement": "/(.*?)\\s+(-?[0-9.]+)\\s*$/gm",
+			"reason": "matchAll starts each line at its start, and the name is trimmed, so the anchor and a single space before the number change nothing."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 553,
+			"column": 43,
+			"mutator": "Regex",
+			"source": "for (const m of run(['rank']).matchAll(/^(.*?)\\s+(-?[0-9.]+)\\s*$/gm))",
+			"replacement": "/^(.*?)\\s(-?[0-9.]+)\\s*$/gm",
+			"reason": "matchAll starts each line at its start, and the name is trimmed, so the anchor and a single space before the number change nothing."
 		},
 		{
 			"file": "dev/verify-analyser-scores.cjs",
@@ -3979,6 +4105,186 @@
 			"source": "if (i >= 3) row[name] = Number(cells[i]);",
 			"replacement": "true",
 			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "false",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "false",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "false",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "(typeof raw !== 'string' || raw.length === 0) && raw.length > 1024",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "typeof raw !== 'string' && raw.length === 0",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 33,
+			"mutator": "ConditionalExpression",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "false",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 53,
+			"mutator": "ConditionalExpression",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "false",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 16,
+			"column": 53,
+			"mutator": "EqualityOperator",
+			"source": "if (typeof raw !== 'string' || raw.length === 0 || raw.length > 1024) return null;",
+			"replacement": "raw.length >= 1024",
+			"reason": "Only the canonical text of three 32-bit integers passes the comparison below, which is a short non-empty string."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 19,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!value || Array.isArray(value) || value.version !== 1) return null;",
+			"replacement": "false",
+			"reason": "A null, an array or another version never re-serialises to the canonical text with version 1."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 19,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!value || Array.isArray(value) || value.version !== 1) return null;",
+			"replacement": "false",
+			"reason": "A null, an array or another version never re-serialises to the canonical text with version 1."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 19,
+			"column": 7,
+			"mutator": "LogicalOperator",
+			"source": "if (!value || Array.isArray(value) || value.version !== 1) return null;",
+			"replacement": "!value && Array.isArray(value)",
+			"reason": "A null, an array or another version never re-serialises to the canonical text with version 1."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 19,
+			"column": 7,
+			"mutator": "LogicalOperator",
+			"source": "if (!value || Array.isArray(value) || value.version !== 1) return null;",
+			"replacement": "(!value || Array.isArray(value)) && value.version !== 1",
+			"reason": "A null, an array or another version never re-serialises to the canonical text with version 1."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 19,
+			"column": 41,
+			"mutator": "ConditionalExpression",
+			"source": "if (!value || Array.isArray(value) || value.version !== 1) return null;",
+			"replacement": "false",
+			"reason": "A null, an array or another version never re-serialises to the canonical text with version 1."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 30,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "typeof item !== 'number' ||",
+			"replacement": "false",
+			"reason": "Math.floor returns a number, so a value of another type is never equal to it, and an infinity fails a bound."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 30,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "typeof item !== 'number' ||",
+			"replacement": "false",
+			"reason": "Math.floor returns a number, so a value of another type is never equal to it, and an infinity fails a bound."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 30,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "typeof item !== 'number' ||",
+			"replacement": "typeof item !== 'number' && !isFinite(item)",
+			"reason": "Math.floor returns a number, so a value of another type is never equal to it, and an infinity fails a bound."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 71,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "typeof value !== 'number' ||",
+			"replacement": "false",
+			"reason": "Math.floor returns a number, so a value of another type is never equal to it, and an infinity fails a bound."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 71,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "typeof value !== 'number' ||",
+			"replacement": "false",
+			"reason": "Math.floor returns a number, so a value of another type is never equal to it, and an infinity fails a bound."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 71,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "typeof value !== 'number' ||",
+			"replacement": "typeof value !== 'number' && !isFinite(value)",
+			"reason": "Math.floor returns a number, so a value of another type is never equal to it, and an infinity fails a bound."
+		},
+		{
+			"file": "diagnostics/apple_shortcuts_probe/discover.js",
+			"line": 103,
+			"column": 4,
+			"mutator": "ConditionalExpression",
+			"source": "typeof code !== 'number' ||",
+			"replacement": "false",
+			"reason": "A status that is not a number is never equal to its own floor."
 		},
 		{
 			"file": "diagnostics/item36_xctest_evidence.cjs",
@@ -4441,6 +4747,15 @@
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 78,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (Object.hasOwn(METHODS, opening[1])) {",
+			"replacement": "true",
+			"reason": "An unknown suite can never close as the open one, so it is refused either way."
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
 			"line": 80,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -4609,6 +4924,15 @@
 			"source": "active === null &&",
 			"replacement": "true",
 			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 126,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "opened.size === Object.keys(METHODS).length &&",
+			"replacement": "true",
+			"reason": "Every suite must open for all its cases to start, which the case counts require."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -6348,6 +6672,159 @@
 			"reason": "the only catch prints one fixed line"
 		},
 		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 52,
+			"column": 19,
+			"mutator": "BooleanLiteral",
+			"source": "let rootPassed = false;",
+			"replacement": "true",
+			"reason": "The flag is only read after a root finish line, which assigns it."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 73,
+			"column": 22,
+			"mutator": "Regex",
+			"source": "const diagnostic = /^(.+\\.swift):(\\d+)(?::\\d+)?: (?:fatal )?error: (.+)$/.exec(line);",
+			"replacement": "/^(.+\\.swift):(\\d+)(?::\\d+)?: (?:fatal )?error: (.+)/",
+			"reason": "The greedy group already runs to the end of the line."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 180,
+			"column": 31,
+			"mutator": "ConditionalExpression",
+			"source": "if (state !== 'running' || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "A case still open at the root finish is refused by the final open-case check and by the completion check."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 190,
+			"column": 26,
+			"mutator": "BooleanLiteral",
+			"source": "if (!count) invalid = true;",
+			"replacement": "false",
+			"reason": "Without a count line no summary exists, which the next condition refuses."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 210,
+			"column": 31,
+			"mutator": "ConditionalExpression",
+			"source": "if (state !== 'running' || active !== null || starts.has(start[1])) invalid = true;",
+			"replacement": "false",
+			"reason": "A second open case or a terminal outside the root leaves a case unmatched, which the other frame checks refuse."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 214,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (state !== 'running' || active !== terminal[1] || terminals.has(terminal[1]))",
+			"replacement": "false",
+			"reason": "A second open case or a terminal outside the root leaves a case unmatched, which the other frame checks refuse."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 224,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "state !== 'after' ||",
+			"replacement": "false",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 225,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "active !== null ||",
+			"replacement": "false",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 226,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "summary === null ||",
+			"replacement": "false",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 227,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "summary.tests === 0 ||",
+			"replacement": "false",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 228,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size !== summary.tests ||",
+			"replacement": "false",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 229,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "terminals.size !== summary.tests ||",
+			"replacement": "false",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 230,
+			"column": 3,
+			"mutator": "ArrayDeclaration",
+			"source": "[...starts].some((name) => !terminals.has(name)) ||",
+			"replacement": "[]",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 230,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "[...starts].some((name) => !terminals.has(name)) ||",
+			"replacement": "[...starts].every(name => !terminals.has(name))",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 230,
+			"column": 20,
+			"mutator": "ArrowFunction",
+			"source": "[...starts].some((name) => !terminals.has(name)) ||",
+			"replacement": "() => undefined",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 234,
+			"column": 58,
+			"mutator": "ConditionalExpression",
+			"source": "(rootResult === 'passed' && (summary.failures !== 0 || failed !== 0 || script !== 0)) ||",
+			"replacement": "false",
+			"reason": "Each of these final conditions is implied by the others and the frame checks above; a run of no case names no archive case."
+		},
+		{
+			"file": "diagnostics/swift_xctest_evidence.cjs",
+			"line": 292,
+			"column": 41,
+			"mutator": "StringLiteral",
+			"source": "for (const receipt of archiveOutcomes('', script, tee)) log(archiveAnnotation(receipt));",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "Neither the empty text nor the placeholder holds a frame, so both report unavailable."
+		},
+		{
 			"file": "diagnostics/tis_evidence_transport.cjs",
 			"line": 13,
 			"column": 25,
@@ -6490,6 +6967,15 @@
 			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1);",
 			"replacement": "row.message !== 0x100",
 			"reason": "with exactly two edges, one of each message is the only way both counts are one"
+		},
+		{
+			"file": "diagnostics/windows_group7_trace.cjs",
+			"line": 291,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x101).length, 1);",
+			"replacement": "row.message !== 0x101",
+			"reason": "Of the two edges, one is the key-down by the line above, so counting the other ones gives the same number."
 		},
 		{
 			"file": "site-seo/cli.js",
