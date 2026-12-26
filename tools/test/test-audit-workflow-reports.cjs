@@ -59,9 +59,10 @@ function commandLine(fixture) {
 	assert.throws(() => run(fixture, 'preflight'), { message: 'preflight requires --scope' });
 	assert.throws(() => run(fixture, 'extract'), { message: 'extract requires --id' });
 	assert.throws(() => run(fixture, 'preflight', '--scope', 'linux'), /scope must be/);
+	// Git's own words follow, in the host's language.
 	assert.throws(
 		() => Workflow.run(['preflight', '--scope', 'ahk', '--root', path.join(fixture.root, '.git')]),
-		/git rev-parse --show-toplevel failed: fatal: /
+		/git rev-parse --show-toplevel failed: [^\n]+/
 	);
 	fs.mkdirSync(path.join(fixture.root, 'sub'));
 	assert.throws(

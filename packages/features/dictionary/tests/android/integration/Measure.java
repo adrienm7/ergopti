@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 /**
@@ -76,12 +77,12 @@ public final class Measure {
 	}
 
 	private static String percent(double part, double whole) {
-		return String.format("%.1f", 100 * part / whole);
+		return String.format(Locale.ROOT, "%.1f", 100 * part / whole);
 	}
 
 	private static String times(List<Long> nanos) {
 		Collections.sort(nanos);
-		return String.format("median %.2f ms, 99 %% under %.2f ms", nanos.get(nanos.size() / 2) / NANOS_PER_MILLI,
+		return String.format(Locale.ROOT, "median %.2f ms, 99 %% under %.2f ms", nanos.get(nanos.size() / 2) / NANOS_PER_MILLI,
 			nanos.get(nanos.size() * 99 / 100) / NANOS_PER_MILLI);
 	}
 

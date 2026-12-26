@@ -196,7 +196,8 @@ async function refusals(repo) {
 	repo.write(planted.census, JSON.stringify(lost));
 	await assert.rejects(
 		reconcile(repo, ['--census', census]),
-		/git diff [0-9a-f]+ failed \(128\): fatal: /
+		// Git's own words are translated; the object it refuses is not.
+		/git diff [0-9a-f]+ failed \(128\): [^\n]*f{40}/
 	);
 }
 
