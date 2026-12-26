@@ -11,7 +11,7 @@
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
   </queries>
-  <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:supportsRtl="true">
+  <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:dataExtractionRules="@xml/transfer" android:supportsRtl="true">
     <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
