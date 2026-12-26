@@ -189,6 +189,28 @@ public class Bench {
 		}
 	};
 
+	private static final int KNOWN_WORDS = 3000,
+		KNOWN_PAIRS = 6000;
+
+	/** A user of long standing: as many learned words and pairs as the keyboard keeps. */
+	private void experienced() throws Exception {
+		android.content.Context app = org.robolectric.RuntimeEnvironment.getApplication();
+		String all = Store.asset(app, "words/fr-context.txt");
+		String[] listed = all.substring(all.indexOf("\n@words\n") + 8, all.indexOf("\n@pairs\n")).split("[\\n: ]");
+		org.json.JSONObject words = new org.json.JSONObject(),
+			pairs = new org.json.JSONObject();
+		String before = "bonjour";
+		for (int i = 0; words.length() < KNOWN_WORDS || pairs.length() < KNOWN_PAIRS; i++) {
+			String w = listed[i];
+			if (w.length() < 3 || !Character.isLowerCase(w.charAt(0))) continue;
+			org.json.JSONArray use = new org.json.JSONArray().put(1 + (i % 7)).put(20000 + (i % 100));
+			if (words.length() < KNOWN_WORDS) words.put(w, use);
+			if (pairs.length() < KNOWN_PAIRS) pairs.put(before + " " + w, use);
+			before = w;
+		}
+		Store.write(Learned.file(app), new org.json.JSONObject().put("words", words).put("pairs", pairs).toString());
+	}
+
 	private void create() {
 		step("1 service created", () -> service = Robolectric.buildService(Service.class).create().get());
 		service.text = new Field(new View(service));
@@ -284,6 +306,7 @@ public class Bench {
 
 	@Test
 	public void measure() throws Exception {
+		experienced();
 		for (int i = 0; i < COLD; i++) {
 			create();
 			show(i == 0 ? " (process just started)" : " (new view)");
@@ -326,6 +349,7 @@ public class Bench {
 
 	/** The bar answers the text of the application, even when the application changed it by itself. */
 	private void followsTheApplication() throws Exception {
+		Learned.clear(service);
 		create();
 		show(" (new view)");
 		words();
@@ -351,7 +375,8 @@ public class Bench {
 
 	/** What stays in memory for the words and for the hotstrings. */
 	private void memory() throws Exception {
-		Learned learned = new Learned(service);
+		java.util.concurrent.Future<Learned> learned = Learned.reading(service);
+		Store.waited(learned);
 		used();
 		long before = used();
 		final Predictor[] p = { new Predictor(service) };

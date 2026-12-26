@@ -19,7 +19,6 @@ import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 /** The keyboard Android shows in every application. */
@@ -63,7 +62,7 @@ public class Clavier
 	private long lastAt;
 	private Captures captures;
 	private Clips clips;
-	private Learned learned;
+	private Future<Learned> learnedWords;
 	private Dictee dictee;
 	private Lecture lecture;
 	private Predictor words;
@@ -77,7 +76,7 @@ public class Clavier
 		captures = new Captures(this, this);
 		readEmojis();
 		clips = new Clips(this, this);
-		learned = new Learned(this);
+		learnedWords = Learned.reading(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
 		words = new Predictor(this);
@@ -107,7 +106,7 @@ public class Clavier
 			if (key != null && key.startsWith("words")) words();
 			if ("clipDays".equals(key)) clips.save();
 			if (LEARNED.equals(key)) {
-				learned = new Learned(this);
+				learnedWords = Learned.reading(this);
 				words();
 			}
 			if (
@@ -140,13 +139,12 @@ public class Clavier
 
 	/** The hotstrings, waited for when a word needs them while they are still being read. */
 	private Hotstrings hot() {
-		try {
-			return hotstrings.get();
-		} catch (InterruptedException e) {
-			throw new IllegalStateException("hotstrings", e);
-		} catch (ExecutionException e) {
-			throw new IllegalStateException("hotstrings", e);
-		}
+		return Store.waited(hotstrings);
+	}
+
+	/** The learned words, waited for in the same way. */
+	private Learned learned() {
+		return Store.waited(learnedWords);
 	}
 
 	private void refresh() {
@@ -289,7 +287,7 @@ public class Clavier
 		selected.stop();
 		if (autofills != null) autofills.clear();
 		remember();
-		learned.save();
+		if (learnedWords.isDone()) learned().save();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
 		view.listening = false;
@@ -875,7 +873,7 @@ public class Clavier
 			if (t.starred()) l.add(t);
 			else later.add(t);
 		}
-		for (final String s : learned.suggest(Learned.last(w), most))
+		for (final String s : learned().suggest(Learned.last(w), most))
 			if (!words.lacksAccents(s)) l.add(
 				new Word(s) {
 					public void run() {
@@ -883,7 +881,7 @@ public class Clavier
 					}
 				}
 			);
-		if (w.isEmpty()) for (final String s : learned.next(before(), most))
+		if (w.isEmpty() && !before().isEmpty()) for (final String s : learned().next(before(), most))
 			l.add(
 				new Word(s) {
 					public void run() {
@@ -899,7 +897,7 @@ public class Clavier
 			final int typed = words.word(b).length();
 			int left = fills ? Math.max(most, FULL - l.size()) : most;
 			for (final String s : words.suggest(b, fills ? FULL : most + SPARE))
-				if (learned.offers(s) && !offered(l, s) && left-- > 0) l.add(
+				if (learned().offers(s) && !offered(l, s) && left-- > 0) l.add(
 					new Word(s) {
 						public void run() {
 							take(typed, s);
@@ -987,7 +985,7 @@ public class Clavier
 			}
 		);
 		for (final String x : words.alternatives(b + a.substring(0, n), 2 * most))
-			if (!x.equals(typed) && learned.offers(x)) l.add(
+			if (!x.equals(typed) && learned().offers(x)) l.add(
 				new Word(x) {
 					public void run() {
 						instead(head.length(), right, x);
@@ -1027,7 +1025,7 @@ public class Clavier
 		l.add(
 			new Tip("", "Oublier « " + s + " »", null) {
 				public void run() {
-					learned.ban(s);
+					learned().ban(s);
 					words.forget(s);
 					tips();
 				}
@@ -1047,7 +1045,7 @@ public class Clavier
 	/** What a finished word should have been, unless the user sent that word away; or null. */
 	private String mended(String before) {
 		String s = words.correct(before);
-		return s == null || !learned.offers(s) ? null : s;
+		return s == null || !learned().offers(s) ? null : s;
 	}
 
 	/** As many suggestions as the widest bar shows. */
@@ -1096,7 +1094,7 @@ public class Clavier
 		String w = words.word(before);
 		if (!knownWords || !plain || w.isEmpty() || refused.contains(w)) return "";
 		// Typed often, but only because its accents were never given back.
-		if (learned.owns(w) && !words.lacksAccents(w)) return "";
+		if (learned().owns(w) && !words.lacksAccents(w)) return "";
 		int at = before.length() - w.length();
 		// Part of a code, of an address or of a path: not a word.
 		if (
@@ -1148,17 +1146,17 @@ public class Clavier
 
 	/** Remembers the word that ends a text. */
 	private void learn(String before) {
-		learned.typed(before);
+		learned().typed(before);
 		String w = Learned.last(before);
 		String start = before.substring(0, before.length() - w.length());
-		if (learned.takes(w) && (words.starts(start) || w.equals(Hotstrings.lower(w)))) words.learn(start, w);
+		if (learned().takes(w) && (words.starts(start) || w.equals(Hotstrings.lower(w)))) words.learn(start, w);
 	}
 
 	/** Keeps a word as it was typed, and lets it be learned. */
 	private void refuse(String w) {
 		refused.add(w);
 		if (!learns) return;
-		learned.keep(w);
+		learned().keep(w);
 		words.keep(w);
 	}
 
@@ -1192,7 +1190,7 @@ public class Clavier
 		String how = Store.prefs(this).getString(Learned.TAKE, Learned.TAKES[0]);
 		if (!(how.equals("star") && ch.equals(Hotstrings.MAGIC)) && !(how.equals("space") && ch.equals(" "))) return false;
 		String w = Learned.last(before);
-		List<String> l = learned.suggest(w, 1);
+		List<String> l = learned().suggest(w, 1);
 		if (l.isEmpty() || (how.equals("space") && known(w))) return false;
 		Hotstrings.Edit e = new Hotstrings.Edit();
 		e.insert = l.get(0) + (ch.equals(" ") ? ch : "");
@@ -1220,7 +1218,7 @@ public class Clavier
 	/** Reads the dictionaries again, for the languages the user chose. */
 	private void words() {
 		words.load(
-			learned,
+			learnedWords,
 			new Runnable() {
 				public void run() {
 					if (view == null) return;
