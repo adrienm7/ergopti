@@ -1285,11 +1285,16 @@ public final class Reglages
 	}
 
 	private void key(final Web.Source s) {
+		// A field goes in the current column: the window needs one of its own, or the page keeps the field.
+		LinearLayout v = new LinearLayout(this);
+		v.setOrientation(LinearLayout.VERTICAL);
+		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
+		ui.begin(v);
 		final EditText t = ui.field("Clé " + s.name, false);
 		t.setText(prefs.getString(Web.KEY + s.key, ""));
 		new AlertDialog.Builder(this)
 			.setTitle("Clé " + s.name)
-			.setView(t)
+			.setView(v)
 			.setPositiveButton(
 				"Enregistrer",
 				new DialogInterface.OnClickListener() {
