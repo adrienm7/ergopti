@@ -1289,6 +1289,94 @@
 			"cmd": "node",
 			"args": ["tools/test/test-editor-package.cjs"],
 			"repro": "npm run test:editor-package"
+		},
+		{
+			"id": "mutation-import-adapters-a-alfred",
+			"ordinal": 1203,
+			"name": "Reading an Alfred collection keeps each field and option, translates every placeholder and lists what is lost.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-alfred.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-alfred"
+		},
+		{
+			"id": "mutation-import-plan-apply",
+			"ordinal": 1204,
+			"name": "The import plan files each row, applies each resolution and undoes without losing a user row.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-plan-apply.cjs"],
+			"repro": "npm run test:mutation-import-plan-apply"
+		},
+		{
+			"id": "mutation-import-readers-rtf",
+			"ordinal": 1205,
+			"name": "The RTF flattener keeps the line breaks and characters macOS and Windows writers put in a body.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-readers-rtf.cjs"],
+			"repro": "npm run test:mutation-import-readers-rtf"
+		},
+		{
+			"id": "mutation-import-wizard-ways-in",
+			"ordinal": 1206,
+			"name": "The import dialog opens as a labeled dialog with its ways in and the detected tools, and closing it writes nothing.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-wizard-ways-in.cjs"],
+			"repro": "npm run test:mutation-import-wizard-ways-in"
+		},
+		{
+			"id": "mutation-import-adapters-b-autohotkey",
+			"ordinal": 1207,
+			"name": "An imported AutoHotkey script keeps its hotstring options, escapes, keys and chords, and lists what the application cannot reproduce.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-b-autohotkey.cjs"],
+			"repro": "npm run test:mutation-import-adapters-b-autohotkey"
+		},
+		{
+			"id": "mutation-import-adapters-b-autohotkey-send",
+			"ordinal": 1208,
+			"name": "An imported AutoHotkey replacement types its backtick escapes, key names, literal braces and chords.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-b-autohotkey-send.cjs"],
+			"repro": "npm run test:mutation-import-adapters-b-autohotkey-send"
+		},
+		{
+			"id": "mutation-palette-search",
+			"ordinal": 1209,
+			"name": "The hotstring palette search looks for a word in the trigger, the text, the keywords and the category, lists an exact trigger first and offers the category pills.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-search.cjs"],
+			"repro": "npm run test:mutation-palette-search"
+		},
+		{
+			"id": "mutation-palette-keys",
+			"ordinal": 1210,
+			"name": "The hotstring palette moves its active result with the arrow, page and edge keys, walks the past searches and inserts with Enter or Space.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-keys.cjs"],
+			"repro": "npm run test:mutation-palette-keys"
+		},
+		{
+			"id": "mutation-palette-digits",
+			"ordinal": 1211,
+			"name": "The modifier with a digit inserts one of the first nine palette results and the keycaps show the keys of the layout.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-digits.cjs"],
+			"repro": "npm run test:mutation-palette-digits"
+		},
+		{
+			"id": "mutation-palette-pause",
+			"ordinal": 1212,
+			"name": "While the hotstring palette shows the pause command, no key opens or inserts a result it does not list.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-pause.cjs"],
+			"repro": "npm run test:mutation-palette-pause"
+		},
+		{
+			"id": "mutation-import-plan-diagnose",
+			"ordinal": 1213,
+			"name": "The report on an unrecognized file lists a bounded set of key paths and element names, and no value.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-plan-diagnose.cjs"],
+			"repro": "npm run test:mutation-import-plan-diagnose"
 		}
 	]
 }
