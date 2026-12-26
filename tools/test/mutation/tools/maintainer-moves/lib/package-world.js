@@ -161,4 +161,4 @@ function world(t, { moved, more, fake, extra, drop = [] } = {}) {
 	return repo;
 }
 
-export { APP, ENGINE, FRENCH, LINT, PKG, PREPARED, README, SHARED, move, world };
+export { APP, ENGINE, PKG, PREPARED, SHARED, move, world };

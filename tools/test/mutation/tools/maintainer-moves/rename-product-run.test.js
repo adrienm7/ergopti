@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 
-import { json, manifestOf, repository } from './lib/repo.js';
+import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
 import learn from '../../../lib/learn-content-check.cjs';
 import prints from '../../../lib/learn-translation-check.cjs';
 
@@ -166,17 +166,11 @@ test('a step that fails stops the rename and is named', (t) => {
 	}
 });
 
-/** Runs a rename that must be refused and proves that nothing changed. */
+/** Refuses a rename in one test's repository. */
 function refused(t, args, message, { prepare = () => {}, ...options } = {}) {
 	const repo = world(t, options);
 	prepare(repo);
-	const before = repo.snapshot();
-	const status = repo.status();
-	const run = repo.run(SCRIPT, [...args, '--apply']);
-	assert.equal(run.status, 1, run.stdout);
-	assert.match(run.stderr, message);
-	assert.deepEqual(repo.snapshot(), before);
-	assert.deepEqual(repo.status(), status);
+	assertRefused(repo, SCRIPT, [...args, '--apply'], message);
 }
 
 test('uncommitted work refuses the rename', (t) => {
