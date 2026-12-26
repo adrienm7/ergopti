@@ -60,16 +60,16 @@ test('a dead key, an action, a chord and a disabled key are said in words', asyn
 		applyMapping(page, kind, fields);
 		return spoken(page, 'Tab').split('. ')[1];
 	};
-	assert.equal(said('dead_key', { '#le-dead': 's2_currency' }), 'base dead key s2_currency');
-	assert.equal(said('action', { '#le-action': 'arrow_up' }), 'base ↑ Arrow Up');
-	assert.equal(said('key', { '#le-send-key': 'F1' }), 'base F1');
-	assert.equal(said('text', { '#le-text': 'ab' }), 'base ab');
+	assert.equal(said('dead_key', { '#le-dead': 's2_currency' }), 'Base dead key s2_currency');
+	assert.equal(said('action', { '#le-action': 'arrow_up' }), 'Base ↑ Arrow Up');
+	assert.equal(said('key', { '#le-send-key': 'F1' }), 'Base F1');
+	assert.equal(said('text', { '#le-text': 'ab' }), 'Base ab');
 });
 
 test('a disabled key is drawn crossed out and said disabled', async () => {
 	const page = await onKey('Tab');
 	applyMapping(page, 'disabled');
-	assert.equal(spoken(page, 'Tab').endsWith('base disabled'), true);
+	assert.equal(spoken(page, 'Tab').endsWith('Base disabled'), true);
 	assert.equal(tooltip(page, 'Tab'), 'Tab: ⊘');
 	assert.equal(classes(page, 'Tab').includes('le-mapped'), true);
 });
@@ -82,7 +82,7 @@ test('a dead key typing nothing alone is drawn with its name', async () => {
 	await page.selectKey('Tab');
 	applyMapping(page, 'dead_key', { '#le-dead': 'silent' });
 	assert.equal(tooltip(page, 'Tab'), 'Tab: silent');
-	assert.equal(spoken(page, 'Tab').endsWith('base dead key silent'), true);
+	assert.equal(spoken(page, 'Tab').endsWith('Base dead key silent'), true);
 });
 
 // ====================================
