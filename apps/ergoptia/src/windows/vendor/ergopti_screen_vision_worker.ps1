@@ -15,7 +15,7 @@
 #    native/ergopti_screen_vision_*.cs, and one OCR engine is created once, so
 #    a 700 ms tick pays neither again. Nothing is compiled at run time: a
 #    runtime compiler stage in the bundle is what antivirus engines score
-#    (tools/ci/windows-exe-av-surface.json), so framework assemblies are
+#    (tools/ci/security/windows-exe-av-surface.json), so framework assemblies are
 #    loaded by strong name as well.
 # 2. A folder protocol: the driver writes <id>.req.json into a private queue
 #    folder and reads <id>.res.json, each written beside and then renamed, so a

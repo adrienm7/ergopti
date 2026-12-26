@@ -26,7 +26,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-windows-keyboard-layout.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-windows-keyboard-layout.cjs`;
 const DATA = `${repoPath('{ergoptia.shared}')}/layouts/data`;
 const LAYOUT = `${repoPath('{layouts.registry}')}/demo`;
 const GENERATOR = `${repoPath('{generator}')}/src/common`;

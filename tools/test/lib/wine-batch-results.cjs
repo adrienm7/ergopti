@@ -14,7 +14,7 @@
 
 const ledger = require('./ahk-wine-ledger.cjs');
 const { NOT_EXECUTED_MARKER } = require('../validate-ahk-suite-manifest.cjs');
-const { windowsTestName } = require('../../lib/driver-tests.cjs');
+const { windowsTestName } = require('../../lib/drivers/driver-tests.cjs');
 
 const E2E_RUNNER = 'e2e/run_e2e.ahk';
 // The slowest passing test, a real encrypted file exchange, took 160 s on a loaded

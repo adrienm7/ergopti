@@ -13,9 +13,9 @@ import path from 'node:path';
 import url from 'node:url';
 import * as toml from 'smol-toml';
 
-import ConfigTemplate from '../../../../../lib/config-template-projection.cjs';
+import ConfigTemplate from '../../../../../lib/features/config-template-projection.cjs';
 import luaText from '../../../../../lib/lua-literal.cjs';
-import familyRule from '../../../../../lib/feature-family-rule.cjs';
+import familyRule from '../../../../../lib/features/feature-family-rule.cjs';
 import { FAKE_BUILD, fakeConsole, fakeTextFs, loadScript } from './load-script.js';
 
 const NAME = 'build-features-manifest.js';

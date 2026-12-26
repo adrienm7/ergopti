@@ -44,7 +44,7 @@ from local_github import HOSTS, NEW_TAG, NEW_VERSION, command, prepare_github, s
 from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
 sys.path.append(str(repo_root()))
-from tools.lib.git_bash import bash_executable  # noqa: E402
+from tools.lib.host.git_bash import bash_executable  # noqa: E402
 
 STAMP = "_shared/build_stamp.txt"
 SYSTEM_CERTIFICATES = Path("/etc/ssl/certs/ca-certificates.crt")

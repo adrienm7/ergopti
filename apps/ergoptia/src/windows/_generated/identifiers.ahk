@@ -8,7 +8,7 @@
 ; DESCRIPTION:
 ; The application file names, bundle ids, service labels, external hosts and
 ; field report names, and the catalogue shown for a system language without
-; one. A misspelt name fails at the first access. Hosts are bare names: build a
+; one. A misspelled name fails at the first access. Hosts are bare names: build a
 ; URL as "https://" . Identifiers.Hosts.GITHUB . "/...".
 ; ==============================================================================
 

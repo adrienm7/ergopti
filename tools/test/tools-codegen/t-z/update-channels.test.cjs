@@ -13,7 +13,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const PRODUCTS = require('../../../lib/products.cjs').manifest;
+const PRODUCTS = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
@@ -25,7 +25,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-update-channels.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-update-channels.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${SHARED}/updater/data/channels.json`;
 const MATCHER = `${SHARED}/ui/update_channels.js`;

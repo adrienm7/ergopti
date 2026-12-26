@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { withSandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-menu-row-order.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/menu/codegen-menu-row-order.cjs`;
 const SOURCE = `${repoPath('{ergoptia.shared}')}/menu/data/row_order.json`;
 const LUA = `${repoPath('{ergoptia.shared}')}/menu/engine/_generated/row_order_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/menu_row_order.ahk`;
@@ -30,7 +30,7 @@ function generate(rules, body) {
 				SCRIPT,
 				`${repoPath('{tools.lib}')}/paths.cjs`,
 				`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-				`${repoPath('{tools.lib}')}/text-escape.cjs`,
+				`${repoPath('{tools.lib}')}/text/text-escape.cjs`,
 				'manifest/paths.json'
 			],
 			files: {

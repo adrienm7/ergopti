@@ -18,7 +18,7 @@ reçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.
   (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session
   que gère autour d’elle le gestionnaire Linux.
 - **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par
-  le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.
+  le chargeur de référence `tools/lib/layouts/keymap-layers.cjs`, et le nombre de répétitions des pilotes.
 - **La touche de répétition et la touche magique** : la répétition au milieu d’un mot (`po★` donne
   `poo`) et le caractère magique par défaut de chaque famille de dispositions.
 

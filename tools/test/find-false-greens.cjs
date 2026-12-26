@@ -30,7 +30,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 

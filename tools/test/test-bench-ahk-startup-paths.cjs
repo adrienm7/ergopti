@@ -47,7 +47,7 @@ const Report = require('../dev/ahk/ahk-reload-report.cjs');
 const Trace = require('../dev/ahk/ahk-reload-trace.cjs');
 const { usedConfiguration } = require('../dev/lib/ahk-used-config.cjs');
 const Profile = require('../dev/lib/ahk-boot-profile.cjs');
-const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
+const { mergeIncludes } = require('../lib/drivers/ahk-include-merge.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
 const { pathsFile, logDir } = benchmarkFixturePaths(fixture);

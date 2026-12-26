@@ -29,7 +29,7 @@ drift and pins what the conversion may do:
   silently; a Caps Lock that is neither "none" nor "like Shift" is refused.
 
 The MSKLC source of the same layout, for a maintainer who wants to open it in MSKLC
-or KbdEdit, is a build output: `node tools/codegen/codegen-windows-keyboard-layout.cjs
+or KbdEdit, is a build output: `node tools/codegen/layouts/codegen-windows-keyboard-layout.cjs
 --klc <folder>` writes `kbdergop.klc` there (UTF-16LE, CRLF, as MSKLC reads it).
 
 ## DLLs: built, never tracked

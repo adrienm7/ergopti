@@ -21,7 +21,7 @@ const {
 	memoizeBySource,
 	stripComments,
 	scriptTokens
-} = require('../lib/script-source.cjs');
+} = require('../lib/drivers/script-source.cjs');
 
 /** The code tokens of a text, each as [kind initial, value, start, end]. */
 const read = (source, extension) =>

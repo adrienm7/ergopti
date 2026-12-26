@@ -49,7 +49,7 @@ const CONFIG_SCHEMA_PATH = appPath(
 	'config.schema.json'
 );
 const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
-const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'codegen-value-schema.cjs');
+const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'settings/codegen-value-schema.cjs');
 const LOCALE_COUNT = 21;
 
 const FILES = [

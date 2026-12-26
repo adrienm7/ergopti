@@ -108,7 +108,7 @@ if (
 ) {
 	errors.push(
 		`sync-private-ahk.js: public file must be apps/ergoptia/src/windows/${identifiers.app.ahk}, ` +
-			'named through app.ahk of tools/lib/identifiers.cjs.'
+			'named through app.ahk of tools/lib/product/identifiers.cjs.'
 	);
 }
 

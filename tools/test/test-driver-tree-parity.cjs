@@ -44,8 +44,8 @@ const fs = require('fs');
 const path = require('path');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
 const { rel: repoRel } = require('#paths');
-const { trackedUnder } = require('../lib/driver-files.cjs');
-const { runnerPath } = require('../lib/driver-tests.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['macos', 'windows', 'linux'];

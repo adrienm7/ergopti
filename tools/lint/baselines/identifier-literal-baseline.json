@@ -77,7 +77,7 @@
 		"tools/dev/field-report/machine/macos-field-diagnostics.sh": {
 			"engine_bundle": 1
 		},
-		"tools/lib/menu-native-startup-binding.cjs": {
+		"tools/lib/menu/menu-native-startup-binding.cjs": {
 			"app_file_name": 1
 		},
 		"tools/rtk/bootstrap.ps1": {

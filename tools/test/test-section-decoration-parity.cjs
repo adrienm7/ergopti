@@ -30,7 +30,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -105,7 +105,7 @@ function generated(label, file, pattern) {
 	console.log(`  ${ok ? PASS_SYMBOL : FAIL_SYMBOL}  ${label}`);
 	if (!ok)
 		console.log(
-			`       Violation: ${file} is stale; run tools/codegen/codegen-menu-section-header.cjs`
+			`       Violation: ${file} is stale; run tools/codegen/menu/codegen-menu-section-header.cjs`
 		);
 }
 generated(

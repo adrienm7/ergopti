@@ -16,7 +16,7 @@ C’est aussi le cas des listes de mots de la couche des dictionnaires. Le corpu
 listes de fréquences de mots et des tables de comptage, chacun avec sa source et sa licence. Le
 comptage et la notation reviennent au moteur d’analyse ; la liste des corpus intégrés proposés à
 l’utilisateur (`packages/layout/layouts/src/common/data/analysis/corpora.json`) et les tables générées
-(`tools/codegen/codegen-layout-analysis-data-js.cjs`) restent du côté du Lab.
+(`tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`) restent du côté du Lab.
 
 Le site publie ce dossier à l’URL `corpus/`, et les applications téléchargent un
 texte du corpus du Studio à partir du dossier parent, sur GitHub. Le chemin d’un

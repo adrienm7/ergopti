@@ -28,8 +28,8 @@ case "$suite" in
 	*) echo 'Unknown distribution suite: unit or integration.' >&2; exit 64 ;;
 esac
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-image="$(node "$repo_root/tools/ci/linux-install-matrix.cjs" distro "$distro" image)"
-prep="$(node "$repo_root/tools/ci/linux-install-matrix.cjs" distro "$distro" prep)"
+image="$(node "$repo_root/tools/ci/scope/linux-install-matrix.cjs" distro "$distro" image)"
+prep="$(node "$repo_root/tools/ci/scope/linux-install-matrix.cjs" distro "$distro" prep)"
 
 # The preparation runs under sh: a minimal image may have no bash before it.
 # shellcheck disable=SC2086

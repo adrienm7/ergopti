@@ -24,13 +24,13 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { shared } = require('../lib/paths.cjs');
-const availability = require('../lib/menu-row-availability.cjs');
+const availability = require('../lib/menu/menu-row-availability.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const manifest = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));

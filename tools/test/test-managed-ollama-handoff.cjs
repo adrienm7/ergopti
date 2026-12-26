@@ -25,9 +25,9 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const YAML = require('yaml');
-const Handoff = require('../ci/managed-ollama-handoff.cjs');
-const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
-const { roleLot } = require('../ci/macos-stage-roles.cjs');
+const Handoff = require('../ci/release/managed-ollama-handoff.cjs');
+const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
+const { roleLot } = require('../ci/verdicts/macos-stage-roles.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const CONTRACT_PATH = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
@@ -637,7 +637,7 @@ const download = names.indexOf('Receive both source-qualified native producer in
 assert.ok(awaiting > 0 && download === awaiting + 1, 'the build waits right before downloading');
 assert.equal(
 	build.steps[awaiting].run,
-	`node ${repoPaths.rel('tools.ci')}/managed-ollama-reuse.cjs await-qualified`
+	`node ${repoPaths.rel('tools.ci')}/release/managed-ollama-reuse.cjs await-qualified`
 );
 assert.equal(build.steps[awaiting].env.GITHUB_TOKEN, '${{ github.token }}');
 assert.equal(build.steps[awaiting].id, 'qualified-inputs');

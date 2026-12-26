@@ -9,9 +9,9 @@ acceptance or registration that the repository does not show.
 
 ## 1. What the build now measures
 
-`node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources apps/ergoptia/src/windows]
+`node tools/ci/security/windows-exe-av-surface.cjs [--breakdown] [--sources apps/ergoptia/src/windows]
 [--record counts.json] <ErgoptiPlus.exe>` reads the compiled script and the bundled files out of
-the exe. Policy: `tools/ci/windows-exe-av-surface.json` (test: `tools/test/test-windows-exe-av-surface.cjs`).
+the exe. Policy: `tools/ci/security/windows-exe-av-surface.json` (test: `tools/test/test-windows-exe-av-surface.cjs`).
 Every family is either forbidden (zero today) or held at a ceiling equal to its last measurement,
 so any growth fails the Windows build. CI writes the record (exe SHA-256, size, Authenticode
 state, every count) to the job summary and to the artifact `ergoptiplus-av-surface-<run>-<attempt>`

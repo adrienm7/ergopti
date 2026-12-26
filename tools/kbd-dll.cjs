@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { kbdDll, kbdSource, windowsBuild } = require('./lib/generator.cjs');
+const { kbdDll, kbdSource, windowsBuild } = require('./lib/layouts/generator.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { fromKlc } = kbdDll('klc.cjs');
@@ -31,7 +31,7 @@ const { readDll } = kbdDll('reader.cjs');
 const { compareLayout } = kbdDll('compare.cjs');
 const KbdSource = kbdSource;
 const { buildInstaller } = windowsBuild('installer.cjs');
-const { loadLayoutSource } = require('./lib/layout-source.cjs');
+const { loadLayoutSource } = require('./lib/layouts/layout-source.cjs');
 
 /**
  * The model of an input file: a .klc is read, a layout source (.toml) is

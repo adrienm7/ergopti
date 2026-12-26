@@ -9,8 +9,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
-const { stripComments } = require('../lib/script-source.cjs');
-const { keptPath } = require('../lib/driver-tests.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
+const { keptPath } = require('../lib/drivers/driver-tests.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const runner = fs.readFileSync(path.join(__dirname, 'run-windows-native-desktop.ps1'), 'utf8');

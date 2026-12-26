@@ -13,15 +13,15 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const MANIFEST = require('../../../lib/products.cjs').manifest;
+const MANIFEST = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
-const { bashExecutable } = require('../../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-identifiers.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-identifiers.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${SHARED}/core/text/data/identifiers.json`;
 const OUT = {
@@ -89,7 +89,7 @@ const PRODUCTS = {
 const COPIES = [
 	SCRIPT,
 	`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-	`${repoPath('{tools.lib}')}/products.cjs`,
+	`${repoPath('{tools.lib}')}/product/products.cjs`,
 	`${repoPath('{tools.lib}')}/paths.cjs`
 ];
 

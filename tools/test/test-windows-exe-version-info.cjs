@@ -1,6 +1,6 @@
 // tools/test/test-windows-exe-version-info.cjs
 // Fails when Ergoptia.exe would ship without its own version resource: the
-// identity directives must be generated from tools/lib/app-metadata.cjs and not
+// identity directives must be generated from tools/lib/product/app-metadata.cjs and not
 // the AutoHotkey defaults, the copyright must end at the stamped build year,
 // the version must be derived from the stamped BUNDLE_VERSION, and the build
 // stage must check the compiled exe. A local Ahk2Exe, when present, builds the
@@ -21,8 +21,8 @@ const {
 	renderInclude,
 	expectedVersionInfo,
 	asciiJson
-} = require('../ci/windows-exe-version-info.cjs');
-const metadata = require('../lib/app-metadata.cjs');
+} = require('../ci/windows/windows-exe-version-info.cjs');
+const metadata = require('../lib/product/app-metadata.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
@@ -171,11 +171,11 @@ assert.ok(
 const stampYear = workflow.indexOf('- name: Stamp BUNDLE_BUILD_YEAR');
 assert.ok(stampYear > 0 && stampYear < compile, 'the build year is stamped before the compile');
 const yearStep = workflow.slice(stampYear, workflow.indexOf('- name:', stampYear + 10));
-assert.ok(yearStep.includes('node tools/lib/app-metadata.cjs build-year'));
+assert.ok(yearStep.includes('node tools/lib/product/app-metadata.cjs build-year'));
 assert.ok(yearStep.includes('$text.Replace("__BUNDLE_BUILD_YEAR__", $year)'));
 assert.ok(yearStep.includes('[Text.UTF8Encoding]::new($true)'), 'the stamp keeps the AHK BOM');
 const step = workflow.slice(verify, sign);
-assert.ok(step.includes('node tools/ci/windows-exe-version-info.cjs --version $version'));
+assert.ok(step.includes('node tools/ci/windows/windows-exe-version-info.cjs --version $version'));
 for (const stage of [yearStep, step])
 	assert.ok(
 		!stage.includes('ERGOPTI_BUILD_COMMIT') && !stage.includes('SOURCE_DATE_EPOCH'),

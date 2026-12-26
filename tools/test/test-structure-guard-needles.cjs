@@ -20,7 +20,7 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const Apply = require('../audit/structure/apply-step.cjs');
-const { escapeSingleQuoted } = require('../lib/text-escape.cjs');
+const { escapeSingleQuoted } = require('../lib/text/text-escape.cjs');
 
 const READER = 'ergopti_plus/macos/core/zz_probe/reader.py';
 

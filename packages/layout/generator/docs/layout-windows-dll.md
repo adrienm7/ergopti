@@ -12,7 +12,7 @@ npm run kbd-dll -- model some.klc model.json                                    
 npm run test:kbd-dll
 ```
 
-The toolchain is LLVM 18: `clang`, `llvm-rc`, `lld-link` (`tools/ci/ubuntu_apt.py -y clang lld llvm`; the Common
+The toolchain is LLVM 18: `clang`, `llvm-rc`, `lld-link` (`tools/ci/runner/ubuntu_apt.py -y clang lld llvm`; the Common
 unit lots install them).
 
 ## Pipeline
@@ -170,7 +170,7 @@ encrypted; they were not decrypted, so no structural comparison with them was ma
 ## Installer
 
 `src/windows/kbd-dll/installer.cjs` writes the NSIS script of a standalone, unsigned installer and builds it with `makensis`
-(Linux: `tools/ci/ubuntu_apt.py -y nsis`); `kbd-dll build` writes `<dll>-setup.exe` and `installer.nsi` beside the
+(Linux: `tools/ci/runner/ubuntu_apt.py -y nsis`); `kbd-dll build` writes `<dll>-setup.exe` and `installer.nsi` beside the
 images. It is never run here: `tools/test/test-kbd-installer.cjs` extracts it with 7-Zip, requires exactly the four
 verified images, and checks the script.
 

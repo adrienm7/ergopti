@@ -31,7 +31,7 @@ const {
 	POLICY_PATH,
 	SITES_PATH,
 	TEXT_MEMBER
-} = require('../ci/windows-exe-av-surface.cjs');
+} = require('../ci/security/windows-exe-av-surface.cjs');
 const { compactSource } = require('../build/compact-bundle-sources.cjs');
 const { compareKnownDebt, withOrdinals } = require('./lib/known-debt.cjs');
 
@@ -487,7 +487,7 @@ try {
 	const run = childProcess.spawnSync(
 		process.execPath,
 		[
-			path.join(root, 'tools/ci/windows-exe-av-surface.cjs'),
+			path.join(root, 'tools/ci/security/windows-exe-av-surface.cjs'),
 			'--sites',
 			sitesPath,
 			'--record',
@@ -505,7 +505,7 @@ try {
 	assert.equal(record.bundle.powershell_mentions, 0);
 	assert.equal(
 		childProcess.spawnSync(process.execPath, [
-			path.join(root, 'tools/ci/windows-exe-av-surface.cjs'),
+			path.join(root, 'tools/ci/security/windows-exe-av-surface.cjs'),
 			'--record'
 		]).status,
 		1,
@@ -532,7 +532,8 @@ const sign = workflow.indexOf('- name: Sign and verify Ergoptia.exe');
 assert.ok(compile > 0 && gate > compile && sign > gate, 'the gate runs between compile and sign');
 const step = workflow.slice(gate, workflow.indexOf('- name:', gate + 1));
 assert.ok(
-	step.includes('node tools/ci/windows-exe-av-surface.cjs') && step.includes('Ergoptia.exe'),
+	step.includes('node tools/ci/security/windows-exe-av-surface.cjs') &&
+		step.includes('Ergoptia.exe'),
 	'the gate step scans the compiled exe'
 );
 assert.ok(!/continue-on-error/.test(step), 'the gate step must be able to fail the build');
@@ -593,7 +594,7 @@ for (const [id, pattern] of Object.entries(policy.bundle.ledgered))
 			familySites(siteLedger.bundle[id])
 		),
 		{ added: [], fixed: [] },
-		`every ${id} site of the tracked bundle is named in tools/ci/windows-exe-av-sites.json ` +
+		`every ${id} site of the tracked bundle is named in tools/ci/security/windows-exe-av-sites.json ` +
 			'(added: a new site, name it with its reason; fixed: drop its entry)'
 	);
 
@@ -684,7 +685,7 @@ for (const [id, pattern] of Object.entries(policy.script.reported)) {
 	assert.deepEqual(
 		compareKnownDebt(sites, familySites(siteLedger.script[id])),
 		{ added: [], fixed: [] },
-		`every ${id} site in the shipped sources is named in tools/ci/windows-exe-av-sites.json ` +
+		`every ${id} site in the shipped sources is named in tools/ci/security/windows-exe-av-sites.json ` +
 			'(added: a new site, name it with its reason or go through platform/input; fixed: drop its entry)'
 	);
 }

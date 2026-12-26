@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const rules = require('../lib/menu-row-availability.cjs');
+const rules = require('../lib/menu/menu-row-availability.cjs');
 const {
 	ABSENT,
 	AT,

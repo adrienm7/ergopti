@@ -355,7 +355,7 @@ _DriverGeneratedConstants() {
 }
 
 ; A pin on a literal must survive that literal moving to its generated constant,
-; as tools/lib/config-key-tokens.cjs does for the Node gates: each reference reads
+; as tools/lib/drivers/config-key-tokens.cjs does for the Node gates: each reference reads
 ; as the quoted string it stands for. A name the table does not hold stays, so a
 ; misspelt constant still fails its pin, and one inside a string stays as written.
 _DriverResolveConstants(Src) {

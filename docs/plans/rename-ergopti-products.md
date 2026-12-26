@@ -92,7 +92,7 @@ all are the folder path), `Ergopti+` 26,893 / 3,294, `ErgoptiPlus` 7,608 /
 | docs (audits, structure plan)      |   978 | 44,975 | `docs/design/structure-plan/rewrites.tsv` (15,138), `move-map.tsv` (7,964); `docs/audits/**` alone 930 files / 18,336 lines: history |
 | tests (`tools/test`)               |   804 |  4,369 | `verify-change.cjs` (248), `site-semantic-html-allowlist.json` (210), `test-macos-bundle-payload.cjs` (127)                          |
 | i18n locales                       |    36 |  3,916 | 21 locale JSON files, about 183 lines each                                                                                           |
-| other tools                        |   290 |  3,722 | `tools/ci/windows-key-combination-cohort-original-inputs.json` (1,963), `tools/lint/lint-conventions.js` (191)                       |
+| other tools                        |   290 |  3,722 | `tools/ci/windows/windows-key-combination-cohort-original-inputs.json` (1,963), `tools/lint/lint-conventions.js` (191)               |
 | macOS driver                       |   572 |  1,981 | `launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift` (49), `test_release_installer.lua` (31)                                |
 | shared engine and data             |   285 |  1,421 | `settings/data/features/linux_evidence.json` (318), `core/ports/adapters.json` (55), updater release corpora (53)                    |
 | build tools                        |   123 |  1,339 | `tools/build/generators.cjs` (229), `windows_bundle_manifest.json` (117)                                                             |
@@ -144,13 +144,13 @@ Partial sources already exist and phase 0 builds on them, not beside them:
 
 - `apps/ergoptia/src/_shared/core/text/data/identifiers.json` (`app`,
   `bundle_ids`, `signing_ids`, `service_labels`, `macos_notifications`,
-  `linux_launchers`, `linux_desktop`); `tools/codegen/codegen-identifiers.cjs`
+  `linux_launchers`, `linux_desktop`); `tools/codegen/app/codegen-identifiers.cjs`
   emits `identifiers.lua`, `.py`, `.sh`, `_shared/ui/_generated/identifiers.js`
-  and the Swift copy; `tools/lib/identifiers.cjs` serves Node.
+  and the Swift copy; `tools/lib/product/identifiers.cjs` serves Node.
 - `apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml` (folders, log
   prefixes); `codegen-app-dirs.cjs` emits Lua, AHK and Swift.
 - `apps/ergoptia/src/_shared/core/text/data/app_metadata.json` (publisher,
-  summary, descriptions) via `tools/lib/app-metadata.cjs`.
+  summary, descriptions) via `tools/lib/product/app-metadata.cjs`.
 - `apps/ergoptia/src/_shared/updater/data/defaults.json` `release_assets`
   (Linux tarball and AppImage, macOS archives).
 - `apps/site/src/web/lib/js/siteNavigation.js` `PRODUCTS` (site names, routes, legacy

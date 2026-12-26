@@ -27,7 +27,7 @@ const {
 	put
 } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-editor-export-assets-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-editor-export-assets-js.cjs`;
 const RUNNER = repoPaths.rel('editor', 'src', 'common', 'layout_editor', 'lua_runner.js');
 const OUTPUT = repoPaths.rel('editor', '_generated', 'layout_editor', 'export_assets.js');
 const XKB = `${repoPath('{ergopti.linux.xkb_generation}')}/data`;

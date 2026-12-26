@@ -76,10 +76,10 @@ exports.${fn} = (document) => {
 `;
 
 const STUBS = {
-	[`${repoPath('{tools.lib}')}/layout-source.cjs`]: MODEL,
-	[`${repoPath('{tools.lib}')}/layout-source-xkb.cjs`]: exporter('linux', 'exportXkb'),
-	[`${repoPath('{tools.lib}')}/layout-source-klc.cjs`]: exporter('windows', 'exportKlc'),
-	[`${repoPath('{tools.lib}')}/layout-source-report.cjs`]: `'use strict';
+	[`${repoPath('{tools.lib}')}/layouts/layout-source.cjs`]: MODEL,
+	[`${repoPath('{tools.lib}')}/layouts/layout-source-xkb.cjs`]: exporter('linux', 'exportXkb'),
+	[`${repoPath('{tools.lib}')}/layouts/layout-source-klc.cjs`]: exporter('windows', 'exportKlc'),
+	[`${repoPath('{tools.lib}')}/layouts/layout-source-report.cjs`]: `'use strict';
 exports.targetReport = (document, icons) => ({ reportOf: document.id, icons: Object.keys(icons) });
 `
 };
@@ -409,7 +409,7 @@ test('requiring the CLI runs nothing and exposes main', (t) => {
 
 test('the recording model stands for methods the real model has', () => {
 	const real = require(
-		path.join(REPO, `${repoPath('{tools.lib}')}/layout-source.cjs`)
+		path.join(REPO, `${repoPath('{tools.lib}')}/layouts/layout-source.cjs`)
 	).loadLayoutSource();
 	for (const name of [
 		'importKeylayout',

@@ -28,8 +28,8 @@ const wine = require('./lib/wine-host.cjs');
 const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs');
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
-const { runnerPath } = require('../lib/driver-tests.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
 const LEDGER_CEILING = 400;

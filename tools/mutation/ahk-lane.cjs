@@ -26,7 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { runnerPath } = require('../lib/driver-tests.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { BatchJudge } = require('./ahk-batch.cjs');

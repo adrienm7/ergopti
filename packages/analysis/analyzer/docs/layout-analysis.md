@@ -26,7 +26,7 @@ definition and of the default weights, is
 
 Key geometry comes from `packages/layout/layouts/src/common/data/keycodes/physical_keys.json`; the
 registry layouts and the reference QWERTY and AZERTY join the library through
-the layout composer's reader (`tools/lib/layout-composer.cjs`), converted by
+the layout composer's reader (`tools/lib/layouts/layout-composer.cjs`), converted by
 the engine's own `layoutFromComposerSource`.
 
 The library imports four collections (`sources` in `layout_library.json`):

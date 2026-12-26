@@ -947,7 +947,7 @@ local function _build_llm(ctx)
 				i18n_safe("ollama.uninstall.remove_models_button"), i18n_safe("ollama.uninstall.keep_models_button")) == true
 			-- The sequence receives only the four engine functions it calls, not
 			-- the engine itself: the native AI parent route admits the engine
-			-- handle in its reviewed owners alone (tools/lib/menu-native-llm-parent-binding.cjs).
+			-- handle in its reviewed owners alone (tools/lib/menu/menu-native-llm-parent-binding.cjs).
 			local engine = {
 				runtime_pending = llm.runtime_pending,
 				get_cached_models_status = llm.get_cached_models_status,

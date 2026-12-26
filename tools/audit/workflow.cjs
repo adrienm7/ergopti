@@ -11,7 +11,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { runnerPath } = require('../lib/driver-tests.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
 const SCOPES = {

@@ -28,7 +28,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -36,7 +36,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
-const { testPath } = require('../lib/driver-tests.cjs');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 
 const SHARED_UI = appPath('_shared/ui');
 

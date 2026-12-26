@@ -25,20 +25,20 @@
 //
 // Exit 0 when clean, 1 with a list of violations otherwise.
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { existsSync, readFileSync, readdirSync } = require('fs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { tapHoldKeyIncludes } = require('./lib/tap-hold-key-includes.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { resolve, dirname } = require('path');
 const { parse: parseTomlSource } = require('smol-toml');
 const tomlOwnData = require('./fixtures/toml-own-data.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { checkParentSource } = require('../lib/menu-parent-source-gate.cjs');
+const { checkParentSource } = require('../lib/menu/menu-parent-source-gate.cjs');
 const parseToml = (source) => tomlOwnData(parseTomlSource(source));
 
 const REPO_ROOT = resolve(__dirname, '..', '..');
@@ -46,7 +46,7 @@ const SHARED = repoPaths.abs('ergoptia.shared');
 const MENU_PATH = resolve(SHARED, 'menu/data/menu_manifest.json');
 const MANIFEST_PATH = resolve(SHARED, 'settings/data/features/manifest.toml');
 // The hand-edited tray-menu source: the [menu] tables live here, not in MANIFEST_PATH.
-const { MENU_SOURCE_PATH } = require('../lib/menu-source.cjs');
+const { MENU_SOURCE_PATH } = require('../lib/menu/menu-source.cjs');
 
 /**
  * The feature manifest and the menu source as one TOML text, for a compiler
@@ -349,8 +349,8 @@ function checkChoiceProjection() {
 	try {
 		for (const relativePath of [
 			'tools/build/build-menu-manifest.js',
-			'tools/lib/codegen-startup-tray.cjs',
-			repoPaths.rel('tools.lib', 'locale-set.cjs'),
+			'tools/lib/menu/codegen-startup-tray.cjs',
+			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
@@ -359,7 +359,7 @@ function checkChoiceProjection() {
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
-			'tools/lib/menu-row-availability.cjs',
+			'tools/lib/menu/menu-row-availability.cjs',
 			repoPaths.rel('i18n', 'data/locales/en.json'),
 			repoPaths.rel('updater', 'data/channels.json'),
 			repoPaths.rel('lab.ui', 'update_channels.js'),
@@ -1651,7 +1651,7 @@ checkPrivacyTriggerControls();
 	assert(vectors.some((v) => !v.enabled && v.calls === 0));
 	// Scope21's genuine AHK owner boundary: canonical executable code lines also
 	// mask continuation-data braces, while the existing lexer retains real literals.
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const loopSource = readSourceFile(resolve(REPO_ROOT, 'tools/test/test-ahk-loop-capture.cjs'));
 	const maskStart = loopSource.indexOf('function codeLines(src) {');
 	const maskEnd = loopSource.indexOf('/**', maskStart);
@@ -1943,7 +1943,7 @@ checkPrivacyTriggerControls();
 					`(?:label|title)\\s*=.*(?:i18n_safe|i18n\\.get)\\("menu\\.global\\.${id}"\\)`
 				).test(source)
 		);
-	const linuxMenu = require('../lib/linux-menu-parts.cjs');
+	const linuxMenu = require('../lib/menu/linux-menu-parts.cjs');
 	for (const file of ['macos/menu/ui/builder/builder.lua', 'linux/menu/ui/builder/builder.lua']) {
 		const source =
 			file === linuxMenu.LINUX_MENU_ROOT
@@ -2014,7 +2014,7 @@ checkPrivacyTriggerControls();
 
 // Limit structural proofs to the genuine native provider and its private data helpers.
 function profileFrameOwnerSource(source, platform) {
-	const tokens = require('../lib/script-source.cjs').scriptTokens(
+	const tokens = require('../lib/drivers/script-source.cjs').scriptTokens(
 		source,
 		platform === 'ahk' ? '.ahk' : '.lua'
 	);
@@ -2060,7 +2060,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		source,
 		file.startsWith('windows/') ? 'ahk' : file.startsWith('macos/') ? 'hs' : 'linux'
 	);
-	const tokens = require('../lib/script-source.cjs').scriptTokens(
+	const tokens = require('../lib/drivers/script-source.cjs').scriptTokens(
 		source,
 		file.endsWith('.ahk') ? '.ahk' : '.lua'
 	);
@@ -2856,7 +2856,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 				owner.includes('["' + id + '"] = function() return currentMode == "' + value + '" end'),
 				'literal checked getter'
 			);
-		const tokens = require('../lib/script-source.cjs').scriptTokens(owner, '.lua');
+		const tokens = require('../lib/drivers/script-source.cjs').scriptTokens(owner, '.lua');
 		assert.ok(
 			tokens.some((_, i) =>
 				['[', 'gesture_mode_options', ']', '=', 'modeSubmenu'].every(
@@ -3063,7 +3063,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // Independent fixed wrap controls must reach the actual native providers.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/wrap_symbol_controls.json'))
 	);
@@ -3350,7 +3350,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // This complementary guard credits real tokens; native owner cases remain the oracle.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/gesture_slot_controls.json'))
 	);
@@ -3463,7 +3463,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // Mac-only fixed Tap-Hold guidance delegates native status/actions unchanged.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/tap_hold_guidance.json'))
 	);
@@ -3556,7 +3556,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // The Apps provider consumes one inert shared caption; dynamic bundles stay native.
 {
 	const assertAppsEmpty = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const appsEmptyCorpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menu/apps_empty_caption.json'))
 	);
@@ -3639,7 +3639,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // the behavior oracle; these tokens refuse comments, strings and wrong bindings.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/gesture_system_refresh.json'))
 	);
@@ -3675,7 +3675,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	// The Windows driver has no status submenu (its gesture rows are greyed out
 	// individually), so the refresh control belongs to the macOS menu alone.
 	function assertRefreshWiring(owner, extension, declaration = source) {
-		const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+		const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 		const child = 'gesture_system_macos_children';
 		const parent = 'gesture_system_status_macos_frame';
 		const tokens = scriptTokens(owner, extension);
@@ -3803,7 +3803,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // retain its original tap, numeric value, callback/getter and all locale assertions.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/gesture_swipe_template.json'))
 	);
@@ -4063,7 +4063,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // About's dynamic build identity stays native/shared formatter data; its fixed tail is declared once.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/about_version_separator.json'))
 	);
@@ -4187,7 +4187,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // Custom-profile child callbacks stay native; their fixed presentation is shared.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const expected = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/custom_profile_children.json'))
 	);
@@ -4302,7 +4302,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // Linux's five numeric preset pickers share the complete free-entry tail.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const expected = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/linux_numeric_custom_tail.json'))
 	);
@@ -4496,7 +4496,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		hs: 'macos/ai/ui/menu/profiles_manager.lua',
 		linux: 'linux/menu/ui/builder/builder.lua'
 	};
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	function sequence(tokens, values) {
 		return tokens.some((_, index) =>
 			values.every((value, offset) => tokens[index + offset]?.value === value)
@@ -4754,7 +4754,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // Exact direct-row selectors reuse canonical commands without a second policy.
 {
 	const assertFrame = require('node:assert/strict');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const originalFrame = {
 		frame: [
 			{ type: 'list', id: 'native_data' },
@@ -4799,7 +4799,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // Presentation omission is opt-in and compiler-proven inert throughout its target.
 {
 	const assertPresentation = require('node:assert/strict');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const original = {
 		frame: [
 			{ type: 'include', section: 'presentation', on_refusal: 'omit_presentation' },
@@ -5119,7 +5119,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	}
 	// The removed Live selector is replaced by the actual manual-profile frame,
 	// including its separators and command boundaries, not an empty Mac menu.
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
 	const profile = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/profile_ordered_frame.json'))
 	);
@@ -5166,8 +5166,8 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // The Linux selection boundaries are inert fragments of the actual native provider.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/linux_selection_boundaries.json'))
 	);
@@ -5258,7 +5258,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 // Completed native children retain their owners; the canonical rows own the three parents.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const expected = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/llm_parent_groups.json'))
 	);
@@ -5728,7 +5728,7 @@ console.log(
 	const path = require('path');
 	const os = require('os');
 	const { spawnSync } = require('child_process');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(path.join(SHARED, 'tests/corpus/menus/inert_dynamic_captions.json'))
 	);
@@ -5870,7 +5870,7 @@ console.log(
 // Complete parameter frames retain native values and callbacks, with canonical fixed presentation.
 {
 	const assert = require('node:assert/strict');
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
 	const expected = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/hotstrings_parameter_frames.json'))
 	);
@@ -5940,8 +5940,8 @@ console.log(
 // macOS Agent frames own the complete fixed presentation around authentic native choices.
 {
 	const assert = require('node:assert/strict');
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const hand = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/agent_panel_frames.json'))
 	);
@@ -6064,7 +6064,7 @@ console.log(
 // Complete installed extension frames own presentation, never native catalogue or write policy.
 {
 	const assert = require('node:assert/strict');
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
 	const expected = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/hotstring_extension_frames.json'))
 	);
@@ -6149,7 +6149,7 @@ console.log(
 	const path = require('path');
 	const os = require('os');
 	const { spawnSync } = require('child_process');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(path.join(SHARED, 'tests/corpus/menus/inert_caption_layouts.json'))
 	);
@@ -6344,7 +6344,7 @@ console.log(
 // The whole Shortcut family consumes fixed declarations through actual native owners.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const hand = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/shortcut_presentation_frames.json'))
 	);
@@ -6896,7 +6896,7 @@ console.log(
 	const assert = require('assert');
 	const fs = require('fs');
 	const path = require('path');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(path.join(SHARED, 'tests/corpus/menus/command_group_caption_layouts.json'))
 	);
@@ -6960,7 +6960,7 @@ console.log(
 // Every finite LLM frame belongs to an executed constructor, with source withdrawal controls.
 {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const expected = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/llm_complete_presentation_owners.json'))
 	);
@@ -6979,7 +6979,7 @@ console.log(
 			extension === '.lua' &&
 			method === 'template_rows' &&
 			section === 'llm_download_shortcut_frame' &&
-			require('../lib/menu-native-download-binding.cjs').retainedNativeDownloadProjection(
+			require('../lib/menu/menu-native-download-binding.cjs').retainedNativeDownloadProjection(
 				source,
 				true
 			)
@@ -7432,7 +7432,7 @@ console.log(
 // The two native Language parents admit canonical DATA before completing the actual child.
 (function checkDeclaredLanguageParents() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	const parent = menu.top_level.filter((row) => row.id === 'language');
 	assert.equal(parent.length, 1);
@@ -7616,7 +7616,7 @@ console.log(
 // Debug keeps the real choice renderer, with source-presence admission around the completed child.
 (function checkDeclaredDebugParents() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -7869,7 +7869,7 @@ console.log(
 // Configuration keeps the real command renderer, with source-presence admission around the completed child.
 (function checkDeclaredConfigurationParents() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -8156,7 +8156,7 @@ console.log(
 // Apps keeps the completed native children and admits only its real HS parent.
 (function checkDeclaredAppsParent() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -8369,7 +8369,7 @@ console.log(
 // Metrics preserves the native lifecycle and completed children before canonical parent projection.
 (function checkDeclaredMetricsParents() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -8652,7 +8652,7 @@ console.log(
 	const base = REPO_ROOT;
 	const candidate = REPO_ROOT;
 	const corpusPath = path.join(SHARED, 'tests/corpus/menus/command_literal_prefixes.json');
-	const availability = require(path.join(candidate, 'tools/lib/menu-row-availability.cjs'));
+	const availability = require(path.join(candidate, 'tools/lib/menu/menu-row-availability.cjs'));
 	const corpus = JSON.parse(readSourceFile(corpusPath));
 	const locale = fillCatalogue(
 		JSON.parse(readSourceFile(path.join(base, repoPaths.rel('i18n', 'data/locales/en.json'))))
@@ -8686,8 +8686,8 @@ console.log(
 	try {
 		for (const rel of [
 			'tools/build/build-menu-manifest.js',
-			'tools/lib/codegen-startup-tray.cjs',
-			repoPaths.rel('tools.lib', 'locale-set.cjs'),
+			'tools/lib/menu/codegen-startup-tray.cjs',
+			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
@@ -8707,8 +8707,8 @@ console.log(
 			fs.copyFileSync(path.join(base, rel), destination);
 		}
 		fs.copyFileSync(
-			path.join(candidate, 'tools/lib/menu-row-availability.cjs'),
-			path.join(fixture, 'tools/lib/menu-row-availability.cjs')
+			path.join(candidate, 'tools/lib/menu/menu-row-availability.cjs'),
+			path.join(fixture, 'tools/lib/menu/menu-row-availability.cjs')
 		);
 		fs.cpSync(
 			path.join(base, 'node_modules/smol-toml'),
@@ -8783,8 +8783,8 @@ console.log(
 
 (function completeMagicTriggerFrameUsesItsActualNativeProviders() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
 	const root = JSON.parse(readSourceFile(MENU_PATH));
 	assert.deepEqual(root.hotstrings_magic_trigger_frame, [
 		{
@@ -9041,7 +9041,7 @@ console.log(
 // Cached system status preserves independent prior translations and genuine native capabilities.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/gesture_system_status_captions.json'))
 	);
@@ -9214,8 +9214,8 @@ console.log(
 // A native root badge consumes actual shared captions and boundary before drawing.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const section = 'macos_canvas_badge_frame';
 	const declaration = {
 		[section]: [
@@ -9409,7 +9409,7 @@ console.log(
 		first >= 0 && last > first,
 		'both actual lifecycle builders have a bounded physical owner'
 	);
-	const tokens = require('../lib/script-source.cjs').scriptTokens(
+	const tokens = require('../lib/drivers/script-source.cjs').scriptTokens(
 		source.slice(first, last),
 		'.lua'
 	);
@@ -9487,7 +9487,7 @@ console.log(
 			'actual compiler preserves the complete source declaration'
 		);
 	}
-	const { validateNativeCompositions } = require('../lib/menu-row-availability.cjs');
+	const { validateNativeCompositions } = require('../lib/menu/menu-row-availability.cjs');
 	assert.doesNotThrow(() => validateNativeCompositions(declaration));
 	const controls = [
 		[
@@ -9616,7 +9616,7 @@ console.log(
 // Actual layout switching owns the parents and complete automatic/native picker frame on every driver.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const declaration = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu;
 	const generated = JSON.parse(readSourceFile(MENU_PATH));
 	const expected = {
@@ -9743,7 +9743,7 @@ console.log(
 // Ordered original formats and native record captions retain distinct authority.
 {
 	const assert = require('node:assert/strict');
-	const availability = require('../lib/menu-row-availability.cjs');
+	const availability = require('../lib/menu/menu-row-availability.cjs');
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/layout_caption_values.json'))
 	);
@@ -9824,7 +9824,7 @@ console.log(
 // A forwarded singleton owes the genuine helper, typed callbacks, and finished parent route.
 {
 	const assert = require('node:assert/strict');
-	const { nativeLayoutTemplatePublication } = require('../lib/menu-native-layout-binding.cjs');
+	const { nativeLayoutTemplatePublication } = require('../lib/menu/menu-native-layout-binding.cjs');
 	const declaration = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu;
 	const generated = JSON.parse(readSourceFile(MENU_PATH));
 	const native = readSourceFile(
@@ -9871,7 +9871,7 @@ console.log(
 
 // Independent numbered policy vectors; actual canonical generator validation owner.
 {
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const assert = require('node:assert/strict');
 	const row = {
 		type: 'command',
@@ -9916,7 +9916,7 @@ console.log(
 // Source-only successor controls exercise the actual guarded receiver and nested picker owner.
 {
 	const assert = require('node:assert/strict');
-	const { nativeLayoutTemplatePublication } = require('../lib/menu-native-layout-binding.cjs');
+	const { nativeLayoutTemplatePublication } = require('../lib/menu/menu-native-layout-binding.cjs');
 	const declaration = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu;
 	const source = readSourceFile(
 		repoPaths.abs('ergoptia.macos', 'layouts/ui/menu/keyboard_layout.lua')
@@ -9972,7 +9972,7 @@ console.log(
 // frozen and never derived from the generator output.
 {
 	const assert = require('node:assert/strict');
-	const startup = require('../lib/codegen-startup-tray.cjs');
+	const startup = require('../lib/menu/codegen-startup-tray.cjs');
 	const policy = parseToml(readSourceFile(resolve(SHARED, 'menu/data/startup_tray.toml')));
 	const root = JSON.parse(readSourceFile(MENU_PATH));
 	const codes = JSON.parse(
@@ -10084,9 +10084,9 @@ console.log(
 // Complete Windows profile parent placement uses the original native profile child.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
-	const { publishesSelectedMenuGroup } = require('../lib/menu-shared-delegation.cjs');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
+	const { publishesSelectedMenuGroup } = require('../lib/menu/menu-shared-delegation.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const records = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu;
 	const generated = JSON.parse(readSourceFile(MENU_PATH));
 	const frame = 'llm_profile_parent_frame_ahk';
@@ -10214,7 +10214,7 @@ console.log(
 // Linux About consumes the genuine top-level owner and preserves its completed native child.
 (function checkLinuxDeclaredAboutParent() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -10547,7 +10547,7 @@ console.log(
 	function declaredPublicProjection(source, publicOwner) {
 		// The shared FacadeCapture custody: its module, captured check, capture record
 		// and the four functions read from it, each one declaration after the import.
-		const facadeLib = require('../lib/menu-native-llm-parent-binding.cjs');
+		const facadeLib = require('../lib/menu/menu-native-llm-parent-binding.cjs');
 		const captureNames = Object.keys(facadeLib.DECLARED_NATIVE_FACADE_LOCALS);
 		const captures = captureNames.map(
 			(name) => 'local ' + name + ' = ' + facadeLib.DECLARED_NATIVE_FACADE_LOCALS[name]
@@ -10661,7 +10661,9 @@ console.log(
 		return (
 			actual.length >= guarded.length &&
 			JSON.stringify(actual.slice(-guarded.length)) === JSON.stringify(guarded) &&
-			require('../lib/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication(source)
+			require('../lib/menu/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication(
+				source
+			)
 		);
 	}
 
@@ -10819,7 +10821,9 @@ console.log(
 		if (
 			reason === 'missing post-render source custody' &&
 			!source.includes(before) &&
-			require('../lib/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication(source)
+			require('../lib/menu/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication(
+				source
+			)
 		) {
 			liveBefore = before.replace(
 				'or not receive_separator("current") then return {} end',
@@ -11071,7 +11075,7 @@ console.log(
 // Linux slot controls have callable native owners on their actual shared-frame ports.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	const native = [{ src: source }];
@@ -11155,7 +11159,7 @@ console.log(
 // Actual declaration validation reads canonical source; independent bad receipts never rewrite an oracle.
 {
 	const assert = require('node:assert/strict');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const canonical = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu;
 	const row = canonical.top_level.find((item) => item.id === 'hotstrings');
 	assert.equal(row.type, 'group');
@@ -11246,9 +11250,11 @@ console.log(
 // Captured download factory/native renderer proof keeps original constructor refusals meaningful.
 {
 	const assert = require('node:assert/strict');
-	const { retainedNativeDownloadProjection } = require('../lib/menu-native-download-binding.cjs');
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const {
+		retainedNativeDownloadProjection
+	} = require('../lib/menu/menu-native-download-binding.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const owner = readSourceFile(resolve(SHARED, '..', 'macos/ai/ui/menu/init.lua'));
 	const section = 'llm_download_shortcut_frame';
 	const admits = (source) =>
@@ -11363,9 +11369,9 @@ console.log(
 // The finite personal-information leaf uses the genuine retained helper, not a guessed alias.
 {
 	const assert = require('node:assert/strict');
-	const proof = require('../lib/menu-native-personal-info-binding.cjs');
-	const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const proof = require('../lib/menu/menu-native-personal-info-binding.cjs');
+	const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const declarations = JSON.parse(readSourceFile(MENU_PATH));
 	const section = 'personal_info_editor_frame',
 		key = 'personal_info_editor_open';
@@ -11898,7 +11904,7 @@ console.log(
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const source = readSourceFile(repoPaths.abs('ergoptia.windows', 'ai/ui/menu/agent.ahk'));
 	const nativeSources = [{ src: source }];
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	assert.equal(Object.keys(corpus.locales).length, LOCALE_COUNT);
 	assert.equal(corpus.backend, 'cerebras');
 	assert.equal(corpus.backend_label, 'Cerebras');
@@ -12042,7 +12048,7 @@ console.log(
 	const renderer = readSourceFile(
 		repoPaths.abs('ergoptia.windows', 'menu/engine/manifest_menu.ahk')
 	);
-	const { nativeBuildCommandBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeBuildCommandBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const commands =
 		'Map("agent_mode", _LLM_Agent_MenuSetMode, "agent_disabled_apps", (*) => LLM_Agent_OpenAppPicker())';
 	const states =
@@ -12063,7 +12069,7 @@ console.log(
 		'GroupBuilders := "", ListProviders := "", Commands := "", StateGetters := "", ' +
 		'TargetMenu := unset, GroupDisabled := unset, DeclaredFrames := unset) {';
 	const builderHeader = 'LLM_Agent_MenuBuild() {';
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	function actualDefinition(text, header) {
 		assert.equal(text.split(header).length - 1, 1, 'actual definition has one exact preimage');
 		const start = text.indexOf(header);
@@ -12229,7 +12235,7 @@ console.log(
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const source = readSourceFile(resolve(SHARED, '../windows/ai/ui/menu/agent.ahk'));
 	const renderer = readSourceFile(resolve(SHARED, '../windows/menu/engine/manifest_menu.ahk'));
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const executable = scriptTokens(source, '.ahk');
 	assert.equal(
 		executable.filter(
@@ -12281,7 +12287,7 @@ console.log(
 // The finite filename/count DATA is pinned to an independently frozen native donor.
 {
 	const assert = require('node:assert/strict');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const current = JSON.parse(readSourceFile(MENU_PATH));
 	const donor = JSON.parse(
 		readSourceFile(
@@ -12322,7 +12328,7 @@ console.log(
 // Optional folder suffix DATA preserves the independently frozen original scalar domain.
 {
 	const assert = require('node:assert/strict');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const current = JSON.parse(readSourceFile(MENU_PATH));
 	const donor = JSON.parse(
 		readSourceFile(
@@ -12371,7 +12377,7 @@ console.log(
 // Original native stage/eligibility observations were frozen before the reader.
 {
 	const assert = require('node:assert/strict');
-	const { validateChildTemplates } = require('../lib/menu-row-availability.cjs');
+	const { validateChildTemplates } = require('../lib/menu/menu-row-availability.cjs');
 	const recipe = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu
 		.shortcut_extension_construction_ahk;
 	assert.deepEqual(recipe, {
@@ -12407,7 +12413,7 @@ console.log(
 // The canonical availability validator admits only a reasoned toggle with its original disabled predicate.
 {
 	const assert = require('node:assert/strict');
-	const { validateMenuAvailability } = require('../lib/menu-row-availability.cjs');
+	const { validateMenuAvailability } = require('../lib/menu/menu-row-availability.cjs');
 	const row = {
 		type: 'toggle',
 		id: 'power',
@@ -12500,7 +12506,7 @@ console.log(
 // is zero, in the source tables, in the generated file and in the compiler.
 {
 	const assert = require('node:assert/strict');
-	const availability = require('../lib/menu-row-availability.cjs');
+	const availability = require('../lib/menu/menu-row-availability.cjs');
 	const found = [];
 	const walk = (value, where) => {
 		if (Array.isArray(value)) return value.forEach((child, i) => walk(child, `${where}[${i}]`));

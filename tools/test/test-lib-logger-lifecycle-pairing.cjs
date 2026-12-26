@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const pairing = require('../lib/logger-lifecycle-pairing.cjs');
+const pairing = require('../lib/drivers/logger-lifecycle-pairing.cjs');
 
 const counts = (source, extension) => {
 	const { start, success, trace, done, ...other } = pairing.lifecycleCounts(source, extension);

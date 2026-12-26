@@ -27,7 +27,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { expand: repoExpand, rel } = require('#paths');
-const { keptPath } = require('../lib/driver-tests.cjs');
+const { keptPath } = require('../lib/drivers/driver-tests.cjs');
 const Features = require('./lib/change-features.cjs');
 
 const APP = Features.APP_ROOT;
@@ -296,7 +296,7 @@ check(!selectGates([]).has('cross-cutting'), 'an empty change runs nothing');
 // 2026-12-21 it carried none, and a tools/ change ran no ratchet).
 for (const file of [
 	TOOLS_TEST + '/verify-change.cjs',
-	repoExpand('{tools.lib}/literal-ratchet.cjs')
+	repoExpand('{tools.lib}/quality/literal-ratchet.cjs')
 ]) {
 	const gates = selectGates([file]);
 	const ran = new Set([

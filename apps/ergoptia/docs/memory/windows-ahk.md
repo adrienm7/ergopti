@@ -27,7 +27,7 @@ the driver holds no key synthetically (its tap-hold and game-key ledgers are
 empty) and no dead key, expansion or suppressing input hook is in flight. The
 guard must not poll the key state: every `GetAsyncKeyState` or `GetKeyState`
 read is an antivirus keylogger signal, admitted only by name and reason in
-`tools/ci/windows-exe-av-sites.json` (its `key_state_polling` family), and the guard has no reason to. The reinstall
+`tools/ci/security/windows-exe-av-sites.json` (its `key_state_polling` family), and the guard has no reason to. The reinstall
 rebuilds the hook's own key state, so never run it under a held key; a removed
 hook sees no input, so its idle clock grows and the guard repairs it unaided.
 The same guard owns the stall watchdog: every `keyboard_hook_watchdog_interval_ms`
@@ -597,7 +597,7 @@ detonate the first launch. v1.0.4 was blocked after an inline PowerShell
 `Add-Type`/`DllImport` stage reached the script; v1.0.5, clean of it, was
 still blocked as a new unsigned hash. Action: no inline P/Invoke, script host
 unzip or other dropper-like stage in the compiled exe; do the work in process
-(GDI+, `DllCall`) or in a bundled `-File` worker. `tools/ci/windows-exe-av-surface.json`
+(GDI+, `DllCall`) or in a bundled `-File` worker. `tools/ci/security/windows-exe-av-surface.json`
 gates the built exe; lower a ceiling when a launcher goes, and never raise one
 without a reason in the commit. Reputation comes only from signing (SignPath).
 The compiled script carries code and strings, not comments or `#Include`
@@ -634,7 +634,7 @@ so a source run read « AutoHotkey 64-bit » (field report 2026-12-21). Action:
 `platform/system/app_identity.ahk` sets the ID at the top of the entry and the
 boot registers it beside the tray icon; a new process that shows UI runs that
 entry, and the exe's file description stays the product name alone
-(`tools/ci/windows-exe-version-info.cjs`). Pinned by
+(`tools/ci/windows/windows-exe-version-info.cjs`). Pinned by
 `tools/test/test-windows-app-identity.cjs`; the header itself is a real
 Windows check.
 

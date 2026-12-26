@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-config-schema-metrics.cjs';
+const SCRIPT = 'metrics/codegen-config-schema-metrics.cjs';
 const MANIFEST = shared('settings', 'data', 'features', 'manifest.toml');
 const SCHEMA = shared('settings', 'data', 'config_schema', 'config.schema.json');
 

@@ -15,7 +15,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 import loader from './lib/tool-loader.cjs';
-import Analysis from '../../../../codegen/codegen-layout-analysis-data-js.cjs';
+import Analysis from '../../../../codegen/layouts/codegen-layout-analysis-data-js.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { LAYOUTS, hash, shardOf, books, measuring } from './lib/count-tables.cjs';
 
@@ -87,7 +87,7 @@ function counting() {
 	const sizes = [];
 	const tool = loadTool(TOOL, {
 		stubs: {
-			'../codegen/codegen-layout-analysis-data-js.cjs': {
+			'../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				wordListCounts(list, output) {
 					assert.equal(output, 'o');
 					sizes.push(list.split('\n').length);

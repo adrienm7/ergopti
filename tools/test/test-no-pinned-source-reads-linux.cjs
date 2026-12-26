@@ -28,7 +28,7 @@ const path = require('node:path');
 const { findPinnedPaths, collectLuaTests } = require('../lint/pinned-source-read.cjs');
 const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
-const { runnerRelative } = require('../lib/driver-tests.cjs');
+const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');

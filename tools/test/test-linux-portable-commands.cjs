@@ -87,8 +87,8 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { trackedUnder } = require('../lib/driver-files.cjs');
-const { runnerPath } = require('../lib/driver-tests.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX_DIR = 'apps/ergoptia/src/linux';

@@ -27,7 +27,7 @@
  * (`--shrink` writes a lower count back). The Lua sites of macOS and Linux read
  * _shared/core/text/engine/identifiers.lua, the shell scripts _shared/core/text/data/identifiers.sh
  * (tools/test/test-shell-identifiers-sourcing.cjs), the Node tools
- * tools/lib/identifiers.cjs and the Swift tests Identifiers.generated.swift.
+ * tools/lib/product/identifiers.cjs and the Swift tests Identifiers.generated.swift.
  * What stays in the baseline has no generated copy to read (AHK, PowerShell,
  * C++, Objective-C, the SwiftPM manifest), is a source-bound owned-runtime
  * input, or names an upstream Go module path rather than a host.
@@ -41,8 +41,8 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const assert = require('node:assert/strict');
-const { trackedUnder } = require('../lib/driver-files.cjs');
-const { runnerPath } = require('../lib/driver-tests.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = 'apps/ergoptia/src';
@@ -98,7 +98,7 @@ for (const [file, expected] of [
 	assert.equal(isFixturePath(file), expected, `fixture classification of ${file}`);
 
 // A generator's committed output (windows/_generated/exe_version_info.ahk names
-// the issue tracker tools/lib/app-metadata.cjs derives from the defaults).
+// the issue tracker tools/lib/product/app-metadata.cjs derives from the defaults).
 const GENERATED_OUTPUT =
 	/^apps\/ergoptia\/src\/(?:windows|macos|linux|_shared)\/(?:[^/]+\/)*_generated\//;
 

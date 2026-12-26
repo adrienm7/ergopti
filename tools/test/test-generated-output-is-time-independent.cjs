@@ -53,7 +53,8 @@ const CLOCK_CALLS = [
 const ALLOWED = {};
 
 // Floor: a scan that walks no generators would report nothing and pass.
-const MIN_GENERATORS = 10;
+// Generators are in folders below these two, which hold far more than this.
+const MIN_GENERATORS = 100;
 
 const errors = [];
 
@@ -62,7 +63,7 @@ function generators() {
 	const out = [];
 	for (const dir of [CODEGEN, BUILD]) {
 		if (!fs.existsSync(dir)) continue;
-		for (const entry of fs.readdirSync(dir)) {
+		for (const entry of fs.readdirSync(dir, { recursive: true })) {
 			if (/\.(cjs|js)$/.test(entry)) out.push(path.join(dir, entry));
 		}
 	}

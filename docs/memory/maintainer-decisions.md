@@ -33,7 +33,7 @@ of 2.0.0, not after the release.
 « SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
 `_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
 really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
-call. `tools/ci/windows-exe-av-sites.json` names the site and refuses another.
+call. `tools/ci/security/windows-exe-av-sites.json` names the site and refuses another.
 
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
@@ -584,7 +584,7 @@ application on the three OS, never after the layout. The layout's files and
 ids keep the layout's name. Mechanism: `app_dirs.toml` holds no folder
 literal; `[app]` names the `manifest/products.json` fields (`file_stem` on
 macOS and Windows, `folder` under every XDG base on Linux) that
-`tools/codegen/codegen-app-dirs.cjs` and every reader resolve. The
+`tools/codegen/app/codegen-app-dirs.cjs` and every reader resolve. The
 single-name folders of the builds up to 1.2.0 are one `folder_only` entry of
 `app.former` (kept out of the product-name spellings). Action: never spell an
 app folder; read the generated helpers.
@@ -593,7 +593,7 @@ app folder; read the generated helpers.
 
 Decided by the maintainer on 2026-12-16 with the entry above: each driver's
 legacy folder migration moves every former folder name
-(`tools/lib/products.cjs` `formerFolders`, generated as
+(`tools/lib/product/products.cjs` `formerFolders`, generated as
 `migration.former_macos`, `former_linux` and `AppDirsMigrationFormerFolderNames`),
 newest first, in every place the application keeps a folder, so a name two
 old folders hold keeps the newer data and the older entry goes to
@@ -626,7 +626,7 @@ the generated files, shared corpora, the Windows `#Include` resolved at load
 time) are the manifest's `literal_holders`, which
 `tools/maintainer/rename-product.cjs` rewrites and then regenerates; old names
 go to `former`, which the folder migration reads. The product rename drill
-(`tools/ci/rename-drill.cjs --product`, the Rename drill workflow)
+(`tools/ci/drills/rename-drill.cjs --product`, the Rename drill workflow)
 renames the application to a dummy name in a scratch copy and runs the
 product gates and the folder-migration tests of the three OS there; it must
 pass with no other edit. Markdown and the shipped helpers kept the real name
@@ -689,13 +689,13 @@ locale value names a product with a placeholder, `{@app}` (the application),
 `{@app_file}` (its file stem, for `{@app_file}.app`), `{@layout}`
 (the layout), `{@layout_plus}` (its variant) or `{@lab}` (the editor), defined in
 `manifest/products.json` `text_placeholders` and projected into every language
-by `tools/codegen/codegen-identifiers.cjs`. Every catalogue reader fills them
+by `tools/codegen/app/codegen-identifiers.cjs`. Every catalogue reader fills them
 at load: the shared Lua core (`_shared/core/i18n/engine/product_names.lua`),
 AutoHotkey (`windows/core/i18n/engine/product_names.ahk`), the web pages
 (`_shared/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
 App Cloner's Python and AppleScript, Encryptor's AppleScript (through
 `ergopti_product_fill` of `identifiers.sh`) and the Node codegens
-(`tools/lib/products.cjs` `fillCatalogue`). Window titles and dialogs built in
+(`tools/lib/product/products.cjs` `fillCatalogue`). Window titles and dialogs built in
 code read the generated names (`Identifiers.ProductNames`,
 `identifiers.product_names`). `tools/test/test-i18n-product-placeholders.cjs`
 refuses a typed name in a locale, an unknown placeholder, a reader that does
@@ -1970,7 +1970,7 @@ The maintainer removed `/ergopti-plus-old` and the « Ancienne version de cette
 page » link. The old address is a prerendered 308 redirect to `/ergopti-plus`
 (`apps/site/src/web/routes/ergopti-plus-old/+page.js`, the `/editeur` pattern), exercised by
 `site-structure.playwright.cjs`'s redirects; it is no site page in
-`tools/ci/site-artifact.cjs`. Do not restore the old content.
+`tools/ci/release/site-artifact.cjs`. Do not restore the old content.
 
 ## A switch for the screen-reader notices of the previews (2026-11-21)
 
@@ -2550,7 +2550,7 @@ editable in the Comparer's score settings and round-trips in its settings
 file (version 3). `score_weights.json` is the one source; the flat grades
 (`LAYOUT_ANALYSIS.flatGrades()`, `row_jump` and `hand_run` at 0) give the
 former scores to the last bit. Action: a change of scale goes through
-`score_weights.json`, `node tools/codegen/codegen-layout-analysis-data-js.cjs`
+`score_weights.json`, `node tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`
 and a new run of `node tools/dev/measure/rank-graded-costs.cjs --all` for the report.
 
 ## Layout score: SFB travel and access weights (2026-11-19)
@@ -3032,7 +3032,7 @@ Recycle Bin's `$R` entries. A replacement before the rename gets its name back
 and nothing is recycled; one inside the recycle fails the uninstall with an
 error, never a success. Permanent deletion stays out of the contract. Windows
 PowerShell 5.1 has no public identity reader and the bundled scripts may not
-declare P/Invoke (`tools/ci/windows-exe-av-surface.json`), so the identity is
+declare P/Invoke (`tools/ci/security/windows-exe-av-surface.json`), so the identity is
 read through PowerShell's own `GetFileInformationByHandle` wrapper; do not
 replace it with `Add-Type`. Linux and macOS remove their installed trees
 through their own owners (`uninstall.sh`, `UninstallWorker.swift`); this
@@ -3339,7 +3339,7 @@ Decided by the coordinator on 2026-11-11, to review by the maintainer.
 
 - A `main` push whose site deployment is overtaken by a newer push keeps
   failing with "target branch no longer names the admitted source"
-  (`tools/ci/site-deploy-admission.cjs`, `SupersededSource`). The red job is
+  (`tools/ci/release/site-deploy-admission.cjs`, `SupersededSource`). The red job is
   true: that source was never deployed, and the newer push deploys its own.
 - No admitted skip output is added: the closed publication chain of
   `test-ci-pipeline-wiring` forbids conditional jobs and steps, and a quiet
@@ -3555,7 +3555,7 @@ A key is a run of markers from `_shared/metrics/data/keystats_tokens.json`, the 
 for a typed `[`, and single characters, so `[BS]` no longer reads as both a Backspace
 and four typed characters. The long spellings won (`[PAGEUP]`, `[PAGEDOWN]`,
 `[DELETE]`); `[PGUP]`, `[PGDN]` and `[DEL]` stay aliases because raw events keep them.
-Change the JSON, run `tools/codegen/codegen-keystats-tokens.cjs`, and replay
+Change the JSON, run `tools/codegen/metrics/codegen-keystats-tokens.cjs`, and replay
 `token_encoding_vectors.json`.
 
 Stored data moves once, and raw events are never rewritten. Windows (cache format 16)
@@ -3713,7 +3713,7 @@ The rows live in `_shared/core/network/data/owned_runtimes.json` (decision
 PIN/SYS/OPT/DELETE/NA, status done/follow_up); where a proposal named two ways,
 the first is decided and the second kept as `alternative`. WebView2 stays the
 Evergreen system runtime (2026-10-27). Edit the JSON, then run
-`node tools/codegen/codegen-owned-runtimes.cjs`; never hand-edit the generated
+`node tools/codegen/network/codegen-owned-runtimes.cjs`; never hand-edit the generated
 tables of `apps/ergoptia/docs/design/owned-runtimes.md`. Do not re-raise per-row choices.
 
 ## One shared config template for the three drivers (2026-10-31, PAR-73)
@@ -3724,7 +3724,7 @@ driver-only key or a default the drivers disagree on is written
 `platform.<driver>.<key>`, and each driver's table order is
 `[platform.<driver>] sections`. The `{windows,macos,linux}/_generated/config_template.toml`
 files stay committed as byte-exact projections
-(`tools/lib/config-template-projection.cjs`, proved by
+(`tools/lib/features/config-template-projection.cjs`, proved by
 `test-config-template-shared.cjs`) because the .deb/.rpm, the macOS .app and
 the AHK smoke test ship or seed them. No driver reads a template at run time:
 the effective defaults come from the features manifest. Change them only
@@ -3821,7 +3821,7 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
   Build's full Swift run repeats them on macOS 26 (`macos-latest`). Skipping them in Build saves
   about 42 s of 364 s of test time (measured 2026-10-20, run 39388400901) and nothing on the
   critical path, and drops their only macOS 26 coverage. Job, lot and step names state each cell's
-  macOS version, read from `HOSTS` in `tools/ci/macos-stage-roles.cjs`.
+  macOS version, read from `HOSTS` in `tools/ci/verdicts/macos-stage-roles.cjs`.
 - **Windows unit shards are grouped by test category, not by duration.** A new test file with no
   category fails a gate; a minute more of wall time buys a CI whose red job says what broke.
 - **Ergopti's own Karabiner follows Ergopti running, not a menu switch (2026-10-31, ADR 011).** While
@@ -4183,7 +4183,7 @@ The elevated keyboard layout installer and its P/Invoke
 (`windows/vendor/keyboard_layout/*.ps1`) and the keyboard DLL builds never ship
 in `ErgoptiPlus.exe`: the exclude group `system-layout-installer` of
 `tools/build/windows_bundle_manifest.json` keeps them out, and no antivirus
-ceiling of `tools/ci/windows-exe-av-surface.json` is raised for them. They ship
+ceiling of `tools/ci/security/windows-exe-av-surface.json` is raised for them. They ship
 only as `Ergopti_windows_layout.zip` (`release_asset` of
 `packages/layout/layouts/src/common/data/windows_system_layout.json`), an asset of every release
 (`ci-release.yml` preflight and notes, pinned by
@@ -4832,7 +4832,7 @@ is one.
 
 This supersedes « System folders are named Ergopti » (2026-12-14) for the owned runtime. The maintainer decided that the macOS owned Karabiner runtime belongs to the application, not to the brand: its
 root-owned system folder is `/Library/Application Support/Ergoptia/` (manifest/products.json `app.file_stem`, derived by
-`tools/codegen/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
+`tools/codegen/app/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
 (`tools/build/remap_runtime_publish.py` reads the slug from the products manifest) and its identifiers sit in the
 application's namespace: `fr.ergopti.ergoptia.remap.{core,console,cli}`, `fr.ergopti.ergoptia.runtime.{core,vhid}` and
 `fr.ergopti.ergoptia.remap-guardian`. The reverse-DNS root stays `fr.ergopti` (the owned domain ergopti.fr) and the
@@ -4889,7 +4889,7 @@ capabilities, never a tray row; never add an elevated path the maintainer did no
 
 The maintainer saw French in the v1.2.1-dev.4 and v1.2.1-dev.5 release bodies: the fast prerelease notice and the
 `notes` line passed to `prerelease-fast.yml`. Every release text is English, like the code and the commits; only the
-French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/fast-prerelease-plan.sh`
+French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/release/fast-prerelease-plan.sh`
 refuses a notes line with a French letter or quote. The two published bodies were left as they are, by the
 maintainer's choice. Action: write every release title, notes line and body in English.
 
@@ -4970,7 +4970,7 @@ the date checked, what they do better, what we took (branch or commit) and the d
 `manifest/competitors.schema.json`. A product spanning modules keeps its shared facts (platforms, license, price,
 links) in one owner entry; the others reference it with `product_ref`. Each README's Competitors section is generated
 from the file (`npm run gen:competitors-readme`), the site comparison tables read the files through
-`tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
+`tools/lib/site/competitors/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
 
@@ -5139,7 +5139,7 @@ page. The code reference and the changelogs of the package pages stay in English
 are not concerned. The privacy, contact and licenses pages keep « vous », on purpose: where a page speaks of a person's
 rights, naming that person is clearer. Action: write a French text of the site by
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
-word per idea; `tools/lib/french-voice.cjs` is the check.
+word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
 ## A key can do something else on one keyboard, not on Windows (2026-12-23)
 

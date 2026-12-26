@@ -130,7 +130,7 @@ if (require.main === module) {
 			'-File',
 			path.join(__dirname, 'fixtures/ahk-tap-follower-controls.ps1'),
 			'-Helper',
-			path.join(root, 'tools/ci/ahk-tap-follower.ps1')
+			path.join(root, 'tools/ci/windows/ahk-tap-follower.ps1')
 		],
 		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);

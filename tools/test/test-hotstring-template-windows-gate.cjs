@@ -27,7 +27,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('assert');
 const fs = require('fs');
@@ -37,7 +37,7 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
-const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
 const registry = JSON.parse(read('hotstrings/data/template_variables.json'));

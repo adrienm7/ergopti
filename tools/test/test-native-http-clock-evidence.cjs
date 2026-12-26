@@ -17,9 +17,9 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const childProcess = require('node:child_process');
-const evidence = require('../ci/native_http_clock_evidence.cjs');
+const evidence = require('../ci/verdicts/native_http_clock_evidence.cjs');
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SWIFT = [
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
@@ -451,7 +451,7 @@ function runWorkflowStep(body, commandStatus = 0, captureStatus = 0) {
 	fs.writeFileSync(
 		node,
 		`#!/bin/sh
-if [ "$1" = tools/ci/native_http_clock_evidence.cjs ]; then exit 0; fi
+if [ "$1" = tools/ci/verdicts/native_http_clock_evidence.cjs ]; then exit 0; fi
 exec ${shellQuote(process.execPath)} "$@"
 `,
 		{ mode: 0o700 }
@@ -1356,7 +1356,7 @@ try {
 			'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py'
 		);
 		execFileSync(
-			require('../lib/python.cjs').pythonExecutable(),
+			require('../lib/host/python.cjs').pythonExecutable(),
 			['-I', '-c', 'import py_compile,sys; py_compile.compile(sys.argv[1],doraise=True)', source],
 			{ stdio: 'pipe' }
 		);

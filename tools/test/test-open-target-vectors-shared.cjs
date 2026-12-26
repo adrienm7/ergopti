@@ -21,12 +21,12 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
-const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS = appPath('_shared', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');

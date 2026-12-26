@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
-const { create, receive, read, main, FIELDS } = require('../ci/publication-plan.cjs');
+const { create, receive, read, main, FIELDS } = require('../ci/release/publication-plan.cjs');
 
 const env = {
 	GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -281,7 +281,7 @@ try {
 	refuses(() => read(directory));
 	refuses(() => read(path.join(directory, 'missing')));
 	fs.writeFileSync(file, image);
-	const cli = path.resolve(__dirname, '../ci/publication-plan.cjs');
+	const cli = path.resolve(__dirname, '../ci/release/publication-plan.cjs');
 	const result = spawnSync(process.execPath, [cli, 'receive', file], {
 		encoding: 'utf8',
 		timeout: HANG_BOUND_MS,
@@ -328,7 +328,7 @@ function validateWorkflow(workflow) {
 	const upload = producer.at(-1);
 	assert.equal(
 		createStep.run,
-		'node tools/ci/publication-plan.cjs create ci-publication-plan.json'
+		'node tools/ci/release/publication-plan.cjs create ci-publication-plan.json'
 	);
 	const sources = {
 		release: 'meta',
@@ -397,7 +397,7 @@ function validateWorkflow(workflow) {
 	assert.equal(receiveStep.env.CI_OS_SELECTION, '${{ inputs.os_lanes }}');
 	assert.equal(
 		receiveStep.run,
-		'node tools/ci/publication-plan.cjs receive publication-plan/ci-publication-plan.json'
+		'node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json'
 	);
 	// The planner's decisions stay in the plan; Release forwards the release fields.
 	for (const key of FIELDS.filter((key) => sources[key] !== 'scope'))

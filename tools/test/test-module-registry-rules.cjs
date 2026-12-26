@@ -19,8 +19,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
-const template = require('../lib/module-template.cjs');
+const modules = require('../lib/modules/modules.cjs');
+const template = require('../lib/modules/module-template.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
 const PACKAGES = repoPaths.rel('packages');

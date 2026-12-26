@@ -4,11 +4,11 @@
 		{
 			"lane": "node",
 			"mutate": [
-				"{tools.lib}/menu-parent-source-gate.cjs",
-				"{tools.lib}/menu-publication-readers.cjs",
-				"{tools.lib}/menu-row-availability.cjs",
-				"{tools.lib}/menu-shared-delegation.cjs",
-				"{tools.lib}/menu-source.cjs"
+				"{tools.lib}/menu/menu-parent-source-gate.cjs",
+				"{tools.lib}/menu/menu-publication-readers.cjs",
+				"{tools.lib}/menu/menu-row-availability.cjs",
+				"{tools.lib}/menu/menu-shared-delegation.cjs",
+				"{tools.lib}/menu/menu-source.cjs"
 			],
 			"tests": [
 				"{tools.test}/test-menu-declaration-rules.cjs",

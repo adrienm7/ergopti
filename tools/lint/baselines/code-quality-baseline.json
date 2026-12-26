@@ -13028,196 +13028,196 @@
 		"tools/build/tag-hotstring-conflicts.cjs": {
 			"complex_function": 1
 		},
-		"tools/ci/change-impact.cjs": {
+		"tools/ci/scope/change-impact.cjs": {
 			"complex_function": 2,
 			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 9
 		},
-		"tools/ci/download-sites.cjs": {
+		"tools/ci/security/download-sites.cjs": {
 			"complex_function": 1,
 			"dead_export": 1
 		},
-		"tools/ci/js-feature-matrix.cjs": {
+		"tools/ci/scope/js-feature-matrix.cjs": {
 			"dead_export": 1
 		},
-		"tools/ci/linux-install-matrix.cjs": {
+		"tools/ci/scope/linux-install-matrix.cjs": {
 			"complex_function": 1
 		},
-		"tools/ci/macos-stage-roles.cjs": {
+		"tools/ci/verdicts/macos-stage-roles.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
 			"long_file": 5,
 			"long_function": 1
 		},
-		"tools/ci/managed-ollama-handoff.cjs": {
+		"tools/ci/release/managed-ollama-handoff.cjs": {
 			"long_file": 1,
 			"long_function": 1
 		},
-		"tools/ci/manual-ci-lanes.cjs": {
+		"tools/ci/scope/manual-ci-lanes.cjs": {
 			"complex_function": 1
 		},
-		"tools/ci/native_http_clock_evidence.cjs": {
+		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
 			"complex_function": 4,
 			"dead_export": 2,
 			"long_file": 4,
 			"long_function": 2
 		},
-		"tools/ci/rename-drill.cjs": {
+		"tools/ci/drills/rename-drill.cjs": {
 			"complex_function": 1,
 			"dead_export": 2,
 			"duplicate_block": 2
 		},
-		"tools/ci/run-timing.cjs": {
+		"tools/ci/verdicts/run-timing.cjs": {
 			"dead_export": 1
 		},
-		"tools/ci/run-windows-key-combination-cohorts.cjs": {
+		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
 			"complex_function": 1,
 			"long_file": 1,
 			"long_function": 3
 		},
-		"tools/ci/shipped-av-surface.cjs": {
+		"tools/ci/security/shipped-av-surface.cjs": {
 			"complex_function": 1,
 			"dead_export": 2
 		},
-		"tools/ci/site-deploy-admission.cjs": {
+		"tools/ci/release/site-deploy-admission.cjs": {
 			"complex_function": 1,
 			"dead_export": 2,
 			"long_file": 3,
 			"long_function": 2
 		},
-		"tools/ci/site-verdict.cjs": {
+		"tools/ci/verdicts/site-verdict.cjs": {
 			"long_function": 1
 		},
-		"tools/ci/validate-js-feature-results.cjs": {
+		"tools/ci/verdicts/validate-js-feature-results.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/ci/windows-exe-av-surface.cjs": {
+		"tools/ci/security/windows-exe-av-surface.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
 			"long_file": 2
 		},
-		"tools/ci/windows-test-replay.cjs": {
+		"tools/ci/windows/windows-test-replay.cjs": {
 			"long_file": 1,
 			"long_function": 2
 		},
-		"tools/codegen/codegen-action-catalogue.cjs": {
+		"tools/codegen/actions/codegen-action-catalogue.cjs": {
 			"complex_function": 3,
 			"dead_export": 1,
 			"long_file": 5,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-app-dirs.cjs": {
+		"tools/codegen/app/codegen-app-dirs.cjs": {
 			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 3
 		},
-		"tools/codegen/codegen-brightness-actions.cjs": {
+		"tools/codegen/actions/codegen-brightness-actions.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-contracts-json.cjs": {
+		"tools/codegen/settings/codegen-contracts-json.cjs": {
 			"dead_export": 1
 		},
-		"tools/codegen/codegen-feature-inventory.cjs": {
+		"tools/codegen/settings/codegen-feature-inventory.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-gesture-emit-actions-hs.cjs": {
+		"tools/codegen/actions/codegen-gesture-emit-actions-hs.cjs": {
 			"duplicate_block": 2
 		},
-		"tools/codegen/codegen-gesture-emit-actions-linux.cjs": {
+		"tools/codegen/actions/codegen-gesture-emit-actions-linux.cjs": {
 			"duplicate_block": 2
 		},
-		"tools/codegen/codegen-gesture-emit-actions.cjs": {
+		"tools/codegen/actions/codegen-gesture-emit-actions.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-hotstring-catalogue-js.cjs": {
+		"tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-keystats-queries.cjs": {
+		"tools/codegen/metrics/codegen-keystats-queries.cjs": {
 			"complex_function": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"tools/codegen/codegen-keystats-roi-case.cjs": {
+		"tools/codegen/metrics/codegen-keystats-roi-case.cjs": {
 			"complex_function": 1
 		},
-		"tools/codegen/codegen-layer-editor-data-js.cjs": {
+		"tools/codegen/layouts/codegen-layer-editor-data-js.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-layout-analysis-data-js.cjs": {
+		"tools/codegen/layouts/codegen-layout-analysis-data-js.cjs": {
 			"complex_function": 10,
 			"dead_export": 1,
 			"long_file": 12,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-linux-native-runtime.cjs": {
+		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 3
 		},
-		"tools/codegen/codegen-llm-profiles-data-ahk.cjs": {
+		"tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs": {
 			"duplicate_block": 2
 		},
-		"tools/codegen/codegen-locale-tables.cjs": {
+		"tools/codegen/app/codegen-locale-tables.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-log-export.cjs": {
+		"tools/codegen/metrics/codegen-log-export.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-managed-bootstrap.cjs": {
+		"tools/codegen/network/codegen-managed-bootstrap.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-managed-python-release.cjs": {
+		"tools/codegen/network/codegen-managed-python-release.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-native-http-failure-stages.cjs": {
+		"tools/codegen/network/codegen-native-http-failure-stages.cjs": {
 			"complex_function": 1
 		},
-		"tools/codegen/codegen-onboarding-catalogue.cjs": {
+		"tools/codegen/settings/codegen-onboarding-catalogue.cjs": {
 			"complex_function": 8,
 			"dead_export": 1,
 			"long_file": 12,
 			"long_function": 5
 		},
-		"tools/codegen/codegen-personal-file-descriptors.cjs": {
+		"tools/codegen/hotstrings/codegen-personal-file-descriptors.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-personal-info-defaults.cjs": {
+		"tools/codegen/hotstrings/codegen-personal-info-defaults.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-platform-parity.cjs": {
+		"tools/codegen/settings/codegen-platform-parity.cjs": {
 			"complex_function": 1
 		},
-		"tools/codegen/codegen-prompt-builder-ahk.cjs": {
+		"tools/codegen/ai/codegen-prompt-builder-ahk.cjs": {
 			"duplicate_block": 2,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-secure-apps.cjs": {
+		"tools/codegen/app/codegen-secure-apps.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-terminators.cjs": {
+		"tools/codegen/hotstrings/codegen-terminators.cjs": {
 			"long_function": 1
 		},
-		"tools/codegen/codegen-touchpad-registry.cjs": {
+		"tools/codegen/actions/codegen-touchpad-registry.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-update-channels.cjs": {
+		"tools/codegen/network/codegen-update-channels.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-update-schedule.cjs": {
+		"tools/codegen/network/codegen-update-schedule.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-window-titles.cjs": {
+		"tools/codegen/menu/codegen-window-titles.cjs": {
 			"complex_function": 3,
 			"duplicate_block": 4,
 			"long_function": 1
@@ -13389,129 +13389,129 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/lib/behavior-capabilities.cjs": {
+		"tools/lib/features/behavior-capabilities.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/lib/codegen-startup-tray.cjs": {
+		"tools/lib/menu/codegen-startup-tray.cjs": {
 			"long_function": 1
 		},
-		"tools/lib/competitors.cjs": {
+		"tools/lib/site/competitors/competitors.cjs": {
 			"complex_function": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"tools/lib/config-key-tokens.cjs": {
+		"tools/lib/drivers/config-key-tokens.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/config-template-projection.cjs": {
+		"tools/lib/features/config-template-projection.cjs": {
 			"complex_function": 2,
 			"dead_export": 1
 		},
-		"tools/lib/configuration-scopes.cjs": {
+		"tools/lib/features/configuration-scopes.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/deprecations.cjs": {
+		"tools/lib/product/deprecations.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/feature-platform-reads.cjs": {
+		"tools/lib/features/feature-platform-reads.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/lib/feature-requirements.cjs": {
+		"tools/lib/features/feature-requirements.cjs": {
 			"complex_function": 4,
 			"long_file": 3
 		},
-		"tools/lib/keymap-layers.cjs": {
+		"tools/lib/layouts/keymap-layers.cjs": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/lib/linux-menu-parts.cjs": {
+		"tools/lib/menu/linux-menu-parts.cjs": {
 			"complex_function": 3,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"tools/lib/literal-ratchet.cjs": {
+		"tools/lib/quality/literal-ratchet.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/log-vocabulary-scan.cjs": {
+		"tools/lib/drivers/log-vocabulary-scan.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/logger-lifecycle-pairing.cjs": {
+		"tools/lib/drivers/logger-lifecycle-pairing.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/menu-hotstring-language-binding.cjs": {
+		"tools/lib/menu/menu-hotstring-language-binding.cjs": {
 			"complex_function": 14,
 			"duplicate_block": 2,
 			"long_file": 24,
 			"long_function": 8
 		},
-		"tools/lib/menu-native-download-binding.cjs": {
+		"tools/lib/menu/menu-native-download-binding.cjs": {
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"tools/lib/menu-native-layout-binding.cjs": {
+		"tools/lib/menu/menu-native-layout-binding.cjs": {
 			"complex_function": 2,
 			"duplicate_block": 2,
 			"long_function": 1
 		},
-		"tools/lib/menu-native-llm-parent-binding.cjs": {
+		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
 			"complex_function": 21,
 			"dead_export": 1,
 			"duplicate_block": 4,
 			"long_file": 26,
 			"long_function": 13
 		},
-		"tools/lib/menu-native-personal-info-binding.cjs": {
+		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
 			"complex_function": 3,
 			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
-		"tools/lib/menu-native-root-binding-predecessor.cjs": {
+		"tools/lib/menu/menu-native-root-binding-predecessor.cjs": {
 			"complex_function": 4,
 			"duplicate_block": 8,
 			"long_function": 1
 		},
-		"tools/lib/menu-native-root-binding.cjs": {
+		"tools/lib/menu/menu-native-root-binding.cjs": {
 			"complex_function": 4,
 			"duplicate_block": 9,
 			"long_file": 2,
 			"long_function": 1
 		},
-		"tools/lib/menu-native-startup-binding.cjs": {
+		"tools/lib/menu/menu-native-startup-binding.cjs": {
 			"complex_function": 3,
 			"long_file": 1,
 			"long_function": 2
 		},
-		"tools/lib/menu-row-availability.cjs": {
+		"tools/lib/menu/menu-row-availability.cjs": {
 			"complex_function": 9,
 			"long_file": 6,
 			"long_function": 2
 		},
-		"tools/lib/menu-shared-delegation.cjs": {
+		"tools/lib/menu/menu-shared-delegation.cjs": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/lib/menu-template-binding.cjs": {
+		"tools/lib/menu/menu-template-binding.cjs": {
 			"complex_function": 4,
 			"long_function": 1
 		},
-		"tools/lib/module-structure.cjs": {
+		"tools/lib/modules/module-structure.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/modules.cjs": {
+		"tools/lib/modules/modules.cjs": {
 			"complex_function": 2
 		},
-		"tools/lib/owned-runtimes.cjs": {
+		"tools/lib/product/owned-runtimes.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/platform-parity.cjs": {
+		"tools/lib/features/platform-parity.cjs": {
 			"complex_function": 2,
 			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
-		"tools/lib/script-source.cjs": {
+		"tools/lib/drivers/script-source.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},

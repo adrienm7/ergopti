@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
+const { SITE_ROUTES } = require('../../ci/release/site-artifact.cjs');
 
 const FRENCH = '/fr';
 const NARROW = { width: 390, height: 844 };

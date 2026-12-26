@@ -15,7 +15,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { testPath } = require('../lib/driver-tests.cjs');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const windows = path.join(root, 'apps/ergoptia/src/windows');

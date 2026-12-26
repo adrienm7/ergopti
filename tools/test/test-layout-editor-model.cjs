@@ -16,14 +16,14 @@
 
 'use strict';
 
-const { kbdDll, kbdSource } = require('../lib/generator.cjs');
+const { kbdDll, kbdSource } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('#paths');
 const { shared } = require('../lib/paths.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const UI = shared('ui');

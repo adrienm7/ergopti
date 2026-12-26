@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, rel } = require('#paths');
-const { keptPath, windowsSuite } = require('../lib/driver-tests.cjs');
+const { keptPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const SLUG = '(phys-w-receiving';
 const TESTS = `${rel('ergoptia.windows')}/tests`;

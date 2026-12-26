@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { testPath } = require('../lib/driver-tests.cjs');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 const {
 	parseTap,
 	foldResults,

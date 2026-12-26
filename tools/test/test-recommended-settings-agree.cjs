@@ -37,7 +37,7 @@ const {
 	loadContext,
 	loadLayers,
 	formatResolution
-} = require('../lib/keymap-layers.cjs');
+} = require('../lib/layouts/keymap-layers.cjs');
 
 const NONE = 'none';
 const NAV = 'nav';

@@ -13,7 +13,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const codegen = require('../../../codegen/codegen-keystats-queries.cjs');
+const codegen = require('../../../codegen/metrics/codegen-keystats-queries.cjs');
 
 const parse = (...body) => codegen.parse(['-- name: a.b', ...body, ''].join('\n'));
 

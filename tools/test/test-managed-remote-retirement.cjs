@@ -7,7 +7,7 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { testPath } = require('../lib/driver-tests.cjs');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 const { spawnSync } = require('node:child_process');
 
 // Execute the actual C#-assembled PAC expressions without networking or certificates.

@@ -30,7 +30,7 @@ cautionne pas Ergopti.
 
 Aucune ici. Le fichier, sa `LICENSE` et sa `NOTICE` appartiennent au registre des dispositions, dans le dossier
 `catalog/common/optimot` de `@ergopti/layouts`. Leur liste est dans `publishConfig.include`, et
-`tools/ci/pack-package.cjs` les copie dans le paquet. Le paquet `@ergopti/layouts` publié sur npm ne contient pas ce dossier.
+`tools/ci/publishing/pack-package.cjs` les copie dans le paquet. Le paquet `@ergopti/layouts` publié sur npm ne contient pas ce dossier.
 
 ## Tests
 

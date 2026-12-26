@@ -47,11 +47,11 @@ const {
 	bashExecutable,
 	gitForWindowsRoot,
 	spawnBashScript
-} = require('../lib/git-bash.cjs');
+} = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TOOLS = path.join(ROOT, 'tools');
-const RESOLVERS = new Set(['tools/lib/git-bash.cjs', 'tools/lib/git_bash.py']);
+const RESOLVERS = new Set(['tools/lib/host/git-bash.cjs', 'tools/lib/host/git_bash.py']);
 // This guard's own fixtures spell every rejected shape on purpose.
 const SELF = 'tools/test/test-bash-resolution.cjs';
 // The resolver's own test plants a fake Git for Windows, so it names the program.
@@ -155,7 +155,7 @@ const COMMAND_LINE_CASES = [
 	['bash tools/build/build-linux-driver.sh --skip-smoke', true],
 	["cd apps/ergoptia/src/linux && bash -c 'luajit tests/run.lua' --", true],
 	['sh ./tools/dev/install.sh', true],
-	['node ./tools/lib/git-bash.cjs tools/build/build-linux-driver.sh --skip-smoke', false],
+	['node ./tools/lib/host/git-bash.cjs tools/build/build-linux-driver.sh --skip-smoke', false],
 	['node ./tools/test/run-linux-lua.cjs tests/run.lua', false],
 	['shx rm -rf build && node ./tools/x.cjs', false]
 ];
@@ -253,11 +253,11 @@ for (const file of scanned) {
 	}
 	if (spawnsBareShell(text, JS_SPAWN_ARGUMENT))
 		errors.push(
-			`${file}: spawns a bare "bash"/"sh"; use bashExecutable() from tools/lib/git-bash.cjs`
+			`${file}: spawns a bare "bash"/"sh"; use bashExecutable() from tools/lib/host/git-bash.cjs`
 		);
 	if (BASH_EXE.test(text))
 		errors.push(
-			`${file}: names a bash executable itself, a second resolver; use tools/lib/git-bash.cjs`
+			`${file}: names a bash executable itself, a second resolver; use tools/lib/host/git-bash.cjs`
 		);
 	if (JS_CONSUMER.test(text)) jsConsumers++;
 }
@@ -277,7 +277,7 @@ for (const [name, commandLine] of npmScripts) {
 	if (runsBareShell(commandLine))
 		errors.push(
 			`package.json "${name}": starts a bare "bash"/"sh" through npm's shell, WSL's from PowerShell; ` +
-				'start a bash script with node ./tools/lib/git-bash.cjs, or spawn the program from a node script'
+				'start a bash script with node ./tools/lib/host/git-bash.cjs, or spawn the program from a node script'
 		);
 }
 
@@ -287,7 +287,7 @@ if (scanned.length < MIN_SCANNED)
 	errors.push(`scanned only ${scanned.length} tools/ file(s) (floor ${MIN_SCANNED})`);
 if (jsConsumers < MIN_JS_CONSUMERS) {
 	errors.push(
-		`only ${jsConsumers} script(s) use tools/lib/git-bash.cjs (floor ${MIN_JS_CONSUMERS}): the scan is broken or a script lost its resolver`
+		`only ${jsConsumers} script(s) use tools/lib/host/git-bash.cjs (floor ${MIN_JS_CONSUMERS}): the scan is broken or a script lost its resolver`
 	);
 }
 if (pyConsumers < MIN_PY_CONSUMERS) {

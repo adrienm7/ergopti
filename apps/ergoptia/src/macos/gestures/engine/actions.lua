@@ -2489,7 +2489,7 @@ sg("open_console",                        function() return require("diagnostics
 local _modifier_chords_json = Paths.shared("shortcuts/data/actions/modifier_chords.json")
 
 -- The macOS action catalogue, generated from _shared/shortcuts/data/actions/actions.toml
--- by tools/codegen/codegen-action-catalogue.cjs and already filtered to this
+-- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: picker order, heading levels and locale keys, per-action metadata
 -- and the Karabiner aliases. It replaces a hand-written line reader that only
 -- understood `key = "string"` and stored anything else as a raw string without

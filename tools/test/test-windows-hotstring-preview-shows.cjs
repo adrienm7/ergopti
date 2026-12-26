@@ -35,7 +35,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
-const { windowsSuite } = require('../lib/driver-tests.cjs');
+const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = appPath('windows');

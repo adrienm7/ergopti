@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 assert.equal(process.argv.length, 3, 'one exact owner-emitted wrapper file is required');
 const source = fs.readFileSync(process.argv[2], 'utf8');

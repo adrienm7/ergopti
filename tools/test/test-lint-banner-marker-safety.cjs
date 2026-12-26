@@ -57,11 +57,11 @@ function prepareLintFixture() {
 		// The module mounts the lint leaves out.
 		path.relative(REPO_ROOT, require.resolve('../build/build-module-mounts.cjs')),
 		// The hex-colour rule reads the keyviz bundle's path from its generator.
-		path.relative(REPO_ROOT, require.resolve('../codegen/codegen-keyviz-bundle.cjs')),
+		path.relative(REPO_ROOT, require.resolve('../codegen/layouts/codegen-keyviz-bundle.cjs')),
 		'tools/lib/paths.cjs',
-		Paths.rel('tools.lib', 'driver-files.cjs'),
-		Paths.rel('tools.lib', 'driver-tests.cjs'),
-		Paths.rel('tools.lib', 'git-paths.cjs'),
+		Paths.rel('tools.lib', 'drivers/driver-files.cjs'),
+		Paths.rel('tools.lib', 'drivers/driver-tests.cjs'),
+		Paths.rel('tools.lib', 'host/git-paths.cjs'),
 		// The manifest and its reader, which the lint's '#paths' import loads.
 		path.relative(REPO_ROOT, require.resolve('../lib/repo-paths.cjs')),
 		Paths.MANIFEST_REL

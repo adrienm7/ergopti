@@ -13,7 +13,7 @@ repository license inside; no token is stored. The details live in
    give it a SemVer `version`, a `license`, `"README.md"` in `files` and
    `publishConfig` with `access: "public"` and `provenance: true`. A PyPI
    package needs a `pyproject.toml` with its name, its SemVer version and its files
-   (`[tool.ergopti.files]`, see `tools/ci/pack-python.cjs`), without
+   (`[tool.ergopti.files]`, see `tools/ci/publishing/pack-python.cjs`), without
    the `Private :: Do Not Upload` classifier.
 3. Once per package, the maintainer links the trusted publisher: the
    `@ergopti` npm organization with this repository and
@@ -76,11 +76,11 @@ npm does not know, with a notice, and exits without an error.
 3. Build the packages. Each command prints the file it wrote:
 
    ```sh
-   node tools/ci/pack-package.cjs packages/layout/keyviz ../npm
-   node tools/ci/pack-package.cjs packages/features/tap-hold ../npm
-   node tools/ci/pack-package.cjs packages/features/hotstrings/web ../npm
-   node tools/ci/pack-package.cjs packages/layout/layouts ../npm
-   node tools/ci/pack-package.cjs packages/analysis/analyzer ../npm
+   node tools/ci/publishing/pack-package.cjs packages/layout/keyviz ../npm
+   node tools/ci/publishing/pack-package.cjs packages/features/tap-hold ../npm
+   node tools/ci/publishing/pack-package.cjs packages/features/hotstrings/web ../npm
+   node tools/ci/publishing/pack-package.cjs packages/layout/layouts ../npm
+   node tools/ci/publishing/pack-package.cjs packages/analysis/analyzer ../npm
    ```
 
 4. Rehearse: the same commands with `--dry-run` send nothing. Then publish, one at a

@@ -42,7 +42,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -59,7 +59,7 @@ const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
 // ci-release.yml and prerelease-fast.yml both run.
 const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'action.yml');
 const BODY_STEP = 'Write release body with platform sections';
-const signing = require('../ci/windows-stable-signing.cjs');
+const signing = require('../ci/release/windows-stable-signing.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
@@ -255,7 +255,9 @@ function buildCiBody(
 			conditions.push(Boolean(env.NOTES));
 			continue;
 		}
-		if (trimmed === 'node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null') {
+		if (
+			trimmed === 'node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null'
+		) {
 			let notice = '';
 			if (signingFixture) {
 				signing.requireFreshUnsigned(env.ERGOPTI_WINDOWS_CREATE_RELEASE);
@@ -954,7 +956,7 @@ function checkUnsignedQualificationBody(modules) {
 function checkFastBody(modules) {
 	// Asset names from the product manifest, never spelled here: the Windows
 	// and macOS assets still carry the former stem, the Linux ones the current.
-	const products = require('../lib/products.cjs');
+	const products = require('../lib/product/products.cjs');
 	const current = products.name('app', 'asset_stem');
 	const former = products.manifest.products.app.former[0].asset_stem;
 	const [exe, app, deb] = [`${former}.exe`, `${former}.app.zip`, `${current}-linux-amd64.deb`];

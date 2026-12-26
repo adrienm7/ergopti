@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import loader from '../lib/load.cjs';
-import identifiers from '../../../../lib/identifiers.cjs';
+import identifiers from '../../../../lib/product/identifiers.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { load, fakeProcess, TOOLS } = loader;

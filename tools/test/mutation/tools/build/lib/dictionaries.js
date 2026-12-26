@@ -38,7 +38,7 @@ const LAYOUT = repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.
 
 const PHYSICAL = path.join(SHARED, 'layouts/data/keycodes/physical_keys.json');
 
-const AV = repoPaths.abs('tools.ci', 'windows-exe-av-surface.json');
+const AV = repoPaths.abs('tools.ci', 'security/windows-exe-av-surface.json');
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 

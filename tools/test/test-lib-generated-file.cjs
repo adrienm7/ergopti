@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { writeOrCheck } = require('../lib/generated-file.cjs');
+const { writeOrCheck } = require('../lib/host/generated-file.cjs');
 const TOOLS = repoPaths.rel('tools');
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-generated-'));

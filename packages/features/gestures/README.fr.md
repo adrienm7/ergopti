@@ -47,7 +47,7 @@ pilotes utilisent aussi ses modules de journal, de réglages et de raccourcis.
 <!-- translates: 12c54b002f14 -->
 
 `src/windows/adapters/precision_touchpad_registry.toml` liste les réglages du pavé tactile de Windows que le pilote
-sauvegarde et modifie. `tools/codegen/codegen-touchpad-registry.cjs` en écrit la version AutoHotkey. Les gestes
+sauvegarde et modifie. `tools/codegen/actions/codegen-touchpad-registry.cjs` en écrit la version AutoHotkey. Les gestes
 disponibles et leurs valeurs par défaut sont des réglages du manifeste des fonctions de l’application.
 
 ## Tests

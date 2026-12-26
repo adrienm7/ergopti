@@ -286,8 +286,8 @@ WSL's launcher: the script runs inside Linux with `/mnt/<drive>` paths and a
 so six JS checks were red from PowerShell only (2026-09-26). npm runs every
 script line through cmd.exe, so the same holds for a package.json script: the
 `test:linux` gates once ran the Linux suite inside WSL from PowerShell. Action:
-spawn bash through `tools/lib/git-bash.cjs` or `tools/lib/git_bash.py`, start
-a bash script from package.json with `node ./tools/lib/git-bash.cjs <script>`,
+spawn bash through `tools/lib/host/git-bash.cjs` or `tools/lib/host/git_bash.py`, start
+a bash script from package.json with `node ./tools/lib/host/git-bash.cjs <script>`,
 and let node spawn any other program (`tools/test/run-linux-lua.cjs` picks the
 Lua runtime). `test-bash-resolution.cjs` rejects a bare bash or sh in a spawn,
 an exec command string, a Python argument list or a package.json script, a
@@ -429,7 +429,7 @@ count results from the execution manifest, not the console. Manual `ci.yml`
 dispatches choose `os_lanes` (all, one OS or a pair), run under a per-run
 concurrency group, and never run Release / Publish, which stays push-only.
 A dev push that publishes nothing, or a pull request, runs only the native
-lanes its changed files affect (`tools/ci/change-impact.cjs`, the one owner of
+lanes its changed files affect (`tools/ci/scope/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
 counts the changes of each part of the run (a Unit row, a lane's stages after
 Unit, a Common lot, the site chain) from the newest dev run that proved that
@@ -486,8 +486,8 @@ held half the time), one longest-first queue over the cores, Lua shards, and
 never running again what passed on the same commit. Before adding a check or
 when one grows: profile it (`node --cpu-prof`), look for one text scanned,
 parsed or formatted again per item, and share it with `memoizeBySource`
-(`tools/lib/script-source.cjs`, frozen results) or, for a pure computation that
-several processes repeat, `derived` (`tools/lib/derived-cache.cjs`, keyed on
+(`tools/lib/drivers/script-source.cjs`, frozen results) or, for a pure computation that
+several processes repeat, `derived` (`tools/lib/host/derived-cache.cjs`, keyed on
 its data and code). A shell script that starts a process per file is slow for
 users too: `install.sh`, `ownership.sh` and `uninstall.sh` hash in batches. Deal
 a check of many independent cases over the queue with `openShare`
@@ -574,7 +574,7 @@ cold-receiving cell of the plan (`receivesColdBootstrap`), so two, from
 macos-15 and macos-latest. Action:
 count macOS jobs per stage against the five-runner budget before splitting a
 cell, and keep the receipt chain one link per stage (`PREDECESSORS` in
-`tools/ci/macos-stage-roles.cjs`); the chain refuses a missing stage. The
+`tools/ci/verdicts/macos-stage-roles.cjs`); the chain refuses a missing stage. The
 managed Ollama build and its qualification belong to macOS E2E on purpose;
 Build downloads the `managed-ollama-inputs-*` it packages and republishes the
 archives as `assets-managed-ollama-<architecture>`, so every published
@@ -583,7 +583,7 @@ application at Install and launch on purpose.
 
 ### project-ci-run-timing-and-rerun-facts
 
-`node tools/ci/run-timing.cjs <run-id>` ranks a finished run's lanes, jobs
+`node tools/ci/verdicts/run-timing.cjs <run-id>` ranks a finished run's lanes, jobs
 (with queue time) and steps; the report reporter prints the ten slowest AHK and
 Lua tests. The account runs at most 20 jobs at once across every workflow,
 5 on macOS (measured 2026-12-14, [CI timing](../tooling/ci-timing.md)): split a
@@ -802,7 +802,7 @@ never the stepped output, each fix with a regression test that fails on the
 previous tooling. `repin.cjs` re-pins whole-file hashes itself; a hash of a
 derived value needs an `edits.cjs` `DERIVED_PINS` entry recorded before the
 step (`repin.cjs --derive-out`). Sources read through
-`tools/lib/config-key-source-view.cjs` (which patches `fs.readFileSync`) are
+`tools/lib/drivers/config-key-source-view.cjs` (which patches `fs.readFileSync`) are
 hashed as the expanded view. Stop every process in a worktree before reusing
 it: a stale measurement once wrote into a tree a step was being applied to.
 After a dev merge, regenerate `docs/design/structure-plan/move-map.tsv` with

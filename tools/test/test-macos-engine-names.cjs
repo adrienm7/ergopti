@@ -27,8 +27,8 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { engineNameEdits } = require('../build/macos-engine-names.cjs');
-const { bashPath, spawnBashScript } = require('../lib/git-bash.cjs');
-const { app } = require('../lib/identifiers.cjs');
+const { bashPath, spawnBashScript } = require('../lib/host/git-bash.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const APP = app.display_name;

@@ -28,8 +28,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const identifiers = require('../lib/identifiers.cjs');
-const { expandIdentifiers } = require('../lib/shell-identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
+const { expandIdentifiers } = require('../lib/product/shell-identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

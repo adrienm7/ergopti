@@ -22,7 +22,7 @@
 'use strict';
 
 const path = require('node:path');
-const { runnerPath } = require('../../lib/driver-tests.cjs');
+const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
 
 // Layer folders that do not tell two same-named files apart.
 const LAYER_FOLDER_NAMES = new Set([

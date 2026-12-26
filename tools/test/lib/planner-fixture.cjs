@@ -22,8 +22,8 @@ const { APP_ROOT, FEATURE_ROOTS } = require('./change-features.cjs');
 /** Repository-relative files the planner requires beside the ones it names. */
 const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/change-features.cjs'),
-	repoPaths.rel('tools.lib', 'driver-files.cjs'),
-	repoPaths.rel('tools.lib', 'driver-tests.cjs'),
+	repoPaths.rel('tools.lib', 'drivers/driver-files.cjs'),
+	repoPaths.rel('tools.lib', 'drivers/driver-tests.cjs'),
 	repoPaths.rel('tools.test', 'lib/js-feature-inventory.cjs'),
 	repoPaths.rel('tools.test', 'lib/check-scans.cjs'),
 	repoPaths.rel('tools.test', 'lib/check-sources.cjs'),
@@ -52,25 +52,25 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/ahk-wine-ledger.cjs'),
 	// The CI change impact planner owns the file-to-lane rule verify-change uses,
 	// and plans each lane's Unit scope.
-	repoPaths.rel('tools.ci', 'change-impact.cjs'),
-	repoPaths.rel('tools.ci', 'complete-only.cjs'),
-	repoPaths.rel('tools.ci', 'unit-scope.cjs'),
-	repoPaths.rel('tools.ci', 'impact-classes.cjs'),
+	repoPaths.rel('tools.ci', 'scope/change-impact.cjs'),
+	repoPaths.rel('tools.ci', 'scope/complete-only.cjs'),
+	repoPaths.rel('tools.ci', 'scope/unit-scope.cjs'),
+	repoPaths.rel('tools.ci', 'scope/impact-classes.cjs'),
 	repoPaths.rel('tools.lib', 'paths.cjs'),
-	repoPaths.rel('tools.ci', 'job-ledger.cjs'),
-	repoPaths.rel('tools.ci', 'part-plan.cjs'),
-	repoPaths.rel('tools.ci', 'common-scope.cjs'),
-	repoPaths.rel('tools.ci', 'common-lots.cjs'),
-	repoPaths.rel('tools.ci', 'plan-summary.cjs'),
-	repoPaths.rel('tools.ci', 'js-feature-matrix.cjs'),
+	repoPaths.rel('tools.ci', 'verdicts/job-ledger.cjs'),
+	repoPaths.rel('tools.ci', 'scope/part-plan.cjs'),
+	repoPaths.rel('tools.ci', 'scope/common-scope.cjs'),
+	repoPaths.rel('tools.ci', 'scope/common-lots.cjs'),
+	repoPaths.rel('tools.ci', 'scope/plan-summary.cjs'),
+	repoPaths.rel('tools.ci', 'scope/js-feature-matrix.cjs'),
 	// The closed commit scope list, which verify-change checks over a pushed range.
-	repoPaths.rel('tools.lib', 'commit-scopes.cjs'),
+	repoPaths.rel('tools.lib', 'modules/commit-scopes.cjs'),
 	// The mount edit check of a pushed range, and the mounts it reads.
 	repoPaths.rel('tools.lint', 'check-mount-edits.cjs'),
 	repoPaths.rel('tools.build', 'build-module-mounts.cjs'),
-	repoPaths.rel('tools.lib', 'modules.cjs'),
-	repoPaths.rel('tools.lib', 'module-structure.cjs'),
-	repoPaths.rel('tools.lib', 'git-paths.cjs')
+	repoPaths.rel('tools.lib', 'modules/modules.cjs'),
+	repoPaths.rel('tools.lib', 'modules/module-structure.cjs'),
+	repoPaths.rel('tools.lib', 'host/git-paths.cjs')
 ]);
 
 /**

@@ -15,7 +15,7 @@
  * USAGE: node tools/build/import-xkb-layouts.cjs <folder of the sources>
  *   [--check], the folder holding the files of SOURCE_FILES at their paths;
  *   then `node tools/lint/format.cjs --write` (the library) and
- *   `node tools/codegen/codegen-layout-analysis-data-js.cjs`. With --check it
+ *   `node tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`. With --check it
  *   writes nothing and fails when the library differs from the files.
  *
  * FEATURES & RATIONALE:

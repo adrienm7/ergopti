@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
-const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS_RELATIVE = ['tests', 'corpus', 'hotstrings', 'output_token_vectors.json'];

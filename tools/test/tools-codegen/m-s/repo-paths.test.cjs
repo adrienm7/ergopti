@@ -13,13 +13,13 @@
 
 const { expand: repoPath } = require('#paths');
 const test = require('node:test');
-const { bashExecutable } = require('../../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { sandbox } = require('../helpers/script-tree-icons.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-repo-paths.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/repository/codegen-repo-paths.cjs`;
 const OUT = {
 	python: 'kit/lib/_generated/repo_paths.py',
 	shell: 'kit/lib/_generated/paths.env',

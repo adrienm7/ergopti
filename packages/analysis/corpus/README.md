@@ -56,7 +56,7 @@ dictionary layer's word lists all read it. It holds texts, word frequency
 lists and count tables, each with its source and license. Counting and
 scoring belong to the analysis engine; the list of built-in corpora shown to
 the user (`packages/layout/layouts/src/common/data/analysis/corpora.json`) and the generated
-tables (`tools/codegen/codegen-layout-analysis-data-js.cjs`) stay with the
+tables (`tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`) stay with the
 Lab.
 
 The site publishes the folder at the URL `corpus/`, and the apps download a

@@ -7,7 +7,7 @@ const assert = require('assert');
 const {
 	delegatedMenuSources,
 	combineMenuVisibility
-} = require('../lib/menu-shared-delegation.cjs');
+} = require('../lib/menu/menu-shared-delegation.cjs');
 
 // Exercise the actual token filter independently of publication flow decisions.
 {
@@ -15,8 +15,11 @@ const {
 	const path = require('node:path');
 	const vm = require('node:vm');
 	const { parse } = require('acorn');
-	const { scriptTokens } = require('../lib/script-source.cjs');
-	const helper = fs.readFileSync(path.join(__dirname, '../lib/menu-shared-delegation.cjs'), 'utf8');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+	const helper = fs.readFileSync(
+		path.join(__dirname, '../lib/menu/menu-shared-delegation.cjs'),
+		'utf8'
+	);
 	const owners = parse(helper, { ecmaVersion: 'latest' }).body.filter(
 		(node) => node.type === 'FunctionDeclaration' && node.id.name === 'publishesSelectedMenuGroup'
 	);

@@ -27,7 +27,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { manifest, rel: repoRel } = require('#paths');
-const { runnerPath } = require('../../lib/driver-tests.cjs');
+const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
 const { loadInventory } = require('./js-feature-inventory.cjs');
 
 // The folder that holds the application's trees, found by the role of its shared

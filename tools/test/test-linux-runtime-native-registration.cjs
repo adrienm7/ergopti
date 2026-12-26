@@ -286,7 +286,7 @@ function validate(root) {
 	assert.doesNotMatch(command, /ubuntu_apt\.py/, 'the install has its own step');
 	assert.match(
 		Pipeline.stepField(Pipeline.step(job, `Install prerequisites for ${STEP}`), 'run'),
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" -y --no-install-recommends zstd/
+		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y --no-install-recommends zstd/
 	);
 	assert.match(
 		command,
@@ -304,7 +304,7 @@ function validate(root) {
 	);
 	assert.match(
 		Pipeline.stepField(early, 'run'),
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" -y --no-install-recommends lua-luv lua5\.4 curl/
+		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y --no-install-recommends lua-luv lua5\.4 curl/
 	);
 	validateManual(root);
 }
@@ -580,7 +580,7 @@ function main() {
 			'tools/test/validate-ahk-suite-manifest.cjs',
 			'tools/test/validate-ahk-e2e-manifest.cjs',
 			'tools/test/test-ahk-test-coverage.cjs',
-			'tools/lib/script-source.cjs',
+			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
 			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
 			'tools/test/run-js-suite.cjs',

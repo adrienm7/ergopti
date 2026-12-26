@@ -43,7 +43,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');

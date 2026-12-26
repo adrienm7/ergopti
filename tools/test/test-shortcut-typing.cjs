@@ -31,7 +31,10 @@ const COLLISION_VECTORS = path.join(
 	'tests/corpus/hotstrings/collision_priority_vectors.json'
 );
 const CORPORA = repoPaths.abs('analyzer', 'catalog', 'common', 'corpora.json');
-const { buildCatalogue, buildSource } = require('../codegen/codegen-hotstring-catalogue-js.cjs');
+const {
+	buildCatalogue,
+	buildSource
+} = require('../codegen/hotstrings/codegen-hotstring-catalogue-js.cjs');
 // The built-in corpus a slice of which is typed and expanded back.
 const SLICE_CORPUS = 'fr_swann';
 const SLICE_CHARS = 40000;

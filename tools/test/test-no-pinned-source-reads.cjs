@@ -42,8 +42,8 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
-const { runnerRelative } = require('../lib/driver-tests.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 const TESTS_DIR = repoPaths.abs('ergoptia.windows', 'tests');
 // The app folder's repository path, in either separator: a test that rebuilds
 // the app tree under a fixture root spells it, and its first segment (apps)

@@ -18,7 +18,7 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-locale-tables.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-locale-tables.cjs`;
 const SRC = `${repoPath('{ergoptia}')}/src`;
 const NAME = 'A "b" \\c `d\ne';
 const FLAG = '"\\';

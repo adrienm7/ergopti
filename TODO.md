@@ -60,7 +60,7 @@ From the 2026-12-09 requests: Escape during a macOS screenshot is a silent cance
 auto-click app list clicks in every app on the three OS (25f1cb9bb6); field checks `screenshot_escape_silent` and
 `keep_awake_empty_apps` in TODO-tests-macos.md.
 The 69 CodeQL alerts #107 to #175 are fixed in code on `dev`, none dismissed (maintainer decision of 2026-12-09):
-shared escapers (`tools/lib/text-escape.cjs`), one HTML strip scanner (`tools/lib/html-strip.cjs`), bash scripts run
+shared escapers (`tools/lib/text/text-escape.cjs`), one HTML strip scanner (`tools/lib/text/html-strip.cjs`), bash scripts run
 from a file (`spawnBashScript`), the site test server redirecting to its own directories only, bounded mock LLM
 requests, a per-run container API key, the relay hop accepting only an offered SOCKS method, and the archived refusal
 probe made linear. They close on the first `main` analysis that holds the fixes.
@@ -69,7 +69,7 @@ take literals through `escapeRegExp`, the dev banner check strips through `html-
 method, RFC 1928) is dismissed as a false positive with its reason. CodeQL Go (default setup) analyses the
 `native_http` root package and resolves `golang.org/x/sys/unix`: no pin is needed.
 The 2026-12-16 release broke three times on lanes only `main` runs: every other ref now runs a « Mutation rehearsal »
-lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
+lot (`tools/ci/drills/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
 
 ## Resume here
 
@@ -566,7 +566,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        `test-module-readmes.cjs` for every folder with a `module.json`) One README template for every module (purpose, public API, where its data lives, how to test,
        « how to add… » recipes), with a gate that checks the sections.
   - [ ] 5. Tests colocated in each module's `tests/`.
-  - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules.cjs` and gate done 2026-12-18; each
+  - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules/modules.cjs` and gate done 2026-12-18; each
        module gets its file when it moves; `keyviz` has its own since 63fd8216fa) A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
        the README index and the publish CI.
   - [x] 7. (first, done 2026-12-18 as a generated block at the top of `docs/glossary.md`, since `GLOSSARY.md` beside it is
@@ -636,7 +636,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       Item 1 is the top priority. Done and gated since 2026-12-21: 5, 6, 7 and 11.
   - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
        and CI run only the affected modules (maintainer: « 2 h of CI each time is untenable »). Plan: section 9.11.
-    - [x] Step 1 (2026-12-18): `tools/ci/change-impact.cjs` runs only the native lanes a dev push or a pull request
+    - [x] Step 1 (2026-12-18): `tools/ci/scope/change-impact.cjs` runs only the native lanes a dev push or a pull request
           affects, shared with verify-change; reasons in the run summary.
     - [ ] Check the first narrowed dev runs: the summary table and a skipped lane's Release preflight.
     - [ ] Check the first complete run (2026-12-24, `ci-complete.yml`): its screen readers, rename drill, layout
@@ -646,7 +646,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
           (`tools/test/push-verdict.cjs`).
     - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
     - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
-          rows holding those features' tests, each with the listed files (`tools/ci/unit-scope.cjs`; AHK `--files`,
+          rows holding those features' tests, each with the listed files (`tools/ci/scope/unit-scope.cjs`; AHK `--files`,
           Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
           Integration, E2E, Build and Install still run whole.
     - [ ] Step 2a, JS gate: run only the touched features' checks in Common's Unit lots. Not done: Common's Unit
@@ -659,7 +659,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [x] 2. (first, done 2026-12-24: `.changeset/`, `npm run changeset` and `npm run version:packages`, gate
        `test-package-changesets.cjs`) Per-package versions and changelogs with Changesets, published to npm and PyPI from
        CI; the Conventional Commit scope is the module name, enforced.
-  - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/commit-scopes.cjs`, checked by the
+  - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/modules/commit-scopes.cjs`, checked by the
         commit identity gate in commit-msg and CI and by verify-change over a pushed range; projected into
         `.commitlintrc.json`, `.vscode/settings.json` and `.zed/snippets/git-commit.json`. Until the areas are modules,
         transition scopes are derived from the folders the paths manifest names and vanish as they move; delete the
@@ -672,7 +672,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
        release's files and the first Scorecard run fills the badge.
-- [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
+- [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/drills/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
       `site_img` and `corpus` joined `benchmarks`, `site_documents` and `site_demo` (a served root moves inside the

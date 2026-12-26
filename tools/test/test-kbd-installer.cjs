@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { kbdDll, windowsBuild } = require('../lib/generator.cjs');
+const { kbdDll, windowsBuild } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -37,7 +37,10 @@ const LayoutIni = kbdDll('layout-ini.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
-assert.ok(Installer.makensisAvailable(), 'makensis is required (tools/ci/ubuntu_apt.py nsis)');
+assert.ok(
+	Installer.makensisAvailable(),
+	'makensis is required (tools/ci/runner/ubuntu_apt.py nsis)'
+);
 const model = fromKlc(
 	fs.readFileSync(path.join(ROOT, 'tools', 'test', 'fixtures', 'kbd-dll', 'bepo.klc'))
 );
@@ -180,7 +183,7 @@ for (const bad of ['', ' Bépo', 'B"po', 'a=b', 'x'.repeat(65)])
 	);
 // The shipped generic installer (its own file, never bytes in a script) and
 // its metadata script are the ones makensis builds now.
-const StubCodegen = require('../codegen/codegen-kbd-setup-stub-js.cjs');
+const StubCodegen = require('../codegen/layouts/codegen-kbd-setup-stub-js.cjs');
 const stub = Installer.buildStub();
 assert.ok(
 	fs.readFileSync(StubCodegen.stubPath()).equals(stub.bytes),

@@ -29,9 +29,9 @@ const fs = require('fs');
 const path = require('path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
-const { scriptTokens } = require('../lib/script-source.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
-const { runnerRelative } = require('../lib/driver-tests.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');

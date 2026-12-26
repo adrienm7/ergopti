@@ -16,11 +16,11 @@
 
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const escaping = require('../lib/text-escape.cjs');
-const { md4 } = require('../lib/md4.cjs');
-const { MAX_WORDS, longSentences } = require('../lib/sentences.cjs');
-const colour = require('../lib/oklch.cjs');
-const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
+const escaping = require('../lib/text/text-escape.cjs');
+const { md4 } = require('../lib/host/md4.cjs');
+const { MAX_WORDS, longSentences } = require('../lib/text/sentences.cjs');
+const colour = require('../lib/colors/oklch.cjs');
+const { isPlainObject, sameValue } = require('../lib/text/toml-values.cjs');
 
 // ===========================
 // ======= 1/ Escapers =======

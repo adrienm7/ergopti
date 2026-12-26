@@ -1105,7 +1105,7 @@ _GestureRestartAbortReservation(Epoch) {
 
 ; The one elevated launch of the touchpad restart worker, shared by the gesture
 ; menu and the onboarding wizard: each elevation site adds to the antivirus
-; surface of the compiled exe (tools/ci/windows-exe-av-surface.json).
+; surface of the compiled exe (tools/ci/security/windows-exe-av-surface.json).
 ; ShellExecute's "Hide" show command reaches the elevated console, so no window
 ; flashes. The script is the file this driver just wrote, with no
 ; Mark-of-the-Web, so the RemoteSigned policy runs it.

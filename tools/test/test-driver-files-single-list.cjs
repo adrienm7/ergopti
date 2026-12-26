@@ -27,11 +27,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { rel, REPO_ROOT } = require('#paths');
-const { filesUnder, trackedUnder } = require('../lib/driver-files.cjs');
+const { filesUnder, trackedUnder } = require('../lib/drivers/driver-files.cjs');
 const { isRecordedRead } = require('./lib/check-scans.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
-const SHARED_LIST = rel('tools.lib', 'driver-files.cjs');
+const SHARED_LIST = rel('tools.lib', 'drivers/driver-files.cjs');
 const EXTENSION_OF = {
 	'ergoptia.windows': 'ahk',
 	'ergoptia.macos': 'lua',

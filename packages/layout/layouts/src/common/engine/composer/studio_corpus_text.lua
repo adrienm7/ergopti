@@ -34,7 +34,7 @@ local M = {}
 
 local RepoPaths = require("core.text.engine.repo_paths")
 
--- The extensions a built-in corpus text has (tools/codegen/codegen-layout-analysis-data-js.cjs).
+-- The extensions a built-in corpus text has (tools/codegen/layouts/codegen-layout-analysis-data-js.cjs).
 local EXTENSIONS = { txt = true, tsv = true }
 -- A refusal code the page receives.
 local CODE = "^[a-z_]+$"

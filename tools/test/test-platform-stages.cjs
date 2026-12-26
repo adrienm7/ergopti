@@ -20,7 +20,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { SOURCE_REL, manifest, stageOf, validate } = require('../lib/platform-stages.cjs');
 const { FILES, MARK, expected, fill } = require('../codegen/codegen-platform-stages.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -76,8 +76,8 @@ function surfaces(stage) {
 		[
 			'-e',
 			RENDER,
-			repoPaths.abs('tools.lib', 'app-metadata.cjs'),
-			repoPaths.abs('tools.codegen', 'codegen-site-content.cjs')
+			repoPaths.abs('tools.lib', 'product/app-metadata.cjs'),
+			repoPaths.abs('tools.codegen', 'site/codegen-site-content.cjs')
 		],
 		{
 			cwd: ROOT,

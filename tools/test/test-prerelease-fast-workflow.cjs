@@ -46,7 +46,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const pipeline = require('./ci-pipeline.cjs');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { sharedRel } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -62,8 +62,8 @@ const ACTIONS = {
 	macos: ACTION('build-macos'),
 	publish: ACTION('publish-release')
 };
-const PLAN_SCRIPT = repoPaths.rel('tools.ci', 'fast-prerelease-plan.sh');
-const SERIES_SCRIPT = repoPaths.rel('tools.ci', 'dev-release-series.sh');
+const PLAN_SCRIPT = repoPaths.rel('tools.ci', 'release/fast-prerelease-plan.sh');
+const SERIES_SCRIPT = repoPaths.rel('tools.ci', 'release/dev-release-series.sh');
 let passed = 0;
 
 /** Runs one named check and counts it. */
@@ -193,14 +193,16 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 	const admitted = at(
 		(step) =>
 			(pipeline.runOf(step.body) ?? []).some((line) =>
-				line.startsWith(`node ${repoPaths.rel('tools.ci', 'macos-stage-roles.cjs')} admit build `)
+				line.startsWith(
+					`node ${repoPaths.rel('tools.ci', 'verdicts/macos-stage-roles.cjs')} admit build `
+				)
 			),
 		'E2E stage admission'
 	);
 	const qualified = at(
 		(step) =>
 			(pipeline.runOf(step.body) ?? []).includes(
-				`node ${repoPaths.rel('tools.ci', 'managed-ollama-reuse.cjs')} await-qualified`
+				`node ${repoPaths.rel('tools.ci', 'release/managed-ollama-reuse.cjs')} await-qualified`
 			),
 		'qualified input wait'
 	);
@@ -279,7 +281,7 @@ check('dispatch only, its own concurrency group, write only to publish', () => {
 	assert.equal(stepsUsing('windows', ACTIONS.windows)[0].with.release, 'true');
 	// The macOS lane builds both managed Ollama architectures on ci-macos.yml's
 	// hosts, then the application from exactly those inputs, as a release.
-	const { HOSTS } = require('../ci/macos-stage-roles.cjs');
+	const { HOSTS } = require('../ci/verdicts/macos-stage-roles.cjs');
 	assert.deepEqual(
 		fast.jobs['macos-ollama'].strategy.matrix.include,
 		['arm64', 'amd64'].map((architecture) => ({ architecture, runner: HOSTS[architecture].runner }))

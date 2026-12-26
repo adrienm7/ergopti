@@ -6,11 +6,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const Full = require('./ci-full-default.cjs');
 const Raw = require('./ci-pipeline.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
-const Publication = require('../ci/publication-plan.cjs');
+const Publication = require('../ci/release/publication-plan.cjs');
 const source = Raw.files();
 const MAC = '.github/workflows/ci-macos.yml';
 const ENTRY = '.github/workflows/ci.yml';
@@ -127,7 +127,7 @@ for (const [name, before, after] of [
 	],
 	[
 		'clock source-after judge cannot be omitted',
-		'          node tools/ci/native_http_clock_evidence.cjs judge ',
+		'          node tools/ci/verdicts/native_http_clock_evidence.cjs judge ',
 		'          true omitted_clock_judge '
 	],
 	[

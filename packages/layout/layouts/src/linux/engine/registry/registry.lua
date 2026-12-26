@@ -649,7 +649,7 @@ function M._managed_python_for_probe(confirm)
 end
 
 --- Installs Ergopti's Python ahead of a layout install, for the field report
---- collector (tools/dev/linux-field-run.sh): the maintainer who runs it gave the
+--- collector (tools/dev/field-report/machine/linux-field-run.sh): the maintainer who runs it gave the
 --- consent, which the collector states in one line from confirm(bytes) before
 --- the download. An installed interpreter answers without calling confirm.
 --- @param confirm function confirm(bytes) -> boolean

@@ -114,7 +114,7 @@ if (!/^[A-Za-z0-9._+-]+\.tar\.gz$/.test(linuxBundleAsset || '')) {
 const filmAsset = require('child_process')
 	.execFileSync(
 		process.execPath,
-		[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'promo_film'],
+		[repoPaths.abs('tools.ci', 'release/release-media.cjs'), 'asset', 'promo_film'],
 		{
 			encoding: 'utf8'
 		}

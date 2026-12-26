@@ -21,11 +21,11 @@
 
 'use strict';
 
-const { kbdDll, kbdSource, windowsBuild } = require('../lib/generator.cjs');
+const { kbdDll, kbdSource, windowsBuild } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('#paths');
 
@@ -185,7 +185,7 @@ function canonical(model) {
 function provenDlls(model, label) {
 	assert.ok(
 		toolchainAvailable(),
-		'clang, llvm-rc and lld-link are required (tools/ci/ubuntu_apt.py clang lld llvm)'
+		'clang, llvm-rc and lld-link are required (tools/ci/runner/ubuntu_apt.py clang lld llvm)'
 	);
 	const { dlls } = buildDlls(model);
 	assert.deepEqual(

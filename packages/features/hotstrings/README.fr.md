@@ -106,7 +106,7 @@ rejouent.
 
 `_generated/web/catalogue/` est la projection destinée au navigateur, écrite par
 `node tools/build/gen-hotstrings-web-catalogue.cjs`. Elle part du même assemblage que le catalogue
-du Studio (`tools/codegen/codegen-hotstring-catalogue-js.cjs`), qui réunit le catalogue, ses packs
+du Studio (`tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs`), qui réunit le catalogue, ses packs
 de langue et les fichiers liés de l’extension Ergopti. Les valeurs par défaut du manifeste des
 fonctionnalités s’y ajoutent. Cette projection non plus ne se modifie jamais à la main.
 

@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 
-import textEscape from '../../../../lib/text-escape.cjs';
+import textEscape from '../../../../lib/text/text-escape.cjs';
 import { REPO, load, tool, fakeProcess, fakeConsole } from './load-source.js';
 
 const TOOL = tool('dev', 'measure/verify-analyser-scores.cjs');

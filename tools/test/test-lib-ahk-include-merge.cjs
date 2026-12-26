@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
+const { mergeIncludes } = require('../lib/drivers/ahk-include-merge.cjs');
 
 const BOM = '\uFEFF';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-merge-'));

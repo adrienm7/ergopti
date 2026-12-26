@@ -21,9 +21,9 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { environmentLines } = require('../ci/paths-env.cjs');
-const { planSiteLots } = require('../ci/site-matrix.cjs');
-const products = require('../lib/products.cjs');
+const { environmentLines } = require('../ci/runner/paths-env.cjs');
+const { planSiteLots } = require('../ci/scope/site-matrix.cjs');
+const products = require('../lib/product/products.cjs');
 const { ids } = require('../lib/repo-paths.cjs');
 
 const script = (name) => path.join(__dirname, '..', 'ci', name);

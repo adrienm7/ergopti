@@ -200,7 +200,7 @@ Test("Updater staging transport: bundled workers parse and carry no encoded stag
 
 
 ; The compiled exe embeds this source as plain text that proxies and antivirus
-; engines scan; tools/ci/windows-exe-av-surface.json forbids the same patterns
+; engines scan; tools/ci/security/windows-exe-av-surface.json forbids the same patterns
 ; in the built artifact.
 _UST_DriverLaunchesNoEncodedCommand() {
 	Source := _DriverSourceNoComments()

@@ -375,9 +375,9 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   on the site, the macOS bundle as one stored ZIP (`zip_writer.js`), the Linux XKB files as one stored ZIP (the
   `export-xkb` tree: symbols, `XCompose`, `xkb_types.txt`, `export.json`) and the Windows `.klc` (MSKLC bytes). The
   XKB and KLC downloads run the repository tool's own steps, byte for byte (`test-layout-editor-target-exports.cjs`):
-  the shared target export (`layout_composer/target_export.js`, also loaded by `tools/lib/layout-source-xkb.cjs` and
+  the shared target export (`layout_composer/target_export.js`, also loaded by `tools/lib/layouts/layout-source-xkb.cjs` and
   `layout-source-klc.cjs`), the shared Lua export adapter in fengari (the tool runs it with Lua 5.4 through
-  `tools/lib/layout_source_export.lua`) and the tool's KLC generator wrapped verbatim
+  `tools/lib/layouts/layout_source_export.lua`) and the tool's KLC generator wrapped verbatim
   (`_generated/klc_generator.js`, from `codegen-layout-editor-klc-js.cjs`). The site host (`standalone.js`) loads the
   VM, the Lua sources, the XKB data (`packages/layout/generator/src/linux/xkb_generation/data/`) and the generator on the first
   click only. The `.klc` needs the Windows metadata (language tag, LCID, DLL name) set in « Windows options ». The
@@ -412,7 +412,7 @@ input}`, the registries' `source_export_step`, `packages/layout/layouts/src/comm
   default, at most 20000), and its results insert into the mapping or drop onto a key. The character magnifier
   shows the hovered or focused key legend, palette cell or result large, with each code point, its name and block,
   and copies it.
-- The names are Unicode 17.0.0: `_generated/unicode_names.js` (418 KB, from `tools/codegen/codegen-unicode-names.cjs`
+- The names are Unicode 17.0.0: `_generated/unicode_names.js` (418 KB, from `tools/codegen/hotstrings/codegen-unicode-names.cjs`
   over the files vendored in `tools/codegen/unicode/`) is decoded by `unicode_names.js`. The site loads the table
   lazily, beside the decoder, the first time a search or the magnifier needs a name; the layout manager page lists
   it among its scripts, because the macOS and Linux hosts inline the page and cannot fetch a file (decided by the

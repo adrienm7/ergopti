@@ -10,9 +10,9 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 const { trustCheckout } = require('./lib/git-safe-directory.cjs');
-const { testPath } = require('../lib/driver-tests.cjs');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 
 // Children list this checkout's files with git. Run by a user who does not own
 // the checkout (a cloud container cloned as root), git refused it as "dubious

@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const {
 	personalSectionChoicePublication
-} = require('../../lib/menu-hotstring-language-binding.cjs');
+} = require('../../lib/menu/menu-hotstring-language-binding.cjs');
 
 // Handwritten from the actual original raw row, independently of the shared receiver.
 const ORIGINAL_SECTION_ROW = `

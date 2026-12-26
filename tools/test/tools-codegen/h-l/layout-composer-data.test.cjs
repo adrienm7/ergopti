@@ -21,7 +21,7 @@ const { SHARED_REL } = require('../../../lib/paths.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-composer-data-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-composer-data-js.cjs`;
 const MAC = `${SHARED_REL}/layouts/data/mac_keycodes.json`;
 const PHYSICAL = `${SHARED_REL}/layouts/data/keycodes/physical_keys.json`;
 const OUTPUT = repoPaths.rel('editor', '_generated', 'layout_composer', 'composer_data.js');

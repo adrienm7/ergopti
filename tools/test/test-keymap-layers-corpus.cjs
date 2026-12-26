@@ -5,7 +5,7 @@
  * MODULE: Layer-File Schema Corpus (JS Replay)
  * DESCRIPTION:
  * Replays _shared/tests/corpus/keymap_layers/vectors.json through the JS
- * reference loader (tools/lib/keymap-layers.cjs). The same vectors run through
+ * reference loader (tools/lib/layouts/keymap-layers.cjs). The same vectors run through
  * the shared Lua loader in the macOS and Linux suites and through the AHK
  * loader in the Windows suite, so the four implementations of the layer-file
  * schema agree on every accepted file, every rejected one and every answer.
@@ -30,7 +30,7 @@ const {
 	loadLayers,
 	formatResolution,
 	errorSignature
-} = require('../lib/keymap-layers.cjs');
+} = require('../lib/layouts/keymap-layers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS_PATH = shared('tests', 'corpus', 'keymap_layers', 'vectors.json');

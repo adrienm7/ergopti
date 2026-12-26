@@ -9,7 +9,7 @@ The actions any Ergopti binding can run on each system: their ids, menu order, e
 The single source of truth for every bindable action: gestures, keyboard
 slots, tap-holds, the magic key, hotstrings, menus and workflows all offer the
 same catalogue. No driver reads it at runtime.
-`tools/codegen/codegen-action-catalogue.cjs` turns `actions.toml` into one
+`tools/codegen/actions/codegen-action-catalogue.cjs` turns `actions.toml` into one
 catalogue per driver, already filtered to that driver's platform, with the
 picker order, heading levels and locale keys resolved. The code that runs an
 action stays in the app.

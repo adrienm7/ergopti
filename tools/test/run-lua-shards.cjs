@@ -25,8 +25,8 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { trackedUnder } = require('../lib/driver-files.cjs');
-const { runnerPath } = require('../lib/driver-tests.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { hostJobs } = require('./lib/job-slots.cjs');

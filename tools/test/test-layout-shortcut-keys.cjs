@@ -17,13 +17,13 @@
 
 'use strict';
 
-const { kbdDll, kbdSource } = require('../lib/generator.cjs');
+const { kbdDll, kbdSource } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
-const { exportXkb } = require('../lib/layout-source-xkb.cjs');
-const { exportKlc } = require('../lib/layout-source-klc.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
+const { exportXkb } = require('../lib/layouts/layout-source-xkb.cjs');
+const { exportKlc } = require('../lib/layouts/layout-source-klc.cjs');
 const KbdSource = kbdSource;
 const PeWriter = kbdDll('pe-writer.cjs');
 const { readDll } = kbdDll('reader.cjs');

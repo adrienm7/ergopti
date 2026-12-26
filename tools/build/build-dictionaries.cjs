@@ -54,7 +54,7 @@ const PHYSICAL_KEYS = path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical
 // The strings Ergoptia.exe must not carry (tools/test/test-windows-exe-av-surface.cjs):
 // the Windows bundle embeds the dictionaries, so a word matching one of them
 // (French « keylogger ») is left out rather than flagged by an antivirus.
-const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'windows-exe-av-surface.json');
+const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'security/windows-exe-av-surface.json');
 
 const FORMAT_VERSION = 1;
 // Two keys are neighbours when their centres are at most this far apart, in

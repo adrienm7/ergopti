@@ -17,9 +17,9 @@
 
 const path = require('node:path');
 const { rel, REPO_ROOT } = require('#paths');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { writeOrCheck } = require('../lib/generated-file.cjs');
-const { MODULE_TESTS, runnerPath } = require('../lib/driver-tests.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { writeOrCheck } = require('../lib/host/generated-file.cjs');
+const { MODULE_TESTS, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 const SCRIPT = rel('tools', 'codegen/codegen-module-tests.cjs');
 const TESTS = rel('ergoptia.windows', 'tests');

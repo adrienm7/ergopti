@@ -19,11 +19,16 @@ const path = require('node:path');
 const test = require('node:test');
 const { rel, REPO_ROOT } = require('#paths');
 const { TREES_REL } = require('../lib/paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { keptPath, runnerPath, windowsSuite, windowsTestName } = require('../lib/driver-tests.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const {
+	keptPath,
+	runnerPath,
+	windowsSuite,
+	windowsTestName
+} = require('../lib/drivers/driver-tests.cjs');
 const Features = require('./lib/change-features.cjs');
 const Verify = require('./verify-change.cjs');
-const UnitScope = require('../ci/unit-scope.cjs');
+const UnitScope = require('../ci/scope/unit-scope.cjs');
 
 const KEPT = `${rel('packages')}/group/two-words/tests/linux/unit/engine/test_a.lua`;
 const NAMED = `${TREES_REL}/linux/tests/unit/two_words/engine/test_a.lua`;

@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { summaryTable } = require('../ci/plan-summary.cjs');
+const { summaryTable } = require('../ci/scope/plan-summary.cjs');
 
 const lane = (runs, tail, reason, scope) => ({ runs, tail, reason, scope });
 const full = { mode: 'full', rows: ['a', 'b'], whole: [], files: [] };

@@ -44,7 +44,7 @@ _UninstallClose(Owner, Cancel) {
 /**
  * The removal worker, run in place from the shipped vendor folder. It is never
  * copied to %TEMP% first: a script staged in a temporary folder and run is the
- * dropper pattern antivirus heuristics score (tools/ci/shipped-av-surface.json),
+ * dropper pattern antivirus heuristics score (tools/ci/security/shipped-av-surface.json),
  * and the worker removes only the executable, never the folder it runs from.
  * Windows PowerShell parses the whole -File script before running it
  * (tools/test/test-windows-uninstall.cjs proves it survives its folder).

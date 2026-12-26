@@ -16,9 +16,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const graphs = require('../lib/module-graph.cjs');
-const readmes = require('../lib/module-readme.cjs');
-const structure = require('../lib/module-structure.cjs');
+const graphs = require('../lib/modules/module-graph.cjs');
+const readmes = require('../lib/modules/module-readme.cjs');
+const structure = require('../lib/modules/module-structure.cjs');
 
 const PACKAGES = repoPaths.rel('packages');
 // The template's folders and a hop between modules; spelled once, as the

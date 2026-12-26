@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { cliOption } = require('../lib/cli-option.cjs');
+const { cliOption } = require('../lib/host/cli-option.cjs');
 
 const argv = process.argv;
 try {

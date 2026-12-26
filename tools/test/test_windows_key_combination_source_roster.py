@@ -28,12 +28,12 @@ PAC = sorted(
     W + "vendor/ergopti_network_pac" + suffix for suffix in (".exe", ".json", ".LICENSE.txt")
 )
 ENROLLMENT = {
-    "tools/ci/run-windows-key-combination-cohorts.cjs",
-    "tools/ci/prepare_windows_key_combination_cohort_inputs.py",
+    "tools/ci/windows/run-windows-key-combination-cohorts.cjs",
+    "tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py",
     "tools/test/test-windows-key-combination-cohorts.cjs",
     "tools/test/test_windows_key_combination_source_roster.py",
     "tools/test/validate-ahk-suite-manifest.cjs",
-    "tools/ci/windows-key-combination-cohort-original-inputs.json",
+    "tools/ci/windows/windows-key-combination-cohort-original-inputs.json",
     "tools/test/portable-control-inputs.json",
 }
 BUILDS = {
@@ -45,7 +45,7 @@ BUILDS = {
     "tools/build/windows_bundle_manifest.json",
     "tools/build/build-features-manifest.js",
     "tools/lib/paths.cjs",
-    "tools/lib/configuration-scopes.cjs",
+    "tools/lib/features/configuration-scopes.cjs",
     "tools/build/build_windows_nav_owner.ps1",
     "tools/build/build_windows_network_pac.ps1",
     "tools/build/prepare_network_pac_sources.py",

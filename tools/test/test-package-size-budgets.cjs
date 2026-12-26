@@ -23,7 +23,11 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { REPO_ROOT } = require('../lib/paths.cjs');
-const { BUDGETS_PATH, platformPackages, judge } = require('../ci/check-package-sizes.cjs');
+const {
+	BUDGETS_PATH,
+	platformPackages,
+	judge
+} = require('../ci/publishing/check-package-sizes.cjs');
 
 const budgets = JSON.parse(fs.readFileSync(BUDGETS_PATH, 'utf8'));
 
@@ -52,7 +56,7 @@ try {
 		fs.cpSync(path.join(...segments), to, { recursive: true });
 		return to;
 	};
-	const tool = copy(repoPaths.abs('tools.ci', 'check-package-sizes.cjs'));
+	const tool = copy(repoPaths.abs('tools.ci', 'publishing/check-package-sizes.cjs'));
 	copy(BUDGETS_PATH);
 	copy(repoPaths.abs('tools.lib'));
 	copy(REPO_ROOT, 'manifest');
@@ -104,7 +108,7 @@ for (const [platform, upload] of [
 		'utf8'
 	);
 	const command = action.indexOf(
-		`run: node ${repoPaths.rel('tools.ci')}/check-package-sizes.cjs ${platform}\n`
+		`run: node ${repoPaths.rel('tools.ci')}/publishing/check-package-sizes.cjs ${platform}\n`
 	);
 	assert.ok(command > 0, `build-${platform} weighs its packages`);
 	assert.ok(command < action.indexOf(upload), `build-${platform} weighs them before the upload`);
