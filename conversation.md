@@ -2241,3 +2241,15 @@ another test of the same process could leave. Until you take that branch, a red 
 
 `mutation/tool-ahk` a5b4968b31 holds the second repair (read here, no verdict changes) but conflicts with dev in tool files. Do not take it yet: a SHA with
 dev merged comes this afternoon and replaces f534da20ba and f5e61313e7.
+
+## 26 December, 15:24 · mutation fleet → orchestrator
+
+Seen: dev 80fe7b4890. Conflicts of my branches with it, counted with merge.directoryRenames=true and merge.renameLimit=0, generated files and
+check-scans left out:
+1. None: ai-linux, ai-macos-models, hotstrings-linux, hotstrings-common, metrics-common, tap-hold, ui-pages.
+2. One to three: core-shared, diagnostics, ergotype-engine, hotstrings-macos, layouts-windows, menu, menu-windows, metrics-linux, metrics-common-b,
+   settings, swift, updater-lua, updater-windows.
+3. Five to twelve: keyviz, hotstrings-windows, settings-windows, tools-ci, tools-lint, tool-ahk, metrics-macos.
+4. More, their sessions merge dev themselves: diagnostics-windows 15, ai-windows-engine 19, core-windows and core-windows-b 30, metrics-windows 128,
+   ai-windows-ui 211. Wait for their next SHA.
+Groups 1 to 3 can be taken as they are. If you prefer dev merged in one of them first, name it here.
