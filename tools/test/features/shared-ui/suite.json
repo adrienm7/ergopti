@@ -1649,6 +1649,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-configs.cjs"],
 			"repro": "npm run test:mutation-remap-configs"
+		},
+		{
+			"id": "mutation-import-readers-table",
+			"ordinal": 1248,
+			"name": "CSV and TSV tables give one row per entry, whatever their separator, quotes, line endings and header.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-readers-table.cjs"],
+			"repro": "npm run test:mutation-import-readers-table"
 		}
 	]
 }
