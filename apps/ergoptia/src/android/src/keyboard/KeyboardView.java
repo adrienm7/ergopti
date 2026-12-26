@@ -703,7 +703,13 @@ final class KeyboardView extends View {
 				(k.kind == Board.ALT && alt > 0) ||
 				(isDead && v.substring(1).equals(dead));
 			boolean letter = k.kind == Board.CHAR || k.kind == Board.TEXT;
-			Dress dress = letter ? null : Dress.of(style, colors, k.kind, (k.x + k.w / 2) / board.width, on);
+			String how = k.kind == Board.STAR ? starStyle() : "";
+			boolean strong = k.kind == Board.ENTER || how.equals("style");
+			Dress dress = letter
+				? null
+				: k.kind == Board.STAR
+					? Dress.star(how, style, colors)
+					: Dress.of(style, colors, k.kind, (k.x + k.w / 2) / board.width, on);
 			int fill = letter ? (on ? colors.ink : colors.key) : dress.fill,
 				ink = letter ? (on ? colors.back : colors.ink) : dress.ink;
 			if (hit && !still) fill = k.kind == Board.STAR ? Palette.mix(colors.accent, Palette.WHITE, .4f) : colors.pressed;
@@ -711,9 +717,9 @@ final class KeyboardView extends View {
 			if (letter || !dress.bare || hit) key(
 				c,
 				r,
-				on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(fill),
+				on || hit || strong ? fill : see(fill),
 				on || hit,
-				k.kind == Board.STAR || k.kind == Board.ENTER,
+				strong,
 				!letter && dress.pill
 			);
 			if (look.equals("bare") || look.equals("outline")) {
@@ -764,6 +770,7 @@ final class KeyboardView extends View {
 				if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 				if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 			} else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
+			else if (k.kind == Board.STAR && !how.equals("style") && !hit) star(c, r, Math.min(big, 22 * dp), fill, ink, how);
 			else if ((k.kind == Board.ALT && thirdIcon() == null) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
 				c,
 				k.kind == Board.ALT ? third : k.kind == Board.STAR ? "★" : sym ? "abc" : "?123",
@@ -957,7 +964,7 @@ final class KeyboardView extends View {
 		float x = named && all ? nameBox.right + 6 * dp : left;
 		boolean center = tips.size() == 1 && prefs().getString(TIP_PLACE, TIP_PLACES[0]).equals(TIP_PLACES[0]);
 		float corner = prefs().getBoolean(TIP_AS_KEYS, true) ? this.round : prefs().getInt(TIP_ROUND, ROUND) * dp;
-		Dress star = Dress.of(style, colors, Board.STAR, 0, false);
+		Dress star = Dress.star(starStyle(), style, colors);
 		Tip prior = null;
 		String keyed = prefs().getString(TIP_KEY, TIP_KEYS[0]);
 		boolean light = keyed.startsWith("light"),
@@ -1032,6 +1039,105 @@ final class KeyboardView extends View {
 			toolBoxes.add(r);
 			x += tw;
 		}
+	}
+
+	/** The two ends of the glow, and how it moves: a full turn in seconds, and its strength in percent. */
+	private static final int GLOW_FROM = 0xff3f9bff,
+		GLOW_TO = 0xffff3c50;
+	static final String GLOW_TURN = "glowTurn",
+		GLOW_FORCE = "glowForce";
+	static final int GLOW_TURN_USUAL = 12,
+		GLOW_FORCE_USUAL = 60;
+	/** A step each tenth of a second is smooth for so slow a change; it rests a minute after the last touch. */
+	private static final int GLOW_STEP_MS = 100,
+		GLOW_REST_MS = 60000;
+	/** When it glows: only while ★ would write a hotstring, blue and still the rest of the time; or always. */
+	static final String GLOW_WHEN = "glowWhen";
+	static final String[] GLOW_WHENS = { "useful", "always" },
+		GLOW_WHEN_NAMES = { "Quand un raccourci existe", "Toujours" };
+	private static final float GLOW_IN_MS = 700;
+	/** When the text before the cursor became one that ★ completes; 0 while it is not. */
+	private long readied;
+
+	/** Tells whether ★ would write a hotstring now. */
+	void ready(boolean yes) {
+		if (yes != readied > 0) readied = yes ? SystemClock.uptimeMillis() : 0;
+	}
+
+	private long touched = SystemClock.uptimeMillis();
+	private boolean glowing;
+	private final Runnable glow = new Runnable() {
+		public void run() {
+			glowing = false;
+			if (isShown()) invalidate();
+		}
+	};
+
+	private String starStyle() {
+		return prefs().getString(Dress.STAR, Dress.STARS[0]);
+	}
+
+	/** Where the glow is between its two colors, from 0 to 1 and back. */
+	static float turn(long ms, int seconds) {
+		return (float) ((1 - Math.cos((2 * Math.PI * (ms % (seconds * 1000L))) / (seconds * 1000L))) / 2);
+	}
+
+	/** The star of its key, with what surrounds it. */
+	private void star(Canvas c, RectF r, float size, int fill, int ink, String how) {
+		float x = r.centerX(),
+			y = r.centerY();
+		boolean moves = how.startsWith("shift"),
+			always = prefs().getString(GLOW_WHEN, GLOW_WHENS[0]).equals("always");
+		if ((moves || how.equals("glow")) && (always || readied > 0)) {
+			long now = SystemClock.uptimeMillis(),
+				since = always ? now : now - readied;
+			float risen = always ? 1 : Math.min(1, since / GLOW_IN_MS);
+			boolean still = !android.animation.ValueAnimator.areAnimatorsEnabled(),
+				live = moves && !still;
+			if (still) risen = 1;
+			int color = live
+				? Palette.mix(GLOW_FROM, GLOW_TO, turn(since, prefs().getInt(GLOW_TURN, GLOW_TURN_USUAL)))
+				: GLOW_FROM;
+			float force = (prefs().getInt(GLOW_FORCE, GLOW_FORCE_USUAL) / 100f) * risen;
+			ink = Palette.readable(Palette.mix(ink, Palette.mix(color, Palette.WHITE, .55f), risen), fill, Palette.SIGN);
+			for (float spread : new float[] { 12, 5 }) {
+				p.setShadowLayer(spread * dp * (.5f + force / 2), 0, 0, Palette.clear(color, Math.round(255 * force)));
+				text(c, "★", x, y, size, r.width(), ink, false);
+			}
+			p.clearShadowLayer();
+			if (how.equals("shift_edge")) outline(c, r, color);
+			if ((live || risen < 1) && !glowing && now - touched < GLOW_REST_MS) {
+				glowing = true;
+				hand.postDelayed(glow, GLOW_STEP_MS);
+			}
+		} else if (how.equals("gradient")) {
+			p.setShader(
+				new android.graphics.LinearGradient(
+					x - size / 3,
+					y - size / 3,
+					x + size / 3,
+					y + size / 3,
+					Palette.readable(GLOW_FROM, fill, Palette.SIGN),
+					Palette.readable(GLOW_TO, fill, Palette.SIGN),
+					android.graphics.Shader.TileMode.CLAMP
+				)
+			);
+			text(c, "★", x, y, size, r.width(), ink, false);
+			p.setShader(null);
+		} else {
+			text(c, "★", x, y, size, r.width(), ink, false);
+			if (how.equals("outline")) outline(c, r, ink);
+		}
+	}
+
+	private void outline(Canvas c, RectF r, int color) {
+		float w = 1.2f * dp,
+			corner = Math.max(0, Math.min(round, r.height() / 2) - w / 2);
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeWidth(w);
+		p.setColor(color);
+		c.drawRoundRect(new RectF(r.left + w / 2, r.top + w / 2, r.right - w / 2, r.bottom - w / 2), corner, corner, p);
+		p.setStyle(Paint.Style.FILL);
 	}
 
 	/** The key that writes a suggestion, at its left: the star, or Space. */
@@ -1226,6 +1332,7 @@ final class KeyboardView extends View {
 	}
 
 	private void down(int id, float x, float y) {
+		touched = SystemClock.uptimeMillis();
 		if (board == null) return;
 		if (join(id, x, y)) return;
 		flush();

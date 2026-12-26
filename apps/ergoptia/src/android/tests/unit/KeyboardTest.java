@@ -641,6 +641,47 @@ public class KeyboardTest {
 		eq("la maisno est");
 	}
 
+	/** The glow of the star goes slowly from blue to red and back; every style stays readable. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void starStyles() throws Exception {
+		start(1170);
+		Assert.assertEquals(0, KeyboardView.turn(0, 20), .001f);
+		Assert.assertEquals(1, KeyboardView.turn(10000, 20), .001f);
+		Assert.assertEquals(0, KeyboardView.turn(20000, 20), .001f);
+		for (int t = 0; t < 20000; t += 100) Assert.assertTrue(
+			Math.abs(KeyboardView.turn(t + 100, 20) - KeyboardView.turn(t, 20)) < .02f
+		);
+		Assert.assertEquals(Dress.STARS.length, Dress.STAR_NAMES.length);
+		for (String s : Dress.STARS) {
+			set(Dress.STAR, s, KeyboardView.GLOW_WHEN, "always");
+			for (String theme : new String[] { Palette.theme(Store.prefs(k)), "dark", "light" }) {
+				Dress d = Dress.star(s, Dress.STYLES[0], Palette.of(k, theme));
+				Assert.assertTrue(s + theme, Palette.contrast(d.ink, d.fill) >= Palette.SIGN);
+			}
+			shot(fr, "star_" + s);
+		}
+		// Without a hotstring the star is still and repeats the letter; with one it glows.
+		set(Dress.STAR, "shift", KeyboardView.GLOW_WHEN, "useful");
+		k.f.e.clear();
+		chars("zz");
+		Assert.assertEquals(0L, g("readied"));
+		shot(fr, "star_rest");
+		chars("★");
+		eq("zzz");
+		k.f.e.clear();
+		chars("ct");
+		Assert.assertTrue((Long) g("readied") > 0);
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		shot(fr, "star_ready");
+		chars("★");
+		Assert.assertEquals(0L, g("readied"));
+		k.f.e.clear();
+		chars("ct");
+		ShadowLooper.idleMainLooper(6, java.util.concurrent.TimeUnit.SECONDS);
+		shot(fr, "star_red");
+	}
+
 	/** Enter wears the hue of the theme and stays readable; ★ and what is on keep the accent. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -2210,7 +2251,10 @@ public class KeyboardTest {
 			lay();
 			Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
 			v.draw(new Canvas(b));
-			Assert.assertEquals(v.colors.pale, b.getPixel((int) p[0] - 50, (int) p[1] + 40));
+			Assert.assertEquals(
+				Dress.star(Dress.STARS[0], Dress.STYLES[0], v.colors).fill,
+				b.getPixel((int) p[0] - 50, (int) p[1] + 40)
+			);
 		}
 	}
 

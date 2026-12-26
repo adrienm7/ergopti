@@ -15,6 +15,42 @@ final class Dress {
 	/** Drawn as a pill, or only as its sign. */
 	final boolean pill, bare;
 
+	/** How the star key is drawn, whatever the style of the others. */
+	static final String STAR = "starStyle";
+	static final String[] STARS = {
+		"shift",
+		"shift_edge",
+		"glow",
+		"blue",
+		"plain",
+		"night",
+		"outline",
+		"gold",
+		"gradient",
+		"style",
+	};
+	static final String[] STAR_NAMES = {
+		"Étoile bleue, lueur qui va du bleu au rouge",
+		"La même, avec le contour",
+		"Étoile bleue, lueur bleue fixe",
+		"Étoile bleue, sans lueur",
+		"Comme Effacer",
+		"Fond bleu nuit",
+		"Contour bleu",
+		"Étoile dorée",
+		"Étoile en dégradé bleu et rouge",
+		"Selon le style des touches",
+	};
+	private static final int GOLD = 0xffffd166;
+
+	/** The star key in one of STARS; the last one leaves it to the style of the keys. */
+	static Dress star(String how, String style, Palette p) {
+		if (how.equals("style")) return of(style, p, Board.STAR, 0, false);
+		int fill = how.equals("night") ? Palette.mix(p.deep, Palette.BLACK, .45f) : p.special,
+			ink = how.equals("plain") ? p.ink : how.equals("gold") ? GOLD : p.accent;
+		return new Dress(fill, Palette.readable(ink, fill, Palette.SIGN), false, false);
+	}
+
 	private Dress(int fill, int ink, boolean pill, boolean bare) {
 		this.fill = fill;
 		this.ink = ink;

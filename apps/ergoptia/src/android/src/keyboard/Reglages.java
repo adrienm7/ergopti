@@ -1045,6 +1045,35 @@ public final class Reglages
 			accents();
 			color("Autre couleur d’accent", "cHot", picture.colors.accent);
 		}
+		ui.choice("Touche étoile", "", Dress.STAR, Dress.STARS, Dress.STAR_NAMES, Dress.STARS[0], again);
+		String star = prefs.getString(Dress.STAR, Dress.STARS[0]);
+		if (star.startsWith("shift") || star.equals("glow")) ui.choice(
+			"Quand elle luit",
+			"Sans raccourci, ★ répète la dernière lettre",
+			KeyboardView.GLOW_WHEN,
+			KeyboardView.GLOW_WHENS,
+			KeyboardView.GLOW_WHEN_NAMES,
+			KeyboardView.GLOW_WHENS[0],
+			null
+		);
+		if (star.startsWith("shift")) ui.slider(
+			"Lenteur de la lueur",
+			" s",
+			KeyboardView.GLOW_TURN,
+			KeyboardView.GLOW_TURN_USUAL,
+			6,
+			60,
+			2
+		);
+		if (star.startsWith("shift") || star.equals("glow")) ui.slider(
+			"Force de la lueur",
+			" %",
+			KeyboardView.GLOW_FORCE,
+			KeyboardView.GLOW_FORCE_USUAL,
+			20,
+			100,
+			10
+		);
 		ui.choice(
 			"Couleur d’Entrée",
 			"L’accent reste à ★ et aux couches actives",

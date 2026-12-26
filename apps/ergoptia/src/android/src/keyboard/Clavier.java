@@ -642,6 +642,7 @@ public class Clavier
 	private void tips() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
+		view.ready(!secret && typing == null && hot.match(before(), Hotstrings.MAGIC) != null);
 		if (!notice.isEmpty()) {
 			l.add(
 				new Tip("", notice, null) {
