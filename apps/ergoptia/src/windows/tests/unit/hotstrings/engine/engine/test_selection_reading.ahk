@@ -20,7 +20,7 @@ _HSC_With(Desk, Body) {
 	global _SelectionCaptureJob
 	Saved := _SelectionCaptureJob
 	_SelectionCaptureJob := false
-	try return _HUI_With([[SetTimer, (Fn, Delay := 250) => (Desk.Calls.Push("timer " . Delay), Desk.Timer := Delay ? Fn : 0)],
+	try return _HUI_With([[SetTimer, _HSC_Timer.Bind(Desk)],
 		[CB_TryBeginOwnedTransaction, (Name) => (Desk.Calls.Push("begin " . Name), Desk.Token)], [CB_EndOwnedTransaction, (Token) => Desk.Calls.Push("end " . Token)],
 		[CB_ExpectOwnedChange, () => (Desk.Calls.Push("expect"), 33)], [CB_CancelExpectedChange, (Id) => Desk.Calls.Push("cancel " . Id)],
 		[CB_RestoreOwnedAllEventually, (Clip, Sequence, Token, Name, Clear, Unknown, *) => (Desk.Calls.Push("restore " . _HUI_Join([Clip, Sequence, Token, Name, Clear, Unknown])), Desk.Restored)],
@@ -28,6 +28,15 @@ _HSC_With(Desk, Body) {
 		[LoggerError, (Args*) => Desk.Calls.Push("error")], [LoggerWarn, (Args*) => Desk.Calls.Push("warned")], [LoggerInfo, (Source, Text, Args*) => Desk.Calls.Push("info" . (Args.Length ? " " . Args[1] : ""))],
 		[LoggerDebug, (Args*) => Desk.Calls.Push("debug")]], Body)
 	finally _SelectionCaptureJob := Saved
+}
+
+; Notes the timer of the reading; another timer of the driver may end meanwhile.
+_HSC_Timer(Desk, Fn, Delay := 250) {
+	Own := Desk.HasOwnProp("Timer") ? Desk.Timer : 0
+	if !Delay && Fn != Own
+		return
+	Desk.Timer := Delay ? Fn : 0
+	Desk.Calls.Push("timer " . Delay)
 }
 
 _HSC_Ports(Desk, More := 0) {

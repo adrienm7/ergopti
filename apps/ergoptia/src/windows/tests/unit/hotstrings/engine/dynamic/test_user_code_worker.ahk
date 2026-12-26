@@ -322,7 +322,7 @@ _UCW_Example() {
 		FileAppend(SubStr(Written, 2) . 'Rule := ErgoptiDynamicHotstrings(0)[1]`nTell(Cancelled) => Rule["callback"].Call(Map("cancelled", () => Cancelled))`n'
 			. 'FileAppend(Rule["id"] . " " . Rule["suffix"] . " " . Rule["preview"] . " " . StrLen(Tell(false)) . " " . Tell(true), A_Args[1])`n', Stem . ".ahk", "UTF-8")
 		RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Stem . '.ahk" "' . Stem . '.txt"', , "Hide")
-		AssertEqual("clock @clock Current time 5 0", FileRead(Stem . ".txt"))
+		AssertEqual("clock @clock Current time 5 0", FSReadUtf8Exact(Stem . ".txt"))
 	} finally {
 		try FileDelete(Stem . ".*")
 	}

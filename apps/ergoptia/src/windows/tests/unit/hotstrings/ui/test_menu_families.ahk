@@ -362,7 +362,7 @@ _HMF_Scan() {
 		finally _HS_SCAN_MAX_DEPTH := Limit
 		AssertEqual("2 0", _PersonalExtTree["Sub"]["tomls"].Length . " " . _PersonalExtTree["Sub"]["subfolders"].Count)
 		AssertEqual("deep 2 " . Folder . "\mine\Sub\deep", Asked.Pop(), "and the log names it")
-		Fakes[1] := [_ParseExtTomlSections, (Path) => InStr(Path, "top") ? [Map("count", 5)] : _HMF_Fails()]
+		Fakes[1] := [_ParseExtTomlSections, (Path) => InStr(Path, "other") ? [Map("count", 5)] : _HMF_Fails()]
 		ScriptInformation := Map("PersonalHotstringsDir", Folder . "\mine\")
 		Scan()
 		AssertEqual("0 0 error", _PersonalExtTree.Count . " " . _ExtTotalPersonalCounterGlobal.value . " " . Asked.Pop(), "a folder that cannot be read leaves the menu whole")

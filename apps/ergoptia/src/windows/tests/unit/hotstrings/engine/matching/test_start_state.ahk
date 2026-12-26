@@ -55,7 +55,7 @@ _STS_States() {
 		"_HSE_FireLogScheduled", "_SelectionCaptureJob"
 	]], [true, [
 		"HSE_StartIsWordBoundary", "HSE_RepeatEnabled", "HSE_PersonalInfoCombosEnabled"
-	]]]
+	]], [-1, ["_HS_GrandTotalCache"]]]
 }
 
 global _STS_Seen := Map()
@@ -63,10 +63,11 @@ for _STS_Row in _STS_States()
 	for _STS_Name in _STS_Row[2]
 		_STS_Seen[_STS_Name] := %_STS_Name%
 
-global _STS_Languages := LanguageConflicts_MatchState().Clone()
+global _STS_Languages := LanguageConflicts_MatchState().Clone(), _STS_Personal := _ExtTotalPersonalCounterGlobal.value
 
 _STS_Quiet() {
-	global _STS_Seen, _STS_Languages
+	global _STS_Seen, _STS_Languages, _STS_Personal
+	AssertExact(0, _STS_Personal, "no file of the user's is counted")
 	AssertExact("-1 0 0", _STS_Languages.hwnd . " " . _STS_Languages.mask . " " . _STS_Languages.resolve, "no window was read and no language typed besides")
 	Wrong := ""
 	for Row in _STS_States()

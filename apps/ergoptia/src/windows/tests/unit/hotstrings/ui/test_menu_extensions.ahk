@@ -267,3 +267,48 @@ _HMX_Ends() {
 	AssertEqual(2, Order.Length, "a menu listed twice ends once, with its child")
 }
 Test("personal hotstring menu: every menu ends, and the first failure is told (extension-hotstring-menu)", _HMX_Ends)
+
+
+
+
+
+; ===========================
+; ===========================
+; ======= 4/ Switches =======
+; ===========================
+; ===========================
+
+_HMX_Language() {
+	Calls := [], Closed := ""
+	Fakes := [[t, _HMP_Say], [ManifestFeaturesForSection, (Section) => [Map("path", Section . ".a")]], [IsCategoryGated, (Name) => Name != Closed], [HotstringsLanguageName, (Locale) => "<" . Locale . ">"],
+		[ReadFeatureStateV2, (Path) => (Calls.Push(Path), Map("enabled", InStr(Path, "hotstrings.") == 1))], [NotifyFeature, _HUI_Note(Calls, "notice")], [ToggleLanguageAllSections, (Pack, On) => (Calls.Push("toggle " . Pack["id"] . " " . On), 1)]]
+	Pack := Map("id", "french", "locale", "fr", "categories", [Map("v1", "FrenchWords", "v2", "words"), Map("v1", "FrenchMagic", "v2", "magic")])
+	Body() {
+		Row := _HS_LanguageSwitchRow(Pack)
+		AssertExact("`n[x] @menu.hotstrings.enable_all_sections", _HMR_Text([Row]))
+		AssertExact("hotstrings.words.a hotstrings.magic.a", _HUI_Join(Calls, " "), "every section of the language is asked")
+		Calls.Length := 0, Row["action"].Call()
+		AssertExact("toggle french 0;notice:<fr>|0", _HUI_Join(Calls, ";"), "a click turns the language to its other state and says it")
+		for Name in ["FrenchWords", "FrenchMagic"] {
+			Closed := Name
+			AssertExact("`n[ ] @menu.hotstrings.enable_all_sections", _HMR_Text([_HS_LanguageSwitchRow(Pack)]), "one closed category is enough")
+		}
+	}
+	_HUI_With(Fakes, Body)
+}
+Test("hotstring menu switches: a language is ticked when all of it is on (extension-hotstring-menu)", _HMX_Language)
+
+_HMX_FileCommand() {
+	Calls := []
+	Body() {
+		AssertExact("`n@menu.hotstrings.open_file", _HMR_Text([_HS_CategoryFileRow(A_ScriptFullPath)]))
+		Row := _HS_CategoryFileRow(A_ScriptFullPath . ".none")
+		AssertTrue(Row["disabled"] == true, "a file that is gone cannot be opened")
+		_HS_CategoryFileRow(A_ScriptFullPath)["action"].Call(), _HS_CategoryFileRow(A_ScriptFullPath, _HUI_Note(Calls, "own"))["action"].Call()
+		AssertExact("open " . A_ScriptFullPath . ":;own:", _HUI_Join(Calls, ";"))
+		AssertExact(0, _HS_CategoryFileRow(A_ScriptFullPath, Map()))
+		AssertExact(0, _HS_CategoryFileRow(A_ScriptFullPath, 1))
+	}
+	_HUI_With([[t, _HMP_Say], [_MakeOpenFileFn, (Path) => _HUI_Note(Calls, "open " . Path)]], Body)
+}
+Test("hotstring menu switches: a category opens its file while it is there (extension-hotstring-menu)", _HMX_FileCommand)

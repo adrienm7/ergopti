@@ -153,9 +153,9 @@ _HSE_BuildTerminalBurst(BSCount, Tail) {
 
 _HSE_SetTerminalKeyDelay(DelayMs, DurationMs, DelayFn := 0) {
 		if HasMethod(DelayFn, "Call")
-				return DelayFn.Call(DelayMs, DurationMs)
-		SetKeyDelay(DelayMs, DurationMs)
-		return true
+				DelayFn.Call(DelayMs, DurationMs)
+		else
+				SetKeyDelay(DelayMs, DurationMs)
 }
 
 ; Run one expansion output. A Kana-style layout's AltGr modifies every
@@ -1189,7 +1189,6 @@ _HSE_DispatchNotepadRawCallback(Spec, EndChar, OutputHost, DispatchState,
 ; path like every other section.
 _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 		global HSE_Buffer, TypedWordWithheld
-		CommittedEffect := 0
 		if !Spec.HasOwnProp("Callback") || !Spec.Callback
 				return false
 		; Whether the callback actually expanded. A raw callback is allowed to DECLINE

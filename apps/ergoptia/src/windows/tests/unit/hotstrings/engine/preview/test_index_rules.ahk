@@ -62,37 +62,39 @@ _HIR_Row(Trigger, Output, More := "") {
 
 _HIR_Sections() {
 	Source := "# note`n" . _HIR_Row("no0", "before any section") . "[[S]] # note`n  " . _HIR_Row("ab1", "x", ", priority = 40")
-		. _HIR_Row("cd★", "y★", ", priority = 41") . "not an entry`n" . "[plain]`n" . _HIR_Row("no1", "x") . "[[off]]`n" . _HIR_Row("no2", "x")
+		. _HIR_Row("cd★", "y★", ", priority = 41") . '"short" = "z"`n' . "not an entry`n" . "[plain]`n" . _HIR_Row("no1", "x") . "[[off]]`n" . _HIR_Row("no2", "x")
 		. "[[broken]]`n" . _HIR_Row("no3", "x") . "[[empty]]`n" . _HIR_Row("no4", "x") . "[[unknown]]`n" . _HIR_Row("no5", "x")
 	_HIR_With(Source, Body)
 	Body(Path) {
 		global CategoryEnabled, Features, _HotstringBoundSources, _PrefixIndex, _TriggerSet, _HotstringsCommonOverrideAdmitted
 		Index := Map(), Set := Map()
 		Index.CaseSense := "On"
-		AssertEqual(2, _RegisterCategoryTriggers("rolls", Index, Set, Path), "only the sections that are on")
-		AssertTrue(_HIR_Shown(Index) == "ab1:ab1>x@40 | cd:cd*>y*@41", _HIR_Shown(Index))
-		AssertTrue(Set.Count == 2 && Set["cd*"].Section == "s" && Set["ab1"].Category == "rolls" && Set["ab1"].Length == 3)
+		AssertEqual(3, _RegisterCategoryTriggers("rolls", Index, Set, Path), "only the sections that are on")
+		Rank := HotstringsResolve("rolls", "s").Priority
+		AssertExact("SHORT:SHORT>Z@" . Rank . " | Short:Short>Z@" . Rank . " | ab1:ab1>x@40 | cd:cd*>y*@41 | short:short>z@" . Rank, _HIR_Shown(Index), "an entry written short is a word in any case")
+		AssertTrue(Set["cd*"].Section == "s" && Set["ab1"].Category == "rolls" && Set["ab1"].Length == 3)
 		for Category in ["magickey", "distancesreduction", "sfbsreduction", "personal"]
-			AssertEqual(2, _RegisterCategoryTriggers(Category, Map(), Map(), Path), Category . " is found under its settings name")
+			AssertEqual(3, _RegisterCategoryTriggers(Category, Map(), Map(), Path), Category . " is found under its settings name")
 		AssertEqual(0, _RegisterCategoryTriggers("unknown", Map(), Map(), Path))
-		AssertEqual(2, _RegisterCategoryTriggers("rolls", Map(), Map(), Path, "S"), "the one section asked for")
+		AssertEqual(3, _RegisterCategoryTriggers("rolls", Map(), Map(), Path, "S"), "the one section asked for")
 		AssertEqual(0, _RegisterCategoryTriggers("rolls", Map(), Map(), Path, "off"))
 		AssertEqual(0, _RegisterCategoryTriggers("rolls", Map(), Map(), Path . ".gone"))
 		AssertEqual(0, _RegisterCategoryTriggers("personal", Map(), Map(), Path . ".gone"))
 		_HotstringBoundSources := Map("rolls", Map("sections", Map("s", true)))
 		AssertEqual(0, _RegisterCategoryTriggers("rolls", Map(), Map(), Path), "a section an extension gives is read from there")
-		AssertEqual(2, _RegisterCategoryTriggers("rolls", Map(), Map(), Path, "s"))
+		AssertEqual(3, _RegisterCategoryTriggers("rolls", Map(), Map(), Path, "s"))
 		_HotstringBoundSources := Map()
 		Live := [_PrefixIndex, _TriggerSet], Admitted := HotstringsCommonOverrideAdmitted()
 		try {
 			_PrefixIndex := Map(), _TriggerSet := Map()
-			AssertEqual(2, _RegisterCategoryTriggers("rolls", , , Path))
+			AssertEqual(3, _RegisterCategoryTriggers("rolls", , , Path))
 			AssertTrue(_PrefixIndex.Has("ab1") && _TriggerSet.Has("ab1"), "the live index unless another is given")
 			_HotstringsCommonOverrideAdmitted := false
-			AssertEqual(0, _RegisterCategoryTriggers("AutoCorrection", Map(), Map(), Path), "autocorrection waits for its settings")
-			AssertEqual(2, _RegisterCategoryTriggers("rolls", Map(), Map(), Path), "the others do not")
+			for Name in ["AutoCorrection", "autocorrection"]
+				AssertEqual(0, _RegisterCategoryTriggers(Name, Map(), Map(), Path), "autocorrection waits for its settings")
+			AssertEqual(3, _RegisterCategoryTriggers("rolls", Map(), Map(), Path), "the others do not")
 			_HotstringsCommonOverrideAdmitted := true
-			AssertEqual(2, _RegisterCategoryTriggers("autocorrection", Map(), Map(), Path))
+			AssertEqual(3, _RegisterCategoryTriggers("autocorrection", Map(), Map(), Path))
 		} finally {
 			_PrefixIndex := Live[1], _TriggerSet := Live[2], _HotstringsCommonOverrideAdmitted := Admitted
 		}
@@ -152,7 +154,7 @@ _HIR_Folder() {
 	Root := A_Temp . "\hotstring_index_folder_" . A_ScriptHwnd
 	try {
 		DirCreate(Root . "\work\deep")
-		for Name in ["personal_hotstrings.toml", "One.TOML", "notes.txt", "work\two.toml", "work\deep\three.toml", "work\personal_hotstrings.toml"]
+		for Name in ["personal_hotstrings.toml", "One.TOML", "notes.txt", "work\two.toml", "work\deep\three.toml", "work\personal_hotstrings.toml", "One.backup-20260101.toml"]
 			FileAppend("", Root . "\" . Name)
 		ScriptInformation["PersonalHotstringsDir"] := Root . "\/"
 		Labels := Map()
@@ -195,7 +197,7 @@ _HIR_CachedRows() {
 	Row(Trigger, Output, Sensitive, Flags := "*", Priority := "") => [Flags, Trigger, Output, false, false, Sensitive, Priority]
 	_HS_CACHE_ROWS := Map("rolls.s", [Row("ab" . HS_CACHE_MARKER, "x" . HS_CACHE_MARKER, false), Row("cdE", "y", true, "*", 44), Row("fgH", "z", false, "*C"),
 		["*", "ij", "w", false, false, true]], "rolls.off", [Row("no1", "x", true)], "rolls.gone", [Row("no2", "x", true)], "rolls.broken", [Row("no3", "x", true)],
-		"rollsmore.s", [Row("no4", "x", true)])
+		"rollsmore.s", [Row("no4", "x", true)], "other.s", [Row("no5", "x", true)])
 	try _HIR_With("", Body)
 	finally _HS_CACHE_ROWS := Saved[1], _HS_CACHE_LOADED := Saved[2]
 	Body(Path) {
@@ -217,7 +219,8 @@ _HIR_CachedRows() {
 		Admitted := HotstringsCommonOverrideAdmitted()
 		try {
 			_HotstringsCommonOverrideAdmitted := false
-			AssertEqual(0, _RegisterCategoryTriggersFromCache("Autocorrection", Map(), Map()))
+			for Name in ["Autocorrection", "autocorrection"]
+				AssertEqual(0, _RegisterCategoryTriggersFromCache(Name, Map(), Map()))
 			_HotstringsCommonOverrideAdmitted := true
 			AssertEqual(1, _RegisterCategoryTriggersFromCache("autocorrection", Map(), Map()))
 		} finally _HotstringsCommonOverrideAdmitted := Admitted

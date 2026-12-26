@@ -218,6 +218,7 @@ _HMP_Refused() {
 		_PersonalExtTree := Map("", Map("subfolders", Map(), "tomls", [File("top"), File("zz")]))
 		Before := _HMP_Live()
 		_HMR_EachRefused([MenuRenderer_TemplateRows, MenuRenderer_CheckRow, MenuRenderer_GroupRow, _HS_TomlFileRow, _HS_RenderTree], _HS_PersonalRows, _HMP_Refusal(Before))
+		_PersonalExtTree := Map()
 		for Change in ["tree", "count"]
 			_HMP_Refusal(Before)(_EXP_WithPorts(Map(MenuRenderer_FillTemplateChild, _HMP_Fill(Change)), _HS_PersonalRows), Change)
 		; The section to click has to be declared as a choice.
