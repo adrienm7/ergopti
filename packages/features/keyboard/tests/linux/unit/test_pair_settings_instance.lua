@@ -114,9 +114,10 @@ helpers.describe("the conflict check's list of set pairs", function()
 	end)
 end)
 
+--- Whether the installed owner is recognized with these keys.
+local function recognized(state, keys) return state.module.instance_is_current(state.owner, keys) end
+
 helpers.describe("recognizing the installed owner by its keys", function()
-	--- Whether the installed owner is recognized with these keys.
-	local function recognized(state, keys) return state.module.instance_is_current(state.owner, keys) end
 	helpers.it("accepts the keys it was built from, in their order", function()
 		Fixture.with(nil, function(state)
 			helpers.assert_eq(recognized(state, Fixture.keys()), false, "not installed")
@@ -128,6 +129,14 @@ helpers.describe("recognizing the installed owner by its keys", function()
 			keys[4] = { id = "menu", combinations = false }
 			keys[1].combinations = true
 			helpers.assert_eq(recognized(state, keys), true, "a key out of the pairs changes no pair")
+		end)
+	end)
+	helpers.it("tells one key from none, though neither makes a pair", function()
+		Fixture.with({ build = false }, function(state)
+			state.owner = state.new({ keys = { { id = "tab", key = "tab" } } })
+			state.module.set_instance(state.owner)
+			helpers.assert_eq(recognized(state, { { id = "tab" } }), true)
+			helpers.assert_eq(recognized(state, {}), false)
 		end)
 	end)
 	helpers.it("does not know an owner it did not build", function()
@@ -151,6 +160,7 @@ helpers.describe("recognizing the installed owner by its keys", function()
 		{ "an entry before the first", function(keys) keys[0] = { id = "menu", combinations = false }; return keys end },
 		{ "an entry between two others", function(keys) keys[1.5] = { id = "menu", combinations = false }; return keys end },
 		{ "a key that is not a table", function(keys) keys[4] = "menu"; return keys end },
+		{ "a number for a key", function(keys) keys[4] = 5; return keys end },
 		{ "a key with a metatable", function(keys) setmetatable(keys[1], {}); return keys end },
 		{ "a key without a name", function(keys) keys[4] = { combinations = false }; return keys end },
 		{ "a membership that is not a boolean", function(keys) keys[1].combinations = "yes"; return keys end },
@@ -163,6 +173,9 @@ helpers.describe("recognizing the installed owner by its keys", function()
 			end)
 		end)
 	end
+end)
+
+helpers.describe("the pair policy an installed owner was built under", function()
 	local policies = {
 		{ "another pair policy", function(shared) package.loaded[SHARED] = setmetatable({}, { __index = shared }) end },
 		{ "a policy with a metatable", function(shared) setmetatable(shared, {}) end },
