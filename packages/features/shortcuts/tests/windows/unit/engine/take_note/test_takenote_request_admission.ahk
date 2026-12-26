@@ -408,6 +408,17 @@ _TNW_SettingsChooseTheNote() {
 }
 _TNW_Test("the take_note settings choose the folder and the name", _TNW_SettingsChooseTheNote)
 
+_TNW_DefaultStartsAFreshLine() {
+	global _TakeNotePending
+	Ops := _TNW_Ops()
+	_TNW_WithFeatures(Map(), () => _TakeNoteQueueFromFeatures(, Ops))
+	for , Job in _TakeNotePending
+		AssertEqual(true, Job["append_on_launch"])
+	AssertEqual(1, _TakeNotePending.Count)
+	TakeNoteRevokePending()
+}
+_TNW_Test("a request that names no newline choice starts a fresh line", _TNW_DefaultStartsAFreshLine)
+
 _TNW_BrokenSettings() {
 	global _TakeNotePending
 	Ops := _TNW_Ops()
@@ -459,5 +470,8 @@ _TNW_TitleShapes() {
 	AssertEqual(true, _TakeNoteTitleMatchesFile("a" . Dash . "b - Notepad", "a" . Dash . "b"),
 		"only the last separator names the program")
 	AssertEqual(true, _TakeNoteTitleMatchesFile("a - b" . Dash . "Notepad", "a - b"))
+	for Code in [0x2013, 0x2014]
+		AssertEqual(false, _TakeNoteTitleMatchesFile("Notes.txt " . Chr(Code) . "old", "Notes.txt"),
+			"a dash glued to the next word is part of the name")
 }
 _TNW_Test("a window title names the file only before its last separator", _TNW_TitleShapes)

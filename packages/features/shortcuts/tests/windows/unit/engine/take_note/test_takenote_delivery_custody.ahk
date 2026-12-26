@@ -184,6 +184,7 @@ _TNDC_Scenarios() {
 		{Name: "new note", Answers: () => Map("FindWindow", [0, 5]), Bound: false},
 		{Name: "open note", Answers: () => Map("FindWindow", 5, "FileExists", true), Bound: false},
 		{Name: "bound tab", Answers: () => Map("FindWindow", 5, "SelectedTab", "tab-3"), Bound: true},
+		{Name: "closed tab", Answers: () => Map("FindWindow", [0, 5], "SelectTab", false), Bound: true},
 		{Name: "waiting", Answers: () => Map("FindWindow", [0, 0]), Bound: false},
 		{Name: "unfocused", Answers: () => Map("FindWindow", [0, 5], "IsActive", false), Bound: false},
 		{Name: "not activated", Answers: () => Map("FindWindow", [0, 5], "Activate", false), Bound: false}
@@ -308,6 +309,42 @@ _TNDC_ProbesGuardDirectCalls() {
 	AssertEqual(false, _TakeNoteReschedule(Id, _TakeNotePending[Id]), "a revoked job's refused timer is silent")
 }
 _TNDC_Test("the availability probe keeps a current job and retires the others", _TNDC_ProbesGuardDirectCalls)
+
+_TNDC_InterruptedBeforeThePoll() {
+	global _TakeNotePending
+	for Waiting in [false, true] {
+		for Cause in ["suspended", "expired"] {
+			_TakeNotePending := Map()
+			Ops := _TNW_Ops(Map("FindWindow", [0, 0]))
+			Id := _TNDC_Queue(Ops)
+			if Waiting
+				_TakeNotePoll(Id)
+			Ops.Journal := []
+			if Cause == "suspended"
+				Ops.Answers["IsSuspended"] := true
+			else
+				Ops.Tick += 7000
+			_TakeNotePoll(Id)
+			AssertEqual(Cause == "expired" ? "WarnTimeout" : "", _TNDC_Effects(Ops),
+				"a job " . Cause . " before its timer does no work")
+			AssertEqual(0, _TakeNotePending.Count)
+		}
+	}
+}
+_TNDC_Test("a timer that fires after suspension or deadline does no work", _TNDC_InterruptedBeforeThePoll)
+
+_TNDC_UnprovenTabNeverSettles() {
+	Settle := TimingsGet("ui", "take_note_tab_settle_ms")
+	for Vector in [[0, true], ["t1", false]] {
+		Ops := _TNW_Ops(Map("SelectedTab", Vector[1]))
+		Job := _TNDC_Job(Ops, Vector[2])
+		AssertEqual(false, _TakeNoteWindowAdmits(Job, 3))
+		Ops.Tick += 10 * Settle
+		AssertEqual(false, _TakeNoteWindowAdmits(Job, 3), "waiting proves neither an unread tab nor an unlaunched one")
+		AssertEqual("untouched", Job["tab"])
+	}
+}
+_TNDC_Test("time alone never admits an unread or unlaunched tab", _TNDC_UnprovenTabNeverSettles)
 
 _TNDC_UnknownJobPollsNothing() {
 	Ops := _TNW_Ops()

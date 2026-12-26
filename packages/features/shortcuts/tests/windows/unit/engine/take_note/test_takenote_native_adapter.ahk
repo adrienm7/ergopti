@@ -225,8 +225,10 @@ _TNAD_Root(Answers, Seen := 0) {
 	return {FindFirst: Find}
 }
 
-_TNAD_Uia(Root) {
+_TNAD_Uia(Root, Chromium := 0) {
 	FromHandle(Self, Hwnd, CacheRequest := 0, ActivateChromium := true) {
+		if IsObject(Chromium)
+			Chromium.Push(ActivateChromium)
 		if Root is Error
 			throw Root
 		return Root
@@ -243,10 +245,12 @@ _TNAD_SelectedTab() {
 		UIA := unset
 		AssertEqual("", _TakeNoteNative.SelectedTab(Window.Hwnd), "without the library no tab is read")
 		Seen := []
-		UIA := _TNAD_Uia(_TNAD_Root([{RuntimeId: "42.7"}], Seen))
+		Activations := []
+		UIA := _TNAD_Uia(_TNAD_Root([{RuntimeId: "42.7"}], Seen), Activations)
 		AssertEqual("42.7", _TakeNoteNative.SelectedTab(Window.Hwnd))
 		AssertEqual("TabItem", Seen[1].Type)
 		AssertEqual(true, Seen[1].SelectionItemIsSelected, "the selected tab is asked for")
+		AssertEqual(false, Activations[1], "reading a tab wakes no accessibility tree of its own")
 		for Vector in [Error("provider gone"), _TNAD_Root([Error("query refused")]),
 			_TNAD_Root([TargetError("none"), {RuntimeId: "other"}]),
 			_TNAD_Root([TargetError("none"), Error("tree gone")])] {
@@ -287,7 +291,8 @@ _TNAD_SelectTab() {
 		UIA := unset
 		AssertEqual(false, _TakeNoteNative.SelectTab(1, "a"))
 		Selected := [], Seen := []
-		UIA := _TNAD_Uia(_TNAD_TabList([_TNAD_Tab("a", Selected), _TNAD_Tab("b", Selected)], Seen))
+		Activations := []
+		UIA := _TNAD_Uia(_TNAD_TabList([_TNAD_Tab("a", Selected), _TNAD_Tab("b", Selected)], Seen), Activations)
 		AssertEqual(false, _TakeNoteNative.SelectTab(1, 5))
 		AssertEqual(false, _TakeNoteNative.SelectTab(1, ""))
 		AssertEqual(0, Seen.Length, "no tree is walked for no tab")
@@ -295,6 +300,7 @@ _TNAD_SelectTab() {
 		AssertEqual(1, Selected.Length)
 		AssertEqual("b", Selected[1], "only the wanted tab is selected")
 		AssertEqual("TabItem", Seen[1])
+		AssertEqual(false, Activations[1])
 		AssertEqual(false, _TakeNoteNative.SelectTab(1, "c"), "a closed tab is reported")
 		UIA := _TNAD_Uia(_TNAD_TabList(Error("gone"), Seen))
 		AssertEqual(false, _TakeNoteNative.SelectTab(1, "a"))
@@ -317,6 +323,7 @@ _TNAD_Launch() {
 	Directory := _TNAD_Directory()
 	try {
 		Owner := _DriverProductionFileForSymbol("TakeNoteRequest", _DriverDir)
+		AssertThrows(() => _TakeNoteNative.Launch(_TNAD_Counted(Directory)), "a cut path starts nothing")
 		Recorder := Directory . "\record.ahk", Receipt := Directory . "\receipt"
 		FileAppend("#Requires AutoHotkey v2.0`n#NoTrayIcon`n"
 			. 'FileAppend(A_Args[2] . "|" . A_Args[3], A_Args[1] . ".part", "UTF-8-RAW")`n'
