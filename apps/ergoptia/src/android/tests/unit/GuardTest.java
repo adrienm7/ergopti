@@ -457,4 +457,30 @@ public class GuardTest {
 		t.k.onConfigurationChanged(turned);
 		Assert.assertSame(t.k.f, t.k.getCurrentInputConnection());
 	}
+
+	// ----- Files of other applications -----
+
+	/** A broken layout is refused in words, whatever is wrong with it. */
+	@Test
+	public void brokenLayoutsAreRefused() throws Exception {
+		StringBuilder tags = new StringBuilder("<keyboard name=\"x\">");
+		for (int i = 0; i < 50000; i++) tags.append("<a>");
+		String[] files = {
+			"<keyboard name=\"x\"><modifierMap id=\"a\"/></keyboard>",
+			tags.toString(),
+			nested(200000),
+			"{}",
+			"",
+			"<",
+		};
+		for (String f : files)
+			try {
+				Store.importLayout(t.k, "", f.getBytes("UTF-8"));
+				Assert.fail(f.substring(0, Math.min(40, f.length())));
+			} catch (IOException e) {
+				Assert.assertNotNull(e.getMessage());
+			} catch (org.json.JSONException e) {
+				Assert.assertNotNull(e.getMessage());
+			}
+	}
 }

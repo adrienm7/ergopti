@@ -180,7 +180,7 @@ final class Store {
 
 	static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {
 		String s = new String(file, "UTF-8");
-		JSONObject o = s.trim().startsWith("{") ? new JSONObject(s) : Keylayout.read(file);
+		JSONObject o = s.trim().startsWith("{") ? json(s) : Keylayout.read(file);
 		String id = "own-" + Words.fold(o.getString("name")).replaceAll("[^a-z0-9]+", "-");
 		Layout.parse(id, o.toString());
 		write(new java.io.File(imported(c), id + ".json"), o.toString());
