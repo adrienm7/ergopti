@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { webcrypto } = require('node:crypto');
 const { REPO_ROOT, shared } = require('../../lib/paths.cjs');
+const { rel } = require('../../lib/repo-paths.cjs');
 const dom = require('./comparer-dom.cjs');
 const { fakeIndexedDb } = require('./editor-mutation-workspace-indexeddb.cjs');
 
@@ -30,11 +31,8 @@ const ORIGIN = 'https://ergopti.test';
 const PAGE_URL = `${ORIGIN}/dev/drivers/_shared/ui/layout_editor/index.html`;
 // The folders the site serves outside _shared, by the address standalone.js asks.
 const SERVED = [
-	['/dev/layouts/registry/', 'packages/layout/layouts/catalog/common/'],
-	[
-		'/dev/ergopti/linux/xkb_generation/data/',
-		'packages/layout/generator/src/linux/xkb_generation/data/'
-	]
+	['/dev/layouts/registry/', `${rel('layouts.registry')}/`],
+	['/dev/ergopti/linux/xkb_generation/data/', `${rel('ergopti.linux.xkb_generation', 'data')}/`]
 ];
 const fileCache = new Map();
 

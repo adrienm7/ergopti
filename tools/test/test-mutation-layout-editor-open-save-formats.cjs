@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const test = require('node:test');
 const path = require('node:path');
-const { REPO_ROOT } = require('../lib/paths.cjs');
+const { abs } = require('../lib/repo-paths.cjs');
 const { boot } = require('./lib/mutation-layout-editor-page.cjs');
 const {
 	SAMPLES,
@@ -134,10 +134,7 @@ test('what a reader cannot carry is counted and named, eight items at most', asy
 
 test('a refused file says why and leaves the tabs, the document and Undo untouched', async () => {
 	const kbe = fs.readFileSync(
-		path.join(
-			REPO_ROOT,
-			'packages/layout/layouts/catalog/common/bepo/kbdedit/French_Standard_BEPO.kbe'
-		)
+		abs('layouts.registry', 'bepo', 'kbdedit', 'French_Standard_BEPO.kbe')
 	);
 	const cases = [
 		['bad.json', '{oops', /^Line 1, column 2: this is not valid JSON \(json /],
