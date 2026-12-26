@@ -92,6 +92,20 @@ _KAE_TailRepair(Home) {
 Test("Ledger append: startup cuts what was never acknowledged (ledger-append-edges)",
 	JournalHome_Run.Bind(_KAE_TailRepair))
 
+; A full disk takes a part of a batch and refuses its cut; once there is room again the
+; next batch is stored whole, and the driver can close.
+_KAE_FullDisk(Home) {
+	Path := Keystats.data_sql_path
+	KL_AppendDataSqlDurable(Path, "one`n")
+	Partial := (Handle, Bytes, Count, &Written) => _FSNativeWrite(Handle, Bytes, 2, &Written)
+	loop 3
+		AssertRefused("Error", A_Index = 1 ? "rollback failed" : "still pending", () => KL_AppendDataSqlDurable(Path, "two`n", 0, (*) => false, Partial))
+	KL_AppendDataSqlDurable(Path, "two`n")
+	AssertEqual("one`ntwo`n", FileRead(Path, "UTF-8"))
+	AssertTrue(KL_DataSqlShutdownReady())
+}
+Test("Ledger append: a full disk stops nothing once it has room again (ledger-append-edges)", JournalHome_Run.Bind(_KAE_FullDisk))
+
 ; An append whose cut is refused keeps its file until a repair makes it.
 _KAE_Debt(Home) {
 	Path := Keystats.data_sql_path
