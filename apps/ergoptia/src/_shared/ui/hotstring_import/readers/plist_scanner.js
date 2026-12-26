@@ -55,7 +55,11 @@
 			if (end < 0) fail(`</${name}> expected`);
 			const raw = text.slice(index, end);
 			index = end + name.length + 3;
-			return parts.decodeEntities(raw.replace(/^<!\[CDATA\[([\s\S]*)\]\]>$/, '$1'));
+			// The split keeps each CDATA body at an odd index: it is literal text.
+			return raw
+				.split(/<!\[CDATA\[([\s\S]*?)\]\]>/)
+				.map((piece, at) => (at % 2 ? piece : parts.decodeEntities(piece)))
+				.join('');
 		};
 		return { fail, tag, textUntil };
 	}

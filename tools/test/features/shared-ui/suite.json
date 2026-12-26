@@ -1625,6 +1625,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-finish.cjs"],
 			"repro": "npm run test:mutation-import-wizard-finish"
+		},
+		{
+			"id": "mutation-remap-firmware",
+			"ordinal": 1245,
+			"name": "A QMK or ZMK keymap is read into its mod-taps, layer keys and combos, comments apart.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-remap-firmware.cjs"],
+			"repro": "npm run test:mutation-remap-firmware"
 		}
 	]
 }
