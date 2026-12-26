@@ -301,6 +301,112 @@ test('without any measured time the speed reads zero', () => {
 	assert.match(page.text('wpm_val'), /^0,0 MPM 0 CPM/);
 });
 
+test('an application with no counter at all adds nothing anywhere', () => {
+	const none = { e_buckets: { 1000: 0 } };
+	const bare = { '2026-09-02': { a: { hourly: { '09': none }, hourly_min5: { '09:00': none } } } };
+	const page = shown(bare, { hs: true, llm: true });
+	page.context.compute_manifest_metrics();
+	const day = plain(page.state.time_series['2026-09-02']);
+	assert.deepEqual(day.daily_e_buckets, { 1000: 0 });
+	delete day.daily_e_buckets;
+	assert.deepEqual([...new Set(Object.values(day))], [0]);
+	const empty = { c: 0, es: 0, e_buckets: { 1000: 0 } };
+	assert.deepEqual(plain(page.state.hourly_series['09']), empty);
+	assert.deepEqual(plain(page.state.minute5_series['2026-09-02T09:00']), empty);
+	for (const kind of ['hs', 'llm']) {
+		assert.match(page.text(`${kind}_val`), /^0 /);
+		assert.equal(page.text(`${kind}_net_val`), '0');
+		assert.equal(page.text(`${kind}_acc_raw`), '(0 / 0)');
+	}
+	assert.match(page.text('global_details'), /^0 \D+ 0 \D+$/);
+});
+
+test('the volumes and speed of several days add up', () => {
+	const day = { chars: 750, time: 150000, hs_chars: 250, hs_input_chars: 50, llm_chars: 30 };
+	const page = shown({ '2026-09-02': { a: day }, '2026-09-03': { a: day } });
+	page.context.compute_manifest_metrics();
+	assert.equal(page.text('hs_net_val'), '500');
+	assert.equal(page.text('llm_net_val'), '60');
+	assert.match(page.text('wpm_val'), /^60,0 MPM 300 CPM/);
+	assert.match(page.text('global_details'), /^1 500 \D+ 1 960 /);
+});
+
+test('a source trend measures its share, not its volume', () => {
+	const page = shown(
+		trendDays(
+			{ chars: 20, hs_chars: 10, llm_chars: 10 },
+			{ chars: 200, hs_chars: 20, llm_chars: 20 }
+		)
+	);
+	assert.equal(direction(page, 'hs_trend'), 'down');
+	assert.equal(direction(page, 'llm_trend'), 'down');
+});
+
+test('a day made only of expansions does not break the trend of its source', () => {
+	const page = shown({
+		'2026-09-02': { a: { chars: 100, hs_chars: 10, llm_chars: 10 } },
+		'2026-09-03': { a: { chars: 100, hs_chars: 30, llm_chars: 30 } },
+		'2026-09-04': { a: { chars: 0, hs_chars: 5, llm_chars: 5 } }
+	});
+	assert.equal(direction(page, 'hs_trend'), 'up');
+	assert.equal(direction(page, 'llm_trend'), 'up');
+});
+
+test('the speed trend divides characters by time and skips untimed days', () => {
+	// The second day types more characters, far more slowly.
+	const slower = shown(trendDays({ chars: 100, time: 6000 }, { chars: 200, time: 600000 }));
+	assert.equal(direction(slower, 'wpm_trend'), 'down');
+	const falling = shown({
+		'2026-09-02': { a: { chars: 200, time: 6000 } },
+		'2026-09-03': { a: { chars: 200 } },
+		'2026-09-04': { a: { chars: 100, time: 6000 } }
+	});
+	assert.equal(direction(falling, 'wpm_trend'), 'down');
+});
+
+test('a short measured burst gives its exact speed, and an empty day adds no key', () => {
+	const page = shown({
+		'2026-09-02': { a: { chars: 10, time: 1000 } },
+		'2026-09-03': { a: { chars: 0 } }
+	});
+	page.context.compute_manifest_metrics();
+	assert.match(page.text('wpm_val'), /^120,0 MPM 600 CPM/);
+});
+
+test('a single key or a single suggestion still counts', () => {
+	const page = shown({
+		'2026-09-02': { a: { chars: 100, hs_chars: 10, llm_chars: 10 } },
+		'2026-09-03': {
+			a: {
+				chars: 1,
+				hs_chars: 1,
+				llm_chars: 1,
+				hs_triggers: 1,
+				hs_suggested: 1,
+				llm_triggers: 1,
+				llm_suggested: 1
+			}
+		}
+	});
+	assert.equal(direction(page, 'hs_trend'), 'up');
+	assert.equal(direction(page, 'llm_trend'), 'up');
+	assert.equal(page.text('hs_acc_pct'), '100,0 %');
+	assert.equal(page.text('llm_acc_pct'), '100,0 %');
+});
+
+test('a share under one percent is part of its trend, and a rate over 100 % is capped', () => {
+	const page = shown(
+		trendDays(
+			{ chars: 1000, hs_chars: 5, llm_chars: 5, hs_triggers: 201, hs_suggested: 200 },
+			{ chars: 100, hs_chars: 10, llm_chars: 10, llm_triggers: 201, llm_suggested: 200 }
+		)
+	);
+	assert.equal(direction(page, 'hs_trend'), 'up');
+	assert.equal(direction(page, 'llm_trend'), 'up');
+	assert.equal(page.text('hs_acc_pct'), '100,0 %');
+	assert.equal(page.text('llm_acc_pct'), '100,0 %');
+});
+
 test('the answer block is told when the figures are recomputed', () => {
 	const page = shown(days);
 	let told = 0;
