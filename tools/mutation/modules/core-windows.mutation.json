@@ -1496,11 +1496,102 @@
 			"reason": "The searched text \"{@\" holds no letter, so its case cannot matter."
 		},
 		{
+			"file": "{ergoptia.windows}/core/lifecycle/driver_control.ahk",
+			"source": "Hex := \"\"",
+			"original": "Hex := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/driver_control.ahk",
+			"source": "if !(Digits is Integer) || Digits <= 0 || Mod(Digits, 2) != 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One digit is an odd count, which the last condition of the line refuses the same way. The other 0 of the line, spelled the same, is killed."
+		},
+		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
 			"source": "ExitCode := 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "RunWait sets it, and the function returns before it is read when RunWait raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "ExitCode := 1",
+			"original": "ExitCode := 1",
+			"replacement": "",
+			"reason": "RunWait sets it, and the function returns before it is read when RunWait raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "ParentDir := SubStr(BundleDir, 1, InStr(BundleDir, \"\\\", , -1) - 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path of the bundle never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"original": "\": reparse point left untouched\"",
+			"replacement": "\"\"",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"original": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"replacement": "",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Retired[StrLower(_Bundle_BaseName(Root))] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if !DirExist(ParentDir) {",
+			"original": "!DirExist(ParentDir)",
+			"replacement": "(true)",
+			"reason": "Creating a folder that exists changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if !FileExist(MarkerPath)",
+			"original": "!FileExist(MarkerPath)",
+			"replacement": "(false)",
+			"reason": "Reading a missing marker raises inside the try of the next lines, which leaves the same empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if (Existing != \"\" and Existing == _Bundle_BuildMarker())",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The build marker always holds the line feed between the version and the commit, so neither text equals it and the second condition decides alone."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if InStr(A_LoopFileAttrib, \"L\") {",
+			"original": "InStr(A_LoopFileAttrib, \"L\")",
+			"replacement": "(false)",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
@@ -1515,6 +1606,118 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "No caller gives a path that ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "try Bytes := FSReadBytesStrict(Dir . \"\\\" . StrReplace(Row[1], \"/\", \"\\\"))",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "Windows opens a path written with « / » as the same file."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "try Content := FileRead(MarkerPath, \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The marker holds a version and a commit, ASCII characters that every encoding of a file reads alike."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "if IsObject(_BundleAdmission)",
+			"original": "IsObject(_BundleAdmission)",
+			"replacement": "(true)",
+			"reason": "The next line runs in a try, which hides what a missing admission raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "if StrCompare(Times[Key], Latest) > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two equal times are the same text: keeping one or the other is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "Burst[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "Data := JsonParse(FileRead(SharedDir . \"\\core\\text\\data\\identifiers.json\", \"UTF-8\"))",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The file of the identifiers holds only ASCII characters, which every encoding of a file reads alike."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "EnvValue := IsLocalSource ? EnvGet(DevSource_EnvironmentName(_SharedDir)) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A driver that does not run from its source has no development root, whatever the value says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "_DevSourceWatcher := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks whether the watcher is a Map: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "&& Result.Get(\"driver_pid\", \"\") == OwnPid {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line above has just asked for the member, so the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Deadline := Result.Get(\"deadline\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is an integer: a missing deadline is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Diff += Ord(SubStr(First, A_Index, 1)) != Ord(SubStr(Second, A_Index, 1))",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The sum is only compared with zero: counting the differences downwards leaves zero for equal texts only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Diff += Ord(SubStr(First, A_Index, 1)) != Ord(SubStr(Second, A_Index, 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Ord reads the first character only, whatever length SubStr returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Id := DriverControl_ParseRequest(this.Spec, (Text is String) ? Text : \"\", this.Token, &Reason, &Echoed)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is JSON: a file that could not be read is refused with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "State := Result.Get(\"state\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is « requested » or « claimed », the only two states the next lines look for."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1546,6 +1749,34 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"] {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text is no JSON: the reader of the next lines refuses it with the same empty answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"] {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "An empty text and a number are no JSON object: the reader of the next lines refuses them with the same empty answer. The other « || » of the line, spelled the same, is killed by the size limit."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !Members.Has(\"schema\") || StrCompare(Members[\"schema\"][\"text\"], String(Spec[\"schema\"]), true) != 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The compared text is a number in digits, which have no case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if Result.Get(\"schema\", \"\") != Spec[\"schema\"] || !DriverControl_IsRequestId(Id)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the schema number nor the state « requested », so a missing member is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "if Result.Get(\"schema\", \"\") != Spec[\"schema\"] || Result.Get(\"state\", \"\") !== \"requested\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1553,10 +1784,59 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "return (Successor is Integer) && Successor > 0 ? Successor : 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The number zero gives 0 on either side of the choice."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "this.Handled := 0, this.PendingReport := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The pending report is only compared with a request, which is an object: no number is one. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "this.PendingReport := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "this.Token := \"\", this.Endpoint := 0, this.Started := false, this.Active := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject of the endpoint: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "|| !(Result.Get(\"successor_pid\", \"\") is Integer) || Result[\"successor_pid\"] != OwnPid",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is an integer: a missing successor is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "|| Echoed == \"\" || !(Request.Get(\"token\", 0) is String) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is a text: a missing token is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/legacy_exe_rename.ahk",
+			"source": "if !(Path is String) || Path == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path never names the former executable, so it is refused a few lines below as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/legacy_exe_rename.ahk",
+			"source": "if Existing != \"\" && VerCompare(Existing, Own) > 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty version is below every other one for VerCompare, so the second condition refuses it as well."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/legacy_exe_rename.ahk",
@@ -1585,6 +1865,20 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The text is only compared once a decoded root is kept beside it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
+			"source": "if Text == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty offer is no JSON: the parser of the next lines gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
+			"source": "if Text == \"\"",
+			"original": "Text == \"\"",
+			"replacement": "(false)",
+			"reason": "An empty offer is no JSON: the parser of the next lines gives the same answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/second_launch.ahk",
@@ -1673,9 +1967,37 @@
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
 			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut writes every byte of the buffer, its final zero included."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Nonce := \"\"",
+			"original": "Nonce := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Owned := Folder = Root || InStr(Folder . \"\\\", Root . \"\\\") == 1",
+			"original": "\"\\\"",
+			"replacement": "\"\"",
+			"reason": "The folder that equals the root is owned by the first condition; any other one below the root holds « root\\ » with or without the added backslash. The other backslash of the line, spelled the same, is killed."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
@@ -1686,10 +2008,31 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Startup := Buffer(A_PtrSize == 8 ? 104 : 68, 0)",
+			"original": "68",
+			"replacement": "69",
+			"reason": "The driver is only built and run in 64 bits, where the size is 104."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if !Ready || Owner.Get(\"Ready\", 0) != Ready",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A handle of Windows is a multiple of four, so a revoked owner differs from it with either number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
 			"source": "if Reason != \"Exit\" || Owner.Get(\"Phase\", \"\") != \"Ready\" {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The phase is only compared with \"Ready\", which neither default is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if State.Get(\"Owner\", 0) != Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is an object: neither number is that object."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
@@ -2414,6 +2757,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == \"]\") {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only one character is left from the last one on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "if !(Entry is Map) || Entry.Get(\"type\", \"\") != \"feature\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -2425,6 +2775,13 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "An empty text is read the same way by the reader of plain values."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Two quotes alone hold an empty text, which the base reader of the next lines gives as well."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -2439,6 +2796,13 @@
 			"original": "RightFields.CaseSense := \"On\"",
 			"replacement": "",
 			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_ConfigTomlBootReadMemo := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject of it: neither number is an object."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
