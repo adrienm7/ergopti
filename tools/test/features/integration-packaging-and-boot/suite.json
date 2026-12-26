@@ -499,6 +499,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-public-names-refusals.cjs"],
 			"repro": "npm run test:linux-public-names-refusals"
+		},
+		{
+			"id": "linux-desktop-entry",
+			"ordinal": 1150,
+			"name": "Linux desktop entries decode back to their path and are owned only without doubt",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-desktop-entry.cjs"],
+			"repro": "npm run test:linux-desktop-entry"
 		}
 	]
 }

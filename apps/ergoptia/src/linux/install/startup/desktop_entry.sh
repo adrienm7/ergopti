@@ -63,7 +63,6 @@ ergopti_desktop_entry_owned() {
 	ergopti_desktop_entry_textual "$file" || return 1
 	expected="$(ergopti_desktop_exec "$launcher" ${arguments:+"$arguments"})" || return 1
 	while :; do
-		line=
 		if IFS= read -r line; then line="${line%$'\r'}"; else [ -n "$line" ] || break; fi
 		# GLib ignores leading whitespace, whitespace around keys, and trailing
 		# whitespace around group headers. Preserve value bytes for comparison.
@@ -94,7 +93,6 @@ ergopti_desktop_entry_owned() {
 ergopti_desktop_entry_state() {
 	local file="$1" wanted="$2" line trimmed key value group= hidden= gnome= managed=
 	while :; do
-		line=
 		if IFS= read -r line; then line="${line%$'\r'}"; else [ -n "$line" ] || break; fi
 		trimmed="${line#"${line%%[![:space:]]*}"}"
 		case "$trimmed" in
@@ -132,7 +130,6 @@ ergopti_desktop_entry_launcher() {
 	local file="$1" line trimmed value group= found= commands=0
 	ergopti_desktop_entry_managed "$file" || return 1
 	while :; do
-		line=
 		if IFS= read -r line; then line="${line%$'\r'}"; else [ -n "$line" ] || break; fi
 		trimmed="${line#"${line%%[![:space:]]*}"}"
 		case "$trimmed" in

@@ -307,6 +307,20 @@
 			"original": "exit 78",
 			"replacement": "exit 0",
 			"reason": "The command's path fails only if the former command's does, and that line stops first."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/desktop_entry.sh",
+			"source": "if [ \"${ERGOPTI_DESKTOP_DIRECT_EXEC:-false}\" = true ]; then",
+			"original": "false",
+			"replacement": "",
+			"reason": "An empty default differs from « true » just as « false » does."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/desktop_entry.sh",
+			"source": "original=\"$(sha256sum < \"$file\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "An unreadable file leaves an empty first digest, which the second one never equals."
 		}
 	]
 }

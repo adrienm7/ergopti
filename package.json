@@ -896,6 +896,7 @@
 		"test:linux-metrics-webview-lifecycle": "node ./tools/test/test-linux-metrics-webview-lifecycle.cjs",
 		"test:linux-canonical-pack-upgrade": "node ./tools/test/test-linux-canonical-pack-upgrade.cjs",
 		"test:linux-install-layout-registry": "node ./tools/test/test-linux-install-layout-registry.cjs",
+		"test:linux-desktop-entry": "node ./tools/test/test-linux-desktop-entry.cjs",
 		"test:linux-public-names-refusals": "node ./tools/test/test-linux-public-names-refusals.cjs",
 		"test:linux-start-at-login-recovery": "node ./tools/test/test-linux-start-at-login-recovery.cjs",
 		"test:linux-start-at-login-refusals": "node ./tools/test/test-linux-start-at-login-refusals.cjs",
