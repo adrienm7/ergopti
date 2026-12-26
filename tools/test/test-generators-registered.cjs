@@ -103,7 +103,7 @@ assert.ok(format !== -1 && regen < format, 'the hook regenerates before it forma
 // The article data keys are drawn from the site content, a generated file: a
 // commit that changes the second must regenerate the first.
 const { mustRun } = require('../dev/regen-staged.cjs');
-const byName = (name) => GENERATORS.find((g) => g.script === `codegen/${name}.cjs`);
+const byName = (name) => GENERATORS.find((g) => g.script === `codegen/site/${name}.cjs`);
 const dataKeys = byName('codegen-site-data-keys');
 const siteContent = byName('codegen-site-content').outputs;
 const staged = [path.posix.join('tools', byName('codegen-site-content').script)];
