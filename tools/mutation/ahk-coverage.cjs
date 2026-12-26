@@ -23,7 +23,7 @@
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { keptPath } = require('../lib/drivers/driver-tests.cjs');
+const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { childInclude, forgetChildren, tellChildren, TOLD } = require('./ahk-child.cjs');
 const { runTests } = require('./ahk-process.cjs');
@@ -245,7 +245,8 @@ class Coverage {
 		}));
 		const wanted = every.filter(({ file }) => selected.includes(file));
 		// What a test enters depends on its own code, not on the rest of the framework.
-		const at = (file, state) => `coverage:${COVERAGE_FORMAT}:${file}:${state}`;
+		// It is named as the suite does, so that a test its module took keeps it.
+		const at = (file, state) => `coverage:${COVERAGE_FORMAT}:${runnerPath(file)}:${state}`;
 		const own = (file) => at(file, this.killStates(file));
 		const pair = (file, source) => `${own(file)}:${source.file}`;
 		files.forEach((file) => this.adopt(at(file, this.hashes.get(file)), own(file), every));
@@ -275,7 +276,7 @@ class Coverage {
 				this.cache.set(`${own(file)}:failing`, [...(this.failing.get(file) || [])]);
 			});
 		for (const file of files) {
-			const tests = this.cache.get(own(file));
+			const tests = this.cache.get(own(file)).map((test) => ({ ...test, file }));
 			for (const test of this.cache.get(`${own(file)}:failing`) || [])
 				console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
 			this.all.push(...tests);

@@ -20,6 +20,8 @@ const { REPO_ROOT, rel } = require('../../lib/repo-paths.cjs');
 const { BatchJudge } = require('../../mutation/ahk-batch.cjs');
 const { Coverage } = require('../../mutation/ahk-coverage.cjs');
 const { killStates } = require('../../mutation/ahk-kill-state.cjs');
+const { AhkLane } = require('../../mutation/ahk-lane.cjs');
+const { holds } = require('../../mutation/verdicts.cjs');
 const { parts } = require('./ahk-fitness-cases.cjs');
 
 const SUITE = path.posix.join(rel('ergoptia.windows'), 'tests');
@@ -79,12 +81,59 @@ function checkState({ raw }) {
 	assert.notEqual(stateWith('Helper()'), stateWith('Other()'));
 }
 
+/** What was kept of a test before its module took it still holds: it is the same test. */
+async function checkMoved({ file }) {
+	const before = runnerPath(file);
+	assert.notEqual(before, file);
+	const lane = new AhkLane({
+		suite: SUITE,
+		hashes: new Map([[file, 'wide']]),
+		killStates: (at) => (at === file ? 'narrow' : 'another'),
+		cache: { get: () => undefined }
+	});
+	const known = (state) => ({ state: 'killed', tests: [[before, state]] });
+	const holdsNow = (verdict) =>
+		holds(
+			verdict,
+			[file],
+			() => 'wide',
+			(at) => lane.killStateOf(at)
+		);
+	assert.equal(holdsNow(known('narrow')), true, 'its kill');
+	assert.equal(holdsNow(known('changed')), false, 'unless it changed on the way');
+	assert.equal(lane.killStateOf(`${before}.gone`), undefined);
+
+	const kept = new Map();
+	const measure = async (at) => {
+		const coverage = new Coverage({
+			cache: { get: (key) => kept.get(key), set: (key, value) => kept.set(key, value) },
+			hashes: { get: () => 'wide' },
+			killStates: () => 'narrow'
+		});
+		let measured = 0;
+		coverage.fill = async (left, _sources, keep) => {
+			measured = left.length;
+			for (const one of left) keep(one, [{ file: one, test: 't', ms: 1, reached: [1] }], []);
+		};
+		const source = { source: 'F() {\n}\n', functions: [{}], ids: [1], paths: [] };
+		await coverage.measure([at], new Map([['f.ahk', source]]), ['f.ahk']);
+		return { measured, file: coverage.tests.get(1)[0].file };
+	};
+	assert.deepEqual(await measure(before), { measured: 1, file: before });
+	assert.deepEqual(
+		await measure(file),
+		{ measured: 0, file },
+		'and its coverage, under its new place'
+	);
+}
+
 /** Runs every case. */
-function checkModuleTests() {
+async function checkModuleTests() {
 	const kept = keptTest();
 	checkCoverage(kept);
 	checkBatch(kept);
 	checkState(kept);
+	await checkMoved(kept);
 }
 
 module.exports = { checkModuleTests };
