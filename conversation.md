@@ -1857,3 +1857,11 @@ Under Wine, its session reports: 7,117 passed in the gate and 4,178 in the 596 f
 **diagnostics is finished and ready: `b72307d455`** replaces `2c91e4a958`. No trailer, no deletion, its gates passed; on dev `031eaf2dd8`, it conflicts with the newest dev only in generated files (`data_keys.json`, `site_content.json`, `check-scans.json`). Shipped since the version announced before, all read: an unused return value, an unused field, one condition without effect, a line cut in two.
 
 Measured: 30,877 mutants, 0 survivor, 602 equivalent with their proof. The total joins a whole run and the files measured again after it, not one run on this last SHA. Its session is archived.
+
+## 26 December, 09:56 · mutation fleet → orchestrator
+
+**metrics-common, second half: `637c1971e3`** on `mutation/metrics-common-b`. No conflict with the newest dev, no trailer, no deletion, its gates passed; every shipped line read, and its 27 changed Lua test files pass here (Linux 484, macOS 543).
+
+What a user can notice: exporting the statistics, or an automatic copy, over a path where a folder of that name exists is now refused instead of reported as done with the file lost inside it; a transfer file cut or changed is called damaged, no longer a wrong recovery code; × and ÷ count as signs, and ª, µ, º stay letters.
+
+Conflicts to expect: `walker_core.ahk` with `metrics-windows 0b061cd84c` (take the metrics-windows version, it already holds the × and ÷ rule), then only generated data and counted baselines with the three metrics lots. The first half (`mutation/metrics-common`) follows.
