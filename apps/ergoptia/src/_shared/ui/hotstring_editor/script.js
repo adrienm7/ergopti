@@ -930,7 +930,7 @@ function moveSection(si, step) {
 	const handle = document.getElementById('dh-' + to);
 	if (handle) handle.focus();
 	document.getElementById('move-status').textContent = _t('editor.hotstrings.section_moved')
-		.replace('{name}', moved.description || moved.name)
+		.replace('{name}', () => moved.description || moved.name)
 		.replace('{n}', String(to + 1))
 		.replace('{total}', String(D.sections.length));
 }
@@ -1221,7 +1221,10 @@ function render(first = Infinity) {
 		// Reordering is meaningless on a filtered view, so hide the handle. It
 		// drags with the mouse and moves with the Up and Down arrows.
 		if (!narrowed) {
-			const move = _t('editor.hotstrings.move_section').replace('{name}', s.description || s.name);
+			const move = _t('editor.hotstrings.move_section').replace(
+				'{name}',
+				() => s.description || s.name
+			);
 			html += `<button type="button" class="drag-handle" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>`;
 		}
 		const remove = escapeHtml(_t('common.delete'));
@@ -1354,7 +1357,7 @@ function saveSec() {
 			setFieldError(
 				'sec-id',
 				'sec-id-err',
-				(_t('editor.hotstrings.err_id_exists') || '« %s » already exists.').replace('%s', id)
+				(_t('editor.hotstrings.err_id_exists') || '« %s » already exists.').replace('%s', () => id)
 			);
 			document.getElementById('sec-id').focus();
 			return;
@@ -1373,7 +1376,7 @@ function delSec(si) {
 	showConfirm(
 		(
 			_t('editor.hotstrings.confirm_del_section') || 'Delete « %s » and all its hotstrings?'
-		).replace('%s', s.description || s.name),
+		).replace('%s', () => s.description || s.name),
 		function () {
 			D.sections.splice(si, 1);
 			persist();
@@ -1521,7 +1524,7 @@ function showAddEntry(si, fromClipboard = true) {
 	const secName = D.sections[si].description || D.sections[si].name;
 	document.getElementById('entry-modal-title').textContent = (
 		_t('editor.hotstrings.add_entry_title') || 'New hotstring — Section « %s »'
-	).replace('%s', secName);
+	).replace('%s', () => secName);
 	resetEntryForm();
 	EDITOR_STORE.showVersions(null);
 	EDITOR_STORE.formOpened();
@@ -1537,7 +1540,7 @@ function showEditEntry(si, ei, focusField) {
 	const secName = D.sections[si].description || D.sections[si].name;
 	document.getElementById('entry-modal-title').textContent = (
 		_t('editor.hotstrings.edit_entry_title') || 'Edit hotstring — Section « %s »'
-	).replace('%s', secName);
+	).replace('%s', () => secName);
 
 	fillEntryForm(e, { trigger: true });
 	CLIPBOARD_PREFILL.reset();
@@ -1564,7 +1567,9 @@ function delEntryStop(e, si, ei) {
 function delEntry(si, ei, after) {
 	const trig = toShown(D.sections[si].entries[ei].trigger);
 	showConfirm(
-		(_t('editor.hotstrings.confirm_del_entry') || 'Delete « %s »?').replace('%s', escapeHtml(trig)),
+		(_t('editor.hotstrings.confirm_del_entry') || 'Delete « %s »?').replace('%s', () =>
+			escapeHtml(trig)
+		),
 		function () {
 			D.sections[si].entries.splice(ei, 1);
 			persist();
