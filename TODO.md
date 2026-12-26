@@ -67,9 +67,6 @@ whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 - [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
       itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
       and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
-- [ ] **CI has installed and launched the built macOS app** since the move to `apps/ergoptia/src/`. Linux did (20 of 20,
-      run 51370923366) and Windows too (run 51348244415); the macOS job was skipped in every `dev` run from 2026-12-22 to
-      2026-12-24, a macOS end-to-end or build job being red before it.
 
 ## Priority: finish the source reorganization (maintainer, 2026-12-22)
 
@@ -169,9 +166,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
-- **macOS "What's new" window on a slow start:** `updater/ui/changelog` still sends its queued texts after
-  `webview_ready_safety_flush_ms` even if the page has not loaded, which loses them. The download window had the same
-  fault; use its `javascript.lua` `when_loaded`.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
   - The start-up shortcut Windows retargets after the exe's rename (`legacy_exe_rename.ahk`) still gets the former
     description, « Ergopti login startup »; a new one has the application's name.
@@ -347,9 +341,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
-- [ ] **Ship the Encryptor with its current code.** Its compiled `main.scpt` is older than `main.applescript`: the change
-      of 2026-12-07 (7038d09b44) never reached the packaged application. Compile it on a Mac (`osacompile`), in the
-      build itself, so that a source edited elsewhere can never ship uncompiled again.
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
       [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)). After the maintainer's WP9 pass (`owned_runtime_wp9` in
       TODO-tests-macos.md), delete the shared mode and set the three macOS `follow_up` rows of
