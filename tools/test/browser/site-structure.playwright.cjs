@@ -196,7 +196,12 @@ async function exerciseRedirects(page, origin, basePath) {
 		const hops = traceHops(fresh);
 		try {
 			await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
-			await fresh.goto(origin + basePath + from, { waitUntil: 'commit' });
+			// The page is replaced while it opens, and WebKit once told that as an internal
+			// error of this navigation. Where the document ends up is what is judged below.
+			let opening = '';
+			await fresh.goto(origin + basePath + from, { waitUntil: 'commit' }).catch((error) => {
+				opening = '\nIts opening said: ' + error.message;
+			});
 			// WebKit can lose the events of the replaced navigation: its load,
 			// and once on the runner the commit waitForURL waited 15 s for. The
 			// document itself is asked where it stands until it names the target,
@@ -211,7 +216,13 @@ async function exerciseRedirects(page, origin, basePath) {
 			assert.equal(
 				landed,
 				target,
-				'Former address ' + from + ' in ' + browserName(page) + ', hops:\n' + hops.report()
+				'Former address ' +
+					from +
+					' in ' +
+					browserName(page) +
+					', hops:\n' +
+					hops.report() +
+					opening
 			);
 			await fresh.locator(MENU).waitFor({ state: 'attached' });
 		} finally {
