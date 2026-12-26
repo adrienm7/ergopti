@@ -11,6 +11,7 @@ and `apps/ergoptia/src/linux/ai/ui`. Lane `linux`, configuration
 - 361 survivors open on the measured files. Older figures are upper bounds:
   tests added since were not all re-run through the tool.
 - `ai-linux.survivors.tsv` lists every survivor of each file's last run with its
+  the `file` column using the configuration's placeholders, and its
   state: `survived` (open), `equivalent-recorded` (proof now in the
   configuration), `killed-by-later-test` (applied by hand against the newer
   tests), `new-test-not-rerun`.
