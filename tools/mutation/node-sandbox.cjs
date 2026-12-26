@@ -25,6 +25,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
+const { stopTree } = require('./process-tree.cjs');
 const { openFolders, removeTree } = require('./sandbox.cjs');
 
 const MODULES = 'node_modules';
@@ -96,7 +97,7 @@ function openModules(source, root) {
 		if (name !== CACHE) fs.symlinkSync(path.join(real, name), path.join(own, name));
 }
 
-/** Ends a check and everything it started. */
+/** Ends what an ended check left in its group. */
 function stopGroup(id) {
 	try {
 		process.kill(-id, 'SIGKILL');
@@ -152,7 +153,7 @@ class NodeSandbox {
 			let timedOut = false;
 			const timer = setTimeout(() => {
 				timedOut = true;
-				stopGroup(child.pid);
+				stopTree(child.pid);
 			}, timeoutMs);
 			child.on('error', reject);
 			child.on('exit', (status) => {

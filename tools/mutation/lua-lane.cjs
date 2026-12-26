@@ -30,6 +30,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { KillOrder } = require('./kill-order.cjs');
+const { stopTree } = require('./process-tree.cjs');
 
 const DRIVERS = {
 	linux: { interpreter: 'luajit', root: rel('ergoptia.linux') },
@@ -53,7 +54,7 @@ const WHOLE = '*';
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
-/** Runs one command in its own process group and ends the whole group on timeout. */
+/** Runs one command in its own process group and ends all it started on timeout. */
 function run(command, args, options) {
 	return new Promise((resolve, reject) => {
 		const child = spawn(
@@ -76,7 +77,7 @@ function run(command, args, options) {
 		};
 		const timer = setTimeout(() => {
 			timedOut = true;
-			stop();
+			stopTree(child.pid);
 		}, options.timeoutMs);
 		child.on('error', reject);
 		child.on('exit', (status) => {
