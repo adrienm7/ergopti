@@ -71,17 +71,26 @@ public class MediaTest extends Bench {
 	static class Photos extends ContentProvider {
 
 		final List<Object[]> all = new ArrayList<>();
-		boolean closed;
+		boolean closed, none;
+		volatile int asked;
 
 		public boolean onCreate() {
 			return true;
 		}
 
 		public Cursor query(Uri u, String[] p, String s, String[] a, String o) {
+			asked++;
 			if (closed) throw new SecurityException("photos");
+			if (none) return null;
 			MatrixCursor c = new MatrixCursor(p);
 			for (Object[] x : all) c.addRow(x);
 			return c;
+		}
+
+		/** What a provider with nothing to give answers; the test gives the pictures by their number. */
+		@Override
+		public android.content.res.AssetFileDescriptor openTypedAssetFile(Uri u, String type, android.os.Bundle b, android.os.CancellationSignal s) {
+			return null;
 		}
 
 		public String getType(Uri u) {
@@ -195,6 +204,91 @@ public class MediaTest extends Bench {
 		k.onStartInputView(k.i, false);
 		looked();
 		Assert.assertFalse(bar(), bar().contains("Copier la capture"));
+	}
+
+	/** Every way a search or a copy can end, whatever the speed of the thread that does it. */
+	@Test
+	public void searches() throws Exception {
+		start(1170);
+		Thread.setDefaultUncaughtExceptionHandler((t, e) -> stopped.add(e));
+		Photos photos = Robolectric.buildContentProvider(Photos.class).create("media").get();
+		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Captures.PERMISSION);
+		looked();
+		Captures c = (Captures) f(k, "captures");
+		java.lang.reflect.Method look = Captures.class.getDeclaredMethod("look");
+		look.setAccessible(true);
+		c.done();
+		Assert.assertFalse("nothing was offered", Store.prefs(k).contains("captureSeen"));
+
+		java.lang.reflect.Field work = Captures.class.getDeclaredField("work");
+		work.setAccessible(true);
+		java.util.concurrent.CountDownLatch free = new java.util.concurrent.CountDownLatch(1);
+		((java.util.concurrent.ExecutorService) work.get(c)).submit(() -> {
+			free.await();
+			return null;
+		});
+		int before = photos.asked;
+		for (int i = 0; i < 3; i++) look.invoke(c);
+		free.countDown();
+		looked();
+		Assert.assertEquals("one search for all that wait", before + 1, photos.asked);
+
+		ByteArrayOutputStream png = new ByteArrayOutputStream();
+		Bitmap.createBitmap(600, 900, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, png);
+		ShadowContentResolver files = Shadows.shadowOf(k.getContentResolver());
+		files.registerInputStreamSupplier(photo(7), () -> new ByteArrayInputStream(png.toByteArray()));
+		photos.all.add(new Object[] { 7L, "/sdcard/DCIM/Captures/a.png", "image/png" });
+		look.invoke(c);
+		looked();
+		Bitmap seen = c.picture;
+		Assert.assertEquals(photo(7), c.uri);
+		look.invoke(c);
+		looked();
+		Assert.assertSame("read once", seen, c.picture);
+		photos.none = true;
+		look.invoke(c);
+		looked();
+		Assert.assertNull("no answer", c.uri);
+		photos.none = false;
+		photos.all.add(0, new Object[] { 8L, "/sdcard/DCIM/Captures/b.png", "image/png" });
+		look.invoke(c);
+		looked();
+		Assert.assertNull("no content", c.uri);
+		photos.all.remove(0);
+
+		Clips clips = (Clips) f(k, "clips");
+		List<String> given = new ArrayList<>();
+		Captures.Given then = new Captures.Given() {
+			public void got(File f, String mime) {
+				given.add(mime);
+			}
+
+			public void lost() {
+				given.add("lost");
+			}
+		};
+		look.invoke(c);
+		looked();
+		// It is no picture any more once the user asks for it: the application gets it, the history does not.
+		files.registerInputStreamSupplier(photo(7), () -> new ByteArrayInputStream("text".getBytes()));
+		c.take(clips, then);
+		looked();
+		Assert.assertEquals("[image/png]", given.toString());
+		Assert.assertEquals(0, clips.all.size());
+		files.registerInputStreamSupplier(photo(9), () -> new ByteArrayInputStream(png.toByteArray()));
+		photos.all.add(0, new Object[] { 9L, "/sdcard/DCIM/Captures/c.png", "image/png" });
+		Store.prefs(k).edit().putInt("clipDays", -1).commit();
+		look.invoke(c);
+		looked();
+		c.take(clips, then);
+		looked();
+		Assert.assertEquals("[image/png, image/png]", given.toString());
+		Assert.assertEquals("no history is kept", 0, clips.all.size());
+
+		before = photos.asked;
+		c.close();
+		look.invoke(c);
+		Assert.assertEquals("closed for good", before, photos.asked);
 	}
 
 	static String keys(String body) {

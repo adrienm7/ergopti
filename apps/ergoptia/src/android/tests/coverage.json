@@ -9,7 +9,7 @@
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
 	"lines": 96,
-	"branches": 90.2,
+	"branches": 90.3,
 	"classes": {
 		"Act": {
 			"lines": 100,
@@ -41,7 +41,7 @@
 		},
 		"Captures": {
 			"lines": 100,
-			"branches": 88.6
+			"branches": 100
 		},
 		"Center": {
 			"lines": 97.8,
@@ -89,7 +89,7 @@
 		},
 		"Clips": {
 			"lines": 95,
-			"branches": 88.6
+			"branches": 89.4
 		},
 		"ClipTimes": {
 			"lines": 100,
@@ -125,7 +125,7 @@
 		},
 		"Emojis": {
 			"lines": 94.3,
-			"branches": 77.8
+			"branches": 80.4
 		},
 		"EmojiTones": {
 			"lines": 100,
