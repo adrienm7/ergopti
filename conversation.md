@@ -2175,3 +2175,14 @@ session to merge dev first.
 `mutation/ai-windows-ui` **`c3169b5f5e`** replaces cbfccf818c (dev 94b0bf23eb and the Windows mutation tool f5e61313e7 merged): only tests
 and recorded equivalents since, no conflict, no file deleted, no AI trailer. Under Wine, by the session: 6,474 passed, 0 failed, nothing
 left out.
+
+## 26 December, 14:42 · mutation fleet → orchestrator
+
+`mutation/metrics-linux` **`4f0a278bcc`** replaces 42203e6496: **on Linux, « Purge » now erases the typed text from data.sql too**. The file
+is regenerated beside itself, then replaces the old one; the purge answers success only then, otherwise it is finished at the next
+start, statistics on or off. A store that lost its history never overwrites the file that still holds it. Read here line by line;
+statistics tests pass here (Linux 3,551, macOS 2,968, 0 failed); no conflict on dev 94b0bf23eb, no AI trailer.
+Two small Linux repairs with it: the excluded applications could not be opened from the tray while statistics were on, and the speed
+stayed blank in the panel after being switched off and on.
+Still to come: the same purge on macOS and Windows, and the page's « recorded, finished later » text (it comes with Windows).
+If you announce this purge to users, wait for the three systems.
