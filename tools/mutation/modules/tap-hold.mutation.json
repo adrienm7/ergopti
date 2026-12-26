@@ -616,6 +616,48 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "No keyboard is named by either string."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"source": "if not dance.eager_down then return end",
+			"original": "not dance.eager_down",
+			"replacement": "false",
+			"reason": "Without an eager hold there is no hold of the dance to mask or release when its taps are decided."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"source": "if #decisions == 0 then release_eager_hold(self, out, dance) end",
+			"original": "#decisions == 0",
+			"replacement": "true",
+			"reason": "An eager hold is only still down at a release that decides no hold's end: the hold decision clears it, and every other release lets it go first anyway."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"source": "local source = type(receipt) == \"table\" and receipt.source or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a receipt the source is one fixed string; only its equality with itself is read."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"source": "local generation = type(receipt) == \"table\" and receipt.generation or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without a receipt the generation is one fixed number; only its equality with itself is read."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"source": "self.dance_interrupted = nil",
+			"original": "self.dance_interrupted = nil",
+			"replacement": "do end",
+			"reason": "The flag is cleared with the dance's end, and interrupting a dance already interrupted decides nothing more."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"source": "if not dance or not dance.held then return {}, nil end",
+			"original": "{}, nil",
+			"replacement": "nil",
+			"reason": "The caller reads the rows only when a frame comes with them."
 		}
 	]
 }
