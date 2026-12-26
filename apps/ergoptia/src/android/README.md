@@ -54,6 +54,15 @@ change one thing, then compare with `-- --against=<file>`. The times are those o
 versions; the bytes and the questions asked to the application are the same on a phone, where each question
 waits for another process.
 
+`.github/workflows/android-emulator.yml` types on emulated phones, from the oldest Android the app accepts to the newest.
+`tests/device` is a probe that runs inside the keyboard's process: `tools/type-on-systems.cjs` asks it for the insets,
+the views and the places of the keys, with gestures and with three buttons, upright and on the side, and fails when a key
+lies under the bar of Android. `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
+`tools/type-in-fields.cjs` in the fields of real applications.
+
+`tools/build-bundle.cjs` packs the same build as the App Bundle Google Play asks for; a release keeps it with its run
+(`android-app-bundle`). `store/` holds the texts of the store page, and `docs/howto/publish-on-google-play.md` the steps.
+
 A release carries `Ergoptia-android.apk` when the repository secrets
 `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` are set; without them it goes on
 without the APK and says so. The version is the one of `data/release.json`, whose `code`
