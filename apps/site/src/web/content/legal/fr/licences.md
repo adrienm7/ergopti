@@ -31,7 +31,7 @@ Les principaux composants qu’ils contiennent. Les mentions complètes accompag
 - [Sparkle](https://sparkle-project.org) : MIT
 - [Lua, LuaJIT](https://www.lua.org) : MIT
 - [Chart.js](https://www.chartjs.org) : MIT
-- [fengari](https://fengari.io) : MIT
+- [fengari](https://github.com/fengari-lua/fengari) : MIT
 - [smol-toml](https://github.com/squirrelchat/smol-toml) : BSD-3-Clause
 - [Lexique](https://www.lexique.org), mots français, adaptés : CC BY-SA 4.0
 - [12dicts](http://wordlist.aspell.net/12dicts/), mots anglais : domaine public
