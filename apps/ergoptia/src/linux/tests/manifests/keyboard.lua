@@ -45,6 +45,7 @@ return {
 	"tests.unit.keyboard.test_typing_roll_proof",
 	"tests.unit.keyboard.test_undecided_key_refusals",
 	"tests.unit.keyboard.test_waiting_first_key_alone",
+	"tests.unit.keyboard.test_waiting_key_costs",
 	"tests.unit.menu.shortcuts.test_bindable_slot_rows",
 	"tests.unit.menu.shortcuts.test_caps_word_auto_off_rows",
 	"tests.unit.menu.shortcuts.test_extension_shortcut_rows",

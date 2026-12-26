@@ -238,17 +238,20 @@ local function revoke_event(code, source)
 		return retirement == previous.retirement and epoch == previous.epoch
 	end
 	function owner.handles(_, code, source) return base:handles(code, source) or ids[code] ~= nil end
-	local function process_ordered(code, value, at_ms, receipt)
-		if acting or delivery or pending then return owner:release_all(), nil, nil, retired_frame() end
-		if retirement then return {} end
-		if disabled then return base_ports.process(base, code, value, at_ms, receipt) end
-		-- The AI switch changed: build the policies again from the first press
-		-- with every key up, so the pairs follow the switch with no reload.
+	-- The AI switch changed: build the policies again from the first press
+	-- with every key up, so the pairs follow the switch with no reload.
+	local function follow_ai_switch()
 		if policy_ai_off ~= AiActions.off() and not next(presses) and not next(native_presses) and not waiting
 			and not next(chords) and not next(base.held) then
 			policy, generation, runtime_guard, chord_policy = nil, nil, nil, nil
 			policy_ai_off = AiActions.off()
 		end
+	end
+	local function process_ordered(code, value, at_ms, receipt)
+		if acting or delivery or pending then return owner:release_all(), nil, nil, retired_frame() end
+		if retirement then return {} end
+		if disabled then return base_ports.process(base, code, value, at_ms, receipt) end
+		follow_ai_switch()
 		if not physical(receipt) then return base_ports.process(base, code, value, at_ms, receipt) end
 		if generation ~= nil and generation ~= receipt.generation then return revoke_event(code, receipt.source) end
 		local source = receipt.source
@@ -517,6 +520,7 @@ local function revoke_event(code, source)
 		if not ids[code] or not runtime_chords or not options.chord_settings or next(presses) or next(native_presses) or next(chords)
 			or next(blocked) or not source_settings_current()
 			or base_ports.combination_first_available(base,base_code(code,source)) ~= true then return false end
+		follow_ai_switch()
 		for _, second in ipairs(options.keys) do if choose(ids[code],second,0) then return true end end
 		return false
 	end
@@ -558,7 +562,8 @@ local function revoke_event(code, source)
 				action, binding = row.tap, row.binding
 			else rows[#rows+1]=row end
 		end
-		if not pending_current(first,false) then return owner:release_all(),nil,nil,retired_frame() end
+		-- Only the first key is dropped: the one that decided it is still to type.
+		if not pending_current(first,false) then return owner:release_all(),nil,nil,retired_frame(true) end
 		local guard=function() return pending_current(first,false) end
 		local owned=frame(rows or {},action,binding,nil,guard,first.receipt)
 		owned.buffered=first.token
