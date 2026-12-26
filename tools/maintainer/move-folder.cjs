@@ -242,11 +242,11 @@ function fixRelative(text, oldFile, newFile, moves, exists) {
 			if (path.posix.relative(newDir, mapPath(full, moves)) === path.posix.relative(oldDir, full))
 				return match;
 			// The repository root is in no list of tracked folders: a chain naming
-			// it is re-counted from the new folder.
-			if (!path.posix.relative('.', full)) {
+			// it is re-counted from the new folder. A bare « ../ » stays: it is
+			// as often a token a code compares with as a path.
+			if (rest && !path.posix.relative('.', full)) {
 				const up = path.posix.relative(newDir, '.') || '.';
-				const written = rest ? up : `${up}/`;
-				return sep === '\\' ? written.replaceAll('/', '\\') : written;
+				return sep === '\\' ? up.replaceAll('/', '\\') : up;
 			}
 			// The deepest existing prefix is the target; the rest is carried over.
 			let depth = parts.length;

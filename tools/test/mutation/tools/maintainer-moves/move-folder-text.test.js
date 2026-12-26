@@ -35,6 +35,15 @@ test('a moved path is rewritten wherever it stands as a whole path', () => {
 	assert.equal(rewrite('a.b/x'), 'c/x');
 });
 
+test('every piecewise spelling is rewritten, and a new name is not moved again', () => {
+	assert.equal(rewrite("a('old', 'app') b('old', 'app')"), "a('src', 'app') b('src', 'app')");
+	const passed = [
+		{ from: 'web', to: 'n' },
+		{ from: 'lib', to: 'web' }
+	];
+	assert.equal(rewritePaths("x('lib')", passed), "x('web')");
+});
+
 test('a look-alike is left as written', () => {
 	for (const same of [
 		'old/apps',
@@ -52,7 +61,7 @@ test('a look-alike is left as written', () => {
 		'aXb/x'
 	])
 		assert.equal(rewrite(same), same);
-	assert.equal(rewritePaths('old/app', []), 'old/app');
+	assert.equal(rewritePaths(' old/app\n', []), ' old/app\n');
 });
 
 test('a path spelled segment by segment follows, with its quotes', () => {
@@ -105,12 +114,22 @@ test('a chain of a moved file is counted from its new place', () => {
 test('a chain naming the repository root follows the depth of its file', () => {
 	const fix = (text) => fixRelative(text, 'old/app/d/f.js', 'src/deep/app/d/f.js', moves, exists);
 	assert.equal(fix(`'${UP}/${UP}/${UP}'`), `'${UP}/${UP}/${UP}/${UP}'`);
-	assert.equal(fix(`'${UP}/${UP}/${UP}/'`), `'${UP}/${UP}/${UP}/${UP}/'`);
 	assert.equal(fix(`'${UP}\\${UP}\\${UP}'`), `'${UP}\\${UP}\\${UP}\\${UP}'`);
+	// A bare chain is as often a token the code compares with: it stays.
+	assert.equal(fix(`'${UP}/${UP}/${UP}/'`), `'${UP}/${UP}/${UP}/'`);
 	// A file that lands at the root spells it as its own folder.
 	const lifted = [{ from: 'old/app/d/f.js', to: 'f.js' }];
 	const up = fixRelative(`'${UP}/${UP}/${UP}'`, 'old/app/d/f.js', 'f.js', lifted, exists);
 	assert.equal(up, `'.'`);
+});
+
+test('a chain the moves do not concern stays as written', () => {
+	const any = () => true;
+	assert.equal(fixRelative(`'${UP}/x'`, 'a.js', 'd/a.js', [], any), `'${UP}/x'`);
+	// Its existing part stays put and its file too, whatever the rest would become.
+	const later = [{ from: 't/x', to: 'u' }];
+	const kept = fixRelative(`'${UP}/t/x/y'`, 't/f.js', 't/f.js', later, (p) => p === 't');
+	assert.equal(kept, `'${UP}/t/x/y'`);
 });
 
 test('a chain that lands beside its new file starts with a dot', () => {
