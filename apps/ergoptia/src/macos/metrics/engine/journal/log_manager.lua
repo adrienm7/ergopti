@@ -179,7 +179,6 @@ local _pending_rollover = false
 --- The one running cooperative aggregate recovery, or nil. It owns the shared
 --- Aggregator state while it runs, so ingest waits for it (today.log buffers).
 local _recovery = nil
-local _staging_recovery = false
 -- Sealed rows no key opened here, by device, of its last walk.
 local _unread_rows = {}
 -- Whether a vault was opened since those walks.
@@ -1876,9 +1875,7 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 			end
 		end
 		for index, device in ipairs(devices) do
-			_staging_recovery = true
 			local walked, result = pcall(_rebuild_aggregates_from_raw, snapshot.db, { device })
-			_staging_recovery = false
 			if not walked then return false, string.format("walk of the %s raised: %s", partition(index), tostring(result)) end
 			if result ~= true then return false, string.format("walk of the %s failed (see the error above)", partition(index)) end
 			-- Every published partition invalidates readers even if a later
@@ -1921,7 +1918,6 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 		end
 		return true
 	end)
-	_staging_recovery = false
 	local closed = RebuildSnapshot.close(snapshot)
 	if job then job.stage_cleanup = nil end
 	if not worked then return false, "reconstruction raised: " .. tostring(accepted) end
@@ -2282,7 +2278,6 @@ local function _run_recovery_slice(job)
 			if not ok or not cleaned then return end
 			job.stage_cleanup = nil
 		end
-		_staging_recovery = false
 		if job.durability_off and not _restore_replay_durability(job.db, job) then return end
 		_recovery = nil
 		if not _local_ledger_replay_pending then _restore_live_aggregator(job.db) end
@@ -2332,7 +2327,7 @@ _cancel_aggregate_recovery = function()
 		if not ok or not cleaned then settled = false else job.stage_cleanup = nil end
 	end
 	if job.durability_off and not _restore_replay_durability(job.db, job) then settled = false end
-	if settled then _staging_recovery = false; _recovery = nil end
+	if settled then _recovery = nil end
 	pcall(Logger.warn, LOG, "Aggregate cache recovery interrupted after %d slice(s); it continues at the next start.",
 		job.slices)
 	if not _local_ledger_replay_pending then pcall(_restore_live_aggregator, job.db) end
