@@ -37,6 +37,7 @@ class _TBLO_Worker {
 	}
 
 	Spawn(Executable, Args, Done, OnChunk?, BeforeAdopt?, MaxOutput := 0) {
+		this.Args := Args
 		this.Done := Done
 		return this
 	}
@@ -127,6 +128,16 @@ _TBLO_Acquired(World) {
 	AssertFalse(IsObject(ScreenBrightnessOwner.job))
 }
 _TBLO_Test("an acquired request is logged and acknowledged once", _TBLO_Acquired)
+
+_TBLO_WorkerArguments(World) {
+	global _SharedDir
+	_TBLO_Request(World)
+	Args := World.Worker.Args
+	Expected := ["-PolicyPath", _SharedDir . "\shortcuts\data\actions\brightness.json", "-Action", "brightness_up"]
+	for Index, Value in Expected
+		AssertEqual(Value, Args[Args.Length - Expected.Length + Index], "worker argument " . Index)
+}
+_TBLO_Test("the worker is told the shared policy and the action", _TBLO_WorkerArguments)
 
 _TBLO_UnknownAction(World) {
 	Message := ""
@@ -344,6 +355,17 @@ _TBLO_PollPaused(World) {
 	AssertEqual(1, _TBLO_Logged(World, "retirement refused (suspended-or-canceled)"))
 }
 _TBLO_Test("a poll during a pause retires the request", _TBLO_PollPaused)
+
+_TBLO_PollCutpoint(World) {
+	Seen := []
+	_TBLO_Request(World)
+	Suspend(true)
+	ScreenBrightnessPoll(() => Seen.Push(World.Worker.Retirements))
+	AssertEqual(1, Seen.Length, "the cutpoint runs before the retirement")
+	AssertEqual(0, Seen[1])
+	AssertEqual(1, World.Worker.Retirements)
+}
+_TBLO_Test("a poll calls its cutpoint before it retires", _TBLO_PollCutpoint)
 
 ; A request the poll must not see any more: it would retire it.
 _TBLO_Unwatched(World) {
