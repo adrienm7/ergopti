@@ -859,6 +859,20 @@
 				["up KeyD", 360, "-KeyD"],
 				["up KeyF", 400, ""]
 			]
+		},
+		{
+			"id": "four_letters_of_a_hand_keep_the_order_struck",
+			"description": "Four letters of one hand down at once come out in the order they were struck.",
+			"steps": [
+				["down KeyF", 20, ""],
+				["down KeyD", 40, ""],
+				["down KeyS", 60, ""],
+				["down KeyA", 80, ""],
+				["up KeyA", 100, "KeyF KeyD KeyS KeyA -KeyA"],
+				["up KeyS", 120, "-KeyS"],
+				["up KeyD", 140, "-KeyD"],
+				["up KeyF", 160, "-KeyF"]
+			]
 		}
 	]
 }

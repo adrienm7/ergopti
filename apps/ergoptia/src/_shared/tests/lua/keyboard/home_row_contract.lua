@@ -13,7 +13,7 @@ local M = {}
 
 -- The case count, pinned so a truncated corpus fails instead of shrinking the
 -- contract. windows/tests/meta/keyboard/tap_hold/test_corpus_home_row.ahk pins it too.
-M.CASE_COUNT = 50
+M.CASE_COUNT = 51
 
 -- How the corpus spells a key event, before the key's name.
 local MARK = { down = "", up = "-", ["repeat"] = "=" }

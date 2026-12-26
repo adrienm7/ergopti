@@ -35,9 +35,9 @@ local when, extend, names_of, chords = Events.when, Events.extend, Events.names_
 -- The hand that waits or holds, as its variable says it.
 local HAND_NUMBER = { left = 1, right = 2 }
 
--- The order of the letters left to type is kept for this many; the ones after them,
--- four fingers of a hand down at once, follow in the order of the keys.
-local ORDERED_LETTERS = 2
+-- The order of the letters left to type is kept for this many. A hand has four
+-- home row keys, so the one past them is the last and needs no rank of its own.
+local ORDERED_LETTERS = 3
 
 
 
