@@ -12,8 +12,9 @@ local helpers = require("tests.helpers")
 local Fixture = require("tests.support.keyboard.engine.rule_removal_fixture")
 
 local PATH = Fixture.PATH
+local OWNER = Fixture.OWNER
 local ORIGINAL = Fixture.document(Fixture.MANAGED .. "," .. Fixture.PERSONAL .. "," .. Fixture.MANAGED)
-local START = "start [karabiner] Removing ErgoptiPlus rules from karabiner.json…"
+local START = "start [karabiner] Removing " .. OWNER .. " rules from karabiner.json…"
 
 --- Runs one removal and lists what it answered.
 --- @param options table with_removal options.
@@ -45,7 +46,7 @@ helpers.describe("Marked-rule removal says what it found", function()
 		helpers.assert_eq(answer, { n = 3, true, "absent", 0 })
 		helpers.assert_eq(env.reads, { PATH })
 		helpers.assert_eq(env.lines, { START,
-			"success [karabiner] No karabiner.json at '" .. PATH .. "' — no ErgoptiPlus rule to remove." })
+			"success [karabiner] No karabiner.json at '" .. PATH .. "' — no " .. OWNER .. " rule to remove." })
 	end)
 
 	helpers.it("refuses a file it could not read, by its reason or its status", function()
@@ -80,7 +81,7 @@ helpers.describe("Marked-rule removal says what it found", function()
 		helpers.assert_eq(answer, { n = 3, true, "unchanged", 0 })
 		helpers.assert_eq(#env.writes, 0)
 		helpers.assert_eq(env.lines, { START,
-			"success [karabiner] karabiner.json holds no ErgoptiPlus rule — nothing to remove." })
+			"success [karabiner] karabiner.json holds no " .. OWNER .. " rule — nothing to remove." })
 	end)
 end)
 
@@ -90,7 +91,7 @@ helpers.describe("Marked-rule removal publishes over the bytes it read", functio
 		helpers.assert_eq(answer, { n = 3, true, "removed", 2 })
 		helpers.assert_eq(env.files[PATH], Fixture.document(Fixture.PERSONAL))
 		helpers.assert_eq(env.writes, { { path = PATH, expected = { status = "ok", content = ORIGINAL } } })
-		helpers.assert_eq(env.lines, { START, "success [karabiner] Removed 2 ErgoptiPlus rule(s) from "
+		helpers.assert_eq(env.lines, { START, "success [karabiner] Removed 2 " .. OWNER .. " rule(s) from "
 			.. "karabiner.json; personal rules are byte-identical." })
 	end)
 

@@ -12,14 +12,15 @@ local helpers = require("tests.helpers")
 local Fixture = require("tests.support.keyboard.engine.rule_removal_fixture")
 
 local PATH = Fixture.PATH
+local OWNER = Fixture.OWNER
 local PERSONAL = Fixture.PERSONAL
 local LEGACY = '{"description":"CapsWord","manipulators":[]}'
 local ORIGINAL = Fixture.document(PERSONAL .. "," .. LEGACY)
 local CLEANED = Fixture.document(PERSONAL)
 local CONTEXT = { kind = "legacy context" }
-local START = "start [karabiner] Removing legacy ErgoptiPlus rules from karabiner.json…"
+local START = "start [karabiner] Removing legacy " .. OWNER .. " rules from karabiner.json…"
 -- What os.date answers at the epoch, in UTC.
-local BACKUP = PATH .. ".ergoptiplus-legacy-19700101-000000-"
+local BACKUP = PATH .. "." .. OWNER:lower() .. "-legacy-19700101-000000-"
 
 --- Builds the classification the generator answers.
 --- @param conflicts table Rows of { profile_index, rule_index, description }.
@@ -109,7 +110,7 @@ helpers.describe("Legacy-rule removal refuses before it writes", function()
 		assert_refused({ classify = reporting({ { 1, 2, "Another rule" } }) }, mismatch)
 		assert_refused({
 			content = Fixture.document(PERSONAL .. "," .. Fixture.MANAGED),
-			classify = reporting({ { 1, 2, "[ErgoptiPlus managed:" .. Fixture.TOKEN .. ":normal] Caps" } }),
+			classify = reporting({ { 1, 2, Fixture.MANAGED_DESCRIPTION } }),
 		}, mismatch)
 		assert_refused({ classify = reporting({ { 1, 9, "CapsWord" } }) },
 			"the byte scan found 0 of the 1 legacy rules")
@@ -151,7 +152,7 @@ helpers.describe("Legacy-rule removal needs a verified backup", function()
 				helpers.assert_eq(env.files[PATH], CLEANED)
 				helpers.assert_eq(env.writes[index],
 					{ path = PATH, expected = { status = "ok", content = ORIGINAL } })
-				helpers.assert_eq(env.lines[2 * index], "success [karabiner] Removed 1 legacy ErgoptiPlus "
+				helpers.assert_eq(env.lines[2 * index], "success [karabiner] Removed 1 legacy " .. OWNER .. " "
 					.. "rule(s) from karabiner.json; the original is kept at '" .. backup .. "'.")
 			end
 			helpers.assert_eq(env.lines[1], START)
@@ -184,7 +185,7 @@ helpers.describe("Legacy-rule removal with nothing to do", function()
 			helpers.assert_eq(table.pack(env.Removal.remove_legacy_rules(PATH, CONTEXT)),
 				{ n = 3, true, "absent", 0 })
 			helpers.assert_eq(env.lines, { START, "success [karabiner] No karabiner.json at '" .. PATH
-				.. "' — no legacy ErgoptiPlus rule to remove." })
+				.. "' — no legacy " .. OWNER .. " rule to remove." })
 		end)
 	end)
 
@@ -194,7 +195,7 @@ helpers.describe("Legacy-rule removal with nothing to do", function()
 				{ n = 3, true, "unchanged", 0 })
 			helpers.assert_eq(#env.creates + #env.writes, 0)
 			helpers.assert_eq(env.lines, { START,
-				"success [karabiner] karabiner.json holds no legacy ErgoptiPlus rule — nothing to remove." })
+				"success [karabiner] karabiner.json holds no legacy " .. OWNER .. " rule — nothing to remove." })
 		end)
 	end)
 
