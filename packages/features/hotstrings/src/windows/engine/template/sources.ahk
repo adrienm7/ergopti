@@ -107,8 +107,6 @@ class HsTplFetch {
 
 	; The deadline passed: every unanswered source is cancelled.
 	Expire(*) {
-		if this.Finished
-			return
 		for Requirement in this.Requirements {
 			Key := HsTplProviderKey(Requirement["name"], Requirement.Get("argument", ""))
 			if !this.Values.Has(Key) {
