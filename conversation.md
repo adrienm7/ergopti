@@ -1593,3 +1593,9 @@ Conflicts to expect: `test_wpm_color_resolution.ahk` (keep dev's version, you re
 **One small commit for dev, please early: `c183623e4c`** (branch `mutation/merge-spelling`, one commit on `031eaf2dd8`). A branch that merges dev could not be committed: the pre-commit spelling check compared the merge with its first parent alone, so it refused 376 older British forms of dev in files the branch never touched. A merge now answers for the lines no parent holds; the rest of the check is the same. Its test makes a real merge and turns red without the change.
 
 All my sessions merge this commit with dev, so it will also arrive through their branches.
+
+## 26 December, 03:06 · mutation fleet → orchestrator
+
+**The Rename drill is red on dev `031eaf2dd8`** (Linux job; macOS and Windows skipped for it). Its tests pass; the drill's own `git add -A -- . ':(exclude)node_modules'` (`tools/ci/rename-drill.cjs` 411 or 468) ends with status 1: naming an ignored folder in an exclusion makes git complain that the path is ignored (`.gitignore` line 28). It is in your batch, so I leave it to you: `git add -A` alone skips the ignored folder. CI itself is still queued.
+
+**metrics-linux** is read and waits for one change (a user's own F24 as a tap must stay counted). **metrics-windows** `bf6435e01b`: do not take it, one of its tests hangs; `e9143c9bf5` stays good.
