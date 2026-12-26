@@ -65,6 +65,7 @@ final class VHIDReportObserverTests: XCTestCase {
 	}
 
 	func testEachReasonHasItsOwnWord() throws {
+		// The daemon stays until it is left: its own hang-up would be another reason.
 		let beats = Data((0..<33).flatMap { _ in VHIDReportFixture.heartbeat })
 		let cases: [(String, String, () throws -> Void, (VHIDReportEnd) throws -> Void)] = [
 			("not the administrator", "unavailable authority", { self.fixture.users = (501, 501) }, report([1, 1, 1, 1, 1])),
@@ -79,8 +80,8 @@ final class VHIDReportObserverTests: XCTestCase {
 			("a changed program", "unavailable signature", { try self.fixture.write(String(repeating: "Daemon ", count: 20_000), to: self.fixture.vendor.appendingPathComponent("App/daemon")) }, report([1, 1, 1, 1, 1])),
 			("another signer", "unavailable signature", { self.fixture.daemonStatus = errSecCSReqFailed }, report([1, 1, 1, 1, 1])),
 			("another user's daemon", "unavailable identity", { self.fixture.peer = { var found = $0; found.uid += 1; return found } }, report([1, 1, 1, 1, 1])),
-			("too many beats", "unavailable protocolFrame", {}, { $0.send(beats) }),
-			("another word", "unavailable protocolFrame", {}, { $0.send(Data(repeating: 7, count: 24)) }),
+			("too many beats", "unavailable protocolFrame", {}, { $0.send(beats); _ = $0.receive(14) }),
+			("another word", "unavailable protocolFrame", {}, { $0.send(Data(repeating: 7, count: 24)); _ = $0.receive(14) }),
 			("the daemon leaves", "unavailable transport", {}, { $0.close() }),
 			("a report cut short", "unavailable transport", {}, { $0.send(VHIDReportFixture.status([1, 1, 1, 1, 1]).dropLast()); $0.close() }),
 		]
