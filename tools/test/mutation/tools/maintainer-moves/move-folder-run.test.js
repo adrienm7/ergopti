@@ -196,6 +196,16 @@ test('a dirty source refuses the move', (t) => {
 	});
 });
 
+test('a long list of dirty files is shown in full', (t) => {
+	const names = Array.from({ length: 9 }, (_, i) => `old/app/file-${i}.js`);
+	const files = Object.fromEntries(names.map((name) => [name, '1\n']));
+	const repo = world(t, { files });
+	repo.put(Object.fromEntries(names.map((name) => [name, '2\n'])));
+	const run = repo.run(SCRIPT, [...MOVE, '--apply']);
+	assert.equal(run.status, 1);
+	assert.ok(run.stderr.includes(' M old/app/file-8.js\n'), run.stderr);
+});
+
 test('a taken target refuses the whole plan before any folder moves', (t) => {
 	const manifest = manifestOf({ roots: { site: 'web' } });
 	const files = { 'old/app/a.js': '1\n', 'web/x.js': '2\n' };
