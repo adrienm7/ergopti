@@ -124,12 +124,16 @@ async function checkAnsweredSaves(page, label) {
 	await page.click('#e-out');
 	await page.keyboard.type('later');
 	await page.click('#save-draft');
+	// A save still unanswered when the draft is completed: its « ok » is not the draft's.
+	await edit(page, 'adr', 'Before');
 	await page.click('.draft-open');
 	await page.locator('#entry-modal.on').waitFor();
 	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
 	await page.click('#e-trig');
 	await page.keyboard.type('ltr');
 	await saveForm(page);
+	await page.evaluate(() => window.hotstringsSaved({ ok: true }));
+	assert.equal(await page.locator('.draft-open').count(), 1, `${label}: its save is unanswered`);
 	await page.evaluate(() => window.hotstringsSaved({ ok: false }));
 	assert.equal(await page.locator('.draft-open').count(), 1, `${label}: a refused save keeps it`);
 	await edit(page, 'adr', 'Again');

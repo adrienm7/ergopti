@@ -800,6 +800,7 @@ function M.on_message(payload, state, context)
 	if action == "save" then
 		local opening = _opening
 		if opening and opening.saving then
+			call_page(context, "hotstringsSaved", { ok = false }, "The busy answer could not reach the hotstring editor.")
 			return { saved = false, busy = true }
 		end
 		if opening then opening.saving = true end

@@ -43,8 +43,11 @@ var EDITOR_STORE = (function () {
 	let editing = null;
 	// Texts to keep as drafts, received before the host's file: { section, output, tell }.
 	let early = [];
-	// Drafts a sent save completes, kept until the host says the save is written.
+	// Drafts a sent save completes, { draft, save }, kept until that save is written.
 	let pending = [];
+	// Saves sent and answered: the host answers each one, in the order sent.
+	let sentSaves = 0;
+	let answeredSaves = 0;
 
 	// ============================
 	// ======= 1/ File ============
@@ -139,6 +142,7 @@ var EDITOR_STORE = (function () {
 
 	/** Records what the save that just happened replaced; persist() calls it. */
 	function record() {
+		sentSaves += 1;
 		const now = library();
 		const before = known;
 		known = now;
@@ -343,19 +347,24 @@ var EDITOR_STORE = (function () {
 	 */
 	function formSaved() {
 		if (editing) {
-			if (D.answers_saves === true) pending.push(editing);
+			if (D.answers_saves === true) pending.push({ draft: editing, save: sentSaves });
 			else dropDraft(editing);
 		}
 		editing = null;
 	}
 
 	/**
-	 * Receives the host's answer to a save. A refused one keeps its draft: the
-	 * next written save holds the hotstring, and ends it.
+	 * Receives the host's answer to the oldest unanswered save. A refused one
+	 * keeps its draft: the next written save holds the hotstring, and ends it.
+	 * An answer that never comes keeps the draft too.
 	 * @param {{ok: boolean}} result - Whether the library was written.
 	 */
 	function saved(result) {
-		if (result && result.ok === true) pending.splice(0).forEach(dropDraft);
+		answeredSaves += 1;
+		if (!result || result.ok !== true) return;
+		const written = pending.filter((item) => item.save <= answeredSaves);
+		pending = pending.filter((item) => item.save > answeredSaves);
+		written.forEach((item) => dropDraft(item.draft));
 	}
 
 	/** Wires the page once it is ready and asks the host for the file. */
