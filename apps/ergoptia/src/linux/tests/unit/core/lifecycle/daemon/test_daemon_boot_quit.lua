@@ -20,7 +20,7 @@ local UNSETTLED = "Tap-hold startup cleanup remains unacknowledged"
 
 --- Boots a daemon whose tap-holds refuse, its metrics flush settling after some
 --- polls, and records how the retirement ran.
-function helper.refused_tap_holds(polls, extra, body)
+local function refused_tap_holds(polls, extra, body)
 	World.run({ tap_hold_starts = false, prepare = function(world)
 		world.hook_running = true
 		local asked = 0
@@ -102,7 +102,7 @@ end)
 
 helpers.describe("a start the tap-holds refuse", function()
 	helpers.it("retires its owners at once when all answer, then refuses", function()
-		helper.refused_tap_holds(0, nil, function(world)
+		refused_tap_holds(0, nil, function(world)
 			helpers.assert_eq(world.crash:find(REFUSED, 1, true), 1, world.crash)
 			helpers.assert_eq(world.count("loop.retire"), 0)
 			helpers.assert_eq(world.count("hook.start"), 0)
@@ -115,7 +115,7 @@ helpers.describe("a start the tap-holds refuse", function()
 	helpers.it("runs the loop until a slow owner answers", function()
 		local period
 		World.ready({}, function(world) period = world.loop.periodSec end)
-		helper.refused_tap_holds(2, nil, function(world)
+		refused_tap_holds(2, nil, function(world)
 			helpers.assert_eq(world.count("loop.retire"), 1)
 			helpers.assert_eq(world.crash:find(REFUSED, 1, true), 1, world.crash)
 			helpers.assert_eq(world.retiring.periodSec, period, "it polls as often as the daemon's loop")
@@ -123,7 +123,7 @@ helpers.describe("a start the tap-holds refuse", function()
 	end)
 
 	helpers.it("says when an owner never answers", function()
-		helper.refused_tap_holds(1000, nil, function(world)
+		refused_tap_holds(1000, nil, function(world)
 			helpers.assert_eq(world.crash:find(UNSETTLED, 1, true), 1, world.crash)
 		end)
 	end)

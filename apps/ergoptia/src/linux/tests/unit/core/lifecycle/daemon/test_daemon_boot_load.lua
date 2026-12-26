@@ -14,7 +14,7 @@ local Ports = require("tests.support.core.daemon_ports")
 
 
 --- Runs a case, then puts back the globals it replaced.
-function helper.keeping_globals(body)
+local function keeping_globals(body)
 	local collect, shim = collectgarbage, utf8
 	local ok, detail = pcall(body)
 	_G.collectgarbage, _G.utf8 = collect, shim
@@ -68,7 +68,7 @@ end
 
 helpers.describe("the interpreter it prepares", function()
 	helpers.it("collects nothing while loading, then collects again in main", function()
-		helper.keeping_globals(function()
+		keeping_globals(function()
 			World.ready({ prepare = recording_collector }, function(world)
 				helpers.assert_eq(sequence(world), { "gc.stop", "gc.restart", "settings.apply" })
 			end)
@@ -76,7 +76,7 @@ helpers.describe("the interpreter it prepares", function()
 	end)
 
 	helpers.it("collects again after a load that failed", function()
-		helper.keeping_globals(function()
+		keeping_globals(function()
 			unloadable("hotstrings.engine.injector", function() error("half updated tree") end, false,
 				recording_collector, function(world)
 					helpers.assert_eq(sequence(world), { "gc.stop", "gc.restart" })
@@ -85,7 +85,7 @@ helpers.describe("the interpreter it prepares", function()
 	end)
 
 	helpers.it("installs the utf8 functions the shared modules use", function()
-		helper.keeping_globals(function()
+		keeping_globals(function()
 			World.ready({ prepare = function() _G.utf8 = nil end }, function()
 				helpers.assert_eq(utf8 and utf8.len("é★"), 2)
 			end)
@@ -93,7 +93,7 @@ helpers.describe("the interpreter it prepares", function()
 	end)
 
 	helpers.it("leaves no file open behind it", function()
-		helper.keeping_globals(function()
+		keeping_globals(function()
 			World.ready({ prepare = function()
 				local collect = collectgarbage
 				collect("stop")

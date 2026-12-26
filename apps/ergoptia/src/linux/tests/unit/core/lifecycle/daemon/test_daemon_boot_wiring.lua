@@ -17,7 +17,7 @@ local mapping = World.mapping
 local TRAY = { "--device", "/d", "--config", "/c", "--tray" }
 
 --- Makes one port function record its arguments under a name.
-function helper.record(module_name, function_name, name)
+local function record(module_name, function_name, name)
 	return function(world)
 		package.loaded[module_name][function_name] = function(...) Ports.note(world, name, ...) end
 	end
@@ -33,8 +33,8 @@ end
 helpers.describe("the catalogue a start prepares", function()
 	helpers.it("rewrites old delays, latches the magic key and loads cold", function()
 		World.ready({ prepare = all(
-			helper.record("hotstrings.engine.catalogue.config", "migrate_legacy_delays", "delays"),
-			helper.record("hotstrings.engine.magic_key", "resolve_session_default", "magic.default"),
+			record("hotstrings.engine.catalogue.config", "migrate_legacy_delays", "delays"),
+			record("hotstrings.engine.magic_key", "resolve_session_default", "magic.default"),
 			function(world)
 				local config = package.loaded["hotstrings.engine.catalogue.config"]
 				local load = config.load_all
@@ -82,8 +82,8 @@ end)
 helpers.describe("the tap-holds and the injector a start wires", function()
 	helpers.it("migrates their file, shares the hook and hands their writer over", function()
 		World.ready({ prepare = all(
-			helper.record("tap_hold.engine.writer", "migrate_file", "migrate"),
-			helper.record("tap_hold.ui.remap_capability", "register", "remap"),
+			record("tap_hold.engine.writer", "migrate_file", "migrate"),
+			record("tap_hold.ui.remap_capability", "register", "remap"),
 			function(world)
 				package.loaded["tap_hold.engine.writer_start"] = function(manager) Ports.note(world, "writer", manager) end
 			end) }, function(world)
@@ -169,7 +169,7 @@ helpers.describe("what the loop is set to do", function()
 end)
 
 --- Boots with a tray whose one row joins a reload, and a window able to ask for one.
-function helper.reload_row(published, body)
+local function reload_row(published, body)
 	World.ready({ args = TRAY, prepare = Optional.with({ "tray_icon", "menu_builder", "webview" }, function(world)
 		local builder = package.loaded["menu.ui.builder.builder"]
 		local build = builder.build
@@ -191,7 +191,7 @@ end
 helpers.describe("a reload of the catalogue", function()
 	helpers.it("is joined by a click on the older menu only once it has run", function()
 		for _, published in ipairs({ true, false }) do
-			helper.reload_row(published, function(world, row)
+			reload_row(published, function(world, row)
 				helpers.assert_eq(world.daemon_state.reload_layout_extensions(), published)
 				world.menu.on_menu_changed()
 				row.fn()

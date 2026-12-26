@@ -81,7 +81,7 @@ end
 
 --- A package's layout under a folder: the driver's files, the shared tree inside
 --- them, and an unrelated `_shared` folder beside them.
-function helper.installed(world, name)
+local function installed(world, name)
 	local root = world.scratch .. "/" .. name
 	mkdir(root)
 	mkdir(root .. "/app")
@@ -98,7 +98,7 @@ end
 
 --- Starts `luajit <entry> --help` in a folder.
 --- @return table report The probe's keys, plus `stderr`.
-function helper.run(world, cwd, entry, env)
+local function run(world, cwd, entry, env)
 	local out, errors = world.scratch .. "/report", world.scratch .. "/stderr"
 	os.remove(out)
 	local words = { "cd " .. quote(cwd), "&& unset LUA_PATH", table.concat(ROOTS, " "), "ERGOPTI_RUNTIME_PREFIX", "&&" }
@@ -143,7 +143,7 @@ helpers.describe("the folder the daemon is started from", function()
 				["bare name"] = { world.driver, "ergopti_hotstrings.lua" },
 				["dot name"] = { world.driver, "./ergopti_hotstrings.lua" },
 			}) do
-				local report = helper.run(world, case[1], case[2])
+				local report = run(world, case[1], case[2])
 				assert_plain(report, label)
 				for name, file in pairs({
 					ergopti_hotstrings = world.driver .. "/ergopti_hotstrings.lua",
@@ -165,7 +165,7 @@ helpers.describe("the folder the daemon is started from", function()
 
 	helpers.it("prepares the interpreter before it loads a module", function()
 		in_scratch(function(world)
-			local report = helper.run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua")
+			local report = run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua")
 			assert_plain(report, "start")
 			helpers.assert_eq(report.jit, "maxtrace=8000 maxmcode=16384", "room for the daemon's traces")
 			helpers.assert_eq(report.gc, "stop", "no collection while the modules load")
@@ -175,8 +175,8 @@ helpers.describe("the folder the daemon is started from", function()
 
 	helpers.it("reads an installed tree's own shared folder, not an unrelated one beside it", function()
 		in_scratch(function(world)
-			local app = helper.installed(world, "pkg")
-			local report = helper.run(world, world.scratch, app .. "/ergopti_hotstrings.lua")
+			local app = installed(world, "pkg")
+			local report = run(world, world.scratch, app .. "/ergopti_hotstrings.lua")
 			assert_plain(report, "installed")
 			helpers.assert_eq(uv.fs_realpath(report["find_core.text.engine.utils_core"] or ""),
 				world.shared .. "/core/text/engine/utils_core.lua")
@@ -188,13 +188,13 @@ helpers.describe("a folder whose name holds template characters", function()
 	for _, name in ipairs({ "a;b", "q?z" }) do
 		helpers.it("loads by literal names from " .. name .. ", however it is spelled", function()
 			in_scratch(function(world)
-				local app = helper.installed(world, name)
+				local app = installed(world, name)
 				for label, case in pairs({
 					absolute = { world.scratch, app .. "/ergopti_hotstrings.lua", app },
 					["from inside"] = { app, "ergopti_hotstrings.lua", app .. "/." },
 					["from above"] = { world.scratch, name .. "/app/ergopti_hotstrings.lua", app },
 				}) do
-					local report = helper.run(world, case[1], case[2])
+					local report = run(world, case[1], case[2])
 					assert_literal(world, report, case[3], label)
 					helpers.assert_eq(report.ERGOPTI_LITERAL_DIRECT, "1", label)
 					helpers.assert_eq(report.ERGOPTI_LITERAL_SHARED_ROOT:sub(1, 1), "/", label)
@@ -205,13 +205,13 @@ helpers.describe("a folder whose name holds template characters", function()
 
 	helpers.it("treats an empty root variable as none", function()
 		in_scratch(function(world)
-			local app = helper.installed(world, "a;b")
+			local app = installed(world, "a;b")
 			local env = { ERGOPTI_LITERAL_DRIVER_ROOT = "" }
-			local report = helper.run(world, world.scratch, app .. "/ergopti_hotstrings.lua", env)
+			local report = run(world, world.scratch, app .. "/ergopti_hotstrings.lua", env)
 			assert_literal(world, report, app, "weird folder")
-			report = helper.run(world, app, "ergopti_hotstrings.lua", env)
+			report = run(world, app, "ergopti_hotstrings.lua", env)
 			assert_literal(world, report, app .. "/.", "from inside")
-			local plain = helper.run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua", env)
+			local plain = run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua", env)
 			helpers.assert_eq(plain.exit, "0", plain.stderr)
 		end)
 	end)
@@ -226,7 +226,7 @@ helpers.describe("the literal roots a launcher exports", function()
 
 	helpers.it("uses the launcher's roots and runtime when they name this entry", function()
 		in_scratch(function(world)
-			local report = helper.run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua", {
+			local report = run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua", {
 				ERGOPTI_LITERAL_DRIVER_ROOT = world.driver, ERGOPTI_LITERAL_SHARED_ROOT = world.shared,
 				ERGOPTI_RUNTIME_PREFIX = runtime(world) })
 			assert_literal(world, report, world.driver, "launcher")
@@ -237,8 +237,8 @@ helpers.describe("the literal roots a launcher exports", function()
 
 	helpers.it("searches no private runtime when started directly", function()
 		in_scratch(function(world)
-			local app = helper.installed(world, "a;b")
-			local report = helper.run(world, world.scratch, app .. "/ergopti_hotstrings.lua",
+			local app = installed(world, "a;b")
+			local report = run(world, world.scratch, app .. "/ergopti_hotstrings.lua",
 				{ ERGOPTI_RUNTIME_PREFIX = runtime(world) })
 			assert_literal(world, report, app, "direct")
 			helpers.assert_eq(report.literal_probe_runtime, nil)
@@ -249,8 +249,8 @@ helpers.describe("the literal roots a launcher exports", function()
 	-- roots come from another script, so a start may carry only the admission.
 	helpers.it("keeps the native modules its caller admitted when no root is named", function()
 		in_scratch(function(world)
-			for _, app in ipairs({ world.driver, helper.installed(world, "a;b") }) do
-				local report = helper.run(world, world.scratch, app .. "/ergopti_hotstrings.lua",
+			for _, app in ipairs({ world.driver, installed(world, "a;b") }) do
+				local report = run(world, world.scratch, app .. "/ergopti_hotstrings.lua",
 					{ ERGOPTI_LITERAL_NATIVE_MODULES = "1" })
 				helpers.assert_eq(report.exit, "0", report.stderr)
 				helpers.assert_eq(report.ERGOPTI_LITERAL_NATIVE_MODULES, "1", app)
@@ -260,7 +260,7 @@ helpers.describe("the literal roots a launcher exports", function()
 
 	helpers.it("refuses a driver root whose shared root is missing", function()
 		in_scratch(function(world)
-			local report = helper.run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua",
+			local report = run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua",
 				{ ERGOPTI_LITERAL_DRIVER_ROOT = world.driver })
 			helpers.assert_true(report.exit ~= "0")
 			helpers.assert_true(report.stderr:find("literal shared root unavailable", 1, true) ~= nil, report.stderr)
@@ -273,7 +273,7 @@ helpers.describe("the literal roots a launcher exports", function()
 				local env = {}
 				for _, name in ipairs(ROOTS) do env[name] = world.scratch end
 				env.ERGOPTI_LITERAL_DRIVER_ROOT = stale
-				assert_plain(helper.run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua", env), stale)
+				assert_plain(run(world, world.scratch, world.driver .. "/ergopti_hotstrings.lua", env), stale)
 			end
 		end)
 	end)
