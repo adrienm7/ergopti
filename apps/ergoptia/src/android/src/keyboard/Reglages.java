@@ -2092,6 +2092,7 @@ public final class Reglages
 		try {
 			ui.card("Version");
 			ui.note(label() + " " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+			ui.note("Autour des touches : " + Clavier.surroundings);
 		} catch (PackageManager.NameNotFoundException x) {
 			throw new IllegalStateException("own package", x);
 		}

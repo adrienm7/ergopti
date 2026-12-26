@@ -54,7 +54,14 @@ final class Learned {
 	private final java.util.Set<String> banned = new java.util.TreeSet<String>();
 	private boolean dirty;
 	/** Where the file is written, one version after the other: thousands of words take longer than a frame. */
-	private static final ExecutorService DISK = Executors.newSingleThreadExecutor();
+	private static final ExecutorService DISK = Executors.newSingleThreadExecutor(
+		new java.util.concurrent.ThreadFactory() {
+			public Thread newThread(Runnable r) {
+				return (disk = new Thread(r, "learned words"));
+			}
+		}
+	);
+	private static volatile Thread disk;
 	private static Future<?> writing;
 
 	Learned(Context c) {
@@ -93,6 +100,8 @@ final class Learned {
 
 	/** Waits for the last version of the file. */
 	private static void settle() {
+		// A reading on that very thread comes after what was written before it, and would wait for ever for what comes next.
+		if (Thread.currentThread() == disk) return;
 		Future<?> last;
 		synchronized (DISK) {
 			last = writing;

@@ -81,6 +81,18 @@ final class Board {
 		return deep > 0 ? deep : rows;
 	}
 
+	/** Puts the row of digits under all the others, so that the letters come up to the thumbs. */
+	void sinkDigits() {
+		boolean digits = false;
+		for (Key k : keys) digits |= first(k) && (k.code.equals("Digit5") || k.code.equals("5"));
+		if (!digits) return;
+		for (Key k : keys) k.y += first(k) ? height() - 1 : -1;
+	}
+
+	private static boolean first(Key k) {
+		return k.y + k.h / 2 < 1;
+	}
+
 	private static final String[] R0 = Shared.Shapes.ROWS_DIGITS;
 	private static final String[] R1 = Shared.Shapes.ROWS_UPPER;
 	private static final String[] R2 = Shared.Shapes.ROWS_HOME;

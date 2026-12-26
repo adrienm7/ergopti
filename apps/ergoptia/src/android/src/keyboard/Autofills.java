@@ -90,7 +90,7 @@ final class Autofills {
 	}
 
 	/** Shows what Android answered over the bar of `frame`. False when there is nothing. */
-	boolean show(InlineSuggestionsResponse r, final FrameLayout frame, final Palette colors, final float bar) {
+	boolean show(InlineSuggestionsResponse r, final FrameLayout frame, final KeyboardView keys) {
 		clear();
 		List<InlineSuggestion> l = r.getInlineSuggestions();
 		if (l.isEmpty()) return false;
@@ -98,11 +98,11 @@ final class Autofills {
 		for (InlineSuggestion s : l.subList(0, Math.min(MOST, l.size())))
 			s.inflate(
 				c,
-				new Size(ViewGroup.LayoutParams.WRAP_CONTENT, (int) (bar - 8 * dp)),
+				new Size(ViewGroup.LayoutParams.WRAP_CONTENT, (int) (keys.bar - 8 * dp)),
 				c.getMainExecutor(),
 				new Consumer<InlineContentView>() {
 					public void accept(InlineContentView v) {
-						if (v != null && now == answer) add(v, frame, colors, bar);
+						if (v != null && now == answer) add(v, frame, keys);
 					}
 				}
 			);
@@ -110,7 +110,9 @@ final class Autofills {
 	}
 
 	/** Adds one, and the row itself with the first. */
-	void add(View v, FrameLayout frame, final Palette colors, float bar) {
+	void add(View v, FrameLayout frame, KeyboardView keys) {
+		final Palette colors = keys.colors;
+		float bar = keys.bar;
 		if (row == null) {
 			row = new LinearLayout(c);
 			row.setBackgroundColor(colors.back);
@@ -133,6 +135,7 @@ final class Autofills {
 			);
 			row.addView(close, new LinearLayout.LayoutParams((int) (CLOSE * dp), -1));
 			FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, (int) bar, Gravity.TOP);
+			p.topMargin = (int) keys.barTop;
 			frame.addView(row, p);
 		}
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, (int) (bar - 8 * dp));

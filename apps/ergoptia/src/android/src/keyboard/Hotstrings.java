@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** The hotstring rules of the Ergopti engine (matcher.ts of the browser package), without the overlap rule. */
 final class Hotstrings {
@@ -42,12 +40,11 @@ final class Hotstrings {
 	private final Map<String, List<Entry>> auto = new HashMap<String, List<Entry>>(),
 		end = new HashMap<String, List<Entry>>();
 	final List<Entry> all = new ArrayList<Entry>();
-	private int longest = 0;
 	/** The entries by their trigger in small letters, so that a letter reads only those it begins; null until asked. */
 	private Entry[] sorted;
-	/** The last characters of the triggers of each map: a key that ends none of them needs no search. */
-	private final Set<Character> autoEnds = new HashSet<Character>(),
-		endEnds = new HashSet<Character>();
+	/** For the last character of the triggers of each map, their lengths: a key that ends none of them needs no search. */
+	private final Map<Character, java.util.BitSet> autoEnds = new HashMap<Character, java.util.BitSet>(),
+		endEnds = new HashMap<Character, java.util.BitSet>();
 	/** The letters from which a word announces its hotstrings. */
 	static final int SHORTEST = 2;
 
@@ -76,8 +73,12 @@ final class Hotstrings {
 				}
 			}
 		);
-		longest = Math.max(longest, trigger.length());
-		if (!k.isEmpty()) ((flags & AUTO) != 0 ? autoEnds : endEnds).add(k.charAt(k.length() - 1));
+		if (!k.isEmpty()) {
+			Map<Character, java.util.BitSet> ends = (flags & AUTO) != 0 ? autoEnds : endEnds;
+			java.util.BitSet lengths = ends.get(k.charAt(k.length() - 1));
+			if (lengths == null) ends.put(k.charAt(k.length() - 1), (lengths = new java.util.BitSet()));
+			lengths.set(k.length());
+		}
 		sorted = null;
 	}
 
@@ -129,19 +130,22 @@ final class Hotstrings {
 		);
 	}
 
-	private Hit best(String text, Map<String, List<Entry>> from, Set<Character> ends) {
+	private Hit best(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {
 		if (text.isEmpty()) return null;
 		String last = lower(text.substring(text.offsetByCodePoints(text.length(), -1)));
-		if (!ends.contains(last.replace('ς', 'σ').charAt(last.length() - 1))) return null;
-		for (int n = Math.min(longest, text.length()); n > 0; n--) {
+		java.util.BitSet lengths = ends.get(last.replace('ς', 'σ').charAt(last.length() - 1));
+		if (lengths == null) return null;
+		int most = Math.min(lengths.length() - 1, text.length());
+		// Small letters keep the length: the end of the text is put in small letters once, for every trigger.
+		String tail = lower(text.substring(text.length() - most)).replace('ς', 'σ');
+		for (int n = lengths.previousSetBit(most); n > 0; n = lengths.previousSetBit(n - 1)) {
 			int at = text.length() - n;
 			if (
 				at > 0 && Character.isLowSurrogate(text.charAt(at)) && Character.isHighSurrogate(text.charAt(at - 1))
 			) continue;
-			String typed = text.substring(at),
-				low = lower(typed);
-			List<Entry> l = from.get(low.replace('ς', 'σ'));
+			List<Entry> l = from.get(tail.substring(most - n));
 			if (l == null) continue;
+			String typed = text.substring(at);
 			for (Entry e : l) {
 				if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
 				String out = null;

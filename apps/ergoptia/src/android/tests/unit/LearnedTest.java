@@ -39,4 +39,19 @@ public class LearnedTest extends Bench {
 		again.allow("lyon");
 		Assert.assertTrue(new Learned(k).banned().isEmpty());
 	}
+
+	/** A save asked for while the words wait to be read again: neither may wait for the other. */
+	@Test(timeout = 20000)
+	public void readingNeverWaitsForALaterSave() throws Exception {
+		start(1170);
+		Learned l = new Learned(k);
+		for (int turn = 0; turn < 50; turn++) {
+			java.util.concurrent.Future<Learned> read = Learned.reading(k);
+			l.keep("mot" + (char) ('a' + (turn % 26)) + (char) ('a' + turn / 26));
+			l.save();
+			Assert.assertNotNull(read.get(10, java.util.concurrent.TimeUnit.SECONDS));
+		}
+		written();
+		Assert.assertTrue(Store.text(Learned.file(k)).contains("motxb"));
+	}
 }

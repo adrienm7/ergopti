@@ -163,6 +163,11 @@ final class KeyboardView extends View {
 	private boolean bubble, still;
 	private float unit, rowH, side, gap, shiftX;
 	float bar;
+	/** Where the bar and the keys begin: the bar is over the keys, or under them so that the letters come up to the thumbs. */
+	float barTop, keysTop;
+	/** Whether the bar and the row of digits are under the letters. */
+	static final String BAR_BELOW = "barBelow",
+		DIGITS_BELOW = "digitsBelow";
 	/** How high the keys are beside the usual, for a floating keyboard. */
 	private float tall = 1;
 	/** Where the keyboard stands (Stand), and where the fingers touch its keys there; without its bar, for a picture. */
@@ -192,6 +197,8 @@ final class KeyboardView extends View {
 			Icons.EMOJI,
 			Icons.GIF,
 			Icons.STAND,
+			Icons.WORLD,
+			Icons.HIDE,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -205,15 +212,44 @@ final class KeyboardView extends View {
 			"Emojis",
 			"GIF et mèmes",
 			"À une main ou flottant",
+			"Changer de clavier",
+			"Masquer le clavier",
 		};
 	/** The tools from left to right, and those the bar shows until the user chooses. */
 	private static final int EMOJI_TOOL = 8,
 		GIF_TOOL = 9,
 		STAND_TOOL = 10;
+	/** The two signs of Android, when they are here instead of under the keys. */
+	static final int KEYBOARDS_TOOL = 11,
+		HIDE_TOOL = 12;
+	boolean signs;
 	/** The buttons of the bar stay close together, wide enough for a finger. */
 	private static final int TOOL_WIDEST = 52;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
-	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(4, 6, 7, EMOJI_TOOL, GIF_TOOL, STAND_TOOL);
+	private static final int[] TOOL_ORDER = {
+		EMOJI_TOOL,
+		GIF_TOOL,
+		STAND_TOOL,
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7,
+		KEYBOARDS_TOOL,
+		HIDE_TOOL,
+	};
+	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(
+		4,
+		6,
+		7,
+		EMOJI_TOOL,
+		GIF_TOOL,
+		STAND_TOOL,
+		KEYBOARDS_TOOL,
+		HIDE_TOOL
+	);
 	/** The tool a narrow screen has no use for. */
 	private static final int HANDS_TOOL = 7;
 	private final List<Integer> tools = new ArrayList<Integer>();
@@ -674,6 +710,7 @@ final class KeyboardView extends View {
 			Center.draw(board, center, units);
 		}
 		if (!padded) Modifiers.row(board, s, mode);
+		if (!padded && s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
 		aims.at(layout.id + "/" + mode.key + "/" + place);
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
 		side += shiftX;
@@ -695,6 +732,9 @@ final class KeyboardView extends View {
 			(padded ? s.getInt(Pad.HEIGHT, Pad.HEIGHT_USUAL) : s.getInt("height" + e, 54)) * dp * tall,
 			(Math.max(screen * .55f, 260 * dp) - bar) / board.height()
 		);
+		boolean under = bar > 0 && s.getBoolean(BAR_BELOW, false);
+		keysTop = under ? 3 * dp : bar;
+		barTop = under ? keysTop + board.height() * rowH : 0;
 		round = s.getInt("round", ROUND) * dp;
 		space = (s.getInt("space", SPACE) * dp) / 2;
 		lines = (s.getInt("lines", LINES) * dp) / 2;
@@ -734,15 +774,19 @@ final class KeyboardView extends View {
 		build(w);
 	}
 
+	private boolean onBar(float y) {
+		return bar > 0 && y >= barTop && y < barTop + bar;
+	}
+
 	private void box(Board.Key k, RectF r) {
 		// Whole pixels: two neighbors share a border, so that every gap is the same to the pixel, whatever their widths.
 		float in = Math.round(space),
 			over = Math.round(lines);
 		r.set(
 			Math.round(side + k.x * unit) + in,
-			Math.round(bar + k.y * rowH) + over,
+			Math.round(keysTop + k.y * rowH) + over,
 			Math.round(side + (k.x + k.w) * unit) - in,
-			Math.round(bar + (k.y + k.h) * rowH) - over
+			Math.round(keysTop + (k.y + k.h) * rowH) - over
 		);
 	}
 
@@ -1179,8 +1223,8 @@ final class KeyboardView extends View {
 		nameBox.setEmpty();
 		gearBox.setEmpty();
 		if (bar == 0) return;
-		float top = 5 * dp,
-			bottom = bar - 3 * dp,
+		float top = barTop + 5 * dp,
+			bottom = barTop + bar - 3 * dp,
 			w = getWidth(),
 			round = Math.min(this.round, (bottom - top) / 2);
 		// While something is offered the whole bar goes to it; the arrow brings the buttons back until the next key.
@@ -1308,7 +1352,8 @@ final class KeyboardView extends View {
 				(i != EMOJI_TOOL || !padded()) &&
 				(i != GIF_TOOL || (!padded() && Web.on(prefs()))) &&
 				prefs().getBoolean("tool" + i, TOOLS_ON.contains(i)) &&
-				(wide || i != HANDS_TOOL)
+				(wide || i != HANDS_TOOL) &&
+				(signs || i < KEYBOARDS_TOOL)
 			) tools.add(i);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
 		while (!tools.isEmpty() && (gearBox.left - x) / tools.size() < 40 * dp)
@@ -1521,7 +1566,7 @@ final class KeyboardView extends View {
 			if (k.kind != Board.CHAR) continue;
 			float[] m = aims.shift(k);
 			float dx = (x - side) / unit - k.x - k.w / 2 - m[0],
-				dy = (y - bar - (k.y + k.h / 2 + m[1]) * rowH) / unit,
+				dy = (y - keysTop - (k.y + k.h / 2 + m[1]) * rowH) / unit,
 				far = dx * dx + dy * dy;
 			if (k == near && far < HEART * HEART) return near;
 			String v = value(k, level());
@@ -1552,7 +1597,7 @@ final class KeyboardView extends View {
 	private Board.Key middle(float x, float y) {
 		for (Board.Key k : board.keys) {
 			float dx = (x - side) / unit - k.x - k.w / 2,
-				dy = (y - bar - (k.y + k.h / 2) * rowH) / unit;
+				dy = (y - keysTop - (k.y + k.h / 2) * rowH) / unit;
 			if (dx * dx + dy * dy < HEART * HEART) return k;
 		}
 		return null;
@@ -1611,7 +1656,7 @@ final class KeyboardView extends View {
 			if (e.getActionMasked() == MotionEvent.ACTION_UP && board != null) {
 				Board.Key k = find(e.getX(), e.getY());
 				if (k != null && k.kind == Board.CHAR) host.edit(k.code);
-				else if (e.getY() < bar) host.list();
+				else if (onBar(e.getY())) host.list();
 			}
 			return true;
 		}
@@ -1674,7 +1719,7 @@ final class KeyboardView extends View {
 			if (
 				!o.done && o.pick == null && (o.key.kind == Board.CHAR || o.key.kind == Board.TEXT || o.key.kind == Board.SPACE)
 			) fire(o);
-		if (y < bar) {
+		if (onBar(y)) {
 			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 			if (moreBox.contains(x, y)) {
 				shownTools = !shownTools;
@@ -1784,7 +1829,7 @@ final class KeyboardView extends View {
 	/** Adds a finger that lands with the others; the keys wait until the gesture is known. */
 	private boolean join(int id, float x, float y) {
 		if (
-			y < bar ||
+			onBar(y) ||
 			fingers.isEmpty() ||
 			group.size() >= Gestes.MOST ||
 			(group.isEmpty() && fingers.size() > 1) ||
@@ -2001,10 +2046,10 @@ final class KeyboardView extends View {
 				if (v == null) v = value(f.key, level());
 				if (v != null && f.swipe == 0 && dead == null && level() < 2) {
 					float ax = (f.sx - side) / unit,
-						ay = (f.sy - bar) / rowH;
+						ay = (f.sy - keysTop) / rowH;
 					aims.touch(f.key.code, v, ax, ay, ax - f.key.x - f.key.w / 2, ay - f.key.y - f.key.h / 2);
 				}
-				if (v != null) host.touched(v, (f.sx - side) / unit, (f.sy - bar) / unit);
+				if (v != null) host.touched(v, (f.sx - side) / unit, (f.sy - keysTop) / unit);
 				break;
 			}
 			case Board.SPACE:

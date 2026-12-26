@@ -107,6 +107,7 @@ final class Predictor {
 			rules = r;
 			user = u;
 			elisions = cut;
+			read = null;
 			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, every, keys, u);
 		}
@@ -174,8 +175,28 @@ final class Predictor {
 		if (engine != null) engine.setNeighbours(keys);
 	}
 
+	/** The last text read, with its words: one key asks about the same text six times. */
+	private static final class Read {
+
+		final String text;
+		final ergopti.dictionary.Context context;
+
+		Read(String text, ergopti.dictionary.Context context) {
+			this.text = text;
+			this.context = context;
+		}
+	}
+
+	private volatile Read read;
+
 	private ergopti.dictionary.Context context(String before) {
-		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
+		Read last = read;
+		if (last != null && last.text.equals(before)) return last.context;
+		read = last = new Read(
+			before,
+			ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters)
+		);
+		return last.context;
 	}
 
 	private Rules.Strength strength() {
@@ -260,6 +281,29 @@ final class Predictor {
 		return mark(k.text, before);
 	}
 
+	/**
+	 * What the word that ends this text should have been, now that the word after it is known; or null.
+	 *
+	 * @param typed What the keys wrote there, which a correction may have changed since.
+	 */
+	String correctBefore(String before, String typed, String next) {
+		String lower = ligated(typed) ? null : letters.toLower(apart(next));
+		if (lower == null || !engine.knows(lower)) return null;
+		String text = before.substring(0, before.length() - word(before).length()) + typed;
+		ergopti.dictionary.Context at = context(text);
+		WordEngine.Correction k = engine.correct(at, lower, strength(), earlier.get(at.typed));
+		return k == null ? null : mark(k.text, text);
+	}
+
+	/** Where the fingers fell for the last words, which the next one may still correct. */
+	private final Map<String, float[]> earlier = new java.util.LinkedHashMap<String, float[]>() {
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<String, float[]> oldest) {
+			return size() > EARLIER;
+		}
+	};
+	private static final int EARLIER = 4;
+
 	/** « œ » stands before u or i in French words: « cœru » can only be « cœur ». Null when nothing is out of order. */
 	private String ligature(String word) {
 		if (!french || knows(word)) return null;
@@ -300,6 +344,7 @@ final class Predictor {
 
 	/** The next letters begin another word. */
 	void lift() {
+		if (!touches.isEmpty()) earlier.put(touched.toString(), fell(touched.toString()));
 		touches.clear();
 		touched.setLength(0);
 	}

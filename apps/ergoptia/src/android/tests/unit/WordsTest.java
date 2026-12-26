@@ -77,7 +77,9 @@ public class WordsTest extends Bench {
 		after("un cote de");
 		k.f.setSelection(5, 5);
 		k.onUpdateSelection(0, 0, 5, 5, -1, -1);
-		Assert.assertTrue(bar(), bar().contains(":côté;"));
+		// The next word told which one it is; the others stay within reach.
+		eq("un côté de");
+		Assert.assertTrue(bar(), bar().contains("« cote »;:côte;"));
 
 		after("la maisno est");
 		eq("la maison est");
@@ -615,7 +617,7 @@ public class WordsTest extends Bench {
 			t.setGravity(17);
 			t.setBackground(k.getDrawable(R.drawable.chip));
 			t.getBackground().setTint(v.colors.key);
-			a.add(t, fr, v.colors, v.bar);
+			a.add(t, fr, v);
 		}
 		lay();
 		shot(fr, "codes");

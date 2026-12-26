@@ -178,7 +178,7 @@ public abstract class Bench {
 		for (Board.Key q : ((Board) g("board")).keys)
 			if (q.kind == kind && (code == null || code.equals(q.code))) return new float[] {
 				(float) g("side") + (q.x + q.w / 2) * (float) g("unit"),
-				(float) g("bar") + (q.y + q.h / 2) * (float) g("rowH"),
+				(float) g("keysTop") + (q.y + q.h / 2) * (float) g("rowH"),
 			};
 		throw new RuntimeException(kind + code);
 	}
