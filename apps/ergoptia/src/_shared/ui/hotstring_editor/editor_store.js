@@ -362,6 +362,7 @@ var EDITOR_STORE = (function () {
 	function wire() {
 		window.editorStore = receive;
 		window.hotstringsSaved = saved;
+		window.editorStoreRefused = () => showAlert(_t('editor.hotstrings.save_error'));
 		document.getElementById('save-draft').addEventListener('click', saveDraft);
 		['e-trig', 'e-out'].forEach((id) =>
 			document.getElementById(id).addEventListener('input', refreshDraftButton)

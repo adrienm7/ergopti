@@ -113,7 +113,7 @@ async function checkStore(page, label) {
 
 /**
  * A host that answers its saves: the draft a save completes stays until the save
- * is written.
+ * is written, and a drafts file that cannot be written is said.
  */
 async function checkAnsweredSaves(page, label) {
 	await page.evaluate(() => {
@@ -136,6 +136,8 @@ async function checkAnsweredSaves(page, label) {
 	await page.evaluate(() => window.hotstringsSaved({ ok: true }));
 	assert.ok(await page.locator('#drafts').isHidden(), `${label}: a written save ends it`);
 	assert.deepEqual(JSON.parse((await last(page, 'store_write')).content).drafts, []);
+	await page.evaluate(() => window.editorStoreRefused({ ok: false, reason: 'save_failed' }));
+	await page.locator('#msg-modal.on').waitFor();
 }
 
 /** Checks the categories and Back and Forward. */
