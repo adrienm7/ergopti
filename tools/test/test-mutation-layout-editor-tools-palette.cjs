@@ -142,8 +142,8 @@ test('what is not a code point is refused and adds nothing', async () => {
 	const page = await inspected();
 	for (const value of ['', 'zz', '110000', 'D800', 'DFFF', '-1', 'xU+41']) {
 		insert(page, value);
-		// The refusal redraws the key editor, which shows what the key types.
-		assert.equal(page.get('#le-text').value, 'a', value);
+		// The refusal redraws the key editor: the field stays as emptied, nothing added.
+		assert.equal(page.get('#le-text').value, '', value);
 		const text = value ? `${INVALID} (${value})` : INVALID;
 		assert.deepEqual(page.message(), { kind: 'error', text }, value);
 	}
