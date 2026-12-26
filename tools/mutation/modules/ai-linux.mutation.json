@@ -1603,6 +1603,34 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "start_live() is only reached from toggle_live() and set_live(), which test the same two flags just before with no foreign code in between"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/scope.lua",
+			"source": "assert(Preferences.with_configuration(native_token, source, function() return true end), \"invalid AI source\")",
+			"original": "\"invalid AI source\"",
+			"replacement": "\"\"",
+			"reason": "with_configuration() raises its own error for a source it cannot read and answers false only to a stranger of the gate, which the fence claimed just before this capture"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/scope.lua",
+			"source": "if settled ~= true then return false, detail end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "quiesce() leaves stopping set when it fails, so the fence sees the phase pending and answers false with the same detail whatever the phase returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/scope.lua",
+			"source": "if settled ~= true then return false, detail end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "quiesce() leaves stopping set when it fails, so the fence sees the phase pending and answers false with the same detail whatever the phase returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/enable_admission.lua",
+			"source": "if not request.operation then return false end",
+			"original": "not request.operation",
+			"replacement": "false",
+			"reason": "a request without an operation has no retire nor settled function, so both pcalls fail and the same false is answered"
 		}
 	]
 }
