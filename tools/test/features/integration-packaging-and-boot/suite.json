@@ -491,6 +491,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-start-at-login-recovery.cjs"],
 			"repro": "npm run test:linux-start-at-login-recovery"
+		},
+		{
+			"id": "linux-public-names-refusals",
+			"ordinal": 1149,
+			"name": "Linux public names migration changes nothing it cannot prove its own",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-public-names-refusals.cjs"],
+			"repro": "npm run test:linux-public-names-refusals"
 		}
 	]
 }

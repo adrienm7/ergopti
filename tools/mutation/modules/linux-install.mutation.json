@@ -279,6 +279,34 @@
 			"original": " || return 1",
 			"replacement": "",
 			"reason": "A folder that cannot be entered leaves the prefix empty, which the comparison below never accepts as this launcher's."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned before it is read, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "The piped writers read files already known to be regular, so no pipeline fails on its first command."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "new_exec=\"$(ergopti_systemd_exec \"$COMMAND\")\" || exit 78",
+			"original": " || exit 78",
+			"replacement": "",
+			"reason": "The command's path fails only if the former command's does, and that line stops first."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "new_exec=\"$(ergopti_systemd_exec \"$COMMAND\")\" || exit 78",
+			"original": "exit 78",
+			"replacement": "exit 0",
+			"reason": "The command's path fails only if the former command's does, and that line stops first."
 		}
 	]
 }
