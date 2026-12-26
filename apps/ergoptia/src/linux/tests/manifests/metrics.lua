@@ -41,6 +41,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_purge_remains",
 	"tests.unit.metrics.engine.privacy.test_purge_rewrite_rule",
 	"tests.unit.metrics.engine.privacy.test_purge_unwritten",
+	"tests.unit.metrics.engine.privacy.test_purge_while_off",
 	"tests.unit.metrics.engine.privacy.transfer.test_dialogs",
 	"tests.unit.metrics.engine.privacy.transfer.test_ports",
 	"tests.unit.metrics.engine.privacy.vault.test_cipher_ports",
