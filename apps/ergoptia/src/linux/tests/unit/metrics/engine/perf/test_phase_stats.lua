@@ -42,6 +42,13 @@ helpers.describe("phase stats: recording", function()
 		helpers.assert_true(math.abs(figures.max_ms - 3) < 1e-9)
 	end)
 
+	helpers.it("reports a long phase to the millisecond", function()
+		local stats = fixture(20)
+		-- A thousand seconds: an inexact nanosecond ratio would be a second out.
+		stats.add("boot.stage", 1e12)
+		helpers.assert_eq(stats.figures("boot.stage").total_ms, 1000000)
+	end)
+
 	helpers.it("closes a phase opened with now() on the monotonic clock", function()
 		local stats = fixture(20)
 		local ns = 100 * MS

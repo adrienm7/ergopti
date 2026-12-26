@@ -63,6 +63,19 @@ helpers.describe("left statistics files: what the sweep answers", function()
 		helpers.assert_eq(sweep({ list_raises = "no directory functions" }), false)
 	end)
 
+	helpers.it("says why a runtime without directory functions listed nothing", function()
+		local logger, lines = require("tests.support.metrics.module_world").recorder()
+		local shim = package.loaded["core.logger.engine.shim"]
+		package.loaded["core.logger.engine.shim"] = logger
+		local ok, failure = pcall(function()
+			helpers.assert_eq(sweep({ list_raises = "no directory functions" }), false)
+		end)
+		package.loaded["core.logger.engine.shim"] = shim
+		if not ok then error(failure, 0) end
+		helpers.assert_contains(require("tests.support.metrics.module_world").said(lines, "error"),
+			"no directory functions")
+	end)
+
 	helpers.it("answers false for a work folder that stays", function()
 		helpers.assert_eq(sweep({ entries = { { name = "transfer-0a1b" } }, remove = false }), false)
 	end)
