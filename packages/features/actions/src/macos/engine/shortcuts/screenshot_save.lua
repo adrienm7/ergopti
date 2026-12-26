@@ -649,16 +649,25 @@ function M.capture_image(flags, parent, max_edge, on_image)
 		return false
 	end
 
+	-- Cleaning up a sips that never started revokes the operation, yet the image
+	-- already read is still owed to the caller: only a pause may drop it then.
+	local downscale_refused = false
+	local function wanted()
+		if not downscale_refused then return operation_is_authorized(operation) end
+		return operation.generation == parent_generation(operation.parent)
+			and _pause_claims[operation.parent] ~= true
+	end
+
 	--- Hands the capture to the caller.
 	--- @param data string|nil The file bytes already read, nil to read the file now.
 	local function deliver(data)
-		if not operation_is_authorized(operation) then return false end
+		if not wanted() then return false end
 		local detail = nil
 		if data == nil then data, detail = read_capture(target) end
-		if not operation_is_authorized(operation) then return false end
+		if not wanted() then return false end
 		local encoded = nil
 		if data ~= nil then encoded, detail = encode_capture(data) end
-		if not operation_is_authorized(operation) then return false end
+		if not wanted() then return false end
 		if not encoded then
 			Logger.error(LOG, "Screen reading capture unusable: %s.", tostring(detail))
 			on_image("failed", detail)
@@ -718,6 +727,7 @@ function M.capture_image(flags, parent, max_edge, on_image)
 				return deliver(resized or data)
 			end, "downscale")
 		if started then return true end
+		downscale_refused = true
 		if not _downscale_failure_logged then
 			_downscale_failure_logged = true
 			Logger.info(LOG, "The screenshot downscale could not start; the original is sent.")
