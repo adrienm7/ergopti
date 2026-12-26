@@ -98,6 +98,9 @@ helpers.describe("hotstring editor request ports", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("hotstring editor request ports, continued", function()
 	helpers.it("reads the drafts beside the personal file, or says it cannot", function()
 		swapped(function()
 			local w = ports_world()

@@ -75,6 +75,9 @@ helpers.describe("config window: all grey", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("config window: all grey, refusals", function()
 	helpers.it("never counts a locked personal file as painted", function()
 		local id = World.personal_id("mine.toml")
 		for _, rendered in ipairs({ false, true }) do
@@ -252,6 +255,9 @@ helpers.describe("config window: reset all", function()
 		end
 	end)
 
+end)
+
+helpers.describe("config window: reset all, refusals", function()
 	helpers.it("survives a refusal with nobody to notify, or a notifier that fails", function()
 		for _, notifier in ipairs({ false, function() error("no daemon", 0) end }) do
 			run(function(world)

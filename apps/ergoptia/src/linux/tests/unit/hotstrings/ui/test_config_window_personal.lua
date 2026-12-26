@@ -154,6 +154,9 @@ helpers.describe("config window: who may edit a personal file", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("config window: who may edit a personal file, refusals", function()
 	helpers.it("grants nothing to a page replaced while it was rendering", function()
 		rig(function(world)
 			local evaluate = world.manager.eval_js
@@ -291,6 +294,9 @@ helpers.describe("config window: the file after an edit", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("config window: a personal file after a refused edit", function()
 	helpers.it("keeps the old binding when nothing was committed", function()
 		rig(function(world, binding)
 			local offered = receipt(binding)

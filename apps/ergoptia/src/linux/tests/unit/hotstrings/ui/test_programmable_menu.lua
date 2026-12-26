@@ -18,25 +18,27 @@ local SOURCE = "/home/someone/my hotstrings.lua"
 
 --- A runtime that records what it was asked.
 local function runtime(world)
-	local native = { enabled = true, answer = true, adopted = {} }
-	native.is_enabled = function()
-		if world.on_is_enabled then world.on_is_enabled() end
-		return native.enabled
-	end
-	native.user_code_source_path = function() return SOURCE end
-	native.user_code_problem = function() return world.problem end
-	native.reload_user_code = function() world.calls[#world.calls + 1] = "reload"; return native.answer end
-	native.create_user_code_example = function() world.calls[#world.calls + 1] = "create"; return native.answer end
-	native.user_code_scope_snapshot = function() return { revision = 1 } end
-	native.user_code_scope_adopt = function(_, seconds, enabled)
-		native.adopted[#native.adopted + 1] = { enabled, seconds }
-		if world.on_adopt then world.on_adopt() end
-		return true
-	end
-	native.user_code_scope_restore = function()
-		world.calls[#world.calls + 1] = "restore"
-		return world.restores
-	end
+	local native
+	native = { enabled = true, answer = true, adopted = {},
+		is_enabled = function()
+			if world.on_is_enabled then world.on_is_enabled() end
+			return native.enabled
+		end,
+		user_code_source_path = function() return SOURCE end,
+		user_code_problem = function() return world.problem end,
+		reload_user_code = function() world.calls[#world.calls + 1] = "reload"; return native.answer end,
+		create_user_code_example = function() world.calls[#world.calls + 1] = "create"; return native.answer end,
+		user_code_scope_snapshot = function() return { revision = 1 } end,
+		user_code_scope_adopt = function(_, seconds, enabled)
+			native.adopted[#native.adopted + 1] = { enabled, seconds }
+			if world.on_adopt then world.on_adopt() end
+			return true
+		end,
+		user_code_scope_restore = function()
+			world.calls[#world.calls + 1] = "restore"
+			return world.restores
+		end,
+	}
 	return native
 end
 
@@ -229,3 +231,5 @@ helpers.describe("programmable menu: typing a delay", function()
 		end)
 	end)
 end)
+
+return helpers
