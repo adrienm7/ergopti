@@ -3410,6 +3410,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/process/shell_runner/test_completion_pause.ahk
 #Include unit/core/process/shell_runner/test_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_tree_deferred_completion.ahk
+#Include unit/core/process/shell_runner/test_command_requests.ahk
+#Include unit/core/process/shell_runner/test_direct_task_steps.ahk
+#Include unit/core/process/shell_runner/test_direct_task_claims.ahk
+#Include unit/core/process/shell_runner/test_job_task_steps.ahk
+#Include unit/core/process/shell_runner/test_runner_constants.ahk
 #Include unit/core/process/shell_runner/test_tail_settling.ahk
 #Include unit/diagnostics/adapters/crash_report/test_worker_transport.ahk
 #Include unit/diagnostics/adapters/crash_report/test_shared_document.ahk
