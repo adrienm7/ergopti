@@ -57,6 +57,7 @@ return {
 	"tests.unit.metrics.engine.storage.ledger.test_full_disk_identity",
 	"tests.unit.metrics.engine.storage.ledger.test_native_ports",
 	"tests.unit.metrics.engine.storage.ledger.test_pure_rules",
+	"tests.unit.metrics.engine.storage.ledger.test_purge_rewrite_file",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_exchange",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_host",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_admission",

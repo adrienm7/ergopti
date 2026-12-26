@@ -796,6 +796,12 @@ helpers.describe("dashboard export and purge through the owning writer", functio
 			helpers.assert_eq(#replies, 0, "no answer before the tombstone commits")
 			operations[2].outcome, operations[2].physical = "commit", true
 			k.pump_flush()
+			-- The answer waits for data.sql to be flushed and replaced
+			for _ = 1, 500 do
+				if #replies > 0 then break end
+				require("luv").run("once")
+				k.pump_flush()
+			end
 			helpers.assert_eq(replies, { { true, nil } })
 		end)
 	end)

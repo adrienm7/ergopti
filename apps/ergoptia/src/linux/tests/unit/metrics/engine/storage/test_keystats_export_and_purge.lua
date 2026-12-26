@@ -150,6 +150,7 @@ local function request(w, kind)
 	local accepted = w.kl.request_metrics_maintenance(kind, function(success, path, recorded)
 		answers[#answers + 1] = { success = success, path = path, recorded = recorded }
 	end)
+	if accepted and kind == "purge" and w.mode == "commit" then World.await(w, function() return #answers > 0 end) end
 	return accepted, answers
 end
 
@@ -243,6 +244,7 @@ helpers.describe("keystats answers the dashboard's Export and Purge (2)", functi
 		helpers.assert_eq(#answers, 0, "a rolled back write is still owed")
 		w.mode = "commit"
 		w.kl.flush()
+		World.await(w, function() return #answers > 0 end)
 		helpers.assert_eq(#answers, 1)
 		helpers.assert_eq(answers[1].success, true)
 		helpers.assert_eq(#w.raw("system"), 1)

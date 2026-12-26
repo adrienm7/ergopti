@@ -3648,14 +3648,14 @@ end
 function _maintenance.advance()
 	local request = _maintenance.request
 	if not request or _maintenance.running then return end
-	if _flush_stopping or not sqlite_available() then return _maintenance.finish(request, false) end
+	if _flush_stopping or not sqlite_available() then return _maintenance.finish(request, false, nil, request.erasing) end
 	if _flush_state then return end
+	if request.erasing then return DeviceLedger.erase_step() end
 	_maintenance.running = true
 	local called, err = pcall(function()
 		if request.kind == "export" then return _maintenance.export(request) end
 		if request.tombstone then
-			-- A failed COMMIT retains its snapshot in _flush_state, so a settled
-			-- store after the tombstone's dispatch is that tombstone committed.
+			-- A failed COMMIT keeps _flush_state, so a settled store here holds the tombstone.
 			_projection_cache = { manifest = {}, today = {} }
 			if _last_flush_committed ~= true then
 				-- Never let a refused purge commit later with a later flush.
@@ -3666,14 +3666,17 @@ function _maintenance.advance()
 			if _last_flush_committed ~= true then return _maintenance.finish(request, false) end
 			-- Repeated words, last uses, a return estimate and queued rows quote what was typed before.
 			Roi.state, Roi.pending = Roi.owner.new(Monotonic.now_ms(), Roi.state.text_enabled), {}
-			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
 				return _maintenance.finish(request, false, nil, true)
 			end
 			if not _maintenance.sweep() then return _maintenance.finish(request, false, nil, true) end
 			DeviceLedger.purge_swept()
-			return _maintenance.finish(request, true)
+			request.erasing = true
+			return DeviceLedger.erase(function(erased)
+				if not erased then return _maintenance.finish(request, false, nil, true) end
+				return _maintenance.finish(request, true)
+			end)
 		end
 		local Maintenance = require("metrics.engine.maintenance")
 		request.tombstone = Maintenance.tombstone(Calendar.capture().wall_ms / 1000,
@@ -3693,7 +3696,7 @@ function _maintenance.advance()
 		Logger.error(LOG, "Metrics %s raised: %s.", request.kind, ErrorDescription.describe(err))
 		return _maintenance.finish(request, false)
 	end
-	if request.tombstone and _maintenance.request == request and not _flush_state then _maintenance.advance() end
+	if request.tombstone and not request.erasing and _maintenance.request == request and not _flush_state then _maintenance.advance() end
 end
 
 --- Changes when a purge is queued and again when it is answered, so a reader

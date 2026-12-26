@@ -45,7 +45,6 @@ local Publication = require("metrics.engine.journal.ledger_publication")
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local ClipboardEvents = require("metrics.engine.capture.clipboard_events")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
-local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "keystats.metrics_ledger"
 
@@ -87,7 +86,13 @@ M.META = {
 	cursor = "linux_ledger_cursor",
 	date = "linux_ledger_date",
 	size = "linux_ledger_size",
+	-- How many purge rows the store held when data.sql was last regenerated
+	purges = "linux_ledger_purges",
 }
+
+-- The purge rows of every device, and the name meta_query answers their count under
+local PURGE_ROWS = "events_system WHERE action='metrics_purge'"
+local PURGE_ROWS_KEY = "linux_ledger_purge_rows"
 
 --- The one query that reads every ledger meta key: one line per stored key,
 --- its key and value JSON-quoted around a tab, so a value holding a NUL or a
@@ -99,7 +104,8 @@ function M.meta_query()
 	for _, meta_key in pairs(M.META) do keys[#keys + 1] = "'" .. SqliteCommand.escape_literal(meta_key) .. "'" end
 	table.sort(keys)
 	return "SELECT json_quote(key) || char(9) || json_quote(value) FROM meta WHERE key IN ("
-		.. table.concat(keys, ", ") .. ");"
+		.. table.concat(keys, ", ") .. ") UNION ALL SELECT json_quote('" .. PURGE_ROWS_KEY
+		.. "') || char(9) || json_quote(CAST(count(*) AS TEXT)) FROM " .. PURGE_ROWS .. ";"
 end
 
 --- Decodes meta_query()'s lines into { field = value } by M.META's fields.
@@ -112,6 +118,7 @@ function M.decode_meta(lines)
 	if lines ~= nil and type(lines) ~= "table" then return {}, 1 end
 	local field_of, recorded, malformed = {}, {}, 0
 	for field, meta_key in pairs(M.META) do field_of[meta_key] = field end
+	field_of[PURGE_ROWS_KEY] = "purge_rows"
 	for _, line in ipairs(lines or {}) do
 		local quoted_key, quoted_value = line:match("^(\"[^\t]*\")\t(\".*\")$")
 		local ok_key, key = pcall(Json.decode, quoted_key or "")
@@ -122,6 +129,9 @@ function M.decode_meta(lines)
 	end
 	return recorded, malformed
 end
+
+-- Enough of a ledger to hold its header, its first batch marker and row start
+local FIRST_ROW_BYTES = 8 * LedgerVersion.HEAD_BYTES
 
 local LEGACY_PREFIX = "linux-"
 local DATE_PATTERN = "^%d%d%d%d%-%d%d%-%d%d$"
@@ -193,15 +203,18 @@ function M.export_query(device_id, cursor, limit)
 	for _, name in ipairs(M.RAW_STATEMENTS) do raw[#raw + 1] = { table = table_of(name), columns = Queries.params(name) } end
 	for _, entry in ipairs(M.RAW_TABLES) do raw[#raw + 1] = entry end
 	local parts = {}
+	-- Of its own purge rows a device's file holds the newest alone
+	local superseded = " AND (action<>'metrics_purge' OR id=(SELECT max(id) FROM events_system"
+		.. " WHERE action='metrics_purge' AND device_id=" .. device .. "))"
 	for _, entry in ipairs(raw) do
 		local columns = entry.columns
 		assert(columns[1] == "device_id" and columns[2] == "id", "a ledger statement starts with device_id, id")
 		local values = {}
 		for index, column in ipairs(columns) do values[index] = literal_expression(column) end
 		parts[#parts + 1] = string.format(
-			"SELECT id, date, 'INSERT OR IGNORE INTO %s (%s) VALUES (' || %s || ');' AS stmt FROM %s WHERE device_id=%s AND id>%.0f",
+			"SELECT id, date, 'INSERT OR IGNORE INTO %s (%s) VALUES (' || %s || ');' AS stmt FROM %s WHERE device_id=%s AND id>%.0f%s",
 			entry.table, table.concat(columns, ", "), table.concat(values, " || ', ' || "),
-			entry.table, device, cursor)
+			entry.table, device, cursor, entry.table == "events_system" and superseded or "")
 	end
 	return "SELECT id || ' ' || hex(coalesce(date,'')) || ' ' || hex(stmt) FROM ("
 		.. table.concat(parts, " UNION ALL ") .. string.format(") ORDER BY id LIMIT %d;", limit)
@@ -353,14 +366,36 @@ function M.new(opts)
 	-- rebuilding: nil (appending) or { cursor, date, size, publication } of the file being regenerated.
 	local state, rebuilding, prepared, failed = nil, nil, false, nil
 
-	local function persist(cursor, date, size)
+	--- @param rebuilt boolean|nil True when the whole file was just replaced: it then
+	---   holds no row any purge of the store erased.
+	local function persist(cursor, date, size, rebuilt)
 		local statements = { "BEGIN IMMEDIATE;" }
 		for key, value in pairs({ device = self.device_id, cursor = string.format("%.0f", cursor), date = date,
 			size = string.format("%.0f", size) }) do
 			statements[#statements + 1] = Queries.render("meta.set", "cli_json", { key = M.META[key], value = value })
 		end
+		if rebuilt then
+			statements[#statements + 1] = string.format("INSERT OR REPLACE INTO meta (key, value) SELECT '%s', count(*) FROM %s;",
+				M.META.purges, PURGE_ROWS)
+		end
 		statements[#statements + 1] = "COMMIT;"
 		return store.exec_sql(table.concat(statements, "\n")) == true
+	end
+
+	--- Whether this store may replace a file it never recorded writing. A new or lost
+	--- store must hold the file's first row, unless a purge explains its absence:
+	--- regenerating would otherwise drop rows only the file has.
+	local function may_replace(purge_rows)
+		local size = fs.size(self.path)
+		if purge_rows > 0 or not size then return true end
+		-- The first statement follows the header and a batch marker
+		local head = fs.read_range(self.path, 0, math.min(size, FIRST_ROW_BYTES))
+		if type(head) ~= "string" then return false end
+		local name, id, ts = head:match("\nINSERT OR IGNORE INTO ([%w_]+) %b() VALUES %('[^']*', (%d+), '([^']*)'")
+		if not name then return true end
+		local rows = store.query_rows(string.format("SELECT count(*) FROM %s WHERE id=%s AND ts='%s';", name, id,
+			SqliteCommand.escape_literal(ts)))
+		return rows ~= nil and rows[1] == "1"
 	end
 
 	local function start_rebuild(reason)
@@ -418,9 +453,16 @@ function M.new(opts)
 		if recorded.device == self.device_id and cursor and recorded_size and size == recorded_size
 			and type(recorded.date) == "string" then
 			state = { cursor = cursor, date = recorded.date, size = size }
-			return true
+			-- A tombstone is never deleted: more of them than the file was
+			-- regenerated for means it still holds text a purge erased
+			if (tonumber(recorded.purge_rows) or 0) <= (tonumber(recorded.purges) or 0) then return true end
 		end
-		local ok, reason = start_rebuild(size == nil and "no ledger yet" or "its recorded size does not match")
+		if recorded.device ~= self.device_id and not may_replace(tonumber(recorded.purge_rows) or 0) then
+			prepared = false
+			return false, "the store holds none of what data.sql has; the file is kept"
+		end
+		local ok, reason = start_rebuild((size == nil and "no ledger yet")
+			or (state and "a purge erased stored text") or "its recorded size does not match")
 		if not ok then prepared = false end
 		return ok, reason
 	end
@@ -447,7 +489,7 @@ function M.new(opts)
 			return "failed", failed
 		end
 		rebuilding = nil
-		if not persist(done.cursor, done.date, done.size) then
+		if not persist(done.cursor, done.date, done.size, true) then
 			failed = "the ledger cursor could not be committed"
 			return "failed", failed
 		end
@@ -530,71 +572,7 @@ function M.new(opts)
 	return self
 end
 
-
-
-
-
--- ===================================
--- ===================================
--- ======= 5/ Native Ports ===========
--- ===================================
--- ===================================
-
---- The file ports the daemon gives the exporter and the identity resolver.
---- @return table ports { read_with_status, write, write_new, append, mkdir, size, rename, sync, read_range, list, read }
-function M.native_ports()
-	local FileSystem = require("core.fs.adapters.file_system")
-	local NativeDirectory = require("core.fs.engine.native_directory")
-	local uv = require("luv")
-	local shell_quote = require("core.text.engine.utils_core").shell_quote
-	local ports = { write = FileSystem.write, write_new = FileSystem.write_new, append = FileSystem.append,
-		sync = Publication.sync }
-	local function lstat(path)
-		local called, stat, _, code = pcall(uv.fs_lstat, path)
-		if not called then return nil, "error" end
-		if type(stat) ~= "table" then return nil, code == "ENOENT" and "absent" or "error" end
-		return stat
-	end
-	--- Exact bytes of a regular file, telling absence from a failed read.
-	function ports.read_with_status(path)
-		local stat, status = lstat(path)
-		if not stat then return nil, status end
-		if stat.type ~= "file" then return nil, "error" end
-		local handle = io.open(path, "rb")
-		if not handle then return nil, "error" end
-		local content = handle:read("*a")
-		handle:close()
-		if type(content) ~= "string" then return nil, "error" end
-		return content, "ok"
-	end
-	function ports.mkdir(path)
-		local status = os.execute(SystemCommands.path("mkdir") .. " -p " .. shell_quote(path) .. " 2>/dev/null")
-		return (status == true or status == 0) and NativeDirectory.kind(path) == "directory"
-	end
-	function ports.size(path)
-		local stat = lstat(path)
-		return stat and stat.type == "file" and tonumber(stat.size) or nil
-	end
-	function ports.rename(source, destination)
-		local called, renamed = pcall(os.rename, source, destination)
-		return called and renamed == true
-	end
-	function ports.read_range(path, offset, length)
-		local handle = io.open(path, "rb")
-		if not handle then return nil end
-		local positioned = handle:seek("set", offset)
-		local bytes = positioned == offset and handle:read(length) or nil
-		handle:close()
-		if length == 0 then return "" end
-		return bytes
-	end
-	function ports.list(path)
-		local entries, message, code = NativeDirectory.entries(path)
-		if entries == nil and code == "ENOENT" then return {} end
-		return entries, message
-	end
-	ports.read = ports.read_with_status
-	return ports
-end
+--- @return table ports The file ports of the daemon (journal/ledger_ports.lua).
+function M.native_ports() return require("metrics.engine.journal.ledger_ports").native() end
 
 return M

@@ -5,8 +5,7 @@
 --- DESCRIPTION:
 --- After « delete my data », asked here or on another computer, no file kept by
 --- the statistics may still hold a word that was typed, finished or not. Every
---- file under the home is read as bytes. The synced ledger is left out: its
---- erasure is a decision still to be made.
+--- file under the home is read as bytes, the synced ledger included.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -26,7 +25,7 @@ end
 --- Every file under a folder that still holds one of the typed words.
 local function holders(root)
 	local found = {}
-	local list = assert(io.popen("find '" .. root .. "' -type f ! -name data.sql"))
+	local list = assert(io.popen("find '" .. root .. "' -type f"))
 	for path in list:lines() do
 		local handle = io.open(path, "rb")
 		if handle then
@@ -61,29 +60,6 @@ local function purge_elsewhere(metrics_dir)
 		.. "\nCOMMIT;\n")
 end
 
---- Records the two words, lets the ledger export them, then runs `purge`.
---- @param purge function
---- @param journal string|nil A journal mode the store is switched to first.
-local function after(purge, journal)
-	local left
-	Native.with(function(collector)
-		local metrics_dir = Home.path("metrics")
-		assert(collector.init(Home.options({ sqlite_path = Home.fresh_db(), metrics_dir = metrics_dir })))
-		if journal then
-			assert(require("metrics.engine.journal.sqlite_writer").exec_sql("PRAGMA journal_mode = " .. journal .. ";"))
-		end
-		require("tests.support.metrics.consent_fixture").enable(collector)
-		type_now(collector, WHOLE .. " " .. HALF)
-		Native.flush(collector)
-		local root = Home.path("")
-		helpers.assert_true(#holders(root) > 0, "the words are stored before the purge")
-		require("core.events.input_activity")._reset()
-		purge(collector, metrics_dir)
-		left = holders(root)
-	end)
-	return left
-end
-
 local function tick(collector, done)
 	local uv = require("luv")
 	local deadline = uv.hrtime()
@@ -96,6 +72,40 @@ local function tick(collector, done)
 	end
 	return done()
 end
+
+--- Records the two words, lets the ledger export them, then runs `purge`.
+--- @param purge function
+--- @param journal string|nil A journal mode the store is switched to first.
+local function after(purge, journal)
+	local left
+	Native.with(function(collector)
+		local metrics_dir = Home.path("metrics")
+		-- The cases share a home: a new store must not meet the last one's ledger
+		os.execute("rm -rf '" .. metrics_dir .. "'")
+		assert(collector.init(Home.options({ sqlite_path = Home.fresh_db(), metrics_dir = metrics_dir })))
+		if journal then
+			assert(require("metrics.engine.journal.sqlite_writer").exec_sql("PRAGMA journal_mode = " .. journal .. ";"))
+		end
+		require("tests.support.metrics.consent_fixture").enable(collector)
+		type_now(collector, WHOLE .. " " .. HALF)
+		Native.flush(collector)
+		local root = Home.path("")
+		require("core.events.input_activity")._reset()
+		local function exported()
+			for _, found in ipairs(holders(root)) do
+				if found:find("data.sql holds", 1, true) then return true end
+			end
+			return false
+		end
+		helpers.assert_true(tick(collector, exported), "the words are in data.sql before the purge")
+		purge(collector, metrics_dir)
+		-- This device's own file follows a purge from another computer
+		tick(collector, function() return #holders(root) == 0 end)
+		left = holders(root)
+	end)
+	return left
+end
+
 
 --- Purges as the dashboard does.
 local function purge_here(collector)
@@ -132,6 +142,26 @@ local function without_secure_delete(body)
 	os.remove(wrapper)
 	if not ok then error(reason, 0) end
 end
+
+helpers.describe("a purge whose data.sql cannot be replaced (Linux)", function()
+	Home.it("is answered as recorded and unfinished, never as done (purge-file-refused)", function()
+		local real = os.rename
+		local answered
+		local ok, failure = pcall(after, function(collector)
+			os.rename = function(source, destination)
+				if destination:match("/data%.sql$") then return nil, "read-only file system" end
+				return real(source, destination)
+			end
+			assert(collector.request_metrics_maintenance("purge", function(success, _, recorded)
+				answered = { success, recorded }
+			end))
+			helpers.assert_true(tick(collector, function() return answered ~= nil end), "the purge is answered")
+		end)
+		os.rename = real
+		assert(ok, failure)
+		helpers.assert_eq(answered, { false, true })
+	end)
+end)
 
 local BUILDS = {
 	{ "as installed", function(body) body() end },
