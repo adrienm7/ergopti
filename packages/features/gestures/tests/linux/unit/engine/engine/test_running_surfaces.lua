@@ -170,7 +170,9 @@ helpers.describe("running: logs and files", function()
 				"'open_config' points at '/cfg/config.toml', which does not exist yet."), 1)
 		end)
 	end)
+end)
 
+helpers.describe("running: targets that cannot be opened", function()
 	helpers.it("refuses a target it cannot inspect or that is not a file", function()
 		for _, case in ipairs({
 			{ { nil, "permission denied", "EACCES" }, "Cannot inspect 'open_config': permission denied." },
