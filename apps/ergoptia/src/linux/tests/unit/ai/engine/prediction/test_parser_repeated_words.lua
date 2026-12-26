@@ -55,12 +55,12 @@ helpers.describe("parser repeated words", function()
 	}
 	for _, case in ipairs(CASES) do
 		helpers.it(("leaves <%s> of <%s> after <%s>"):format(case[3], case[2], case[1]), function()
-			helpers.assert_eq(Overlap.strip_repeated(text(case[1]), text(case[2])), text(case[3]))
+			helpers.assert_eq(Overlap.strip_repeated(text(case[1]), text(case[2]), 21), text(case[3]))
 		end)
 	end
 
 	helpers.it("refuses a text that is not UTF-8", function()
-		helpers.assert_eq(pcall(Overlap.strip_repeated, "\255", "a"), false)
-		helpers.assert_eq(pcall(Overlap.strip_repeated, "a", "\255"), false)
+		helpers.assert_eq(pcall(Overlap.strip_repeated, "\255", "a", 21), false)
+		helpers.assert_eq(pcall(Overlap.strip_repeated, "a", "\255", 21), false)
 	end)
 end)

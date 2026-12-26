@@ -120,7 +120,7 @@ helpers.describe("parser resource policy", function()
 	local function with_grid(cells, body)
 		local saved = package.loaded[JSON]
 		package.loaded[JSON] = {
-			decode = function() return { max_operand_bytes = 64, max_grid_cells = cells } end,
+			decode = function() return { max_operand_bytes = 64, max_grid_cells = cells, max_repeated_words = 8 } end,
 		}
 		local parser = logging_parser()
 		local ok, err = pcall(body, parser)

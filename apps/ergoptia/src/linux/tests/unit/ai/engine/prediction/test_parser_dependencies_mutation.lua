@@ -74,17 +74,23 @@ end
 
 helpers.describe("parser dependencies: values of the policy", function()
 	helpers.it("applies the limits it reads", function()
-		local policy = { max_operand_bytes = 2, max_grid_cells = 3 }
+		local policy = { max_operand_bytes = 2, max_grid_cells = 3, max_repeated_words = 8 }
 		helpers.assert_eq(predict_with(policy, "a", "bc").to_type, " bc")
 		helpers.assert_nil(predict_with(policy, "a", "bcd"))
-		helpers.assert_nil(predict_with({ max_operand_bytes = 9, max_grid_cells = 3 }, "a", "bcd"))
-		helpers.assert_eq(predict_with({ max_operand_bytes = 1, max_grid_cells = 2 }, "a", "b").to_type, " b")
+		helpers.assert_nil(predict_with({ max_operand_bytes = 9, max_grid_cells = 3, max_repeated_words = 8 }, "a", "bcd"))
+		helpers.assert_eq(predict_with({ max_operand_bytes = 1, max_grid_cells = 2, max_repeated_words = 8 }, "a", "b").to_type, " b")
 	end)
 
-	for _, name in ipairs({ "max_operand_bytes", "max_grid_cells" }) do
+	helpers.it("looks for repeated words no further than it says", function()
+		local policy = { max_operand_bytes = 64, max_grid_cells = 64, max_repeated_words = 1 }
+		helpers.assert_eq(predict_with(policy, "a b", "b c").to_type, " c")
+		helpers.assert_eq(predict_with(policy, "a b", "a b c").to_type, " a b c")
+	end)
+
+	for _, name in ipairs({ "max_operand_bytes", "max_grid_cells", "max_repeated_words" }) do
 		for _, value in ipairs({ 0, 1.5, -1, math.huge, "64", false }) do
 			helpers.it("refuses " .. tostring(value) .. " as " .. name, function()
-				local policy = { max_operand_bytes = 64, max_grid_cells = 64 }
+				local policy = { max_operand_bytes = 64, max_grid_cells = 64, max_repeated_words = 8 }
 				policy[name] = value
 				helpers.assert_eq(raised(function() predict_with(policy, "a", "b") end),
 					"invalid shared parser limit: " .. name)
@@ -122,7 +128,7 @@ helpers.describe("parser dependencies: file of the policy", function()
 		helpers.assert_eq(handles[1].path:match("[^/]+$"), "parser_limits.json")
 		helpers.assert_eq(io.type(handles[1].handle), "closed file")
 		helpers.assert_eq(#texts, 1)
-		helpers.assert_eq(Json.decode(texts[1]), { max_operand_bytes = 4096, max_grid_cells = 262144 })
+		helpers.assert_eq(Json.decode(texts[1]), { max_operand_bytes = 4096, max_grid_cells = 262144, max_repeated_words = 21 })
 	end)
 
 	helpers.it("names what is missing to find the file", function()

@@ -16,8 +16,6 @@ local M = {}
 local Diff = require("ai.engine.api.parser_diff")
 local UnicodeCase = require("core.text.engine.unicode_case")
 
--- Words of the text a reply may repeat.
-local MAX_REPEATED = 21
 local OPENING, CLOSING = "«", "»"
 
 
@@ -119,10 +117,11 @@ end
 
 --- @param typed table Runs of the text.
 --- @param reply table Runs of the reply.
+--- @param limit integer Words of the text a reply may repeat.
 --- @return integer|nil last Index of the last repeated run of the reply.
-local function repeated_words(typed, reply)
+local function repeated_words(typed, reply, limit)
 	local typed_words, reply_words = words_of(typed), words_of(reply)
-	for count = math.min(#typed_words, #reply_words, MAX_REPEATED), 1, -1 do
+	for count = math.min(#typed_words, #reply_words, limit), 1, -1 do
 		local same = true
 		for step = 1, count do
 			local mine = typed[typed_words[#typed_words - count + step]].word
@@ -143,12 +142,13 @@ end
 --- Removes from a reply what the end of the text already holds.
 --- @param text string Typed text.
 --- @param reply string Untagged reply, without blanks at its ends.
+--- @param limit integer Words of the text a reply may repeat.
 --- @return string rest What is new. It starts with a no-break space only when
 ---   French typography wants one after what was typed.
-function M.strip_repeated(text, reply)
+function M.strip_repeated(text, reply, limit)
 	local typed = runs_of(text)
 	local answered, chars = runs_of(reply)
-	local last = repeated_words(typed, answered)
+	local last = repeated_words(typed, answered, limit)
 	local from
 	if last then
 		from = answered[last].last + 1

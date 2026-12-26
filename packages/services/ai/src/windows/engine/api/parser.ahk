@@ -157,17 +157,22 @@ _LLM_Parser_LastWord(s) {
 
 ; The transport/word limits do not bound a single model word or a diff grid.
 ; Load the canonical resource policy once; malformed shipped policy fails closed.
-_LLM_Parser_DiffWithinLimits(Original, Corrected) {
+_LLM_Parser_Limits() {
 	global _SharedDir
 	static Limits := 0
 	if !(Limits is Map) {
 		Candidate := JsonParse(FSReadStrict(_SharedDir . "\ai\data\parser_limits.json"))
-		for Name in ["max_operand_bytes", "max_grid_cells"] {
+		for Name in ["max_operand_bytes", "max_grid_cells", "max_repeated_words"] {
 			if !(Candidate is Map) || !Candidate.Has(Name) || !(Candidate[Name] is Integer) || Candidate[Name] < 1
 				throw ValueError("Invalid shared parser limit: " . Name)
 		}
 		Limits := Candidate
 	}
+	return Limits
+}
+
+_LLM_Parser_DiffWithinLimits(Original, Corrected) {
+	Limits := _LLM_Parser_Limits()
 	OriginalBytes := StrPut(Original, "UTF-8") - 1
 	CorrectedBytes := StrPut(Corrected, "UTF-8") - 1
 	; UTF-8 byte counts upper-bound both AHK code units and Lua character counts.
@@ -1073,7 +1078,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 	if (InStr(nw, "www.") or InStr(nw, "http") or InStr(nw, "</"))
 		return ""
 
-	nw := LLM_Parser_StripRepeated(full_text, nw)
+	nw := LLM_Parser_StripRepeated(full_text, nw, _LLM_Parser_Limits()["max_repeated_words"])
 	nw := RegExReplace(nw, "\s*\]$", "")
 	nw := RegExReplace(nw, "\s+$", "")
 	nw := _LLM_Parser_EnforceWordLimits(nw, max_words)

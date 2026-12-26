@@ -61,7 +61,7 @@ _LPRW_Rest() {
 			["a", "", ""],
 			["?", "? a", "? a"],
 			["a", "a", ""]]
-		AssertEqual(_LPRW_Text(Row[3]), LLM_Parser_StripRepeated(_LPRW_Text(Row[1]), _LPRW_Text(Row[2])), "<" . Row[1] . "> then <" . Row[2] . ">")
+		AssertEqual(_LPRW_Text(Row[3]), LLM_Parser_StripRepeated(_LPRW_Text(Row[1]), _LPRW_Text(Row[2]), 21), "<" . Row[1] . "> then <" . Row[2] . ">")
 }
 Test("LLM parser repeated words: a quotation is recognized whatever its spaces (llm-parser-guillemets-repeated)", _LPRW_Rest)
 
@@ -70,8 +70,8 @@ _LPRW_Limit() {
 	loop 21
 		Words .= " mot" . Chr(96 + A_Index)
 	Words := SubStr(Words, 2)
-	AssertEqual("fin", LLM_Parser_StripRepeated("x " . Words, Words . " fin"), "twenty-one words are recognized")
-	AssertEqual("x " . Words . " fin", LLM_Parser_StripRepeated("x " . Words, "x " . Words . " fin"), "a twenty-second is not looked for")
+	AssertEqual("fin", LLM_Parser_StripRepeated("x " . Words, Words . " fin", 21), "twenty-one words are recognized")
+	AssertEqual("x " . Words . " fin", LLM_Parser_StripRepeated("x " . Words, "x " . Words . " fin", 21), "a twenty-second is not looked for")
 }
 Test("LLM parser repeated words: the end of the text is searched, not all of it (llm-parser-guillemets-repeated)", _LPRW_Limit)
 

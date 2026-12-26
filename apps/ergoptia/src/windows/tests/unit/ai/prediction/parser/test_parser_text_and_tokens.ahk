@@ -212,7 +212,8 @@ _LPTT_PolicyRefusals() {
 		_SharedDir := Root
 		for Policy in ['[]', '{}', '{"max_operand_bytes":8}', '{"max_operand_bytes":0,"max_grid_cells":8}',
 				'{"max_operand_bytes":"8","max_grid_cells":8}', '{"max_operand_bytes":8.5,"max_grid_cells":8}',
-				'{"max_operand_bytes":1,"max_grid_cells":0}', '{"max_operand_bytes":8,"max_grid_cells":-1}'] {
+				'{"max_operand_bytes":1,"max_grid_cells":0}', '{"max_operand_bytes":8,"max_grid_cells":-1}', '{"max_operand_bytes":8,"max_grid_cells":8}',
+				'{"max_operand_bytes":8,"max_grid_cells":8,"max_repeated_words":0}'] {
 			File := FileOpen(Root . "\ai\data\parser_limits.json", "w", "UTF-8-RAW")
 			File.Write(Policy)
 			File.Close()
@@ -231,10 +232,12 @@ _LPTT_PolicyRefusals() {
 _LPTT_MalformedPolicy(Seen) {
 	Bytes := "ValueError: Invalid shared parser limit: max_operand_bytes"
 	Cells := "ValueError: Invalid shared parser limit: max_grid_cells"
+	Words := "ValueError: Invalid shared parser limit: max_repeated_words"
 	for Policy, Expected in Map('[]', Bytes, '{}', Bytes, '{"max_operand_bytes":8}', Cells,
 			'{"max_operand_bytes":0,"max_grid_cells":8}', Bytes, '{"max_operand_bytes":"8","max_grid_cells":8}', Bytes,
 			'{"max_operand_bytes":8.5,"max_grid_cells":8}', Bytes, '{"max_operand_bytes":1,"max_grid_cells":0}', Cells,
-			'{"max_operand_bytes":8,"max_grid_cells":-1}', Cells)
+			'{"max_operand_bytes":8,"max_grid_cells":-1}', Cells, '{"max_operand_bytes":8,"max_grid_cells":8}', Words,
+			'{"max_operand_bytes":8,"max_grid_cells":8,"max_repeated_words":0}', Words)
 		AssertEqual(Expected, Seen[Policy], "policy " . Policy)
 }
 Test("LLM parser limits: a malformed policy is refused by the name of its limit",

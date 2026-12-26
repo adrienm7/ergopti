@@ -109,14 +109,13 @@ _LLM_Overlap_RepeatedEnd(Typed, Last, Reply, Index) {
 /**
  * @param {Array} Typed Runs of the text.
  * @param {Array} Reply Runs of the reply.
+ * @param {Integer} Limit Words of the text a reply may repeat.
  * @returns {Integer} Index of the last repeated run of the reply, 0 without any.
  */
-_LLM_Overlap_RepeatedWords(Typed, Reply) {
-	; Words of the text a reply may repeat
-	static MAX_REPEATED := 21
+_LLM_Overlap_RepeatedWords(Typed, Reply, Limit) {
 	TypedWords := _LLM_Overlap_Words(Typed)
 	ReplyWords := _LLM_Overlap_Words(Reply)
-	Count := Min(TypedWords.Length, ReplyWords.Length, MAX_REPEATED)
+	Count := Min(TypedWords.Length, ReplyWords.Length, Limit)
 	while Count > 0 {
 		Same := true
 		loop Count {
@@ -144,13 +143,14 @@ _LLM_Overlap_RepeatsOpening(Typed, Reply) {
  * Removes from a reply what the end of the text already holds.
  * @param {String} Text Typed text.
  * @param {String} Reply Untagged reply, without blanks at its ends.
+ * @param {Integer} Limit Words of the text a reply may repeat.
  * @returns {String} What is new. It starts with a no-break space only when French
  *     typography wants one after what was typed.
  */
-LLM_Parser_StripRepeated(Text, Reply) {
+LLM_Parser_StripRepeated(Text, Reply, Limit) {
 	Typed := _LLM_Overlap_Runs(Text)
 	Answered := _LLM_Overlap_Runs(Reply)
-	if Last := _LLM_Overlap_RepeatedWords(Typed, Answered)
+	if Last := _LLM_Overlap_RepeatedWords(Typed, Answered, Limit)
 		From := Answered[Last]["last"] + 1
 	else if _LLM_Overlap_RepeatsOpening(Typed, Answered)
 		From := InStr(Reply, "«", true) + 1

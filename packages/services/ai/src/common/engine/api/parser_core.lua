@@ -286,7 +286,7 @@ local function diff_within_limits(original, corrected)
 		file:close()
 		local limits = assert(require("core.text.engine.json").decode(text), "invalid shared parser resource policy")
 		assert(type(limits) == "table", "shared parser resource policy must be an object")
-		for _, name in ipairs({ "max_operand_bytes", "max_grid_cells" }) do
+		for _, name in ipairs({ "max_operand_bytes", "max_grid_cells", "max_repeated_words" }) do
 			local value = limits[name]
 			assert(type(value) == "number" and value >= 1 and value < math.huge and value == math.floor(value), "invalid shared parser limit: " .. name)
 		end
@@ -823,7 +823,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 
 		if nw:find("www%.") or nw:find("http") or nw:find("</") then return nil end
 		
-		nw = Overlap.strip_repeated(full_text, nw)
+		nw = Overlap.strip_repeated(full_text, nw, diff_limits.max_repeated_words)
 		nw = nw:gsub("%s*%]$", "")
 		nw = enforce_word_limits(nw, max_w)
 
