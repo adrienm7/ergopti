@@ -449,6 +449,7 @@ var LayoutEditorPage = (function () {
 	 */
 	function mount(root, host) {
 		const data = LAYER_EDITOR_DATA;
+		const view = LayoutEditorView.create();
 		const state = {
 			history: LayoutEditorModel.createHistory(
 				LayoutSourceIO.create('my_layout', tl('default_name'))
@@ -497,8 +498,7 @@ var LayoutEditorPage = (function () {
 			// The board drawn: ISO, ANSI, JIS or ABNT geometry (the source itself is
 			// described on ISO); null follows the source's physical.keyboard.
 			board: null,
-			// A mapping copied with « Copy », pasted on another key: undefined before any
-			// copy, null for a copied key that does nothing (pasting it clears).
+			// A mapping copied: undefined before any copy, null for an empty key's.
 			clipboard: undefined,
 			// Sticker size: null fits the page, a number is the key size in millimetres.
 			stickerMm: null,
@@ -514,9 +514,6 @@ var LayoutEditorPage = (function () {
 			// host's registry list failed: its error, or null (the references remain).
 			fillSources: null,
 			fillUnavailable: null,
-			// The source and level chosen to fill a layer (null: the first source).
-			fillSource: null,
-			fillLevel: FILL_LEVELS[0],
 			// « New » shows where a new layout starts from: blank or another layout.
 			starting: false,
 			// The user's layouts, null until « Start from » has read them: {saved: this
@@ -2114,20 +2111,9 @@ var LayoutEditorPage = (function () {
 			return Array.from(name).length === 1 ? name.toUpperCase() : name;
 		}
 
-		/**
-		 * The usual level a layer of the document holds, or undefined. Matched by
-		 * id: the model hands out a fresh copy of its layers on every call.
-		 */
-		function levelOf(id) {
-			return LayoutSourceIO.LEVEL_LAYERS.find((each) => {
-				const layer = levelLayer(each);
-				return layer !== null && layer.id === id;
-			});
-		}
-
 		/** A layer's name as its tab shows it: a usual level by its name, another by its modifiers. */
 		function layerName(layer) {
-			const level = levelOf(layer.id);
+			const level = LayoutEditorView.levelOf(layer.id, LayoutSourceIO.LEVEL_LAYERS, levelLayer);
 			return level ? tl(`fill.level.${level.id}`) : layerLabel(layer);
 		}
 
@@ -2167,7 +2153,6 @@ var LayoutEditorPage = (function () {
 		 * does on every layer, or its shortcut overrides in the shortcut view.
 		 */
 		function keyAccessibleName(key, shown, where, shortcutText) {
-			// The name of Tab or F1 is its code: still said, as the cap shows only a sign.
 			const named = key.character ? '' : keyName(key.code);
 			const parts = [named && !shown.includes(named) ? named : '', where]
 				.filter(Boolean)
@@ -2437,7 +2422,6 @@ var LayoutEditorPage = (function () {
 							(d) => LayoutEditorModel.addLayer(d, id, required, []),
 							step('edit_history.step.add_level', { level: id })
 						);
-						// A refused addition (an id already taken) changes nothing shown.
 						if (doc() !== before) showLayer(id);
 					}
 				})
@@ -2709,14 +2693,9 @@ var LayoutEditorPage = (function () {
 			});
 		}
 
-		/**
-		 * What one side of a difference types, in words, for the differences table.
-		 * A side without the override of the row's OS types the shared mapping.
-		 */
+		/** What one side of a difference types, in words, for the differences table. */
 		function differenceCell(d, change, own) {
-			const layer = (d.layers || []).find((entry) => entry.id === change.layer);
-			const shared = change.scope !== 'all' && layer && layer.keys[change.code];
-			const mapping = own || shared;
+			const mapping = LayoutEditorView.typedMapping(d, change, own);
 			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
@@ -2751,7 +2730,7 @@ var LayoutEditorPage = (function () {
 			const found = LayoutEditorModel.differences(before, now);
 			// A layer by its level's name when the layout shown has it, else by its modifiers.
 			const layerTitle = (d, id) => {
-				const level = levelOf(id);
+				const level = LayoutEditorView.levelOf(id, LayoutSourceIO.LEVEL_LAYERS, levelLayer);
 				if (level && d === now) return tl(`fill.level.${level.id}`);
 				const layer = (d.layers || []).find((entry) => entry.id === id);
 				return layer ? layerLabel(layer) : id;
@@ -3450,25 +3429,11 @@ var LayoutEditorPage = (function () {
 		// ======= 9/ Inspector =======
 		// ============================
 
-		// The key editor last drawn: the key it edits and what its fields hold.
-		let drawnMapping = null;
-
-		/**
-		 * What was chosen and typed in the key editor but not applied, when it was
-		 * drawn for this key of this document, else null. A redraw (a message,
-		 * another palette block) must not lose it.
-		 */
-		function keptDraft(of) {
-			const same = drawnMapping && drawnMapping.of.every((part, index) => part === of[index]);
-			return same ? drawnMapping.read() : null;
-		}
-
 		function mappingEditor(code) {
-			const of = [doc(), code, state.layer, state.platform];
-			const draft = keptDraft(of);
+			const draft = view.keyDraft([doc(), code, state.layer, state.platform]);
 			const found = currentMapping(code);
 			const mapping = found ? found.mapping : null;
-			let kind = mapping ? LayoutEditorModel.kindOf(mapping) : 'none';
+			let kind = draft.kind || (mapping ? LayoutEditorModel.kindOf(mapping) : 'none');
 			const area = el('div', { class: 'le-mapping-fields' });
 			const deadOptions = (doc().dead_keys || []).map((d) => [d.id, d.name || d.id]);
 			const actionOptions = Object.keys(data.actions).map((id) => [id, actionLabel(id)]);
@@ -3536,17 +3501,6 @@ var LayoutEditorPage = (function () {
 					id
 				])
 			);
-			if (draft) kind = draft.kind;
-			const controls = () => [
-				...Object.values(fields),
-				repeatOwnText,
-				magicTable,
-				magicOwnText,
-				...sendModifiers.map((label) => label.firstChild),
-				// The palette's two fields, drawn with the text field alone.
-				...area.querySelectorAll('#le-codepoint'),
-				...area.querySelectorAll('#le-locate')
-			];
 			function showFields() {
 				area.replaceChildren();
 				if (kind === 'text') area.append(fields.text, palette(fields.text));
@@ -3591,19 +3545,8 @@ var LayoutEditorPage = (function () {
 				}
 			}
 			showFields();
-			if (draft)
-				controls().forEach((control, index) => {
-					const held = draft.values[index];
-					if (typeof held === 'boolean') control.checked = held;
-					else control.value = held;
-				});
-			drawnMapping = {
-				of,
-				read: () => ({
-					kind,
-					values: controls().map((c) => (c.type === 'checkbox' ? c.checked : c.value))
-				})
-			};
+			const inputs = { ...fields, repeatOwnText, magicTable, magicOwnText };
+			draft.keep(() => kind, area, inputs, sendModifiers);
 			const kindSelect = select(
 				MAPPING_CHOICES.concat(CONTEXT_KINDS).map((choice) => [choice, tl(`kind.${choice}`)]),
 				kind,
@@ -4910,22 +4853,10 @@ var LayoutEditorPage = (function () {
 				);
 				return el('section', { class: 'le-panel', id: 'le-fill' }, parts);
 			}
-			// Kept in the state: a redraw, as after « No » to the confirmation, keeps them.
-			const source = select(
+			const [source, level] = view.fillSelects(
+				select,
 				state.fillSources.map((entry) => [entry.id, entry.name]),
-				state.fillSource,
-				(value) => {
-					state.fillSource = value;
-				},
-				{ id: 'le-fill-source' }
-			);
-			const level = select(
-				FILL_LEVELS.map((id) => [id, tl(`fill.level.${id}`)]),
-				state.fillLevel,
-				(value) => {
-					state.fillLevel = value;
-				},
-				{ id: 'le-fill-level' }
+				FILL_LEVELS.map((id) => [id, tl(`fill.level.${id}`)])
 			);
 			if (state.fillUnavailable)
 				parts.push(
@@ -5202,13 +5133,7 @@ var LayoutEditorPage = (function () {
 						{ class: 'le-rules', id: 'le-rules' },
 						current.rules.map((rule) =>
 							el('tr', {}, [
-								// A rule may be answered by another dead key instead of a text.
-								el('td', {
-									text:
-										rule.input_dead_key === undefined
-											? visible(rule.input)
-											: spokenMapping({ dead_key: rule.input_dead_key })
-								}),
+								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spokenMapping) }),
 								el('td', { text: rule.next ? `→ ${rule.next}` : visible(rule.text) }),
 								el(
 									'td',
