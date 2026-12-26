@@ -1068,6 +1068,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_fingerprint.ahk
 #Include unit/ai/servers/test_local_server_ports_ipv6.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_repeat.ahk
+#Include unit/ai/servers/local_models/test_local_server_fingerprint_order.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_boundaries.ahk
 #Include unit/ai/servers/test_local_server_queue_timer.ahk
 #Include unit/ai/servers/test_crash_orphan_cleanup.ahk
@@ -1371,6 +1372,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/prediction/test_parser.ahk
 #Include unit/ai/prediction/parser/test_parser_text_and_tokens.ahk
 #Include unit/ai/prediction/parser/test_parser_ties_and_sizes.ahk
+#Include unit/ai/prediction/parser/test_parser_alignment.ahk
 #Include unit/ai/prediction/parser/test_parser_typed_words_kept.ahk
 #Include unit/ai/prediction/test_parser_correction_start.ahk
 #Include unit/ai/prediction/parser/test_parser_correction_records.ahk
@@ -1587,6 +1589,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/actions/tone/test_tone_step_outcomes.ahk
 #Include unit/ai/actions/tone/test_tone_answer_outcomes.ahk
 #Include unit/ai/actions/tone/test_tone_step_edges.ahk
+#Include unit/ai/actions/tone/test_tone_wrapping_quotes.ahk
 #Include unit/ai/actions/test_vision.ahk
 #Include unit/ai/actions/test_vision_capture_custody.ahk
 #Include unit/ai/actions/test_vision_trigger_admission.ahk
