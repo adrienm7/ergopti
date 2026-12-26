@@ -1537,6 +1537,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-choices.cjs"],
 			"repro": "npm run test:mutation-import-wizard-choices"
+		},
+		{
+			"id": "mutation-remap-core",
+			"ordinal": 1234,
+			"name": "An imported remap is judged against the application rules, written as TOML and told apart from snippets.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-remap-core.cjs"],
+			"repro": "npm run test:mutation-remap-core"
 		}
 	]
 }
