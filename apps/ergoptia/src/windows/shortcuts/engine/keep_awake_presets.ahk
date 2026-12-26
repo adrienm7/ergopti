@@ -92,7 +92,7 @@ KeepAwakePresetInvalid(Preset) {
 		Threshold := _KeepAwakeField(Image, "threshold")
 		if !_KeepAwakeValidId(Id) || Seen.Has(Id) || !(ImageFile is String) || !RegExMatch(ImageFile, "^[A-Za-z0-9_\-]+\.png$")
 			|| !_KeepAwakeIsBool(_KeepAwakeField(Image, "enabled"))
-			|| (Image.Has("threshold") && (!IsNumber(Threshold) || Threshold <= 0 || Threshold > 1))
+			|| (Image.Has("threshold") && (!(Threshold is Number) || Threshold <= 0 || Threshold > 1))
 			|| (Image.Has("capture_scale") && !_KeepAwakeValidCaptureScale(Image["capture_scale"]))
 			return "preset_invalid_targets"
 		Seen[Id] := true
@@ -101,7 +101,7 @@ KeepAwakePresetInvalid(Preset) {
 		Id := _KeepAwakeField(Text, "id"), Variants := _KeepAwakeField(Text, "variants")
 		Distance := _KeepAwakeField(Text, "max_distance")
 		if !_KeepAwakeValidId(Id) || Seen.Has(Id) || !(Variants is Array) || Variants.Length = 0
-			|| !IsInteger(Distance) || Distance < 0 || !_KeepAwakeIsBool(_KeepAwakeField(Text, "enabled"))
+			|| !(Distance is Integer) || Distance < 0 || !_KeepAwakeIsBool(_KeepAwakeField(Text, "enabled"))
 			return "preset_invalid_targets"
 		for Variant in Variants {
 			if !(Variant is String) || Variant = ""
