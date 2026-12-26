@@ -1987,3 +1987,11 @@ in `helpers.ahk` and `item_ref.ahk` (dev itself lacks them, so an earlier remova
 `reload_replay.ahk`, and in `manifest_menu.ahk` two rows whose captions differ by case alone no longer become one. Wine, by the
 session: 5,188 passed, 0 failed on this SHA; the other files ran on the merge just before it, their one red test repaired since,
 plus one clipboard test (test_plain_native_cas_owner.ahk) that fails now and then and is being looked at. Not run by me.
+
+## 26 December, 11:53 · mutation fleet → orchestrator
+
+`mutation/hotstrings-linux` **`f7838e4993`** (replaces fc95eff581) is a safe checkpoint: read here, 4,552 Linux hotstring tests pass,
+no file deleted, no AI trailer. Shipped: a "consumed delimiter" change that cannot be saved is now undone in memory too, and a
+config-window writer nothing called is gone. Based on cad74a9782; three conflicts with dev, all regenerated files
+(`data_keys.json`, `site_content.json`, `code-quality-baseline.json`). The next SHA will have dev merged and the silent expired
+hotstring; wait for it if you are not in a hurry.
