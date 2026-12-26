@@ -240,7 +240,9 @@ test('the same inode on another device is not retired', (t) => {
 	const { directory, sign } = failSecond(t, (file) => {
 		const real = stat(file);
 		fs.lstatSync = (target, ...rest) =>
-			target === file ? { dev: real.dev + 1, ino: real.ino } : stat(target, ...rest);
+			target === file
+				? { dev: real.dev + 1, ino: real.ino, isSymbolicLink: () => false }
+				: stat(target, ...rest);
 	});
 	refuses(sign, 'Public archive command refused.');
 	fs.lstatSync = stat;

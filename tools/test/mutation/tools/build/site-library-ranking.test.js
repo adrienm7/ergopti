@@ -157,3 +157,21 @@ test('an error of a page script names it', () => {
 		);
 	}
 });
+
+test('another corpus than the page first one is ranked on request', () => {
+	const { defaultRanking } = load({
+		'corpora/second.js': `
+			LAYOUT_ANALYSIS_CORPORA[LAYOUT_ANALYSIS_RANKING && 'second'] = 'other ngrams';`
+	});
+	const ranking = defaultRanking('second');
+	assert.equal(JSON.parse(ranking.columns.key).corpus, 'second');
+	assert.equal(ranking.columns.metrics.asked[0].tables.prepared, 'other ngrams');
+	assert.equal(ranking.ids.join(), 'a,b');
+});
+
+test('a corpus the page does not list is refused by name', () => {
+	const { defaultRanking } = load();
+	assert.throws(() => defaultRanking('third'), {
+		message: 'site-library-ranking: no corpus third'
+	});
+});

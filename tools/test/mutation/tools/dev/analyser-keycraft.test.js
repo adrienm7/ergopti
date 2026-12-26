@@ -87,7 +87,8 @@ async function keycraft({
 	raw = RAW,
 	parts = () => ({ SFB: 1 }),
 	layouts = defaultLayouts,
-	reference = (name) => name !== '_own'
+	reference = (name) => name !== '_own',
+	requires = {}
 } = {}) {
 	const world = analyserWorld({
 		argv: ['--analyser=keycraft', '--keycraft=/exe', '--keycraft-data=/k', ...argv],
@@ -110,7 +111,8 @@ async function keycraft({
 			},
 			'../../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				corpusText: (corpus) => `counted ${corpus.id}`
-			}
+			},
+			...requires
 		}
 	});
 	await world.run();
@@ -254,4 +256,65 @@ test('keycraft refuses a missing tool or folder and reads its ranking strictly',
 		rank: (names) => ({ status: 0, stdout: csv(names.slice(1)) })
 	});
 	assert.deepEqual(missing.err, ['verify-analyser-scores: keycraft on txt: no row for Abc']);
+});
+
+test('only the .klf files are keycraft layouts, read from its data folder', async () => {
+	const read = [];
+	const requires = {
+		'../../build/import-keycraft-layouts.cjs': {
+			readKlf: (file) => {
+				read.push(file);
+				return KLF[
+					file
+						.split('/')
+						.at(-1)
+						.replace(/\.klf$/i, '')
+				];
+			},
+			isReference: (name) => name !== '_own'
+		}
+	};
+	const world = await keycraft({
+		files: { ...FILES, '/k/data/layouts/zed.klf.bak': '' },
+		requires
+	});
+	assert.deepEqual(world.err, []);
+	assert.deepEqual(
+		read,
+		['Abc.KLF', 'angle.klf', 'col.klf', 'ortho.klf', 'thumb.klf', 'zed.klf'].map(
+			(file) => `/k/data/layouts/${file}`
+		)
+	);
+});
+
+test('the ranking is read from its header on, also when it comes first', async () => {
+	const bare = (names) => ({ status: 0, stdout: csv(names, (lines) => lines.slice(2)) });
+	assert.deepEqual((await keycraft({ rank: bare })).err, []);
+	// A line before the header that names a layout is no ranking of it.
+	const early = (names) => ({
+		status: 0,
+		stdout: csv(
+			names.filter((name) => name !== 'zed'),
+			(lines) => ['1,zed,"",1,1', ...lines]
+		)
+	});
+	const world = await keycraft({ rank: early });
+	assert.equal(world.err.length, 1);
+	assert.match(world.err[0], /zed/);
+});
+
+// « İ » is one character whose lower case is an « i » and a combining dot.
+test('a key whose lower case only starts with an ASCII letter is refused', async () => {
+	const layouts = () =>
+		defaultLayouts().map((layout) => ({ ...layout, rows: { ...layout.rows, KeyQ: ['İ'] } }));
+	const world = await keycraft({ layouts });
+	assert.deepEqual(world.err, [
+		'verify-analyser-scores: keycraft: qwerty is not ASCII on its letter rows'
+	]);
+});
+
+test('two trigrams of the same ends add up in one skipgram', async () => {
+	const world = await keycraft({ raw: { trigrams: { abc: 2, axc: 3 } } });
+	const written = JSON.parse(world.files.get('/tmp/t1/data/corpus/list.txt.json'));
+	assert.deepEqual([written.Skipgrams, written.TotalSkipgramsCount], [{ ac: 5 }, 5]);
 });

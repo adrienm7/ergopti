@@ -218,3 +218,46 @@ test('a window over the spring clock change keeps every calendar day', (t) => {
 	const dates = Object.keys(run.apps.metrics_manifest);
 	assert.deepEqual([dates[0], dates.at(-1)], ['2026-03-27', '2026-04-05']);
 });
+
+// The default end is a date without a time, which is local midnight: counting
+// back from it over the spring clock change would skip a day.
+test('a window ending at local midnight keeps every calendar day', (t) => {
+	const zone = process.env.TZ;
+	t.after(() => {
+		if (zone === undefined) delete process.env.TZ;
+		else process.env.TZ = zone;
+	});
+	process.env.TZ = 'Europe/Paris';
+	const run = generate({ end: 'Sun Apr 05 2026', days: '10' });
+	const dates = Object.keys(run.apps.metrics_manifest);
+	assert.deepEqual([dates[0], dates.at(-1)], ['2026-03-27', '2026-04-05']);
+});
+
+test('a probability excludes its own value, so zero never happens', () => {
+	const { exports } = generate(
+		{ end: '2026-01-10', days: '2' },
+		undefined,
+		`;module.exports = {
+			chance,
+			// The generator state whose next draw is exactly zero.
+			zeroNext: () => {
+				const mod = BigInt(LCG_MODULUS);
+				let [a, b, x, y] = [BigInt(LCG_MULTIPLIER) % mod, mod, 1n, 0n];
+				while (b) [a, b, x, y] = [b, a % b, y, x - (a / b) * y];
+				_lcg_state = Number((((-BigInt(LCG_INCREMENT) * x) % mod) + mod) % mod);
+			}
+		};`
+	);
+	exports.zeroNext();
+	assert.equal(exports.chance(0), false);
+});
+
+test('an hour in which nothing is typed has no hourly entry', () => {
+	const { exports } = generate(
+		{ end: '2026-01-10', days: '2' },
+		undefined,
+		';module.exports = { build_app_day, APP_SPECS };'
+	);
+	const day = exports.build_app_day(exports.APP_SPECS[0], 0, 100, 0.05, 0.1, 0.1, 0.5);
+	assert.deepEqual(Object.keys(day.hourly), []);
+});
