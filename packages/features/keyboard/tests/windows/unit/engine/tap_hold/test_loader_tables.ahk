@@ -23,17 +23,19 @@
 
 ; Reads a table from a private shared folder.
 ; @param Files {Map} File name under tap_hold\data -> its text.
-; @returns {Object} Value (what Read gave), Error (why it threw), Lines (the log) and Root.
+; @returns {Object} Value (what Read gave), Threw, Error (the message it threw), Lines (the log) and Root.
 _THLO_ReadFrom(Files, Read) {
 	global _SharedDir
 	Kept := _SharedDir
-	Seen := { Value: 0, Error: "", Lines: [], Root: _THLO_SharedWith("empty.toml", "`n") }
+	Seen := { Value: 0, Threw: false, Error: "", Lines: [], Root: _THLO_SharedWith("empty.toml", "`n") }
 	for Name, Text in Files
 		AssertEqual(1, FSWriteDurable(Seen.Root . "\tap_hold\data\" . Name, Text))
 	Run() {
 		try Seen.Value := Read.Call()
-		catch as Err
+		catch as Err {
+			Seen.Threw := true
 			Seen.Error := Err.Message
+		}
 	}
 	try {
 		_SharedDir := Seen.Root
@@ -191,9 +193,11 @@ _THLO_DanceSpecOfAFile() {
 	AssertEqual(TapDanceMaxCount(), Shipped["max"])
 	AssertTrue(Shipped["superseded_by"]["copy"].Has("cut"))
 	Bare := _THLO_ReadFrom(Map("shared_file.toml", "[other]`na = 1`n"), _TapHoldReadDanceSpec)
+	AssertTrue(Bare.Threw, "no dance is counted without its table")
 	AssertEqual("'shared_file.toml' declares no [tap_dance].", Bare.Error)
 	NoTable := _THLO_ReadFrom(Map("shared_file.toml", "[tap_dance]`nmax_tap_count = 3`nat_once_keys = []`nrisky_keys = []`n"),
 		_TapHoldReadDanceSpec)
+	AssertTrue(NoTable.Threw, "nor without the superseded actions")
 	AssertEqual("[tap_dance] superseded_by is a table of actions.", NoTable.Error)
 	AssertFalse(ParseTomlFile(_SharedDir . "\tap_hold\data\shared_file.toml")["tap_dance"].Has("superseded_by"),
 		"the parsed file other readers share stays as it was read")
@@ -260,7 +264,7 @@ Test("tap-hold loader: the one-shot Shift gives the shipped results", () => _THL
 _THLO_OneShotWithoutItsFile() {
 	global _SharedDir, _TapHoldOneShotCache
 	Seen := _THLO_ReadFrom(Map(), TapHoldOneShotResult.Bind("★", "★"))
-	AssertEqual("", Seen.Error)
+	AssertFalse(Seen.Threw, "a missing file stops nothing")
 	AssertEqual("", Seen.Value, "the magic key has no result either")
 	AssertEqual("★", TapHoldOneShotEndKeys("★"))
 	Errors := _THLO_Of(Seen.Lines, "ERROR")
