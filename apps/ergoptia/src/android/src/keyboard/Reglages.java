@@ -287,13 +287,53 @@ public final class Reglages
 		b.putString("mode", mode.name());
 	}
 
+	/** Before Android 13; later versions ask `Back` instead. */
 	@Override
 	public void onBackPressed() {
-		if (page == APPS && only != null) {
-			only = null;
-			show(APPS);
-		} else if (!wide && page != MENU) show(MENU);
+		if (inside()) up();
 		else super.onBackPressed();
+	}
+
+	/** Whether Back stays in the settings, rather than returning to the application before. */
+	private boolean inside() {
+		return (page == APPS && only != null) || (!wide && page != MENU);
+	}
+
+	/** One level up: from one application to all of them, from a page to the menu. */
+	private void up() {
+		boolean one = page == APPS && only != null;
+		only = null;
+		show(one ? APPS : MENU);
+	}
+
+	private Back back;
+
+	/** Takes the gesture of Back only where it has something to do, so that Android can show where it leads elsewhere. */
+	private void takeBack() {
+		if (android.os.Build.VERSION.SDK_INT < 33) return;
+		if (back == null) back = new Back();
+		back.take(inside());
+	}
+
+	/** Apart, since older versions do not know this class. */
+	private final class Back implements android.window.OnBackInvokedCallback {
+
+		private boolean taken;
+
+		void take(boolean on) {
+			if (on == taken) return;
+			taken = on;
+			if (on) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+				android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+				this
+			);
+			else getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(this);
+		}
+
+		@Override
+		public void onBackInvoked() {
+			up();
+		}
 	}
 
 	private String label() {
@@ -321,6 +361,7 @@ public final class Reglages
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
 		page = i;
+		takeBack();
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
