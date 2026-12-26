@@ -59,6 +59,36 @@ _FPU_Asked(Home) {
 }
 Test("Foreign purge: this computer's copies go once, and the open pages drop theirs (foreign-purge)", Dashboard_Run.Bind(_FPU_Driver))
 
+; The lists survive a full disk and a cleaned temporary folder.
+_FPU_ListsLost(Home) {
+	Lists := _FPU_Lists(Home), Device := Keystats.device_id
+	Keystats.device_id := "me"
+	try {
+		Dashboard_Window(Home, "typing")
+		; It can be read, not replaced
+		FileAppend("", Lists[2]), Held := FileOpen(Lists[2], "r-d")
+		_FPU_Read(Home, "other 1`n")
+		AssertEqual("canceled ok ok", _FPU_Asked(Home) . " " . _FPU_Asked(Home) . " " . _FPU_Asked(Home), "a list that cannot be written does not start it again")
+		AssertEqual('{"type":"history_deleted"}', Dashboard_Posts(Home), "the page is told once")
+		Held.Close()
+		AssertEqual("ok", _FPU_Asked(Home))
+		AssertEqual("other 1`n", FileRead(Lists[2], "UTF-8"), "it is written once it can be")
+		FSDelete(Lists[1])
+		AssertEqual("ok", _FPU_Asked(Home), "an empty list holds no purge")
+		AssertEqual("other 1`n", FileRead(Lists[2], "UTF-8"), "what was dealt with is not forgotten")
+		_FPU_Read(Home, "other 2`n")
+		AssertEqual("canceled", _FPU_Asked(Home))
+		AssertEqual("other 1`nother 2`n", FileRead(Lists[2], "UTF-8"))
+	} finally {
+		Keystats.device_id := Device
+		if IsSet(Held)
+			Held.Close()
+		for Path in Lists
+			FSDelete(Path)
+	}
+}
+Test("Foreign purge: a lost or refused list starts nothing again (foreign-purge)", Dashboard_Run.Bind(_FPU_ListsLost))
+
 ; The purge of another device, as its ledger holds it.
 _FPU_Tombstone() {
 	return ReaderLedger_Batch("2026-01-02", ReaderLedger_Insert("events_system", "device_id", "dev-two", "id", 3, "ts", "2026-01-02 10:00:00.000",

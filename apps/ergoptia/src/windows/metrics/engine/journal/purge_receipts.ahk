@@ -38,19 +38,26 @@ KLPF_ReadPurgeList(metrics_dir, Kind) {
 ; @param metrics_dir {String} The store a worker has just read.
 ; @returns {Boolean} True when there was one.
 KL_FinishForeignPurges(metrics_dir) {
-	Applied := KLPF_ReadPurgeList(metrics_dir, "read"), Known := KLPF_ReadPurgeList(metrics_dir, "done")
-	if Applied == Known
-		return false
-	Found := false
-	for Line in StrSplit(RTrim(Applied, "`n"), "`n")
+	; The purges of this run, by list: one that cannot be written down would otherwise be
+	; found again by the read its own removal starts, without end.
+	static Seen := Map()
+	List := KLPF_PurgeListPath(metrics_dir, "done"), Done := KLPF_ReadPurgeList(metrics_dir, "done")
+	Written := Done, Found := false
+	for Line in StrSplit(KLPF_ReadPurgeList(metrics_dir, "read"), "`n") {
+		if Line == "" || InStr("`n" . Done, "`n" . Line . "`n", true)
+			continue
+		Written .= Line . "`n"
 		; This device's own purges were dealt with when their row was stored
-		if !InStr("`n" . Known, "`n" . Line . "`n", true) && InStr(Line, Keystats.device_id . " ", true) != 1
+		if !Seen.Has(List . "`n" . Line) && InStr(Line, Keystats.device_id . " ", true) != 1
 			Found := true
+		Seen[List . "`n" . Line] := true
+	}
 	if Found {
 		LoggerInfo("Keystats", "A metrics purge asked on another device was read; this computer's saved copies are removed.")
 		KL_DropPurgedCopies(metrics_dir, true)
 	}
-	if !KLPF_WriteAtomic(KLPF_PurgeListPath(metrics_dir, "done"), Applied)
-		LoggerWarn("Keystats", "The purges that are dealt with could not be written down; the copies are removed again later.")
+	; Only added to: a list that was lost must not make the others forgotten
+	if !(Written == Done) && !KLPF_WriteAtomic(List, Written)
+		LoggerWarn("Keystats", "The purges that are dealt with could not be written down; the copies are removed again after the next start.")
 	return Found
 }
