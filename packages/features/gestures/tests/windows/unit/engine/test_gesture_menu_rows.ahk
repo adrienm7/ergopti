@@ -116,6 +116,20 @@ _GMNR_SingleSlot() {
 	AssertEqual(1, Modes[1]["checked"], "x1 is checked")
 	AssertEqual(0, Modes[2]["checked"], "incremental is not")
 }
+_GMNR_DefaultStep() {
+	Default := ManifestDefaultFor("gestures.sensitivities.swipe_3_left")
+	Wanted := Format("{:.1f}", Default) . " " . t("menu.gestures.default_sensitivity")
+	Found := false
+	for Row in _GES_SwipeSlotItems("swipe_3_left", (*) => 0, true)[4]["items"] {
+		if Row.Get("label", "") == Wanted
+			Found := true
+		if Row.Get("checked", 0)
+			AssertEqual(1, Row["checked"], "a checked step carries the menu's own tick")
+	}
+	AssertTrue(Found, "the default step reads " . Wanted)
+}
+Test("gestures menu: the default step is named after its value", () => _GSSM_With(_GMNR_DefaultStep))
+
 Test("gestures menu: an x1 slot checks its own mode", () => _GSSM_With(_GMNR_SingleSlot))
 
 ; A slot with no configured step says so and checks none.
@@ -211,6 +225,28 @@ _GMNR_Claims() {
 	AssertThrows(() => _GES_ScopeState(0, 0, [_GMNR_Row("llm", "tap_4", "copy")]),
 		"a row of another section is never taken for a slot")
 }
+
+; A slot row is applied to the assignments alone: it needs no feature setting.
+_GMNR_SlotRowAssigns() {
+	global GestureAssignments, GestureActionParameters
+	SavedParameters := GestureActionParameters
+	_GMNR_With(Map("gestures", Map("enabled", true)), Map("tap_4", "none"), () => (
+		_GES_ScopeState(0, 0, [_GMNR_Row("gestures", "tap_4", "copy")]).Call(),
+		AssertEqual("copy", GestureAssignments["tap_4"], "the next gesture runs the row")))
+	GestureActionParameters := SavedParameters
+}
+Test("gestures scope: a slot row changes the assignment", _GMNR_SlotRowAssigns)
+
+; The bound action's own parameter is read from this slot's binding.
+_GMNR_ParameterInLabel() {
+	global GestureActionParameters
+	Saved := GestureActionParameters
+	GestureActionParameters := Map("gesture__tap_3__open_url", "https://example.com/bound")
+	try _GMNR_With(Map("gestures", Map("enabled", true)), Map("tap_3", "open_url"), () =>
+		AssertContains(_GES_SlotRow("tap_3")["label"], "https://example.com/bound"))
+	finally GestureActionParameters := Saved
+}
+Test("gestures menu: a slot row names what its action opens", _GMNR_ParameterInLabel)
 Test("gestures scope: only its own slot rows are assignments", _GMNR_Claims)
 
 ; A refused write rebuilds nothing; a refused rebuild is logged under Gestures.
@@ -220,7 +256,8 @@ _GMNR_Receipts() {
 	SavedConfig := ConfigurationFile, SavedFeatures := Features
 	SavedAssignments := GestureAssignments.Clone(), SavedParameters := GestureActionParameters
 	Rebuilds := []
-	Fixture.options["touchpad"] := (*) => true
+	Followed := []
+	Fixture.options["touchpad"] := (On) => Followed.Push(On)
 	Fixture.options["rebuild"] := () => (Rebuilds.Push(1), 0)
 	try {
 		ConfigurationFile := Fixture.path, Features := ManifestBuildFeaturesMap()
@@ -229,11 +266,13 @@ _GMNR_Receipts() {
 		_GMNU_Logged(() => Receipt["refused"] := _GES_ApplyScope("recommended", Fixture.options))
 		AssertEqual("refused", Receipt["refused"]["status"])
 		AssertEqual(0, Rebuilds.Length, "a refused scope rebuilds nothing")
+		Features["gestures"]["enabled"] := !ManifestRecommendedFor("gestures.enabled")
 		Fixture.options["backup"] := FSWriteCreateDurable
 		Fixture.options["stamp"] := "second"
 		Log := _GMNU_Logged(() => Receipt["done"] := _GES_ApplyScope("recommended", Fixture.options))
 		AssertEqual("committed", Receipt["done"]["status"])
 		AssertEqual(1, Rebuilds.Length)
+		AssertEqual(1, Followed.Length, "the reader given with the scope follows the flipped switch")
 		AssertContains(Log, "Gestures scope 'recommended' applied live")
 		AssertContains(Log, "[Gestures] The setting changed live, but the tray rebuild was refused")
 	} finally {
