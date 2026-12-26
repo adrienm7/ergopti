@@ -231,6 +231,7 @@ local function load_subject()
 				local canvas = build_canvas(fx, frame)
 				if fx.on_canvas then
 					local replaced = fx.on_canvas(canvas, #fx.canvases + 1)
+					if replaced == "nil" then return nil end
 					if replaced ~= nil then
 						return answer(replaced, "canvas construction")
 					end
