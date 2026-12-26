@@ -2354,6 +2354,8 @@ _SR_TreeQuiesceNative(Claim, TerminateTree, WaitForExit := true) {
 			if TerminateTree && !assigned {
 				process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
 					: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
+				if process_diagnostic != ""
+					errors.Push(process_diagnostic)
 			} else {
 				process_exited := _SR_TreeProcessHasExited(process_handle,
 					&process_diagnostic)
@@ -2756,8 +2758,6 @@ _SR_TreePoll(ApplyTimer := 0) {
 					claim := _SR_TreeClaimTaskLocked(state, true, false)
 					if IsObject(claim)
 						claim["NativeErrors"].Push(wait_diagnostic)
-				} else {
-					continue
 				}
 			}
 

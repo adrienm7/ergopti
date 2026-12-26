@@ -206,6 +206,7 @@ _USTX_CreateProcessCancellationCannotOrphanSuspendedChild(BeforeCleanupFn := uns
 			else
 				throw CleanupErr
 		} finally {
+			SetTimer(_Updater_RebuildMenu, 0)
 			_UpdaterSwapOwner := SavedSwapOwner
 			_UpdaterExitIntent := SavedExitIntent
 			_UpdaterExitInvocation := SavedExitInvocation

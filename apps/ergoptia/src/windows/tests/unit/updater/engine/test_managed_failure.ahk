@@ -111,7 +111,7 @@ _UMF_ReceiptObserver() {
 	Receipt := Map("backend", "dotnet", "stage", "file_write", "native_errno", "112")
 	try {
 		_UpdaterInstallObserver := (Phase, Reason, NativeReceipt) => Calls.Push(NativeReceipt)
-		Assert(_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", Receipt))
+		Assert(_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", , Receipt))
 		AssertEqual(1, Calls.Length, "one terminal observer owns one native receipt")
 		Assert(Calls[1] == Receipt, "the actual typed receipt must reach Versions unchanged")
 		AssertEqual(0, _UpdaterInstallObserver, "terminal observation retires the old phase observer")
@@ -123,20 +123,21 @@ Test("Updater managed failure: actual receipt survives native observer (updater-
 	_UMF_ReceiptObserver)
 
 _UMF_ObserverIdentitySurvivesNewRequest() {
-	global _UpdaterInstallObserver
-	Saved := _UpdaterInstallObserver
+	global _UpdaterInstallObserver, _UpdaterInstallObserverEpoch
+	Saved := _UpdaterInstallObserver, SavedEpoch := _UpdaterInstallObserverEpoch
 	Calls := []
 	OldObserver := (Phase, Reason, Receipt) => Calls.Push("old")
 	NewObserver := (Phase, Reason, Receipt) => Calls.Push("new")
 	try {
-		_UpdaterInstallObserver := NewObserver
-		Assert(_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download",
-			Map("backend", "dotnet", "stage", "connect"), OldObserver))
-		AssertEqual(1, Calls.Length, "only the captured failed request observer is notified")
-		AssertEqual("old", Calls[1], "old completion cannot borrow a newer observer")
+		_UpdaterInstallObserver := OldObserver
+		Old := _Updater_CaptureInstallObservation()
+		_UpdaterInstallObserver := NewObserver, _UpdaterInstallObserverEpoch += 1
+		AssertFalse(_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download",
+			Old, Map("backend", "dotnet", "stage", "connect")))
+		AssertEqual(0, Calls.Length, "old completion cannot borrow a newer observer")
 		Assert(_UpdaterInstallObserver == NewObserver, "old terminal cannot clear newer Versions operation")
 	} finally {
-		_UpdaterInstallObserver := Saved
+		_UpdaterInstallObserver := Saved, _UpdaterInstallObserverEpoch := SavedEpoch
 	}
 }
 Test("Updater managed failure: exact observer identity survives retirement (updater-managed-failure)",
@@ -361,6 +362,7 @@ _UMF_RetryReservationCannotRetireSuccessor() {
 		Assert(!_Updater_RetireManagedFailure(Old), "exact retirement must reject foreign current owner")
 		Assert(_UpdaterManagedFailureOwner == Successor)
 	} finally {
+		SetTimer(_Updater_RebuildMenu, 0)
 		_UpdaterManagedFailureOwner := Saved[1]
 		_UpdaterSelfUpdateEpoch := Saved[2]
 		_UpdaterDownloadInProgress := Saved[3]

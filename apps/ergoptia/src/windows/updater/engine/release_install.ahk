@@ -141,10 +141,8 @@ ReleaseInstall_Start(Tag, Channel, Deps) {
 		try LoggerError("ReleaseInstall", "The update path raised for {1}: {2}.", Tag, Err.Message)
 	if Started
 		return true
-	; The update path may already have reported why through the observer.
-	if (_ReleaseInstallTag == Tag && ObjPtr(_ReleaseInstallCurrent) == ObjPtr(Current))
-		_ReleaseInstall_Fail(Deps, Tag, "download", BackupPath, Current)
-	return false
+	; Tells nothing when the update path already reported why through the observer.
+	return _ReleaseInstall_Fail(Deps, Tag, "download", BackupPath, Current)
 }
 
 ; Whether an install from the Versions window runs.
@@ -169,8 +167,6 @@ _ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := "", FailureRe
 		return false
 	if Phase == "failed" {
 		StageOwner := Deps.Has("failure_stage_owner") ? Deps["failure_stage_owner"].Call(Current["release"]) : 0
-		if !_ReleaseInstall_OwnerCurrent(Current, Tag)
-			return false
 		Known := false
 		for _, Key in RELEASE_INSTALL_REASONS
 			if StrCompare(Key, ReasonKey, true) == 0
@@ -183,12 +179,9 @@ _ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := "", FailureRe
 		} finally Critical(PreviousCritical)
 		try LoggerError("ReleaseInstall", "Install of {1} stopped: {2}.", Tag,
 			Known ? ReasonKey : RELEASE_INSTALL_REASONS["unexpected"])
-		if !_ReleaseInstall_OwnerCurrent(Current, "")
-			return false
 		Message := Map("tag", Tag, "phase", "failed", "backup_path", BackupPath,
 			"reason_key", Known ? ReasonKey : RELEASE_INSTALL_REASONS["unexpected"])
 		if !_ReleaseInstall_ManagedFailure(Current, Message, FailureReceipt, StageOwner)
-			|| !_ReleaseInstall_OwnerCurrent(Current, "")
 			return false
 		_ReleaseInstall_Report(Deps, Message)
 		return true
@@ -202,11 +195,9 @@ _ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := "", FailureRe
 	return true
 }
 
-_ReleaseInstall_Fail(Deps, Tag, Reason, BackupPath, Expected := 0) {
-	global _ReleaseInstallTag, RELEASE_INSTALL_REASONS, _ReleaseInstallCurrent
-	Current := IsObject(Expected) ? Expected : _ReleaseInstallCurrent
-	if !_ReleaseInstall_OwnerCurrent(Current, Tag)
-		return false
+; Ends the install with one of the reasons above; the refusal's answer is false.
+_ReleaseInstall_Fail(Deps, Tag, Reason, BackupPath, Current) {
+	global _ReleaseInstallTag, RELEASE_INSTALL_REASONS
 	PreviousCritical := Critical("On")
 	try {
 		if !_ReleaseInstall_OwnerCurrent(Current, Tag)
@@ -214,29 +205,24 @@ _ReleaseInstall_Fail(Deps, Tag, Reason, BackupPath, Expected := 0) {
 		_ReleaseInstallTag := ""
 	} finally Critical(PreviousCritical)
 	try LoggerError("ReleaseInstall", "Install of {1} stopped: {2}.", Tag, RELEASE_INSTALL_REASONS[Reason])
-	if !_ReleaseInstall_OwnerCurrent(Current, "")
-		return false
 	Message := Map("tag", Tag, "phase", "failed", "reason_key", RELEASE_INSTALL_REASONS[Reason])
 	if BackupPath != ""
 		Message["backup_path"] := BackupPath
-	if !_ReleaseInstall_ManagedFailure(Current, Message, 0) || !_ReleaseInstall_OwnerCurrent(Current, "")
-		return false
-	_ReleaseInstall_Report(Deps, Message)
+	if _ReleaseInstall_ManagedFailure(Current, Message, 0)
+		_ReleaseInstall_Report(Deps, Message)
 	return false
 }
 
 ; Retain only the captured transaction/terminal epoch across capability probes.
 _ReleaseInstall_ManagedFailure(Current, Message, Receipt, StageOwner := 0) {
 	global _ReleaseInstallTerminal, _ReleaseInstallFailureEpoch, RELEASE_INSTALL_REASONS
-	if !_ReleaseInstall_OwnerCurrent(Current, "")
-		return false
 	Deps := Current["deps"]
-	if Message["reason_key"] != RELEASE_INSTALL_REASONS["download"] || !Deps.Has("failure_classify")
-		return true
 	PreviousCritical := Critical("On")
 	try {
 		if !_ReleaseInstall_OwnerCurrent(Current, "")
 			return false
+		if Message["reason_key"] != RELEASE_INSTALL_REASONS["download"] || !Deps.Has("failure_classify")
+			return true
 		ExpectedEpoch := ++_ReleaseInstallFailureEpoch
 		Current["epoch"] := ExpectedEpoch
 		Current["receipt"] := Receipt is Map ? Receipt : Map()
@@ -248,16 +234,15 @@ _ReleaseInstall_ManagedFailure(Current, Message, Receipt, StageOwner := 0) {
 	catch {
 		PreviousCritical := Critical("On")
 		try {
-			if _ReleaseInstallTerminal == Current && Current["epoch"] == ExpectedEpoch
+			if _ReleaseInstallTerminal == Current
 				_ReleaseInstallTerminal := 0
 		} finally Critical(PreviousCritical)
 		try LoggerError("ReleaseInstall", "Managed-network capability inspection failed; no failure actions admitted.")
-		return _ReleaseInstall_OwnerCurrent(Current, "") && _ReleaseInstallTerminal == 0
+		return _ReleaseInstall_OwnerCurrent(Current, "")
 	}
 	PreviousCritical := Critical("On")
 	try {
 		if !_ReleaseInstall_OwnerCurrent(Current, "") || _ReleaseInstallTerminal != Current
-			|| Current["epoch"] != ExpectedEpoch
 			return false
 		Current["failure_report"] := Report
 		Message["managed_failure"] := true
@@ -269,15 +254,13 @@ _ReleaseInstall_ManagedFailure(Current, Message, Receipt, StageOwner := 0) {
 }
 
 _ReleaseInstall_FailureCurrent(Current) {
-	global _ReleaseInstallTerminal, _ReleaseInstallTag
-	if !_ReleaseInstall_OwnerCurrent(Current, "") || !IsObject(_ReleaseInstallTerminal) || ObjPtr(_ReleaseInstallTerminal) != ObjPtr(Current)
-		|| _ReleaseInstallTag != ""
+	global _ReleaseInstallTerminal
+	if !_ReleaseInstall_OwnerCurrent(Current, "") || _ReleaseInstallTerminal != Current
 		return false
 	Deps := Current["deps"]
 	Admitted := Deps.Has("failure_current") && Deps["failure_current"].Call(Current) == true
 		&& Deps["blocked"].Call() == "" && !Deps["busy"].Call()
-	return Admitted && _ReleaseInstall_OwnerCurrent(Current, "") && IsObject(_ReleaseInstallTerminal) && ObjPtr(_ReleaseInstallTerminal) == ObjPtr(Current)
-		&& _ReleaseInstallTag == ""
+	return Admitted && _ReleaseInstall_OwnerCurrent(Current, "") && _ReleaseInstallTerminal == Current
 }
 
 ; Exact terminal IDs are necessary but do not replace fresh native admission.
@@ -317,7 +300,7 @@ _ReleaseInstall_Retry(Previous) {
 	catch {
 		try LoggerError("ReleaseInstall", "The retained native retry refused before dispatch.")
 	}
-	if !Started && _ReleaseInstallTag == Tag && ObjPtr(_ReleaseInstallCurrent) == ObjPtr(Current)
+	if !Started
 		_ReleaseInstall_Fail(Deps, Tag, "download", BackupPath, Current)
 	return Started
 }

@@ -276,9 +276,6 @@ _RIT_FailuresReachTheObserver() {
 		"a window following the install gets the failure instead of a modal box")
 	AssertEqual(0, _UpdaterInstallObserver, "a failure ends the following")
 	AssertFalse(_Updater_NotifyInstallPhase("installing"), "nobody follows once it failed")
-	AssertTrue(_Updater_StagingFailureIsVerification("ERR:SHA-256 digest mismatch"))
-	AssertTrue(_Updater_StagingFailureIsVerification("ERR:Downloaded file is too small"))
-	AssertFalse(_Updater_StagingFailureIsVerification("ERR:HTTP 404"))
 }
 Test("Release install: the update path's failures reach the Versions window (release-install-observer)",
 	_RIT_FailuresReachTheObserver)

@@ -13,7 +13,7 @@
 
 _USOTP_SchedulerEntryPoints() {
 	return ["_Updater_ScheduleDecision", "_Updater_RecordBackgroundCheck", "Updater_BackgroundTick",
-		"_Updater_ReevaluateAfterWake", "_Updater_RearmBackgroundOwner", "_Updater_CheckState"]
+		"_Updater_ReevaluateAfterWake", "_Updater_ArmBackgroundOwner", "_Updater_CheckState"]
 }
 
 _USOTP_NoDriverFileOutsideTheUpdaterReachesTheScheduler() {
