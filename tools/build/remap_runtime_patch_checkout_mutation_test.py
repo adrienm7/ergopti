@@ -200,6 +200,13 @@ class Refused(Checkout):
                 shutil.rmtree(self.root)
                 copy.rename(self.root)
 
+    def test_a_missing_folder_git_status_was_told_to_overlook(self):
+        folder = Path(TOOL).parent
+        listed = git(self.root, "ls-files", "--", str(folder)).split()
+        git(self.root, "update-index", "--skip-worktree", *listed)
+        shutil.rmtree(self.root / folder)
+        self.refused("unsafe_path", "Source ancestor is unavailable")
+
     def test_content_git_status_was_told_to_overlook(self):
         self.hide(NOTE)
         (self.root / NOTE).write_bytes(b"other\n")
