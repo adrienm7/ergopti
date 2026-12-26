@@ -1,5 +1,6 @@
+// tools/test/support/metrics-data-page.cjs
+
 /**
- * tools/test/support/metrics-data-page.cjs
  * ==============================================================================
  * MODULE: Typing Metrics Data Page Fixture
  * DESCRIPTION:

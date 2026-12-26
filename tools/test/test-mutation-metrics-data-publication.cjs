@@ -1,5 +1,6 @@
+// tools/test/test-mutation-metrics-data-publication.cjs
+
 /**
- * tools/test/test-mutation-metrics-data-publication.cjs
  * ==============================================================================
  * MODULE: Typing Metrics Publication And Scope
  * DESCRIPTION:
