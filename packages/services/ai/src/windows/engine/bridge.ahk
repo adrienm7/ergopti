@@ -2106,7 +2106,7 @@ LLM_Bridge_ResetPredictions() {
 		_LLM_Bridge_ClearBuffer()
 	if !LLM_Bridge_HasActivePredictionWork()
 		return
-	try LoggerDebug("LLM.tt", "ResetPredictions: cancelling generation + hiding any tooltip.")
+	try LoggerDebug("LLM.tt", "ResetPredictions: canceling generation + hiding any tooltip.")
 	; Timings only: the surface is about to be hidden, so the full re-render the
 	; old call performed here was painted and thrown away in the same breath.
 	try LLM_Tooltip_MarkChainTimingOnly(A_TickCount)
@@ -2147,7 +2147,7 @@ LLM_Bridge_OnPointerActivity(reason := "?") {
 LLM_Bridge_OnUserActivity(Activity := "?") {
 	if !LLM_Bridge_HasActivePredictionWork()
 		return false
-	try LoggerDebug("LLM.tt", "DISMISS: user activity ({1}) — cancelling in-progress generation + tooltip.", Activity)
+	try LoggerDebug("LLM.tt", "DISMISS: user activity ({1}) — canceling in-progress generation + tooltip.", Activity)
 	try LLM_Tooltip_MarkChainTimingOnly(A_TickCount)
 	LLM_Engine_StopGeneration()
 	if ((IsSet(LLM_Tooltip_IsVisible) && LLM_Tooltip_IsVisible())

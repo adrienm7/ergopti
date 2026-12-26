@@ -2493,7 +2493,7 @@ _MR_RenderGreyedStandIn(ResultMenu, Item, ManifestKey, ResolvedLabel := unset) {
 	I18nKey := _MR_Get(Item, "i18n")
 	ReasonKey := _MR_Get(Item, "reason_key")
 	if (I18nKey == "" or ReasonKey == "") {
-		try LoggerError("MenuRenderer", "Greyed row '{1}' in '{2}' lacks its label or reason — not drawn.",
+		try LoggerError("MenuRenderer", "Grayed row '{1}' in '{2}' lacks its label or reason — not drawn.",
 			_MR_Get(Item, "id"), ManifestKey)
 		return 0
 	}

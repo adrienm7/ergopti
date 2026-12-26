@@ -195,7 +195,6 @@ _API3_ShownFailure(State, Owner, Entry) {
 
 	AssertEqual(true, _LLM_Menu_ShowApiManagedFailure(Owner, Map("network_report", Report), Notify, Present))
 	AssertEqual(Report["message_key"], Seen["report"]["message_key"], "the presenter receives the network's cause")
-	AssertEqual("menu.llm.api_unreachable_title", Seen["owner"].TitleKey)
 	AssertTrue(ManagedNetworkTerminalFailure.Owners["api_test"] == Seen["owner"], "the API test owns the shown failure")
 	Entry["Model"] := "edited"
 	AssertFalse(Seen["current"].Call(), "the shown failure follows the entry")

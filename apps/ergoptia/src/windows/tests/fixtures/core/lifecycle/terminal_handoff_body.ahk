@@ -21,7 +21,7 @@ Story.Each("vetoed after the commit", Steps.Bind("invoke claim commit veto state
 Story.Each("superseded", Steps.Bind("invoke observe abandon state"))
 Story.Each("slow to end", Steps.Bind("invoke prepareexit state next next abandon"), Map("alive2", 1))
 Story.Each("deferred", Steps.Bind("invoke claim defer next next next claim"), Map("settled2", 1))
-Story.Each("cancelled", Steps.Bind("prepare cancel state"))
+Story.Each("canceled", Steps.Bind("prepare cancel state"))
 ; What the systematic faults do not reach.
 for Row in [["never asks", "invoke next wait wait next next next"], ["slow to end when refused", "invoke refuse next next", Map("alive2", 1)], ["never settles", "invoke claim defer next next next next"],
 		["claimed again, deferred again", "invoke claim defer claim defer next state"], ["claimed twice", "invoke claim claim"], ["refused twice", "invoke refuse refuse next refuse"],

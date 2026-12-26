@@ -34,7 +34,7 @@ _LBE_DismissalLines() {
 	_Body(State) {
 		global _Stub_LlmTooltipVisible
 		for Row in [
-			[() => LLM_Bridge_OnUserActivity(), "DISMISS: user activity (?) — cancelling in-progress generation + tooltip."],
+			[() => LLM_Bridge_OnUserActivity(), "DISMISS: user activity (?) — canceling in-progress generation + tooltip."],
 			[() => LLM_Bridge_OnUserActivity("key vk=0x41"), "DISMISS: user activity (key vk=0x41) — canceling in-progress generation + tooltip."],
 			[() => LLM_Bridge_OnPointerActivity(), "DISMISS: user activity (pointer ?) — canceling in-progress generation + tooltip."],
 			[() => LLM_Bridge_ResetPredictions(), "ResetPredictions: canceling generation + hiding any tooltip."],

@@ -537,7 +537,7 @@ _LLM_TokenExchange_Begin(Slot, ProviderId, Auth, Key) {
 _LLM_TokenExchange_OnAnswer(Slot, ProviderId, Auth, Answer) {
 	PauseRevoked := Answer.Get("pause_revoked", false)
 	if PauseRevoked is Integer && PauseRevoked == true {
-		LoggerInfo("LLM.remote", "Access token of provider '{1}' cancelled because the driver was paused.", ProviderId)
+		LoggerInfo("LLM.remote", "Access token of provider '{1}' canceled because the driver was paused.", ProviderId)
 		_LLM_TokenExchange_Settle(Slot,
 			Map("refusal", "the driver is paused", "status", 0, "key_refused", false), false)
 		return

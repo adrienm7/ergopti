@@ -1126,7 +1126,7 @@ file	line	state	original	replacement
 {ai.package}/src/windows/engine/bridge.ahk	2005	equivalent-recorded	false	true
 {ai.package}/src/windows/engine/bridge.ahk	2056	survived-later-tests-not-rerun	""	"mutated"
 {ai.package}/src/windows/engine/bridge.ahk	2061	equivalent-recorded	"On"	""
-{ai.package}/src/windows/engine/bridge.ahk	2130	survived-later-tests-not-rerun	LoggerDebug("LLM.tt", "ResetPredictions: cancelling generation + hiding any tooltip.")	
+{ai.package}/src/windows/engine/bridge.ahk	2130	survived-later-tests-not-rerun	LoggerDebug("LLM.tt", "ResetPredictions: canceling generation + hiding any tooltip.")	
 {ai.package}/src/windows/engine/bridge.ahk	2149	survived-later-tests-not-rerun	"?"	""
 {ai.package}/src/windows/engine/bridge.ahk	2168	survived-later-tests-not-rerun	"?"	""
 {ai.package}/src/windows/engine/bridge.ahk	2171	survived-later-tests-not-rerun	LoggerDebug("LLM.tt", "DISMISS: user activity ({1}) — cancelling in-progress generation + tooltip.", Activity)	
