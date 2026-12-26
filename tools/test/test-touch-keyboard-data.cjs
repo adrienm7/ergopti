@@ -68,4 +68,28 @@ assert.ok(
 );
 assert.match(data('emoji', 'license.txt'), /UNICODE LICENSE V3/, 'the data keeps its license');
 
+/** The choices of a file must be told apart, and a phone stores their ids. */
+for (const file of ['shapes', 'arrangements', 'look', 'hotstrings'])
+	for (const [name, value] of Object.entries(JSON.parse(data(`${file}.json`)))) {
+		if (!Array.isArray(value) || value[0]?.id === undefined) continue;
+		const ids = value.map(({ id }) => id);
+		assert.deepEqual(ids, [...new Set(ids)], `${file}.json: ${name} names an id twice`);
+	}
+const catalog = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs(
+			'packages',
+			'features',
+			'hotstrings',
+			'_generated',
+			'web',
+			'catalogue',
+			'index.json'
+		),
+		'utf8'
+	)
+).families.flatMap(({ id, sections }) => [id, ...sections.map((s) => `${id}.${s.id}`)]);
+for (const { id } of JSON.parse(data('hotstrings.json')).families)
+	assert.ok(catalog.includes(id), `hotstrings.json: the catalog has no family « ${id} »`);
+
 console.log('[OK] the data of the phone keyboards agrees with itself.');

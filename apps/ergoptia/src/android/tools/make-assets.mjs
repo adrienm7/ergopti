@@ -81,7 +81,9 @@ function boards(all) {
 }
 
 /** The hotstring families the app offers, or one section of a family, and whether each is on until the user chooses. */
-const FAMILIES = JSON.parse(read(path.join(ANDROID, 'data/families.json')));
+const { families: FAMILIES } = JSON.parse(
+	read(feature('touch-keyboard/catalog/common/hotstrings.json'))
+);
 const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
 /** The shipped hotstrings, one file per family: trigger, output, flags (Hotstrings.java), priority. */
@@ -93,12 +95,12 @@ function hotstrings() {
 	);
 	const selection = [...defaultSelection(index, 'recommended')];
 	const kept = [];
-	for (const [family, on] of Object.entries(FAMILIES)) {
+	for (const { id: family, on } of FAMILIES) {
 		const list = catalogueHotstrings(
 			index,
 			families,
 			// A section offered on its own leaves its family, or it would be on twice.
-			selection.filter((s) => s === family || (s.startsWith(`${family}.`) && !(s in FAMILIES)))
+			selection.filter((s) => s === family || (s.startsWith(`${family}.`) && !FAMILIES.some(({ id }) => id === s)))
 		).filter((h) => {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;
@@ -219,5 +221,4 @@ for (const name of ['list', 'words', 'license'])
 		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),
 		path.join(ASSETS, `emoji-${name}.txt`)
 	);
-fs.copyFileSync(path.join(ANDROID, 'data', 'families.json'), path.join(ASSETS, 'families.json'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);
