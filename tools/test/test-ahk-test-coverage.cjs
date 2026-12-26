@@ -99,6 +99,13 @@ function includeClosure(rootFile) {
 	return seen;
 }
 
+/**
+ * The trees that hold everything run_all.ahk includes. The native Snapshot16
+ * receipt lists these in Git, so a file included from elsewhere would be
+ * refused there as untracked, on Windows only; main() refuses it on every OS.
+ */
+const RUNNER_TREES = ['apps/ergoptia/src/windows/', 'apps/ergoptia/src/_shared/', 'packages/'];
+
 // e2e/ has its own runner (run_e2e.ahk) and is deliberately outside this
 // closure; fixtures/ and stubs/ hold no tests.
 const NOT_RUN_ALL = new Set(['e2e', 'fixtures', 'stubs', 'scratch_test_dir']);
@@ -228,6 +235,16 @@ function main() {
 	const closure = includeClosure(RUN_ALL);
 	// Compare case-insensitively (Windows paths) to avoid drive-letter false orphans.
 	const closureLower = new Set([...closure].map((p) => p.toLowerCase()));
+	const root = path.resolve(__dirname, '../..');
+	const outside = [...closure]
+		.map((file) => path.relative(root, file).replaceAll('\\', '/'))
+		.filter((file) => !RUNNER_TREES.some((tree) => file.startsWith(tree)));
+	if (outside.length > 0) {
+		console.error(
+			`\x1b[31m[ERROR] ${outside.length} file(s) included by run_all.ahk are outside RUNNER_TREES: ${outside.join(', ')}\x1b[0m`
+		);
+		return 1;
+	}
 	const testFiles = discoverTestFiles();
 	const orphans = testFiles.filter((f) => !closureLower.has(f.toLowerCase()));
 	if (orphans.length > 0) {
@@ -249,6 +266,6 @@ function main() {
 	return 0;
 }
 
-module.exports = { includeClosure };
+module.exports = { includeClosure, RUNNER_TREES };
 
 if (require.main === module) process.exitCode = main();
