@@ -124,6 +124,10 @@ _FPU_Worker() {
 		AssertEqual(0, SQLite_Query(Db, "SELECT COUNT(*) AS n FROM events_typing;")[1]["n"])
 		AssertEqual(1, Save(), "a purge does not wait for the next save")
 		AssertFalse(_FPU_Holds(KLR_CachePath(Apart), "zqprivatezq"), "no page of it keeps a deleted word")
+		Beside := 0
+		loop files KLR_CacheDir(Apart) . "*", "F"
+			Beside += _FPU_Holds(A_LoopFileFullPath, "zqprivatezq")
+		AssertEqual(0, Beside, "nor does any file the database left beside it")
 		AssertEqual("dev-two 3`n", FileRead(List, "UTF-8"))
 		AssertEqual(0, Save(), "and it is saved once for the same purge")
 	} finally {
