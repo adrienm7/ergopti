@@ -28,10 +28,6 @@ const SCRIPTS = [
 	'tools/ci/publishing/pack-package.cjs'
 ];
 const FOLDERS = ['tools/lib', 'tools/test/lib'];
-// Not the whole tools folder: a test may track a file beside the copies.
-const COPIED = ['maintainer', 'lib', 'test', 'ci', 'build', 'codegen', 'agents'].map(
-	(name) => `/tools/${name}/`
-);
 
 /** The roots and anchors every copied library asks for. */
 const manifestOf = (extra = {}) => ({
@@ -89,6 +85,11 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 	for (const folder of FOLDERS)
 		fs.cpSync(path.join(REPO, folder), path.join(root, folder), { recursive: true });
 	fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(root, 'node_modules'), 'junction');
+	// File by file: Git refuses to add a tracked file below an ignored folder.
+	const copies = fs
+		.readdirSync(path.join(root, 'tools'), { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)));
 	put(root, { 'manifest/paths.json': json(manifest), ...files, ...untracked });
 	const env = {
 		...isolated.isolatedGitEnv(),
@@ -107,7 +108,9 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 		return done.stdout;
 	};
 	git('init', '-q');
-	const left = [...COPIED, '/node_modules', ...Object.keys(untracked).map((f) => `/${f}`)];
+	const left = [...copies, ...Object.keys(untracked), 'node_modules']
+		.filter((file) => !Object.hasOwn(files, file))
+		.map((file) => `/${file.replaceAll('\\', '/')}`);
 	put(root, { '.git/info/exclude': `${left.join('\n')}\n` });
 	git('add', '-f', '--', ...Object.keys(files), 'manifest/paths.json');
 	git('commit', '-qm', 'base');
@@ -116,6 +119,11 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 		base,
 		env,
 		git,
+		// A further script of the tree under test, left out of Git like the others.
+		copy: (file) => {
+			put(root, { [file]: fs.readFileSync(path.join(REPO, file)) });
+			fs.appendFileSync(path.join(root, '.git/info/exclude'), `/${file}\n`);
+		},
 		put: (more) => put(root, more),
 		read: (file) => fs.readFileSync(path.join(root, file), 'utf8'),
 		json: (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')),
