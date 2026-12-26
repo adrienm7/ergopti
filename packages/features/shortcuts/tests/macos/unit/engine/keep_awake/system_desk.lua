@@ -374,6 +374,10 @@ function M.with(options, body)
 	local saved_hs, random, seed = rawget(_G, "hs"), math.random, math.randomseed
 	local preload_journal, preload_gestures = package.preload[JOURNAL], package.preload[GESTURES]
 	local desk = new_desk(options or {})
+	-- Read with the suite's own hs: these load shared files from the driver root.
+	require("core.timing.engine.timings")
+	require("platform.input.keycodes")
+	require("settings.engine.keys")
 	local ok, err = xpcall(function()
 		install(desk)
 		package.loaded[SUBJECT] = nil
