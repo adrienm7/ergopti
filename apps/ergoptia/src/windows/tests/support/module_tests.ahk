@@ -1519,6 +1519,9 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_edits.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_targets.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_validation.ahk"] := true
 		Names["unit/shortcuts/engine/test_keepawake_end_notice.ahk"] := true
 		Names["unit/shortcuts/engine/test_keepawake_pause_gate.ahk"] := true
 		Names["unit/shortcuts/engine/test_keepawake_restored_on_resume.ahk"] := true
@@ -1551,6 +1554,8 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_screen.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_messages.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_state.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_channel_rows.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_version_row.ahk"] := true
 		Names["unit/updater/engine/test_action_admission.ahk"] := true
@@ -3179,6 +3184,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_edits.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_targets.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_validation.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_end_notice.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_pause_gate.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_restored_on_resume.ahk
@@ -3211,6 +3219,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_screen.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_messages.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_state.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_channel_rows.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_version_row.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_action_admission.ahk
