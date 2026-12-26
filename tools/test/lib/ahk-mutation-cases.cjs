@@ -169,9 +169,21 @@ function checkFailing() {
 		file: 'unit/a.ahk',
 		test: status,
 		status,
+		detail: status === 'fail' ? 'the file is gone' : '',
 		ms: 1
 	}));
-	const passed = coverage.settle(ended, { tests: new Map(), files: new Map() });
+	const said = [];
+	const { log } = console;
+	console.log = (line) => said.push(line);
+	let passed;
+	try {
+		passed = coverage.settle(ended, { tests: new Map(), files: new Map() });
+	} finally {
+		console.log = log;
+	}
+	assert.deepEqual(said, [
+		'  windows: unit/a.ahk: « fail » is red under coverage: the file is gone'
+	]);
 	assert.deepEqual(
 		passed.map(({ test }) => test),
 		['pass']
@@ -300,13 +312,26 @@ function checkWeaving() {
 		'2,3,10,13',
 		'defaults, static values, cases and lists stand apart'
 	);
-	assert.ok(cloth.text.includes('local C :=  (MutationSwitch.On = 3 ? (A + 5\n)\n: (A + 4\n))'));
 	assert.ok(
 		cloth.text.includes(
-			'if (MutationSwitch.On = 6) {\nG(C,\n\t\t\t8)\n}\nelse {\nG(C,\n\t\t\t7)\n}'
+			'local C :=  (MutationSwitch.Met[1] := true, MutationSwitch.On = 3 ? (A + 5\n)\n: (A + 4\n))'
+		)
+	);
+	assert.ok(
+		cloth.text.includes(
+			'MutationSwitch.Met[6] := true\nif (MutationSwitch.On = 6) {\nG(C,\n\t\t\t8)\n}\nelse {\nG(C,\n\t\t\t7)\n}'
 		)
 	);
 	checkOpenings(cloth.text);
+	assert.equal(cloth.places.get(cloth.woven[0]), 1, 'a mutant has the number of its place');
+	assert.deepEqual(
+		[...weave(body, picked.slice(3), '').places.values()],
+		[...cloth.places.values()].slice(1),
+		'the places are numbered alike whatever mutants are woven'
+	);
+	const probe = weave(body, picked, '', true).text;
+	assert.ok(probe.includes('local C :=  (MutationSwitch.Met[1] := true, (A + 4\n))'));
+	assert.doesNotMatch(probe, /MutationSwitch\.On =/, 'a probe changes nothing');
 	// AutoHotkey reads a line starting with « ( » as a continuation section.
 	assert.doesNotMatch(cloth.text.replace(body, ''), /^\s*\(/m);
 	cloth.text.split('\n').forEach((line, index) => {
@@ -328,14 +353,16 @@ function checkWeaving() {
 function checkOpenings(woven) {
 	assert.doesNotMatch(woven, /\n\{\n/);
 	assert.equal(
-		woven.match(/\nswitch 1 \{\ncase 1:\nif \(MutationSwitch\.On = /g).length,
+		woven.match(
+			/\nswitch 1 \{\ncase 1:\nMutationSwitch\.Met\[\d+\] := true\nif \(MutationSwitch\.On = /g
+		).length,
 		woven.match(/^else \{$/gm).length
 	);
 	const calls = 'F(A, B) {\n\tG(A, B)\n\tH(A, 1)\n}\n';
 	const [change] = listMutants(calls, 'ahk').filter(({ original }) => original === '1');
 	assert.ok(
 		weave(calls, [change]).text.includes(
-			'\tG(A, B)\n\t\nswitch 1 {\ncase 1:\nif (MutationSwitch.On = 1) {\nH(A, 2)\n}\nelse {\nH(A, 1)\n}\n}\n'
+			'\tG(A, B)\n\t\nswitch 1 {\ncase 1:\nMutationSwitch.Met[2] := true\nif (MutationSwitch.On = 1) {\nH(A, 2)\n}\nelse {\nH(A, 1)\n}\n}\n'
 		)
 	);
 }
@@ -359,7 +386,7 @@ function checkRunner() {
 			],
 			'../code.ahk': ['global SPEED := 0', 'Load() {', '\treturn OnlyInTests()', '}'],
 			'late.ahk': ['Late() => 1'],
-			'unit/test_wanted.ahk': ['/** One line. */', 'Test("a", () => _Shared())'],
+			'unit/test_wanted.ahk': ['/** One line. */', 'Test("a", () => "x" . _Shared())'],
 			'unit/test_dropped.ahk': ['#Include ../late.ahk', 'Test("b", () => _Shared())'],
 			'unit/test_helper.ahk': [
 				'/** One line. */',
@@ -371,7 +398,7 @@ function checkRunner() {
 			'unit/test_setup.ahk': ['SPEED := 4'],
 			'unit/test_stub.ahk': ['OnlyInTests() {', '}'],
 			'unit/other_name.ahk': ['Test("e", 0)'],
-			'unit/helpers.ahk': ['; Test("in a comment", 0)', 'Help() => A.Test(1)'],
+			'unit/helpers.ahk': ['; Test("in a comment", 0)', 'Help() => A.Test(1) . A._Shared()'],
 			'unit/test_new.ahk': ['Test("d", 0)']
 		};
 		fs.mkdirSync(path.join(suite, 'tests', 'unit'), { recursive: true });
