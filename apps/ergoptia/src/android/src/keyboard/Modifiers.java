@@ -76,6 +76,17 @@ final class Modifiers {
 		return kind == Board.CTRL ? "Ctrl" : kind == Board.META ? "Alt" : kind == Board.ESCAPE ? "Échap" : null;
 	}
 
+	/** What stays free at each side of a text, in dp. */
+	static final int MARGIN = 4;
+
+	/** The size of the texts, the same for the three: that of the longest one when it needs less than usual. */
+	static float size(android.graphics.Paint p, float usual, float room) {
+		float widest = 0;
+		p.setTextSize(usual);
+		for (int kind : KEYS) if (label(kind) != null) widest = Math.max(widest, p.measureText(label(kind)));
+		return widest > room ? (usual * room) / widest : usual;
+	}
+
 	// ----- Ctrl and Alt, for one key -----
 
 	boolean on(int kind) {
