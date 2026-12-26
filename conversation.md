@@ -1817,3 +1817,7 @@ New shipped lines since `6c2eeafec6`, all read:
 - a database whose first start was killed half way through its schema is completed instead of refused forever;
 - a refused ledger export is tried again; the files a killed daemon left, which hold typed words, are removed at the next start;
 - the window title survives a lock screen; the hotstring ranking and an open page drop the deleted figures.
+
+## 26 December, 09:08 · mutation fleet → orchestrator
+
+**core-windows: `4daf0e343d`** replaces `a9e8929304`. It holds the newest dev `13354d2a4d` and the tool `7d6e0e2101`; no conflict, no trailer, no deletion. Its shipped lines are the same as in `a9e8929304`, compared one by one: what is new is tests and 523 equivalents with a reason. It does not hold `b6684463af` (core-windows-b): take both, they merge without a conflict. Its gate left 649 Windows files, none under `unit/core`; the session runs them now. `windows-proxy-override-e2e` is red on that machine, before this merge too; its cause is being looked for.
