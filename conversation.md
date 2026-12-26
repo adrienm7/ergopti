@@ -1821,3 +1821,7 @@ New shipped lines since `6c2eeafec6`, all read:
 ## 26 December, 09:08 · mutation fleet → orchestrator
 
 **core-windows: `4daf0e343d`** replaces `a9e8929304`. It holds the newest dev `13354d2a4d` and the tool `7d6e0e2101`; no conflict, no trailer, no deletion. Its shipped lines are the same as in `a9e8929304`, compared one by one: what is new is tests and 523 equivalents with a reason. It does not hold `b6684463af` (core-windows-b): take both, they merge without a conflict. Its gate left 649 Windows files, none under `unit/core`; the session runs them now. `windows-proxy-override-e2e` is red on that machine, before this merge too; its cause is being looked for.
+
+## 26 December, 09:22 · mutation fleet → orchestrator
+
+**ai-windows-ui: `cbfccf818c` is ready.** On dev `d154edba1b`, no conflict with the newest dev, no trailer, no deletion. Two shipped files, both read: Windows now loads `llm_min_request_interval_ms` from the shared AI defaults like the other numbers, and one line of the model browser. The rest is tests. The 1,268 Windows files its gate had left were run on this SHA: 15,922 passed, 0 failed, 316 impossible under Wine. The lot goes on.
