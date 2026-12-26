@@ -1641,6 +1641,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-bytes.cjs"],
 			"repro": "npm run test:mutation-import-readers-bytes"
+		},
+		{
+			"id": "mutation-remap-configs",
+			"ordinal": 1247,
+			"name": "A keyd, PowerToys, xremap or AutoHotkey file is read into its remaps, shortcuts and macros.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-remap-configs.cjs"],
+			"repro": "npm run test:mutation-remap-configs"
 		}
 	]
 }
