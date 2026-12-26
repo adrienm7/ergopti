@@ -65,6 +65,8 @@ helpers.describe("native selected text", function()
 			native.before.atspi_text_get_n_selections = function() error("wrong argument type") end
 		end)
 		helpers.assert_eq(raised, { nil, UNAVAILABLE })
+		local uncounted = selection({}, function(native) native.faults.atspi_text_get_n_selections = { keep = true } end)
+		helpers.assert_eq(uncounted, { nil, UNAVAILABLE }, "a failed count of zero is not an empty selection")
 	end)
 
 	helpers.it("answers nothing when the selection changed while it was read", function()
@@ -146,7 +148,7 @@ helpers.describe("native text at the caret", function()
 	end
 
 	helpers.it("reads at most the limit on each side, and says when more was left", function()
-		for _, case in ipairs({ { 5, 3, "cde", "fgh", true, true, 2 }, { 3, 3, "abc", "def", false, true, 2 }, { 7, 3, "efg", "hij", true, false, 2 },
+		for _, case in ipairs({ { 5, 3, "cde", "fgh", true, true, 2 }, { 3, 3, "abc", "def", false, true, 2 }, { 4, 3, "bcd", "efg", true, true, 2 }, { 7, 3, "efg", "hij", true, false, 2 },
 			{ 0, 4, "", "abcd", false, true, 1 }, { 10, 4, "ghij", "", true, false, 1 }, { 5, 99, "abcde", "fghij", false, false, 2 } }) do
 			helpers.assert_eq(around(case[1], case[2]), { { before = case[3], after = case[4], cut_before = case[5], cut_after = case[6] }, case[7] },
 				"caret " .. case[1] .. " limit " .. case[2])

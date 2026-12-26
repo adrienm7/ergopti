@@ -42,9 +42,10 @@ global _HCfgTestFixtureRoot := ""
 ; when a callback needs it, and never adopt a pre-existing directory.
 _HCfgTestOverridePath() {
 	global _HCfgTestFixtureRoot
+	; Drawn once per run: another run never owns it, and a refused candidate stays the same.
+	static Candidate := A_Temp . "\ergopti_hotstrings_config_unit_"
+		. DllCall("GetCurrentProcessId", "UInt") . "_" . A_ScriptHwnd . "_" . Random(1000, 999999)
 	if _HCfgTestFixtureRoot == "" {
-		Candidate := A_Temp . "\ergopti_hotstrings_config_unit_"
-			. DllCall("GetCurrentProcessId", "UInt") . "_" . A_ScriptHwnd
 		FSCreateDirectoryExclusiveStrict(Candidate)
 		_HCfgTestFixtureRoot := Candidate
 	}

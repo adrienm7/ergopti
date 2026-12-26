@@ -35,8 +35,8 @@ const KEYVIZ = repoPaths.rel('keyviz');
 
 // The data and customization the site's keyboards are drawn with.
 const SCANNED = [
-	`${SITE_LIB}/keyboard/siteKeyboard.js`,
-	`${SITE_LIB}/stores_infos.js`,
+	`${SITE_LIB}/keyboard/referenceLayouts.js`,
+	`${SITE_LIB}/server/layout-keys.server.js`,
 	`${KEYVIZ}/src/common/geometry.js`,
 	`${KEYVIZ}/src/common/keycodes.js`,
 	`${KEYVIZ}/src/common/view_model.js`,

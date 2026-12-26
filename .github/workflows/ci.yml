@@ -175,7 +175,6 @@ jobs:
       actions: read
     outputs:
       release: ${{ steps.meta.outputs.release }}
-      native_qualification_profile: ${{ steps.qualification.outputs.native_qualification_profile }}
       tag: ${{ steps.meta.outputs.tag }}
       version: ${{ steps.meta.outputs.version }}
       title: ${{ steps.meta.outputs.title }}
@@ -505,16 +504,6 @@ jobs:
           echo "Resolved: tag=$tag version=$version prerelease=$prerelease channel=$channel"
           echo "Title: $title"
 
-      - name: Select the proposed one-candidate native qualification
-        id: qualification
-        env:
-          ERGOPTI_DEV_RELEASE_RELEASE: ${{ steps.meta.outputs.release }}
-          ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ steps.meta.outputs.prerelease }}
-          ERGOPTI_DEV_RELEASE_CHANNEL: ${{ steps.meta.outputs.channel }}
-          ERGOPTI_DEV_RELEASE_TAG: ${{ steps.meta.outputs.tag }}
-          ERGOPTI_DEV_RELEASE_VERSION: ${{ steps.meta.outputs.version }}
-        run: node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"
-
       # A dev push that publishes nothing, or a pull request, runs only the
       # native lanes its changed files affect (change-impact.cjs, the planner
       # verify-change shares). A dev push counts each part's changes (a Unit row,
@@ -554,7 +543,6 @@ jobs:
           CI_PLAN_PRERELEASE: ${{ steps.meta.outputs.prerelease }}
           CI_PLAN_CHANNEL: ${{ steps.meta.outputs.channel }}
           CI_PLAN_LINUX_BUNDLE: ${{ steps.contract.outputs.linux_bundle }}
-          CI_PLAN_NATIVE_QUALIFICATION_PROFILE: ${{ steps.qualification.outputs.native_qualification_profile }}
           CI_PLAN_LANE_WINDOWS: ${{ steps.scope.outputs.lane_windows }}
           CI_PLAN_LANE_MACOS: ${{ steps.scope.outputs.lane_macos }}
           CI_PLAN_LANE_LINUX: ${{ steps.scope.outputs.lane_linux }}

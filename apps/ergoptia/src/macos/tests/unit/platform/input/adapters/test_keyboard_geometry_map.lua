@@ -98,6 +98,7 @@ helpers.describe("keyboard geometry: the maps it refuses", function()
 		{ "a last model that is no number", function(map) map.ranges[2].last = "32767" end },
 		{ "a missing form", function(map) map.ranges[2].form = nil end },
 		{ "an unknown map field", function(map) map.source = "carbon" end },
+		{ "a map that stops before the last model", function(map) map.ranges[2].last = LAST_MODEL - 1 end },
 		{ "a map past the last model", function(map) map.ranges[2].last = LAST_MODEL + 1 end },
 		{ "a row after the last model", function(map)
 			map.ranges[3] = { first = LAST_MODEL + 1, last = LAST_MODEL + 1, form = "jis" }

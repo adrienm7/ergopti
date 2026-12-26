@@ -171,6 +171,7 @@ local function register_records(helpers)
 				{ "{ a = '''x\ny\nz''', b = 'c' }", { a = "'''x\ny\nz'''", b = "'c'" } },
 				{ "{ 'a=b' = '=', 'c.d' = ',' }", { ["a=b"] = "'='", ["c.d"] = "','" } },
 				{ "\r\n{ a = 'x' }", { a = "'x'" } },
+				{ "{ a = 'x', # one\r\n # two, b = 'z'\n b = 'y' }", { a = "'x'", b = "'y'" } },
 				{ "{ a = \"\"\"\"\"\", b = '''\n''', c = '' }", { a = '""""""', b = "'''\n'''", c = "''" } },
 			}
 			for _, case in ipairs(cases) do
@@ -183,6 +184,9 @@ local function register_records(helpers)
 			end
 			helpers.assert_eq(Codec.record_string_spans("{a='x',b=\"y\"}"),
 				{ a = { first = 4, last = 6 }, b = { first = 10, last = 12 } })
+			for _, raw in ipairs({ "{}", "{ }", "{ a = 1 }" }) do
+				helpers.assert_eq(Codec.record_string_spans(raw), {}, "no string field in " .. raw)
+			end
 		end)
 
 		helpers.it("(toml-codec-spans) refuses what is not exactly one record", function()

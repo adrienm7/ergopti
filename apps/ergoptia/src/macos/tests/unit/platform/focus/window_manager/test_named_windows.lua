@@ -56,6 +56,14 @@ helpers.describe("window manager: activating a window", function()
 		end)
 	end)
 
+	helpers.it("leaves the window of an application that exited alone", function()
+		local steps = {}
+		with_manager({}, nil, function(manager)
+			helpers.assert_eq(manager.activate(focusable(steps, { application = nothing, isMinimized = true })), false)
+			helpers.assert_eq(steps, {}, "neither restored nor focused")
+		end)
+	end)
+
 	helpers.it("restores a minimized window before focusing it", function()
 		local steps = {}
 		with_manager({ get = function(id) return id == 7 and focusable(steps, { isMinimized = true }) or nil end }, nil,

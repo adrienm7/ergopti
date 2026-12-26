@@ -23,7 +23,6 @@ function M.parse(text, canonical)
 	end
 	while true do
 		space()
-		if index > #text then return nil end
 		local char, value = text:sub(index, index), nil
 		if char == '"' or char == "'" then
 			local start, quote = index + 1, char
@@ -31,7 +30,7 @@ function M.parse(text, canonical)
 			local stops = quote == '"' and '[\\"]' or "'"
 			while index <= #text do
 				index = text:find(stops, index)
-				if index == nil then index = #text + 1; break end
+				if index == nil then return nil end
 				if text:sub(index, index) == quote then break end
 				index = index + 2 -- a backslash escapes the next character
 			end
@@ -84,15 +83,15 @@ function M.header(text, literal_array)
 	while index <= #text do
 		-- Characters no state reacts to are skipped in one jump.
 		if quote == '"' then index = text:find('[\\"]', index)
-		elseif quote == "'" then index = text:find("'", index, true)
+		elseif quote == "'" then index = text:find("'", index)
 		else index = text:find("[%]\"']", index) end
 		if index == nil then break end
 		local char = text:sub(index, index)
 		if quote then
 			if quote == '"' and char == "\\" then index = index + 1
-			elseif char == quote then quote = nil end
+			else quote = nil end
 		elseif char == '"' or char == "'" then quote = char
-		elseif char == "]" then
+		else
 			local finish = array and index + 1 or index
 			if array and text:sub(finish, finish) ~= "]" then break end
 			local rest = text:sub(finish + 1):match("^[ \t]*(.-)[ \t]*$")

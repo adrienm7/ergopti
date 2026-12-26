@@ -353,7 +353,7 @@ _SrcEmu_List(Table, Name) {
  * @throws {Error} On any malformed or inconsistent record.
  */
 SourceEmulation_Compile(Table) {
-	if !(Table is Map) || Table.Get("format", "") != SourceEmulation_Contract("format")
+	if !(Table is Map) || Table.Get("format", "") !== SourceEmulation_Contract("format")
 			|| !(Table.Get("version", "") is Integer) || Table["version"] != SourceEmulation_Contract("version")
 		throw Error("The layout emulation table is not an " . SourceEmulation_Contract("format") . " version "
 			. SourceEmulation_Contract("version") . " table.")
@@ -362,7 +362,7 @@ SourceEmulation_Compile(Table) {
 		"dead_keys", _SrcEmu_DeadKeysOf(Table), "magic", _SrcEmu_MagicOf(Table))
 	for Modifier in _SrcEmu_List(Table, "modifiers") {
 		if !(Modifier is Map) || !(Modifier.Get("id", 0) is String)
-				|| (Modifier.Get("mode", "") != "held" && Modifier.Get("mode", "") != "locked")
+				|| (Modifier.Get("mode", "") !== "held" && Modifier.Get("mode", "") !== "locked")
 			throw Error("The emulation table holds a malformed custom modifier.")
 		Model["custom"][Modifier["id"]] := Modifier["mode"]
 		for Key in _SrcEmu_List(Modifier, "keys") {
@@ -527,7 +527,7 @@ SourceEmulation_HasEmulatedLayer(Model) {
 SourceEmulation_NewSession(Model) {
 	if !(Model is Map) || !(Model.Get("layers", 0) is Array)
 		throw Error("A session needs a compiled table.")
-	return Map("model", Model, "active", Map(), "held_keys", Map(), "pending", 0, "hold", 0, "dead", "")
+	return Map("model", Model, "active", Map(), "held_keys", Map(), "pending", 0, "holds", [], "dead", "")
 }
 
 ; Whether the driver reports a built-in modifier held, the AltGr a custom
@@ -604,27 +604,58 @@ _SrcEmu_Perform(Session, Mapping, Actions) {
 		Actions.Push(Map("type", "key", "key", Mapping["key"], "modifiers", Mapping["modifiers"].Clone()))
 }
 
-_SrcEmu_StartHold(Session, Actions) {
-	Entry := Session["pending"]["entry"]
-	Session["hold"] := Map("entry", Entry, "code", Session["pending"]["code"])
-	Session["pending"] := 0
-	if Entry["hold_modifier"] != "" {
-		if Session["model"]["custom"].Has(Entry["hold_modifier"])
-			Session["active"][Entry["hold_modifier"]] := true
-		else
-			Actions.Push(Map("type", "modifier", "id", Entry["hold_modifier"], "down", true))
+; Whether a held key or a running hold still holds a modifier: like the two
+; Shift keys, it stays on until the last one is released.
+_SrcEmu_StillHeld(Session, Id) {
+	for Hold in Session["holds"]
+		if Hold["entry"]["hold_modifier"] == Id
+			return true
+	for Code, Role in Session["held_keys"] {
+		if Role != "modifier"
+			continue
+		Held := Session["model"]["modifier_keys"][Code]
+		if Held["id"] == Id && Held["mode"] == "held"
+			return true
 	}
+	return false
 }
 
-_SrcEmu_EndHold(Session, Actions) {
-	Entry := Session["hold"]["entry"]
-	Session["hold"] := 0
-	if Entry["hold_modifier"] != "" {
-		if Session["model"]["custom"].Has(Entry["hold_modifier"])
-			Session["active"].Delete(Entry["hold_modifier"])
-		else
-			Actions.Push(Map("type", "modifier", "id", Entry["hold_modifier"], "down", false))
+; Starts the pending tap-hold's hold, beside the holds already running.
+_SrcEmu_StartHold(Session, Actions) {
+	Entry := Session["pending"]["entry"]
+	Id := Entry["hold_modifier"]
+	Down := Id != "" && !_SrcEmu_StillHeld(Session, Id)
+	Session["holds"].Push(Map("entry", Entry, "code", Session["pending"]["code"]))
+	Session["pending"] := 0
+	if Id == ""
+		return
+	if Session["model"]["custom"].Has(Id)
+		Session["active"][Id] := true
+	else if Down
+		Actions.Push(Map("type", "modifier", "id", Id, "down", true))
+}
+
+; Ends the running hold at a position of the session's holds.
+_SrcEmu_EndHold(Session, Index, Actions) {
+	Id := Session["holds"].RemoveAt(Index)["entry"]["hold_modifier"]
+	if Id == "" || _SrcEmu_StillHeld(Session, Id)
+		return
+	if !Session["model"]["custom"].Has(Id)
+		Actions.Push(Map("type", "modifier", "id", Id, "down", false))
+	else if Session["active"].Has(Id)
+		Session["active"].Delete(Id)
+}
+
+; The layer the most recent layer hold still running reaches, or "".
+_SrcEmu_HeldLayer(Session) {
+	Index := Session["holds"].Length
+	while Index >= 1 {
+		Layer := Session["holds"][Index]["entry"]["hold_layer"]
+		if Layer != ""
+			return Layer
+		Index -= 1
 	}
+	return ""
 }
 
 ; Settles a pending tap-hold before another key: the tap before its threshold,
@@ -643,9 +674,9 @@ _SrcEmu_Settle(Session, Now, Actions) {
 
 ; The layer a press types on: a running layer hold, else the first match.
 _SrcEmu_SelectedLayer(Session, Pressed) {
-	Hold := Session["hold"]
-	if (Hold is Map) && Hold["entry"]["hold_layer"] != ""
-		return Session["model"]["layer_by_id"][Hold["entry"]["hold_layer"]]
+	Held := _SrcEmu_HeldLayer(Session)
+	if Held != ""
+		return Session["model"]["layer_by_id"][Held]
 	for Layer in Session["model"]["layers"] {
 		if !Layer["selectable"]
 			continue
@@ -772,8 +803,7 @@ SourceEmulation_Press(Session, Code, Held, Now, Before := 0) {
 		return _SrcEmu_Result(true, Actions)
 	; A hold reaching a native layer: no modifier selects it on the OS, so the
 	; key goes out with the modifiers of the layer's first selector.
-	Hold := Session["hold"]
-	if (Hold is Map) && Hold["entry"]["hold_layer"] == Layer["id"] {
+	if _SrcEmu_HeldLayer(Session) == Layer["id"] {
 		Required := Layer["selectors"].Length ? Layer["selectors"][1]["required"] : []
 		Sent := Map()
 		for Id in _SrcEmu_HeldModifiers(Session, Held)
@@ -808,7 +838,7 @@ SourceEmulation_Release(Session, Code, Now) {
 	Session["held_keys"].Delete(Code)
 	if Role == "modifier" {
 		Modifier := Session["model"]["modifier_keys"][Code]
-		if Modifier["mode"] == "held" && Session["active"].Has(Modifier["id"])
+		if Modifier["mode"] == "held" && Session["active"].Has(Modifier["id"]) && !_SrcEmu_StillHeld(Session, Modifier["id"])
 			Session["active"].Delete(Modifier["id"])
 		return _SrcEmu_Result(true, Actions)
 	}
@@ -819,9 +849,12 @@ SourceEmulation_Release(Session, Code, Now) {
 			_SrcEmu_Perform(Session, Pending["entry"]["tap"], Actions)
 		return _SrcEmu_Result(true, Actions)
 	}
-	Hold := Session["hold"]
-	if (Hold is Map) && Hold["code"] == Code
-		_SrcEmu_EndHold(Session, Actions)
+	for Index, Hold in Session["holds"] {
+		if Hold["code"] == Code {
+			_SrcEmu_EndHold(Session, Index, Actions)
+			break
+		}
+	}
 	return _SrcEmu_Result(true, Actions)
 }
 
@@ -848,9 +881,9 @@ SourceEmulation_Tick(Session, Now) {
  */
 SourceEmulation_Reset(Session) {
 	Actions := []
-	if Session["hold"] is Map
-		_SrcEmu_EndHold(Session, Actions)
-	Session["pending"] := 0, Session["hold"] := 0
+	while Session["holds"].Length
+		_SrcEmu_EndHold(Session, 1, Actions)
+	Session["pending"] := 0
 	Session["held_keys"] := Map(), Session["active"] := Map(), Session["dead"] := ""
 	return Actions
 }

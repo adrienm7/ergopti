@@ -63,6 +63,7 @@ local function register_offers(helpers)
 		eq(Records.cleanup_selection("x = 1\n", { { kind = "leaf" } }), false, "a file without a list has nothing to check")
 		local other = { { kind = "leaf", path = { "llm", "models", "other" } }, { kind = "leaf" }, { kind = "leaf", path = "llm" } }
 		eq(Records.cleanup_selection(source, other), false, "nothing selected belongs to the list")
+		eq(Records.cleanup_selection(source, { { kind = "leaf", path = { "llm" } } }), false, "a parent may go when no record is selected")
 		for _, entry in ipairs(other) do entries[#entries + 1] = entry end
 		eq(Records.cleanup_selection(source, entries, "file"), true)
 	end)
@@ -155,10 +156,10 @@ local function register_removals(helpers)
 	end)
 
 	it("refuses a cleanup that would uncover a value of another kind", function()
-		-- Without its record the text reads as the scalar the decoder had ignored.
-		local covered = "llm.models.user_models = 3\r" .. HEADER
-		local entries = Records.cleanup_entries(covered, { [REPORT .. "1"] = true })
-		refuses("saved model empty candidate changed its source kind", "the uncovered scalar", Records.cleanup, covered, covered, entries)
+		local entries = Records.cleanup_entries(HEADER, { [REPORT .. "1"] = true })
+		Builders.misread("", "llm.models.user_models = 3\n", function()
+			refuses("saved model empty candidate changed its source kind", "the uncovered scalar", Records.cleanup, HEADER, HEADER, entries)
+		end)
 	end)
 end
 

@@ -8,48 +8,7 @@
 	"lists": {
 		"app": {},
 		"site-fr": {
-			"/ergopti/presentation": [
-				"narrow-column | section.bloc-introduction > section > ul.cards.space-before-tiny > li.card",
-				"shared-edge | div#keyboard_controle > div > div.keyviz-root > div.keyviz-board",
-				"shared-edge | div#keyboard_frequences > div > div.keyviz-root > div.keyviz-board",
-				"shared-edge | div#keyboard_raccourcis_ergodox > div > div.keyviz-root > div.keyviz-board",
-				"shared-edge | div#keyboard_rangee_milieu > div > div.keyviz-root > div.keyviz-legend-host",
-				"shared-edge | div#keyboard_rangee_milieu_azerty > div > div.keyviz-root > div.keyviz-legend-host",
-				"shared-edge | div#keyboard_roulements",
-				"shared-edge | div#keyboard_symboles > div > div.keyviz-root > div.keyviz-board",
-				"tight-text | details.keyviz-key-legend > div.keyviz-legend-items > div.keyviz-legend-item > span",
-				"tight-text | div.keyviz-root > div.keyviz-legend-host > details.keyviz-key-legend > p.keyviz-legend-title",
-				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
-				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg",
-				"two-looks | div#controls_reference > div.keyboard-control-plus > button",
-				"two-looks | div#controls_reference > div.keyboard-control-type > button",
-				"two-looks | select#keyboard-layer-reference"
-			],
-			"/{app.route}/fonctionnalites": [
-				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux > div.chrome > span.chrome-title",
-				"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux.reveal > div.chrome > span.chrome-title",
-				"narrow-column | section.widget-live.ep-card.reveal > div.live > figure.live-widget > figcaption.live-hint",
-				"narrow-column | ul.cap-grid > li.cap-item > article.ep-card.ep-card--hover.cap-card.reveal > p",
-				"orphan-card | section#ep-tapholds > div.ep-wrap > div.power-grid > article.ep-card.power-card.reveal",
-				"shared-edge | div.ep-wrap > div.tap-grid > article.ep-card.ep-card--hover.tap-card.reveal > p.tap-note",
-				"two-looks | h3#definition-du-mot",
-				"two-looks | h3#layer-navigation-maintenir-lalt"
-			],
-			"/{app.route}/installation": [
-				"narrow-column | div.ep-wrap > ol.steps-grid > li.ep-card.step-card.reveal > p",
-				"narrow-column | tbody > tr > td > small.behavior-note",
-				"two-looks | h3#vous-utilisez-linux-on-vous-cherche"
-			],
-			"/{app.route}/presentation": [
-				"empty-room | details#ep-film-transcript",
-				"narrow-column | div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal > p.bigram-lead",
-				"narrow-column | div.ep-wrap > div.super-grid > article.ep-card.super-card.reveal > p",
-				"orphan-card | section#ep-ergopti > div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal",
-				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
-				"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
-			],
-			"layout_optimizer": ["two-looks | button#lo-swaps-run"],
-			"site header": ["shared-edge | div#page > header > label.menu-icon"]
+			"layout_optimizer": ["two-looks | button#lo-swaps-run"]
 		},
 		"site-en": {
 			"layout_analysis": [

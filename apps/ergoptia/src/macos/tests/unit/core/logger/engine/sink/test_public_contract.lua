@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local without_luasocket = require("tests.support.core.logger.without_luasocket")
 
 local OWNERS = {
 	"core.logger.engine.logger", "core.logger.engine", "core.logger.adapters.log_transport", "socket", "hs",
@@ -263,12 +264,14 @@ helpers.describe("logger memory", function()
 			helpers.assert_eq(logger.clock_fn(), now)
 		end)
 		helpers.with_stub_scope(OWNERS, function()
-			for _, socket in ipairs({ {}, false }) do
-				package.loaded["socket"] = socket
-				package.loaded["core.logger.engine.logger"] = nil
-				local logger = helpers.load_with_stubs("core.logger.engine.logger")
-				helpers.assert_eq(logger.clock_fn == os.time, true, "whole seconds without LuaSocket")
-			end
+			without_luasocket(function()
+				for _, socket in ipairs({ {}, false }) do
+					package.loaded["socket"] = socket
+					package.loaded["core.logger.engine.logger"] = nil
+					local logger = helpers.load_with_stubs("core.logger.engine.logger")
+					helpers.assert_eq(logger.clock_fn == os.time, true, "whole seconds without LuaSocket")
+				end
+			end)
 		end)
 	end)
 end)

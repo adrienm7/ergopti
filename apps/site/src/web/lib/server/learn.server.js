@@ -31,7 +31,7 @@ import statuses from '../../content/learn/statuses.json';
 import { withFrenchSpaces } from '../i18n/core.js';
 import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE, inLanguage } from '../i18n/languages.js';
-import { dataDigits, dataValue, isPercentage } from './data.server.js';
+import { dataDigits, dataValue, isPercentage, requiredValue } from './data.server.js';
 import { learnDemo } from './learn-demos.server.js';
 import { learnFigure } from './learn-figures.server.js';
 import { tableRenderer } from './markdown-table.server.js';
@@ -61,11 +61,11 @@ const DEMO_LINE = /^::demo\{name="([^"]+)"\}$/gm;
 const FIGURE_LINE = /^::figure\{.+\}$/gm;
 /** What `translates` says of a page written for its language rather than from another one. */
 const WRITTEN_ALONE = 'none';
-/** The end of a key whose value is a system's status, a word to translate. */
-const STATUS = '.badge';
 /** The original of a quotation, after its translation; the README says how it is written. */
 const ORIGINAL = /^\{(en|fr):\s+([\s\S]+?)\}/;
 const DATA_VALUE = /\{\{data:([^}]+)\}\}/g;
+/** The release stage of the app after the name of a system, with the blank between them. */
+const STAGE_VALUE = /\s*\{\{data:(platforms\.[^}]+\.badge)\}\}/g;
 
 /** A text as its language prints it. */
 const typeset = (language, text) => (language === 'fr' ? withFrenchSpaces(text) : text);
@@ -117,6 +117,9 @@ function resolve(language, reference) {
 	return entry ? { href: entry.href, title: nameOf(entry.data) } : null;
 }
 
+/** `## Title {#anchor}`: a heading reworded after its address was published keeps it. */
+const KEPT_ANCHOR = /^(.*?) \{#([a-z0-9-]+)\}$/;
+
 /**
  * The anchor of a heading.
  * @param {string} text The heading's plain text.
@@ -136,7 +139,6 @@ function printValue(language, key) {
 	const { t, number } = translator(language);
 	const value = dataValue(key);
 	if (value === undefined) return `<mark>${t('learn.pending')}</mark>`;
-	if (key.endsWith(STATUS)) return statuses[language][value];
 	if (typeof value !== 'number') return value;
 	const digits = dataDigits(key);
 	const printed =
@@ -171,6 +173,12 @@ function originalMarks(t, quotes) {
 	};
 }
 
+/** A release stage in brackets after the name of its system, and nothing once stable. */
+function printStage(language, key) {
+	const stage = requiredValue(key);
+	return stage && ` (${statuses[language][stage]})`;
+}
+
 /**
  * Render a body.
  * @param {string} language Its language.
@@ -192,9 +200,10 @@ function render(language, source, slug) {
 		},
 		renderer: {
 			heading({ tokens, depth, text }) {
-				const id = anchor(text);
-				const html = this.parser.parseInline(tokens);
-				if (depth === 2) contents.push({ id, text: typeset(language, text) });
+				const [, title, kept] = text.match(KEPT_ANCHOR) ?? [null, text, null];
+				const id = kept ?? anchor(title);
+				const html = this.parser.parseInline(tokens).replace(KEPT_ANCHOR, '$1');
+				if (depth === 2) contents.push({ id, text: typeset(language, title) });
 				return `<h${depth} id="${id}">${html}</h${depth}>\n`;
 			},
 			link({ href, tokens }) {
@@ -210,6 +219,7 @@ function render(language, source, slug) {
 		}
 	});
 	const text = source
+		.replace(STAGE_VALUE, (_, key) => printStage(language, key))
 		.replace(DATA_VALUE, (_, key) => printValue(language, key))
 		.replace(FIGURE_LINE, (line) => learnFigure(line, nextId(), { language, t, number }))
 		.replace(DEMO_LINE, (_, demo) => learnDemo(demo, slug, { id: nextId(), language, t, number }));

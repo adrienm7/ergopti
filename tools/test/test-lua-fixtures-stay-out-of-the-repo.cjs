@@ -31,6 +31,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -50,22 +51,11 @@ const HELPER_USE_RE = /helpers\.temp_dir\(\)/;
  * @returns {string[]} Repository-relative Lua file paths.
  */
 function luaFiles(rel) {
-	const out = [];
-	const walk = (dir) => {
-		const abs = path.join(ROOT, dir);
-		if (!fs.existsSync(abs)) return;
-		for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
-			const child = `${dir}/${entry.name}`;
-			if (entry.isDirectory()) {
-				if (entry.name === 'vendor' || entry.name === 'node_modules') continue;
-				walk(child);
-			} else if (entry.name.endsWith('.lua')) {
-				out.push(child);
-			}
-		}
-	};
-	walk(rel);
-	return out;
+	const abs = path.join(ROOT, rel);
+	if (!fs.existsSync(abs)) return [];
+	return filesUnder(abs, (name) => name === 'vendor' || name === 'node_modules')
+		.filter((file) => file.endsWith('.lua'))
+		.map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
 }
 
 const violations = [];

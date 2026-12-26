@@ -72,8 +72,8 @@ local function register_new_tables(helpers)
 			{ "a list in two places", record .. "\n[z]\n" .. other, more, record .. "\n[z]\n\n[a]\nx = 1\n\n" .. other },
 			{ "a record with a table of its own", "[z]\n" .. record .. "\n[llm.models.user_models.more]\nv = 1\n",
 				false, "[z]\n\n[a]\nx = 1\n\n" .. record .. "\n[llm.models.user_models.more]\nv = 1\n" },
-			-- A lone carriage return cuts a header in two for the line scanner.
-			{ "below a header no path can be read from", "[q\r]\n" .. record .. "\n", same, "[q\r]\n\n[a]\nx = 1\n\n" .. record .. "\n" },
+			-- The decoder trims a vertical tab in a header, the line scanner reads no path from it.
+			{ "below a header no path can be read from", "[q\v]\n" .. record .. "\n", same, "[q\v]\n\n[a]\nx = 1\n\n" .. record .. "\n" },
 			{ "another table after the list", record .. "\n[z]\n", same, record .. "\n[z]\n\n[a]\nx = 1\n" },
 		}) do
 			local desired = case[3] or LeafRows.clone_value(LeafRows.decode_source(case[2]).llm.models.user_models)

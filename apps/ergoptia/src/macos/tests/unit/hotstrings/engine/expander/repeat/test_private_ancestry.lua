@@ -96,4 +96,19 @@ helpers.describe("keymap expander: repeat keeps private ancestry (URM-001)", fun
 		helpers.assert_eq(fixture.notifications[1].private, false)
 		fixture.cleanup()
 	end)
+
+	helpers.it("the log never names the repeated character, public or private", function()
+		helpers.with_stub_scope({ "core.logger.engine.logger" }, function()
+			local lines = {}
+			local logger = helpers.make_logger_stub()
+			logger.debug = function(_, message, ...) lines[#lines + 1] = string.format(message, ...) end
+			package.loaded["core.logger.engine.logger"] = logger
+			local fixture = load_fixture({ buffer = "abŵ★" })
+			helpers.assert_true(fire_repeat(fixture))
+			local journal = table.concat(lines, "\n")
+			helpers.assert_true(journal:find("Repeat feature: repeated", 1, true) ~= nil, "the repeat is still logged")
+			helpers.assert_nil(journal:find("ŵ", 1, true), "the typed character must not reach the log")
+			fixture.cleanup()
+		end)
+	end)
 end)

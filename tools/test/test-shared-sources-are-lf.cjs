@@ -35,7 +35,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -49,13 +49,7 @@ const MIN_FILES = 800;
 const offenders = [];
 let checked = 0;
 
-const tracked = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia'], {
-	cwd: ROOT,
-	encoding: 'utf8'
-})
-	.split('\0')
-	.filter(Boolean)
-	.map((rel) => rel.split(path.sep).join('/'))
+const tracked = trackedUnder(['apps/ergoptia'])
 	.filter((rel) => EXTS.has(path.extname(rel)))
 	.filter((rel) => !rel.split('/').some((segment) => SKIP_DIR.has(segment)));
 

@@ -53,6 +53,9 @@ helpers.describe("X11 readings: the active window", function()
 			helpers.assert_eq({ open(script).active_frame() }, {}, name)
 		end
 		helpers.assert_eq({ open({}).query() }, {}, "no reply at all")
+		local ghost = showing(titled, { _NET_ACTIVE_WINDOW = numbers("WINDOW", 0) })
+		ghost.windows[0] = titled
+		helpers.assert_eq({ open(ghost).query() }, {}, "window 0 is no window, whatever it holds")
 	end)
 
 	helpers.it("states no owner when the window does not", function()
@@ -101,6 +104,7 @@ helpers.describe("X11 readings: titles", function()
 
 	helpers.it("has none for an unusable older name", function()
 		helpers.assert_nil(title_of({ WM_NAME = text("STRING", "") }), "empty")
+		helpers.assert_eq(title_of({ WM_NAME = text("STRING", "x") }), "x", "one letter is a title")
 		helpers.assert_nil(title_of({ WM_NAME = { type = X11.ATOMS.STRING, format = 16, bytes = "ab" } }), "not text")
 		helpers.assert_nil(title_of({}), "absent")
 	end)

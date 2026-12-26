@@ -75,7 +75,7 @@ func managedPathsFile(homeDirectory: String = NSHomeDirectory()) -> String {
 ///   - loggerEndpoint: Pre-bound native logger authority for this exact child.
 /// - Returns: Environment safe to assign to the embedded Hammerspoon child.
 /// The clone the field-report collector named when it opened this app (`open --env ERGOPTI_FIELD_RUN_ROOT=…`,
-/// tools/dev/collect-macos-field-report.sh --installed): an absolute folder of the current user, not group- or
+/// tools/dev/field-report/collect-macos-field-report.sh --installed): an absolute folder of the current user, not group- or
 /// world-writable, holding the field-run declaration. Anything else is dropped, so the packaged runtime watches nothing.
 /// - Parameter candidate: The launcher's inherited value.
 /// - Returns: The admitted clone path, or nil.

@@ -32,9 +32,9 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const zlib = require('node:zlib');
-const { execFileSync } = require('node:child_process');
 const generators = require('../build/generators.cjs');
 const PinTool = require('../build/pin-ollama-release.cjs');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';
@@ -162,27 +162,14 @@ check('Windows and Linux read the catalogue at runtime instead of a copy', () =>
 });
 
 check('no tracked driver, tool or workflow keeps a retired 0.24.0 or 0.40.4 pin', () => {
-	const tracked = execFileSync(
-		'git',
-		[
-			'ls-files',
-			'-z',
-			'--',
-			'static',
-			// The app folder, the parent of its shared tree.
-			path.posix.dirname(repoPaths.rel('ergoptia.shared')),
-			'tools',
-			'.github',
-			'package.json'
-		],
-		{
-			cwd: ROOT,
-			encoding: 'utf8',
-			maxBuffer: 256 * 1024 * 1024
-		}
-	)
-		.split('\0')
-		.filter((name) => name && name !== SELF && fs.existsSync(path.join(ROOT, name)));
+	const tracked = trackedUnder([
+		'static',
+		// The app folder, the parent of its shared tree.
+		path.posix.dirname(repoPaths.rel('ergoptia.shared')),
+		'tools',
+		'.github',
+		'package.json'
+	]).filter((name) => name !== SELF && fs.existsSync(path.join(ROOT, name)));
 	assert.ok(tracked.length > 1000, 'the tracked inventory must not be empty');
 	const offenders = [];
 	for (const name of tracked) {
@@ -228,7 +215,17 @@ check('every native Go source joins the producer inventory', () => {
 		.filter((name) => name.endsWith('.go'))
 		.map((name) => `${BRIDGE}/${name}`);
 	assert.ok(sources.length > 10, 'the native bridge sources must be found');
-	for (const source of sources) assert.ok(inventory.has(source), source);
+	// The producer refuses a test it did not enrol. The other tests are those of
+	// the module itself, which the Go mutation lane runs with its dependencies.
+	const lane = JSON.parse(read(repoPaths.rel('tools', 'mutation/modules/go.mutation.json')));
+	const own = new Set(
+		lane.targets.some(({ mutate }) =>
+			mutate.includes('{ergoptia.shared}/core/network/native/go/**/*.go')
+		)
+			? sources.filter((source) => source.endsWith('_test.go'))
+			: []
+	);
+	for (const source of sources) assert.ok(inventory.has(source) || own.has(source), source);
 	for (const test of [
 		'TestDestinationPolicyRefusesNonPublicBeforeNativeWorker',
 		'TestDestinationPolicyExplicitProxyHopBypassesCheckedDialer'

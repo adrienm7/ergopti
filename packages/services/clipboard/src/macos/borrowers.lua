@@ -53,7 +53,6 @@ function M.foreign_holder(family)
 			if not ok or held == true then return name end
 		end
 	end
-	return nil
 end
 
 return M

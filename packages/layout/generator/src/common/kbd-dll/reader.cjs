@@ -30,6 +30,7 @@
  *    SysWOW64 layouts), kbd.h's optional dwType may be any value (Microsoft
  *    leaves it 0), and the image may carry code with an entry point and a zero
  *    KBD_VERSION word, as KBDJPN.DLL and KBDKOR.DLL do (their NLS functions).
+ *    WCH_DEAD in a Caps row, which this tool never writes, is given as it is.
  *    Every other check stays. This tool's own images take none of these
  *    liberties: read-only tables, no entry point, KBD_VERSION 1, and dwType 4
  *    (KEYBOARD_TYPE_GENERIC_101) or, for a JIS keyboard, 7 (KEYBOARD_TYPE_JAPAN)
@@ -41,6 +42,7 @@
 
 // Kept here on purpose, written from the PE/COFF specification and kbd.h docs.
 const MACHINES = { 0x014c: 'x86', 0x8664: 'x64', 0xaa64: 'arm64' };
+const DIRECTORIES = 16;
 const SCN_EXECUTE = 0x20000000;
 const SCN_WRITE = 0x80000000;
 const SCN_INITIALIZED = 0x00000040;
@@ -81,6 +83,10 @@ function parsePe(bytes) {
 	const characteristics = b.readUInt16LE(pe + 22);
 	if (!(characteristics & 0x2000)) refuse('not a DLL');
 	const opt = pe + 24;
+	const dirOffset = opt + (machine === 'x86' ? 96 : 112);
+	const table = opt + optSize;
+	if (Math.max(dirOffset + 8 * DIRECTORIES, table + 40 * count) > b.length)
+		refuse('truncated headers');
 	const magic = b.readUInt16LE(opt);
 	const plus = magic === 0x20b;
 	if (!plus && magic !== 0x10b) refuse('unknown optional header');
@@ -88,15 +94,13 @@ function parsePe(bytes) {
 	const imageBase = plus ? Number(b.readBigUInt64LE(opt + 24)) : b.readUInt32LE(opt + 28);
 	const entry = b.readUInt32LE(opt + 16);
 	const subsystem = b.readUInt16LE(opt + 68);
-	const dirOffset = opt + (plus ? 112 : 96);
 	const dirs = [];
-	for (let i = 0; i < 16; i++)
+	for (let i = 0; i < DIRECTORIES; i++)
 		dirs.push({
 			rva: b.readUInt32LE(dirOffset + 8 * i),
 			size: b.readUInt32LE(dirOffset + 8 * i + 4)
 		});
 	const sections = [];
-	const table = opt + optSize;
 	for (let i = 0; i < count; i++) {
 		const at = table + 40 * i;
 		sections.push({
@@ -115,6 +119,8 @@ function parsePe(bytes) {
 		if (!s) refuse('address outside every section', `rva 0x${rva.toString(16)}`);
 		const off = rva - s.rva;
 		if (off + size > s.rawSize) refuse('read past initialized data', `rva 0x${rva.toString(16)}`);
+		if (s.raw + off + size > b.length)
+			refuse('truncated section data', `rva 0x${rva.toString(16)}`);
 		return s.raw + off;
 	};
 	const relocs = new Map();
@@ -142,12 +148,15 @@ function parsePe(bytes) {
 		const ords = b.readUInt32LE(e + 36);
 		for (let i = 0; i < nNames; i++) {
 			const nameRva = b.readUInt32LE(offset(names + 4 * i, 4));
-			let end = offset(nameRva);
-			while (b[end] !== 0) end++;
+			const start = offset(nameRva);
+			const home = section(nameRva);
+			const end = b.indexOf(0, start);
+			if (end === -1 || end >= home.raw + home.rawSize)
+				refuse('unterminated export name', `rva 0x${nameRva.toString(16)}`);
 			const index = b.readUInt16LE(offset(ords + 2 * i, 2));
 			if (index >= nFunc) refuse('export index out of range');
 			exports.push({
-				name: b.toString('latin1', offset(nameRva), end),
+				name: b.toString('latin1', start, end),
 				ordinal: base + index,
 				rva: b.readUInt32LE(offset(funcs + 4 * index, 4))
 			});
@@ -236,14 +245,14 @@ function readDll(bytes, options = {}) {
 	const b = img.b;
 	const trace = options.trace ? [] : null;
 	const targets = new Map();
-	let tracing = true;
 	const traced = (value) => {
-		if (trace && tracing) trace.push(value);
+		if (trace) trace.push(value);
 		return value;
 	};
 	const u8 = (rva) => traced(b[img.offset(rva, 1)]);
 	const u16 = (rva) => traced(b.readUInt16LE(img.offset(rva, 2)));
-	const u32 = (rva) => traced(b.readUInt32LE(img.offset(rva, 4)));
+	const untraced32 = (rva) => b.readUInt32LE(img.offset(rva, 4));
+	const u32 = (rva) => traced(untraced32(rva));
 	const tablesRva = target.rva;
 	// A 32-bit image's own pointer width: SysWOW64 tables are 64 bits wide.
 	const width = img.plus ? 8 : b.readUInt32LE(img.offset(tablesRva + 4, 4)) === 0 ? 8 : 4;
@@ -258,7 +267,7 @@ function readDll(bytes, options = {}) {
 	const checked = new Set();
 	/** A pointer slot: null, or the RVA it names, after every check. */
 	const pointer = (slot, align, what) => {
-		const rva = slotTarget(slot, align, what);
+		const rva = checkedSlot(slot, align, what);
 		if (trace) {
 			if (rva !== null && !targets.has(rva)) targets.set(rva, targets.size + 1);
 			trace.push(rva === null ? 'null' : `@${targets.get(rva)}`);
@@ -266,25 +275,17 @@ function readDll(bytes, options = {}) {
 		return rva;
 	};
 	/** The pointer slot's checked target, read without tracing its address. */
-	const slotTarget = (slot, align, what) => {
-		tracing = false;
-		try {
-			return checkedSlot(slot, align, what);
-		} finally {
-			tracing = true;
-		}
-	};
 	const checkedSlot = (slot, align, what) => {
 		let va;
 		if (width === 8) {
-			const lo = u32(slot);
-			const hi = u32(slot + 4);
+			const lo = untraced32(slot);
+			const hi = untraced32(slot + 4);
 			if (img.plus) va = Number(b.readBigUInt64LE(img.offset(slot, 8)));
 			else {
 				if (hi !== 0) refuse('high word of a wow64 pointer is not zero', what);
 				va = lo;
 			}
-		} else va = u32(slot);
+		} else va = untraced32(slot);
 		if (va === 0) {
 			if (img.relocs.has(slot)) refuse('relocation on a null pointer', what);
 			return null;
@@ -307,7 +308,7 @@ function readDll(bytes, options = {}) {
 	if (tablesRva % width) refuse('misaligned KBDTABLES');
 	const ligOffset = Math.ceil((field(10) + 6) / width) * width;
 	const t = {
-		modifiers: pointer(tablesRva + field(0), width, 'pCharModifiers'),
+		modifiers: pointer(tablesRva, width, 'pCharModifiers'),
 		wchTables: pointer(tablesRva + field(1), width, 'pVkToWcharTable'),
 		dead: pointer(tablesRva + field(2), 4, 'pDeadKey'),
 		names: pointer(tablesRva + field(3), width, 'pKeyNames'),
@@ -333,6 +334,7 @@ function readDll(bytes, options = {}) {
 
 	// Modifiers: VK_TO_BIT list, then wMaxModBits and its ModNumber bytes.
 	const toBit = pointer(t.modifiers, 1, 'pVkToBit');
+	if (toBit === null) refuse('a mandatory table is missing', 'pVkToBit');
 	const bits = [];
 	for (let at = toBit; ; at += 2) {
 		const vk = u8(at);
@@ -373,11 +375,13 @@ function readDll(bytes, options = {}) {
 		if (columns[col] !== undefined) refuse('two modifier combinations share a column');
 		columns[col] = combo;
 	});
-	if (columns.some((c) => c === undefined)) refuse('a column no combination selects');
+	// A column no combination selects is a hole, which some() would skip.
+	if (columns.includes(undefined)) refuse('a column no combination selects');
 	const width0 = tables[0] ? tables[0].columns : 0;
 	if (width0 > columns.length) refuse('more cells than columns');
 
 	// Ligatures.
+	// Stryker disable next-line ArrayDeclaration: a string in the list has no vk, so no cell finds it.
 	const ligatures = [];
 	if (t.lig !== null) {
 		if (t.lgSize !== 4 + 2 * t.lgMax) refuse('cbLgEntry does not match nLgMax');
@@ -424,6 +428,9 @@ function readDll(bytes, options = {}) {
 			if (row.attributes & SGCAPS_ATTR) {
 				const follow = table.rows[++i];
 				if (!follow || follow.vk !== FOLLOW_VK) refuse('SGCAPS key without its Caps row');
+				// One follow row a key: the Caps row cannot also carry dead characters.
+				if (!foreign && follow.wch.includes(DEAD_UNIT))
+					refuse('dead cell in a Caps row', `vk 0x${row.vk.toString(16)}`);
 				key.caps_cells = follow.wch.map(decode);
 			}
 			(index === 0 ? keys : extra).push(key);
@@ -444,8 +451,8 @@ function readDll(bytes, options = {}) {
 			if (!dead.has(accent)) dead.set(accent, []);
 			dead.get(accent).push(rule);
 		}
+	/** The text at an address pointer() already checked, alignment included. */
 	const readString = (rva, what) => {
-		if (rva % 2) refuse('misaligned string', what);
 		let out = '';
 		for (let at = rva; ; at += 2) {
 			const u = u16(at);
@@ -492,10 +499,13 @@ function readDll(bytes, options = {}) {
 	const scan = [];
 	for (let i = 0; i < t.scanCount; i++) scan.push(u16(t.scan + 2 * i));
 	// Every key a dead cell names must have its table, as Windows looks it up.
-	for (const key of keys)
+	for (const key of [...keys, ...extra])
 		for (const cell of key.cells)
 			if (cell && cell.dead !== undefined && !dead.has(cell.dead))
 				refuse('dead cell without rules');
+	// Read before the result: their pointers are part of its checks.
+	const keyNames = nameList(t.names, 'pKeyNames');
+	const keyNamesExt = nameList(t.namesExt, 'pKeyNamesExt');
 	return {
 		machine: img.machine,
 		pointer: width,
@@ -519,8 +529,8 @@ function readDll(bytes, options = {}) {
 				if (deadNames.has(unit)) entry.name = deadNames.get(unit);
 				return entry;
 			}),
-			key_names: nameList(t.names, 'pKeyNames'),
-			key_names_ext: nameList(t.namesExt, 'pKeyNamesExt'),
+			key_names: keyNames,
+			key_names_ext: keyNamesExt,
 			scancodes: scan,
 			e0: vscList(t.e0),
 			e1: vscList(t.e1)

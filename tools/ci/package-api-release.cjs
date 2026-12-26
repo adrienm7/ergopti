@@ -87,7 +87,9 @@ function unpack(project, { name, file }) {
 	for (const peer of Object.keys(pkg.peerDependencies ?? {})) {
 		const link = path.join(project, MODULES, ...peer.split('/'));
 		const source = path.join(REPO_ROOT, MODULES, ...peer.split('/'));
-		if (peer.startsWith('@ergopti/') || fs.existsSync(link)) continue;
+		// A link to a peer the repository lacks would dangle, and the next package
+		// naming that peer would fail to write it again.
+		if (peer.startsWith('@ergopti/') || fs.existsSync(link) || !fs.existsSync(source)) continue;
 		fs.mkdirSync(path.dirname(link), { recursive: true });
 		fs.symlinkSync(source, link, 'junction');
 	}

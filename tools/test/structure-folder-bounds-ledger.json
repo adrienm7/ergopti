@@ -26,7 +26,6 @@
 	"windows.tests_singleton": {
 		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
 		"entries": [
-			"windows/tests/fixtures/onboarding",
 			"windows/tests/meta/core/fs",
 			"windows/tests/startup",
 			"windows/tests/support/git_refusal"
@@ -50,7 +49,6 @@
 			"macos/tests/fixtures/llm_responses",
 			"macos/tests/fixtures/toml_samples",
 			"macos/tests/stubs",
-			"macos/tests/support/apps",
 			"macos/tests/support/keymap",
 			"macos/tests/support/network",
 			"macos/tests/support/platform/system"

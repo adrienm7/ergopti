@@ -250,9 +250,9 @@ var UnicodeNames = (function () {
 		return /[*?]/.test(term) ? new RegExp(`(^|[ -])${body}($|[ -])`) : new RegExp(body);
 	}
 
-	/** The single code point a query names, if it is U+XXXX, 0xXXXX or one character. */
+	/** The single code point a query names: U+XXXX or 0xXXXX in any case, or one character. */
 	function queryPoint(query) {
-		const form = /^(?:U\+|0x)([0-9A-Fa-f]{1,6})$/.exec(query);
+		const form = /^(?:U\+|0x)([0-9A-F]{1,6})$/i.exec(query);
 		if (form) {
 			const point = parseInt(form[1], 16);
 			return point <= 0x10ffff ? point : null;
@@ -279,7 +279,31 @@ var UnicodeNames = (function () {
 	}
 
 	/**
-	 * Characters matching a query, by code point order.
+	 * The characters whose name or an alias passes a test, in code point order,
+	 * those only an alias names (the controls) included, each with its name.
+	 * @param {(text: string) => boolean} matches
+	 */
+	function* everyMatch(matches) {
+		const aliasHits = new Map();
+		for (const [code, list] of decode().aliases)
+			for (const { alias } of list) if (matches(alias)) aliasHits.set(code, alias);
+		const waiting = [...aliasHits].sort((a, b) => a[0] - b[0]);
+		let w = 0;
+		for (const [code, name] of everyName()) {
+			for (; w < waiting.length && waiting[w][0] < code; w++) yield aliased(waiting[w]);
+			const byAlias = w < waiting.length && waiting[w][0] === code;
+			if (byAlias) w++;
+			if (byAlias || matches(name)) yield [code, name];
+		}
+		for (; w < waiting.length; w++) yield aliased(waiting[w]);
+	}
+
+	/** A code point no name lists, by its control alias, else the alias found. */
+	const aliased = ([code, alias]) => [code, nameOf(code) || alias];
+
+	/**
+	 * Characters matching a query, by code point order; the one a glyph or a code
+	 * point names comes first.
 	 * @param {string} query - Words (all must match, case-insensitive, with `*`
 	 *   and `?`), a glyph, or U+XXXX.
 	 * @param {number} [limit] - Result cap (default 1000).
@@ -307,25 +331,9 @@ var UnicodeNames = (function () {
 		if (point !== null && !(point >= 0xd800 && point <= 0xdfff)) push(point, nameOf(point));
 		const terms = raw.toUpperCase().split(/\s+/).map(termPattern);
 		const matches = (name) => terms.every((pattern) => pattern.test(name));
-		const data = decode();
-		const aliasHits = new Map();
-		for (const [code, list] of data.aliases)
-			for (const { alias } of list) if (matches(alias)) aliasHits.set(code, alias);
-		let truncated = false;
-		for (const [code, name] of everyName()) {
-			if (!matches(name) && !aliasHits.has(code)) continue;
-			if (!push(code, name)) {
-				truncated = true;
-				break;
-			}
-			aliasHits.delete(code);
-		}
-		for (const [code, alias] of [...aliasHits].sort((a, b) => a[0] - b[0]))
-			if (!push(code, nameOf(code) || alias)) {
-				truncated = true;
-				break;
-			}
-		return { results, truncated };
+		for (const [code, name] of everyMatch(matches))
+			if (!push(code, name)) return { results, truncated: true };
+		return { results, truncated: false };
 	}
 
 	return {

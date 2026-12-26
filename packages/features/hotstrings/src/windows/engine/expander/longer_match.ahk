@@ -96,7 +96,7 @@ _HSE_LongerPossible(Record) {
 		Longer := Candidate.Spec
 		Typed := Candidate.Before + Record.Covered
 		; An end-character trigger typed whole still waits for its end character.
-		if Typed > Longer.Length or (Typed == Longer.Length and Longer.Star) or Typed > StrLen(Record.Raw)
+		if Typed == Longer.Length and Longer.Star
 			continue
 		Letters := SubStr(Record.Raw, -Typed), Wanted := SubStr(Longer.Trigger, 1, Typed)
 		if !(Longer.CaseSensitive ? Letters == Wanted : StrLower(Letters) == StrLower(Wanted))

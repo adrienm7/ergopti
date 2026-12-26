@@ -97,16 +97,13 @@ local function run_click_step(label, operation)
 	if not ok or result_or_err == false then
 		Logger.warn(LOG, "Notification click %s failed: %s.",
 			label, tostring(result_or_err))
-		return false
 	end
-	return true
 end
 
 --- Releases one notification and fences its pending retention deadline.
 --- @param owner_id integer Notification owner identity.
 local function release_notification(owner_id)
 	local owner = _notification_owners[owner_id]
-	if not owner then return end
 	_notification_owners[owner_id] = nil
 	if owner.cleanup_timer then
 		local ok, settled_or_err = xpcall(function()

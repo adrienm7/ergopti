@@ -215,6 +215,10 @@ function fakeReader() {
 			);
 		const heard = await calibrated('nvda', [CALIBRATION_TEXTS.alert], false);
 		check(heard.measurable === true, 'a reader that says the alert is measured');
+		const half = await calibrated('voiceover', [CALIBRATION_TEXTS.alert], true);
+		assert.equal(half.measurable, false, 'an alert alone proves no polite text is heard');
+		const whole = await calibrated('voiceover', Object.values(CALIBRATION_TEXTS), true);
+		assert.equal(whole.measurable, true, 'both texts do');
 		const deaf = await calibrated('voiceover', ['You are currently in web content.'], true);
 		check(deaf.measurable === false, 'a transcript that holds no announcement is not measured');
 		await assert.rejects(
@@ -238,6 +242,27 @@ function fakeReader() {
 			['window/a | headings | stale', 'window/b | headings | kept', 'window/c | live | gone']
 		);
 		assert.deepEqual(rows, ['window/a | headings | fresh', 'window/b | headings | kept']);
+		checks++;
+	}
+
+	// Orca says « heading 3 » apart from the text: two in a row are two headings, the
+	// same move twice is the end, and a text without its role is asked about.
+	{
+		const { ended, walkMoves } = require('./screen-reader/run.cjs');
+		const { headingIsWhole } = require('./screen-reader/readers.cjs');
+		assert.equal(ended(['Ergo-L', 'heading 3'], 'AZERTY AFNOR, heading 3'), false);
+		assert.equal(ended(['Ergo-L', 'heading 3'], 'Ergo-L, heading 3'), true);
+		const walked = async (moves) => {
+			const left = [...moves];
+			return (await walkMoves(async () => left.shift() ?? [], 9)).phrases;
+		};
+		assert.deepEqual(await walked([['main'], [], ['search']]), ['main', 'search']);
+		assert.deepEqual(await walked([['main'], [], [], ['late']]), ['main']);
+		assert.deepEqual(await walked([['a'], ['b', 'c'], ['b', 'c'], ['d']]), ['a', 'b, c']);
+		assert.equal(ended(['No more headings.'], 'One'), true);
+		assert.equal(headingIsWhole(['The comma']), false);
+		assert.equal(headingIsWhole([]), false);
+		assert.equal(headingIsWhole(['Rolls', 'heading 2']), true);
 		checks++;
 	}
 

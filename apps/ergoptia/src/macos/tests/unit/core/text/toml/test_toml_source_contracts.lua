@@ -7,3 +7,4 @@ require("tests.lua.core_text.toml_source.basic_string_contract").register(helper
 require("tests.lua.core_text.toml_source.key_path_contract").register(helpers)
 require("tests.lua.core_text.toml_source.source_memo_contract").register(helpers)
 require("tests.lua.core_text.toml_source.bom_and_open_contract").register(helpers)
+require("tests.lua.core_text.toml_source.line_breaks_contract").register(helpers)

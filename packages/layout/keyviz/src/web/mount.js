@@ -335,10 +335,13 @@ export function mountKeyviz(container, config) {
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;
 		deadPanel.hidden = view.deadKey === null;
+		// The browser tells an unfolding a moment later: a view chosen meanwhile would
+		// fold the legend again, so the one on the page is asked first.
+		const unfolded = legend.querySelector('.keyviz-key-legend')?.open ?? legendOpen();
 		legend.innerHTML =
 			state.legend === false
 				? ''
-				: renderKeyLegend(view, { colors: state.colorLegend ?? null, open: legendOpen() });
+				: renderKeyLegend(view, { colors: state.colorLegend ?? null, open: unfolded });
 		summary.textContent = view.labels.tableView;
 		// Written for the page that shows it only (config.table).
 		if (config.table !== false) tableHost.innerHTML = renderTable(view);
@@ -496,7 +499,8 @@ export function mountKeyviz(container, config) {
 		left = Math.max(0, Math.min(left, rootBox.width - box.width));
 		let top = keyBox.top - rootBox.top - box.height - MAGNIFIER_GAP;
 		if (top < 0) top = keyBox.bottom - rootBox.top + MAGNIFIER_GAP;
-		magnifier.style.left = `${Math.round(left)}px`;
+		// Rounded down: half a pixel less room at the right edge would break its lines again.
+		magnifier.style.left = `${Math.floor(left)}px`;
 		magnifier.style.top = `${Math.round(top)}px`;
 	}
 

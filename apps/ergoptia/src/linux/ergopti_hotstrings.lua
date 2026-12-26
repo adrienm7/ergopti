@@ -132,6 +132,15 @@ end
 local SHARED_LUA_DIR = shared_tree_of(SCRIPT_DIR)
 local literal_driver = os.getenv("ERGOPTI_LITERAL_DRIVER_ROOT")
 local literal_direct = false
+--- The working folder, which a relative script path starts from. A NULL answer is
+--- a true value in LuaJIT, so it is compared, never tested.
+local function working_folder()
+	local ffi = require("ffi")
+	ffi.cdef[[char *getcwd(char *, size_t); void free(void *);]]
+	local cwd = ffi.gc(ffi.C.getcwd(nil, 0), ffi.C.free)
+	if cwd == nil then error("cannot resolve the working folder; was it deleted?", 0) end
+	return ffi.string(cwd)
+end
 if literal_driver and literal_driver ~= "" then
 	-- A host program may start a different checkout with our environment.
 	-- Accept the roots only when they name this entry point's own directory.
@@ -153,23 +162,14 @@ end
 -- its working directory contains a template delimiter.
 if (not literal_driver or literal_driver == "") and SCRIPT_DIR:sub(1, 1) ~= "/"
 	and type(jit) == "table" and jit.os == "Linux" then
-	local ffi = require("ffi")
-	ffi.cdef[[char *getcwd(char *, size_t); void free(void *);]]
-	local cwd = assert(ffi.C.getcwd(nil, 0), "cannot resolve working directory")
-	local absolute = ffi.string(cwd) .. "/" .. SCRIPT_DIR
-	ffi.C.free(cwd)
+	local absolute = working_folder() .. "/" .. SCRIPT_DIR
 	if absolute:find("[;?]") then SCRIPT_DIR = absolute end
 end
 if (not literal_driver or literal_driver == "") and SCRIPT_DIR:find("[;?]") then
 	-- Direct `luajit path/to/ergopti_hotstrings.lua` is a supported entry
 	-- point too.  Give app-owned child entry points the same literal roots.
 	local ffi = require("ffi")
-	ffi.cdef[[char *getcwd(char *buf, size_t size); void free(void *); int setenv(const char *, const char *, int);]]
-	if SCRIPT_DIR:sub(1, 1) ~= "/" then
-		local cwd = assert(ffi.C.getcwd(nil, 0), "cannot resolve working directory")
-		SCRIPT_DIR = ffi.string(cwd) .. "/" .. SCRIPT_DIR
-		ffi.C.free(cwd)
-	end
+	ffi.cdef[[int setenv(const char *, const char *, int);]]
 	SHARED_LUA_DIR = shared_tree_of(SCRIPT_DIR)
 	assert(ffi.C.setenv("ERGOPTI_LITERAL_DRIVER_ROOT", SCRIPT_DIR, 1) == 0, "cannot export driver root")
 	assert(ffi.C.setenv("ERGOPTI_LITERAL_SHARED_ROOT", SHARED_LUA_DIR, 1) == 0, "cannot export shared root")
@@ -3866,7 +3866,7 @@ local function main()
 	-- When luv is available, uses native inotify; otherwise falls back
 	-- to mtime polling driven by the event loop's onPeriodic callback.
 	if file_watchers then
-		-- A developer run (tools/dev/run-linux-dev.sh) also restarts on a saved
+		-- A developer run (tools/dev/run-app/run-linux-dev.sh) also restarts on a saved
 		-- .lua of the clone, as the macOS developer app reloads on one.
 		local DevSource = require("core.lifecycle.engine.dev_source")
 		file_watchers.start({

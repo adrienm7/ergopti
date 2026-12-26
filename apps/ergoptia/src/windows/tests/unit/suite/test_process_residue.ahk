@@ -27,6 +27,7 @@ _TPR_EveryOwnerIsSeen() {
 	_TPR_Names("error window", () => _TPR_ErrorWindow(true), (*) => _TPR_ErrorWindow(false))
 	_TPR_Names("retained configuration barrier", () => _TPR_Barrier({}), (*) => _TPR_Barrier(false))
 	_TPR_Names("boot value KeyboardShortcutAssignments", () => _TPR_BootValue(Map()), (*) => _TPR_BootValue())
+	_TPR_Names("AI helper request owing", () => _TPR_AuxDebt(true), (*) => _TPR_AuxDebt(false))
 	_TPR_Names("child process residue, fixture.exe", () => _TPR_Child(true), (*) => _TPR_Child(false))
 }
 Test("process residue: every owner the driver keeps for the process is seen (process-residue)", _TPR_EveryOwnerIsSeen)
@@ -41,6 +42,14 @@ _TPR_BootValue(Value := unset) {
 	KeyboardShortcutAssignments := IsSet(Value) ? Value : unset
 }
 
+_TPR_AuxDebt(Owed) {
+	global _LLM_AuxCleanupDebt
+	if Owed
+		_LLM_AuxCleanupDebt["residue"] := Map("resources", Map("cancel", (*) => false), "cancel_work", true, "running", false)
+	else
+		_LLM_AuxCleanupDebt.Delete("residue")
+}
+
 _TPR_Child(Runs) {
 	global _SR_TreeOwnedTasks
 	if Runs
@@ -51,14 +60,38 @@ _TPR_Child(Runs) {
 
 ; What a test leaves in these fails another one far away, which names nothing.
 _TPR_UnownedStateIsPutBack() {
-	global LayerEnabled, _ConfigBootReadFailed
+	global LayerEnabled, _ConfigBootReadFailed, _FLAT_HOTSTRING_V1_CATS, _V1CatToV2CatMap, _LegacyTopCategoryMap
+	global _SR_TreePollRunning, _SR_PollRunning
+	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
+	global _LLM_AcceptInProgress
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
 	LayerEnabled := true, _TH_OwnedModifiers["caps_lock"] := "LCtrl"
 	_MenuDeferredChildren[0] := "a submenu waiting for its rows"
 	KLW.ctx["ResidueApp"] := Map(), KLW.batch["app_day"]["residue"] := Map()
+	Categories := _FLAT_HOTSTRING_V1_CATS.Length
+	_FLAT_HOTSTRING_V1_CATS.Push("Residue")
+	_V1CatToV2CatMap["Residue"] := "residue", _LegacyTopCategoryMap["Residue"] := "hotstrings.residue"
+	Port := _LLM_NavEventOwnerPort
+	_LLM_NavEventOwnerStarted := true, _LLM_NavEventOwnerPort := Map(), _HSE_TerminalOwner := Map()
+	_LLM_AcceptInProgress := true
+	HotPath_Now()
+	_SR_TreeEnsurePoller(), _SR_EnsurePoller()
+	_LLM_Ollama_WarmupRetryFn := () => 0
 	ProcessStatePutBack()
+	AssertEqual(Categories, _FLAT_HOTSTRING_V1_CATS.Length, "the categories a menu build added are gone")
+	AssertFalse(_V1CatToV2CatMap.Has("Residue") || _LegacyTopCategoryMap.Has("Residue"), "from the three tables")
+	AssertFalse(_LLM_NavEventOwnerStarted, "no keyboard owner is left started")
+	Assert(_LLM_NavEventOwnerPort == Port, "nor with a test's port")
+	AssertFalse(_LLM_AcceptInProgress, "no Tab joins the acceptance of an earlier test")
+	AssertEqual(0, _HSE_TerminalOwner, "no expansion waits to be written")
+	AssertEqual(0, _HotPathNestingOwner().Tracker.Depth, "no latency frame stays open")
+	AssertFalse(IsSet(_LLM_Ollama_WarmupRetryFn), "no warm-up is asked again in a later test")
+	; A capture folder still held by a child that just ended keeps its poller busy.
+	Owed := _SR_TreeOwnedTasks.Count + _SR_TreeNativeDebts.Count + _SR_TreeCaptureDebts.Count
+		+ _SR_ActiveTasks.Count + _SR_LegacyReleaseOwners.Count + _SR_PendingCallbacks.Count
+	AssertTrue(Owed > 0 || !(_SR_TreePollRunning || _SR_PollRunning), "no idle poller waits to stop in a later test")
 	AssertEqual("", TOML_WriteRefusal(Path), "a refused file can be written again, as after a restart")
 	AssertEqual(0, _TomlReadFailures.Count + _TomlUnreadableFiles.Count)
 	AssertFalse(_ConfigBootReadFailed)
