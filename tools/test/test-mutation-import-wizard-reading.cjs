@@ -98,6 +98,9 @@ async function checkPickedFolder() {
 
 	await page.pick('import-folder', []);
 	assert.equal(page.titles().length, 1, 'an empty pick adds nothing');
+
+	await page.pick('import-folder', [file('one.yml', yaml, 'lone/one.yml')]);
+	assert.equal(page.titles()[1], 'lone', 'a folder of one file is read too');
 }
 
 /** While files are over the zone it says they will be copied, and it stops when they leave. */
