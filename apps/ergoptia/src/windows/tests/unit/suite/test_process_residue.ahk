@@ -63,7 +63,7 @@ _TPR_UnownedStateIsPutBack() {
 	global LayerEnabled, _ConfigBootReadFailed, _FLAT_HOTSTRING_V1_CATS, _V1CatToV2CatMap, _LegacyTopCategoryMap
 	global _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
-	global _LLM_AcceptInProgress
+	global _LLM_AcceptInProgress, _Stub_LlmTooltipText
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
@@ -75,7 +75,7 @@ _TPR_UnownedStateIsPutBack() {
 	_V1CatToV2CatMap["Residue"] := "residue", _LegacyTopCategoryMap["Residue"] := "hotstrings.residue"
 	Port := _LLM_NavEventOwnerPort
 	_LLM_NavEventOwnerStarted := true, _LLM_NavEventOwnerPort := Map(), _HSE_TerminalOwner := Map()
-	_LLM_AcceptInProgress := true
+	_LLM_AcceptInProgress := true, _Stub_LlmTooltipText := "a prediction on screen"
 	HotPath_Now()
 	_SR_TreeEnsurePoller(), _SR_EnsurePoller()
 	_LLM_Ollama_WarmupRetryFn := () => 0
@@ -85,6 +85,7 @@ _TPR_UnownedStateIsPutBack() {
 	AssertFalse(_LLM_NavEventOwnerStarted, "no keyboard owner is left started")
 	Assert(_LLM_NavEventOwnerPort == Port, "nor with a test's port")
 	AssertFalse(_LLM_AcceptInProgress, "no Tab joins the acceptance of an earlier test")
+	AssertEqual("", LLM_Tooltip_GetText(), "no prediction keeps Tab from the hotstrings")
 	AssertEqual(0, _HSE_TerminalOwner, "no expansion waits to be written")
 	AssertEqual(0, _HotPathNestingOwner().Tracker.Depth, "no latency frame stays open")
 	AssertFalse(IsSet(_LLM_Ollama_WarmupRetryFn), "no warm-up is asked again in a later test")
