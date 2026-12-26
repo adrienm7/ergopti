@@ -18,11 +18,11 @@ local LIGHT_DELAY = 0.15
 
 
 
--- ==================================
--- ==================================
--- ======= 1/ The Stop ==============
--- ==================================
--- ==================================
+-- ===========================
+-- ===========================
+-- ======= 1/ The Stop =======
+-- ===========================
+-- ===========================
 
 --- A watcher with a CapsWord on, and the light of the previous one to correct.
 --- Timer 2 corrects the light, timer 3 measures the inactivity.
@@ -108,7 +108,9 @@ helpers.describe("CapsWord watcher: the stop", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("CapsWord watcher: what a stop retries", function()
 	helpers.it("a timer that will not go is retried until it does", function()
 		for index = 2, 3 do
 			CapsWord.run(function(w)
@@ -170,11 +172,11 @@ end)
 
 
 
--- ===================================
--- ===================================
--- ======= 2/ The Pause ==============
--- ===================================
--- ===================================
+-- ============================
+-- ============================
+-- ======= 2/ The Pause =======
+-- ============================
+-- ============================
 
 helpers.describe("CapsWord watcher: the pause", function()
 	local ENDED = "info: CapsWord ended: script paused."

@@ -25,11 +25,11 @@ end
 
 
 
--- =================================
--- =================================
--- ======= 1/ History ==============
--- =================================
--- =================================
+-- ==========================
+-- ==========================
+-- ======= 1/ History =======
+-- ==========================
+-- ==========================
 
 helpers.describe("previous application: the history", function()
 	--- What a press asks for, in order.
@@ -92,11 +92,11 @@ end)
 
 
 
--- ==========================================
--- ==========================================
--- ======= 2/ Bringing It Back ==============
--- ==========================================
--- ==========================================
+-- ===================================
+-- ===================================
+-- ======= 2/ Bringing It Back =======
+-- ===================================
+-- ===================================
 
 helpers.describe("previous application: bringing it back", function()
 	--- One press after Mail then Safari; `arrange` shapes what macOS answers.
@@ -164,11 +164,11 @@ end)
 
 
 
--- =====================================
--- =====================================
--- ======= 3/ The Tracker ==============
--- =====================================
--- =====================================
+-- ==============================
+-- ==============================
+-- ======= 3/ The Tracker =======
+-- ==============================
+-- ==============================
 
 helpers.describe("previous application: the tracker", function()
 	helpers.it("a watcher macOS refuses binds no hotkey, and says why", function()
@@ -211,7 +211,9 @@ helpers.describe("previous application: the tracker", function()
 			helpers.assert_eq(w.calls[1], "bundle com.apple.mail")
 		end)
 	end)
+end)
 
+helpers.describe("previous application: a tracker that ends", function()
 	helpers.it("a refused watcher that will not stop is retried before another is made", function()
 		Desk.run(function(w)
 			w.on_watcher = function(watcher)

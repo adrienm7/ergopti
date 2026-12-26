@@ -28,11 +28,11 @@ end
 
 
 
--- ======================================
--- ======================================
--- ======= 1/ What Ends It ==============
--- ======================================
--- ======================================
+-- ===============================
+-- ===============================
+-- ======= 1/ What Ends It =======
+-- ===============================
+-- ===============================
 
 helpers.describe("CapsWord ends: the pointer", function()
 	helpers.it("each kind ends it while checked, under its own name, and never otherwise", function()
@@ -176,11 +176,11 @@ end)
 
 
 
--- ============================================
--- ============================================
--- ======= 2/ The Writer Answers ==============
--- ============================================
--- ============================================
+-- =====================================
+-- =====================================
+-- ======= 2/ The Writer Answers =======
+-- =====================================
+-- =====================================
 
 helpers.describe("CapsWord ends: the clear of the Karabiner variable", function()
 	helpers.it("one clear at a time, and the light goes off when it settles", function()
@@ -243,7 +243,9 @@ helpers.describe("CapsWord ends: the clear of the Karabiner variable", function(
 			end)
 		end
 	end)
+end)
 
+helpers.describe("CapsWord ends: a clear that settles out of order", function()
 	helpers.it("a late settlement frees neither the newer clear nor a stopped watcher", function()
 		CapsWord.run(function(w)
 			w.running()
@@ -355,21 +357,21 @@ end)
 
 
 
--- ===================================
--- ===================================
--- ======= 3/ The Light ==============
--- ===================================
--- ===================================
+-- ============================
+-- ============================
+-- ======= 3/ The Light =======
+-- ============================
+-- ============================
+
+--- Ends one CapsWord and settles its clear.
+local function end_one(w)
+	w.signal("on")
+	w.event("leftMouseDown")
+	w.take()
+	w.settle(true, "written")
+end
 
 helpers.describe("CapsWord ends: the later correction of the light", function()
-	--- Ends one CapsWord and settles its clear.
-	local function end_one(w)
-		w.signal("on")
-		w.event("leftMouseDown")
-		w.take()
-		w.settle(true, "written")
-	end
-
 	helpers.it("a second end replaces the first correction", function()
 		CapsWord.run(function(w)
 			w.running()
@@ -429,7 +431,9 @@ helpers.describe("CapsWord ends: the later correction of the light", function()
 			helpers.assert_eq({ unlocks(w), first.cancels }, { before, 0 })
 		end)
 	end)
+end)
 
+helpers.describe("CapsWord ends: a correction that cannot be armed", function()
 	helpers.it("a correction that cannot be armed is named, and Caps Lock is off all the same", function()
 		local failures = { { name = "it had fired", detail = "timer unavailable", cancels = true,
 			arm = function(handle) handle.fired = true return handle, true end } }

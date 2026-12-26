@@ -24,6 +24,23 @@ local function busy(w)
 	return w
 end
 
+-- One refusal at a time: what refuses, the line that names it, and how often
+-- the exact capability was asked once the second stop settles it.
+local REFUSALS = {
+	{ "Input-source broker cleanup failed; retained for retry.",
+		function(w) w.on_unsubscribe = function() w.on_unsubscribe = nil return false end end,
+		function(w) return #w.unsubscribed end },
+	{ "Input-source debounce timer stop failed; retained for retry: false.",
+		function(w) w.debounces[1].refuses = 1 end, function(w) return w.debounces[1].stops end },
+	{ "Layout poll timer stop failed; retained for retry: stop returned false.",
+		function(w) w.polls[1].refuses = 1 end, function(w) return w.polls[1].stops end },
+	{ "Layout poll watchdog cancellation failed; retained for retry: false.",
+		function(w) w.timers[3].refuses = 1 end, function(w) return w.timers[3].cancels end },
+	{ "In-flight layout read termination failed; retained for retry: false.",
+		function(w) w.on_terminate = function(read) w.on_terminate = nil return read == nil end end,
+		function(w) return w.reads[3].terminations end },
+}
+
 helpers.describe("layout watcher: a stop during work", function()
 	helpers.it("stops the timers, the wait, the read and its watchdog", function()
 		Layout.run(function(w)
@@ -42,24 +59,9 @@ helpers.describe("layout watcher: a stop during work", function()
 			helpers.assert_eq(#w.reads, 4)
 		end)
 	end)
+end)
 
-	-- One refusal at a time: what refuses, the line that names it, and how often
-	-- the exact capability was asked once the second stop settles it.
-	local REFUSALS = {
-		{ "Input-source broker cleanup failed; retained for retry.",
-			function(w) w.on_unsubscribe = function() w.on_unsubscribe = nil return false end end,
-			function(w) return #w.unsubscribed end },
-		{ "Input-source debounce timer stop failed; retained for retry: false.",
-			function(w) w.debounces[1].refuses = 1 end, function(w) return w.debounces[1].stops end },
-		{ "Layout poll timer stop failed; retained for retry: stop returned false.",
-			function(w) w.polls[1].refuses = 1 end, function(w) return w.polls[1].stops end },
-		{ "Layout poll watchdog cancellation failed; retained for retry: false.",
-			function(w) w.timers[3].refuses = 1 end, function(w) return w.timers[3].cancels end },
-		{ "In-flight layout read termination failed; retained for retry: false.",
-			function(w) w.on_terminate = function(read) w.on_terminate = nil return read == nil end end,
-			function(w) return w.reads[3].terminations end },
-	}
-
+helpers.describe("layout watcher: what a stop could not end", function()
 	helpers.it("each refusal is named, kept alone, and settled by the next stop", function()
 		for _, case in ipairs(REFUSALS) do
 			Layout.run(function(w)
@@ -105,7 +107,9 @@ helpers.describe("layout watcher: a stop during work", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("layout watcher: a read or a watchdog that stays", function()
 	helpers.it("a start names the read that still will not end", function()
 		Layout.run(function(w)
 			busy(w)

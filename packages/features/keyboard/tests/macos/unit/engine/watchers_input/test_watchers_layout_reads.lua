@@ -27,11 +27,11 @@ end
 
 
 
--- =========================================
--- =========================================
--- ======= 1/ Starting a Read ==============
--- =========================================
--- =========================================
+-- ==================================
+-- ==================================
+-- ======= 1/ Starting a Read =======
+-- ==================================
+-- ==================================
 
 helpers.describe("layout reads: one at a time, each with its watchdog", function()
 	helpers.it("reads HIToolbox in a child process and cancels the watchdog with the answer", function()
@@ -107,7 +107,9 @@ helpers.describe("layout reads: one at a time, each with its watchdog", function
 			end)
 		end
 	end)
+end)
 
+helpers.describe("layout reads: a process that does not start", function()
 	--- Each way the child process does not start, and what the log says.
 	local READ_FAILURES = {
 		{ "error: Layout read construction failed: no fork.", spawn = function() error("no fork", 0) end },
@@ -161,7 +163,9 @@ helpers.describe("layout reads: one at a time, each with its watchdog", function
 			helpers.assert_eq({ #w.reads, w.timers[2].cancels }, { 3, 2 })
 		end)
 	end)
+end)
 
+helpers.describe("layout reads: an answer and its watchdog", function()
 	helpers.it("an answer delivered inside the start is kept, even when the start then fails", function()
 		Layout.run(function(w)
 			w.running()
@@ -197,11 +201,11 @@ end)
 
 
 
--- ==========================================
--- ==========================================
--- ======= 2/ A Read Times Out ==============
--- ==========================================
--- ==========================================
+-- ===================================
+-- ===================================
+-- ======= 2/ A Read Times Out =======
+-- ===================================
+-- ===================================
 
 helpers.describe("layout reads: a read that never answers", function()
 	helpers.it("is terminated, and the next tick reads again", function()
@@ -281,7 +285,9 @@ helpers.describe("layout reads: a read that never answers", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("layout reads: how a termination settles", function()
 	helpers.it("a process that ends while its termination raises is over", function()
 		Layout.run(function(w)
 			w.running()

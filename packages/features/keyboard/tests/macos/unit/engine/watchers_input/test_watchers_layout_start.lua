@@ -25,11 +25,11 @@ end
 
 
 
--- =======================================
--- =======================================
--- ======= 1/ A Clean Start ==============
--- =======================================
--- =======================================
+-- ================================
+-- ================================
+-- ======= 1/ A Clean Start =======
+-- ================================
+-- ================================
 
 helpers.describe("layout watcher: a start and a stop", function()
 	helpers.it("subscribes, polls every two seconds, and gives everything back", function()
@@ -88,11 +88,11 @@ end)
 
 
 
--- ============================================
--- ============================================
--- ======= 2/ The Broker Refuses ==============
--- ============================================
--- ============================================
+-- =====================================
+-- =====================================
+-- ======= 2/ The Broker Refuses =======
+-- =====================================
+-- =====================================
 
 helpers.describe("layout watcher: the notification broker", function()
 	helpers.it("a refused subscription stops the start before any timer", function()
@@ -140,7 +140,9 @@ helpers.describe("layout watcher: the notification broker", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("layout watcher: the notifications around a start", function()
 	helpers.it("a callback the broker kept after a refusal reads nothing", function()
 		Layout.run(function(w)
 			w.on_subscribe = function() return false end
@@ -190,11 +192,11 @@ end)
 
 
 
--- =========================================
--- =========================================
--- ======= 3/ The Timer Fails ==============
--- =========================================
--- =========================================
+-- ==================================
+-- ==================================
+-- ======= 3/ The Timer Fails =======
+-- ==================================
+-- ==================================
 
 --- A native timer object of another Lua type than a table.
 local function userdata_poll(w, poll)
@@ -253,7 +255,9 @@ helpers.describe("layout watcher: the poll timer", function()
 			helpers.assert_eq(w.watchers.stop_input_source_watcher(), true)
 		end)
 	end)
+end)
 
+helpers.describe("layout watcher: a poll timer that does not run", function()
 	-- What start() answered and what running() says, and the reason logged.
 	local START_FAILURES = {
 		{ "start raised", function(poll) function poll.start() error("start raised", 0) end end },
@@ -308,7 +312,9 @@ helpers.describe("layout watcher: the poll timer", function()
 			helpers.assert_eq(w.watchers.stop_input_source_watcher(), true)
 		end)
 	end)
+end)
 
+helpers.describe("layout watcher: the poll timer around a refusal", function()
 	helpers.it("a refused start whose timer will not stop keeps it until it does", function()
 		for _, case in ipairs({ { "throw", "the native stop raised" }, { "false", "stop returned false" } }) do
 			Layout.run(function(w)

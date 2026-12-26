@@ -17,11 +17,11 @@ local NOTIFIED = "debug: Input source notification received — debouncing (250m
 
 
 
--- ==================================
--- ==================================
--- ======= 1/ Baseline ==============
--- ==================================
--- ==================================
+-- ===========================
+-- ===========================
+-- ======= 1/ Baseline =======
+-- ===========================
+-- ===========================
 
 helpers.describe("layout changes: the first name read", function()
 	helpers.it("is adopted, then only another name is a change", function()
@@ -78,7 +78,9 @@ helpers.describe("layout changes: the first name read", function()
 				"the notification is spent by the change it announced")
 		end)
 	end)
+end)
 
+helpers.describe("layout changes: what a new start compares with", function()
 	helpers.it("a new start forgets the baseline and the notifications of the last one", function()
 		Layout.run(function(w)
 			w.running("German")
@@ -111,11 +113,11 @@ end)
 
 
 
--- ==========================================
--- ==========================================
--- ======= 2/ Unreadable Names ==============
--- ==========================================
--- ==========================================
+-- ===================================
+-- ===================================
+-- ======= 2/ Unreadable Names =======
+-- ===================================
+-- ===================================
 
 helpers.describe("layout changes: an answer without a name", function()
 	helpers.it("a poll reports nothing, whatever the answer", function()
@@ -179,11 +181,11 @@ end)
 
 
 
--- ==================================
--- ==================================
--- ======= 3/ Debounce ==============
--- ==================================
--- ==================================
+-- ===========================
+-- ===========================
+-- ======= 3/ Debounce =======
+-- ===========================
+-- ===========================
 
 helpers.describe("layout changes: the debounce", function()
 	--- Reads one more name, as a poll does.
@@ -247,11 +249,11 @@ end)
 
 
 
--- ==================================
--- ==================================
--- ======= 4/ Idle Mac ==============
--- ==================================
--- ==================================
+-- ===========================
+-- ===========================
+-- ======= 4/ Idle Mac =======
+-- ===========================
+-- ===========================
 
 helpers.describe("layout changes: a Mac nobody touches", function()
 	--- One tick with the last input `idle` seconds ago.
