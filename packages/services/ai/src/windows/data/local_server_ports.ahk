@@ -87,7 +87,7 @@ LocalServerPortsDescriptor(Id, Raw) {
 /** @returns {Array} Map("pid", Integer, "command", String) rows of "pid command" lines. */
 LocalServerPortsParseProcesses(Text) {
 	Processes := []
-	for Line in StrSplit(Text, "`n", "`r") {
+	for Line in StrSplit(Text, "`n") {
 		if RegExMatch(Line, "^\s*(\d+)\s+(.*?)\s*$", &Match) && Match[2] != ""
 			Processes.Push(Map("pid", Integer(Match[1]), "command", Match[2]))
 	}
@@ -107,7 +107,7 @@ _LocalServerPortsSplitAddress(Address) {
 /** @returns {Array} Map("pid", "host", "port") rows of "pid host port" lines (Windows scan). */
 LocalServerPortsParseListeners(Text) {
 	Listeners := []
-	for Line in StrSplit(Text, "`n", "`r") {
+	for Line in StrSplit(Text, "`n") {
 		if !RegExMatch(Line, "^\s*(\d+)\s+(\S+)\s+(\d+)\s*$", &Match)
 			continue
 		Port := Integer(Match[3])
@@ -137,7 +137,7 @@ LocalServerPortsParseLsof(Text) {
 /** @returns {Array} Rows of ss -Hltnp output (Linux corpus readings). */
 LocalServerPortsParseSs(Text) {
 	Listeners := []
-	for Line in StrSplit(Text, "`n", "`r") {
+	for Line in StrSplit(Text, "`n") {
 		Columns := []
 		Position := 1
 		while RegExMatch(Line, "\S+", &Word, Position) {
@@ -211,13 +211,13 @@ _LocalServerPortsFromCommand(Descriptor, Command) {
 	for Index, Token in Tokens {
 		for Kind in ["port_flags", "address_flags"] {
 			for Flag in Descriptor[Kind] {
-				Value := ""
+				Value := 0
 				if Token == Flag && Index < Tokens.Length
 					Value := Tokens[Index + 1]
 				else if SubStr(Token, 1, StrLen(Flag) + 1) == Flag "="
 					Value := SubStr(Token, StrLen(Flag) + 2)
 				if Kind == "address_flags"
-					Value := RegExMatch(Value, ":(\d+)$", &Tail) ? Tail[1] : ""
+					Value := RegExMatch(Value, ":(\d+)$", &Tail) ? Tail[1] : 0
 				Port := _LocalServerPortsValid(Value)
 				if Port
 					return Map("port", Port, "flag", Flag)
@@ -284,7 +284,7 @@ LocalServerPortsDefaultPort(BaseUrl) {
  */
 LocalServerPortsResolve(Id, Descriptor, BaseUrl, Processes, Context) {
 	Result := Map("id", Id, "running", false, "pids", [], "base_url", BaseUrl,
-		"port", LocalServerPortsDefaultPort(BaseUrl), "source", "", "detail", "", "needs_listeners", false)
+		"port", LocalServerPortsDefaultPort(BaseUrl), "source", "", "detail", "no running process", "needs_listeners", false)
 	Cli := 0
 	for Process in Processes {
 		if LocalServerPortsMatches(Descriptor, Process["command"]) {
@@ -293,10 +293,8 @@ LocalServerPortsResolve(Id, Descriptor, BaseUrl, Processes, Context) {
 				Cli := _LocalServerPortsFromCommand(Descriptor, Process["command"])
 		}
 	}
-	if Result["pids"].Length == 0 {
-		Result["detail"] := "no running process"
+	if Result["pids"].Length == 0
 		return Result
-	}
 	Result["running"] := true
 	if Cli is Map {
 		Result["port"] := Cli["port"], Result["source"] := "cli", Result["detail"] := Cli["flag"]
@@ -316,7 +314,7 @@ LocalServerPortsResolve(Id, Descriptor, BaseUrl, Processes, Context) {
  */
 LocalServerPortsResolveUnlisted(Id, Descriptor, BaseUrl, Context) {
 	Result := Map("id", Id, "running", true, "pids", [], "base_url", BaseUrl,
-		"port", LocalServerPortsDefaultPort(BaseUrl), "source", "", "detail", "", "needs_listeners", false)
+		"port", LocalServerPortsDefaultPort(BaseUrl), "needs_listeners", false)
 	_LocalServerPortsResolveConfig(Result, Descriptor, BaseUrl, Context)
 	if Result["needs_listeners"] {
 		Result["needs_listeners"] := false, Result["source"] := "default"

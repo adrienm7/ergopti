@@ -68,7 +68,6 @@ global LLM_RS256_VALUES_DISAGREE := "the private key values disagree: the signat
  * @returns {Buffer|String} The signature, as long as the modulus; "" when refused.
  */
 LLM_Rs256_Sign(Pem, Message, &Refusal := "") {
-	Refusal := ""
 	Der := _LLM_Rs256_PemToDer(Pem, &Refusal, &Label)
 	if !(Der is Buffer)
 		return ""
@@ -133,7 +132,7 @@ _LLM_Rs256_PemToDer(Pem, &Refusal, &Label) {
 	}
 	; CryptStringToBinary skips what is no Base64, so a bad body is refused here
 	Body := RegExReplace(Block[2], "\s")
-	if (StrLen(Body) == 0 || Mod(StrLen(Body), 4) != 0 || !RegExMatch(Body, "^[A-Za-z0-9+/]+={0,2}$")) {
+	if (Mod(StrLen(Body), 4) != 0 || !RegExMatch(Body, "^[A-Za-z0-9+/]+={0,2}$")) {
 		Refusal := "the private key is no Base64"
 		return ""
 	}

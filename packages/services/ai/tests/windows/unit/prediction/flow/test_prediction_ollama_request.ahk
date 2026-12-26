@@ -69,6 +69,29 @@ _LXI_ApiIgnoresOllamaWarmup() {
 }
 Test("LLM fire: an API request does not wait for a local server", _LXI_ApiIgnoresOllamaWarmup)
 
+; The notice is given at most once in five seconds: this case waits them out,
+; because the source reads the clock of the computer itself.
+_LXI_WarmupNoticePace() {
+	_LXA_Run(Map("backend", "ollama", "model", "qwen2.5:3b"), _Body)
+	_Body(World) {
+		global _LLM_Ollama_IsReady, _LLM_Deps_State
+		_LLM_Ollama_IsReady := false, _LLM_Deps_State := "unknown"
+		_LXF_Fire()
+		Asked := A_TickCount
+		AssertEqual(0, _Notices(World), "right after another request")
+		while A_TickCount - Asked <= 5100
+			Sleep(100) ; host-bound: the source reads A_TickCount
+		AssertEqual(1, _Notices(World), "once the five seconds are over")
+		AssertEqual(0, _Notices(World), "and not twice")
+	}
+	_Notices(World) {
+		World.Clear()
+		_LXF_Fire()
+		return World.Logged("Ollama warmup in progress — prediction deferred (retry shortly).")
+	}
+}
+Test("LLM fire: a postponed request says why again after five seconds", _LXI_WarmupNoticePace)
+
 ; The notice of a postponed request is not repeated at every keystroke.
 _LXI_WarmupNoticeIsNotRepeated() {
 	_LXA_Run(Map("backend", "ollama", "model", "qwen2.5:3b"), _Body)
@@ -104,7 +127,9 @@ _LXI_DispatchPath() {
 Test("LLM fire: only several predictions of a batch prompt leave as one batch", _LXI_DispatchPath)
 
 ; Eight seconds into the warmup, a request may be the first to reach the model.
+; The notice is given once per start of the application, hence once for this process.
 _LXI_WarmupGrace() {
+	static Told := false
 	_LXA_Run(Map("backend", "ollama", "model", "qwen2.5:3b", "min_request_interval_ms", 0), _Body)
 	_Body(World) {
 		_LXF_WithOllama(true, _Fire)
@@ -116,10 +141,12 @@ _LXI_WarmupGrace() {
 			_LLM_Ollama_IsReady := false, _LLM_Deps_State := "ready"
 			_LLM_Ollama_WarmupStartedTick := A_TickCount - 9000
 			_LXF_Fire()
-			AssertEqual(1, World.Logged(Notice), "the first request says why it is let through")
+			Expected := Told ? 0 : 1
+			Told := true
+			AssertEqual(Expected, World.Logged(Notice), "only the first request says why it is let through")
 			AssertTrue(_LLM_Ollama_Pending is Map, "and reaches the server's queue")
 			_LXF_Fire()
-			AssertEqual(1, World.Logged(Notice), "once is enough")
+			AssertEqual(Expected, World.Logged(Notice), "once is enough")
 		}
 	}
 }

@@ -221,3 +221,12 @@ _LNQR_PeekNativeCase() {
 	}
 }
 Test("terminal route peek: the native call fills the caller's buffer", _LNQR_PeekNativeCase)
+
+_LNQR_SmallRecipeCase() {
+	for Recipe in [1, 0x100, 0x10000] {
+		Snapshot := _LLM_NavEventOwnerTerminalRouteDecode(_LNTR_Receipt(Recipe, 0x100, 1, 2, 0, 2))
+		AssertTrue(Snapshot["route"] is Map, "a recipe is a recipe whatever its bytes")
+		AssertEqual(Recipe, Snapshot["route"]["recipe_id"])
+	}
+}
+Test("terminal route receipt: a refused press still names its recipe", _LNQR_SmallRecipeCase)

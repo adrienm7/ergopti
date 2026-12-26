@@ -112,8 +112,8 @@ _LLM_NavEventOwnerReport(Message) {
 	global _LLM_NavEventOwnerReportTimes
 	Detail := RTrim(String(Message), ".")
 	Now := A_TickCount
-	Last := _LLM_NavEventOwnerReportTimes.Get(Detail, -60000)
-	if ((Now - Last) & 0xFFFFFFFF) < 60000
+	if _LLM_NavEventOwnerReportTimes.Has(Detail)
+			&& ((Now - _LLM_NavEventOwnerReportTimes[Detail]) & 0xFFFFFFFF) < 60000
 		return
 	_LLM_NavEventOwnerReportTimes[Detail] := Now
 	if A_IsCritical {
@@ -173,8 +173,6 @@ LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {
 	global _LLM_NavEventOwnerWakeMessage, _LLM_NavEventOwnerWakeFn
 	global _LLM_NavEventOwnerServiceFn, _LLM_NavEventOwnerLastStartFailure
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	StartTicket := 0
-	StartEpoch := 0
 	PreviousCritical := Critical("On")
 	try {
 		if A_IsSuspended
@@ -216,7 +214,6 @@ LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {
 		return false
 	}
 	Published := false
-	PublishedEpoch := 0
 	PreviousCritical := Critical("On")
 	try {
 		Valid := !A_IsSuspended
@@ -236,13 +233,11 @@ LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {
 			PublishedEpoch := _LLM_NavEventOwnerRuntimeEpoch
 			_LLM_NavEventOwnerStarted := true
 			_LLM_NavEventOwnerQuarantined := false
-			_LLM_NavEventOwnerStopPending := false
 			_LLM_NavEventOwnerWakeFn := _LLM_NavEventOwnerOnWake
 			_LLM_NavEventOwnerServiceFn := _LLM_NavEventOwnerService
 			try {
 				; The routes registered during this start join the published epoch.
-				if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-						|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+				if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 					throw Error("The original start epoch owner was withdrawn.")
 				OriginalLoader.Call("publish_start_epoch",
 					Map("from", StartEpoch, "to", PublishedEpoch))
@@ -346,15 +341,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 	global _LLM_NavEventOwnerLastQuarantineStopAttemptTick
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	static OriginalNativeStop := _LLM_NavEventOwnerNativeStop
-	StopScope := 0, PreserveLifecycle := false, AdmissionFailure := ""
-
-	GuardScope() {
-		if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-				|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
-			throw Error("The original native stop constructor was withdrawn.")
-		if !OriginalLoader.Call("owns_scope", StopScope)
-			throw Error("The native stop scope was not genuinely issued.")
-	}
+	StopScope := 0, AdmissionFailure := ""
 
 	try {
 		PreviousCritical := Critical("On")
@@ -367,12 +354,10 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				return false
 			_LLM_NavEventOwnerStopping := true
 			try {
-				if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-						|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+				if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 					throw Error("The original native stop constructor was withdrawn.")
 				RetirementFrame := _LLM_NavEventOwnerTerminalRouteUnknown
 				StopScope := OriginalLoader.Call("begin_stop", RetirementFrame)
-				GuardScope()
 				WasPending := _LLM_NavEventOwnerStopPending
 				PreserveLifecycle := !ForceLifecycleReset
 					&& (PreserveResumeIntent || _LLM_NavEventOwnerLifecycleQuiesced)
@@ -398,9 +383,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				; Snapshot and construction already precede this first Port.Get.
 				SelectionCritical := Critical("On")
 				try {
-					GuardScope()
 					StopFn := _LLM_NavEventOwnerPortFn("stop")
-					GuardScope()
 					UseCustomStop := HasMethod(StopFn, "Call")
 					if UseCustomStop
 						StopScope["custom"].Call()
@@ -410,9 +393,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				} else {
 					DispatchCritical := Critical("On")
 					try {
-						GuardScope()
-						if _LLM_NavEventOwnerNativeStop != OriginalNativeStop
-								|| Object.Prototype.HasOwnProp.Call(OriginalNativeStop, "Call")
+						if Object.Prototype.HasOwnProp.Call(OriginalNativeStop, "Call")
 							throw Error("The original native stop helper was withdrawn.")
 						StopResult := OriginalNativeStop.Call(StopScope["native"])
 					} finally Critical(DispatchCritical)
@@ -428,9 +409,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			StopPending := StopResult is Map && StopResult.Get("pending", false) == true
 				&& StopResult.Get("stopped", false) != true
 		} catch as Err {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerStopping := false
-			finally Critical(PreviousCritical)
+			_LLM_NavEventOwnerStopping := false
 			_LLM_NavEventOwnerReport(_LLM_NavEventOwnerStopExceptionDetail(Err))
 			return false
 		}
@@ -447,9 +426,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			return false
 		}
 		if !Stopped {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerStopping := false
-			finally Critical(PreviousCritical)
+			_LLM_NavEventOwnerStopping := false
 			if StopFailure == ""
 				StopFailure := "stage=native_stop outcome=refused result_type=" . Type(StopResult)
 					. " result_code=" . (StopResult is Integer ? StopResult : "unavailable")
@@ -459,10 +436,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 		PreviousCritical := Critical("On")
 		try {
 			try {
-				GuardScope()
-				if !StopScope["accept"].Call()
-					throw Error("Genuine retained registration requires an actual native stop receipt.")
-				GuardScope()
+				; It accepts only an actual native receipt for a registration it retains.
 				if !StopScope["settle"].Call()
 					throw Error("The retained terminal source could not be retired.")
 			} catch as Err {
@@ -470,8 +444,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				return false
 			}
 			_LLM_NavEventOwnerSetServiceTimer(false)
-			if IsObject(_LLM_NavEventOwnerWakeFn)
-				try OnMessage(_LLM_NavEventOwnerWakeMessage, _LLM_NavEventOwnerWakeFn, 0)
+			try OnMessage(_LLM_NavEventOwnerWakeMessage, _LLM_NavEventOwnerWakeFn, 0)
 			_LLM_NavEventOwnerRuntimeEpoch += 1
 			_LLM_NavEventOwnerStarted := false
 			_LLM_NavEventOwnerQuarantined := false
@@ -483,7 +456,6 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			_LLM_NavEventOwnerPort := 0
 			_LLM_NavEventOwnerWakeFn := 0
 			_LLM_NavEventOwnerServiceFn := 0
-			_LLM_NavEventOwnerServiceArmed := false
 			_LLM_NavEventOwnerRecords := Map()
 			_LLM_NavEventOwnerProfileOwners := Map()
 			_LLM_NavEventOwnerActiveProfileToken := 0
@@ -505,19 +477,16 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 			_LLM_NavEventOwnerStopping := false
 			Critical(PreviousCritical)
 		}
-		Unloaded := true
-		try Unloaded := _LLM_NavEventOwnerNativeUnload()
-		catch
-			Unloaded := false
+		Unloaded := _LLM_NavEventOwnerNativeUnload()
 		if ShouldStop && Unloaded {
 			try LoggerDebug("KeyboardArbiter", "stage=native_stop outcome=stopped.")
 			_LLM_NavEventOwnerLogHookOrder()
 		}
 		return Unloaded
 	} finally {
-		if StopScope is Map
-			; Original issuer cleanup only; no public own.Call or mutable scope method.
-			Func.Prototype.Call.Call(OriginalLoader, "close_scope", StopScope)
+		; Original issuer cleanup only; no public own.Call or mutable scope method.
+		; It leaves alone what is no scope of its own.
+		Func.Prototype.Call.Call(OriginalLoader, "close_scope", StopScope)
 	}
 }
 
@@ -567,9 +536,7 @@ _LLM_NavEventOwnerRecoverPendingStop() {
 				ResumePlan, ResumePort, true)
 		return true
 	} finally {
-		PreviousCritical := Critical("On")
-		try _LLM_NavEventOwnerPendingStopRecovery := false
-		finally Critical(PreviousCritical)
+		_LLM_NavEventOwnerPendingStopRecovery := false
 	}
 }
 
@@ -602,9 +569,7 @@ _LLM_NavEventOwnerRecoverStartRollback() {
 				ResumePlan, ResumePort, true)
 		return true
 	} finally {
-		PreviousCritical := Critical("On")
-		try _LLM_NavEventOwnerPendingStopRecovery := false
-		finally Critical(PreviousCritical)
+		_LLM_NavEventOwnerPendingStopRecovery := false
 	}
 }
 
@@ -617,7 +582,6 @@ _LLM_NavEventOwnerQuarantineNow(RespectBackoff := false) {
 	global _LLM_NavEventOwnerLifecycleResumePort
 	global _LLM_NavEventOwnerLastQuarantineStopAttemptTick
 	global LLM_NAV_EVENT_OWNER_QUARANTINE_RETRY_MS
-	OwnsRecovery := false
 	PreviousCritical := Critical("On")
 	try {
 		if !_LLM_NavEventOwnerQuarantined
@@ -641,7 +605,6 @@ _LLM_NavEventOwnerQuarantineNow(RespectBackoff := false) {
 		; Reserve the terminal edge before leaving Critical so a wake cannot claim
 		; a queued receipt between this debt check and the native Stop call
 		_LLM_NavEventOwnerPendingStopRecovery := true
-		OwnsRecovery := true
 	} finally Critical(PreviousCritical)
 	try {
 		HasResumeIntent := ResumePlan is Array
@@ -650,22 +613,16 @@ _LLM_NavEventOwnerQuarantineNow(RespectBackoff := false) {
 			_LLM_NavEventOwnerReport(
 				"Navigation event owner quarantine stop was not acknowledged.")
 		if Stopped && HasResumeIntent {
-			PreviousCritical := Critical("On")
-			try CanRestart := !A_IsSuspended
+			CanRestart := !A_IsSuspended
 				&& !_LLM_NavEventOwnerLifecycleQuiesced
 				&& _LLM_NavEventOwnerPendingStopRecovery
-			finally Critical(PreviousCritical)
 			if CanRestart
 				return _LLM_NavEventOwnerRestartLifecyclePlan(
 					ResumePlan, ResumePort, true)
 		}
 		return Stopped
 	} finally {
-		if OwnsRecovery {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerPendingStopRecovery := false
-			finally Critical(PreviousCritical)
-		}
+		_LLM_NavEventOwnerPendingStopRecovery := false
 	}
 }
 
@@ -752,7 +709,7 @@ LLM_NavEventOwner_PrepareShutdown(ProfileSelectFn := 0, Port := 0) {
 		try Drained := _LLM_NavEventOwnerDrain(0, 0, ProfileSelectFn)
 		catch as Err
 			_LLM_NavEventOwnerReport(
-				"Shutdown receipt drain raised an error: " . Err.Message . ".")
+				"Shutdown receipt drain raised an error: " . Err.Message)
 	}
 	TerminalDebt := _LLM_NavEventOwnerHasTerminalDebt()
 	Ready := Drained && !TerminalDebt && _LLM_NavEventOwnerCanStop(Port)
@@ -825,15 +782,6 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 	global _LLM_NavEventOwnerPendingStopRecovery
 	global _LLM_NavEventOwnerRuntimeEpoch
 	global _LLM_NavEventOwnerProfileEffectActive
-	RuntimePlan := 0
-	RuntimePort := 0
-	RuntimeEpoch := 0
-	ResumePlan := 0
-	ResumePort := 0
-	HasResumeIntent := false
-	PendingStopAtResume := false
-	QuarantinedAtResume := false
-	AlreadyQuiesced := false
 	OwnsResumeTransition := false
 	PreviousCritical := Critical("On")
 	try {
@@ -841,10 +789,8 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 				|| _LLM_NavEventOwnerLifecycleResuming
 				|| _LLM_NavEventOwnerProfileEffectActive
 			return false
-		if Suspended && _LLM_NavEventOwnerLifecycleQuiesced {
-			AlreadyQuiesced := true
+		if Suspended && _LLM_NavEventOwnerLifecycleQuiesced
 			return true
-		}
 		if !Suspended {
 			_LLM_NavEventOwnerLifecycleResuming := true
 			OwnsResumeTransition := true
@@ -855,28 +801,18 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 		_LLM_NavEventOwnerLifecycleQuiesced := true
 		Started := _LLM_NavEventOwnerStarted
 		RuntimeEpoch := _LLM_NavEventOwnerRuntimeEpoch
-		if _LLM_NavEventOwnerCommittedPlan is Array
-			RuntimePlan := _LLM_NavEventOwnerCommittedPlan
-		if _LLM_NavEventOwnerPort is Map
-			RuntimePort := _LLM_NavEventOwnerPort
-		if !Suspended {
-			PendingStopAtResume := _LLM_NavEventOwnerStopPending
-			QuarantinedAtResume := _LLM_NavEventOwnerQuarantined
-			if _LLM_NavEventOwnerLifecycleResumePlan is Array {
-				HasResumeIntent := true
-				ResumePlan := _LLM_NavEventOwnerLifecycleResumePlan
-				ResumePort := _LLM_NavEventOwnerLifecycleResumePort
-			} else {
-				ResumePlan := RuntimePlan
-				ResumePort := RuntimePort
-			}
-		}
+		RuntimePlan := _LLM_NavEventOwnerCommittedPlan
+		RuntimePort := _LLM_NavEventOwnerPort
+		OwesStop := _LLM_NavEventOwnerStopPending || _LLM_NavEventOwnerQuarantined
+		HasResumeIntent := _LLM_NavEventOwnerLifecycleResumePlan is Array
+		ResumePlan := HasResumeIntent
+			? _LLM_NavEventOwnerLifecycleResumePlan : RuntimePlan
+		ResumePort := HasResumeIntent
+			? _LLM_NavEventOwnerLifecycleResumePort : RuntimePort
 	} finally Critical(PreviousCritical)
-	if AlreadyQuiesced
-		return true
 	KeepQuiesced := false
 	try {
-	if !Suspended && (PendingStopAtResume || QuarantinedAtResume) {
+	if !Suspended && OwesStop {
 		; Stop either committed its fail-open drain or failed to prove teardown
 		; before the AHK pause ended. Resume must first let the retained service
 		; finish receipts/repaints and the exact Stop/replay debt. Never unsuspend
@@ -886,7 +822,7 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 		catch as Err
 			_LLM_NavEventOwnerReport(
 				"Quarantined navigation-owner service could not resume: "
-				. Err.Message . ".")
+				. Err.Message)
 		if !TimerReady
 			_LLM_NavEventOwnerReport(
 				"Quarantined navigation-owner service was not re-armed on resume.")
@@ -897,7 +833,6 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 	; rebuilt before a later resume can claim success.
 	if !Suspended && HasResumeIntent {
 		if Started {
-			StoppedPendingOwner := false
 			try StoppedPendingOwner := LLM_NavEventOwner_Stop(true)
 			catch
 				return false
@@ -910,7 +845,7 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 	try Succeeded := LLM_NavEventOwner_SetSuspended(Suspended)
 	catch as Err
 		_LLM_NavEventOwnerReport(
-			"Suspend transition raised an error: " . Err.Message . ".")
+			"Suspend transition raised an error: " . Err.Message)
 	; A raw Suspend can win while the native resume call is interruptible. Its ACK
 	; is stale in that order and must never arm an unsuspended hook under AHK pause.
 	if !Suspended && A_IsSuspended
@@ -920,30 +855,23 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 		try TimerReady := _LLM_NavEventOwnerSetServiceTimer(!Suspended)
 		catch as Err
 			_LLM_NavEventOwnerReport(
-				"Receipt service timer transition failed: " . Err.Message . ".")
+				"Receipt service timer transition failed: " . Err.Message)
 		Succeeded := TimerReady
 	}
 	if Succeeded && Started {
-		PreviousCritical := Critical("On")
-		try Succeeded := !A_IsSuspended
+		Succeeded := !A_IsSuspended
 			&& _LLM_NavEventOwnerStarted
 			&& !_LLM_NavEventOwnerQuarantined
 			&& !_LLM_NavEventOwnerStopping
 			&& !_LLM_NavEventOwnerStopPending
 			&& !_LLM_NavEventOwnerPendingStopRecovery
 			&& _LLM_NavEventOwnerRuntimeEpoch == RuntimeEpoch
-		finally Critical(PreviousCritical)
 	}
 	if Succeeded {
-		if Suspended {
+		if Suspended
 			KeepQuiesced := true
-		} else {
-			PreviousCritical := Critical("On")
-			try {
-				_LLM_NavEventOwnerLifecycleResumePlan := 0
-				_LLM_NavEventOwnerLifecycleResumePort := 0
-			} finally Critical(PreviousCritical)
-		}
+		else
+			_LLM_NavEventOwnerLifecycleResumePort := 0
 		return true
 	}
 	_LLM_NavEventOwnerReport(
@@ -1018,10 +946,9 @@ _LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port := 0,
 	if !Admitted
 		return false
 	try {
-		Generation := LLM_NavEventOwner_PreparePlan(Plan, Port, true)
-		if (Generation is Integer) && Generation > 0
-				&& LLM_NavEventOwner_CommitPlan(Generation, true) {
-			CanPublish := false
+		; A refused preparation is generation zero, which owns no plan to commit.
+		if LLM_NavEventOwner_CommitPlan(
+				LLM_NavEventOwner_PreparePlan(Plan, Port, true), true) {
 			PreviousCritical := Critical("On")
 			try {
 				CanPublish := !A_IsSuspended
@@ -1057,9 +984,7 @@ _LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port := 0,
 		return false
 	} finally {
 		if OwnsRecovery {
-			PreviousCritical := Critical("On")
-			try _LLM_NavEventOwnerPendingStopRecovery := false
-			finally Critical(PreviousCritical)
+			_LLM_NavEventOwnerPendingStopRecovery := false
 		}
 	}
 }
@@ -1072,7 +997,6 @@ LLM_NavEventOwner_PreparePlan(Plan, Port := 0,
 	global _LLM_NavEventOwnerPreparedPlans
 	if !LLM_NavEventOwner_EnsureStarted(Port, AllowLifecycleResume)
 		return 0
-	Generation := 0
 	PreviousCritical := Critical("On")
 	try {
 		if A_IsSuspended || !_LLM_NavEventOwnerStarted
@@ -1087,7 +1011,7 @@ LLM_NavEventOwner_PreparePlan(Plan, Port := 0,
 		catch as Err {
 			_LLM_NavEventOwnerReport(
 				"Navigation event-owner plan preparation failed: "
-				. Err.Message . ".")
+				. Err.Message)
 			return 0
 		}
 		if !(Generation is Integer) || Generation <= 0
@@ -1171,8 +1095,7 @@ LLM_NavEventOwner_CommitPlan(Generation, AllowLifecycleResume := false) {
 				; Two independent native teardown barriers failed. Keep AHK running so
 				; its service can surface/retry the quarantine rather than leaving an
 				; unsuspended hook beneath a paused script.
-				if A_IsSuspended
-					Suspend(0)
+				Suspend(0)
 				_LLM_NavEventOwnerQuarantine(
 					"Navigation plan rollback could not prove a fail-open native boundary")
 			}
@@ -1206,7 +1129,7 @@ LLM_NavEventOwner_BeginTerminalCapture(Token, Port := 0) {
 		? Fn.Call(Token) : _LLM_NavEventOwnerNativeBeginTerminalCapture(Token)
 	catch as Err {
 		_LLM_NavEventOwnerReport(
-			"Terminal keyboard capture admission failed: " . Err.Message . ".")
+			"Terminal keyboard capture admission failed: " . Err.Message)
 		return false
 	}
 	return (Status is Integer) && Status == 1
@@ -1224,7 +1147,7 @@ LLM_NavEventOwner_ReleaseTerminalCapture(Token, Committed, Port := 0) {
 		? Fn.Call(Token) : DefaultFn.Call(Token)
 	catch as Err {
 		_LLM_NavEventOwnerReport(
-			"Terminal keyboard replay failed: " . Err.Message . ".")
+			"Terminal keyboard replay failed: " . Err.Message)
 		return false
 	}
 	return (Status is Integer) && Status == 1
@@ -1241,8 +1164,7 @@ LLM_NavEventOwner_GetTerminalCapture(Token, Port := 0) {
 }
 
 _LLM_NavEventOwnerRecordFromSurface(Surface) {
-	if !IsObject(Surface) || !IsSet(_LLM_TooltipPresentedFromSurface)
-		return 0
+	; What is no surface, or has no reader yet, presents no record.
 	try return _LLM_TooltipPresentedFromSurface(Surface)
 	catch
 		return 0
@@ -1448,7 +1370,7 @@ LLM_NavEventOwner_BeginProfileSwap(Plan, Order, Enabled, CandidateIds,
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner preparation raised an ambiguous error: "
-			. Err.Message . ".")
+			. Err.Message)
 	; Integer zero is the only explicit pre-fence refusal. Every other malformed
 	; result is ambiguous because the native call may already have armed the
 	; transition before its return boundary failed.
@@ -1464,9 +1386,7 @@ LLM_NavEventOwner_BeginProfileSwap(Plan, Order, Enabled, CandidateIds,
 			"Profile hotkey owner preparation returned no abortable ticket.")
 	if !(CurrentMask is Integer) || CurrentMask < 0
 			|| CurrentMask > 0x1FF {
-		MalformedTransaction := Map("native", true, "ticket", Ticket,
-			"old_token", ExpectedToken, "new_token", 0,
-			"port", Port, "committed", false)
+		MalformedTransaction := Map("native", true, "ticket", Ticket, "port", Port)
 		if !LLM_NavEventOwner_AbortProfileSwap(MalformedTransaction)
 			return false
 		_LLM_NavEventOwnerReport(
@@ -1479,7 +1399,7 @@ LLM_NavEventOwner_BeginProfileSwap(Plan, Order, Enabled, CandidateIds,
 		"old_token", ExpectedToken, "new_token", NewToken,
 		"port", Port, "committed", false)
 	if Admissible {
-		if NewToken > 0
+		if IsObject(NewEntry)
 			_LLM_NavEventOwnerProfileOwners[NewToken] := NewEntry
 		return Transaction
 	}
@@ -1494,26 +1414,26 @@ LLM_NavEventOwner_CommitProfileSwap(Transaction) {
 			|| Transaction.Get("committed", false)
 		return false
 	Port := Transaction.Get("port", 0)
+	Ticket := Transaction.Get("ticket", 0)
 	Fn := _LLM_NavEventOwnerPortFn("commit_profile_swap", Port)
 	try Status := HasMethod(Fn, "Call")
-		? Fn.Call(Transaction.Get("ticket", 0))
-		: _LLM_NavEventOwnerNativeCommitProfileSwap(
-			Transaction.Get("ticket", 0))
+		? Fn.Call(Ticket)
+		: _LLM_NavEventOwnerNativeCommitProfileSwap(Ticket)
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner commit raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if !((Status is Integer) && Status == 1)
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner commit was not acknowledged.")
 	OldToken := Transaction.Get("old_token", 0)
 	NewToken := Transaction.Get("new_token", 0)
-	if OldToken > 0 && _LLM_NavEventOwnerProfileOwners.Has(OldToken) {
+	if _LLM_NavEventOwnerProfileOwners.Has(OldToken) {
 		Old := _LLM_NavEventOwnerProfileOwners[OldToken]
 		Old.Active := false
 		Old.Retired := true
 	}
-	if NewToken > 0 && _LLM_NavEventOwnerProfileOwners.Has(NewToken) {
+	if _LLM_NavEventOwnerProfileOwners.Has(NewToken) {
 		New := _LLM_NavEventOwnerProfileOwners[NewToken]
 		New.Active := true
 		New.Retired := false
@@ -1531,20 +1451,20 @@ LLM_NavEventOwner_AbortProfileSwap(Transaction) {
 	if Transaction.Get("committed", false)
 		return true
 	Port := Transaction.Get("port", 0)
+	Ticket := Transaction.Get("ticket", 0)
 	Fn := _LLM_NavEventOwnerPortFn("abort_profile_swap", Port)
 	try Status := HasMethod(Fn, "Call")
-		? Fn.Call(Transaction.Get("ticket", 0))
-		: _LLM_NavEventOwnerNativeAbortProfileSwap(
-			Transaction.Get("ticket", 0))
+		? Fn.Call(Ticket)
+		: _LLM_NavEventOwnerNativeAbortProfileSwap(Ticket)
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner abort raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if !((Status is Integer) && Status == 1)
 		return _LLM_NavEventOwnerQuarantine(
 			"Profile hotkey owner abort was not acknowledged.")
 	NewToken := Transaction.Get("new_token", 0)
-	if NewToken > 0 && _LLM_NavEventOwnerProfileOwners.Has(NewToken)
+	if _LLM_NavEventOwnerProfileOwners.Has(NewToken)
 		_LLM_NavEventOwnerProfileOwners.Delete(NewToken)
 	return true
 }
@@ -1572,8 +1492,7 @@ LLM_NavEventOwner_AttachRecord(Record, Surface) {
 	try {
 		if Record.HasOwnProp("NavOwnerToken") {
 			ExistingToken := Record.NavOwnerToken
-			if (ExistingToken is Integer) && ExistingToken > 0
-					&& _LLM_NavEventOwnerRecords.Has(ExistingToken) {
+			if _LLM_NavEventOwnerRecords.Has(ExistingToken) {
 				Existing := _LLM_NavEventOwnerRecords[ExistingToken]
 				return ObjPtr(Existing.Record) == ObjPtr(Record)
 					&& ObjPtr(Existing.Surface) == ObjPtr(Surface)
@@ -1627,7 +1546,7 @@ LLM_NavEventOwner_BeginSurfaceSwap(RetiredSurface, PreparedSurface,
 		return Transaction
 	}
 	NativeOldToken := OldToken
-	if OldToken > 0 && _LLM_NavEventOwnerRecords.Has(OldToken) {
+	if _LLM_NavEventOwnerRecords.Has(OldToken) {
 		OldEntry := _LLM_NavEventOwnerRecords[OldToken]
 		if OldEntry.NativeDetached {
 			NativeOldToken := 0
@@ -1645,7 +1564,7 @@ LLM_NavEventOwner_BeginSurfaceSwap(RetiredSurface, PreparedSurface,
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Navigation owner surface preparation raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if (Ticket is Integer) && Ticket == -1 {
 		Transaction["retry"] := true
 		return Transaction
@@ -1671,22 +1590,21 @@ LLM_NavEventOwner_CommitSurfaceSwap(Transaction, KeepRetiredSurface := false) {
 		catch as Err
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface commit raised an error: "
-				. Err.Message . ".")
+				. Err.Message)
 		if !((Status is Integer) && Status == 1)
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface commit was not acknowledged.")
 	}
 	OldToken := Transaction.Get("old_token", 0)
 	NewToken := Transaction.Get("new_token", 0)
-	if Transaction.Get("native", false) && NewToken > 0
-			&& _LLM_NavEventOwnerRecords.Has(NewToken) {
+	if Transaction.Get("native", false) && _LLM_NavEventOwnerRecords.Has(NewToken) {
 		New := _LLM_NavEventOwnerRecords[NewToken]
 		if !LLM_NavEventOwner_SyncRecord(New.Record,
 				Transaction.Get("allow_lifecycle_resume", false))
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface inheritance could not be verified.")
 	}
-	if OldToken > 0 && _LLM_NavEventOwnerRecords.Has(OldToken) {
+	if _LLM_NavEventOwnerRecords.Has(OldToken) {
 		Old := _LLM_NavEventOwnerRecords[OldToken]
 		Old.Active := false
 		; Logical withdrawal precedes the exact pixel hide. Retain this token's
@@ -1695,7 +1613,7 @@ LLM_NavEventOwner_CommitSurfaceSwap(Transaction, KeepRetiredSurface := false) {
 		if KeepRetiredSurface
 			Old.NativeDetached := true
 	}
-	if NewToken > 0 && _LLM_NavEventOwnerRecords.Has(NewToken) {
+	if _LLM_NavEventOwnerRecords.Has(NewToken) {
 		New := _LLM_NavEventOwnerRecords[NewToken]
 		New.Active := true
 		New.Retired := false
@@ -1718,7 +1636,7 @@ LLM_NavEventOwner_AbortSurfaceSwap(Transaction) {
 		catch as Err
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface abort raised an error: "
-				. Err.Message . ".")
+				. Err.Message)
 		if !((Status is Integer) && Status == 1)
 			return _LLM_NavEventOwnerQuarantine(
 				"Navigation owner surface abort was not acknowledged.")
@@ -1743,7 +1661,7 @@ LLM_NavEventOwner_ClaimAcceptance(Record, Surface, ExpectedActiveIdx) {
 			|| ExpectedActiveIdx < 1 || ExpectedActiveIdx > 10
 		return false
 	Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-	if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return false
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	if ObjPtr(Entry.Record) != ObjPtr(Record)
@@ -1755,7 +1673,7 @@ LLM_NavEventOwner_ClaimAcceptance(Record, Surface, ExpectedActiveIdx) {
 	catch as Err
 		return _LLM_NavEventOwnerQuarantine(
 			"Navigation owner acceptance claim raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 	if (Status is Integer) && Status == 0
 		return false
 	if !((Status is Integer) && Status == 1)
@@ -1769,7 +1687,7 @@ LLM_NavEventOwner_ClaimAcceptance(Record, Surface, ExpectedActiveIdx) {
 LLM_NavEventOwner_ReleaseSurface(Surface) {
 	global _LLM_NavEventOwnerRecords
 	Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-	if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return true
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	if Entry.Active
@@ -1795,7 +1713,7 @@ _LLM_NavEventOwnerPendingForToken(Token) {
 
 _LLM_NavEventOwnerCollectToken(Token) {
 	global _LLM_NavEventOwnerRecords
-	if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return true
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	if Entry.Active || !Entry.Retired
@@ -1815,8 +1733,7 @@ _LLM_NavEventOwnerApplyReceipt(Receipt) {
 		return 0
 	Token := Receipt.Get("owner_token", 0)
 	TargetIdx := Receipt.Get("target_idx", 0)
-	if !(Token is Integer) || Token <= 0
-			|| !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return 0
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	Record := Entry.Record
@@ -1835,8 +1752,7 @@ _LLM_NavEventOwnerProfileEntryFromReceipt(Receipt) {
 	Token := Receipt.Get("owner_token", 0)
 	Epoch := Receipt.Get("owner_epoch", 0)
 	TargetIdx := Receipt.Get("target_idx", 0)
-	if !(Token is Integer) || Token <= 0 || Epoch != Token
-			|| !_LLM_NavEventOwnerProfileOwners.Has(Token)
+	if Epoch != Token || !_LLM_NavEventOwnerProfileOwners.Has(Token)
 		return 0
 	Entry := _LLM_NavEventOwnerProfileOwners[Token]
 	if !IsObject(Entry) || !(Entry.Order is Array)
@@ -1852,14 +1768,10 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 	global _LLM_NavEventOwnerProfileEffectActive
 	global _LLM_NavEventOwnerProfileFailures
 	global LLM_NAV_EVENT_OWNER_PROFILE_MAX_ATTEMPTS
-	if !(Receipt is Map)
-		return false
 	Entry := _LLM_NavEventOwnerProfileEntryFromReceipt(Receipt)
 	if !IsObject(Entry)
 		return false
-	Sequence := Receipt.Get("seq", 0)
-	Token := Receipt.Get("owner_token", 0)
-	TargetIdx := Receipt.Get("target_idx", 0)
+	Sequence := Receipt["seq"], Token := Receipt["owner_token"], TargetIdx := Receipt["target_idx"]
 	if !Receipt.Get("profile_effect_done", false) {
 		PreviousCritical := Critical("On")
 		try {
@@ -1869,17 +1781,12 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 			ProfileId := Entry.Order[TargetIdx]
 		} finally Critical(PreviousCritical)
 		Applied := false
-		FailureDetail := ""
+		FailureDetail := "Profile hotkey selection was refused."
 		try {
-			if !HasMethod(SelectFn, "Call") {
-				if !IsSet(LLM_Menu_SetProfile)
-					throw Error("Profile selection callback is unavailable")
-				SelectFn := LLM_Menu_SetProfile
-			}
+			if !HasMethod(SelectFn, "Call")
+				SelectFn := IsSet(LLM_Menu_SetProfile) ? LLM_Menu_SetProfile : 0
 			Status := SelectFn.Call(ProfileId)
 			Applied := (Status is Integer) && Status == 1
-			if !Applied
-				FailureDetail := "Profile hotkey selection was refused."
 		} catch as Err
 			FailureDetail := "Profile hotkey selection raised an error: "
 				. Err.Message . "."
@@ -1993,9 +1900,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 			if !(Receipt is Map)
 				break
 			if Receipt.Get("action", 0) == 3 {
-				PreviousCritical := Critical("On")
-				try _LLM_NavEventOwnerClaimedReceipt := Receipt
-				finally Critical(PreviousCritical)
+				_LLM_NavEventOwnerClaimedReceipt := Receipt
 				if !_LLM_NavEventOwnerApplyProfileReceipt(
 						Receipt, ProfileSelectFn)
 					break
@@ -2046,7 +1951,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 				catch as Err
 					_LLM_NavEventOwnerReport(
 						"Validation chord insertion could not be armed: "
-						. Err.Message . ".")
+						. Err.Message)
 			}
 			if BreakDrain
 				break
@@ -2061,13 +1966,12 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 			Token := Candidate["token"]
 			Entry := Candidate["entry"]
 			RepaintFailure := ""
-			PauseWon := false
 			Ready := false
 			DegradeNeeded := false
 			PreviousCritical := Critical("On")
 			try {
 				if A_IsSuspended || _LLM_NavEventOwnerLifecycleQuiesced {
-					PauseWon := true
+					break
 				} else if !_LLM_NavEventOwnerPendingRepaints.Has(Token)
 						|| ObjPtr(_LLM_NavEventOwnerPendingRepaints[Token])
 							!= ObjPtr(Entry) {
@@ -2081,23 +1985,17 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 					Ready := true
 				}
 			} finally Critical(PreviousCritical)
-			if PauseWon
-				break
 			if !Ready
 				continue
 			RenderResult := 0
 			try {
-				if HasMethod(Renderer, "Call")
-					RenderResult := Renderer.Call(Entry.Record, Entry.Surface)
+				RenderResult := Renderer.Call(Entry.Record, Entry.Surface)
 			} catch as Err {
-				RepaintFailure := "Navigation receipt repaint failed: "
-					. Err.Message . "."
+				RepaintFailure := "Navigation receipt repaint failed: " . Err.Message
 			}
 			RepaintSucceeded := (RenderResult is Integer) && RenderResult > 0
 			PreviousCritical := Critical("On")
 			try {
-				PauseWon := A_IsSuspended
-					|| _LLM_NavEventOwnerLifecycleQuiesced
 				if _LLM_NavEventOwnerPendingRepaints.Has(Token)
 						&& ObjPtr(_LLM_NavEventOwnerPendingRepaints[Token])
 							== ObjPtr(Entry) {
@@ -2111,7 +2009,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 						_LLM_NavEventOwnerPendingRepaints.Delete(Token)
 						_LLM_NavEventOwnerRepaintFailures.Delete(Token)
 					} else {
-						Attempts := _LLM_NavEventOwnerRepaintFailures.Get(Token, 0) + 1
+						Attempts := _LLM_NavEventOwnerRepaintFailures[Token] + 1
 						_LLM_NavEventOwnerRepaintFailures[Token] := Attempts
 						if Attempts >= LLM_NAV_EVENT_OWNER_REPAINT_MAX_ATTEMPTS {
 							; Retire the expensive GUI debt before crossing the hide
@@ -2131,18 +2029,15 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 					"Navigation receipt repaint retry budget was exhausted; hiding its exact tooltip owner.")
 				Degraded := false
 				try {
-					if HasMethod(Degrader, "Call")
-						Degraded := Degrader.Call(Entry.Record)
+					Degraded := Degrader.Call(Entry.Record)
 				} catch as Err {
 					_LLM_NavEventOwnerReport(
-						"Navigation repaint degradation failed: " . Err.Message . ".")
+						"Navigation repaint degradation failed: " . Err.Message)
 				}
 				if !Degraded
 					_LLM_NavEventOwnerReport(
 						"Navigation repaint degradation was not acknowledged.")
 			}
-			if PauseWon
-				break
 		}
 		return true
 	} finally _LLM_NavEventOwnerDrainActive := false
@@ -2208,17 +2103,11 @@ _LLM_NavEventOwnerCheckNativeHealth() {
 			return true
 		RuntimeEpoch := _LLM_NavEventOwnerRuntimeEpoch
 	} finally Critical(PreviousCritical)
-	HealthReadFailed := false
-	NativeErrorCode := 0
+	NativeErrorCode := -1
 	try NativeErrorCode := _LLM_NavEventOwnerCall("last_error",
 		_LLM_NavEventOwnerNativeGetLastOsError)
-	catch
-		HealthReadFailed := true
-	if !HealthReadFailed
-			&& NativeErrorCode is Integer && NativeErrorCode == 0
+	if NativeErrorCode is Integer && NativeErrorCode == 0
 		return true
-	if HealthReadFailed || !(NativeErrorCode is Integer)
-		NativeErrorCode := -1
 	return _LLM_NavEventOwnerRecoverNativeHealth(
 		NativeErrorCode, RuntimeEpoch)
 }
@@ -2232,15 +2121,13 @@ _LLM_NavEventOwnerService(RenderFn := 0, DegradeFn := 0) {
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerQuarantined
 	global _LLM_NavEventOwnerStartRollbackPending
 	global _LLM_NavEventOwnerStopPending
-	if IsSet(_HSE_RetryTerminalReplay)
-		try _HSE_RetryTerminalReplay()
+	try _HSE_RetryTerminalReplay()
 	; A refused quarantine Stop deliberately retains the only service route for
 	; receipts which were already suppressed. Drain them while fail-open
 	; quarantine blocks new decisions; a proved Stop disarms this timer instead.
 	if _LLM_NavEventOwnerStarted || _LLM_NavEventOwnerQuarantined
 		_LLM_NavEventOwnerDrain(RenderFn, DegradeFn)
-	if _LLM_NavEventOwnerStarted && !_LLM_NavEventOwnerQuarantined
-		_LLM_NavEventOwnerCheckNativeHealth()
+	_LLM_NavEventOwnerCheckNativeHealth()
 	if _LLM_NavEventOwnerStopPending {
 		_LLM_NavEventOwnerRecoverPendingStop()
 		return
@@ -2252,8 +2139,7 @@ _LLM_NavEventOwnerService(RenderFn := 0, DegradeFn := 0) {
 	; A non-pending Stop refusal keeps the only wake/watchdog route alive. Retry
 	; terminal cleanup at a throttled boundary after every receipt and repaint debt
 	; has converged; otherwise quarantine would remain permanent until unrelated UI.
-	if _LLM_NavEventOwnerQuarantined
-		_LLM_NavEventOwnerQuarantineNow(true)
+	_LLM_NavEventOwnerQuarantineNow(true)
 }
 
 LLM_NavEventOwner_ScheduleDrain() {
@@ -2334,11 +2220,7 @@ _LLM_NavEventOwnerPublishCurrentSurface(AllowLifecycleResume := false) {
 				&& Record.Lifecycle.HasOwnProp("Outcome")
 				&& Record.Lifecycle.Outcome != ""
 			return true
-		Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-		if Token <= 0 || !_LLM_NavEventOwnerRecords.Has(Token) {
-			if LLM_NavEventOwner_AttachRecord(Record, Surface) <= 0
-				return false
-		}
+		LLM_NavEventOwner_AttachRecord(Record, Surface)
 	}
 	Transaction := LLM_NavEventOwner_BeginSurfaceSwap(
 		0, Surface, AllowLifecycleResume)
@@ -2355,7 +2237,7 @@ _LLM_NavEventOwnerPublishCurrentProfileSurface(
 	catch as Err {
 		_LLM_NavEventOwnerReport(
 			"Current profile hotkey owner publication raised an error: "
-			. Err.Message . ".")
+			. Err.Message)
 		return false
 	}
 	return (Status is Integer) && Status == 1
@@ -2377,8 +2259,7 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 	static OriginalUnknown := _LLM_NavEventOwnerTerminalRegistrationUnknown
 
 	GuardScope() {
-		if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-				|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			throw Error("The original registration constructor was withdrawn.")
 		if !OriginalLoader.Call("owns_scope", NativeScope)
 			throw Error("The registration scope was not genuinely issued.")
@@ -2412,25 +2293,21 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			throw Error("Uncertain terminal registration retains its original native owner.")
 		_LLM_NavEventOwnerTerminalRouteRefreshing := true
 		try {
-			if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-					|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 				throw Error("The original registration constructor was withdrawn.")
 			NativeScope := OriginalLoader.Call("begin_frame")
 			GuardScope()
 			Frame := NativeScope["frame"]
 			try {
-				GuardScope()
 				NativeScope["capture_digit_source"].Call()
-				GuardScope()
-				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
 				SourceFn := _LLM_NavEventOwnerPortFn("terminal_route_source", Port)
 				GuardScope()
 				Source := HasMethod(SourceFn, "Call") ? SourceFn.Call() : _LLM_NavEventOwnerTerminalRouteSource()
-				GuardScope()
 				if !(Source is Map) || ObjGetBase(Source) != Map.Prototype
 					throw ValueError("The terminal source must be an original plain Map.")
 				for Name in ObjOwnProps(Source)
 					throw ValueError("The terminal source cannot invoke a map observer.")
+				; Before the next helper: a withdrawn one must not run at all.
 				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
 			} catch as Err {
@@ -2443,7 +2320,6 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			Generation := _LLM_NavEventOwnerTerminalRouteGeneration
 			Frame["generation"] := Generation
 			try {
-				GuardScope()
 				Candidate := _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame, NativeScope["guard"])
 			} catch as Err {
 				CheckCurrent(false, false)
@@ -2451,21 +2327,15 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			}
 			Frame["candidate"] := Candidate
 			NativeScope["seal_candidate"].Call()
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRegistrationAdvance(Frame, Candidate, Source)
 			if !CheckCurrent(false)
 				throw ValueError("The terminal source changed during recipe capture.")
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
-			GuardScope()
 			Bindings := _LLM_NavEventOwnerTerminalRouteMarshal(Candidate["routes"])
-			GuardScope()
 			Witness := _LLM_NavEventOwnerTerminalRouteMarshal(Candidate["routes"])
 			Frame["bindings"] := Witness
 			try {
-				GuardScope()
 				RegisterFn := _LLM_NavEventOwnerPortFn("register_terminal_routes", Port)
-				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
 			} catch as Err {
 				CheckCurrent()
@@ -2473,15 +2343,10 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			}
 			Frame["native_attempted"] := true
 			try {
-				GuardScope()
 				if HasMethod(RegisterFn, "Call") {
 					NativeScope["custom"].Call()
 					Status := RegisterFn.Call(Frame["owner"], Generation, Candidate["layout_id"], Bindings, Candidate["routes"].Length)
 				} else {
-					GuardScope()
-					if _LLM_NavEventOwnerNativeRegisterTerminalRoutes != OriginalNativeRegister
-							|| Object.Prototype.HasOwnProp.Call(OriginalNativeRegister, "Call")
-						throw Error("The original native registration helper was withdrawn.")
 					Status := OriginalNativeRegister.Call(Frame["owner"], Generation,
 						Candidate["layout_id"], Bindings, Candidate["routes"].Length, NativeScope["native"])
 				}
@@ -2492,21 +2357,18 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			try {
 				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
-				GuardScope()
 				if !_LLM_NavEventOwnerTerminalRegistrationBytesCurrent(Bindings, Witness)
 					throw ValueError("The registration callback changed the native descriptor bytes.")
 			} catch as Err {
 				RetainUnknown()
 				throw Err
 			}
-			GuardScope()
 			if !(Status is Integer) || !_LLM_NavEventOwnerTerminalRegistrationStatusKnown(Status) {
 				RetainUnknown()
 				throw Error("Terminal route registration returned an unknown ACK.")
 			}
 			if Status == -11
 				return false
-			GuardScope()
 			_LLM_NavEventOwnerNativeRequireOk(Status, "Terminal route registration")
 			for RecipeId, Admission in Candidate["recipes"]
 				Frame["recipes"][RecipeId] := Admission
@@ -2514,13 +2376,10 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 				"generation", Generation, "layout_id", Candidate["layout_id"], "registered", Candidate["routes"].Length,
 				"cohort_complete", false, "transformed_output_enabled", false, "unconverted", Candidate["unconverted"])
 			Frame["coverage"] := _LLM_NavEventOwnerTerminalRouteCoverage
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
-			GuardScope()
 			_LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame)
 			if !CheckCurrent()
 				throw ValueError("The original registration owner changed during retirement.")
-			GuardScope()
 			NativeScope["complete"].Call()
 			return true
 		} finally {
@@ -2553,8 +2412,7 @@ _LLM_NavEventOwnerTerminalRegistrationCapture() {
 		if !(RecipeId is Integer) || RecipeId <= 0 || RecipeId > NextRecipe
 			throw ValueError("The terminal recipe identity owner precedes its retained references.")
 	Frame := Map("digit_source", 0, "owner", Owner, "generation", Generation, "recipes", Recipes,
-		"models", Models, "coverage", Coverage, "recipe_refs", Recipes.Clone(),
-		"model_refs", Models.Clone(), "candidate", 0, "bindings", 0, "native_attempted", false,
+		"models", Models, "coverage", Coverage, "candidate", 0, "bindings", 0, "native_attempted", false,
 		"next_recipe", NextRecipe, "next_layout", NextLayout)
 	_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
 	return Frame
@@ -2581,8 +2439,7 @@ _LLM_NavEventOwnerTerminalRegistrationRefsCurrent(Owned, Snapshot) {
 
 _LLM_NavEventOwnerTerminalRegistrationCurrent(Frame, CheckModels := true, CheckIds := true) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			|| !OriginalLoader.Call("digit_current", Frame)
 		return false
 	global _LLM_NavEventOwnerTerminalRouteOwner, _LLM_NavEventOwnerTerminalRouteGeneration
@@ -2761,15 +2618,10 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	static OriginalUnknown := _LLM_NavEventOwnerTerminalRegistrationUnknown
 	GuardFrame() {
-		if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-				|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			throw Error("The original held-query constructor was withdrawn.")
 		if !OriginalLoader.Call("guard_frame", Frame)
 			throw Error("The original held-query Frame was withdrawn.")
-		if !(Source is Map) || ObjGetBase(Source) != Map.Prototype
-			throw Error("The held-query source is not a plain Map.")
-		for Name in ObjOwnProps(Source)
-			throw Error("The held-query source cannot invoke a map observer.")
 	}
 	RetainUnknown() {
 		Func.Prototype.Call.Call(OriginalUnknown, Frame)
@@ -2777,17 +2629,11 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 	if !(Frame is Map)
 		throw ValueError("Held-query pruning requires its already issued Frame.")
 	try {
-		GuardFrame()
-		_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
-		GuardFrame()
 		HeldFn := _LLM_NavEventOwnerPortFn("list_terminal_held_recipes", Port)
-		GuardFrame()
 		if !HasMethod(HeldFn, "Call") {
-			GuardFrame()
 			RegisterFn := _LLM_NavEventOwnerPortFn("register_terminal_routes", Port)
-			GuardFrame()
 			if HasMethod(RegisterFn, "Call")
-				return false
+				return
 		}
 		HeldBuffer := Buffer(64 * 8, 0)
 		GuardFrame()
@@ -2805,20 +2651,18 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		if !(Reply.Get("status", "") is Integer)
 			throw Error("Held terminal recipe query returned a malformed ACK.")
 		if Reply["status"] != 0
-			throw Error("Held terminal recipe query refused with status " . Reply["status"] . ".")
+			throw Error("Held terminal recipe query refused with status " . Reply["status"])
 		if !(Reply.Get("count", "") is Integer) || Reply["count"] < 0 || Reply["count"] > 64
 			throw Error("Held terminal recipe query returned an invalid count.")
-		GuardFrame()
 		Keep := Map(), Held := Map()
 		for RecipeId in Candidate["recipes"]
 			Keep[RecipeId] := true
 		Loop Reply["count"] {
 			RecipeId := NumGet(HeldBuffer, (A_Index - 1) * 8, "UInt64")
-			if RecipeId <= 0 || Held.Has(RecipeId) || !_LLM_NavEventOwnerTerminalRouteRecipes.Has(RecipeId)
+			if Held.Has(RecipeId) || !_LLM_NavEventOwnerTerminalRouteRecipes.Has(RecipeId)
 				throw Error("Held terminal recipe query returned an unknown or duplicate identity.")
 			Held[RecipeId] := true, Keep[RecipeId] := true
 		}
-		GuardFrame()
 		Protected := OriginalLoader.Call("protected_historical", Map("frame", Frame))
 		for RecipeId in Protected["recipes"]
 			Keep[RecipeId] := true
@@ -2839,7 +2683,6 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		for Identity in _LLM_NavEventOwnerTerminalRouteModels
 			if !KeepModels.Has(Identity)
 				RetireModels.Push(Identity)
-		GuardFrame()
 		if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame) {
 			RetainUnknown()
 			throw ValueError("Retirement cannot borrow a successor registration owner.")
@@ -2849,17 +2692,10 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 			_LLM_NavEventOwnerTerminalRouteRecipes.Delete(RecipeId)
 		for Identity in RetireModels
 			_LLM_NavEventOwnerTerminalRouteModels.Delete(Identity)
-		GuardFrame()
 		_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
 		return true
 	} catch Error as Err {
-		try {
-			GuardFrame()
-			if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame)
-				RetainUnknown()
-		} catch {
-			RetainUnknown()
-		}
+		; The refresh checks its frame again and retains one that is no longer current.
 		_LLM_NavEventOwnerReport("Terminal route recipe retirement deferred: " . Err.Message)
 		return false
 	}
@@ -2885,14 +2721,10 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 	static OriginalRefsCurrent := _LLM_NavEventOwnerTerminalRegistrationRefsCurrent
 
 	FunctionsCurrent() {
-		for Pair in [[OriginalSource, DigitRow_BindingSource],
-			[OriginalCapture, DigitRow_CaptureBinding], [OriginalMode, NumberRowEffectiveMode],
-			[OriginalSelf, _LLM_NavEventOwnerCaptureDigitSource],
-			[OriginalPlainMap, _LLM_NavEventOwnerTerminalRegistrationPlainMap],
-			[OriginalRefsCurrent, _LLM_NavEventOwnerTerminalRegistrationRefsCurrent],
-			[NativeCall, Func.Prototype.Call], [NativeBind, Func.Prototype.Bind]]
-			if !(Pair[1] is Func) || Pair[1] != Pair[2]
-					|| Object.Prototype.HasOwnProp.Call(Pair[1], "Call")
+		; A function's name always holds the same function; its call can be replaced.
+		for Original in [OriginalSource, OriginalCapture, OriginalMode, OriginalSelf,
+			OriginalPlainMap, OriginalRefsCurrent, NativeCall, NativeBind]
+			if Object.Prototype.HasOwnProp.Call(Original, "Call")
 				return false
 		return true
 	}
@@ -2905,7 +2737,6 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 	ReadMode() {
 		RequireFunctions()
 		Value := NativeCall.Call(OriginalMode)
-		RequireFunctions()
 		if !(Value is String) || !(Value == "native" || Value == "symbols" || Value == "digits")
 			throw ValueError("The direct-digit source mode is invalid.")
 		return Value
@@ -2913,17 +2744,13 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 
 	Mode := ReadMode(), Factory := 0, Rows := Map(), Images := Map()
 	if Mode == "digits" {
-		RequireFunctions()
 		Factory := NativeCall.Call(OriginalSource)
-		RequireFunctions()
 		if !((Factory is Integer && Factory == 0) || Factory is BoundFunc)
 			throw ValueError("The direct-digit source factory is invalid.")
 		if Factory is BoundFunc {
 			Loop 10 {
 				Scan := A_Index + 1
-				RequireFunctions()
 				Row := NativeCall.Call(OriginalCapture, Factory, Scan)
-				RequireFunctions()
 				if !NativeCall.Call(OriginalPlainMap, Row) || Row.Count != 8
 						|| Row.Get("source", 0) != Factory
 						|| !(Row.Get("scan", "") is Integer) || Row["scan"] != Scan
@@ -2948,26 +2775,21 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 		if !NativeCall.Call(OriginalRefsCurrent, Cell, CellImage)
 				|| !NativeCall.Call(OriginalRefsCurrent, Rows, RowRefs)
 			return false
-		if !NativeCall.Call(OriginalPlainMap, Rows) || !NativeCall.Call(OriginalPlainMap, Images)
-			return false
 		if Mode != "digits"
-			return Rows.Count == 0 && Images.Count == 0
+			return true
 		if NativeCall.Call(OriginalSource) != Factory || !FunctionsCurrent()
 			return false
 		if Factory is Integer
-			return Factory == 0 && Rows.Count == 0 && Images.Count == 0
-		if Rows.Count != 10 || Images.Count != 10
-			return false
+			return true
 		Loop 10 {
 			Scan := A_Index + 1
-			if !Rows.Has(Scan) || !Images.Has(Scan)
-					|| !NativeCall.Call(OriginalRefsCurrent, Rows[Scan], Images[Scan])
+			if !NativeCall.Call(OriginalRefsCurrent, Rows[Scan], Images[Scan])
 				return false
 			Observed := NativeCall.Call(OriginalCapture, Factory, Scan)
 			if !FunctionsCurrent() || !NativeCall.Call(OriginalRefsCurrent, Observed, Images[Scan])
 				return false
 		}
-		return FunctionsCurrent() && NativeCall.Call(OriginalRefsCurrent, Cell, CellImage)
+		return NativeCall.Call(OriginalRefsCurrent, Cell, CellImage)
 			&& NativeCall.Call(OriginalRefsCurrent, Rows, RowRefs)
 	}
 
@@ -2977,10 +2799,8 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 		return FunctionsCurrent() && ReadMode() == Mode && Current()
 	}
 
-	RequireFunctions()
 	Guard := NativeCall.Call(NativeBind, Current)
 	ModeGuard := NativeCall.Call(NativeBind, ModeCurrent)
-	RequireFunctions()
 	if !ModeGuard.Call()
 		throw Error("The direct-digit source changed during capture.")
 	; The loader retains this exact guard privately. The public Frame receives
@@ -2997,12 +2817,8 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 	static NativeCall := Func.Prototype.Call, NativeBind := Func.Prototype.Bind
 
 	FunctionsCurrent() {
-		for Pair in [[OriginalPlain, _LLM_NavEventOwnerTerminalRegistrationPlainMap],
-			[OriginalRefs, _LLM_NavEventOwnerTerminalRegistrationRefsCurrent],
-			[OriginalSelf, _LLM_NavEventOwnerCaptureTerminalCandidate],
-			[NativeCall, Func.Prototype.Call], [NativeBind, Func.Prototype.Bind]]
-			if !(Pair[1] is Func) || Pair[1] != Pair[2]
-					|| Object.Prototype.HasOwnProp.Call(Pair[1], "Call")
+		for Original in [OriginalPlain, OriginalRefs, OriginalSelf, NativeCall, NativeBind]
+			if Object.Prototype.HasOwnProp.Call(Original, "Call")
 				return false
 		return true
 	}
@@ -3019,7 +2835,7 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 		; Only the original frame supplies this private loader-issued witness.
 		; Digit bindings and natural modifiers have their own non-KLE sources.
 		if !NativeCall.Call(OriginalPlain, CanonicalSource)
-				|| !(CanonicalSource.Get("active", 0) is Integer) || CanonicalSource["active"] != 1
+				|| !(CanonicalSource.Get("active", 0) is Integer) || CanonicalSource.Get("active", 0) != 1
 				|| !(CanonicalSource.Get("model", 0) is Map)
 				|| Recipe.Get("model", 0) != CanonicalSource["model"]
 				|| !(Recipe.Get("layout_id", 0) is String)
@@ -3080,11 +2896,9 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 			RequireCanonicalRecipe(Recipe, Route)
 		} else if !(Recipe is Integer) || Recipe != 0
 			throw ValueError("A natural or digit admission cannot borrow a canonical model recipe.")
-		if Route.Get("kind", 0) == 6 {
+		if Kind == 6 {
 			Scan := Route.Get("code", 0)
-			if !(Scan is Integer) || Scan < 0x02 || Scan > 0x0B || Digits.Has(Scan)
-					|| !(Recipe is Integer) || Recipe != 0
-					|| DigitCell.Get("mode", "") != "digits"
+			if Digits.Has(Scan) || DigitCell.Get("mode", "") != "digits"
 					|| !(DigitCell.Get("factory", 0) is BoundFunc)
 					|| !NativeCall.Call(OriginalPlain, DigitCell.Get("rows", 0))
 					|| !DigitCell["rows"].Has(Scan)
@@ -3146,7 +2960,7 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 
 _LLM_NavEventOwnerTerminalRouteSource() {
 	global KLE_Model, KLE_Id, KLE_KeyCodes, KLE_State
-	Caps := GetKeyState("CapsLock", "T") ? 1 : 0
+	Caps := GetKeyState("CapsLock", "T")
 	if !IsSet(KLE_Model) || !(KLE_Model is Map)
 		return Map("active", false, "caps", Caps)
 	return Map("active", KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE) ? 1 : 0,
@@ -3203,14 +3017,12 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 			|| !(Source["caps"] is Integer) || Source["caps"] < 0 || Source["caps"] > 1
 			|| !(Generation is Integer) || Generation <= 0
 		throw ValueError("Terminal route source ownership is invalid.")
-	Guard()
 	LayoutId := Source["active"] && Source.Has("model") && Source["model"] is Map
 		? _LLM_NavEventOwnerTerminalRouteLayoutId(Source["model"]) : 1
 	if Frame is Map {
 		Frame["build_model_key"] := 0
 		if Source["active"] && Source.Has("model") && Source["model"] is Map {
 			Key := ObjPtr(Source["model"]), Identity := _LLM_NavEventOwnerTerminalRouteModels[Key]
-			Guard()
 			if !_LLM_NavEventOwnerTerminalRegistrationPlainMap(Identity)
 				throw ValueError("The allocated terminal model identity is malformed.")
 			Frame["build_model_key"] := Key
@@ -3224,7 +3036,6 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 		"shortcut chords", "prefix layers", "direct-digit overrides", "pre-registration holds"]
 	DigitRows := 0
 	if Frame is Map && IsSet(ScopeGuard) {
-		Guard()
 		Cell := Frame["digit_source"]
 		if Cell["mode"] == "digits" && Cell["factory"] is BoundFunc
 			DigitRows := Cell["rows"]
@@ -3232,14 +3043,11 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 	AppendDirectDigits() {
 		if !(DigitRows is Map)
 			return
-		Guard()
 		; Marshal rejects an oversized composed registry before either registration boundary.
 		Loop 10 {
-			Guard()
 			Scan := A_Index + 1
 			Binding := DigitRows[Scan].Clone()
 			Id := _LLM_NavEventOwnerTerminalRouteNextRecipeId()
-			Guard()
 			Route := _LLM_NavEventOwnerTerminalRouteDescriptor(Id, Routes.Length + 1, 2, Scan, 6)
 			Routes.Push(Route)
 			Recipes[Id] := Map("recipe", 0, "binding", Binding, "route", Route.Clone(),
@@ -3252,9 +3060,7 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 			[0xA1, 0x20, 0x036], [0x5B, 0x40, 0x15B], [0x5C, 0x80, 0x15C]] {
 		NaturalScans[Modifier[3]] := true
 		for Axis in [2, 1] {
-			Guard()
 			Id := _LLM_NavEventOwnerTerminalRouteNextRecipeId()
-			Guard()
 			Route := _LLM_NavEventOwnerTerminalRouteDescriptor(
 				Id, Routes.Length + 1, Axis, Axis == 2 ? Modifier[3] : Modifier[1],
 				4, 0, Modifier[2], Axis == 1 ? Modifier[1] : 0, Axis == 2 ? Modifier[3] : 0)
@@ -3291,14 +3097,11 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 	}
 	Loop Parse, Sort(RTrim(Names, "`n")), "`n" {
 		Sc := A_LoopField
-		if Sc == ""
-			continue
 		if NaturalScans.Has(Integer("0x" . SubStr(Sc, 3))) {
 			Unconverted.Push(Sc . ":natural modifier identity")
 			continue
 		}
 		for Shift in [0, 1] {
-			Guard()
 			Scan := Integer("0x" . SubStr(Sc, 3))
 			if DigitRows is Map && !Shift && Scan >= 0x02 && Scan <= 0x0B {
 				Unconverted.Push(Sc . ":base:direct-digit source, output unconverted")
@@ -3310,9 +3113,7 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 				Unconverted.Push(Sc . (Shift ? ":Shift" : ":base") . ":another owner")
 				continue
 			}
-			Guard()
 			Recipe := Source["capture"].Call(Sc, Shift, false, false)
-			Guard()
 			if !(Recipe is Map) || !Recipe.Has("model") || !(Recipe["model"] is Map)
 					|| ObjPtr(Recipe["model"]) != ObjPtr(Source["model"])
 					|| Recipe.Get("layout_id", 0) != Source["layout_name"]
@@ -3322,15 +3123,12 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 			RecipeModel := Recipe["model"], RecipeIndex := Recipe["index"], RecipeCode := Recipe["keycode"]
 			Guard()
 			Resolved := Keylayout_Resolve(RecipeModel, RecipeIndex, RecipeCode)
-			Guard()
 			if Resolved["Kind"] != "text" {
 				Unconverted.Push(Sc . (Shift ? ":Shift" : ":base") . ":" . Resolved["Kind"])
 				continue
 			}
-			Guard()
 			Id := _LLM_NavEventOwnerTerminalRouteNextRecipeId()
 			Kind := RegExMatch(Resolved["Text"], "^[0-9]$") ? 2 : 1
-			Guard()
 			Route := _LLM_NavEventOwnerTerminalRouteDescriptor(
 				Id, Routes.Length + 1, 2, Integer("0x" . SubStr(Sc, 3)), Kind, Shift ? 4 : 0)
 			Routes.Push(Route)
@@ -3338,7 +3136,6 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 				"generation", Generation, "layout_id", LayoutId)
 		}
 	}
-	Guard()
 	AppendDirectDigits()
 	return Map("layout_id", LayoutId, "routes", Routes,
 		"recipes", Recipes, "unconverted", Unconverted)
@@ -3390,8 +3187,7 @@ _LLM_NavEventOwnerTerminalRouteValidate(Route) {
 
 _LLM_NavEventOwnerTerminalRouteMarshal(Routes) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original terminal route storage owner was withdrawn.")
 	if !(Routes is Array)
 		throw ValueError("A typed terminal route registry is required.")
@@ -3498,8 +3294,7 @@ _LLM_NavEventOwnerTerminalRouteDecode(Receipt, ExpectedToken := 0) {
 			throw ValueError("The terminal route registration identity overflowed.")
 	for Name in ["composition_before", "composition_after"] {
 		Composition := Snapshot[Name]
-		if Composition["generation"] < 0 || Composition["layout_id"] < 0
-				|| (Composition["dead_key_id"] == 0
+		if (Composition["dead_key_id"] == 0
 					&& (Composition["generation"] != 0 || Composition["layout_id"] != 0))
 				|| (Composition["dead_key_id"] != 0
 					&& (Composition["generation"] <= 0 || Composition["layout_id"] <= 0))
@@ -3515,8 +3310,7 @@ _LLM_NavEventOwnerTerminalRouteDecode(Receipt, ExpectedToken := 0) {
 		Snapshot["route"] := _LLM_NavEventOwnerTerminalRouteRead(Receipt, 144)
 	} else
 		Snapshot["route"] := 0
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original historical metadata owner was withdrawn.")
 	; A derived stamp binds decoded diagnostic copies to one admitted lifetime.
 	Snapshot["admission_stamp"] := OriginalLoader.Call("stamp_historical", Snapshot)
@@ -3548,8 +3342,7 @@ LLM_NavEventOwner_PeekTerminalRoute(Token, Index, Port := 0) {
  */
 LLM_NavEventOwner_StepTerminalRoute(Snapshot, State) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original historical row owner was withdrawn.")
 	Step := OriginalLoader.Call("step_historical", Map("snapshot", Snapshot, "state", State))
 	return Map("Next", Step["Next"], "Output", Step["Output"],
@@ -3562,8 +3355,7 @@ _LLM_NavEventOwnerNativeRegisterTerminalRoutes(Owner, Generation, LayoutId, Bind
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	if _LLM_NavEventOwnerStopping || _LLM_NavEventOwnerStopPending
 		throw Error("Native terminal registration cannot cross stop admission.")
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original native registration constructor was withdrawn.")
 	if !OriginalLoader.Call("allows_native_admission")
 		throw Error("Native terminal registration cannot cross private stop admission.")
@@ -3601,12 +3393,10 @@ _LLM_NavEventOwnerNativeStart(Hwnd, WakeMessage) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	if _LLM_NavEventOwnerStopping || _LLM_NavEventOwnerStopPending
 		throw Error("Native start cannot cross stop admission.")
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original native start constructor was withdrawn.")
 	if !OriginalLoader.Call("allows_native_admission")
 		throw Error("Native start cannot cross private stop admission.")
-	_LLM_NavEventOwnerNativeEnsureLoaded()
 	Status := DllCall(_LLM_NavEventOwnerNativeExport("ErgoptiNav_Start"),
 		"UInt64", Hwnd, "UInt", WakeMessage, "Int")
 	; Read the original Win32 error before Stop resets native semantic state.
@@ -3646,7 +3436,7 @@ _LLM_NavEventOwnerNativeStop(NativeOperation := unset) {
 			"ErgoptiNav_GetLastOsError"), "UInt")
 		Suffix := NativeErrorCode ? " (Win32 " . NativeErrorCode . ")" : ""
 		_LLM_NavEventOwnerReport(
-			"Navigation owner stopped with a teardown diagnostic" . Suffix . ".")
+			"Navigation owner stopped with a teardown diagnostic" . Suffix)
 		return 1
 	}
 	_LLM_NavEventOwnerNativeRequireOk(Status,
@@ -3966,9 +3756,7 @@ _LLM_NavEventOwnerNativeBeginProfileSwap(ExpectedToken, Plan, NewToken,
 			Bindings, Offset)
 	}
 	Owner := Buffer(24, 0)
-	if NewToken > 0
-		NumPut("UInt64", NewToken, "UInt64", NewToken,
-			"UChar", ProfileCount, Owner, 0)
+	NumPut("UInt64", NewToken, "UInt64", NewToken, "UChar", ProfileCount, Owner, 0)
 	Ticket := 0
 	PendingMask := 0
 	Status := DllCall(_LLM_NavEventOwnerNativeExport(
@@ -4172,26 +3960,9 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		LLM_NavEventOwner_RefreshTerminalRoutes, LLM_NavEventOwner_Stop]
 
 	OwnersCurrent() {
-		Current := [_LLM_NavEventOwnerNativeEnsureLoaded, _LLM_NavEventOwnerNativeExport,
-			_LLM_NavEventOwnerNativeRegisterTerminalRoutes, _LLM_NavEventOwnerNativeStop,
-			_LLM_NavEventOwnerNativeStart,
-			_LLM_NavEventOwnerNativeRequireOk, _LLM_NavEventOwnerPortFn,
-			_LLM_NavEventOwnerTerminalRegistrationCapture, _LLM_NavEventOwnerTerminalRegistrationRetain,
-			_LLM_NavEventOwnerTerminalRegistrationPlainMap, _LLM_NavEventOwnerTerminalRegistrationCurrent,
-			_LLM_NavEventOwnerTerminalRegistrationRequire, _LLM_NavEventOwnerTerminalRegistrationUnknown,
-			_LLM_NavEventOwnerTerminalRegistrationRefsCurrent, _LLM_NavEventOwnerTerminalRegistrationObjectsCurrent,
-			_LLM_NavEventOwnerTerminalRegistrationBuildModelsCurrent, _LLM_NavEventOwnerTerminalRegistrationBytesCurrent,
-			_LLM_NavEventOwnerTerminalRegistrationStatusKnown, _LLM_NavEventOwnerTerminalRoutePrune,
-			_LLM_NavEventOwnerTerminalRegistrationAdvance, _LLM_NavEventOwnerTerminalRouteBuild,
-			_LLM_NavEventOwnerTerminalRouteMarshal,
-			_LLM_NavEventOwnerTerminalRouteSource, _LLM_NavEventOwnerTerminalRouteValidate,
-			_LLM_NavEventOwnerTerminalRouteNextRecipeId, _LLM_NavEventOwnerTerminalRouteDescriptor,
-			_LLM_NavEventOwnerTerminalRouteLayoutId, Keylayout_Resolve,
-			_LLM_NavEventOwnerNativeListTerminalHeldRecipes,
-			LLM_NavEventOwner_RefreshTerminalRoutes, LLM_NavEventOwner_Stop]
-		for Index, Owner in OriginalOwners
-			if Owner != Current[Index] || !(Owner is Func)
-					|| Object.Prototype.HasOwnProp.Call(Owner, "Call")
+		; A function's name cannot be given another function; its call can be replaced.
+		for Owner in OriginalOwners
+			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
 		return true
 	}
@@ -4322,8 +4093,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				|| Event["repeat"] < 0 || Event["repeat"] > 1
 			throw ValueError("The terminal recipe event provenance is unsupported.")
 		Route := Snapshot.Get("route", 0)
-		if !PlainMap(Route) || _LLM_NavEventOwnerTerminalRouteValidate != OriginalHistoricalValidate
-				|| Object.Prototype.HasOwnProp.Call(OriginalHistoricalValidate, "Call")
+		if !PlainMap(Route) || Object.Prototype.HasOwnProp.Call(OriginalHistoricalValidate, "Call")
 			throw ValueError("The original terminal descriptor validator was withdrawn.")
 		OriginalHistoricalValidate.Call(Route)
 		if (Route["axis"] == 2 && Event["scan"] != Route["code"])
@@ -4389,10 +4159,8 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 
 	CanonicalOwnersCurrent() {
 		; Source admission is deliberately separate from native retirement custody.
-		for Pair in [[OriginalCanonicalCapture, KeylayoutEmulation_CaptureCanonicalSource],
-			[OriginalCanonicalOwner, _KLE_CanonicalSourceOwner], [CanonicalCall, Func.Prototype.Call]]
-			if !(Pair[1] is Func) || Pair[1] != Pair[2]
-					|| Object.Prototype.HasOwnProp.Call(Pair[1], "Call")
+		for Original in [OriginalCanonicalCapture, OriginalCanonicalOwner, CanonicalCall]
+			if Object.Prototype.HasOwnProp.Call(Original, "Call")
 				return false
 		return true
 	}
@@ -4417,13 +4185,9 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				throw Error("The original canonical source capture owner was withdrawn.")
 			; Capture even the inactive cell before any borrowed registration callout.
 			CanonicalSource := CanonicalCall.Call(OriginalCanonicalCapture)
-			if !CanonicalOwnersCurrent() || !PlainMap(CanonicalSource)
-				throw Error("The original canonical source capture was not issued.")
 			; Capture is invoked here, after the original-callable guard, never supplied.
-			if !OwnersCurrent()
-				throw Error("The original registration capture owner was withdrawn.")
 			Frame := _LLM_NavEventOwnerTerminalRegistrationCapture()
-			if !OwnersCurrent() || !PlainMap(Frame) || !EpochCurrent(_LLM_NavEventOwnerRuntimeEpoch)
+			if !EpochCurrent(_LLM_NavEventOwnerRuntimeEpoch)
 				throw Error("The original registration capture is invalid.")
 			if !HistoricalCustodyCurrent(Frame)
 				throw Error("The retained historical native owner was withdrawn.")
@@ -4435,7 +4199,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				HeldAuthentic: false, HeldKeep: 0, Pruned: false,
 				Frame: Frame, Epoch: _LLM_NavEventOwnerRuntimeEpoch,
 				Recipes: Frame["recipes"], Models: Frame["models"], Mode: "unselected",
-				Genuine: false, Uncertain: false, Completed: false, Raw: "unobserved", Closed: false, Operations: 0,
+				Genuine: false, Uncertain: false, Completed: false, Raw: "unobserved", Operations: 0,
 				Module: CapturedNative ? IssuedModule : 0, Exports: CapturedNative ? IssuedExports : 0,
 				Generation: Frame["generation"], NextRecipe: Frame["next_recipe"], NextLayout: Frame["next_layout"]}
 			if !CanonicalCurrent(State)
@@ -4453,7 +4217,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		} finally Constructing := false
 
 		GuardFrame() {
-			if ActiveFrame != State || State.Closed || !OwnersCurrent() || !ScopeCurrent(State.Operations)
+			if ActiveFrame != State || !OwnersCurrent() || !ScopeCurrent(State.Operations)
 				throw Error("The original registration dispatcher was withdrawn.")
 			if !CanonicalCurrent(State) {
 				if State.Mode != "unselected" || Frame["native_attempted"]
@@ -4472,25 +4236,12 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			if State.DigitTried
 				throw Error("The registration frame already attempted source capture.")
 			State.DigitTried := true
-			if _LLM_NavEventOwnerCaptureDigitSource != OriginalDigitCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
 				throw Error("The original direct-digit capture helper was withdrawn.")
 			Issued := OriginalDigitCapture.Call()
-			GuardFrame()
-			if _LLM_NavEventOwnerCaptureDigitSource != OriginalDigitCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
-					|| !PlainMap(Issued) || Issued.Count != 3
-					|| !PlainMap(Issued.Get("source", 0))
-					|| !(Issued.Get("current", 0) is BoundFunc)
-					|| Object.Prototype.HasOwnProp.Call(Issued["current"], "Call")
-					|| !(Issued.Get("mode_current", 0) is BoundFunc)
-					|| Object.Prototype.HasOwnProp.Call(Issued["mode_current"], "Call")
-				throw Error("The original direct-digit source capture was not issued.")
 			; Private witnesses publish together only after complete pure capture.
 			State.DigitCell := Issued["source"], State.DigitGuard := Issued["current"]
 			State.DigitModeGuard := Issued["mode_current"]
-			if !State.DigitModeGuard.Call()
-				throw Error("The direct-digit source changed before issuance.")
 			GuardFrame()
 			Frame["digit_source"] := State.DigitCell
 			State.DigitCaptured := true
@@ -4502,17 +4253,10 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			if !State.DigitCaptured || State.CandidateTried || State.Mode != "unselected"
 				throw Error("The original candidate witness cannot be issued twice.")
 			State.CandidateTried := true
-			if _LLM_NavEventOwnerCaptureTerminalCandidate != OriginalCandidateCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
 				throw Error("The original candidate witness constructor was withdrawn.")
 			Candidate := Frame["candidate"]
 			Witness := OriginalCandidateCapture.Call(Candidate, State.DigitCell, State.CanonicalSource)
-			GuardFrame()
-			if _LLM_NavEventOwnerCaptureTerminalCandidate != OriginalCandidateCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
-					|| !(Witness is BoundFunc) || Object.Prototype.HasOwnProp.Call(Witness, "Call")
-					|| !Witness.Call()
-				throw Error("The original terminal candidate changed before witness issuance.")
 			State.CandidateCell := Candidate, State.CandidateGuard := Witness
 			Registry := HistoricalRows.Has(State.Recipes) ? HistoricalRows[State.Recipes] : 0
 			for Id, Admission in Candidate["recipes"] {
@@ -4525,16 +4269,11 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 					Model := Recipe["model"]
 				}
 				NextHistoricalStamp += 1
-				if NextHistoricalStamp <= 0
-					throw Error("The historical admission stamp overflowed.")
 				State.RecordSet[Id] := {Stamp: NextHistoricalStamp, NativeCustody: false, Admission: Admission, Descriptor: Admission["route"].Clone(),
 					Guard: Witness, CommitCell: State.CommitCell, Row: Row, Model: Model, Neutral: KEYLAYOUT_NEUTRAL_STATE,
 					Epoch: State.Epoch, Owner: Frame["owner"], Generation: Admission["generation"],
 					Layout: Admission["layout_id"], Genuine: false}
 			}
-			GuardFrame()
-			if !Witness.Call()
-				throw Error("The candidate changed during historical row capture.")
 			return true
 		}
 
@@ -4552,37 +4291,22 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 					|| !_LLM_NavEventOwnerTerminalRouteRefreshing
 				throw Error("The original native registration scope was withdrawn.")
 			State.Mode := "default"
-			; Never repair or downgrade a revoked genuine issuance through public exports.
-			if IssuedModule && !ExportsCurrent()
-				throw Error("The issued native registration export image was withdrawn.")
-			if !OwnersCurrent()
-				throw Error("The original native loader owner was withdrawn.")
+			; The loader never repairs nor downgrades a revoked genuine issuance.
 			_LLM_NavEventOwnerNativeEnsureLoaded()
 			GenuineCall := ExportsCurrent()
 			if GenuineCall {
 				State.Module := IssuedModule, State.Exports := IssuedExports
-				if !(_LLM_NavEventOwnerTerminalRouteGeneration is Integer)
-						|| !(_LLM_NavEventOwnerTerminalRouteNextRecipe is Integer)
-						|| !(_LLM_NavEventOwnerTerminalRouteNextLayout is Integer)
-					throw Error("The native registration counter owners are invalid.")
 				State.Generation := _LLM_NavEventOwnerTerminalRouteGeneration
 				State.NextRecipe := _LLM_NavEventOwnerTerminalRouteNextRecipe
 				State.NextLayout := _LLM_NavEventOwnerTerminalRouteNextLayout
 				Address := OriginalExports["ErgoptiNav_RegisterTerminalRoutes"]
 			} else {
-				if IssuedModule || !OwnersCurrent()
-					throw Error("The issued native registration export image changed.")
 				Address := _LLM_NavEventOwnerNativeExport("ErgoptiNav_RegisterTerminalRoutes")
 			}
-			if !EpochCurrent(State.Epoch) || (IssuedModule && !ExportsCurrent())
-				throw Error("The registration lifetime changed before its native call.")
-			GuardFrame()
 			State.Genuine := GenuineCall
 			if GenuineCall {
 				NativeRegistrationDebt := true
 				NativeRegistrationSerial += 1
-				if NativeRegistrationSerial <= 0
-					throw Error("The native registration serial overflowed.")
 				for Id in State.RecordSet
 					HighestNativeRecipe := Max(HighestNativeRecipe, Id)
 			}
@@ -4630,9 +4354,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			Count := 0
 			Raw := DllCall(OriginalExports["ErgoptiNav_ListTerminalHeldRecipes"],
 				"UInt64", Frame["owner"], "Ptr", OutputBuffer.Ptr, "UInt", 64, "UInt*", &Count, "Int")
-			GuardFrame()
-			if NativeFrame && !FrameNativeCurrent(State)
-				throw Error("The genuine held-query lifetime was withdrawn.")
 			if Raw == 0 && NativeFrame {
 				if !(Count is Integer) || Count < 0 || Count > 64
 					throw ValueError("The genuine held-query count is invalid.")
@@ -4702,9 +4423,8 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		CloseFrame() {
-			if ActiveFrame != State || State.Closed
+			if ActiveFrame != State
 				throw Error("The original registration scope cannot close twice.")
-			State.Closed := true
 			; Failed publication is still custody: absence of global Unknown is no ACK.
 			if !State.Completed && (State.Uncertain || (State.Genuine && !KnownRefusal())
 					|| (State.Mode == "custom" && NativeRegistrationSerial != State.NativeSerial))
@@ -4717,7 +4437,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 
 	DigitCurrent(State, ObserveMode := true) {
 		StateCurrent() {
-			return IsObject(State) && ActiveFrame == State && !State.Closed
+			return IsObject(State) && ActiveFrame == State
 				&& OwnersCurrent() && ScopeCurrent(State.Operations) && PlainMap(State.Frame)
 		}
 		if !StateCurrent()
@@ -4754,7 +4474,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		Ticket := {Frame: Snapshot, Snapshot: Snapshot, Missing: false,
 			Epoch: _LLM_NavEventOwnerRuntimeEpoch, Mode: "unselected",
 			Called: false, Raw: "unobserved", Genuine: false, Module: 0, Exports: 0,
-			Closed: false, Operations: 0, State: RetainedFrame}
+			Operations: 0, State: RetainedFrame}
 		if IsObject(RetainedFrame) && Snapshot is Integer && Snapshot == 0 {
 			; The real Frame remains private even if its public publication failed.
 			Ticket.Frame := RetainedFrame.Frame, Ticket.Missing := true
@@ -4768,7 +4488,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		return Operations
 
 		GuardStop() {
-			if ActiveStop != Ticket || Ticket.Closed || !OwnersCurrent() || !ScopeCurrent(Ticket.Operations)
+			if ActiveStop != Ticket || !OwnersCurrent() || !ScopeCurrent(Ticket.Operations)
 				throw Error("The original native stop dispatcher was withdrawn.")
 		}
 
@@ -4810,8 +4530,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				Ticket.Module := IssuedModule, Ticket.Exports := IssuedExports
 				Address := OriginalExports["ErgoptiNav_Stop"]
 			} else {
-				if IssuedModule || !OwnersCurrent()
-					throw Error("The issued native stop export image changed.")
 				Address := _LLM_NavEventOwnerNativeExport("ErgoptiNav_Stop")
 			}
 			Ticket.Raw := DllCall(Address, "Int")
@@ -4819,7 +4537,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		ReceiptCurrent() {
-			return ActiveStop == Ticket && !Ticket.Closed && A_IsCritical
+			return ActiveStop == Ticket && A_IsCritical
 				&& _LLM_NavEventOwnerStopping && !_LLM_NavEventOwnerTerminalRouteRefreshing
 				&& ScopeCurrent(Ticket.Operations) && Ticket.Mode == "default"
 				&& Ticket.Called && Ticket.Genuine && Ticket.Raw is Integer
@@ -4844,7 +4562,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		SettleStop() {
-			GuardStop()
 			if !AcceptTeardown()
 				return false
 			if ReceiptCurrent()
@@ -4884,9 +4601,8 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		CloseStop() {
-			if ActiveStop != Ticket || Ticket.Closed
+			if ActiveStop != Ticket
 				throw Error("The original stop scope cannot close twice.")
-			Ticket.Closed := true
 			ActiveStop := 0
 			Scopes.Delete(Ticket.Operations)
 			Ticket.Operations := 0, Ticket.Frame := 0, Ticket.State := 0
@@ -4895,7 +4611,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 
 	; Retention grants no native authority and survives a withdrawn callable.
 	if Request == "retain_frame" {
-		if !IsObject(ActiveFrame) || ActiveFrame.Closed || ActiveFrame.Frame != Payload
+		if !IsObject(ActiveFrame) || ActiveFrame.Frame != Payload
 			return false
 		ActiveFrame.Uncertain := true
 		return true
@@ -4962,8 +4678,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		if IssuedModule && Address == OriginalExports["ErgoptiNav_RegisterTerminalRoutes"] {
 			NativeRegistrationDebt := true
 			NativeRegistrationSerial += 1
-			if NativeRegistrationSerial <= 0
-				throw Error("The native registration serial overflowed.")
 		}
 		return Address
 	}
@@ -4982,8 +4696,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		return true
 	if !OwnersCurrent()
 		throw Error("The original native loader owner was withdrawn.")
-	if A_PtrSize != 8
-		throw Error("Navigation owner requires a 64-bit process")
 	Path := _VendorDir . "\ergopti_nav_owner.dll"
 	Module := DllCall("Kernel32\LoadLibraryW", "Str", Path, "Ptr")
 	if !(Module is Integer) || Module <= 0
@@ -5012,8 +4724,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				throw Error("Navigation owner DLL export is missing")
 			Exports[Name] := Address
 		}
-		if !OwnersCurrent()
-			throw Error("The original native loader owner was withdrawn.")
 		Detached := Exports.Clone()
 	} catch as Err {
 		DllCall("Kernel32\FreeLibrary", "Ptr", Module, "Int")

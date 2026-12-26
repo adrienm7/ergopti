@@ -42,9 +42,22 @@ LLM_OllamaIsRunning_Async(Done, *) {
 
 TickElapsed(Started) => 0
 t(Key) => "<" . Key . ">"
-LoggerInfo(Tag, Text, *) => InStr(Text, "Deps failure") ? _LODV_Logged("info", Text) : 0
+LoggerInfo(Tag, Text, *) => InStr(Text, "Deps failure") ? _LODV_Logged("info", Text) : _LODV_Lines.Push(Text)
 LoggerWarn(Tag, Text, *) => _LOCH_Note("warned")
 LoggerError(Tag, Text, *) => _LODV_Logged("error", Text)
+
+; The steps the journal told since the last question.
+global _LODV_Lines := []
+_LODV_Said(Needles*) {
+	global _LODV_Lines
+	for Needle in Needles {
+		Count := 0
+		for Line in _LODV_Lines
+			Count += InStr(Line, Needle, true) > 0
+		_LOCH_Equal(1, Count, "the journal says: " . Needle)
+	}
+	_LODV_Lines := []
+}
 
 _LODV_Logged(Level, Text) {
 	_LOCH_Note(Level . " " . Text)
@@ -74,6 +87,13 @@ _LODV_Flow(Owned := true, Stopped := true) {
 _LODV_NextEpoch() {
 	global _LLM_Deps_Epoch
 	_LLM_Deps_Epoch += 1
+}
+
+; Another check starts as soon as the short lock is given back.
+_LODV_CancelledAtRelease(Self, Value) {
+	if Value != "On"
+		_LODV_NextEpoch()
+	return (Func.Prototype.Call)(Self, Value)
 }
 
 _LODV_Fail(*) {
@@ -111,26 +131,31 @@ _LODV_Read() {
 }
 
 _LODV_Checked() {
-	global _LLM_ManagedBootstrap, _LLM_Deps_Epoch
+	global _LLM_ManagedBootstrap, _LLM_Deps_Epoch, _LODV_Lines
 	for Row in [["pending", "pending"], ["failed", "pending"], ["ready", "ready"]] {
 		_LODV_Reset(Row[1])
 		LLM_Deps_CheckAndInstall("m", _LODV_Told("ready"))
 		_LOCH_Equal("timer -50", _LOCH_Take(), "the caller is not held")
 		_LOCH_Equal(Row[2] . " earlier 1 8", _LODV_State(), Row[1])
 	}
+	_LODV_Lines := []
 	_LODV_Set.Timer.Call()
 	_LOCH_Equal("probe", _LOCH_Take())
 	_LLM_ManagedBootstrap := _LODV_Flow()
 	_LODV_Set.Answer.Call(true)
+	_LODV_Said("checking if Ollama is running", "took 0 ms, result=running.", "fast path")
 	_LOCH_Equal("ready", _LOCH_Take(), "the owned server answers")
 	_LOCH_Equal("ready earlier 0 8", _LODV_State())
 	; A silent check never disturbs a running one; a visible one replaces it.
 	_LODV_Reset("pending", true)
 	_LLM_ManagedBootstrap := _LODV_Flow()
+	_LODV_Lines := []
 	LLM_Deps_CheckAndInstall("m", , , false)
+	_LODV_Said("already in progress, skipping")
 	_LOCH_Equal("", _LOCH_Take())
 	_LOCH_Equal("pending earlier 1 7", _LODV_State())
 	LLM_Deps_CheckAndInstall("m", , _LODV_Told("failed"))
+	_LODV_Said("Preempting silent check", "Scheduling async")
 	_LOCH_Equal("cancel | priority Baseline | timer -50", _LOCH_Take())
 	_LOCH_Equal("pending earlier 1 9", _LODV_State())
 	; By default the check is visible, so an absent server reaches the installer.
@@ -143,6 +168,11 @@ _LODV_Checked() {
 	LLM_Deps_CheckAndInstall()
 	_LOCH_Equal("timer -50", _LOCH_Take(), "a cancellation that throws does not stop the new check")
 	_LOCH_Equal("pending earlier 1 8", _LODV_State())
+	; A check that names no model passes none on.
+	LLM_Deps_AsyncCheck.DefineProp("Call", {Call: (Self, Model, *) => _LOCH_Note("check <" . Model . ">")})
+	try _LODV_Set.Timer.Call()
+	finally LLM_Deps_AsyncCheck.DeleteProp("Call")
+	_LOCH_Equal("check <>", _LOCH_Take())
 	; A superseded check does nothing, at its timer and at its probe.
 	_LODV_NextEpoch()
 	_LODV_Set.Timer.Call()
@@ -172,7 +202,7 @@ _LODV_Checked() {
 }
 
 _LODV_Answered() {
-	global _LLM_ManagedBootstrap
+	global _LLM_ManagedBootstrap, _LODV_Lines
 	Ready := _LODV_Told("ready"), Failed := _LODV_Told("failed")
 	; [running, owned, visible, recorded, state afterwards]
 	for Row in [[true, true, true, "ready", "ready earlier 0 7"], [true, true, false, "ready", "ready earlier 0 7"],
@@ -192,8 +222,13 @@ _LODV_Answered() {
 	_LODV_Reset("pending", true)
 	_LLM_Deps_DoCheck_Result(true, 0, 7, "m", , , , _LODV_Installer, () => false)
 	_LOCH_Equal("warned | install m 7 none none unset", _LOCH_Take())
+	_LODV_Lines := []
 	_LLM_Deps_DoCheck_Result(false, 0, 7, "m", , , , _LODV_Installer, () => false)
+	_LODV_Said("result=not running.", "launching installer")
 	_LOCH_Equal("install m 7 none none unset", _LOCH_Take())
+	_LLM_Deps_DoCheck_Result(false, 0, 7, "m", , , false, _LODV_Installer, () => false)
+	_LODV_Said("restarting the owned runtime silently")
+	_LOCH_Equal("install m 7 none none 1", _LOCH_Take())
 	_LLM_Deps_DoCheck_Result(true, 0, 7, "m", , , , _LODV_Installer, () => true)
 	_LOCH_Equal("ready earlier 0 7", _LODV_State())
 	_LOCH_Equal("", _LOCH_Take())
@@ -209,8 +244,10 @@ _LODV_Answered() {
 	_LLM_Deps_DoCheck_Result(false, 0, 7, "m", Ready, Failed, true)
 	_LOCH_Equal("error Deps failure: <ollama.deps_failed> | priority Baseline | failed <ollama.deps_failed>", _LOCH_Take())
 	_LODV_Reset("pending", true)
+	_LODV_Lines := []
 	for Epoch in [6, 8]
 		_LLM_Deps_DoCheck_Result(true, 0, Epoch, "m", Ready, Failed, true, _LODV_Installer, () => true)
+	_LODV_Said("stale epoch 6 (current=7)", "stale epoch 8 (current=7)")
 	_LOCH_Equal("", _LOCH_Take(), "a superseded answer")
 	_LOCH_Equal("pending earlier 1 7", _LODV_State())
 }
@@ -260,6 +297,13 @@ _LODV_Failed() {
 	_LOCH_Equal("error Deps failure: plain | priority Baseline", _LOCH_Take(), "a failure is an error by default")
 	_LOCH_Equal(true, _LLM_Deps_PublishFailure("held", Failed, 7, _LODV_Fail))
 	_LOCH_Equal("error Deps failure: held | failed held", _LOCH_Take(), "a refused priority changes no outcome")
+	; A cancellation at the very end of the published state.
+	_LODV_Reset("ready", true)
+	Critical.DefineProp("Call", {Call: _LODV_CancelledAtRelease})
+	try Told := _LLM_Deps_PublishFailure("late", Failed, 7)
+	finally Critical.DeleteProp("Call")
+	_LOCH_Equal(false, Told)
+	_LOCH_Equal("error Deps failure: late", _LOCH_Take(), "the next check's priority is not touched")
 	; A cancellation while the failure is logged, then while the priority is restored.
 	for Epoch in [7, 0] {
 		_LODV_Reset("ready", true)

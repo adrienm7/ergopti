@@ -243,7 +243,7 @@ _LRCA_DecisionsTestRules() {
 	Base := Map("state", "s", "questions", Map("q", Question))
 	AssertEqual(true, _LLMRemote_CatalogDecisionsTestIsValid(Base), "a complete probe")
 	Rows := [
-		["no section", "x"],
+		["no section", "x"], ["no state", _LRCA_With(Base, "state")],
 		["an empty state", _LRCA_With(Base, "state", "")], ["a state that is no text", _LRCA_With(Base, "state", 5)],
 		["no questions", _LRCA_With(Base, "questions")], ["questions that are no object", _LRCA_With(Base, "questions", [Question])],
 		["empty questions", _LRCA_With(Base, "questions", Map())],

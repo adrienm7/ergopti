@@ -286,8 +286,6 @@ LLM_Deps_PrepareShutdown() {
  */
 LLM_Deps_Fail(msg, on_failed?, captured_epoch := 0) {
 	global _LLM_Deps_State, _LLM_Deps_FailureMessage, _LLM_Deps_Checking, _LLM_Deps_Epoch, DRIVER_BASELINE_PRIORITY_CLASS
-	if captured_epoch && captured_epoch != _LLM_Deps_Epoch
-		return false
 	return _LLM_Deps_PublishFailure(msg, on_failed?, captured_epoch, ProcessSetPriority)
 }
 

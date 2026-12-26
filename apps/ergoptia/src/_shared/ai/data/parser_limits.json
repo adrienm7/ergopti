@@ -1,4 +1,5 @@
 {
 	"max_operand_bytes": 4096,
-	"max_grid_cells": 262144
+	"max_grid_cells": 262144,
+	"max_repeated_words": 21
 }

@@ -28,7 +28,9 @@ const OUTPUT = MODULE_TESTS;
 /** The tests another script than run_all.ahk also loads, by the file that loads one. */
 const ALONE = {
 	'key_combinations_test.ahk': 'unit/keyboard/engine/key_combinations/test_key_combinations.ahk',
-	'process_lease_test.ahk': 'unit/gestures/engine/test_system_actions_process_lease.ahk'
+	'process_lease_test.ahk': 'unit/gestures/engine/test_system_actions_process_lease.ahk',
+	'terminal_registration_fixtures.ahk':
+		'unit/ai/nav_event_owner/terminal/terminal_registration_fixtures.ahk'
 };
 
 const isTest = ({ name }) => /\/test_[^/]+$/.test(name);

@@ -146,7 +146,7 @@ _LLM_Translate_OnSelection(Flow, Text) {
 			Flow["generation"])
 		return
 	}
-	if !(Text is String) || Text == "" || RegExMatch(Text, LLM_TRANSLATE_BLANK_PATTERN) {
+	if !(Text is String) || RegExMatch(Text, LLM_TRANSLATE_BLANK_PATTERN) {
 		LoggerInfo("LLM", "Translation #{1} skipped: nothing is selected.", Flow["generation"])
 		_LLM_Translate_NotifyCurrent(Flow, "llm.translate.no_selection")
 		return

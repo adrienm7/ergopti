@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_historical_steps.ahk
+﻿; tests/fixtures/ai/nav_owner/terminal_cases/historical_steps.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Historical Steps
@@ -129,6 +129,12 @@ _LNQH_ReceiptCase(Snapshot, *) {
 }
 Test("terminal historical step: a changed receipt neither steps nor is stamped",
 	() => _LNQH_Admitted(_LNQH_ReceiptCase))
+
+_LNQH_RetiredCase(Snapshot, State) {
+	AssertTrue(LLM_NavEventOwner_RefreshTerminalRoutes(State.Port))
+	_LNQH_AssertStep("The historical terminal row is not retained.", Snapshot, "a row no key holds is forgotten")
+}
+Test("terminal historical step: a retired row is forgotten", () => _LNQH_Admitted(_LNQH_RetiredCase))
 
 ; Changes of the registered state, which a receipt decoded earlier survives not.
 _LNQH_OwnerCase(Snapshot, *) {

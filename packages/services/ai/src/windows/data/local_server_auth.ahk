@@ -140,7 +140,6 @@ LocalServerAuthEntryTokenAllowed(Provider, Token, BaseUrl, Servers) {
 /** Returns credential-free configured views, preserving validated entry order. */
 LocalServerAuthConfiguredViews(Entries, Servers, Providers) {
 	Order := [], Views := Map()
-	Views.CaseSense := "On"
 	if !(Entries is Array) || !(Servers is Map) || !(Providers is Map)
 		return Map("order", Order, "views", Views)
 	for Entry in Entries {

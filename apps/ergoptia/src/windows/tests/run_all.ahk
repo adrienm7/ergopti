@@ -881,6 +881,7 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/field_run/test_field_run_leftover_behaviour.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
 ; which let a crash in its Levenshtein helper survive — include it + its tests.
+#Include ../ai/engine/api/parser_overlap.ahk
 #Include ../ai/engine/api/parser.ahk
 #Include meta/ai/prediction/test_batch_dedup_stats.ahk
 ; Non-blocking installed-tags cache contract + behaviour (menu-build-sync-api-tags-freeze).

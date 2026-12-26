@@ -473,6 +473,7 @@ _LTOB_StripRemovesOnlyAddedPaths() {
 	Body := '{"a":"text","k":1}'
 	AssertEqual(Body, LLM_ThinkingOffStrip(Body, [["a", "b"]], "a"), "a value that is no object holds no path")
 	AssertEqual(Body, LLM_ThinkingOffStrip(Body, [["z"]], "z"), "a path the body lacks changes nothing")
+	AssertEqual('{ "k" : 1 }', LLM_ThinkingOffStrip('{ "k" : 1 }', [["z"]], "z"), "not even its spaces")
 	AssertEqual(Body, LLM_ThinkingOffStrip(Body, [["k"]], "other"), "only the refused field's paths go")
 	AssertEqual(Body, LLM_ThinkingOffStrip(Body, [["k"]], "K"))
 	AssertEqual('{"k":1}', LLM_ThinkingOffStrip(Body, [["k", "x"], ["a"]], "a"))

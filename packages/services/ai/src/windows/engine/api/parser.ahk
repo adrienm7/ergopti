@@ -68,8 +68,6 @@ LLM_Parser_StripThinking(text, streaming := false) {
 ; caller's slots.Length guard fires (llm-split-batch-no-cap fix).
 LLM_Parser_SplitBlocks(raw, max_count := 0) {
 	blocks := []
-	if (raw == "")
-		return blocks
 	work := raw . "==="
 	pos := 1
 	while RegExMatch(work, "s)(.*?)===", &m, pos) {
@@ -87,6 +85,18 @@ LLM_Parser_SplitBlocks(raw, max_count := 0) {
 
 _LLM_Parser_Trim(s) {
 	return Trim(s, " `t`r`n")
+}
+
+/** Removes every blank at both ends, no-break ones included. */
+_LLM_Parser_TrimSpacing(Text) {
+	Blanks := "[\s" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Blanks . "|" . Blanks . "\z", "")
+}
+
+/** Removes the blanks, periods and ellipses at both ends of a continuation. */
+_LLM_Parser_StripPadding(Text) {
+	Padding := "[\s.…" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Padding . "|" . Padding . "\z", "")
 }
 
 _LLM_Parser_CleanModelOutput(text) {
@@ -116,32 +126,27 @@ _LLM_Parser_CleanModelOutput(text) {
 }
 
 _LLM_Parser_EnforceWordLimits(text, max_w) {
-	if (text == "")
-		return ""
 	if !(max_w is Number) or max_w <= 0
 		return RegExReplace(text, "\s+$", "")
 	count := 0
 	rebuilt := ""
 	pos := 1
-	while RegExMatch(text, "(\S+)(\s*)", &m, pos) {
+	while RegExMatch(text, "\S+\s*", &m, pos) {
 		count += 1
 		if (count > max_w)
 			break
-		rebuilt .= m[1]
-		if (count < max_w)
-			rebuilt .= m[2]
+		rebuilt .= m[0]
 		pos := m.Pos + m.Len
 	}
 	return RegExReplace(rebuilt, "\s+$", "")
 }
 
 _LLM_Parser_ApplyFrenchTypography(s) {
-	if (s == "")
-		return s
 	s := StrReplace(s, "'", "’")
 	s := RegExReplace(s, " ([?!;])", " $1")
 	s := RegExReplace(s, " :", " :")
-	return s
+	s := StrReplace(s, "« ", "«" . Chr(0x00A0))
+	return StrReplace(s, " »", Chr(0x00A0) . "»")
 }
 
 _LLM_Parser_LastWord(s) {
@@ -152,17 +157,22 @@ _LLM_Parser_LastWord(s) {
 
 ; The transport/word limits do not bound a single model word or a diff grid.
 ; Load the canonical resource policy once; malformed shipped policy fails closed.
-_LLM_Parser_DiffWithinLimits(Original, Corrected) {
+_LLM_Parser_Limits() {
 	global _SharedDir
 	static Limits := 0
 	if !(Limits is Map) {
 		Candidate := JsonParse(FSReadStrict(_SharedDir . "\ai\data\parser_limits.json"))
-		for Name in ["max_operand_bytes", "max_grid_cells"] {
+		for Name in ["max_operand_bytes", "max_grid_cells", "max_repeated_words"] {
 			if !(Candidate is Map) || !Candidate.Has(Name) || !(Candidate[Name] is Integer) || Candidate[Name] < 1
 				throw ValueError("Invalid shared parser limit: " . Name)
 		}
 		Limits := Candidate
 	}
+	return Limits
+}
+
+_LLM_Parser_DiffWithinLimits(Original, Corrected) {
+	Limits := _LLM_Parser_Limits()
 	OriginalBytes := StrPut(Original, "UTF-8") - 1
 	CorrectedBytes := StrPut(Corrected, "UTF-8") - 1
 	; UTF-8 byte counts upper-bound both AHK code units and Lua character counts.
@@ -173,10 +183,6 @@ _LLM_Parser_DiffWithinLimits(Original, Corrected) {
 _LLM_Parser_CharLev(a, b) {
 	m := StrLen(a)
 	n := StrLen(b)
-	if (m = 0)
-		return n
-	if (n = 0)
-		return m
 	; AHK arrays are 1-based and reject index 0, so the classic 0..n Levenshtein
 	; rows are shifted by +1: array slot k holds the value for DP column k-1.
 	; (The previous port used 0-based indices — prev[0]/curr[0] — which threw
@@ -229,9 +235,10 @@ _LLM_Parser_GetChars(s) {
  * @returns {Boolean} True for nonspacing Unicode, ASCII word, or apostrophe.
  */
 _LLM_Parser_IsWordCharacter(Char) {
-	if (Char = "" or Char ~= "^\s$" or Char = Chr(0x00A0) or Char = Chr(0x202F))
+	if (Char = Chr(0x00A0) or Char = Chr(0x202F))
 		return false
-	return Char ~= "^[\w']$" or Char = Chr(0x2019) or Ord(Char) >= 128
+	; The typographic apostrophe is one of the characters past ASCII
+	return Char ~= "^[\w']$" or Ord(Char) >= 128
 }
 
 ; Tokenize into semantic elements: words (type 1), whitespace runs (type 2) and
@@ -277,8 +284,8 @@ _LLM_Parser_UnrelatedCost() => 1000
 _LLM_Parser_TokenSubCost(t1, t2) {
 	if (t1 == t2)
 		return 0
-	type1 := (t1 ~= "\s") ? 2 : ((t1 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
-	type2 := (t2 ~= "\s") ? 2 : ((t2 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
+	type1 := _LLM_Parser_IsSpacingToken(t1) ? 2 : ((t1 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
+	type2 := _LLM_Parser_IsSpacingToken(t2) ? 2 : ((t2 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
 	if (type1 != type2)
 		return _LLM_Parser_UnrelatedCost()
 	c1 := _LLM_Parser_GetChars(t1)
@@ -623,7 +630,12 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	full_text := (Type(full_text) = "String") ? full_text : ""
 	tail_text := (Type(tail_text) = "String") ? tail_text : ""
-	block := StrReplace(block, "'", "’")
+	; The answer is written with typographic apostrophes. A typed straight one is
+	; the same word, not a mistake to erase: only what is compared is unified, the
+	; erased text is still named as it was typed.
+	typed_text := full_text
+	full_text := StrReplace(full_text, "'", Chr(0x2019))
+	tail_text := StrReplace(tail_text, "'", Chr(0x2019))
 	block := _LLM_Parser_CleanModelOutput(block)
 
 	; A rewrite answers a rewrite prompt (ai/engine/prediction/rewrite.ahk): it replaces the
@@ -654,17 +666,16 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			return ""
 		}
 		tc := _LLM_Parser_ApplyFrenchTypography(tc)
-		nw := _LLM_Parser_ApplyFrenchTypography(nw)
-		nw := RegExReplace(nw, "^[\s\.…]+", "")
-		nw := RegExReplace(nw, "[\s\.…]+$", "")
-		if !is_rewrite
-			nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
-		; Word limits constrain the continuation's content. The shared byte and
-		; grid limits below also bound one long word, independent of whitespace
-		; and of the provider's requested (but not guaranteed) token budget.
-		; Rewrites preserve their complete span within the same resource policy.
+		nw := _LLM_Parser_StripPadding(_LLM_Parser_ApplyFrenchTypography(nw))
+		; The rewritten sentence starts and ends on its own words: blanks of the answer are noise
+		if is_rewrite
+			tc := _LLM_Parser_TrimSpacing(tc)
+		; Word limits constrain the continuation only. The corrected text repeats the
+		; words the model was sent: cut to a limit shorter than them, the missing ones
+		; would be read as words to erase. The shared byte and grid limits below bound
+		; it, one long word included, and refuse a runaway answer whole.
 		if !is_rewrite {
-			tc := _LLM_Parser_EnforceWordLimits(tc, max_words)
+			nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
 			if (nw = "")
 				return ""
 		}
@@ -1029,14 +1040,15 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 
 		disable_bold := (chunks.Length > 0 and chunks[chunks.Length]["type"] = "insert" and (display_nw ~= "\S") > 0)
 
+		typed_context := SubStr(typed_text, StrLen(typed_text) - StrLen(orig_context) + 1)
 		if is_rewrite
-			return _LLM_Parser_ErasingRecord(orig_context, true_deletes, true_to_type,
+			return _LLM_Parser_ErasingRecord(typed_context, true_deletes, true_to_type,
 				"", has_corr, chunks, disable_bold, true)
 		; A correction that replaces typed text names it the same way: the window
 		; diffed above is an exact suffix of the context, and the operations cover
 		; it from the first change to its end.
 		if (true_deletes > 0)
-			return _LLM_Parser_ErasingRecord(orig_context, true_deletes, true_to_type,
+			return _LLM_Parser_ErasingRecord(typed_context, true_deletes, true_to_type,
 				display_nw, has_corr, chunks, disable_bold, false)
 
 		return Map(
@@ -1062,51 +1074,11 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	}
 	nw := RegExReplace(nw, "^[-•*]+\s*", "")
-	nw := RegExReplace(nw, "^[\s\.…]+", "")
-	nw := RegExReplace(nw, "[\s\.…]+$", "")
-	nw := _LLM_Parser_ApplyFrenchTypography(nw)
+	nw := _LLM_Parser_ApplyFrenchTypography(_LLM_Parser_StripPadding(nw))
 	if (InStr(nw, "www.") or InStr(nw, "http") or InStr(nw, "</"))
 		return ""
 
-	; Strip buffer suffix overlap (last 20 words window)
-	full_words := []
-	pos := 1
-	while RegExMatch(full_text, "(\S+)", &m, pos) {
-		full_words.Push(m[1])
-		pos := m.Pos + m.Len
-	}
-	nw_words := []
-	pos := 1
-	while RegExMatch(nw, "(\S+)", &m, pos) {
-		nw_words.Push(m[1])
-		pos := m.Pos + m.Len
-	}
-	start_idx := Max(1, full_words.Length - 19)
-	loop (full_words.Length - start_idx + 1) {
-		i := start_idx + A_Index - 1
-		buf_suffix_count := full_words.Length - i + 1
-		if (buf_suffix_count <= nw_words.Length) {
-			match := true
-			loop buf_suffix_count {
-				bw := RegExReplace(full_words[i + A_Index - 1], "[[:punct:][:cntrl:]]", "")
-				pw := RegExReplace(nw_words[A_Index], "[[:punct:][:cntrl:]]", "")
-				if (StrLower(bw) != StrLower(pw) or bw = "") {
-					match := false
-					break
-				}
-			}
-			if match {
-				remaining := []
-				loop (nw_words.Length - buf_suffix_count)
-					remaining.Push(nw_words[buf_suffix_count + A_Index])
-				nw := ""
-				for _, w in remaining
-					nw .= (nw = "" ? w : " " w)
-				break
-			}
-		}
-	}
-
+	nw := LLM_Parser_StripRepeated(full_text, nw, _LLM_Parser_Limits()["max_repeated_words"])
 	nw := RegExReplace(nw, "\s*\]$", "")
 	nw := RegExReplace(nw, "\s+$", "")
 	nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
@@ -1123,7 +1095,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		is_space := (t_last ~= "\s" or t_last = " " or t_last = " ")
 		is_apos := (t_last ~= "['’]")
 		type_start := SubStr(to_type, 1, 1)
-		if (!is_space and !is_apos and !(type_start ~= "[\s.,;?!]")) {
+		if (!is_space and !is_apos and !(type_start ~= "[\s.,;?!" . Chr(0x00A0) . Chr(0x202F) . "]")) {
 			to_type := " " to_type
 			nw := " " nw
 		} else if (is_space and RegExMatch(to_type, "^\s+")) {
