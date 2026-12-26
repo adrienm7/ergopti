@@ -157,7 +157,9 @@ local function build_cases()
 			helpers.assert_eq(seen.presses[3].early, false, "a hold only the second press has could lose the tap")
 		end)
 	end)
+end
 
+local function tap_cases()
 	helpers.it("types the taps before an ordinary hold that comes again, unless they ran", function()
 		built({ dance = { last = 3, taps = { [2] = PASTE }, holds = { [2] = CTRL, [3] = CTRL } } }, function(_, seen)
 			helpers.assert_eq(seen.presses[1].earlier_tap, { { marked = true }, { key_code = "v" } })
@@ -225,3 +227,4 @@ end
 
 helpers.describe("Tap dance builder: which keys (tap-dance-builder-parts)", choice_cases)
 helpers.describe("Tap dance builder: the rule (tap-dance-builder-parts)", build_cases)
+helpers.describe("Tap dance builder: its taps and holds (tap-dance-builder-parts)", tap_cases)

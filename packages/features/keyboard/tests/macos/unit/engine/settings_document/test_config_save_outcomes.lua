@@ -60,7 +60,9 @@ local function written_cases()
 			helpers.assert_eq(saved(META, nil, case[1]), { META .. (case.tap or ""), case.config })
 		end)
 	end
+end
 
+local function kept_cases()
 	helpers.it("removes what went back to neutral, and the tables it empties", function()
 		local files = saved(META .. "[tap_hold]\ntime_activation_seconds = 0.3\n[tap_hold.keys.escape]\ntap_action = \"copy\"\n",
 			"[tap_holds]\nenabled = true\n[category_enabled]\nkey_combinations = true\n[mod_combos]\nsymmetric = true\n"
@@ -297,6 +299,7 @@ local function adoption_cases()
 end
 
 helpers.describe("Remap settings save: what is written (config-save-outcomes)", written_cases)
+helpers.describe("Remap settings save: what is kept or removed (config-save-outcomes)", kept_cases)
 helpers.describe("Remap settings save: resets (config-save-outcomes)", reset_cases)
 helpers.describe("Remap settings save: receipts (config-save-outcomes)", receipt_cases)
 helpers.describe("Remap settings save: config.toml first (config-save-outcomes)", companion_cases)

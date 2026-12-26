@@ -247,7 +247,9 @@ local function repair_cases()
 			end)
 		end)
 	end
+end
 
+local function list_cases()
 	helpers.it("keeps a list where a section belongs, unless the candidate changes that section", function()
 		local tap_text, combo_text = "tap_hold = []\n" .. META, "mod_combos = []\n"
 		local cases = {
@@ -331,3 +333,4 @@ helpers.describe("Remap settings save: calls refused (config-save-refusals)", ca
 helpers.describe("Remap settings save: files refused (config-save-refusals)", file_cases)
 helpers.describe("Remap settings save: values refused (config-save-refusals)", value_cases)
 helpers.describe("Remap settings save: repairs (config-save-refusals)", repair_cases)
+helpers.describe("Remap settings save: values kept (config-save-refusals)", list_cases)

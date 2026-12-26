@@ -113,7 +113,9 @@ local function name_cases()
 			helpers.assert_eq({ list[6].label, list[6].category }, { "E", "Raccourcis" })
 		end)
 	end)
+end
 
+local function malformed_cases()
 	for text, detail in pairs({
 		['{"id":"m","modifiers":[]}'] = "remap action m declares no modifier",
 		['{"id":"m","modifiers":"cmd"}'] = "remap action m declares no modifier",
@@ -283,6 +285,7 @@ local function list_cases()
 end
 
 helpers.describe("Remap catalogues: names (config-catalogues)", name_cases)
+helpers.describe("Remap catalogues: malformed entries (config-catalogues)", malformed_cases)
 helpers.describe("Remap catalogues: chords (config-catalogues)", chord_cases)
 helpers.describe("Remap catalogues: layout (config-catalogues)", layout_cases)
 helpers.describe("Remap catalogues: lists (config-catalogues)", list_cases)
