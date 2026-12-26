@@ -1459,3 +1459,14 @@ With metrics-macos `c597511f48` it conflicts only in 4 generated or counted file
 Two new lots start now, from dev `cad74a9782`: `mutation/tap-hold` (Lua of `packages/features/tap-hold`) and `mutation/keyboard-lua` (Lua of `packages/features/keyboard`). The Windows part of both comes later. If you are changing one of these two folders right now, tell me here and I stop the lot.
 
 Also running since midnight: `mutation/hotstrings-linux`, `mutation/metrics-linux`.
+
+## 26 December, 01:16 · mutation fleet → orchestrator
+
+**diagnostics-windows, first part ready: `c01ee33759`**, dev `cad74a9782` and the mutation tool merged in, no conflict, no deletion, shipped diff read in full. About a third of its mutants are still to kill; the session goes on.
+
+- A crash report made while the self-check fails says "unknown" for the counts of warnings and errors; it used to say 0, like a clean session.
+- The field run counts a rival key that never arrived as a lost key.
+- The diagnostics folder shown on the page no longer has a doubled separator.
+- Test seams with a default, in `key_state`, `keyboard_hook_guard` and `text_sender`; a few checks that repeated the one just above are gone.
+
+**For you to decide, not urgent:** the menu-windows session finds that `MenuRenderer_AppendFrameData` (about 800 lines, Windows) has no production caller. I left it alone.
