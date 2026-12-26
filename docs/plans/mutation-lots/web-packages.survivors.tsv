@@ -1,0 +1,130 @@
+file	line	state	operator	original	replacement
+{packages}/features/keyboard-web/src/web/caps_word.js	71	survived	string	'escape'	''
+{packages}/features/keyboard-web/src/web/caps_word.js	94	survived	string	'touchstart'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	63	survived	string	'Backspace'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	171	survived	number	1	2
+{packages}/features/keyboard-web/src/web/caps_word_session.js	43	survived	string	'key'	''
+{packages}/features/keyboard-web/src/web/caps_word_session.js	132	survived	statement	throw new TypeError('caps_word: key name required');	{}
+{packages}/features/keyboard-web/src/web/repeat_key.js	94	survived	statement	throw new TypeError('repeat_key: the buffer must be a string');	{}
+{packages}/features/keyboard-web/src/web/repeat_key.js	102	survived	condition	!buffer.endsWith(magicKey)	false
+{packages}/features/keyboard-web/src/web/freeze.js	27	survived	logic	&&	||
+{tap_hold.package}/src/web/events.js	284	survived	condition	self.layerDepth > 0	false
+{tap_hold.package}/src/web/events.js	356	survived	comparison	===	!==
+{tap_hold.package}/src/web/events.js	412	survived	condition	edge === REPEAT	false
+{tap_hold.package}/src/web/bindings.js	43	survived	boolean	true	false
+{tap_hold.package}/src/web/bindings.js	66	survived	boolean	false	true
+{tap_hold.package}/src/web/bindings.js	214	survived	string	'backspace'	''
+{tap_hold.package}/src/web/bindings.js	231	survived	logic	&&	||
+{tap_hold.package}/src/web/bindings.js	254	survived	condition	noHold	true
+{tap_hold.package}/src/web/one_shot.js	35	survived	string	'enter'	''
+{tap_hold.package}/src/web/one_shot.js	63	survived	boolean	false	true
+{tap_hold.package}/src/web/one_shot.js	131	survived	return	self.capsLocked !== null && self.capsLocked() === true	undefined
+{tap_hold.package}/src/web/one_shot.js	146	survived	logic	&&	||
+{tap_hold.package}/src/web/one_shot.js	159	survived	return	[null]	undefined
+{tap_hold.package}/src/web/one_shot.js	182	survived	return	self.passedDown.has(key) || self.keyRefs.has(key)	undefined
+{tap_hold.package}/src/web/one_shot.js	207	survived	return	key	undefined
+{tap_hold.package}/src/web/one_shot.js	214	survived	number	1	2
+{tap_hold.package}/src/web/one_shot.js	233	survived	statement	press(self, out, 'left_shift')	void 0
+{tap_hold.package}/src/web/taps.js	71	survived	statement	out.push({ type: DOWN, key: 'left_shift' })	void 0
+{tap_hold.package}/src/web/taps.js	76	survived	comparison	>=	>
+{tap_hold.package}/src/web/taps.js	95	survived	condition	rctrlOneShotDown(self)	true
+{tap_hold.package}/src/web/taps.js	128	survived	string	'left_shift'	''
+{tap_hold.package}/src/web/taps.js	133	survived	boolean	false	true
+{tap_hold.package}/src/web/taps.js	175	survived	logic	||	&&
+{tap_hold.package}/src/web/taps.js	176	survived	string	''	'mutated'
+{tap_hold.package}/src/web/output.js	33	survived	string	'win'	''
+{tap_hold.package}/src/web/output.js	88	survived	statement	self.keyRefs.set(key, refs)	void 0
+{tap_hold.package}/src/web/output.js	109	survived	statement	self.modifiersDown.delete(key)	void 0
+{tap_hold.package}/src/web/output.js	123	survived	condition	self.modifiersDown.size > 0	false
+{tap_hold.package}/src/web/output.js	173	survived	condition	self.layerDepth === 1	true
+{tap_hold.package}/src/web/strokes.js	46	survived	statement	throw new TypeError('read() takes the events the engine returned');	{}
+{tap_hold.package}/src/web/strokes.js	49	survived	condition	event.type !== 'down' && event.type !== 'up'	false
+{generator.kbd_dll}/reader.cjs	78	survived	condition	pe + 24 > b.length || b.readUInt32LE(pe) !== 0x00004550	false
+{generator.kbd_dll}/reader.cjs	330	survived	logic	||	&&
+{generator.kbd_dll}/source.cjs	125	survived	condition	rest === 0	true
+{generator.kbd_dll}/source.cjs	212	survived	statement	rules.push(Object.assign({ input: text([rule.base]) }, result))	void 0
+{generator.kbd_dll}/source.cjs	416	survived	condition	keypad(sc)	false
+{generator.kbd_dll}/source.cjs	487	survived	statement	fail('source_key_name_unplaced', `keys.${code}`)	void 0
+{generator.kbd_dll}/emit-c.cjs	223	survived	number	2	3
+{generator.kbd_dll}/emit-c.cjs	312	survived	comparison	!==	===
+{generator.kbd_dll}/emit-c.cjs	352	survived	string	'1.0'	''
+{generator.kbd_dll}/installer.cjs	169	survived	string	`\tWriteRegStr HKLM "${names.uninstallKey}" "UninstallString" '"$INSTDIR\\uninstall.exe"'`	``
+{generator.kbd_dll}/installer.cjs	321	survived	string	`Function ${un}OnlyChars`	``
+{generator.kbd_dll}/installer.cjs	361	survived	string	'\t\tFileReadUTF16LE $R1 $R2'	''
+{generator.kbd_dll}/installer.cjs	403	survived	condition	un	false
+{generator.kbd_dll}/installer.cjs	456	survived	string	'!include "StrFunc.nsh"'	''
+{generator.kbd_dll}/installer.cjs	496	survived	string	'\tCall ReadLayoutIni'	''
+{generator.kbd_dll}/installer.cjs	544	survived	statement	throw new Error( `kbd_installer_version: makensis ${version} builds other bytes than the pinned ` + `${STUB_MAKENSIS_VER	{}
+{generator.kbd_dll}/constants.cjs	41	survived	number	0x16	23
+{generator.kbd_dll}/build.cjs	44	survived	condition	result.error	false
+{generator.kbd_dll}/build.cjs	46	survived	statement	throw new Error( `kbd_dll_tool_failed: ${tool} ${args.join(' ')}\n${result.stdout}${result.stderr}` );	{}
+{generator.kbd_dll}/build.cjs	84	survived	string	'-fno-stack-protector'	''
+{generator.kbd_dll}/build.cjs	116	survived	statement	fs.rmSync(dir, { recursive: true, force: true })	void 0
+{generator.kbd_dll}/layout-ini.cjs	39	survived	statement	Model.check(model)	void 0
+{generator.kbd_dll}/layout-ini.cjs	48	survived	number	0	1
+{generator.kbd_dll}/layout-ini.cjs	49	survived	logic	||	&&
+{generator.kbd_dll}/layout-ini.cjs	53	survived	statement	throw new Error(`kbd_installer_text: ${key}`);	{}
+{generator.kbd_dll}/shortcut-keys.cjs	39	survived	statement	throw new Error('a character key is listed twice');	{}
+{generator.kbd_dll}/shortcut-keys.cjs	41	survived	statement	throw new Error('two character keys share a virtual key');	{}
+{ergoptia.shared}/core/network/data/pac_helpers.js	109	survived	string	'^'	''
+{ergoptia.shared}/core/network/data/pac_helpers.js	180	survived	number	23	24
+{ergoptia.shared}/core/network/data/pac_helpers.js	187	survived	condition	half === 3	true
+{ergoptia.shared}/core/network/data/pac_helpers.js	204	survived	number	2147483647	2147483648
+{ergoptia.shared}/core/network/data/pac_helpers.js	224	survived	logic	||	&&
+{ergoptia.shared}/core/ui/data/tooltip/caret.js	201	survived	string	'A box taller than max_caret_height is the field, not the caret.'	''
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	45	survived	number	255	256
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	84	survived	condition	maxC === g	false
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	101	survived	number	6	7
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	113	survived	number	0	1
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	133	survived	number	0	1
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	159	survived	number	1	2
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	186	survived	condition	hex.startsWith('#')	true
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	192	survived	return	{ r: ri / 255, g: gi / 255, b: bi / 255 }	undefined
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	206	survived	number	2	3
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	232	survived	number	1	2
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	281	survived	string	'#3388FF'	''
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	305	survived	number	0x6e	111
+{ergoptia.android}/tools/build-apk.cjs	33	survived	string	'/usr/lib/android-sdk/platforms/android-23/android.jar'	''
+{ergoptia.android}/tools/build-apk.cjs	53	survived	condition	!found	true
+{ergoptia.android}/tools/build-apk.cjs	75	survived	condition	!(key in values)	true
+{ergoptia.android}/tools/build-apk.cjs	93	survived	number	1	2
+{ergoptia.android}/tools/build-apk.cjs	99	survived	logic	||	&&
+{ergoptia.android}/tools/build-apk.cjs	110	survived	return	`<${name} android:drawable="@drawable/${drawable}"/>`	undefined
+{ergoptia.android}/tools/build-apk.cjs	121	survived	number	0	1
+{ergoptia.android}/tools/build-apk.cjs	139	survived	statement	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key')	void 0
+{ergoptia.android}/tools/build-apk.cjs	149	survived	statement	resources()	void 0
+{ergoptia.android}/tools/build-apk.cjs	153	survived	string	'arsc'	''
+{ergoptia.android}/tools/build-apk.cjs	164	survived	string	'--output=out/classes.dex'	''
+{ergoptia.android}/tools/build-apk.cjs	170	survived	string	'env:ANDROID_KEYSTORE_PASS'	''
+{ergoptia.android}/tools/make-assets.mjs	22	survived	string	'utf8'	''
+{ergoptia.android}/tools/make-assets.mjs	44	survived	negation	!	
+{ergoptia.android}/tools/make-assets.mjs	56	survived	condition	from	false
+{ergoptia.android}/tools/make-assets.mjs	74	survived	number	5	6
+{ergoptia.android}/tools/make-assets.mjs	90	survived	string	'index.json'	''
+{ergoptia.android}/tools/make-assets.mjs	111	survived	condition	h.expand === 'immediate'	false
+{ergoptia.android}/tools/make-assets.mjs	118	survived	string	`${list.map(line).join('\n')}\n`	``
+{ergoptia.android}/tools/make-assets.mjs	137	survived	condition	expand === 'immediate'	true
+{ergoptia.android}/tools/make-assets.mjs	147	survived	number	1	2
+{ergoptia.android}/tools/make-assets.mjs	161	survived	string	'languages'	''
+{ergoptia.android}/tools/make-assets.mjs	186	survived	return	columns.metrics[m][i]	undefined
+{ergoptia.android}/tools/make-assets.mjs	197	survived	statement	words('en', 'english')	void 0
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	78	uncovered	statement	byId.set(p.id, p)	void 0
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	147	uncovered	return	{ system: null, is_batch: false }	undefined
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	157	uncovered	boolean	true	false
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	163	uncovered	condition	!base	true
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	176	uncovered	condition	vars.min_words != null	false
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	208	uncovered	return	[ { id: 'resolve_known_profile', description: "getActiveProfile('basic') returns the built-in basic profile.", call: 'ge	undefined
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	225	uncovered	string	"User profile with id='basic' replaces the built-in basic."	''
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	243	uncovered	string	'basic'	''
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	260	uncovered	string	'Default language: {language}.'	''
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	278	uncovered	string	'system'	''
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	298	uncovered	string	'resolveSystemPrompt'	''
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	311	uncovered	string	'hello'	''
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	92	survived	string	''	'mutated'
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	120	survived	arithmetic	*	/
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	184	survived	logic	||	&&
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	222	survived	number	0	1
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	239	survived	string	'min_token_floor'	''
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	249	survived	number	0.2	1.2
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	262	survived	string	'a '	''
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	275	survived	string	'word3 word4 word5 word6 word7'	''

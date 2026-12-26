@@ -1,0 +1,50 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": [
+				"{keyboard.package}/src/macos/engine/runtime/**/*.lua",
+				"{ergoptia.macos}/keyboard/ui/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/keyboard/**/*.lua",
+				"{ergoptia.macos}/tests/unit/ai/engine/mlx/test_warmup_gated_on_disable.lua",
+				"{ergoptia.macos}/tests/unit/ai/engine/ollama/test_daemon_pause_ownership.lua",
+				"{ergoptia.macos}/tests/unit/ai/engine/warmup/test_parked_during_pause.lua",
+				"{ergoptia.macos}/tests/unit/ai/ui/menu/activation/test_fixture_scope.lua",
+				"{ergoptia.macos}/tests/unit/ai/ui/menu/offers/test_owned_runtime_admission.lua",
+				"{ergoptia.macos}/tests/unit/ai/ui/menu/offers/test_owned_runtime_dialogs.lua",
+				"{ergoptia.macos}/tests/unit/ai/ui/menu/ollama/test_requirement_descendant_pause_join.lua",
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/test_cooperative_writer_lock_retained_admission.lua",
+				"{ergoptia.macos}/tests/unit/core/network/adapters/test_info_async.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/dialogs/test_virtual_hid_update.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/window/test_window_toggle_hooks.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/adapters/field_check_ports/test_field_check_ports_remap_facts.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/adapters/field_check_ports/test_field_check_ports_utilities.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/adapters/test_runtime_owner_ports_state.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/test_session.lua",
+				"{ergoptia.macos}/tests/unit/gestures/engine/actions/test_karabiner_actions_reachable.lua",
+				"{ergoptia.macos}/tests/unit/hotstrings/engine/expander/synthetic/test_one_shot_shift_sentinel_fn.lua",
+				"{ergoptia.macos}/tests/unit/layouts/engine/test_layout.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_karabiner_bulk_commands_transaction_manifest_commands.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_karabiner_bulk_commands_transaction_tap_hold_guidance.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_actions_submenu_counts.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_caps_word.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/tap_holds/test_hand_sections.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/tap_holds/test_owned_runtime.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/tap_holds/test_tap_dance_rows.lua",
+				"{ergoptia.macos}/tests/unit/metrics/engine/context_tracker/test_context_resync_on_resume.lua",
+				"{ergoptia.macos}/tests/unit/metrics/ui/wpm/test_widget_pause_callback_fence.lua",
+				"{ergoptia.macos}/tests/unit/onboarding/test_legacy_rules_cleanup.lua",
+				"{ergoptia.macos}/tests/unit/settings/test_empty_config_defaults.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/engine/pause_owners/test_resume_rearms_warmup.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/engine/pause_transaction/test_fixture_scope.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/engine/script_control/test_pause_closes_app_interval.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/engine/script_control/test_pause_ends_capsword.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/engine/script_control/test_paused_chord_change_waits_for_resume.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/engine/script_control/test_paused_script_control_dispatch_fence.lua"
+			]
+		}
+	]
+}

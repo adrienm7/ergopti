@@ -1,0 +1,50 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{packages}/features/gestures/src/linux/engine/manager.lua",
+				"{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+				"{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
+				"{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua",
+				"{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+				"{packages}/features/gestures/src/linux/engine/click_hold.lua",
+				"{packages}/features/gestures/src/linux/engine/tap_detector.lua",
+				"{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+				"{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+				"{ergoptia.linux}/gestures/ui/conflicts.lua",
+				"{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+				"{packages}/features/gestures/src/linux/engine/scope.lua",
+				"{packages}/features/gestures/src/linux/adapters/pointer_warp.lua",
+				"{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua",
+				"{packages}/features/gestures/src/linux/engine/slot_report.lua",
+				"{packages}/features/gestures/src/linux/engine/binding_source.lua",
+				"{packages}/features/gestures/src/linux/engine/neutral_modifiers.lua",
+				"{packages}/features/gestures/src/linux/engine/terminal_chords.lua",
+				"{packages}/features/gestures/src/linux/adapters/pointer_actions.lua",
+				"{packages}/features/gestures/src/linux/engine/program_owner.lua",
+				"{packages}/features/gestures/src/linux/engine/absolute_motion.lua"
+			],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/gestures/**/*.lua",
+				"{ergoptia.linux}/tests/unit/shortcuts/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
+				"{ergoptia.linux}/tests/unit/keyboard/tap_hold/**/*.lua",
+				"{ergoptia.linux}/tests/unit/keyboard/layers/**/*.lua",
+				"{ergoptia.linux}/tests/unit/platform/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/ui/**/*.lua",
+				"{ergoptia.linux}/tests/unit/layouts/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/metrics/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/ai/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/hotstrings/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/llm/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/about/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/structure/test_matches_manifest.lua",
+				"!{ergoptia.linux}/tests/unit/menu/structure/test_metrics_widget_menu_parity.lua"
+			]
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": ["{actions}/src/macos/engine/shortcuts/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/shortcuts/**/*.lua",
+				"{ergoptia.macos}/tests/unit/gestures/engine/actions/**/*.lua",
+				"{ergoptia.macos}/tests/unit/ai/engine/features/**/*.lua",
+				"{ergoptia.macos}/tests/unit/ai/engine/prediction/selection/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/system/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_keep_awake_*.lua"
+			]
+		}
+	]
+}

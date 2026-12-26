@@ -1,0 +1,349 @@
+file	line	state	operator	original	replacement
+{ergoptia.linux}/gestures/ui/conflicts.lua	20	survived	string	"gesture_conflicts"	""
+{ergoptia.linux}/gestures/ui/conflicts.lua	34	survived	string	"%S"	""
+{ergoptia.linux}/gestures/ui/conflicts.lua	39	survived	statement	table.sort(groups, function(a, b) return a.key < b.key end)	do end
+{ergoptia.linux}/gestures/ui/conflicts.lua	51	survived	condition	desktop:find("cinnamon", 1, true)	false
+{ergoptia.linux}/gestures/ui/conflicts.lua	60	survived	condition	not command	true
+{ergoptia.linux}/gestures/ui/conflicts.lua	64	survived	string	"^%S+"	""
+{ergoptia.linux}/gestures/ui/conflicts.lua	70	survived	return	started	nil
+{ergoptia.linux}/gestures/ui/conflicts.lua	90	survived	condition	not accepted	false
+{ergoptia.linux}/gestures/ui/conflicts.lua	98	survived	number	0	1
+{ergoptia.linux}/gestures/ui/conflicts.lua	125	survived	logic	or	and
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	13	survived	assignment	ManifestMenu = nil	do end
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	64	survived	statement	require("menu.ui.builder.feature_notice").feature(i18n_safe("menu.gestures.notify_title"), after == true)	do end
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	71	survived	condition	committed and action ~= "none"	true
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	73	survived	statement	require("gestures.ui.conflicts").show({ key = group, slot = slot })	do end
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	83	survived	return	ge.set_action(slot, action)	nil
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	89	survived	string	"none"	""
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	103	survived	string	"system_gesture_status"	""
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	113	survived	string	"button.ok"	""
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	115	survived	boolean	true	false
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	124	survived	string	"function"	""
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	129	survived	comparison	==	~=
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	135	survived	return	commit("set_mode", ge.MODE_INCREMENTAL)	nil
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	141	survived	negation	not	
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	144	survived	assignment	label = label .. " " .. i18n_safe("menu.gestures.default_sensitivity")	do end
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	148	survived	return	commit("set_sensitivity", value)	nil
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	155	survived	string	"menu.gestures.sensitivity_current"	""
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	199	survived	condition	index == 1	false
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	206	survived	comparison	>	>=
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	208	survived	condition	not header or not push_status(header)	false
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	211	survived	logic	and	or
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	221	survived	arithmetic	+	-
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	246	survived	condition	assigned and type(ctx.on_menu_changed) == "function"	true
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	251	survived	assignment	choices[#choices + 1] = row	do end
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	266	survived	string	"gesture_reading_linux"	""
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	271	survived	statement	ge.start_reading()	do end
+{ergoptia.linux}/gestures/ui/menu/gestures.lua	294	survived	return	gestures_on	nil
+{packages}/features/gestures/src/linux/adapters/pointer_actions.lua	54	survived	number	1000	1001
+{packages}/features/gestures/src/linux/adapters/pointer_warp.lua	36	survived	string	"shortcuts.no_other_monitor"	""
+{packages}/features/gestures/src/linux/adapters/pointer_warp.lua	57	survived	return	monitors	nil
+{packages}/features/gestures/src/linux/adapters/pointer_warp.lua	154	survived	condition	not x	false
+{packages}/features/gestures/src/linux/adapters/pointer_warp.lua	178	survived	statement	Logger.info(LOG, "Pointer centred at %d,%d.", cx, cy)	do end
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	83	survived	return	a.fingers < b.fingers	nil
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	150	survived	condition	type(text) ~= "string"	false
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	199	survived	comparison	<	<=
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	218	survived	logic	or	and
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	240	survived	number	0	1
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	253	survived	number	64	65
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	267	survived	string	""	"mutated"
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	281	survived	string	""	"mutated"
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	289	survived	string	"table"	""
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	292	survived	comparison	>=	>
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	325	survived	return	{}	nil
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	329	survived	logic	or	and
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	344	survived	logic	or	and
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	345	survived	string	""	"mutated"
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	378	survived	logic	or	and
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	384	survived	condition	not declared and not tostring(detail):find("redefin", 1, true)	false
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	386	survived	condition	fd == nil or fd < 0	true
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	390	survived	number	0x80184540	2149074241
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	392	survived	number	2	3
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	396	survived	negation	not	
+{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua	411	survived	comparison	>	>=
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	92	survived	string	"no_window"	""
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	93	survived	number	1	2
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	98	survived	assignment	x, y, w, h = tonumber(x), tonumber(y), tonumber(w), tonumber(h)	do end
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	99	survived	string	"no_geometry"	""
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	103	survived	arithmetic	+	-
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	107	survived	condition	#monitors == 0	false
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	146	survived	condition	not state	true
+{packages}/features/gestures/src/linux/adapters/window_placement.lua	167	survived	boolean	false	true
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	94	survived	string	" "	""
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	95	survived	number	0	1
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	112	survived	condition	not ok or type(value) ~= "table"	false
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	113	survived	logic	or	and
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	133	survived	number	0	1
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	146	survived	string	"KWin answered '"	""
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	148	survived	number	1	2
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	148	survived	logic	or	and
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	185	survived	condition	type(active.id) ~= "number" or type(active.monitor) ~= "string"	false
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	186	survived	number	0	1
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	190	survived	comparison	>	>=
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	199	survived	statement	error("Hyprland's active workspace " .. active.id .. " is not a listed one", 0)	do end
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	252	survived	string	"hyprctl"	""
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	281	survived	boolean	true	false
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	310	survived	string	"swaymsg"	""
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	324	survived	string	"hyprctl"	""
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	325	survived	number	0	1
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	333	survived	condition	not current	false
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	368	survived	logic	or	and
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	375	survived	assignment	value = nil	do end
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	385	survived	condition	handle == nil	false
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	421	survived	statement	Logger.debug(LOG, "Workspace %d of %d is an edge — the %s step stays.", state.index + 1, #state.ids, wrap and "wrapping" or "plain")	do end
+{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua	439	survived	statement	Logger.warn(LOG, "This session cannot list its workspaces (%s) — moving one workspace " .. "without wrapping.", tostring(reason))	do end
+{packages}/features/gestures/src/linux/engine/absolute_motion.lua	37	survived	string	"absolute_motion: a numeric coordinate is required"	""
+{packages}/features/gestures/src/linux/engine/binding_source.lua	22	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/binding_source.lua	24	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/binding_source.lua	39	survived	condition	stored_action(config, slot.section, slot.id) ~= action	false
+{packages}/features/gestures/src/linux/engine/click_hold.lua	23	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/click_hold.lua	39	survived	condition	claim.child.started == false	false
+{packages}/features/gestures/src/linux/engine/click_hold.lua	42	survived	condition	type(result.exit_code) == "number" and result.exit_code ~= 0	true
+{packages}/features/gestures/src/linux/engine/click_hold.lua	58	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/click_hold.lua	59	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/click_hold.lua	77	survived	statement	retire()	do end
+{packages}/features/gestures/src/linux/engine/click_hold.lua	84	survived	boolean	true	false
+{packages}/features/gestures/src/linux/engine/click_hold.lua	95	survived	condition	not called	false
+{packages}/features/gestures/src/linux/engine/click_hold.lua	151	survived	condition	not busy	false
+{packages}/features/gestures/src/linux/engine/click_hold.lua	160	survived	string	"3"	""
+{packages}/features/gestures/src/linux/engine/click_hold.lua	164	survived	condition	not busy	false
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	70	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	73	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	94	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	100	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	150	survived	number	109	110
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	162	survived	number	62	63
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	184	uncovered	number	166	167
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	278	survived	condition	not ok or type(hook) ~= "table"	false
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	280	survived	condition	type(hook[accessor]) == "function"	true
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	298	survived	condition	not ok or allowed ~= true	false
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	328	survived	condition	publication == nil	true
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	332	survived	string	"refused"	""
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	333	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	337	survived	string	"+"	""
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	356	survived	string	"refused"	""
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	360	survived	condition	value == PRESS and not reservation	true
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	382	survived	assignment	clean = false	do end
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	390	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	393	survived	negation	not	
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	402	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/combo_emitter.lua	452	survived	statement	Logger.debug(LOG, "Emitted '%s' (%d modifier(s), %d key(s)).", name, #owned_mods, #keys)	do end
+{packages}/features/gestures/src/linux/engine/incremental_tracker.lua	42	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/incremental_tracker.lua	42	survived	comparison	>	>=
+{packages}/features/gestures/src/linux/engine/incremental_tracker.lua	45	survived	statement	assert(type(opts[name]) == "function", "incremental tracker needs " .. name)	do end
+{packages}/features/gestures/src/linux/engine/incremental_tracker.lua	74	survived	arithmetic	-	+
+{packages}/features/gestures/src/linux/engine/incremental_tracker.lua	119	survived	comparison	>	>=
+{packages}/features/gestures/src/linux/engine/incremental_tracker.lua	125	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	125	survived	string	"_generated/action_catalogue.lua is missing or invalid — run `npm run gen`: "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	141	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	145	survived	string	"generated gesture slot occurs more than once: "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	245	survived	string	"unsupported axis gesture slot in the shared catalogue: "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	374	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	427	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/manager.lua	443	survived	condition	not called or ok ~= true or type(value) ~= "string"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	493	survived	return	require("layouts.ui.layout_manager.bridge").open_editor_window(require("core.ui.ui.webview_manager"), { nav = true })	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	560	survived	string	" || "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	570	survived	string	" || "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	593	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	603	survived	string	"%%s"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	649	survived	string	"run_workflow"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	666	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	670	survived	comparison	~=	==
+{packages}/features/gestures/src/linux/engine/manager.lua	687	survived	string	"open_url"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	721	survived	string	"xdg-open"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	766	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	790	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	800	survived	statement	Logger.error(LOG, "Toggling the '%s' window raised: %s.", window, tostring(err))	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	807	survived	statement	Logger.error(LOG, "The shortcut of the '%s' window raised: %s; toggling it.", window, tostring(shortcut_error))	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	826	survived	statement	Logger.error(LOG, "Cannot resolve paths — '%s' has nothing to open.", name)	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	830	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	838	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	840	survived	condition	kind == nil and code ~= "ENOENT"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	847	survived	string	" "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	871	survived	boolean	true	false
+{packages}/features/gestures/src/linux/engine/manager.lua	895	survived	statement	Logger.warn(LOG, "'%s' ignored for binding '%s': its parameter is missing or invalid.", action_name, tostring(binding))	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	953	survived	condition	not ok	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1010	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1031	survived	statement	error("unknown action catalogue item kind '" .. tostring(item.kind) .. "'")	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	1085	survived	number	1	2
+{packages}/features/gestures/src/linux/engine/manager.lua	1116	survived	condition	not ok or type(Shell.has_command) ~= "function"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1117	survived	boolean	true	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1126	survived	condition	kind == Display.WAYLAND	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1170	survived	string	"platform_reason.program_runner_unavailable"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1202	survived	assignment	items[#items + 1] = { type = "heading", level = item.level, text = (i18n.get(item.key):gsub("^#+", "")), }	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	1230	survived	condition	item.type == "action" and not item.disabled and M.get_action_parameter_spec(item.id) == nil	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1268	survived	number	0	1
+{packages}/features/gestures/src/linux/engine/manager.lua	1275	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/manager.lua	1284	survived	condition	type(bindings) == "table" and bindings.pending() and not bindings.owns(owner)	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1287	survived	statement	Logger.error(LOG, "Gesture configuration remains owned by a pending scope transaction.")	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	1308	survived	string	"right_click_toggle"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1347	survived	condition	not admit_mutation()	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1382	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1385	survived	condition	retire_clicks	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1408	survived	assignment	_gesture_click_fence = nil	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	1421	survived	condition	not ok	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1433	survived	condition	recovered	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1464	survived	negation	not	
+{packages}/features/gestures/src/linux/engine/manager.lua	1472	survived	statement	Logger.warn(LOG, "Refusing unknown action '%s' for slot '%s'.", tostring(action_name), tostring(slot))	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	1543	survived	string	"'"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1565	survived	return	i18n.get("dialog.gestures.param_program")	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	1571	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1574	survived	return	template .. "\n" .. samples	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	1610	survived	return	i18n.get("dialog.gestures.param_err_wrap_pair")	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	1614	survived	return	i18n.get("dialog.gestures.param_err_app")	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	1627	survived	string	" "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1653	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	1656	survived	condition	_action_params[parameter_key(binding, action_name)] ~= nil	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1677	survived	return	require("tap_hold.engine.manager").get_tap_action(tap_id), "tap_hold", tap_id	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	1682	survived	string	"shortcuts.engine.tap_keys"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1689	survived	condition	not loaded or type(provider) ~= "table" or type(provider.get_action) ~= "function"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1691	survived	comparison	~=	==
+{packages}/features/gestures/src/linux/engine/manager.lua	1705	survived	condition	section == "key_combination_chords"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1717	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1723	survived	condition	section == "key_combination_taps" or section == "key_combination_chords"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1725	survived	condition	type(pair_guard) ~= "function" or pair_guard() ~= true	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1730	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1738	survived	condition	pair_guard and pair_guard() ~= true	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1756	survived	string	"shortcuts.engine.workflows"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1785	survived	condition	not ok	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1799	survived	comparison	~=	==
+{packages}/features/gestures/src/linux/engine/manager.lua	1801	survived	condition	action ~= "alt_tab_monitor"	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1803	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1805	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1810	survived	comparison	~=	==
+{packages}/features/gestures/src/linux/engine/manager.lua	1813	survived	comparison	~=	==
+{packages}/features/gestures/src/linux/engine/manager.lua	1817	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1818	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1820	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/manager.lua	1824	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	1826	survived	string	"table"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1831	survived	comparison	~=	==
+{packages}/features/gestures/src/linux/engine/manager.lua	1832	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1833	survived	string	"alt_tab_monitor"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1835	survived	boolean	true	false
+{packages}/features/gestures/src/linux/engine/manager.lua	1837	uncovered	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/manager.lua	1848	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/manager.lua	1857	survived	condition	_window_owner == nil	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1863	survived	condition	type(callback) ~= "function"	true
+{packages}/features/gestures/src/linux/engine/manager.lua	1924	survived	string	"dialog.action_picker.program_executable"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	1991	survived	number	1	2
+{packages}/features/gestures/src/linux/engine/manager.lua	2000	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	2041	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	2046	survived	condition	_gesture_click_fence == fence	true
+{packages}/features/gestures/src/linux/engine/manager.lua	2075	survived	condition	_parameter_configuration_owner ~= nil	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2078	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	2086	survived	condition	M.DEFAULT_GESTURES[slot] == nil	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2090	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	2106	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	2122	survived	string	"recommended"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	2123	survived	condition	not retire_window_operation()	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2126	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	2130	survived	condition	_gesture_click_fence ~= nil	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2132	survived	string	".gestures-"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	2158	survived	boolean	true	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2180	survived	statement	Logger.info(LOG, "Gestures reset to defaults.")	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	2200	survived	number	1	2
+{packages}/features/gestures/src/linux/engine/manager.lua	2250	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	2260	survived	condition	observer ~= nil and type(observer) ~= "function"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2278	survived	condition	type(action_name) ~= "string" or action_name == "" or action_name == "none"	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2278	survived	string	"none"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	2387	survived	condition	answer_action and answer_action ~= "none"	true
+{packages}/features/gestures/src/linux/engine/manager.lua	2444	survived	statement	Logger.debug(LOG, "Gesture %s → %s held back: the script is paused.", slot, action)	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	2455	survived	condition	(_parameter_configuration_owner ~= nil or _gesture_click_fence ~= nil) and (action == "left_click_toggle" or action == "right_click_toggle")	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2455	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/manager.lua	2505	survived	return	nil, name .. ": " .. tostring(detail)	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	2534	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	2559	survived	condition	not (mm_x and mm_y)	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2563	survived	statement	Logger.warn(LOG, "%s reports no MT axes: a resting thumb beside a pair cannot be told from a third finger.", touchpad.path)	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	2617	survived	string	" "	""
+{packages}/features/gestures/src/linux/engine/manager.lua	2623	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	2626	survived	return	0	nil
+{packages}/features/gestures/src/linux/engine/manager.lua	2645	survived	string	"closed"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	2653	survived	number	0.5	1.5
+{packages}/features/gestures/src/linux/engine/manager.lua	2679	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	2684	survived	condition	ok_reader and type(Reader) == "table" and type(Reader.close) == "function"	true
+{packages}/features/gestures/src/linux/engine/manager.lua	2688	survived	negation	not	
+{packages}/features/gestures/src/linux/engine/manager.lua	2753	survived	condition	type(_config_path) ~= "string" or _config_path == ""	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2801	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/manager.lua	2803	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	2807	survived	statement	ConfigOutdated.report(entry_path(section_name, slot), "no gesture slot of this build has this name", Logger)	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	2810	survived	condition	M.is_assignable(action)	true
+{packages}/features/gestures/src/linux/engine/manager.lua	2832	survived	statement	ConfigOutdated.report(entry_path(section_name, key), binding and action and "the value no longer fits its action's parameter" or "no action parameter of this build has this name", Logger)	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	2894	survived	string	"not a swipe slot mode (x1 or incremental)"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	2899	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	2902	survived	string	"gestures"	""
+{packages}/features/gestures/src/linux/engine/manager.lua	2930	survived	condition	type(path) ~= "string" or path == ""	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2946	survived	condition	not M.is_assignable(action)	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2963	survived	comparison	~=	==
+{packages}/features/gestures/src/linux/engine/manager.lua	2977	survived	condition	_program_owner and _program_owner.stop() ~= true	false
+{packages}/features/gestures/src/linux/engine/manager.lua	2982	survived	assignment	opts = type(opts) == "table" and opts or {}	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	3009	survived	condition	enabled == nil	false
+{packages}/features/gestures/src/linux/engine/manager.lua	3021	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	3033	survived	assignment	_parameter_delivery_epoch = _parameter_delivery_epoch + 1	do end
+{packages}/features/gestures/src/linux/engine/manager.lua	3060	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/manager.lua	3070	survived	condition	not record or record.owner ~= owner or _parameter_configuration_owner ~= owner or record.sealed	false
+{packages}/features/gestures/src/linux/engine/manager.lua	3077	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/manager.lua	3081	survived	condition	not ok	false
+{packages}/features/gestures/src/linux/engine/manager.lua	3097	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	3100	survived	number	1	2
+{packages}/features/gestures/src/linux/engine/manager.lua	3109	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	3137	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/manager.lua	3164	survived	assignment	paths[#paths + 1] = section .. "." .. key	do end
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	130	survived	condition	not M.TAP_MAX_SEC	true
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	176	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	178	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	208	survived	comparison	>=	>
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	210	survived	comparison	>=	>
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	217	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	255	survived	number	0	1
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	294	survived	assignment	_travel_x, _travel_y = 0, 0	do end
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	298	survived	assignment	_refused_x, _refused_y = nil, nil	do end
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	318	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	321	survived	string	"slot %d is not a table"	""
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	328	survived	return	string.format("slot %d has a non-numeric major axis", index)	nil
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	349	survived	logic	or	and
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	458	survived	condition	code == ABS_MT_TOUCH_MAJOR	true
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	470	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	500	survived	assignment	_last_x, _last_y = cx, cy	do end
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	504	survived	comparison	>=	<
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	505	survived	statement	Logger.debug(LOG, "Three-finger candidate rejected by frames held: %d -> %d held %d frame(s) < %d.", _peak_fingers, _run_count, _run_frames, stable_frames)	do end
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	524	survived	comparison	>=	<
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	527	survived	boolean	true	false
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	535	survived	condition	not _geometry_refused	false
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	540	survived	comparison	>	>=
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	566	survived	comparison	>=	>
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	587	survived	number	0	1
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	607	survived	statement	Logger.debug(LOG, "Three-finger candidate rejected by scroll guard: %d fingers %.0f ms after a two-finger scroll < %.0f ms.", fingers, (started_at - _last_scroll_end_at) * 1000, scroll_guard_sec * 1000)	do end
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	645	survived	number	2	3
+{packages}/features/gestures/src/linux/engine/mt_decoder.lua	664	survived	statement	reset()	do end
+{packages}/features/gestures/src/linux/engine/neutral_modifiers.lua	41	survived	negation	not	
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	28	survived	string	"gestures.pointer_spotlight"	""
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	34	survived	number	14	15
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	38	survived	number	5	6
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	46	survived	return	require("core.events.timer_scheduler")	nil
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	101	survived	condition	active.arm	false
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	114	survived	statement	M.dismiss()	do end
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	120	survived	statement	Logger.error(LOG, "spotlight_mouse: GTK 3 through lgi is needed to draw the overlay.")	do end
+{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua	134	survived	condition	not x0	false
+{packages}/features/gestures/src/linux/engine/program_owner.lua	12	survived	string	"gestures.engine.program_owner"	""
+{packages}/features/gestures/src/linux/engine/scope.lua	37	survived	comparison	==	~=
+{packages}/features/gestures/src/linux/engine/scope.lua	41	survived	string	"gesture parameters are malformed"	""
+{packages}/features/gestures/src/linux/engine/scope.lua	66	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/scope.lua	77	survived	assignment	state.reading = state.enabled	do end
+{packages}/features/gestures/src/linux/engine/scope.lua	86	survived	string	"gesture click ownership is busy"	""
+{packages}/features/gestures/src/linux/engine/scope.lua	89	survived	assignment	click_retirement = nil	do end
+{packages}/features/gestures/src/linux/engine/scope.lua	100	survived	boolean	false	true
+{packages}/features/gestures/src/linux/engine/slot_report.lua	32	survived	number	0	1
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	54	survived	number	180	181
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	83	survived	arithmetic	-	+
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	105	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	111	survived	number	0	1
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	124	survived	logic	and	or
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	127	survived	arithmetic	+	-
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	200	survived	assignment	slot.origin_x, slot.origin_y = nil, nil	do end
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	212	survived	condition	value == 1	true
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	213	survived	number	0	1
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	217	survived	assignment	tool_count = 0	do end
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	224	survived	number	0	1
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	245	survived	assignment	slots, current_slot, tool_count, dropping = {}, 0, 0, false	do end
+{packages}/features/gestures/src/linux/engine/tap_detector.lua	276	survived	string	"unknown tap button map: "	""

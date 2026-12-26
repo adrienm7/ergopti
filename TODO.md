@@ -48,12 +48,16 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       correction (« Straße »); the scan records of the dictionaries, by name.
 - [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
-- [ ] **Land `v2-reorg-tools-7`** (it holds ranges 5 and 7) after a complete CI run on the three systems, then split
-      `tools/test` by area.
+- [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+- [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
+      `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
+      by area.
+- [ ] **Delete the branches ticked in [TODO-branches.md](TODO-branches.md)**: one command does it. The workflow
+      `finished-branches.yml` then removes each branch whose work is on `dev`, a day after its last push.
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
-- [ ] **Take the newer commits of the mutation fleet**, except its `updater-windows` and `hotstrings-windows` branches.
 - [ ] **Regression test for the retry on the prior release's log** in `run-compiled-save-upgrade.ps1`.
 - [ ] **`MenuRenderer_AppendFrameData` has no caller:** use it or remove it.
 - [ ] **Find why the Windows reload loses a key** in the stress job « prepared off ». It does not block a release.
