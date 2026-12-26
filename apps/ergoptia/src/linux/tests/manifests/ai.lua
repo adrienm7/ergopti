@@ -38,6 +38,7 @@ return {
 	"tests.unit.ai.engine.ollama.test_bridge_contract_outcomes",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_action_endings",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_answers",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_authority_in_flight",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_candidates_together",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_capture",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_concurrent",

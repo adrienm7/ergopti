@@ -1344,6 +1344,160 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "every path that offers again starts from predict() or open_offer(), which reset the flag"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "M.drop_tone(\"superseded\")",
+			"original": "\"superseded\"",
+			"replacement": "\"\"",
+			"reason": "drop_tone() ignores its argument"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return end",
+			"original": "_runtime_closed or _scope_owner",
+			"replacement": "false",
+			"reason": "dispatch(), the only thing this guard protects, opens with request_current(), which tests the same two states"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "dispatch(), the only thing this guard protects, opens with request_current(), which tests the same two states"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "dispatch(refill_budget, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the refill flag only decides which of two returns sends the next candidate: the same calls go out in the same order"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "_runtime_closed or _scope_owner",
+			"replacement": "false",
+			"reason": "start_live() is only reached through toggle_live() and set_live(), which test the same two states first"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "start_live() is only reached through toggle_live() and set_live(), which test the same two states first"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "start_live() is only reached through toggle_live() and set_live(), which test the same two states first"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _cancel_selection then pcall(_cancel_selection) end",
+			"original": "_cancel_selection",
+			"replacement": "true",
+			"reason": "pcall of a nil cancel port answers false and is ignored"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not _focus_id then return \"\" end",
+			"original": "not _focus_id",
+			"replacement": "false",
+			"reason": "pcall of a nil focus port answers false, which gives the same empty identity"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local text = Tone.extract(Parser.strip_thinking(full_text or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an answer without a REWRITE line extracts nothing, whatever stands in for a missing text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if global_privacy_blocks() or focus == \"\" or current_focus() ~= focus then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the step was refused before its request when the focus was empty"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no caller reads what discard_capture() returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return called and accepted == true",
+			"original": "called and accepted == true",
+			"replacement": "nil",
+			"reason": "no caller reads what discard_capture() returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return called and accepted == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "no caller reads what discard_capture() returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return called and accepted == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "no caller reads what discard_capture() returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return called and accepted == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no caller reads what discard_capture() returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return _vision_flow == flow and flow.generation == _vision_generation",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the flow and the generation change together in drop_vision(), so one test fails exactly when the other does"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not blocked and focus ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the translation was refused before its request when the focus was empty"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if blocked or focus == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the translation was refused before its request when the focus was empty"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not _focused_window then return { app = \"\", title = \"\" } end",
+			"original": "not _focused_window",
+			"replacement": "false",
+			"reason": "pcall of a nil port answers false, which the next line turns into the same empty identity"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "on_done(Agent.parse_system1(config, Parser.strip_thinking(full_text or \"\")), nil)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an answer without its marker lines parses to nothing, whatever stands in for a missing text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _pending_trigger then",
+			"original": "_pending_trigger",
+			"replacement": "true",
+			"reason": "retiring a nil timer answers true and withdrawing an idle plan changes nothing"
 		}
 	]
 }
