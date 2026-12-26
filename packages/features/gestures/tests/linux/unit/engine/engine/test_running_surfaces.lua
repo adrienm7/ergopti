@@ -47,6 +47,8 @@ helpers.describe("running: the driver's windows", function()
 				open_hotstrings_editor = "hotstring_editor", open_paths_editor = "paths_editor",
 				open_model_browser = "model_browser", open_changelog = "changelog",
 				open_typing_trainer = "ergotype",
+				open_hotstrings_settings = require("settings.engine.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW,
+				open_layout_manager = require("settings.engine.keys").COMMAND.LAYOUT_MANAGER,
 			}
 			for action, window in pairs(expected) do
 				local before = #toggled
