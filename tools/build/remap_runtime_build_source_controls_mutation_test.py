@@ -192,6 +192,16 @@ class Record(Base):
             record["phases"][0]["elapsed_seconds"] = elapsed
             self.validate(record)
 
+    def test_the_pins_must_be_the_reviewed_ones(self):
+        record = self.record()
+        base = BUILD.BASE
+        record["pins"] = {"upstream": base.UPSTREAM, "cpm": base.CPM, "vhd": base.VIRTUAL_HID}
+        BUILD.validate_source_controls_record(record)
+        record["pins"]["cpm"] = "0" * 40
+        with self.assertRaises(base.NativeBuildError) as caught:
+            BUILD.validate_source_controls_record(record)
+        self.assertEqual(caught.exception.code, "invalid_seal")
+
     def test_every_field_of_the_record_is_checked(self):
         def at(*path):
             def change(value):
