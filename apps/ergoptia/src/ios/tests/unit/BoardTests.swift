@@ -1,0 +1,96 @@
+// apps/ergoptia/src/ios/tests/unit/BoardTests.swift
+
+import XCTest
+
+@testable import KeyboardCore
+
+final class BoardTests: XCTestCase {
+	private static let wholeRow = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4"
+	private static let splitRow = "alt,shift,star,space:3,|,space:3,back,word,enter"
+	private static let slack: Float = 0.01
+
+	private func shapes() -> [Board.Shape] {
+		var out: [Board.Shape] = []
+		for gap in [Float(0), 3] {
+			for hasDigits in [false, true] {
+				for last in Board.LastColumn.allCases {
+					for middle in Board.MiddleKey.allCases {
+						var shape = Board.Shape()
+						(shape.gap, shape.hasDigits, shape.last, shape.middle) = (gap, hasDigits, last, middle)
+						shape.row = gap > 0 ? BoardTests.splitRow : BoardTests.wholeRow
+						out.append(shape)
+					}
+				}
+			}
+		}
+		return out
+	}
+
+	/// Why a board cannot be used, or nil.
+	private func problem(_ board: Board) -> String? {
+		let slack = BoardTests.slack
+		for (i, a) in board.keys.enumerated() {
+			if a.x < -slack || a.y < -slack || a.x + a.width > board.width + slack || a.y + a.height > board.height + slack {
+				return "\(a) stands outside \(board.width) × \(board.height)"
+			}
+			for b in board.keys.dropFirst(i + 1)
+			where a.x + a.width > b.x + slack && b.x + b.width > a.x + slack && a.y + a.height > b.y + slack
+				&& b.y + b.height > a.y + slack
+			{ return "\(a) covers \(b)" }
+		}
+		let kinds = Set(board.keys.map(\.kind))
+		let missing = [KeyKind.space, .back, .enter, .star].filter { !kinds.contains($0) }
+		return missing.isEmpty ? nil : "without \(missing)"
+	}
+
+	/// Every layout of the library, on every board and with every choice.
+	func testEveryLayoutFitsEveryBoard() throws {
+		let folder = Fixtures.resources.appendingPathComponent("layouts")
+		let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+		let drawn = try JSONDecoder().decode([String: [String]].self, from: Data(Fixtures.text("boards.json").utf8))
+			.mapValues { try $0.map(Board.Column.init) }
+		let shapes = shapes()
+		var wrong: [String] = []
+		for id in files.map({ $0.replacingOccurrences(of: ".json", with: "") }).sorted() {
+			let layout = try Fixtures.layout(id)
+			let letters = layout.rows.keys.filter { $0 != "Space" && layout.isWanted($0) }
+			let digits = Set(["Backquote", "Minus", "Equal"]).union((0...9).map { "Digit\($0)" })
+			func check(_ board: Board, _ name: String, _ expected: [String]) {
+				if let problem = problem(board) { wrong.append("\(id), \(name): \(problem)") }
+				let lost = Set(expected).subtracting(board.keys.compactMap(\.code))
+				if !lost.isEmpty { wrong.append("\(id), \(name): lost \(lost)") }
+			}
+			for shape in shapes {
+				let board = Board.compact(layout, shape)
+				let isWhole = shape.last != .hide && shape.middle != .hide
+				check(board, "compact \(shape)", isWhole ? letters.filter { !digits.contains($0) } : [])
+			}
+			for shape in shapes where shape.middle == .right && (shape.last == .show || shape.last == .hide) {
+				let expected = shape.last == .show ? letters : []
+				for isAnsi in [false, true] { check(Board.full(layout, shape, isAnsi: isAnsi), "full \(isAnsi)", expected) }
+				for (name, columns) in drawn { check(Board.columns(layout, columns, shape), name, expected) }
+			}
+		}
+		XCTAssertGreaterThan(files.count, 700)
+		XCTAssertEqual(wrong.count, 0, wrong.prefix(8).joined(separator: "\n"))
+	}
+
+	func testSpaceStandsInTheMiddleOfAnEvenRow() throws {
+		var shape = Board.Shape()
+		shape.row = "even,shift,star,space,back,word,delete,enter"
+		let board = Board.compact(try Fixtures.layout("ergopti"), shape)
+		let space = try XCTUnwrap(board.keys.first { $0.kind == .space })
+		XCTAssertEqual(space.x + space.width / 2, board.width / 2, accuracy: BoardTests.slack)
+	}
+
+	func testARowMissingWhatTypingNeedsIsCompleted() throws {
+		var shape = Board.Shape()
+		shape.row = "voice,space"
+		let kinds = Board.compact(try Fixtures.layout("azerty"), shape).keys.map(\.kind)
+		for kind in [KeyKind.star, .enter, .page] { XCTAssertTrue(kinds.contains(kind), "\(kind)") }
+	}
+
+	func testTheNumberPadHoldsEveryDigit() {
+		XCTAssertEqual(Set(Board.numberPad(sign: ",").keys.compactMap(\.text)), Set((0...9).map(String.init) + [","]))
+	}
+}

@@ -1,0 +1,264 @@
+# apps/ergoptia/src/ios/data/settings.toml
+#
+# Every setting of the iOS keyboard: its default, and its row in the app. The
+# app draws the pages from this file and the keyboard reads the defaults here,
+# so that neither holds a copy. The grammar is the one proposed for all systems
+# in docs/research/ios-keyboard.md: type, default, values, min, max, step, unit,
+# and needs = ["full_access"] for what iOS allows only then.
+
+# The texts are French only for now, like those of the Android keyboard.
+
+[[pages]]
+id = "layout"
+title = "Format et rangées"
+symbol = "keyboard"
+
+[[pages.rows]]
+id = "shape"
+type = "choice"
+default = "compact"
+values = ["compact", "iso", "ansi", "planck", "corne", "ergodox", "moonlander", "kinesis_advantage"]
+names = ["Compact, lettres en colonnes", "ISO, comme un clavier d’ordinateur", "ANSI, comme un clavier américain", "Orthogonal, Planck 4 × 12", "Colonnes décalées, Corne", "ErgoDox", "Moonlander", "Kinesis Advantage"]
+label = "Format"
+
+[[pages.rows]]
+id = "digits"
+type = "switch"
+default = false
+label = "Rangée des chiffres"
+help = "Masquée, les chiffres restent sur la touche ?123"
+
+[[pages.rows]]
+id = "last_column"
+type = "choice"
+default = "third"
+values = ["show", "hide", "third", "third-swapped", "left", "left-swapped", "sides", "sides-swapped"]
+names = ["Affichée", "Masquée", "3e rangée, à droite", "3e rangée, à droite, inversées", "3e rangée, à gauche", "3e rangée, à gauche, inversées", "3e rangée, une de chaque côté", "3e rangée, une de chaque côté, inversées"]
+label = "Dernière colonne à droite"
+help = "L’auriculaire droit : ^ et ¨ sur Ergopti"
+
+[[pages.rows]]
+id = "middle_key"
+type = "choice"
+default = "inline"
+values = ["right", "center", "inline", "hide"]
+names = ["À droite de la rangée", "Au milieu", "À la suite", "Masquée"]
+label = "Touche du milieu"
+help = "Entre les deux mains, K sur Ergopti"
+
+[[pages.rows]]
+id = "row"
+type = "text"
+default = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4"
+label = "Rangée du bas"
+help = "Les touches de gauche à droite, avec leur largeur"
+
+[[pages.rows]]
+id = "split"
+type = "switch"
+default = true
+label = "Couper le clavier en deux sur iPad"
+
+[[pages.rows]]
+id = "split_gap"
+type = "slider"
+default = 30
+min = 10
+max = 60
+step = 5
+unit = "%"
+label = "Écart entre les deux moitiés"
+
+[[pages.rows]]
+id = "split_row"
+type = "text"
+default = "alt,shift,star,space:3,|,space:3,back,word,enter"
+label = "Rangée du bas, clavier coupé"
+
+[[pages]]
+id = "look"
+title = "Thème et touches"
+symbol = "paintpalette"
+
+[[pages.rows]]
+id = "theme"
+type = "choice"
+default = "petrol"
+values = ["petrol", "blue", "violet", "rose", "red", "amber", "green", "light", "dark", "system"]
+names = ["Pétrole", "Bleu nuit", "Violet", "Rose", "Rouge", "Ambre", "Vert", "Clair", "Sombre", "Système"]
+label = "Thème"
+
+[[pages.rows]]
+id = "style"
+type = "choice"
+default = "glow"
+values = ["glow", "quiet", "gradient", "floating", "plain"]
+names = ["Lueur", "Discret", "Dégradé", "Flottant", "Sobre"]
+label = "Style des touches"
+
+[[pages.rows]]
+id = "key_height"
+type = "slider"
+default = 48
+min = 36
+max = 72
+step = 2
+unit = "pt"
+label = "Hauteur des touches"
+
+[[pages.rows]]
+id = "corner"
+type = "slider"
+default = 8
+min = 0
+max = 24
+step = 1
+unit = "pt"
+label = "Arrondi des touches"
+
+[[pages.rows]]
+id = "corners_shift"
+type = "switch"
+default = false
+label = "Signes avec Majuscule"
+help = "En haut à gauche, sur la ponctuation"
+
+[[pages.rows]]
+id = "corners_altgr"
+type = "switch"
+default = true
+label = "Signes avec AltGr"
+help = "En bas à droite"
+
+[[pages.rows]]
+id = "bubble"
+type = "switch"
+default = true
+label = "Grossir la touche appuyée"
+
+[[pages]]
+id = "typing"
+title = "Frappe"
+symbol = "hand.tap"
+
+[[pages.rows]]
+id = "auto_capital"
+type = "switch"
+default = true
+label = "Majuscule en début de phrase"
+
+[[pages.rows]]
+id = "double_space"
+type = "switch"
+default = true
+label = "Deux espaces font un point"
+
+[[pages.rows]]
+id = "undo"
+type = "switch"
+default = true
+label = "Effacer annule un remplacement"
+help = "Juste après une hotstring ou une correction"
+
+[[pages.rows]]
+id = "glide"
+type = "switch"
+default = true
+label = "Glisser sur une touche"
+help = "Vers le haut : majuscule. Vers le bas : AltGr"
+
+[[pages.rows]]
+id = "hold_ms"
+type = "slider"
+default = 300
+min = 150
+max = 800
+step = 25
+unit = "ms"
+label = "Durée de l’appui long"
+
+[[pages.rows]]
+id = "aim"
+type = "slider"
+default = 50
+min = 0
+max = 100
+step = 10
+unit = "%"
+label = "Aide à la visée"
+help = "Autour d’une lettre probable, un appui un peu à côté compte pour elle"
+
+[[pages.rows]]
+id = "click"
+type = "switch"
+default = false
+label = "Son des touches"
+
+[[pages]]
+id = "words"
+title = "Suggestions et correction"
+symbol = "text.badge.checkmark"
+
+[[pages.rows]]
+id = "tips"
+type = "slider"
+default = 3
+min = 0
+max = 6
+step = 1
+unit = ""
+label = "Nombre de suggestions"
+
+[[pages.rows]]
+id = "tip_space"
+type = "switch"
+default = true
+label = "Espace après une suggestion"
+
+[[pages.rows]]
+id = "correction"
+type = "choice"
+default = "auto"
+values = ["auto", "offer", "off"]
+names = ["Corriger à la fin du mot", "Proposer seulement", "Ne rien corriger"]
+label = "Correction automatique"
+
+[[pages.rows]]
+id = "strength"
+type = "choice"
+default = "normal"
+values = ["quiet", "normal", "eager"]
+names = ["Prudent", "Normal", "Audacieux"]
+label = "Force"
+
+[[pages.rows]]
+id = "word_fr"
+type = "switch"
+default = true
+label = "J’écris en français"
+
+[[pages.rows]]
+id = "word_en"
+type = "switch"
+default = true
+label = "J’écris en anglais"
+
+[[pages.rows]]
+id = "learn"
+type = "switch"
+default = true
+label = "Apprendre mes mots"
+help = "Tout reste dans le clavier, sur cet appareil"
+
+[[pages]]
+id = "clipboard"
+title = "Presse-papiers"
+symbol = "doc.on.clipboard"
+
+[[pages.rows]]
+id = "clips"
+type = "switch"
+default = true
+needs = ["full_access"]
+label = "Garder les textes copiés"
+help = "Demande l’accès complet, dans les réglages d’iOS"

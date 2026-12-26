@@ -1,0 +1,204 @@
+// apps/ergoptia/src/ios/src/core/Hotstrings.swift
+
+/// The hotstring rules of the Ergopti engine (matcher.ts of the browser
+/// package), without the overlap rule, as the Android keyboard has them.
+public final class Hotstrings {
+	/// How an abbreviation is recognized.
+	public struct Flags: OptionSet, Sendable {
+		public let rawValue: Int
+
+		public init(rawValue: Int) { self.rawValue = rawValue }
+
+		/// Only at the start of a word.
+		public static let wordStart = Flags(rawValue: 1)
+		/// At its last character, without waiting for what ends the word.
+		public static let immediate = Flags(rawValue: 2)
+		/// The output is written as it is, whatever the case typed.
+		public static let fixedOutput = Flags(rawValue: 4)
+		/// Only in the case of the trigger.
+		public static let sameCase = Flags(rawValue: 8)
+	}
+
+	public struct Entry: Sendable {
+		public let trigger: String
+		public let output: String
+		public let flags: Flags
+		let priority: Int
+		let lower: String
+		let rank: Int
+	}
+
+	/// What replaces the text before the cursor.
+	public struct Edit: Equatable, Sendable {
+		/// The UTF-16 units to remove before the cursor.
+		public let remove: Int
+		public let insert: String
+		/// What Backspace gives back just after.
+		public let restore: String
+	}
+
+	private struct Hit {
+		let entry: Entry
+		let output: String
+		let typed: String
+	}
+
+	public static let magic = "★"
+	/// Above every shipped one: what the user wrote wins.
+	public static let ownPriority = 1000
+	private static let ends = Set(" \t\n\r★,;.!?:".unicodeScalars.map(String.init))
+	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
+	/// The fewest letters that call for suggestions.
+	private static let shortest = 2
+
+	private var immediate: [String: [Int]] = [:]
+	private var ending: [String: [Int]] = [:]
+	private var entries: [Entry] = []
+	private var longest = 0
+
+	public init() {}
+
+	public var count: Int { entries.count }
+
+	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
+	public func add(lines: String) throws {
+		for line in lines.split(separator: "\n") {
+			let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(Hotstrings.unescape)
+			guard fields.count == 4, let flags = Int(fields[2]), let priority = Int(fields[3]) else {
+				throw KeyboardDataError("hotstrings: malformed line « \(line) »")
+			}
+			add(fields[0], fields[1], Flags(rawValue: flags), priority: priority)
+		}
+	}
+
+	static func unescape(_ field: Substring) -> String {
+		String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
+	}
+
+	public func add(_ trigger: String, _ output: String, _ flags: Flags, priority: Int) {
+		let entry = Entry(
+			trigger: trigger, output: output, flags: flags, priority: priority, lower: Casing.lower(trigger),
+			rank: entries.count
+		)
+		let key = Hotstrings.key(entry.lower)
+		var same = (flags.contains(.immediate) ? immediate[key] : ending[key]) ?? []
+		// The highest priority first, then the oldest.
+		same.insert(entry.rank, at: same.firstIndex { entries[$0].priority < priority } ?? same.count)
+		if flags.contains(.immediate) { immediate[key] = same } else { ending[key] = same }
+		entries.append(entry)
+		longest = max(longest, trigger.utf16.count)
+	}
+
+	/// Both small sigmas are the same letter.
+	private static func key(_ lower: String) -> String {
+		lower.contains("ς") ? lower.replacing("ς", with: "σ") : lower
+	}
+
+	private static func isInWord(_ c: Unicode.Scalar) -> Bool {
+		if quotes.contains(c) { return false }
+		return c.value > 127 || c == "@" || c == "_" || ("0"..."9").contains(c) || ("a"..."z").contains(c)
+			|| ("A"..."Z").contains(c)
+	}
+
+	private func best(_ text: String, in table: [String: [Int]]) -> Hit? {
+		let scalars = text.unicodeScalars
+		// From the longest end of the text to the shortest.
+		var at = scalars.endIndex
+		var starts: [String.Index] = []
+		var length = 0
+		while at > scalars.startIndex {
+			at = scalars.index(before: at)
+			length += UTF16.width(scalars[at])
+			if length > longest { break }
+			starts.append(at)
+		}
+		for at in starts.reversed() {
+			let typed = String(scalars[at...])
+			guard let candidates = table[Hotstrings.key(Casing.lower(typed))] else { continue }
+			let before = at > scalars.startIndex ? scalars[scalars.index(before: at)] : nil
+			for entry in candidates.map({ entries[$0] }) {
+				if entry.flags.contains(.wordStart), let before, Hotstrings.isInWord(before) { continue }
+				if let output = Hotstrings.output(entry, whole: typed) {
+					return Hit(entry: entry, output: output, typed: typed)
+				}
+			}
+		}
+		return nil
+	}
+
+	/// The output of a trigger typed whole, in the case it was typed in, or nil when that case is not one of its own.
+	private static func output(_ entry: Entry, whole typed: String) -> String? {
+		if entry.flags.contains(.sameCase) { return typed.isSame(as: entry.trigger) ? entry.output : nil }
+		if entry.flags.contains(.fixedOutput) || typed.isSame(as: entry.lower) { return entry.output }
+		if typed.isSame(as: Casing.title(entry.lower)) { return Casing.title(entry.output) }
+		return typed.isSame(as: Casing.upper(entry.lower)) ? Casing.upper(entry.output) : nil
+	}
+
+	/// The output in the case the beginning of the trigger announces; nil when typing the rest would replace nothing.
+	public static func output(_ entry: Entry, begun typed: String) -> String? {
+		if entry.flags.contains(.fixedOutput) { return entry.output }
+		if entry.flags.contains(.sameCase) { return entry.trigger.hasPrefix(typed) ? entry.output : nil }
+		let lower = Casing.lower(typed)
+		if typed.isSame(as: lower) { return entry.output }
+		if typed.isSame(as: Casing.title(lower)) { return Casing.title(entry.output) }
+		return typed.isSame(as: Casing.upper(lower)) ? Casing.upper(entry.output) : nil
+	}
+
+	private static func bare(_ typed: String) -> String {
+		typed.hasSuffix(magic) ? String(typed.dropLast()) : typed
+	}
+
+	/// What typing `key` after `before` replaces, or nil when the key is typed as it is.
+	public func match(_ before: String, _ key: String) -> Edit? {
+		let now = best(before + key, in: immediate)
+		var ended: Hit?
+		var space = ""
+		if Hotstrings.ends.contains(key) {
+			var body = before
+			// French typography puts a space before a colon: it goes with the sign.
+			if key == ":" || key == ";", let last = before.unicodeScalars.last, last.isNoBreak {
+				space = String(last)
+				body = String(before.unicodeScalars.dropLast())
+			}
+			ended = best(body, in: ending)
+		}
+		if let ended, now.map({ Hotstrings.wins(ended, over: $0) }) ?? true {
+			if ended.output.isSame(as: ended.typed) { return nil }
+			let echo = key == Hotstrings.magic ? "" : space + key
+			return Edit(
+				remove: ended.typed.utf16.count + space.utf16.count, insert: ended.output + echo,
+				restore: Hotstrings.bare(ended.typed) + echo
+			)
+		}
+		guard let now, !now.output.isSame(as: now.typed) else { return nil }
+		return Edit(
+			remove: now.typed.utf16.count - key.utf16.count, insert: now.output, restore: Hotstrings.bare(now.typed)
+		)
+	}
+
+	private static func wins(_ a: Hit, over b: Hit) -> Bool {
+		let (long, other) = (a.typed.utf16.count, b.typed.utf16.count)
+		return long > other || (long == other && a.entry.priority > b.entry.priority)
+	}
+
+	/// The entries whose trigger begins with the word being typed, the most useful first.
+	public func suggest(_ word: String, max: Int) -> [Entry] {
+		guard word.utf16.count >= Hotstrings.shortest, max > 0 else { return [] }
+		let start = Casing.lower(word)
+		let found = entries.filter {
+			$0.lower.hasPrefix(start) && Hotstrings.output($0, begun: word) != nil && !$0.output.contains("\n")
+				&& !$0.output.isSame(as: $0.trigger)
+		}.sorted {
+			if $0.priority != $1.priority { return $0.priority > $1.priority }
+			let (a, b) = ($0.trigger.utf16.count, $1.trigger.utf16.count)
+			return a != b ? a < b : $0.rank < $1.rank
+		}
+		var seen = Set<String>()
+		return Array(found.filter { seen.insert($0.output).inserted }.prefix(max))
+	}
+}
+
+extension String {
+	/// Whether two texts are the same characters: « é » in one sign and in two are not, unlike with ==.
+	func isSame(as other: String) -> Bool { utf8.elementsEqual(other.utf8) }
+}
