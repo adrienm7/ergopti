@@ -1318,6 +1318,26 @@
 			"commits": []
 		},
 		{
+			"name": "calc-half-of-a-whole-number",
+			"template": "{calc:5843141*57346412.5}",
+			"ops": [
+				{
+					"text": "335083174081663"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-negative-half-of-a-whole-number",
+			"template": "{calc:0-5843141*57346412.5}",
+			"ops": [
+				{
+					"text": "-335083174081663"
+				}
+			],
+			"commits": []
+		},
+		{
 			"name": "choose-first-option",
 			"template": "{choose:Hi|Hello|Hey}",
 			"ops": [

@@ -304,7 +304,14 @@ _HsTplCalcFormat(Value) {
 	Decimals := Max(0, Min(HSTPL_CALC_DECIMALS, HSTPL_CALC_PRECISION - WholeDigits))
 	Scale := 10.0 ** Decimals
 	; A double that large holds no decimals, and adding a half would move it.
-	Rounded := Abs(Value) < HSTPL_CALC_ROUNDING_CEILING ? _HsTplFloorF(Value * Scale + 0.5) / Scale : Value
+	Rounded := Value
+	if (Abs(Value) < HSTPL_CALC_ROUNDING_CEILING) {
+		; Half up at a decimal, half away from zero on the whole number, as Lua and JavaScript.
+		if (Decimals > 0)
+			Rounded := _HsTplFloorF(Value * Scale + 0.5) / Scale
+		else
+			Rounded := (Value < 0 ? -1.0 : 1.0) * _HsTplFloorF(Abs(Value) + 0.5)
+	}
 	Text := Format("{:." . Decimals . "f}", Rounded)
 	return Decimals > 0 ? RTrim(RTrim(Text, "0"), ".") : Text
 }

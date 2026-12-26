@@ -193,9 +193,17 @@ end
 local function format(value, integer_max)
 	local integer_digits = #string.format("%.0f", math.floor(math.abs(value)))
 	local decimals = math.max(0, math.min(DECIMALS, SIGNIFICANT_DIGITS - integer_digits))
-	-- Half up at the last decimal kept, the same text as AutoHotkey and JavaScript.
+	-- Rounded here and never by the printing, whose exact halves differ between Lua
+	-- 5.4 and LuaJIT: half up at a decimal, half away from zero on the whole number,
+	-- the same text as AutoHotkey and JavaScript.
 	local scale, rounded = 10 ^ decimals, value
-	if math.abs(value) < ROUNDING_CEILING then rounded = math.floor(value * scale + 0.5) / scale end
+	if math.abs(value) < ROUNDING_CEILING then
+		if decimals > 0 then
+			rounded = math.floor(value * scale + 0.5) / scale
+		else
+			rounded = math.floor(math.abs(value) + 0.5) * (value < 0 and -1 or 1)
+		end
+	end
 	if rounded == 0 then return "0" end
 	if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then
 		return string.format("%.0f", rounded)

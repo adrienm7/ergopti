@@ -659,13 +659,18 @@ var HOTSTRING_TEMPLATE = (function () {
 	const fixed = (value, decimals) =>
 		Math.abs(value) < EXPONENT_FLOOR ? value.toFixed(decimals) : BigInt(value).toString();
 
+	function roundAt(value, decimals) {
+		if (decimals === 0) return Math.sign(value) * Math.floor(Math.abs(value) + 0.5);
+		const scale = 10 ** decimals;
+		return Math.floor(value * scale + 0.5) / scale;
+	}
+
 	function formatNumber(value, integerMax) {
 		const digits = fixed(Math.floor(Math.abs(value)), 0).length;
 		const decimals = Math.max(0, Math.min(DECIMALS, SIGNIFICANT_DIGITS - digits));
-		// Half up at the last decimal kept, the same text as AutoHotkey and Lua.
-		const scale = 10 ** decimals;
-		const rounded =
-			Math.abs(value) < ROUNDING_CEILING ? Math.floor(value * scale + 0.5) / scale : value;
+		// Half up at a decimal, half away from zero on the whole number, the same
+		// text as AutoHotkey and Lua.
+		const rounded = Math.abs(value) < ROUNDING_CEILING ? roundAt(value, decimals) : value;
 		if (rounded === 0) return '0';
 		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax) return fixed(rounded, 0);
 		const text = fixed(rounded, decimals);
