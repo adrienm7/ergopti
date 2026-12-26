@@ -85,6 +85,14 @@ const catalog = JSON.parse(
 for (const { id } of JSON.parse(data('hotstrings.json')).families)
 	assert.ok(catalog.includes(id), `hotstrings.json: the catalog has no family « ${id} »`);
 
+/** A name iOS skips must be the one of an action, or iOS would offer a key that does nothing. */
+const { actions, androidOnly } = JSON.parse(data('arrangements.json'));
+for (const id of androidOnly)
+	assert.ok(
+		actions.some((action) => action.id === id),
+		`arrangements.json: androidOnly names no action « ${id} »`
+	);
+
 /** What a copy is must be told by its form, and by one form only. */
 const { kinds, days, styles, usualDays } = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')

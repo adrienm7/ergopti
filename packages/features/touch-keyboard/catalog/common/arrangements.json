@@ -282,5 +282,5 @@
 			"name": "Emojis"
 		}
 	],
-	"androidOnly": ["voice", "selectword", "all", "redo"]
+	"androidOnly": ["voice", "selectword", "all", "redo", "ctrl", "altkey", "escape"]
 }
