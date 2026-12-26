@@ -212,6 +212,8 @@ _HWL_Sections(Text, Entry := 0) {
 _HWL_SectionTitles() {
 	AssertEqual("", _HWL_Sections("# nothing`n"))
 	AssertEqual("two=two;one=one;", _HWL_Sections('[[Two]]`r`n  "a" = "b"`r`n[[one]]`n[[two]]`n'), "in the order of the file, once each")
+	AssertEqual("one=First;two=Second;", _HWL_Sections("  [[one]] `n`t[[two]]`t`n [_meta.sections]`n  one = " . '"First"  `n`t[_meta.sections.two]`n`tdescription = "Second"`t'),
+		"however the lines are indented")
 	Listed := '
 	(
 		sections_order = ["five"]
@@ -242,6 +244,13 @@ _HWL_SectionTitles() {
 	AssertEqual('one=One;two=Second "q";three=Third;four=four;five=five;description=Named so;', _HWL_Sections(Listed))
 }
 Test("hotstring window lists: a section shows its description, never a hotstring's text (hotstring-window-lists)", _HWL_SectionTitles)
+
+; The loader reads these lines: a section it expands has its row here too.
+_HWL_CommentedLines() {
+	AssertEqual("two=Second # 2;one=First;", _HWL_Sections('[_meta] # file`nsections_order = ["two"] # order`n[_meta.sections] # names`none = "First" # one`n'
+		. '[_meta.sections.two] # table`ndescription = "Second # 2" # two`n[[one]] # words`n[[two]]#more'))
+}
+Test("hotstring window lists: a section keeps its row and its name beside a comment (commented-table-header)", _HWL_CommentedLines)
 
 _HWL_SectionOrder() {
 	Listed := '`n[[one]]`n[[two]]`n[[three]]`n'

@@ -27,6 +27,7 @@ class _EDO_Desk {
 	__New(StopAt := "", Then := 0) {
 		this.Steps := [], this.StopAt := StopAt, this.Then := Then
 		this.Windows := [], this.Controllers := []
+		this.Held := () => "", this.HeldAtRelease := ""
 	}
 	Step(Name, Args*) {
 		this.Steps.Push(Args.Length ? Name . ":" . _HUI_Join(Args) : Name)
@@ -66,6 +67,7 @@ class _EDO_Subscription {
 		this.Desk := Desk, this.Name := Name
 	}
 	__Delete() {
+		this.Desk.HeldAtRelease .= this.Desk.Held.Call()
 		this.Desk.Step("unsubscribed", this.Name)
 	}
 }
@@ -117,8 +119,9 @@ _EDO_Fakes(Desk, Refusing := "") {
 ; Runs Body on closed editors, with every global they own put back afterwards.
 _EDO_Closed(Body) {
 	global WebView2, _VendorDir, _SharedDir, _I18nLocale, _HCWWeb_ResetDone, _HsEdWeb_ResetDone, _PiEdWeb_ResetDone, _PiEdWeb_RetiredHosts
-	global _HCWWeb_Gui, _HsEdWeb_Gui, _PiEdWeb_Gui, ScriptInformation
-	AssertFalse(IsObject(_HCWWeb_Gui) || IsObject(_HsEdWeb_Gui) || IsObject(_PiEdWeb_Gui), "no editor is open before the case")
+	global _HCWWeb_Gui, _HsEdWeb_Gui, _PiEdWeb_Gui, _HsEdWeb_OpenMode, _HsEdWeb_PendingIntentJs, ScriptInformation
+	AssertEqual("0 0 0 menu ", _HCWWeb_Gui . " " . _HsEdWeb_Gui . " " . _PiEdWeb_Gui . " " . _HsEdWeb_OpenMode . " " . _HsEdWeb_PendingIntentJs,
+		"no editor is open before the case, and nothing waits for one")
 	Saved := [_VendorDir, _SharedDir, _I18nLocale, _HCWWeb_ResetDone, _HsEdWeb_ResetDone, _PiEdWeb_ResetDone, ScriptInformation]
 	HadBrowser := IsSet(WebView2)
 	_SharedDir := "shared", _I18nLocale := "xx"
@@ -207,16 +210,20 @@ _EDO_WholeOpening(Make) {
 		AssertEqual(Expected, Desk.Text())
 		AssertEqual("0 0", Desk.Windows[1].MarginX . " " . Desk.Windows[1].MarginY, "the page fills the window")
 		Steps := Desk.Steps.Clone()
-		Desk.Steps := []
+		Desk.Steps := [], Desk.Held := Editor.Held
 		Editor.Close.Call()
+		AssertEqual("0000000000", Desk.HeldAtRelease, "the editor has forgotten the page before its browser is told")
 		AssertEqual("00000", Editor.Held.Call(), "a closed editor keeps nothing")
 		Editor.Close.Call()
 		Desk.Steps := Desk.Steps.Length ? Desk.Steps : ["nothing"]
 	}
-	Order := []
+	Order := [], Keys := ""
 	for Step in Desk.Steps
-		if !RegExMatch(Step, "^(keys|hidden)")
+		if (SubStr(Step, 1, 4) == "keys")
+			Keys .= Step
+		else if (Step != "hidden")
 			Order.Push(Step)
+	AssertEqual(Editor.Page == "hotstring_editor" ? "keys:" . Editor.Host . "|0" : "", Keys, "its trigger field gives the keys back")
 	AssertEqual("unsubscribed:message`nunsubscribed:navigation`nclosed`ndestroyed", _HUI_Join(Order, "`n"),
 		"the page is let go before its window, once")
 	Names := []
@@ -245,6 +252,7 @@ _EDO_ClosedAt(Make, Name) {
 			; The window's own layout and the reading of the file end in one go.
 			AssertTrue(RegExMatch(Word, "^(unsubscribed|closed|destroyed|hidden|keys)$") || Name . " " . Word == "dressed placeholder"
 				|| Name . " " . Word == "read source" || Editor.Page . Name . Word == "personal_info_editorenvironmentbrowser", "closed at " . Name . ", yet " . Step)
+		AssertFalse(Closed && Word == "unsubscribed", "closed at " . Name . ": the browser is told before it is closed, or the driver crashes")
 		After := After || Word == Name
 		Closed += Word == "closed", Destroyed += Word == "destroyed"
 	}
@@ -303,6 +311,8 @@ _EDO_Refusal(Make) {
 			Desk.Then := StopAt == "browser" ? () => Editor.Close.Call() : Again
 			_HUI_With(Failing.Fakes, () => AssertTrue(Failing.Open.Call() == true, "stopped at " . Desk.Text()))
 			AssertFalse(InStr(Desk.Text(), "told"))
+			if (StopAt == "browser" && Editor.Page == "hotstring_editor")
+				AssertFalse(InStr(Desk.Text(), "error"), "the user's own closing is no error")
 			AssertEqual(StopAt == "browser" ? "00000" : "11111", Editor.Held.Call(), "the newer window stays")
 			Editor.Close.Call()
 		}
@@ -335,6 +345,8 @@ _EDO_AlreadyOpen() {
 	Body() {
 		for Make in [_EDO_Settings, _EDO_Personal, _EDO_Information] {
 			Desk := _EDO_Desk(), Editor := Make.Call(Desk)
+			if (A_Index == 1)
+				Editor.Open := OpenHotstringsConfigWindow
 			_HUI_With(Editor.Fakes, () => (Editor.Open.Call(), Desk.Steps := [], AssertTrue(Editor.Open.Call() == true)))
 			AssertEqual((A_Index == 1 ? "texts`ncategories`ngroups`ntold page:if(window.setData)window.setData({})|HotstringsConfig`n" : "")
 				. "presented:first", Desk.Text())

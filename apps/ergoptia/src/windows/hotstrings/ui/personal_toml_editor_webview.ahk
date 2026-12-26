@@ -96,11 +96,10 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 	if (FailureReason != "")
 		return false
 
-	; Focus only the captured singleton; presentation may pump native events.
+	; One editor at a time: the one already open comes forward.
 	if (_HsEdWeb_Gui != 0) {
-		Window := _HsEdWeb_Gui, SessionEpoch := _HsEdWeb_SessionEpoch
-		if _HsEdWeb_StartupCurrent(SessionEpoch, Window)
-			WMPresentWindow(Window)
+		Window := _HsEdWeb_Gui
+		WMPresentWindow(Window)
 		return true
 	}
 	PreviousCritical := Critical("On")
@@ -112,11 +111,8 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 		_HsEdWeb_ResetDone := false
 	} finally Critical(PreviousCritical)
 
-	if !_HsEdWeb_OpeningCurrent(SessionEpoch)
-		return true
-
 	g := Gui_Create("+Resize +MinSize720x520", t("editor.hotstrings.window_title"))
-	Installed := false, FactoryFailed := false, ResetForRefusal := false
+	Installed := false, FactoryFailed := false
 	try {
 		if !_HsEdWeb_OpeningCurrent(SessionEpoch)
 			return true
@@ -129,15 +125,12 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 
 		; Native Show can dispatch Close. Publish the exact GUI first; a retired
 		; Show frame must never re-publish it after that native pump returns.
-		Published := false
 		PreviousCritical := Critical("On")
 		try {
-			if _HsEdWeb_OpeningCurrent(SessionEpoch) {
+			if _HsEdWeb_OpeningCurrent(SessionEpoch)
 				_HsEdWeb_Gui := g
-				Published := true
-			}
 		} finally Critical(PreviousCritical)
-		if !Published || !_HsEdWeb_StartupCurrent(SessionEpoch, g)
+		if !_HsEdWeb_StartupCurrent(SessionEpoch, g)
 			return true
 		g.Show("w960 h660 Center")
 		if !_HsEdWeb_StartupCurrent(SessionEpoch, g)
@@ -154,8 +147,6 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 				return true
 			try LoggerError("HsEditor", "WebView2 create failed: {1}.", Err.Message)
 			FailureReason := "WebView2 create failed: " . Err.Message
-			if !_HsEdWeb_StartupCurrent(SessionEpoch, g)
-				return true
 			FactoryFailed := true
 		}
 		if !FactoryFailed {
@@ -196,8 +187,6 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 			if !_HsEdWeb_StartupCurrent(SessionEpoch, g)
 				return true
 			Seed := _HsEdWeb_I18nSeed()
-			if !_HsEdWeb_StartupCurrent(SessionEpoch, g)
-				return true
 			ReadingPrefs_Track(View)
 			try View.AddScriptToExecuteOnDocumentCreated(Seed)
 
@@ -215,13 +204,10 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 					Installed := true
 				}
 			} finally Critical(PreviousCritical)
-			if !Installed || !_HsEdWeb_StartupCurrent(SessionEpoch, g)
-				return true
-
-			Url := _HsEdWeb_HtmlUrl()
 			if !_HsEdWeb_StartupCurrent(SessionEpoch, g)
 				return true
-			try View.Navigate(Url)
+
+			try View.Navigate(_HsEdWeb_HtmlUrl())
 			if !_HsEdWeb_StartupCurrent(SessionEpoch, g)
 				return true
 			try Controller.Fill()
@@ -269,10 +255,7 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	if !_HsEdWeb_SessionCurrent(SessionEpoch)
 		return
-	try Msg := Args.TryGetWebMessageAsString()
-	if !IsSet(Msg)
-		return
-	try Payload := JsonParse(Msg)
+	try Payload := JsonParse(Args.TryGetWebMessageAsString())
 	if (!IsSet(Payload) || !(Payload is Map))
 		return
 
@@ -413,13 +396,13 @@ _HsEdWeb_TakeOpenMode() {
 _HsEdWeb_OpenImport(&FailureReason := "") {
 	global _HsEdWeb_Gui, _HsEdWeb_OpenMode
 	if (_HsEdWeb_Gui != 0) {
-		if !_HsEdWeb_TryOpen("", &FailureReason)
+		if !_HsEdWeb_TryOpen(, &FailureReason)
 			return false
 		_HsEdWeb_Eval("HotstringImportWizard.open()")
 		return true
 	}
 	_HsEdWeb_OpenMode := "import"
-	if _HsEdWeb_TryOpen("", &FailureReason)
+	if _HsEdWeb_TryOpen(, &FailureReason)
 		return true
 	_HsEdWeb_OpenMode := "menu"
 	return false
@@ -553,7 +536,7 @@ _HsEdWeb_SavePref(Data) {
 	} else if (key == "auto_close") {
 		_EditorPrefSet("close_on_add", _HsEdWeb_Truthy(val) ? "1" : "0")
 	} else if (key == "default_section") {
-		_EditorPrefSet("default_section", val == "" ? "" : String(val))
+		_EditorPrefSet("default_section", String(val))
 	}
 }
 
@@ -576,7 +559,7 @@ _HsEdWeb_NewClipboard(Data) {
 ; @returns {String} The page call carrying the text, or why there is none.
 _HsEdWeb_NewClipboardJs(Data) {
 	MaxChars := (Data is Map) ? Data.Get("max_chars", 0) : 0
-	Text := "", Reason := "invalid_request"
+	Reason := "invalid_request"
 	if (MaxChars is Number) && MaxChars >= 1 {
 		Text := CB_ReadForDisplay(&Reason)
 		; UTF-16 units: a text of rarer characters counts twice, still a long one.
@@ -599,8 +582,8 @@ _HsEdWeb_ExportFile(Data, PickFn := _HsEdWeb_PickExportPath) {
 }
 
 _HsEdWeb_ExportFileJs(Data, PickFn) {
-	Name := (Data is Map) ? Data.Get("name", "") : ""
-	Content := (Data is Map) ? Data.Get("content", "") : ""
+	Export := (Data is Map) ? Data : Map()
+	Name := Export.Get("name", ""), Content := Export.Get("content", "")
 	if !(Name is String) || Name == "" || !(Content is String) || Content == "" {
 		try LoggerWarn("HsEditor", "An export without its name or its content was refused.")
 		return _HsEdWeb_RefusalJs("exportResult", "invalid_request")
@@ -660,13 +643,9 @@ _HsEdWeb_PickExportPath(DefaultName) {
 ; Closes the editor window (frontend "close" button / Esc).
 _HsEdWeb_Close(ExpectedWindow := unset) {
 	global _HsEdWeb_Gui, _HsEdWeb_SessionEpoch
-	PreviousCritical := Critical("On")
-	try {
-		Window := IsSet(ExpectedWindow) ? ExpectedWindow : _HsEdWeb_Gui
-		if !IsObject(Window) || _HsEdWeb_Gui != Window
-			return false
-		SessionEpoch := _HsEdWeb_SessionEpoch
-	} finally Critical(PreviousCritical)
+	; Reset refuses a pair that is not the live one.
+	Window := IsSet(ExpectedWindow) ? ExpectedWindow : _HsEdWeb_Gui
+	SessionEpoch := _HsEdWeb_SessionEpoch
 	if !_HsEdWeb_Reset(SessionEpoch, Window)
 		return false
 	; Reset detached this exact GUI before any unsubscribe/Close could reenter.
@@ -692,12 +671,10 @@ _HsEdWeb_Close(ExpectedWindow := unset) {
 _HsEdWeb_InitDataJs() {
 	global _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, _HsEdWeb_Gui, _HsEdWeb_PendingIntentJs
 	SessionEpoch := _HsEdWeb_SessionEpoch
-	Window := IsSet(_HsEdWeb_Gui) ? _HsEdWeb_Gui : 0
+	Window := _HsEdWeb_Gui
 	OpeningSource := Map()
 	data := ReadPersonalToml(false, OpeningSource)
-	if SessionEpoch == _HsEdWeb_SessionEpoch
-		&& Window is Gui && IsSet(_HsEdWeb_Gui) && _HsEdWeb_Gui is Gui
-		&& ObjPtr(Window) == ObjPtr(_HsEdWeb_Gui) {
+	if (SessionEpoch == _HsEdWeb_SessionEpoch && Window is Gui) {
 		OpeningSource["kind"] := "webview"
 		OpeningSource["epoch"] := SessionEpoch
 		OpeningSource["window"] := Window
@@ -766,7 +743,7 @@ _HsEdWeb_InitDataJs() {
 	defSec    := _EditorPrefGet("default_section", "")
 	defSecJs  := (defSec == "") ? "null" : _HsEdWeb_JsStr(defSec)
 	defPrio   := _GetSharedPersonalDefault()
-	defPrioJs := (defPrio != "" && IsNumber(defPrio)) ? defPrio : "null"
+	defPrioJs := IsNumber(defPrio) ? defPrio : "null"
 
 	js := "window.initData({sections:[" . secsJs . "]"
 		. ",trigger_char:" . _HsEdWeb_JsStr(_HsEdWeb_TriggerChar())
@@ -841,9 +818,8 @@ _HsEdWeb_TriggerChar() {
 ; via the virtual host) and the active locale, consumed by the shared i18n.js.
 _HsEdWeb_I18nSeed() {
 	global HSED_VHOST, _I18nLocale
-	loc := IsSet(_I18nLocale) ? _I18nLocale : "en"
 	return "window.__i18n_base='https://" . HSED_VHOST . "/core/i18n/data/locales/';"
-		. "window._i18n_locale='" . loc . "';"
+		. "window._i18n_locale='" . _I18nLocale . "';"
 		. ReadingPrefs_SeedScript()
 }
 
@@ -865,10 +841,10 @@ _HsEdWeb_HtmlUrl() {
 ; =============================
 ; ==============================================================
 
-; Coerces a JSON-decoded value to a boolean (JsonParse may yield real booleans,
-; 0/1, or the strings "true"/"false").
+; Coerces a JSON-decoded value to a boolean (JsonParse may yield 0/1, as numbers
+; or as text, or the strings "true"/"false").
 _HsEdWeb_Truthy(v) {
-	return (v == true || v == 1 || v == "true" || v == "1")
+	return v == 1 || v == "true"
 }
 
 ; Escapes a string for safe injection into a JS double-quoted literal.
@@ -880,8 +856,8 @@ _HsEdWeb_OnResize(GuiObj, MinMax, Width, Height) {
 	global _HsEdWeb_Controller
 	if (MinMax == -1)
 		return
-	if IsSet(_HsEdWeb_Controller)
-		try WebView_FitToWindow(_HsEdWeb_Controller)
+	; There is no page to fit until the browser has started.
+	try WebView_FitToWindow(_HsEdWeb_Controller)
 }
 
 ; Window-close (X / Alt+F4): drop the controller, clear the singleton sentinel.
@@ -905,10 +881,8 @@ _HsEdWeb_Reset(ExpectedEpoch := unset, ExpectedWindow := unset) {
 			return false
 		if _HsEdWeb_ResetDone
 			return false
-		; Retain every old reference before removing its globals. No COM release,
-		; source-map finalization or native Destroy runs in this RAM transaction.
-		RetiredWindow := _HsEdWeb_Gui
-		RetiredOpeningSource := _HsEdWeb_OpeningSource
+		; Retain every browser reference before removing its globals: no COM
+		; release runs in this RAM transaction. The caller holds the window.
 		if IsSet(_HsEdWeb_Controller)
 			RetiredController := _HsEdWeb_Controller
 		if IsSet(_HsEdWeb_WebView)
@@ -934,7 +908,6 @@ _HsEdWeb_Reset(ExpectedEpoch := unset, ExpectedWindow := unset) {
 	; callouts may open another editor; no old frame writes globals afterward.
 	try RetiredMsgSub := unset
 	try RetiredNavSub := unset
-	if IsSet(RetiredController)
-		try RetiredController.Close()
+	try RetiredController.Close()
 	return true
 }

@@ -95,8 +95,6 @@ _HCWWeb_TryOpen() {
 		if !_HCWWeb_StartupCurrent(SessionEpoch, Window)
 			return true
 		_HCW_BuildGroupList()
-		if !_HCWWeb_StartupCurrent(SessionEpoch, Window)
-			return true
 		_HCWWeb_PushState()
 		if _HCWWeb_StartupCurrent(SessionEpoch, Window)
 			WMPresentWindow(_HCWWeb_Gui)
@@ -124,7 +122,7 @@ _HCWWeb_TryOpen() {
 		return true
 
 	g := Gui_Create("+Resize +MinSize560x320", t("hs_config.window_title"))
-	Installed := false, FactoryFailed := false, FailureReason := "", ResetForRefusal := false
+	Installed := false, FactoryFailed := false
 	try {
 		if !_HCWWeb_OpeningCurrent(SessionEpoch)
 			return true
@@ -137,15 +135,12 @@ _HCWWeb_TryOpen() {
 
 		; Native Show can dispatch Close. Publish the exact GUI first; a retired
 		; Show frame must never re-publish it after that native pump returns.
-		Published := false
 		PreviousCritical := Critical("On")
 		try {
-			if _HCWWeb_OpeningCurrent(SessionEpoch) {
+			if _HCWWeb_OpeningCurrent(SessionEpoch)
 				_HCWWeb_Gui := g
-				Published := true
-			}
 		} finally Critical(PreviousCritical)
-		if !Published || !_HCWWeb_StartupCurrent(SessionEpoch, g)
+		if !_HCWWeb_StartupCurrent(SessionEpoch, g)
 			return true
 		g.Show("w" . HCWWEB_WIDTH . " h" . HCWWEB_HEIGHT . " Center")
 		if !_HCWWeb_StartupCurrent(SessionEpoch, g)
@@ -158,8 +153,6 @@ _HCWWeb_TryOpen() {
 				return true
 			Controller := WebView2.create(Placeholder.Hwnd, , Environment)
 		} catch as Err {
-			if !_HCWWeb_StartupCurrent(SessionEpoch, g)
-				return true
 			FactoryFailed := true, FailureReason := Err.Message
 		}
 		if !FactoryFailed {
@@ -200,8 +193,6 @@ _HCWWeb_TryOpen() {
 			if !_HCWWeb_StartupCurrent(SessionEpoch, g)
 				return true
 			Seed := _HCWWeb_I18nSeed()
-			if !_HCWWeb_StartupCurrent(SessionEpoch, g)
-				return true
 			ReadingPrefs_Track(View)
 			try View.AddScriptToExecuteOnDocumentCreated(Seed)
 
@@ -219,7 +210,7 @@ _HCWWeb_TryOpen() {
 					Installed := true
 				}
 			} finally Critical(PreviousCritical)
-			if !Installed || !_HCWWeb_StartupCurrent(SessionEpoch, g)
+			if !_HCWWeb_StartupCurrent(SessionEpoch, g)
 				return true
 
 			try View.Navigate(_HCWWeb_HtmlUrl())
@@ -268,14 +259,9 @@ _HCWWeb_TryOpen() {
 ; Receives messages from the page. The frontend JSON-encodes every payload for
 ; the WebView2 channel, so each message is an object {action, …}. Work is
 ; deferred out of the COM callback (SetTimer -1) so the follow-up push never runs
-; re-entrantly inside the event callback.
+; re-entrantly inside the event callback; the deferred call checks its session.
 _HCWWeb_OnWebMessage(SessionEpoch, Handler, Args) {
-	if !_HCWWeb_SessionCurrent(SessionEpoch)
-		return
-	try Msg := Args.TryGetWebMessageAsString()
-	if !IsSet(Msg)
-		return
-	try Payload := JsonParse(Msg)
+	try Payload := JsonParse(Args.TryGetWebMessageAsString())
 	if (!IsSet(Payload) || !(Payload is Map))
 		return
 
@@ -357,7 +343,7 @@ _HCWWeb_Dispatch(Payload) {
 	Entry  := _HCWWeb_FindEntry(CatKey)
 	if !IsObject(Entry)
 		return
-	Sec := (Payload.Has("section") && Payload["section"] != "") ? Payload["section"] : ""
+	Sec := Payload.Get("section", "")
 
 	WriteFn := 0
 	switch Action {
@@ -641,9 +627,8 @@ _HCWWeb_JsStr(s) {
 ; virtual host) and the active locale, consumed by the shared i18n.js.
 _HCWWeb_I18nSeed() {
 	global HCWWEB_VHOST, _I18nLocale
-	loc := IsSet(_I18nLocale) ? _I18nLocale : "en"
 	return "window.__i18n_base='https://" . HCWWEB_VHOST . "/core/i18n/data/locales/';"
-		. "window._i18n_locale='" . loc . "';"
+		. "window._i18n_locale='" . _I18nLocale . "';"
 		. ReadingPrefs_SeedScript()
 }
 
@@ -668,8 +653,8 @@ _HCWWeb_OnResize(GuiObj, MinMax, Width, Height) {
 	global _HCWWeb_Controller
 	if (MinMax == -1)
 		return
-	if IsSet(_HCWWeb_Controller)
-		try WebView_FitToWindow(_HCWWeb_Controller)
+	; There is no page to fit until the browser has started.
+	try WebView_FitToWindow(_HCWWeb_Controller)
 }
 
 ; Window-close (X / Alt+F4) and the frontend "close" button both land here.
@@ -679,21 +664,16 @@ _HCWWeb_OnClose(Window, *) {
 
 _HCWWeb_Close(ExpectedEpoch := 0, Window := 0) {
 	global _HCWWeb_Gui, _HCWWeb_SessionEpoch
-	PreviousCritical := Critical("On")
-	try {
-		if Window && _HCWWeb_Gui != Window
-			return false
-		if ExpectedEpoch && ExpectedEpoch != _HCWWeb_SessionEpoch
-			return false
+	; Reset refuses a pair that is not the live one.
+	if !Window
 		Window := _HCWWeb_Gui
+	if !ExpectedEpoch
 		ExpectedEpoch := _HCWWeb_SessionEpoch
-	} finally Critical(PreviousCritical)
 	if !_HCWWeb_Reset(ExpectedEpoch, Window)
 		return false
 	; Reset detached every global before any unsubscribe/controller callout.
 	; Destroy may open a successor, so nothing writes the globals afterwards.
-	if IsObject(Window)
-		try Window.Destroy()
+	try Window.Destroy()
 	return true
 }
 
@@ -708,9 +688,9 @@ _HCWWeb_Reset(ExpectedEpoch := 0, Window := 0) {
 			return false
 		if _HCWWeb_ResetDone
 			return false
-		; Keep all references alive across Critical restoration. Clearing globals
-		; cannot invoke COM/GUI finalizers while the retirement is only partial.
-		RetiredWindow := _HCWWeb_Gui
+		; Keep the browser references alive across Critical restoration: clearing
+		; globals must not release COM while the retirement is only partial. The
+		; caller holds the window.
 		if IsSet(_HCWWeb_Controller)
 			RetiredController := _HCWWeb_Controller
 		if IsSet(_HCWWeb_WebView)
@@ -732,7 +712,6 @@ _HCWWeb_Reset(ExpectedEpoch := 0, Window := 0) {
 	; Critical state. These references remain owned if a callout opens a successor.
 	try RetiredMsgSub := unset
 	try RetiredNavSub := unset
-	if IsSet(RetiredController)
-		try RetiredController.Close()
+	try RetiredController.Close()
 	return true
 }

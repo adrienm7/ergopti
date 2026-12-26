@@ -63,11 +63,11 @@ class HotstringChoiceSession {
 
 	/** The state the page receives, as JSON. */
 	Json() {
-		Rows := ""
+		Rows := []
 		for Index, Line in this.Lines
-			Rows .= (Index == 1 ? "" : ",") . "{" . _HSP_Pair("id", "r" . Index) . "," . _HSP_Pair("output", Line) . "}"
+			Rows.Push("{" . _HSP_Pair("id", "r" . Index) . "," . _HSP_Pair("output", Line) . "}")
 		return "{" . _HSP_Pair("session", this.Token) . "," . _HSP_Pair("mode", "choose") . ","
-			. JsonStringLiteral("entries") . ":[" . Rows . "]," . JsonStringLiteral("keys") . ":{"
+			. JsonStringLiteral("entries") . ":[" . ArrayJoin(Rows, ",") . "]," . JsonStringLiteral("keys") . ":{"
 			. _HSP_Pair("modifier", "ctrl") . "}}"
 	}
 }

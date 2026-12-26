@@ -194,9 +194,11 @@ _HEM_Resize() {
 		AssertEqual(0, Fitted.Length, "no page yet")
 		_HCWWeb_Controller := "settings", _HsEdWeb_Controller := "personal", _PiEdWeb_Controller := "information"
 		_HUI_With([[WebView_FitToWindow, (Page) => Fitted.Push(Page)]], () => (
-			_HCWWeb_OnResize(0, 0, 100, 100), _HsEdWeb_OnResize(0, 1, 100, 100), _PiEdWeb_OnResize(0, 0, 100, 100),
-			_HCWWeb_OnResize(0, -1, 0, 0), _HsEdWeb_OnResize(0, -1, 0, 0), _PiEdWeb_OnResize(0, -1, 0, 0)))
+			_HCWWeb_OnResize(0, 0, 100, 100), _HsEdWeb_OnResize(0, 1, 100, 100), _PiEdWeb_OnResize(0, 0, 100, 100)))
 		AssertEqual("settings|personal|information", _HUI_Join(Fitted), "a page follows its window, not a minimized one")
+		_HUI_With([[WebView_FitToWindow, (Page) => Fitted.Push(Page)]], () => (
+			_HCWWeb_OnResize(0, -1, 0, 0), _HsEdWeb_OnResize(0, -1, 0, 0), _PiEdWeb_OnResize(0, -1, 0, 0)))
+		AssertEqual(3, Fitted.Length, "minimized again")
 	}
 	_HEM_WithState(Body)
 }
@@ -236,7 +238,7 @@ _HEM_Closing() {
 		_HCWWeb_OnClose("window", 1), AssertEqual("closed", _HsEdWeb_OnClose("window", 1)), _PiEdWeb_OnClose("window", 1)))
 	AssertEqual("settings:0|window;personal:window;information:window", _HUI_Join(Calls, ";"), "the window that closed, no other")
 	Body() {
-		global _HCWWeb_Gui, _HCWWeb_ResetDone, _HCWWeb_SessionEpoch, _HsEdWeb_Gui, _HsEdWeb_ResetDone, _HsEdWeb_SessionEpoch
+		global _HCWWeb_Gui, _HCWWeb_ResetDone, _HCWWeb_SessionEpoch, _HsEdWeb_Gui, _HsEdWeb_ResetDone, _HsEdWeb_SessionEpoch, _HsEdWeb_OpeningSource
 		Desk := _EDO_Desk()
 		Window := _EDO_Window(Desk), Other := _EDO_Window(Desk)
 		_HCWWeb_Gui := Window, _HCWWeb_ResetDone := false, _HCWWeb_SessionEpoch := 7
@@ -247,12 +249,17 @@ _HEM_Closing() {
 		AssertTrue(_HCWWeb_Reset(7, Other) == false)
 		AssertEqual("7 7", _HCWWeb_SessionEpoch . " " . _HsEdWeb_SessionEpoch, "changes nothing")
 		AssertEqual("", Desk.Text())
+		_HsEdWeb_OpeningSource := Map("ready", true)
 		AssertTrue(_HCWWeb_Close(7, Window) == true && _HsEdWeb_Close(Window) == true)
+		AssertTrue(_HsEdWeb_OpeningSource == false, "what it showed can no longer be saved")
 		AssertEqual("destroyed`ndestroyed", Desk.Text())
 		AssertEqual("8 8", _HCWWeb_SessionEpoch . " " . _HsEdWeb_SessionEpoch, "what was still planned for it is stale")
 		AssertTrue(_HCWWeb_ResetDone == true && _HsEdWeb_ResetDone == true)
 		AssertTrue(_HCWWeb_Close() == false && _HsEdWeb_Close() == false && _HCWWeb_Reset() == false && _HsEdWeb_Reset() == false, "once")
 		AssertEqual("8 8", _HCWWeb_SessionEpoch . " " . _HsEdWeb_SessionEpoch)
+		_HCWWeb_ResetDone := false
+		AssertTrue(_HCWWeb_Reset() == true, "without a session named, the live one ends")
+		AssertEqual(9, _HCWWeb_SessionEpoch)
 	}
 	_HEM_WithState(Body)
 }

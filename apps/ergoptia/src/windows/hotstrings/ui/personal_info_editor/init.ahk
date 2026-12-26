@@ -91,15 +91,13 @@ _PiEdWeb_TryOpen(&FailureReason := "") {
 	EditorSource["web_epoch"] := SessionEpoch
 	PreviousCritical := Critical("On")
 	try {
-		if !_PiEdWeb_SessionCurrent(SessionEpoch) || _PiEdWeb_ResetDone
-			|| !_PersonalInfoEditorPathCurrent(EditorSource)
+		if !_PiEdWeb_SessionCurrent(SessionEpoch) || !_PersonalInfoEditorPathCurrent(EditorSource)
 			return true
 		_PiEdWeb_EditorSource := EditorSource
 	} finally Critical(PreviousCritical)
 
 	g := Gui_Create("+Resize +MinSize480x400", t("dialog.personal_info.title"))
-	Controller := unset, MsgSub := unset, NavSub := unset
-	Installed := false, Host := 0, RefusalRequested := false, ResetReceipt := false
+	Installed := false, Host := 0, ResetReceipt := false
 	try {
 		if !_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)
 			return true
@@ -135,8 +133,6 @@ _PiEdWeb_TryOpen(&FailureReason := "") {
 				s.%Setting% := false
 			}
 		}
-		if !_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)
-			return true
 		Host := _PiEdWeb_BeginSubscriptions(g, Controller, View, SessionEpoch, EditorSource)
 		if !IsObject(Host)
 			return true
@@ -146,8 +142,7 @@ _PiEdWeb_TryOpen(&FailureReason := "") {
 			return true
 		PreviousCritical := Critical("On")
 		try {
-			if !_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource) || _PiEdWeb_Gui != g
-					|| _PiEdWeb_SubscriptionOwner != Host || Host.retired
+			if !_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)
 				return true
 			_PiEdWeb_Controller := Controller
 			_PiEdWeb_WebView := View
@@ -174,37 +169,24 @@ _PiEdWeb_TryOpen(&FailureReason := "") {
 		try LoggerError("PersonalInfo", "WebView2 create failed: {1}.", Err.Message)
 		FailureReason := "WebView2 create failed: " . Err.Message
 		; Decide only after cleanup, which may open a successor.
-		RefusalRequested := !Installed && _PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)
+		WasCurrent := _PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)
 	} finally {
 		if !Installed {
-			; Preserve an earlier plumbing-only Reset's retained-window intent.
-			RetireDestroy := IsObject(Host) && (!Host.retired || Host.destroy)
 			; Detach only this opening before any local unsubscribe/Close can pump
-			; a successor. An unpublished GUI may own source consent at slot zero.
-			if _PiEdWeb_Gui == g
-				_PiEdWeb_Reset(g, SessionEpoch, &ResetReceipt)
-			else if _PiEdWeb_Gui == 0
-				_PiEdWeb_Reset(0, SessionEpoch, &ResetReceipt)
-			if IsObject(Host)
-				_PiEdWeb_RetireHost(Host, RetireDestroy, true)
-			else {
-				if IsSet(Controller)
-					try Controller.Close()
+			; a successor: Reset refuses once the session is over. The slot holds
+			; this window, or nothing while it is unpublished.
+			_PiEdWeb_Reset(_PiEdWeb_Gui, SessionEpoch, &ResetReceipt)
+			; The Reset that ended the session retired a subscribed host whole.
+			if !IsObject(Host) {
+				try Controller.Close()
 				try g.Destroy()
 			}
 		}
 	}
 
-	if RefusalRequested {
-		PreviousCritical := Critical("On")
-		try {
-			; Only this frame's acknowledged Reset may report its refusal.
-			if ResetReceipt && _PiEdWeb_ResetDone && _PiEdWeb_SessionEpoch == SessionEpoch + 1
-					&& _PiEdWeb_Gui == 0
-				return false
-		} finally Critical(PreviousCritical)
-	}
-	return true
+	; Only this frame's own Reset may report its refusal, unless a successor
+	; opened since: each opening and each Reset takes the next epoch.
+	return !(ResetReceipt && WasCurrent && _PiEdWeb_SessionEpoch == SessionEpoch + 1)
 }
 
 
@@ -218,14 +200,10 @@ _PiEdWeb_TryOpen(&FailureReason := "") {
 ; ====================================
 
 ; Receives messages from the page (each is a JSON-encoded {action, …} object).
+; What each one does checks its session.
 _PiEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	global _PiEdWeb_EditorSource
-	if !_PiEdWeb_SessionCurrent(SessionEpoch)
-		return
-	try Msg := Args.TryGetWebMessageAsString()
-	if !IsSet(Msg)
-		return
-	try Payload := JsonParse(Msg)
+	try Payload := JsonParse(Args.TryGetWebMessageAsString())
 	if (!IsSet(Payload) || !(Payload is Map))
 		return
 
@@ -280,7 +258,7 @@ _PiEdWeb_EditorSourceCurrent(Epoch, EditorSource) {
 	return EditorSource is Map && EditorSource == _PiEdWeb_EditorSource
 		&& Epoch == _PiEdWeb_SessionEpoch && !_PiEdWeb_ResetDone
 		&& EditorSource.Get("web_epoch", 0) == Epoch && _PersonalInfoEditorPathCurrent(EditorSource)
-		&& EditorSource.Get("active", 0) is Integer && EditorSource["active"] == 1
+		&& EditorSource.Get("active", "") is Integer && EditorSource["active"] == 1
 }
 
 ; Persists the edited values to personal_info.toml and reloads (the engine
@@ -348,10 +326,8 @@ _PiEdWeb_InitDataJs(EditorSource := unset) {
 		Letters := IsSet(PersonalInformationLetters) ? PersonalInformationLetters : Map()
 	}
 	Reverse := Map()
-	if Letters is Map {
-		for Letter, MappedKey in Letters
-			Reverse[MappedKey] := Letter
-	}
+	for Letter, MappedKey in Letters
+		Reverse[MappedKey] := Letter
 
 	Fields := ""
 	for Key, Val in Information {
@@ -406,8 +382,8 @@ _PiEdWeb_OnResize(GuiObj, MinMax, Width, Height) {
 	global _PiEdWeb_Controller
 	if (MinMax == -1)
 		return
-	if IsSet(_PiEdWeb_Controller)
-		try WebView_FitToWindow(_PiEdWeb_Controller)
+	; There is no page to fit until the browser has started.
+	try WebView_FitToWindow(_PiEdWeb_Controller)
 }
 
 ; Window-close (X / Alt+F4) and the frontend "cancel" button both land here.
@@ -418,11 +394,9 @@ _PiEdWeb_OnClose(GuiObj := unset, *) {
 _PiEdWeb_Close(ExpectedGui := unset) {
 	global _PiEdWeb_Gui
 	Window := IsSet(ExpectedGui) ? ExpectedGui : _PiEdWeb_Gui
+	; Reset answers 0 for a window that is not this one, or that its host destroys.
 	Saved := _PiEdWeb_Reset(Window)
-	try {
-		if Saved
-			Saved.Destroy()
-	}
+	try Saved.Destroy()
 }
 
 ; Default Reset retires plumbing while retaining its native host. Exact Close
@@ -433,7 +407,7 @@ _PiEdWeb_Reset(ExpectedGui := unset, ExpectedEpoch := unset, &ResetReceipt := un
 	global _PiEdWeb_ResetDone, _PiEdWeb_SessionEpoch, _PiEdWeb_EditorSource
 	global _PiEdWeb_SubscriptionOwner, _PiEdWeb_RetiredHosts
 	ResetReceipt := false
-	Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0
+	Host := 0
 	PreviousCritical := Critical("On")
 	try {
 		if IsSet(ExpectedGui) && _PiEdWeb_Gui != ExpectedGui
@@ -453,10 +427,10 @@ _PiEdWeb_Reset(ExpectedGui := unset, ExpectedEpoch := unset, &ResetReceipt := un
 		} else {
 			SavedGui := _PiEdWeb_Gui
 			Host := _PiEdWeb_SubscriptionOwner
-			SavedController := IsSet(_PiEdWeb_Controller) ? _PiEdWeb_Controller : 0
-			SavedView := IsSet(_PiEdWeb_WebView) ? _PiEdWeb_WebView : 0
-			SavedMsg := IsSet(_PiEdWeb_MsgSub) ? _PiEdWeb_MsgSub : 0
-			SavedNav := IsSet(_PiEdWeb_NavSub) ? _PiEdWeb_NavSub : 0
+			; The host holds the page and its subscriptions too: clearing the
+			; global aliases releases nothing.
+			if IsSet(_PiEdWeb_Controller)
+				SavedController := _PiEdWeb_Controller
 			SavedSource := _PiEdWeb_EditorSource
 			_PiEdWeb_ResetDone := true
 			_PiEdWeb_SessionEpoch += 1
@@ -475,16 +449,13 @@ _PiEdWeb_Reset(ExpectedGui := unset, ExpectedEpoch := unset, &ResetReceipt := un
 			}
 		}
 	} finally Critical(PreviousCritical)
-	; Global aliases must be gone before the host releases its own handles.
-	SavedMsg := 0, SavedNav := 0
 	if IsObject(Host) {
 		if Host.destroy
 			try Host.gui.Hide()
 		_PiEdWeb_RetryRetiredHosts()
 		return 0
 	}
-	if SavedController
-		try SavedController.Close()
+	try SavedController.Close()
 	return SavedGui
 }
 
@@ -512,50 +483,14 @@ _PiEdWeb_Subscribe(Host, Kind, Handler) {
 			return false
 		Host.in_flight := true
 	} finally Critical(PreviousCritical)
-	Subscription := 0, Failed := false, FailureValue := 0
-	try {
-		Subscription := Kind == "message" ? Host.view.WebMessageReceived(Handler)
-			: Host.view.NavigationCompleted(Handler)
-	} catch Any as Failure {
-		Failed := true, FailureValue := Failure
-	} finally {
-		PreviousCritical := Critical("On")
-		try {
-			Host.%Kind% := Subscription
-			Subscription := 0
-			Host.in_flight := false
-			Current := !Host.retired && _PiEdWeb_SubscriptionOwner == Host
-				&& _PiEdWeb_Gui == Host.gui && _PiEdWeb_EditorSourceCurrent(Host.epoch, Host.source)
-		} finally Critical(PreviousCritical)
+	try Host.%Kind% := Kind == "message" ? Host.view.WebMessageReceived(Handler) : Host.view.NavigationCompleted(Handler)
+	finally {
+		; A Reset during the call left the host waiting for this answer.
+		Host.in_flight := false
+		if Host.retired
+			_PiEdWeb_RetryRetiredHosts()
 	}
-	if Host.retired
-		_PiEdWeb_RetryRetiredHosts()
-	if Failed
-		throw FailureValue
-	return Current && !Host.retired
-}
-
-_PiEdWeb_RetireHost(Host, Destroy, RespectExisting := false) {
-	global _PiEdWeb_RetiredHosts, _PiEdWeb_SubscriptionOwner
-	PreviousCritical := Critical("On")
-	try {
-		if !IsObject(Host.gui)
-			return
-		; A plumbing Reset can retire the host after the caller's snapshot.
-		Host.destroy := Host.destroy || (Destroy && (!RespectExisting || !Host.retired))
-		Host.retired := true
-		if _PiEdWeb_SubscriptionOwner == Host
-			_PiEdWeb_SubscriptionOwner := 0
-		Found := false
-		for Pending in _PiEdWeb_RetiredHosts
-			if Pending == Host
-				Found := true
-		if !Found
-			_PiEdWeb_RetiredHosts.Push(Host)
-	} finally Critical(PreviousCritical)
-	if Host.destroy
-		try Host.gui.Hide()
-	_PiEdWeb_RetryRetiredHosts()
+	return _PiEdWeb_EditorSourceCurrent(Host.epoch, Host.source)
 }
 
 _PiEdWeb_RetryRetiredHosts() {

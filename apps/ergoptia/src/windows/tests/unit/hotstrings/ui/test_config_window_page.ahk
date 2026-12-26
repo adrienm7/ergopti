@@ -40,6 +40,7 @@ _HWP_Entry(Action, Extra*) => Map("action", Action, "category", "Rolls", "sectio
 
 _HWP_Controls() {
 	for Row in [["set_delay", ["ms", 250], "set:Rolls|s|delay|0.25;rebuild:;state: = 1"], ["clear_delay", [], "clear:Rolls|s|delay;rebuild:;state: = 1"],
+			["set_delay", ["ms", 2500], "set:Rolls|s|delay|2.5;rebuild:;state: = 1"],
 			["set_delay", ["ms", 0], "set:Rolls|s|delay|0.0;rebuild:;state: = 1"],
 			["set_color", ["hex", "#abcdef"], "set:Rolls|s|color|#abcdef;state: = 1"], ["clear_color", [], "clear:Rolls|s|color;state: = 1"],
 			["set_priority", ["priority", 7], "set:Rolls|s|priority|7;rebuild:;state: = 1"], ["clear_priority", [], "clear:Rolls|s|priority;rebuild:;state: = 1"],
@@ -75,6 +76,14 @@ _HWP_Refused() {
 		";clear:Rolls|s|color"), HCWWEB_GREY, "#a"))
 }
 Test("hotstring settings page: a change that failed is told once (hotstring-settings-page)", _HWP_Refused)
+
+_HWP_PartlyReset() {
+	Calls := []
+	Fakes := [[_HCW_RepublishIfBakedField, _HUI_Note(Calls, "rebuild")], [_HCWWeb_PushState, _HUI_Note(Calls, "state")]]
+	_HUI_With(Fakes, () => (_HCWWeb_ReconcileReset(Map("succeeded", 1)), _HCWWeb_ReconcileReset(Map("succeeded", 0))))
+	AssertEqual("rebuild:delay;state:;state:", _HUI_Join(Calls, ";"), "one value put back is enough for the hotstrings to be rebuilt")
+}
+Test("hotstring settings page: a reset that half worked still reaches the hotstrings (hotstring-settings-page)", _HWP_PartlyReset)
 
 _HWP_Grey() {
 	AssertEqual(_HCW_PaletteHex("gray"), HCWWEB_GREY)
@@ -121,7 +130,7 @@ _HWP_State() {
 	Common.Group := "common", Common.Label := 'Ro"lls'
 	Personal.Group := "personal", Personal.Label := "x", Personal.Path := "C:\a\x.toml", Personal.ExtId := "id"
 	Fakes := [[_HCW_GetSections, (Entry) => Entry.IsPersonal ? [] : [{ Name: "a", Title: 'A"' }, { Name: "b", Title: "B" }]],
-		[_HCWWeb_FieldsJson, (Entry, Section) => '"f":"' . Entry.Key . "/" . Section . '"'], [HotstringsBaseDelay, () => 0.7506],
+		[_HCWWeb_FieldsJson, (Entry, Section) => '"f":"' . Entry.Key . "/" . Section . '"'], [HotstringsBaseDelay, () => 1.7506],
 		[LanguageConflicts_Settings, () => "settings"], [_HCWWeb_DisabledEntriesJson, (Settings) => '"' . Settings . '"']]
 	try {
 		_HCW_CATEGORY_LIST := [Common, Personal]
@@ -131,7 +140,7 @@ _HWP_State() {
 			. '{"name":"a","title":"A\"","f":"rolls/a"},{"name":"b","title":"B","f":"rolls/b"}]},'
 			. '{"name":"personal:x","group":"personal","title":"x","personal_path":"C:/a/x.toml","ext_id":"id","f":"personal:x/","sections":[]}],'
 			. '"groups":[{"key":"common","label":"C\""},{"key":"ext:a","label":"E"}],'
-			. '"presets":[{"label":"Re\"d","hex":"#f00"},{"label":"Blue","hex":"#00f"}],"global_default_delay_ms":751,"disabled_entries":"settings"}',
+			. '"presets":[{"label":"Re\"d","hex":"#f00"},{"label":"Blue","hex":"#00f"}],"global_default_delay_ms":1751,"disabled_entries":"settings"}',
 			_HUI_With(Fakes, _HCWWeb_BuildStateJson))
 	} finally _HCW_CATEGORY_LIST := Saved[1], _HCW_GROUP_LIST := Saved[2], _HCW_COLOR_PRESETS := Saved[3]
 }
@@ -142,14 +151,16 @@ _HWP_Fields() {
 		[_HCW_UserOverride, (Entry, Section) => Override], [_HCW_FallbackDelayMs, (Entry) => 900], [_HCW_FallbackPriority, (Entry) => 10]],
 		() => _HCWWeb_FieldsJson(_HWV_Common(), "s"))
 	Nothing := _HWV_Values("", "", "", "")
-	AssertEqual('"delay_ms":251,"delay_default_ms":500,"delay_overridden":true,"color":"#1","color_default":"#2","color_overridden":true,'
+	AssertEqual('"delay_ms":2251,"delay_default_ms":500,"delay_overridden":true,"color":"#1","color_default":"#2","color_overridden":true,'
 		. '"show_tooltip":false,"show_tooltip_overridden":true,"priority":7,"priority_default":8,"priority_overridden":true',
-		Read(_HWV_Values(0.2506, "#1", 0, 7), _HWV_Values(0.5, "#2", "", 8), _HWV_Values(0, "#3", 0, 0)))
+		Read(_HWV_Values(2.2506, "#1", 0, 7), _HWV_Values(0.5, "#2", "", 8), _HWV_Values(0, "#3", 0, 0)))
 	AssertEqual('"delay_ms":900,"delay_default_ms":900,"delay_overridden":false,"color":"","color_default":"","color_overridden":false,'
 		. '"show_tooltip":true,"show_tooltip_overridden":false,"priority":10,"priority_default":10,"priority_overridden":false',
 		Read({ Delay: "", Color: "" }, { Delay: "", Color: "" }, Nothing), "nothing chosen: the driver's own values")
 	AssertTrue(InStr(Read(_HWV_Values(0, "", 1, ""), _HWV_Values(0, "", "", 8), Nothing), '"delay_ms":0,"delay_default_ms":0,') == 1, "no limit stays no limit")
 	AssertTrue(InStr(Read(_HWV_Values(0, "", 1, ""), _HWV_Values(0, "", "", 8), Nothing), '"priority":8,"priority_default":8,') > 0)
+	AssertTrue(InStr(Read(_HWV_Values(0, "", 1, ""), _HWV_Values(0, "", "", ""), Nothing), '"priority":10,"priority_default":10,') > 0,
+		"a file that gives no priority leaves the source's own")
 	AssertEqual("null", _HCWWeb_Num(""))
 	AssertEqual(0, _HCWWeb_Num(0))
 }

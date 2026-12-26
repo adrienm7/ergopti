@@ -38,7 +38,6 @@ global HCW_REBUILD_ON_WRITE_FIELDS := Map("delay", true, "priority", true)
 ; callback failures are contained and logged by _HCW_RunOutcomeCallback.
 _HCW_RunWriteBatch(WriteFns, ReconcileFn := 0, SuccessFn := 0, FailureFn := 0) {
 	Outcome := Map(
-		"ok", true,
 		"attempted", 0,
 		"succeeded", 0,
 		"failed", 0,
@@ -254,7 +253,7 @@ _HCW_ReadTomlMeta(Path, Sec) {
 	FileCfg := ParseTomlGroupConfig("__personal__", Path)
 	Result := { Delay: FileCfg.Delay, Color: FileCfg.Color, ShowTooltip: FileCfg.ShowTooltip != "" ? FileCfg.ShowTooltip : true,
 		Priority: (FileCfg.HasOwnProp("Priority") ? FileCfg.Priority : "") }
-	if (Sec != "" and FileCfg.Sections.Has(StrLower(Sec))) {
+	if FileCfg.Sections.Has(StrLower(Sec)) {
 		SecCfg := FileCfg.Sections[StrLower(Sec)]
 		if (SecCfg.Delay != "") {
 			Result.Delay := SecCfg.Delay
@@ -317,15 +316,12 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 	if !_HCW_IsPersonalMetaTargetValid(Sec, Field)
 		throw ValueError("Invalid personal TOML section or field identifier.")
 	Lines := StrSplit(TOML_LoneReturnsAsLineFeeds(FileContent), "`n", "`r")
-	Field := StrLower(Field)
-	Sec   := StrLower(Sec)
 
 	TargetHeader := (Sec == "") ? "[_meta]" : "[_meta.sections." . Sec . "]"
 
-	InTarget  := false
-	Found     := false
-	FieldDone := false
-	Out       := []
+	InTarget := false
+	Found    := false
+	Out      := []
 
 	for _, RawLine in Lines {
 		Line := Trim(RawLine, " `t`r")
@@ -333,9 +329,8 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 		if RegExMatch(Line, "^\[") {
 			if InTarget and !FieldDone and Value != "" {
 				Out.Push(Field . " = " . _HCW_TomlValue(Field, Value))
-				FieldDone := true
 			}
-			InTarget := (Line == TargetHeader)
+			InTarget := (TOML_StripInlineComment(Line) == TargetHeader)
 			if InTarget {
 				Found := true
 				FieldDone := false
@@ -367,15 +362,7 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 		Out.Push(Field . " = " . _HCW_TomlValue(Field, Value))
 	}
 
-	NewContent := ""
-	Eol := TOML_AddedLineBreak(FileContent)
-	for I, L in Out {
-		NewContent .= L
-		if (I < Out.Length) {
-			NewContent .= Eol
-		}
-	}
-	return _PersonalTomlJoinNames(NewContent)
+	return _PersonalTomlJoinNames(ArrayJoin(Out, TOML_AddedLineBreak(FileContent)))
 }
 
 _HCW_IsOverrideField(Field) {
@@ -400,15 +387,15 @@ _HCW_TomlValue(Field, Value) {
 	}
 	if (Field == "show_tooltip") {
 		if !HotstringsTryBooleanOverride(Value, &TooltipValue)
-			throw TypeError("show_tooltip must be a Boolean.", -1, Value)
+			throw TypeError("show_tooltip must be a Boolean.")
 		return TooltipValue ? "true" : "false"
 	}
 	if (Field == "priority") {
 		if !HotstringsTryPriority(Value, &Priority)
-			throw ValueError("Priority must be an integer from 0 through 100.", -1, Value)
+			throw ValueError("Priority must be an integer from 0 through 100.")
 		return Format("{:d}", Priority)
 	}
 	if !(Value is String)
-		throw TypeError("Color must be a String.", -1, Value)
+		throw TypeError("Color must be a String.")
 	return TOML_RenderString(Value)
 }

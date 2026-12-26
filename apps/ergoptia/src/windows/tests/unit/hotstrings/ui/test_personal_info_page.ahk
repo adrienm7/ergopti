@@ -71,7 +71,7 @@ _PIP_WithSession(Body, Extra := 0) {
 
 _PIP_Current() {
 	Body() {
-		global _PiEdWeb_EditorSource, _PiEdWeb_ResetDone
+		global _PiEdWeb_EditorSource, _PiEdWeb_ResetDone, _PiEdWeb_SessionEpoch
 		Source := _PiEdWeb_EditorSource
 		AssertTrue(_PiEdWeb_EditorSourceCurrent(7, Source) == true)
 		AssertTrue(_PiEdWeb_EditorSourceCurrent(6, Source) == false, "another session")
@@ -85,7 +85,12 @@ _PIP_Current() {
 		}
 		Source.Delete("web_epoch")
 		AssertTrue(_PiEdWeb_EditorSourceCurrent(7, Source) == false, "of no window")
-		Source["web_epoch"] := 7
+		_PiEdWeb_SessionEpoch := 1
+		AssertTrue(_PiEdWeb_EditorSourceCurrent(1, Source) == false, "not of the first window either")
+		_PiEdWeb_SessionEpoch := 7, Source["web_epoch"] := 7
+		Source.Delete("active")
+		AssertTrue(_PiEdWeb_EditorSourceCurrent(7, Source) == false, "a copy that is not marked as shown")
+		Source["active"] := 1
 		_PiEdWeb_ResetDone := true
 		AssertTrue(_PiEdWeb_EditorSourceCurrent(7, Source) == false, "a closed window")
 	}
@@ -114,8 +119,8 @@ Test("personal information page: the values go to the page of this window (perso
 
 _PIP_Saved() {
 	global ScriptInformation
-	Calls := [], Commits := true, Reloads := true, Adapter := 0
-	Fakes := [[PersonalInfoCommitValues, (Args*) => (Calls.Push("commit " . _HUI_Join(Args)), Commits)], [LoggerError, (*) => Calls.Push("error")],
+	Calls := [], Commits := true, Reloads := true, Adapter := 0, Held := 0
+	Fakes := [[PersonalInfoCommitValues, (Args*) => (Calls.Push("commit " . _HUI_Join(Args)), Held := A_IsCritical, Commits)], [LoggerError, (*) => Calls.Push("error")],
 		[LoggerInfo, (*) => Calls.Push("info")], [_PersonalInfoReportSaveFailure, (Notify) => (Calls.Push("told " . Notify), false)],
 		[_EditorReloadAfterCommit, (Reload) => (Calls.Push("reload " . Reload), Reloads)], [_PersonalInfoEditorAdapterSource, (Path) => Adapter]]
 	Save(Args*) {
@@ -130,6 +135,8 @@ _PIP_Saved() {
 		Adapter := Map("path", "read.toml")
 		Save("values")
 		AssertEqual("commit read.toml|values|0|0|0|0|<Map>", Calls[1])
+		Save("values", 0, 0, 0, 0, 0, 0, Map("path", "own.toml"))
+		AssertEqual("commit own.toml|values|0|0|0|0|<Map>", Calls[1], "the window's own file first")
 		Adapter := Map("path", 5)
 		Save("values")
 		AssertEqual("commit user.toml|values|0|0|0|0|<Map>", Calls[1])
@@ -139,11 +146,14 @@ _PIP_Saved() {
 		AssertTrue(Save("values", 0, 0, 0, 0, "notify") == false)
 		AssertEqual("error;told notify", Calls[2] . ";" . Calls[3], "the window stays open and says so")
 		AssertEqual(3, Calls.Length)
+		Save("values")
+		AssertEqual("told 0", Calls[3])
 		PreviousCritical := Critical("On")
 		try {
 			Commits := true, Reloads := true
 			AssertTrue(Save("values") == true)
 			AssertTrue(A_IsCritical, "the caller's own hold is given back")
+			AssertEqual(0, Held, "no key waits while the file is written")
 		} finally Critical(PreviousCritical)
 	}
 	Saved := ScriptInformation
@@ -174,6 +184,17 @@ _PIP_WithBrowser(Body) {
 	}
 	_PIP_WithSession(Run, [[LoggerWarn, (*) => Desk.Step("warned")]])
 }
+
+; The next session of the same window.
+_PIP_Renew(Window) {
+	global _PiEdWeb_Gui, _PiEdWeb_ResetDone, _PiEdWeb_SessionEpoch, _PiEdWeb_EditorSource
+	_PiEdWeb_Gui := Window, _PiEdWeb_ResetDone := false, _PiEdWeb_SessionEpoch := 7
+	_PiEdWeb_EditorSource := Map("web_epoch", 7, "active", 1, "configured_key", "key")
+}
+
+; A closed window whose browser still has to be let go; Desk notes when it is.
+_PIP_Waiting(Desk, InFlight := false) => { gui: _EDO_Window(Desk), controller: _EDO_Controller(Desk), view: 0, message: 0, navigation: 0,
+	in_flight: InFlight, retired: true, closing: false, closed: false, destroy: true }
 
 _PIP_Begin() {
 	_PIP_WithBrowser(Body)
@@ -258,10 +279,10 @@ _PIP_Retried() {
 		}
 		Works := Controller.GetOwnPropDesc("Close")
 		Controller.DefineProp("Close", { Call: Fails })
-		_PiEdWeb_RetireHost(Host, true)
+		_PiEdWeb_Close()
 		AssertEqual("hidden busy warned", _HUI_Join(Desk.Steps, " "), "a window whose browser is busy is only hidden")
 		AssertTrue(_PiEdWeb_RetiredHosts.Length == 1 && Host.closing == false && Host.closed == false && _PiEdWeb_SubscriptionOwner == 0)
-		_PiEdWeb_RetireHost(Host, true)
+		_PiEdWeb_Close(Window)
 		AssertEqual(1, _PiEdWeb_RetiredHosts.Length, "it waits once")
 		Desk.Steps := []
 		for Name in ["in_flight", "closing"] {
@@ -278,7 +299,8 @@ _PIP_Retried() {
 		_PiEdWeb_RetryRetiredHosts()
 		AssertEqual("closed busy warned destroyed", _HUI_Join(Desk.Steps, " "), "each part is let go once")
 		AssertEqual(0, _PiEdWeb_RetiredHosts.Length)
-		_PiEdWeb_RetireHost(Host, true)
+		_PiEdWeb_Close(Window)
+		_PiEdWeb_RetryRetiredHosts()
 		AssertEqual("4 0", Desk.Steps.Length . " " . _PiEdWeb_RetiredHosts.Length, "nothing is left to do")
 	}
 }
@@ -287,14 +309,18 @@ Test("personal information page: a browser that would not close is tried again (
 _PIP_KeptWindow() {
 	_PIP_WithBrowser(Body)
 	Body(Desk, Window, Controller, Begin) {
-		global _PiEdWeb_RetiredHosts
-		_PiEdWeb_RetireHost(Begin.Call(), false)
+		global _PiEdWeb_RetiredHosts, _PiEdWeb_Gui
+		Begin.Call()
+		_PiEdWeb_Reset()
 		AssertEqual("closed", _HUI_Join(Desk.Steps, " "), "its window stays when only the page ends")
-		Host := Begin.Call(), Host.retired := true
-		_PiEdWeb_RetireHost(Host, true, true)
-		AssertEqual("closed closed", _HUI_Join(Desk.Steps, " "), "a page already ended keeps the window it kept")
-		_PiEdWeb_RetireHost(Begin.Call(), true, true)
-		AssertEqual("closed closed hidden closed destroyed", _HUI_Join(Desk.Steps, " "))
+		_PiEdWeb_Reset()
+		AssertEqual("closed", _HUI_Join(Desk.Steps, " "), "a page already ended keeps the window it kept")
+		AssertTrue(_PiEdWeb_Gui == Window)
+		_PIP_Renew(Window)
+		Begin.Call()
+		_PiEdWeb_Close()
+		AssertEqual("closed hidden closed destroyed", _HUI_Join(Desk.Steps, " "))
+		_PIP_Renew(Window)
 		; Its closing is asked for while its page is being let go.
 		Host := Begin.Call(), Reads := 0
 		Host.retired := true
@@ -307,6 +333,56 @@ _PIP_KeptWindow() {
 	}
 }
 Test("personal information page: only a window that ends is destroyed (personal-info-page)", _PIP_KeptWindow)
+
+_PIP_SeveralWaiting() {
+	_PIP_WithBrowser(Body)
+	Body(Desk, Window, Controller, Begin) {
+		global _PiEdWeb_RetiredHosts
+		Busy := _EDO_Desk(), Ready := _EDO_Desk()
+		Waiting := [_PIP_Waiting(Busy, true), _PIP_Waiting(Ready), _PIP_Waiting(Busy, true)]
+		_PiEdWeb_RetiredHosts := Waiting.Clone()
+		Host := Begin.Call()
+		AssertTrue(_PiEdWeb_Subscribe(Host, "message", 0) == true)
+		AssertEqual(0, Ready.Steps.Length, "a browser that opens leaves the others alone")
+		_PiEdWeb_RetryRetiredHosts()
+		AssertEqual("closed destroyed", _HUI_Join(Ready.Steps, " "))
+		AssertTrue(_PiEdWeb_RetiredHosts.Length == 2 && _PiEdWeb_RetiredHosts[1] == Waiting[1] && _PiEdWeb_RetiredHosts[2] == Waiting[3],
+			"those that still answer keep waiting")
+		; The page ends, then its window: only that window is to be destroyed.
+		Waiting[1].destroy := false, Host.in_flight := true
+		_PiEdWeb_Reset()
+		_PiEdWeb_Close(Window)
+		AssertTrue(Host.destroy == true && Waiting[1].destroy == false)
+		AssertEqual(0, Busy.Steps.Length)
+	}
+}
+Test("personal information page: each closed browser waits for itself (personal-info-page)", _PIP_SeveralWaiting)
+
+; Another thread asks for the same closing, inside the browser's own call and
+; wherever Windows may switch threads.
+_PIP_LetGoOnce() {
+	_PIP_WithBrowser(Body)
+	Body(Desk, Window, Controller, Begin) {
+		global _PiEdWeb_RetiredHosts
+		Desk.StopAt := "closed", Desk.Then := _PiEdWeb_RetryRetiredHosts
+		_PiEdWeb_RetiredHosts := [_PIP_Waiting(Desk)]
+		_PiEdWeb_RetryRetiredHosts()
+		AssertEqual("closed destroyed", _HUI_Join(Desk.Steps, " "))
+		Host := _PIP_Waiting(Desk), Closing := false, Interrupted := false
+		Interrupt() {
+			if !A_IsCritical && !Interrupted {
+				Interrupted := true
+				_PiEdWeb_RetryRetiredHosts()
+			}
+		}
+		Host.DefineProp("closing", { Get: (This) => (Seen := Closing, Interrupt(), Seen), Set: (This, Value) => (Closing := Value, Interrupt()) })
+		_PiEdWeb_RetiredHosts := [Host], Desk.Steps := []
+		_PiEdWeb_RetryRetiredHosts()
+		AssertEqual("closed destroyed", _HUI_Join(Desk.Steps, " "))
+		AssertEqual(0, _PiEdWeb_RetiredHosts.Length)
+	}
+}
+Test("personal information page: a browser is let go once, whoever asks (personal-info-page)", _PIP_LetGoOnce)
 
 _PIP_Reset() {
 	_PIP_WithBrowser(Body)
@@ -329,6 +405,8 @@ _PIP_Reset() {
 		_PiEdWeb_Close()
 		AssertEqual(1, Desk.Steps.Length)
 	}
+	; Closed before its browser started: the window goes at once.
+	_PIP_WithBrowser((Desk, Window, *) => (_PiEdWeb_Close(), AssertEqual("destroyed", Desk.Text())))
 	_PIP_WithBrowser(PageFirst)
 	; The page ends first and keeps its window; closing the window then ends both.
 	PageFirst(Desk, Window, Controller, Begin) {

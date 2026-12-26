@@ -49,9 +49,9 @@ _HWV_Fallbacks() {
 	global UI_LLM_TIMEOUT_SEC
 	Saved := UI_LLM_TIMEOUT_SEC
 	UI_LLM_TIMEOUT_SEC := 1.2346
-	try _HUI_With([[HotstringsBaseDelay, () => 0.4567]], () => (
+	try _HUI_With([[HotstringsBaseDelay, () => 1.4567]], () => (
 		AssertEqual(1235, _HCW_FallbackDelayMs(_HWV_Common("llm_prediction"))),
-		AssertEqual(457, _HCW_FallbackDelayMs(_HWV_Common()))))
+		AssertEqual(1457, _HCW_FallbackDelayMs(_HWV_Common()))))
 	finally UI_LLM_TIMEOUT_SEC := Saved
 	AssertEqual(HSE_PRIORITY_PERSONAL, _HCW_FallbackPriority(_HWV_Personal()))
 	AssertEqual(HSE_PRIORITY_PACKAGE, _HCW_FallbackPriority(_HWV_Extension()))
@@ -220,6 +220,11 @@ _HWV_Batch() {
 	AssertTrue(Run([() => 1], Fails, Fails)["ok"] == true, "a window that is gone does not undo the write")
 	AssertEqual("error|error", _HUI_Join(Calls))
 	AssertTrue(Run([])["ok"] == true)
+	Logged := []
+	Outcome := _HUI_With([[LoggerError, (Tag, Message, Args*) => Logged.Push(_HUI_Join(Args))]],
+		() => (_HCW_RunWriteBatch([() => 1], Fails, Fails), _HCW_RunWriteBatch([() => 1, Fails], 0, 0, Fails)))
+	AssertEqual("reconciliation|writer;success|writer;2|writer;failure|writer", _HUI_Join(Logged, ";"), "the log names what failed")
+	AssertEqual("1 1", Outcome["succeeded"] . " " . Outcome["failed"], "a write that broke after a good one is a failure")
 	AssertTrue(_HCW_RunOutcomeCallback(0, Outcome, "x") == true)
 	AssertTrue(_HCW_RunOutcomeCallback((*) => 0, Outcome, "x") == true)
 	_HUI_With([[LoggerError, (*) => 0]], () => AssertTrue(_HCW_RunOutcomeCallback(Fails, Outcome, "x") == false))
@@ -297,6 +302,10 @@ _HWV_Patch() {
 	AssertEqual('[_meta]`npriority = 3', Patch("", "color", "", '[_meta]`npriority = 3'))
 	AssertEqual('[[s]]', Patch("s", "color", "", '[[s]]'), "nothing to remove, nothing added")
 	AssertEqual('[_meta]`ncolor_name = 1`nshow_tooltip = false', Patch("", "show_tooltip", 0, '[_meta]`ncolor_name = 1`n  show_tooltip = true'))
+	AssertEqual('[_meta]`ndelay = 0.500`npriority = 3', Patch("", "delay", 0.5, '[_meta]`ndelay = 1`npriority = 3'), "the line keeps its place")
+	AssertEqual("[_meta]`r`ndelay = 0.500`r`n[[s]]`r`n", Patch("", "delay", 0.5, "[_meta]`r`ndelay = 1`r`n[[s]]`r`n"), "and the file its line breaks")
+	AssertEqual('[_meta]`ndescription = "color = red"`ncolor_name = 1`n[[s]]', Patch("", "color", "",
+		'[_meta]`ndescription = "color = red"`ncolor_name = 1`ncolor = "#111"`n[[s]]'), "a line that only mentions the setting stays")
 	for Row in [["S", "color"], ["a.b", "color"], ["s", "glyph"], [1, "color"], ["", ""]] {
 		Refusal := ""
 		try Patch(Row[1], Row[2], "", "")
@@ -307,9 +316,18 @@ _HWV_Patch() {
 }
 Test("hotstring window values: one line of the user's file changes, the rest stays (hotstring-window-values)", _HWV_Patch)
 
+; A second header of the same name would make the whole file unreadable.
+_HWV_PatchCommentedHeader() {
+	AssertEqual("[_meta] # mine`ndelay = 0.500", _HCW_BuildTomlMetaPatch("", "delay", 0.5, "[_meta] # mine`ndelay = 1"))
+	AssertEqual("[_meta.sections.s]  # mine`npriority = 3`ndelay = 0.500`n[[s]]",
+		_HCW_BuildTomlMetaPatch("s", "delay", 0.5, "[_meta.sections.s]  # mine`npriority = 3`n[[s]]"))
+}
+Test("hotstring window values: a table whose header carries a comment is the one changed (commented-table-header)", _HWV_PatchCommentedHeader)
+
 _HWV_PatchFile() {
 	Calls := []
 	Commit(Path, Build) {
+		Calls.Push("file")
 		Calls.Push(Path . "=" . Build.Call("[_meta]"))
 		return "stored"
 	}
@@ -320,7 +338,7 @@ _HWV_PatchFile() {
 	_HUI_With([[_PersonalTomlCommitPatch, Commit], Errors], () => (
 		AssertEqual("stored", _HCW_PatchTomlMeta("x.toml", "s", "priority", 7)),
 		AssertTrue(_HCW_PatchTomlMeta("x.toml", "a.b", "priority", 7) == false, "refused before the file is touched")))
-	AssertEqual("x.toml=[_meta]`n`n[_meta.sections.s]`npriority = 7;error", _HUI_Join(Calls, ";"))
+	AssertEqual("file;x.toml=[_meta]`n`n[_meta.sections.s]`npriority = 7;error", _HUI_Join(Calls, ";"))
 	Calls := []
 	_HUI_With([[_PersonalTomlCommitPatch, Fails], Errors], () => AssertTrue(_HCW_PatchTomlMeta("x.toml", "", "priority", 7) == false))
 	AssertEqual("error", _HUI_Join(Calls), "a file that cannot be written is reported")

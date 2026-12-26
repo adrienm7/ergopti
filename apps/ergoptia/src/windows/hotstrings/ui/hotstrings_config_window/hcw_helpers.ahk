@@ -319,64 +319,36 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		return Sections
 	}
 
-	InMeta := false
-	InMetaSections := false
-	InMetaSecBlock := ""
+	Table := ""  ; The header the line stands under.
 	SectionsOrderRaw := ""
 	FileContent := TOML_OneLineTexts(ReadFn.Call(Path))
 	loop parse, FileContent, "`n`r" {
-		Line := Trim(A_LoopField, " `t")
-		if (Line == "" or SubStr(Line, 1, 1) == "#") {
-			continue
-		}
+		Line := TOML_StripInlineComment(A_LoopField)
 		if RegExMatch(Line, "^\[\[(.+)\]\]$", &SecMatch) {
 			Name := StrLower(SecMatch[1])
 			if !Seen.Has(Name) {
 				Seen[Name] := Name
 				SectionsOrder.Push(Name)
 			}
-			InMeta := false
-			InMetaSections := false
-			InMetaSecBlock := ""
-			continue
-		}
-		if RegExMatch(Line, "^\[_meta\.sections\.([A-Za-z0-9_\-]+)\]$", &SubSecMatch) {
-			InMeta := false
-			InMetaSections := false
-			InMetaSecBlock := StrLower(SubSecMatch[1])
-			continue
-		}
-		if (Line == "[_meta.sections]") {
-			InMeta := false
-			InMetaSections := true
-			InMetaSecBlock := ""
-			continue
-		}
-		if (Line == "[_meta]") {
-			InMeta := true
-			continue
 		}
 		if (SubStr(Line, 1, 1) == "[") {
-			InMeta := false
-			InMetaSections := false
-			InMetaSecBlock := ""
+			Table := Line
 			continue
 		}
 
-		if InMeta {
+		if (Table == "[_meta]") {
 			if RegExMatch(Line, "^sections_order\s*=\s*\[(.*)\]\s*$", &OrderMatch) {
 				SectionsOrderRaw := OrderMatch[1]
 			}
-		} else if InMetaSections {
+		} else if (Table == "[_meta.sections]") {
 			if RegExMatch(Line, "^([A-Za-z0-9_\-]+)\s*=\s*\{([^}]+)\}\s*$", &DM) {
 				Descs[StrLower(DM[1])] := _HCW_LocaleFromInlineTable(DM[2])
-			} else if RegExMatch(Line, '^([A-Za-z0-9_\-]+)\s*=\s*"((?:[^"\\]|\\.)*)"' . '\s*$', &DM) {
+			} else if RegExMatch(Line, '^([A-Za-z0-9_\-]+)\s*=\s*"((?:[^"\\]|\\.)*)"$', &DM) {
 				Descs[StrLower(DM[1])] := UnescapeTomlString(DM[2])
 			}
-		} else if (InMetaSecBlock != "") {
-			if RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]|\\.)*)"' . '\s*$', &DM) {
-				Descs[InMetaSecBlock] := UnescapeTomlString(DM[1])
-			}
+		} else if RegExMatch(Table, "^\[_meta\.sections\.([A-Za-z0-9_\-]+)\]$", &Block)
+				&& RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]|\\.)*)"$', &DM) {
+			Descs[StrLower(Block[1])] := UnescapeTomlString(DM[1])
 		}
 	}
 
@@ -435,9 +407,7 @@ _HCW_FallbackPriority(Entry) {
 	if Entry.IsPersonal {
 		return _HSE_SourcePriority("personal")
 	}
-	if Entry.IsExtension {
-		return _HSE_SourcePriority("ext." . StrLower(Entry.ExtId))
-	}
+	; An extension's key starts with « ext: », which has its own tier.
 	return _HSE_SourcePriority(Entry.Key)
 }
 
@@ -462,7 +432,7 @@ _HCW_TomlDefaults(Entry, Section) {
 		Cfg := ParseTomlGroupConfig(Entry.Key)
 	}
 	Default := { Delay: Cfg.Delay, Color: Cfg.Color, Priority: (Cfg.HasOwnProp("Priority") ? Cfg.Priority : "") }
-	if (Section != "" and Cfg.Sections.Has(StrLower(Section))) {
+	if Cfg.Sections.Has(StrLower(Section)) {
 		Sec := Cfg.Sections[StrLower(Section)]
 		if (Sec.Delay != "") {
 			Default.Delay := Sec.Delay

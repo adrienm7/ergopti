@@ -45,22 +45,22 @@ _PEP_Document() {
 		"is_case_sensitive_strict", true, "priority", 7, "template", true, "enabled", false, "alternatives", ["x", 'y"'], "pick", "random",
 		"action", "run_workflow", "workflow", "w1", "erase_trigger", false)
 	Plain := Map("is_word", false, "auto_expand", false, "is_case_sensitive", false, "final_result", false, "is_case_sensitive_strict", false,
-		"priority", "", "template", false, "enabled", true, "action", "copy", "erase_trigger", true)
+		"priority", "", "template", false, "enabled", true, "alternatives", ["z"], "action", "copy", "erase_trigger", true)
 	Document := Map("sections_order", ["one", "-", "", "gone", "two"], "sections", Map(
 		"one", Map("description", 'First "one"', "entries", [Full, Plain]), "two", Map("entries", [Map()])))
 	Off := ",is_word:false,auto_expand:false,is_case_sensitive:false,final_result:false,is_case_sensitive_strict:false"
 	Rows := '{name:"one",description:"First \"one\"",entries:[{trigger:"a\"b",output:"o\n"' . StrReplace(Off, "false", "true")
 		. ',priority:7,template:true,enabled:false,alternatives:["x","y\""],pick:"random",action:"run_workflow",workflow:"w1",erase_trigger:false},'
-		. '{trigger:"",output:""' . Off . ',action:"copy"}]},{name:"gone",description:"gone",entries:[]},'
+		. '{trigger:"",output:""' . Off . ',alternatives:["z"],action:"copy"}]},{name:"gone",description:"gone",entries:[]},'
 		. '{name:"two",description:"two",entries:[{trigger:"",output:""' . Off . '}]}'
 	Preferences := Map("compact_view", "1", "close_on_add", "1", "default_section", 'se"c')
-	Priority := 50
+	Priority := 50, During := 0
 	Tail := ',platform:"windows",actions:[{value:"a",label:"A\""},{value:"b",label:"B"}],workflows:[],import_detected:["tool"]})'
-	Extra := [_PEP_Preferences(Preferences), [ReadPersonalToml, (Fresh, Source) => Document], [_GetSharedPersonalDefault, () => Priority],
+	Extra := [_PEP_Preferences(Preferences), [ReadPersonalToml, (Fresh, Source) => (AssertTrue(Fresh == false), During ? During.Call() : 0, Document)], [_GetSharedPersonalDefault, () => Priority],
 		[_HsEdWeb_TriggerChar, () => "ù"], [WorkflowsChoices, () => ""], [ImportDetection_PayloadJson, () => '["tool"]'],
 		[GestureHotstringActionChoices, () => [Map("value", "a", "label", 'A"'), Map("value", "b", "label", "B")]]]
 	Body() {
-		global _HsEdWeb_OpenMode, _HsEdWeb_PendingIntentJs, _HsEdWeb_OpeningSource, _HsEdWeb_Gui
+		global _HsEdWeb_OpenMode, _HsEdWeb_PendingIntentJs, _HsEdWeb_OpeningSource, _HsEdWeb_Gui, _HsEdWeb_SessionEpoch
 		_HsEdWeb_OpenMode := "import", _HsEdWeb_PendingIntentJs := '{"kind":"edit"}'
 		AssertEqual("window.initData({sections:[" . Rows . '],trigger_char:"ù",star:"★",compact_view:true,auto_close:true,default_section:"se\"c",'
 			. 'default_priority:50,open_mode:"import",intent:{"kind":"edit"}' . Tail, _HsEdWeb_InitDataJs())
@@ -75,6 +75,10 @@ _PEP_Document() {
 		AssertContains(_HsEdWeb_InitDataJs(), ",default_priority:null,")
 		AssertFalse(_HsEdWeb_OpeningSource == Source, "each document shown has its own consent")
 		; A window that is gone while the file is read gives no consent.
+		Source := _HsEdWeb_OpeningSource, During := () => _HsEdWeb_SessionEpoch += 1
+		_HsEdWeb_InitDataJs()
+		AssertTrue(_HsEdWeb_OpeningSource == Source, "another session began meanwhile")
+		During := 0
 		_HsEdWeb_OpeningSource := false, _HsEdWeb_Gui := 0
 		_HsEdWeb_InitDataJs()
 		AssertTrue(_HsEdWeb_OpeningSource == false)
@@ -160,7 +164,7 @@ _PEP_Save() {
 	Extra := [[_PersonalTomlOpeningSessionCurrent, (Source) => State.Current], [PersonalTomlCommitAndReload, Commit],
 		[ReadPersonalToml, (Fresh) => Map("sections_order", Fresh ? ["old"] : [])], [HS_EnableNewPersonalSections, Enable],
 		[NotifierSend, (Text, Options) => Told.Push("notice " . Text . " " . Options["title"] . " " . Options["level"])],
-		[LoggerStart, (*) => 0], [LoggerInfo, (*) => Told.Push("later")]]
+		[LoggerStart, (*) => Told.Push("start")], [LoggerInfo, (*) => Told.Push("later")]]
 	Order := ["old", "new"], Sections := Map("old", 1)
 	Run(Result := "done", Data := Map("sections_order", Order, "sections", Sections)) {
 		Told.Length := 0, Calls.Length := 0
@@ -171,14 +175,14 @@ _PEP_Save() {
 	Notice := "notice [editor.hotstrings.err_write] [editor.hotstrings.save_error] error"
 	Body() {
 		global _HsEdWeb_OpeningSource := Map()
-		AssertEqual("good;enable new;good", Run(), "the section just created is on")
+		AssertEqual("start;good;enable new;good", Run(), "the section just created is on")
 		Written := Calls[1]
 		AssertEqual("[editor.hotstrings.meta_desc]", Written[1]["meta_description"])
 		AssertTrue(Written[1]["sections_order"] == Order && Written[1]["sections"] == Sections && Written[1].Count == 3)
 		AssertEqual("0|0|0|0|0", _HUI_Join([Written[2], Written[3], Written[4], Written[5], Written[6]]))
 		AssertTrue(Written[8] == _HsEdWeb_OpeningSource, "for the document this window showed")
-		AssertEqual("error;" . _PEP_TOAST() . ";" . Notice, Run(PERSONAL_TOML_COMMIT_FAILED), "the page and the user are told")
-		AssertEqual("later", Run(PERSONAL_TOML_COMMIT_DEFERRED), "a save that waits says nothing yet")
+		AssertEqual("start;error;" . _PEP_TOAST() . ";" . Notice, Run(PERSONAL_TOML_COMMIT_FAILED), "the page and the user are told")
+		AssertEqual("start;later", Run(PERSONAL_TOML_COMMIT_DEFERRED), "a save that waits says nothing yet")
 		Then := Calls[1][7]
 		Told.Length := 0
 		Then.Call("done")
@@ -191,7 +195,7 @@ _PEP_Save() {
 		_HsEdWeb_Save(Map("sections_order", Order, "sections", Sections))
 		AssertEqual(_PEP_TOAST(), _HUI_Join(Told, ";"), "an older window saves nothing and its page says so")
 		State.After := false
-		AssertEqual("", Run(), "closed during the save")
+		AssertEqual("start", Run(), "closed during the save")
 		State.After := true
 		for Data in [5, Map("sections_order", Order), Map("sections", Sections), Map("sections_order", 1, "sections", Sections), Map("sections_order", Order, "sections", 1)]
 			AssertEqual("0", Run("done", Data) . Calls.Length, "a document without its parts is not written")
@@ -200,6 +204,9 @@ _PEP_Save() {
 			Told.Length := 0
 			AssertTrue(_HsEdWeb_EnableAdded(["new"]) == false)
 			AssertEqual(Row[2], _HUI_Join(Told, ";"))
+			Logged := []
+			_HUI_With([[LoggerError, (Tag, Message, Args*) => Logged.Push(_HUI_Join(Args))]], () => _HsEdWeb_EnableAdded(["new"]))
+			AssertEqual("1|" . (Row[1] == "throws" ? "busy" : "refused"), _HUI_Join(Logged, ";"), "the log says why")
 		}
 		State.Enabled := true
 		Told.Length := 0
@@ -252,6 +259,50 @@ _PEP_StoredPreference() {
 }
 Test("personal editor page: a preference is written in the user's configuration (personal-editor-page)", _PEP_StoredPreference)
 
+; Runs Body(Folder) with a folder of its own, and the configuration put back.
+_PEP_WithFolder(Body) {
+	global ConfigurationFile, _SharedDir
+	Saved := [ConfigurationFile, _SharedDir]
+	Folder := A_Temp . "\personal_editor_" . A_ScriptHwnd . "_" . A_TickCount
+	DirCreate(Folder . "\hotstrings\data\catalogue")
+	try Body.Call(Folder)
+	finally {
+		ConfigurationFile := Saved[1], _SharedDir := Saved[2]
+		DirDelete(Folder, true)
+	}
+}
+
+_PEP_ReadPreference() {
+	_PEP_WithFolder(Body)
+	Body(Folder) {
+		global ConfigurationFile
+		ConfigurationFile := Folder . "\config.toml"
+		AssertFalse(_EditorCloseOnAddEnabled(), "off until the user turns it on")
+		FileAppend('[other]`ndefault_section = "x"`n[personal_editor]`nclose_on_add = "1"`ndefault_section = "mine"`n', ConfigurationFile, "UTF-8-RAW")
+		AssertEqual("mine", _EditorPrefGet("default_section", "none"))
+		AssertEqual("none", _EditorPrefGet("compact_view", "none"), "a preference never chosen")
+		AssertTrue(_EditorCloseOnAddEnabled())
+	}
+}
+Test("personal editor page: a preference is read back from the user's configuration (personal-editor-page)", _PEP_ReadPreference)
+
+; The priority the page shows for the user's hotstrings.
+_PEP_DefaultPriority() {
+	_PEP_WithFolder(Body)
+	Body(Folder) {
+		global _SharedDir
+		_SharedDir := Folder
+		File := Folder . "\hotstrings\data\catalogue\priority.json"
+		AssertEqual(HSE_PRIORITY_PERSONAL, _GetSharedPersonalDefault(), "without the shared file, the driver's own")
+		for Text, Expected in Map('{"common":3,"personal":61}', 61, '{"common":3}', HSE_PRIORITY_PERSONAL, "[1]", HSE_PRIORITY_PERSONAL,
+				"{", HSE_PRIORITY_PERSONAL) {
+			FileOpen(File, "w", "UTF-8-RAW").Write(Text)
+			AssertEqual(Expected, _GetSharedPersonalDefault(), Text)
+		}
+	}
+}
+Test("personal editor page: the priority shown is the one every driver shares (personal-editor-page)", _PEP_DefaultPriority)
+
 
 
 
@@ -273,6 +324,10 @@ _PEP_Clipboard() {
 		AssertEqual('window.newEntryClipboard({ok:true,text:"a"})', _HsEdWeb_NewClipboardJs(Map("max_chars", 1)))
 		for Data in [Map("max_chars", 0), Map("max_chars", "3"), Map(), 5]
 			AssertEqual(Refused("invalid_request"), _HsEdWeb_NewClipboardJs(Data))
+		A_Clipboard := "secret", Logged := []
+		_HUI_With([[LoggerDebug, (Tag, Message, Args*) => Logged.Push(_HUI_Join(Args))]],
+			() => (_HsEdWeb_NewClipboardJs(Map()), _HsEdWeb_NewClipboardJs(Map("max_chars", 2)), _HsEdWeb_NewClipboardJs(Map("max_chars", 9))))
+		AssertEqual("invalid_request|too_long", _HUI_Join(Logged), "the log says why a form starts empty, never the text")
 		Told := []
 		_PEP_WithEditor(Told, () => _HsEdWeb_NewClipboard(Map()))
 		AssertEqual(Refused("invalid_request"), _HUI_Join(Told))
@@ -281,8 +336,8 @@ _PEP_Clipboard() {
 Test("personal editor page: a new hotstring gets a clipboard text up to the page's limit (personal-editor-page)", _PEP_Clipboard)
 
 _PEP_Files() {
-	Told := [], Written := [], Source := Map("status", "ok", "content", 'te"xt'), Stored := true
-	Extra := [[Ui_FileSelect, (Args*) => (Written.Push(_HUI_Join(Args)), "D:\out.json")], [FSWrite, (Path, Text) => (Written.Push(Path . "=" . Text), true)],
+	Told := [], Written := [], Source := Map("status", "ok", "content", 'te"xt'), Stored := true, Exported := true
+	Extra := [[Ui_FileSelect, (Args*) => (Written.Push(_HUI_Join(Args)), "D:\out.json")], [FSWrite, (Path, Text) => (Written.Push(Path . "=" . Text), Exported)],
 		[PersonalTomlPath, () => "D:\mine.TOML"], [FSReadWithStatus, (Path) => (Written.Push("read " . Path), Source)],
 		[FSWriteIfUnchanged, (Path, Text, Before) => (Written.Push(Path . "=" . Text . (Before == Source ? "" : " other")), Map("committed", Stored))]]
 	Body() {
@@ -290,7 +345,19 @@ _PEP_Files() {
 		AssertEqual("S16|" . A_MyDocuments . "\_hidden.json|[editor.hotstrings.export]|JSON (*.json)", Written[1], "in the user's documents, asking before overwriting")
 		AssertEqual("D:\out.json={}", Written[2])
 		AssertEqual('good;window.exportResult({ok:true,path:"D:\\out.json"})', _HUI_Join(Told, ";"))
-		for Data in [Map("name", "", "content", "x"), Map("name", 5, "content", "x"), Map("name", "a", "content", 5), 5] {
+		Named := []
+		_HsEdWeb_ExportFile(Map("name", "a/b:c", "content", "{}"), (Name) => (Named.Push(Name), "D:\out.json"))
+		AssertEqual("a_b_c", Named[1], "a name is never a folder")
+		Told.Length := 0, Written.Length := 0
+		_HsEdWeb_ExportFile(Map("name", "a", "content", "{}"), (Name) => "")
+		AssertEqual('window.exportResult({"ok":false,"reason":"cancelled"})', _HUI_Join(Told, ";"), "the user gave up")
+		AssertEqual(0, Written.Length)
+		Told.Length := 0, Exported := false
+		_HsEdWeb_ExportFile(Map("name", "a", "content", "{}"))
+		AssertEqual('error;window.exportResult({"ok":false,"reason":"save_failed"})', _HUI_Join(Told, ";"))
+		Exported := true
+		for Data in [Map("name", "", "content", "x"), Map("name", 5, "content", "x"), Map("name", "a", "content", 5), Map("content", "x"),
+				Map("name", "a"), Map("name", "a", "content", ""), 5] {
 			Told.Length := 0
 			_HsEdWeb_ExportFile(Data)
 			AssertEqual('warned;window.exportResult({"ok":false,"reason":"invalid_request"})', _HUI_Join(Told, ";"))
@@ -309,9 +376,9 @@ _PEP_Files() {
 		AssertEqual("E:\x=drafts", Written[4])
 		Stored := false
 		AssertTrue(_HsEdWeb_StoreWrite(Map("content", "drafts")) == false, "a write that failed says so")
-		for Data in [5, Map("content", 5), Map("content", "")]
+		for Data in [5, Map("content", 5), Map("content", ""), Map("text", "x")]
 			AssertTrue(_HsEdWeb_StoreWrite(Data) == false)
-		AssertEqual("error|warned|warned|warned", _HUI_Join(Told))
+		AssertEqual("error|warned|warned|warned|warned", _HUI_Join(Told))
 	}
 	_PEP_WithEditor(Told, Body, Extra)
 }

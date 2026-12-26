@@ -43,8 +43,7 @@ _EditorPrefGet(Key, Default) {
 	}
 	; Preference keys can be owned by dotted assignments or an inline namespace.
 	Cache := ConfigTomlDecodeSnapshotShared(FSReadStrict(ConfigurationFile)).Cache
-	Val := IniCacheGet(Cache, "personal_editor", Key, "_MISSING_")
-	return (Val == "_MISSING_") ? Default : Val
+	return IniCacheGet(Cache, "personal_editor", Key, Default)
 }
 _EditorPrefSet(Key, Value, WriterFn := 0, NotifyFn := 0) {
 	global ConfigurationFile
@@ -73,17 +72,7 @@ _EditorPrefSet(Key, Value, WriterFn := 0, NotifyFn := 0) {
 ; if the shared file cannot be read.
 _GetSharedPersonalDefault() {
 	global _SharedDir
-	try {
-		if IsSet(_SharedDir) {
-			Path := _SharedDir . "\hotstrings\data\catalogue\priority.json"
-			if FileExist(Path) {
-				Data := JsonParse(FileRead(Path, "UTF-8"))
-				if (Data is Map and Data.Has("personal")) {
-					return Data["personal"]
-				}
-			}
-		}
-	}
+	try return JsonParse(FileRead(_SharedDir . "\hotstrings\data\catalogue\priority.json", "UTF-8"))["personal"]
 	return _HSE_SourcePriority("personal")
 }
 
