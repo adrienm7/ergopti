@@ -28,9 +28,11 @@ public class WindowsTest extends Options {
 
 	/** The first view of this kind that says this. */
 	static <T extends View> T find(View w, Class<T> kind, String says) {
-		CharSequence said = w instanceof EditText ? ((EditText) w).getHint() : w instanceof TextView ? ((TextView) w).getText() : null;
-		if (kind.isInstance(w) && (says.contentEquals("" + said) || says.contentEquals("" + w.getContentDescription())))
-			return kind.cast(w);
+		CharSequence said =
+			w instanceof EditText ? ((EditText) w).getHint() : w instanceof TextView ? ((TextView) w).getText() : null;
+		if (
+			kind.isInstance(w) && (says.contentEquals("" + said) || says.contentEquals("" + w.getContentDescription()))
+		) return kind.cast(w);
 		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
 			T f = find(((ViewGroup) w).getChildAt(i), kind, says);
 			if (f != null) return f;
@@ -169,7 +171,8 @@ public class WindowsTest extends Options {
 			{ "Teinte", "120" },
 			{ "Intensité", "360" },
 			{ "Clarté", "360" },
-		}) find(w, SeekBar.class, s[0]).setProgress(Integer.parseInt(s[1]));
+		})
+			find(w, SeekBar.class, s[0]).setProgress(Integer.parseInt(s[1]));
 		answer(YES);
 		Assert.assertEquals(0xff00ff00, p.getInt("cFn", 0));
 		Assert.assertEquals(0xff00ff00, v.colors.special);

@@ -85,7 +85,11 @@ public class KnownTest extends Bench {
 		for (String theme : new String[] { "custom", "system" }) {
 			Store.prefs(k).edit().putString("theme", theme).putBoolean("gifs", true).putInt("cHot", 0xff00aa00).commit();
 			settle();
-			fr.draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)));
+			fr.draw(
+				new android.graphics.Canvas(
+					android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)
+				)
+			);
 		}
 		k.i.inputType = android.text.InputType.TYPE_CLASS_TEXT;
 		write("bjr★ etait  moi@exemple.fr zor ");
@@ -100,7 +104,11 @@ public class KnownTest extends Bench {
 		k.onStartInput(k.i, false);
 		k.onStartInputView(k.i, false);
 		settle();
-		fr.draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)));
+		fr.draw(
+			new android.graphics.Canvas(
+				android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)
+			)
+		);
 		Reglages a = page();
 		for (int i = Reglages.MENU; i < Reglages.PAGES.length; i++) {
 			a.show(i);

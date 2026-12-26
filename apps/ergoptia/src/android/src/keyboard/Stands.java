@@ -63,7 +63,8 @@ final class Stands extends LinearLayout {
 			tile.addView(t, under);
 			tile.setSelected(on);
 			tile.setContentDescription(Stand.NAMES[i] + (on ? ", choisi" : ""));
-			Ui.tap(tile,
+			Ui.tap(
+				tile,
 				new Act() {
 					void run() {
 						host.chosen(where);
@@ -122,7 +123,8 @@ final class Stands extends LinearLayout {
 			more.setGravity(Gravity.CENTER);
 			more.setMinHeight(Math.round(48 * dp));
 			more.setPadding(2 * in, 0, 2 * in, 0);
-			Ui.tap(more,
+			Ui.tap(
+				more,
 				new Act() {
 					void run() {
 						settings.run();

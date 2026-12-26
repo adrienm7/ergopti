@@ -468,7 +468,8 @@ final class Ui {
 			TextView t = text(names[i], 15, ink, true);
 			t.setGravity(Gravity.CENTER);
 			t.setMinHeight(px(TARGET));
-			Ui.tap(t,
+			Ui.tap(
+				t,
 				new Act() {
 					void run() {
 						mark(r, n);

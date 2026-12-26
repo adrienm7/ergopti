@@ -463,7 +463,12 @@ final class Board {
 		);
 		else {
 			List<Bottom.Cell> after = Bottom.keys(beyond);
-			for (int i = 0; i < Math.min(height, after.size()); i++) b.put(after.get(after.size() - 1 - i), outside, 1, height - 1 - i);
+			for (int i = 0; i < Math.min(height, after.size()); i++) b.put(
+				after.get(after.size() - 1 - i),
+				outside,
+				1,
+				height - 1 - i
+			);
 		}
 		b.width = cols + gap + edge + far;
 		b.rows++;

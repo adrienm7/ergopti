@@ -22,7 +22,8 @@ class Floating extends FrameLayout {
 		dp = getResources().getDisplayMetrics().density;
 		margin = (int) (4 * dp);
 		setContentDescription(close);
-		Ui.tap(this,
+		Ui.tap(
+			this,
 			new OnClickListener() {
 				public void onClick(View v) {
 					close();

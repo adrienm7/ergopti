@@ -50,7 +50,13 @@ public class StoredTest extends Bench {
 		}
 		byte[] scrambled = whole.clone();
 		for (int i = 0; i < 64; i++) scrambled[i] ^= 0x55;
-		for (byte[] bad : new byte[][] { {}, { 1, 2, 3 }, Arrays.copyOf(whole, whole.length / 2), Arrays.copyOf(whole, whole.length - 1), scrambled }) {
+		for (byte[] bad : new byte[][] {
+			{},
+			{ 1, 2, 3 },
+			Arrays.copyOf(whole, whole.length / 2),
+			Arrays.copyOf(whole, whole.length - 1),
+			scrambled,
+		}) {
 			try (FileOutputStream o = new FileOutputStream(prepared())) {
 				o.write(bad);
 			}
@@ -122,12 +128,15 @@ public class StoredTest extends Bench {
 		java.lang.reflect.Field reading = Clavier.class.getDeclaredField("learnedWords");
 		reading.setAccessible(true);
 		Object read = reading.get(k);
-		reading.set(k, new java.util.concurrent.FutureTask<Learned>(() -> null) {
-			@Override
-			public Learned get() {
-				throw new AssertionError("waited for the learned words");
+		reading.set(
+			k,
+			new java.util.concurrent.FutureTask<Learned>(() -> null) {
+				@Override
+				public Learned get() {
+					throw new AssertionError("waited for the learned words");
+				}
 			}
-		});
+		);
 		try {
 			k.onFinishInputView(true);
 			k.onFinishInput();
@@ -169,7 +178,10 @@ public class StoredTest extends Bench {
 	public void physicalSpace() throws Exception {
 		start(1170);
 		quiet();
-		Store.prefs(k).edit().putString("own_ergopti", "{\"Space\":[null,null,null,null],\"KeyJ\":[null,null,null,null]}").commit();
+		Store.prefs(k)
+			.edit()
+			.putString("own_ergopti", "{\"Space\":[null,null,null,null],\"KeyJ\":[null,null,null,null]}")
+			.commit();
 		settle();
 		Assert.assertTrue(k.onKeyDown(62, new KeyEvent(0, 0, 0, 62, 0, 0, 1, 57)));
 		Assert.assertTrue(k.onKeyDown(38, new KeyEvent(0, 0, 0, 38, 0, 0, 1, 36)));

@@ -1804,6 +1804,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-driver-tests.cjs"],
 			"repro": "npm run test:driver-tests"
+		},
+		{
+			"id": "format-java",
+			"ordinal": 1134,
+			"name": "Java files are formatted by their own Prettier in the folders that opted in, and left alone elsewhere",
+			"cmd": "node",
+			"args": ["tools/test/test-format-java.cjs"],
+			"repro": "npm run test:format-java"
 		}
 	]
 }

@@ -105,7 +105,8 @@ final class Chooser extends LinearLayout {
 			t.setGravity(Gravity.CENTER_VERTICAL);
 			t.setPadding(px(14), 0, px(14), 0);
 			t.setBackground(Ui.shape(chip, px(12)));
-			Ui.tap(t,
+			Ui.tap(
+				t,
 				new Act() {
 					void run() {
 						elsewhere.run();
@@ -157,7 +158,8 @@ final class Chooser extends LinearLayout {
 		LayoutParams p = new LayoutParams(-2, -2);
 		p.setMargins(px(4), 0, px(4), 0);
 		to.addView(t, p);
-		Ui.tap(t,
+		Ui.tap(
+			t,
 			new Act() {
 				void run() {
 					prefs.edit().putInt(key, i).apply();

@@ -194,7 +194,9 @@ final class Store {
 		String s = new String(file, "UTF-8");
 		JSONObject o = s.trim().startsWith("{") ? json(s) : Keylayout.read(file);
 		String id = id(o.getString("name"));
-		if (Layout.parse(id, o.toString()).rows.size() < LEAST) throw new IOException("Moins de " + LEAST + " touches lues");
+		if (Layout.parse(id, o.toString()).rows.size() < LEAST) throw new IOException(
+			"Moins de " + LEAST + " touches lues"
+		);
 		write(new java.io.File(imported(c), id + ".json"), o.toString());
 		return id;
 	}

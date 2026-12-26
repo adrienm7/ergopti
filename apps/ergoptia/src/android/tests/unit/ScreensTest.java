@@ -62,7 +62,12 @@ public class ScreensTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-port-480dpi")
 	public void folding() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).putBoolean("words_en", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.commit();
 		settle();
 		v.shift = 0;
 		chars("un");
