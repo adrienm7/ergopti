@@ -196,6 +196,7 @@ public class Clavier
 		if (changed) view.rebuild();
 		changed = false;
 		fond.refresh(view.colors.back);
+		frame.setBackgroundColor(view.colors.back);
 		words.keys(view.neighbours());
 		auto();
 		tips();
@@ -209,6 +210,15 @@ public class Clavier
 		// The keys wrote in a page of the former view: they go back to the application.
 		list = null;
 		typing = null;
+		if (android.os.Build.VERSION.SDK_INT >= 30) frame.setOnApplyWindowInsetsListener(
+			new View.OnApplyWindowInsetsListener() {
+				@Override
+				public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets w) {
+					((Frame) v).clear(w.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom);
+					return w;
+				}
+			}
+		);
 		fond = new Fond(this);
 		frame.addView(
 			fond,
@@ -1766,18 +1776,26 @@ public class Clavier
 	/** Everything has the height of the keys, or a background would fill the screen. */
 	static final class Frame extends FrameLayout {
 
-		/** What a search shows above the keys. */
-		private int above;
+		/** What a search shows above the keys, and what the bar of Android covers below them. */
+		private int above, below;
 
 		Frame(android.content.Context c) {
 			super(c);
+		}
+
+		/** Leaves the keys above the bar of Android, when Android lets the keyboard reach under it. */
+		void clear(int bar) {
+			if (bar == below) return;
+			below = bar;
+			setPadding(0, 0, 0, bar);
+			requestLayout();
 		}
 
 		@Override
 		protected void onMeasure(int w, int h) {
 			View keys = getChildAt(1);
 			keys.measure(w, h);
-			super.onMeasure(w, MeasureSpec.makeMeasureSpec(keys.getMeasuredHeight() + above, MeasureSpec.EXACTLY));
+			super.onMeasure(w, MeasureSpec.makeMeasureSpec(keys.getMeasuredHeight() + above + below, MeasureSpec.EXACTLY));
 		}
 	}
 
