@@ -14,6 +14,7 @@ local M = {}
 local Json = require("core.text.engine.json")
 local Library = require("shortcuts.engine.keep_awake.library")
 local Menu = require("shortcuts.engine.keep_awake.menu")
+local Store = require("tests.lua.shortcuts.keep_awake_memory_store")
 
 local INDEX = "/cfg|auto_click|presets.json"
 
@@ -28,16 +29,8 @@ end
 local function world(shared, saved)
 	local w = { files = {}, logs = {}, ensured = {}, writes = 0, reads = 0, problems = {}, clicks = 0 }
 	w.files[INDEX] = saved
-	w.ports = {
-		os_name = "linux", separator = "|",
-		read_shared = function(relative)
-			local handle = assert(io.open(shared(relative), "rb"))
-			local text = handle:read("*a")
-			handle:close()
-			return assert(Json.decode(text))
-		end,
-		config_dir = function() return "/cfg" end,
-		exists = function(path) return w.files[path] ~= nil end,
+	w.ports = Store.ports(shared, w, {
+		separator = "|",
 		read = function(path) w.reads = w.reads + 1; return w.files[path] or nil end,
 		ensure_dirs = function(folder, images)
 			w.ensured[#w.ensured + 1] = folder .. " " .. images
@@ -48,13 +41,12 @@ local function world(shared, saved)
 			w.writes, w.files[path] = w.writes + 1, text
 			return true
 		end,
-		encode = Json.encode, decode = Json.decode,
 		text = function(key) return "<" .. key .. ">" end,
 		log = function(level, message, ...) w.logs[#w.logs + 1] = level .. " " .. string.format(message, ...) end,
 		unavailable_reason = function() return w.unavailable end,
 		problems = function() return w.problems end,
 		clicks = function() return w.clicks end,
-	}
+	})
 	w.library = Library.new(w.ports)
 	--- The logs of one level.
 	function w.logged(level)
