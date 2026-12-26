@@ -37,6 +37,7 @@ public class Clavier
 		Gifs.Host,
 		Dictee.Host,
 		Lecture.Host,
+		Stage.Host,
 		SharedPreferences.OnSharedPreferenceChangeListener
 {
 
@@ -44,6 +45,7 @@ public class Clavier
 	private KeyboardView view;
 	private Fond fond;
 	private Frame frame;
+	private Stage stage;
 	private View list;
 	/** The text of the page, when the keys write there instead of in the application. */
 	private PageInput typing;
@@ -192,7 +194,10 @@ public class Clavier
 	private void refresh() {
 		load();
 		view.requestLayout();
-		if (changed) view.rebuild();
+		if (changed) {
+			view.rebuild();
+			if (stage != null) stage.refresh();
+		}
 		changed = false;
 		fond.refresh(view.colors.back);
 		words.keys(view.neighbours());
@@ -236,6 +241,51 @@ public class Clavier
 	@Override
 	public boolean onInlineSuggestionsResponse(android.view.inputmethod.InlineSuggestionsResponse r) {
 		return autofills != null && autofills.show(r, frame, view.colors, view.bar);
+	}
+
+	@Override
+	public void setInputView(View v) {
+		super.setInputView(stage = new Stage(this, v, view, this));
+	}
+
+	@Override
+	public void onComputeInsets(Insets o) {
+		super.onComputeInsets(o);
+		if (stage != null) stage.insets(o);
+	}
+
+	@Override
+	public void resized() {
+		words.keys(view.neighbours());
+	}
+
+	/** The places of the keyboard, over the keys. */
+	@Override
+	public void stands() {
+		// Before Android has shown the keyboard there is nothing to place.
+		if (stage == null) return;
+		view.stop();
+		boolean open = list instanceof Stands.Over;
+		closeList();
+		if (open) return;
+		final Stand now = stage.stand();
+		list = new Stands.Over(
+			this,
+			view.colors,
+			now,
+			new Stands.Host() {
+				public void chosen(String where) {
+					closeList();
+					now.use(where);
+				}
+			},
+			new Runnable() {
+				public void run() {
+					page(Reglages.SIZE);
+				}
+			}
+		);
+		over();
 	}
 
 	@Override
@@ -694,6 +744,7 @@ public class Clavier
 		if (c == null) return;
 		last = null;
 		if (i == 7) act("hands");
+		else if (i == 10) stands();
 		else if (i == 8) emojis();
 		else if (i == 9) gifs();
 		else if (i == 4) clips();
@@ -744,6 +795,7 @@ public class Clavier
 		else if (a.equals("clips")) clips();
 		else if (a.equals("speak")) speak();
 		else if (a.equals("voice")) voice();
+		else if (a.equals("stand")) stands();
 		else if (a.equals("hands")) {
 			SharedPreferences p = Store.prefs(this);
 			(Mode.now(p, true) == Mode.WHOLE ? Mode.SPLIT : Mode.WHOLE).use(p);

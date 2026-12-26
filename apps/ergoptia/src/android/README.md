@@ -10,6 +10,8 @@ types with any layout of the repository's library and expands the shipped hotstr
   `Backup` (export and import of the settings).
 - `Palette`: every color, derived from an accent and a neutral; `Gestes`: the gestures of
   several fingers; `Spoken`: the keys for a screen reader.
+- `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
+  the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - `Emojis`: the page of emojis, with `EmojiRows` (the list), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search) and `EmojiUses`
   (the most used ones, whose counts fade by half in two weeks).
 - `ClipPage`: the page of copied texts, with `ClipRows` and `ClipCell` (its three styles), `ClipChips` and
@@ -22,11 +24,11 @@ types with any layout of the repository's library and expands the shipped hotstr
 - `tools/make-assets.mjs` writes the layouts and hotstrings from the shared data;
   `tools/build-apk.cjs` builds and signs the APK.
 - `tests/unit/EngineCheck.java` compares the engine with the web engine and lays out
-  every layout; `KeyboardTest.java` runs the keyboard under Robolectric.
+  every layout; `KeyboardTest.java` and the other `*Test.java` run the keyboard under Robolectric.
 
 ## Build and test
 
-`npm run test:android` builds the app with a throwaway key, runs both suites over that
+`npm run test:android` builds the app with a throwaway key, runs every suite over that
 build and holds their coverage to `tests/coverage.json`, which only rises
 (`npm run test:android -- --raise`). It needs the Ubuntu packages listed in
 `tools/lib/android-app.cjs` and a JDK 17; `tools/libraries.cjs` downloads the locked
