@@ -717,7 +717,10 @@ function M.init(opts)
 	local sqlite_opened = open_called and open_result == true
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
-	DeviceLedger.reset(SqliteWriter)
+	DeviceLedger.reset(SqliteWriter, function()
+		_maintenance.purges = _maintenance.purges + 1
+		return M.clear_cache() and _maintenance.sweep()
+	end)
 	local identity = nil
 	if sqlite_opened then
 		local resolved, identity_or_reason = pcall(DeviceLedger.resolve, hostname, options.metrics_dir)

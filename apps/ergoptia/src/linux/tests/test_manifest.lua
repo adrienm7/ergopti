@@ -752,6 +752,7 @@ local MODULES = {
 	"tests.unit.platform.focus.atspi.test_state_round_trips",
 	"tests.unit.platform.focus.atspi.test_text_automation_status",
 	"tests.unit.metrics.engine.privacy.test_paused_driver_records_no_keys",
+	"tests.unit.metrics.engine.privacy.test_purge_imported",
 	"tests.unit.metrics.engine.privacy.test_purge_unwritten",
 	"tests.unit.metrics.engine.privacy.test_left_files",
 	"tests.unit.metrics.engine.privacy.test_metrics_off_writes_nothing",

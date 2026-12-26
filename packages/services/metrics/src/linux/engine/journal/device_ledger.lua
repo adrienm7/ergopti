@@ -41,6 +41,12 @@ local _state = { exporter = nil, refusal = nil, saw_migration = false, pending =
 --- The metrics database the keystats module opened (metrics.engine.journal.sqlite_writer).
 local _store = nil
 
+--- Removes the collector's saved copies of the statistics (reset gives it).
+local _on_purge = nil
+
+--- The meta row counting the purges whose saved copies are gone.
+local SWEPT_KEY = "purges_swept"
+
 
 
 
@@ -53,8 +59,9 @@ local _store = nil
 
 --- Takes the store just opened, and forgets the ledger of the former one.
 --- @param store table metrics.engine.journal.sqlite_writer, as keystats.lua holds it.
-function M.reset(store)
-	_store = store
+--- @param on_purge fun():boolean|nil Removes the saved copies after a purge.
+function M.reset(store, on_purge)
+	_store, _on_purge = store, on_purge
 	_state.exporter, _state.refusal, _state.retry_at = nil, nil, nil
 	VaultPass.reset()
 end
@@ -205,6 +212,18 @@ local function export_step()
 	end
 end
 
+--- A purge asked on another computer reaches this store through its ledger,
+--- and the copies saved beside it must go too. Each purge removes them once, and
+--- again at the next scan or start while one refuses to go.
+local function forget_purged()
+	if not _on_purge then return end
+	local rows = _store.query_rows(string.format("SELECT count(*) FROM events_system WHERE action='%s';",
+		require("metrics.engine.maintenance").TOMBSTONE_ACTION))
+	local count = rows and tonumber(rows[1])
+	if not count or count == 0 or _store.get_meta(SWEPT_KEY) == tostring(count) then return end
+	if _on_purge() then _store.set_meta(SWEPT_KEY, count) end
+end
+
 --- Imports the next bounded slice of the other devices' ledgers. Runs only
 --- while the keyboard is quiet and once this device's own export is idle; while
 --- every device is caught up it rescans every ledger_import_interval_ms (a scan
@@ -219,6 +238,7 @@ local function import_step()
 	local now = Monotonic.now_ms()
 	if now < _state.import_after then return end
 	local status = _state.importer:step()
+	forget_purged()
 	_state.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ledger_import_interval_ms")
 end
 
