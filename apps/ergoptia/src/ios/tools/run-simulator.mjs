@@ -38,8 +38,8 @@ const MAX_OUTPUT = 1 << 28;
 /** The end of the keyboard's log is enough to see how it stopped. */
 const LOG_LINES = 1500;
 const MINUTE = 60_000;
-/** The longest each step may last, some twice what a hosted Intel Mac took. */
-const LIMITS = { command: 3 * MINUTE, boot: 15 * MINUTE, build: 10 * MINUTE, tests: 22 * MINUTE };
+/** The longest each step may last: a hosted Intel Mac took 75 s, then over 180 s, to install the app. */
+const LIMITS = { command: 8 * MINUTE, boot: 15 * MINUTE, build: 10 * MINUTE, tests: 22 * MINUTE };
 /** When the screen is pictured after the app asked for the keyboard, in seconds. */
 const OPENING = [15, 45, 90];
 /** The identifier of the app, as make-project.mjs gave it to the project. */
