@@ -1582,6 +1582,27 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "the only flow passed here is the current one, which vision_current() just verified"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "_runtime_closed or _scope_owner",
+			"replacement": "false",
+			"reason": "start_live() is only reached from toggle_live() and set_live(), which test the same two flags just before with no foreign code in between"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "start_live() is only reached from toggle_live() and set_live(), which test the same two flags just before with no foreign code in between"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "start_live() is only reached from toggle_live() and set_live(), which test the same two flags just before with no foreign code in between"
 		}
 	]
 }
