@@ -791,6 +791,55 @@
 			"reason": "With the seen buffer cleared, the next typed call resets the count before reading it."
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/tap_copy.lua",
+			"source": "generation = 0, stats = M.empty_stats() }, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only compared for equality: the first generation is never observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/tap_copy.lua",
+			"source": "ports.defer(\"tap copy missing\", function()",
+			"original": "\"tap copy missing\"",
+			"replacement": "\"\"",
+			"reason": "Names the deferred job in logs only; nothing branches on it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/tap_copy.lua",
+			"source": "self.ports.defer(\"tap copy wait\", function()",
+			"original": "\"tap copy wait\"",
+			"replacement": "\"\"",
+			"reason": "Names the deferred job in logs only; nothing branches on it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/tap_copy.lua",
+			"source": "ports.defer(\"tap copy check\", function()",
+			"original": "\"tap copy check\"",
+			"replacement": "\"\"",
+			"reason": "Names the deferred job in logs only; nothing branches on it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/tap_copy.lua",
+			"source": "if type(ports.capture_destination) == \"function\" then",
+			"original": "type(ports.capture_destination) == \"function\"",
+			"replacement": "true",
+			"reason": "A missing capture function makes pcall fail, leaving the destination nil either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/tap_copy.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality, and stop changes it either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/tap_copy.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality, so the step size is not observable."
+		},
+		{
 			"file": "{hotstrings}/src/macos/adapters/editor_selection.lua",
 			"source": "return not (ok and type(data) == \"string\" and data:find(LINE_COPY.mark, 1, true) ~= nil)",
 			"original": "true",
