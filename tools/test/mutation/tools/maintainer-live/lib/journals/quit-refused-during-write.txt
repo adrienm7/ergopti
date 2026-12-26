@@ -1,0 +1,16 @@
+# Sent to the driver by quit-refused-during-write
+quit: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+quit: start
+quit: run lease_hold
+quit: run click ["re:Quit$"]
+quit: run info
+quit: run lease_release
+quit: run pump ["1000"]
+quit: run info
+quit: run click ["re:Quit$"] t=20000 {"followReload":true}
+quit2: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+quit2: start
+quit2: run lease_hold
+quit2: run click ["re:Quit$"]
+sleep 1000
+quit2: run lease_release [] t=20000 {"followReload":true}
