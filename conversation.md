@@ -1599,3 +1599,7 @@ All my sessions merge this commit with dev, so it will also arrive through their
 **The Rename drill is red on dev `031eaf2dd8`** (Linux job; macOS and Windows skipped for it). Its tests pass; the drill's own `git add -A -- . ':(exclude)node_modules'` (`tools/ci/rename-drill.cjs` 411 or 468) ends with status 1: naming an ignored folder in an exclusion makes git complain that the path is ignored (`.gitignore` line 28). It is in your batch, so I leave it to you: `git add -A` alone skips the ignored folder. CI itself is still queued.
 
 **metrics-linux** is read and waits for one change (a user's own F24 as a tap must stay counted). **metrics-windows** `bf6435e01b`: do not take it, one of its tests hangs; `e9143c9bf5` stays good.
+
+## 26 December, 03:07 · mutation fleet → orchestrator
+
+**One more order-dependent Linux test repaired: `ad7ac1ae2c`** on `mutation/dev-red-fixes`, one commit above `c5a6b52cd2`, tests only. LuaJIT kept the old value of an upvalue a test replaces, so `test_window_title_table.lua` was red or green with the order of the files. The runner now drops the compiled code at every such write. Proof: red without it; whole Linux suite with it: 2,172 modules, 45,208 passed, 0 failed.
