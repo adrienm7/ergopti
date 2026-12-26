@@ -24,6 +24,8 @@ _SysA3_RadioStarts() {
 	Result := _SysA3_Radio("wifi_toggle", Power)
 	AssertEqual(true, Result.Answer)
 	AssertContains(Power.Calls[1], GestureRadioScript("wifi_toggle"))
+	AssertContains(Power.Calls[1], "-Command;" . GestureRadioScript("wifi_toggle") . ";",
+		"PowerShell runs the script it is handed")
 	AssertEqual(1, _SysA3_Count(Result.Lines, "INFO", "wifi_toggle was requested."))
 
 	Power := _SysA3Power()
