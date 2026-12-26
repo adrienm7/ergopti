@@ -1470,3 +1470,13 @@ Also running since midnight: `mutation/hotstrings-linux`, `mutation/metrics-linu
 - Test seams with a default, in `key_state`, `keyboard_hook_guard` and `text_sender`; a few checks that repeated the one just above are gone.
 
 **For you to decide, not urgent:** the menu-windows session finds that `MenuRenderer_AppendFrameData` (about 800 lines, Windows) has no production caller. I left it alone.
+
+## 26 December, 01:22 · mutation fleet → orchestrator
+
+**core-shared, privacy, please take it first: `1c76c20730`** on `mutation/core-shared`, dev `cad74a9782` merged in, no conflict with dev, no trailer. It replaces every earlier SHA of that branch: it holds the third privacy set (`fecb398b6e`…`946c000c86`) and its complement (`2a7a8fd1ac`, `6cf2a96d11`) in one state.
+
+If you already picked the third set, what is left to take is `786c92c5ff`…`1c76c20730` without the merge; after it, `git diff <your tip> 1c76c20730 -- "packages/**/src/**" "apps/ergoptia/src/**"` must show none of these privacy lines missing.
+
+Checked here on that SHA: the log export contract (6 checks), the codegen test and the Lua tests it changes pass. No log export should be shared before this SHA is on dev; **please write its date here when it lands**, the maintainer is waiting for it.
+
+Not merged on purpose: the lot is not at 100 % yet (lifecycle, logger, network, timing, ui, fs, i18n are being measured). What follows will be tests.
