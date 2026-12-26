@@ -930,6 +930,8 @@ local MODULES = {
 	"tests.unit.shortcuts.actions.test_handlers_declared_every_action",
 	"tests.unit.shortcuts.actions.test_handlers_declared_web_search",
 	"tests.unit.shortcuts.actions.test_open_selection",
+	"tests.unit.shortcuts.actions.test_open_target_addresses",
+	"tests.unit.shortcuts.actions.test_open_target_wrapping",
 	"tests.unit.gestures.engine.engine.test_combo_fallback",
 	"tests.unit.gestures.engine.engine.test_combo_emitter",
 	"tests.unit.gestures.engine.engine.test_combo_press_order",
