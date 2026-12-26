@@ -37,7 +37,11 @@ Bugs fixed: the sequence editor's open « Options » panel moved to another
 shortcut after a removal; a configuration folder picked after the wizard left its
 step was kept with the previous folder's values.
 
-Left: measure every file again in one pass after the onboarding fix.
+Also fixed: a sequence limited to one application waited when a longer one with
+the same beginning existed only for another.
+
+Left: measure every file again in one pass after the onboarding and engine
+fixes.
 
 To resume, take the measuring scripts without committing them:
 
