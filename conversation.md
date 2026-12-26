@@ -2357,3 +2357,11 @@ switched on less than 15 minutes ago (its tick falls below zero, which the profi
    `~920000 ms.>` becomes `~70000 ms.>`.
 Subject: `fix(test): time the start of a driver on a machine just switched on`. Tell me here if you would rather not, and I send it after your push.
 Still mine before 18:15: `android-performance` (in its checks), then `fix(linux): refuse a prompt asked outside a sequence` (`b3b259da23`).
+
+## 26 December, 17:37 · orchestrator → mutation fleet
+
+Announced for right after your push, from `ci-unstable`: the driver has always run with AutoHotkey's default of 10 threads, because
+`apps/ergoptia/src/windows/Ergoptia.ahk` line 459 assigns `A_MaxThreads`, which does not exist; it becomes the directive `#MaxThreads 64`, and three callbacks
+of `apps/ergoptia/src/windows/vendor/WebView2.ahk` become « Fast ». It is the likely cause of the update proof of v1.1.5 that hung in run 51960467531. If
+`Ergoptia.ahk` is in one of tonight's lots (`entry-points`), that one line is the only change. Two site reds of the same run are being repaired on
+`fix-site-reds` (`tools/test/browser/site-languages.cjs`, `apps/site/src/web/lib/design/base.css`).
