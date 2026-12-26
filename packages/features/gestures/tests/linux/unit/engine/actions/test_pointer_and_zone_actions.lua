@@ -13,16 +13,19 @@ local Zones = require("shortcuts.engine.actions.window_zones")
 
 helpers.describe("pointer actions (pointer-and-zones)", function()
 	helpers.it("each action clicks its button that many times, or turns the wheel its way", function()
-		helpers.assert_eq(Pointer.ACTIONS, {
-			left_click = { button = "left", count = 1 },
-			middle_click = { button = "middle", count = 1 },
-			right_click = { button = "right", count = 1 },
-			double_click = { button = "left", count = 2 },
-			scroll_up = { wheel = "up" },
-			scroll_down = { wheel = "down" },
-			scroll_left = { wheel = "left" },
-			scroll_right = { wheel = "right" },
-		})
+		local done, count = {}, 0
+		for name, action in pairs(Pointer.ACTIONS) do
+			count = count + 1
+			done[name] = action.wheel and ("wheel " .. action.wheel) or (action.button .. " x" .. action.count)
+		end
+		helpers.assert_eq(count, 8)
+		helpers.assert_eq(done.left_click, "left x1")
+		helpers.assert_eq(done.middle_click, "middle x1")
+		helpers.assert_eq(done.right_click, "right x1")
+		helpers.assert_eq(done.double_click, "left x2")
+		for _, direction in ipairs({ "up", "down", "left", "right" }) do
+			helpers.assert_eq(done["scroll_" .. direction], "wheel " .. direction)
+		end
 	end)
 end)
 
