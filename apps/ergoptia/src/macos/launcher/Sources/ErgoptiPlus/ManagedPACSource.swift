@@ -8,7 +8,7 @@ import Security
 /// Shared source rules apply before a PAC enters the public CFNetwork runtime.
 enum ManagedPACSource {
 	enum Refusal: Error { case policy, location, decoding, size, status, redirect, authentication, deadline }
-	fileprivate enum Hop { case source(Data), redirect(URL) }
+	enum Hop { case source(Data), redirect(URL) }
 
 	struct Authority: Equatable {
 		let scheme: String
@@ -88,7 +88,7 @@ enum ManagedPACSource {
 		return !retained.isEmpty
 	}
 
-	fileprivate static func retain(_ owner: ManagedPACSourceOwner) -> Bool {
+	static func retain(_ owner: ManagedPACSourceOwner) -> Bool {
 		gate.lock()
 		defer { gate.unlock() }
 		guard retained.isEmpty else { return false }
@@ -96,7 +96,7 @@ enum ManagedPACSource {
 		return true
 	}
 
-	fileprivate static func retire(_ owner: ManagedPACSourceOwner) {
+	static func retire(_ owner: ManagedPACSourceOwner) {
 		gate.lock()
 		defer { gate.unlock() }
 		retained.removeValue(forKey: ObjectIdentifier(owner))
@@ -129,7 +129,7 @@ enum ManagedPACSource {
 
 /// Delegate callbacks use one serial queue. Invalidation is the physical
 /// publication fence; the outer private worker contains any unsettled debt.
-private final class ManagedPACSourceOwner: NSObject, URLSessionDataDelegate {
+final class ManagedPACSourceOwner: NSObject, URLSessionDataDelegate {
 	private let initial: ManagedPACSource.Authority
 	private let deadline: TimeInterval
 	private let certificates: [SecCertificate]
@@ -139,9 +139,10 @@ private final class ManagedPACSourceOwner: NSObject, URLSessionDataDelegate {
 	private var invalidated = false
 	private var acceptedResponse = false
 	private var body = Data()
-	private var nextURL: URL?
+	private(set) var nextURL: URL?
 	private var redirectCancellation = false
-	private var current: URL?
+	/// The address this session reads.
+	var current: URL?
 	private var session: URLSession?
 	private var task: URLSessionDataTask?
 
@@ -263,7 +264,8 @@ private final class ManagedPACSourceOwner: NSObject, URLSessionDataDelegate {
 		completionHandler(nil)
 	}
 
-	private func answer(_ challenge: URLAuthenticationChallenge,
+	/// The session's own account goes to the server the configuration names, once, and to nobody else.
+	func answer(_ challenge: URLAuthenticationChallenge,
 		completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
 		guard active(), !challenge.protectionSpace.isProxy() else {
 			refuse(.authentication)
