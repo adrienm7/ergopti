@@ -119,7 +119,6 @@ final class Keylayout {
 				if (!dead.has(e.getKey())) dead.put(e.getKey(), new JSONObject());
 				if (!dead.getJSONObject(e.getKey()).has(" ")) dead.getJSONObject(e.getKey()).put(" ", e.getValue());
 			}
-		if (rows.length() < 20) throw new IOException("Moins de 20 touches lues");
 		String name = root.getAttribute("name");
 		return new JSONObject()
 			.put("name", name.isEmpty() ? "Sans nom" : name)
