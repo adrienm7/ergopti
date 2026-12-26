@@ -60,4 +60,5 @@ return {
 	"tests.unit.shortcuts.slots.test_physical_admission",
 	"tests.unit.shortcuts.slots.test_slot_identity",
 	"tests.unit.shortcuts.slots.test_slot_owners",
+	"tests.unit.shortcuts.slots.test_small_owners",
 }
