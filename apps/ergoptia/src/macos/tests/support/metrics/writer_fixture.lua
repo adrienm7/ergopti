@@ -50,17 +50,19 @@ local function database(world)
 	return db
 end
 
---- @param options table { refuse, rows, deps = false to skip init }
---- @param body function Receives the writer and the world { sql, logs, cipher, opened }.
+--- @param options table { refuse, rows, deps = false to skip init,
+---   database = function(path, world) replacing the scripted one, configure = function(db),
+---   attributes = function(path), device = the device object }
+--- @param body function Receives the writer and the world { sql, logs, cipher, opened, path }.
 function M.run(options, body)
 	helpers.with_stub_scope(SLOTS, function()
 		local world = { sql = {}, logs = {}, opened = {}, refuse = options.refuse or {}, rows = options.rows or {},
-			cipher = {} }
+			cipher = {}, path = options.path or "/virtual/db.sqlite" }
 		helpers.load_with_stubs("core.logger.engine.logger")
 		local logger = helpers.make_logger_stub()
-		for _, level in ipairs({ "warn", "error" }) do
-			logger[level] = function(_, message, ...)
-				world.logs[#world.logs + 1] = { level = level, text = string.format(message, ...) }
+		for _, level in ipairs({ "start", "success", "info", "warn", "error" }) do
+			logger[level] = function(tag, message, ...)
+				world.logs[#world.logs + 1] = { level = level, tag = tag, text = string.format(message, ...) }
 			end
 		end
 		package.loaded["core.logger.engine.logger"] = logger
@@ -69,16 +71,19 @@ function M.run(options, body)
 		world.cipher.encrypt = function(_, _, text) return text end
 		package.loaded["metrics.engine.privacy.text_cipher"] = world.cipher
 		local writer = helpers.load_with_stubs("metrics.engine.journal.sqlite_writer", {
-			fs = { attributes = function() return { mode = "file" } end },
-			sqlite3 = { OK = 0, open = function()
-				world.opened[#world.opened + 1] = database(world)
-				return world.opened[#world.opened]
+			fs = { attributes = options.attributes or function() return { mode = "file" } end },
+			sqlite3 = { OK = 0, open = function(path)
+				if options.database then return options.database(path, world) end
+				local db = database(world)
+				if options.configure then options.configure(db) end
+				world.opened[#world.opened + 1] = db
+				return db
 			end },
 		})
 		if options.deps ~= false then
-			writer.init({ paths = { sqlite_path = "/virtual/db.sqlite" },
-				device_obj = { device_id = M.DEVICE, name = "n", os = "darwin", host_signature = "s",
-					created_at = "c" },
+			writer.init({ paths = { sqlite_path = world.path },
+				device_obj = options.device or { device_id = M.DEVICE, name = "n", os = "darwin",
+					os_version = "14", host_signature = "s", created_at = "c" },
 				device_id = M.DEVICE })
 		end
 		body(writer, world)
