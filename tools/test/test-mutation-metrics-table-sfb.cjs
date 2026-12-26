@@ -28,7 +28,7 @@ function sfb(totals, pairs = {}, presses = {}) {
 const pair = (partner_kc, count) => ({ partner_kc, count });
 const COLUMNS = ['sfb_pairs_col_pair', 'sfb_pairs_col_count', 'sfb_pairs_col_share_key'];
 COLUMNS.push('sfb_pairs_col_rate', 'sfb_pairs_col_share_total');
-const head = () => `${COLUMNS.map((key) => t(`ui_typing.${key}`)).join(' | ')} |`;
+const head = () => `${COLUMNS.map((key) => t(['ui_typing', key].join('.'))).join(' | ')} |`;
 const NONE = '— | — | — | — |';
 
 // E (14) shares the middle finger with D, X, 3 and F3.
