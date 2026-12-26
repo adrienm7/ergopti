@@ -2588,6 +2588,174 @@
 			"original": "IsSet(RetiredController)",
 			"replacement": "(true)",
 			"reason": "`try RetiredController.Close()` swallows the unset-variable error the guard avoids."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"backend\",                    \"ollama\",",
+			"original": "\"ollama\"",
+			"replacement": "\"\"",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"ollama_port\",                0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"profile_id\",                 \"basic\",",
+			"original": "\"basic\"",
+			"replacement": "\"\"",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"n_predictions\",              3,",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.MIN_WORDS,                  3,",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.MAX_WORDS,                  15,",
+			"original": "15",
+			"replacement": "16",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.DEBOUNCE_MS,                500,",
+			"original": "500",
+			"replacement": "501",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"ctx_chars\",                  500,",
+			"original": "500",
+			"replacement": "501",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"temperature\",                \"0.10\",",
+			"original": "\"0.10\"",
+			"replacement": "\"\"",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.INSTANT_ON_WORD_END,        true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.AFTER_HOTSTRING,            true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.RESET_ON_NAV,               true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"disable_url_bars\",           false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"disable_password_fields\",    false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.SHOW_INFO_BAR,              true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"streaming\",                  true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"show_all_at_once\",           true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.PRED_INDENT,                0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.AUTO_RAISE_TEMP,            true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.NAV_MODIFIERS,              \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.VAL_MODIFIERS,              \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "\"bridge_pending\",             false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "bridge_pending is never read by production code (only this initialiser and an assignment of false in actions.ahk), so its value changes no behaviour."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "global _LLM_Menu_InTray  := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Initial value never read before it is overwritten: the only production caller of LLM_Menu_Init (_MI_StageLlm, menu/ui/builder/menu_init.ahk) assigns _LLM_Menu_InTray := false immediately before the call; any earlier reader only logs it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
+			"source": "ConfigLeaf.MIN_REQUEST_INTERVAL_MS,    300,",
+			"original": "300",
+			"replacement": "301",
+			"reason": "A placeholder LLM_Menu_ApplySharedDefaults overwrites with the shared llm_min_request_interval_ms before anything reads it."
 		}
 	]
 }
