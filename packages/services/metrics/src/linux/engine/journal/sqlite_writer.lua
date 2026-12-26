@@ -392,37 +392,25 @@ local function _read_media_resource(relative)
 	return body
 end
 
---- Reads, in one sqlite3 process, the two facts an open checks before writing:
---- the raw tables that lack utc_offset_min and the device registry's DDL. Each
---- sqlite3 query is a shell and a process (about 4 ms of boot), and neither
---- read depends on the other's upgrade: the registry rebuild touches devices
---- alone, never a raw table. The missing tables come first, one known name
---- per line, so the DDL is the exact remainder (multiline, as sqlite_master
---- keeps it) and can never be mistaken for one of them.
---- @return table|nil missing Raw table names without the column, nil when the read failed.
---- @return string|nil devices_sql The registry DDL as the CLI prints it, "" when absent.
-local function _read_open_probe()
-	local UtcOffsetColumn = require("metrics.engine.utc_offset_column")
-	local output = _query_output(UtcOffsetColumn.missing_query()
-		.. "\nSELECT sql FROM sqlite_master WHERE type='table' AND name='devices';")
-	if output == nil then return nil, nil end
-	local known = {}
-	for _, name in ipairs(UtcOffsetColumn.TABLES) do known[name] = true end
-	local missing, position = {}, 1
-	while true do
-		local line, after = output:match("^([^\n]*)\n()", position)
-		if not line or not known[line] then break end
-		missing[#missing + 1] = line
-		position = after
+--- Runs the canonical schema. Every statement in it is conditional, so it also
+--- completes a schema that a kill, a power cut or a full disk stopped half way.
+--- @param schema string The canonical schema.sql text.
+--- @return boolean True once every statement ran.
+local function _bootstrap(schema)
+	Logger.start(LOG, "Bootstrapping schema into %s…", _db_path)
+	if not _exec(schema) then
+		Logger.error(LOG, "Schema execution failed.")
+		return false
 	end
-	return missing, output:sub(position)
+	Logger.success(LOG, "Schema bootstrapped.")
+	return true
 end
 
 --- Adds utc_offset_min to the raw tables of a store created before it (maintainer
 --- decision KMD-1 of 11 November 2026) and retires the purge triggers written
 --- before it, in one transaction; _ensure_media_schema, next in the same open,
 --- creates the current triggers. A fresh store has the column from schema.sql.
---- @param missing table Raw table names without the column, from _read_open_probe.
+--- @param missing table Raw table names without the column, from OpenProbe.read.
 --- @return boolean True once every raw table has the column.
 local function _ensure_utc_offset_column(missing)
 	local UtcOffsetColumn = require("metrics.engine.utc_offset_column")
@@ -486,7 +474,7 @@ local LEGACY_DEVICE_SCHEMAS = {
 --- Upgrades databases created before Linux was accepted by devices.os.
 --- The raw event tables deliberately have no foreign keys, but registration
 --- must still succeed so the database remains portable across all three OSes.
---- @param current_sql string The registry DDL read by _read_open_probe.
+--- @param current_sql string The registry DDL read by OpenProbe.read.
 local function _ensure_linux_device_schema(current_sql)
 	-- sqlite_master preserves multiline DDL. The scalar helper reads only its
 	-- first line, so it missed the existing Linux CHECK and rebuilt the current
@@ -788,8 +776,9 @@ local function _open_db(db_path, opts)
 	end
 
 	-- Bootstrap schema on first open.
+	local schema, existed = nil, false
 	if not _bootstrapped then
-		local schema = _read_schema()
+		schema = _read_schema()
 		if not schema then
 			Logger.error(LOG, "Schema bootstrap failed — cannot open database.")
 			_db_path = nil
@@ -798,7 +787,6 @@ local function _open_db(db_path, opts)
 
 		-- Check if the DB file already exists (has a non-zero size).
 		local fh, detail, code = RegularFileReader.open(_db_path)
-		local existed = false
 		if fh then
 			local seek_ok, size, seek_error = pcall(fh.seek, fh, "end")
 			local close_ok, closed, close_error = pcall(fh.close, fh)
@@ -817,17 +805,21 @@ local function _open_db(db_path, opts)
 			return false, "store_refused"
 		end
 
-		if not existed then
-			Logger.info(LOG, "Bootstrapping schema into %s …", _db_path)
-			if not _exec(schema) then
-				Logger.error(LOG, "Schema execution failed.")
-				_db_path = nil
-				return false, "store_refused"
-			end
-			Logger.success(LOG, "Schema bootstrapped successfully.")
+		if not existed and not _bootstrap(schema) then
+			_db_path = nil
+			return false, "store_refused"
 		end
 	end
-	local missing_utc, devices_sql = _read_open_probe()
+	local OpenProbe = require("metrics.engine.journal.open_probe")
+	local missing_utc, devices_sql, unfinished = OpenProbe.read(_query_output, existed)
+	if unfinished then
+		Logger.warn(LOG, "The database at %s holds only part of its schema; completing it.", _db_path)
+		if not _bootstrap(schema) then
+			_db_path = nil
+			return false, "store_refused"
+		end
+		missing_utc, devices_sql = OpenProbe.read(_query_output, false)
+	end
 	if missing_utc == nil then
 		Logger.error(LOG, "Cannot inspect the device registry and the raw tables' UTC offset column.")
 		_bootstrapped = false
