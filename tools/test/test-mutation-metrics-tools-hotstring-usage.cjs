@@ -222,8 +222,6 @@ for (const [busy, free] of [
 	// A webview host takes each request at once: the macOS slot would stay full.
 	const page = shown({ transport: 'webview' });
 	assert.equal(page.receive(WHOLE, 0), false, 'no request is waiting');
-	assert.equal(page.receive(WHOLE, 1), false, 'nothing was asked yet');
-	assert.equal(page.answer(), null);
 	page.update(3);
 	assert.equal(page.receive(WHOLE, 0), false);
 	assert.equal(page.receive(WHOLE, 2), false, 'a stranger’s answer');
@@ -282,6 +280,13 @@ for (const change of [
 	page.taken();
 	page.retry();
 	assert.equal(page.taken().length, 1);
+}
+
+// An answer to a page loaded before this one is not this page's.
+{
+	const page = load();
+	assert.equal(page.receive(WHOLE, 1), false, 'nothing was asked yet');
+	assert.equal(page.answer(), null);
 }
 
 // ====================================
