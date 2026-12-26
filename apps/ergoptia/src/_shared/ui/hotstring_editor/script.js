@@ -462,7 +462,11 @@ function toggleCompact() {
 function checkPh() {
 	const ed = document.getElementById('e-out');
 	const ph = document.getElementById('e-out-ph');
-	const isEmpty = ed.textContent.length === 0 && ed.innerHTML.indexOf('<kbd') === -1;
+	// A chip or a line break the user typed (data-enter) is content without text.
+	const isEmpty =
+		ed.textContent.length === 0 &&
+		ed.innerHTML.indexOf('<kbd') === -1 &&
+		ed.innerHTML.indexOf('data-enter') === -1;
 	ph.style.display = isEmpty ? 'block' : 'none';
 }
 
