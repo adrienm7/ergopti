@@ -1545,6 +1545,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-core.cjs"],
 			"repro": "npm run test:mutation-remap-core"
+		},
+		{
+			"id": "mutation-import-adapters-a-rockettypist",
+			"ordinal": 1235,
+			"name": "Reading a Rocket Typist export translates each macro and lists scripts, forms and unreadable snippets.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-rockettypist.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-rockettypist"
 		}
 	]
 }
