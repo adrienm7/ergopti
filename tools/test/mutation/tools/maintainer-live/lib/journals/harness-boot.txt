@@ -1,4 +1,4 @@
-# Sent to the driver by harness-boot
+# The conversation of harness-boot with its driver
 boot: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 boot: start
 boot: run info

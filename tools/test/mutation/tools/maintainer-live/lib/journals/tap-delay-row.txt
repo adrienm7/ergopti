@@ -1,4 +1,4 @@
-# Sent to the driver by tap-delay-row
+# The conversation of tap-delay-row with its driver
 delay: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 delay: start
 delay: run rows ["^Tap delay: ","Escape"]

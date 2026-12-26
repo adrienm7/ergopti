@@ -1,4 +1,4 @@
-# Sent to the driver by win-s-open-target
+# The conversation of win-s-open-target with its driver
 wins: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nshortcuts = true\n[shortcuts.keyboard]\nmeta_s = \"copy_selected_path\"\n"
 wins: start
 wins: run pump ["2500"]

@@ -1,4 +1,4 @@
-# Sent to the driver by taphold-pickers
+# The conversation of taphold-pickers with its driver
 picker: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 picker: start
 picker: run open_window ["re:Tap-Holds$","re:^Escape","re:^Tap →"]

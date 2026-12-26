@@ -1,4 +1,4 @@
-# Sent to the driver by number-row-inert-choice
+# The conversation of number-row-inert-choice with its driver
 row-digits: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[layout]\ndirect_access_digits = \"digits\"\nnumber_row_reorder_edges = true\n"
 row-digits: start
 row-digits: run rows [".","🌐 Layouts and emulation"]

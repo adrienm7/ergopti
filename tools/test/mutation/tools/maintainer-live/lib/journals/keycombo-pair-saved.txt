@@ -1,4 +1,4 @@
-# Sent to the driver by keycombo-pair-saved
+# The conversation of keycombo-pair-saved with its driver
 pairsave: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 pairsave: start
 pairsave: run rows ["^Escape \\+ Tab: ","Escape"]

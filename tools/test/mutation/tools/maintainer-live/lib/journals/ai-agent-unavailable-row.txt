@@ -1,4 +1,4 @@
-# Sent to the driver by ai-agent-unavailable-row
+# The conversation of ai-agent-unavailable-row with its driver
 agent: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 agent: start
 agent: run translate ["menu.agent.not_ready"]

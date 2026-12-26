@@ -1,4 +1,4 @@
-# Sent to the driver by private-browsing-click-during-write
+# The conversation of private-browsing-click-during-write with its driver
 write: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 write: start
 write: run click_confirming ["Security Warning","re:Metrics$","re:Enable metrics"] {"followReload":true}

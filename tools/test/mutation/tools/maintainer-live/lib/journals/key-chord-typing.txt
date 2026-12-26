@@ -1,4 +1,4 @@
-# Sent to the driver by key-chord-typing
+# The conversation of key-chord-typing with its driver
 chord: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[mod_combos.config.space_then_tab]\ncombo = \"copy\"\n"
 chord: start
 chord: run pump ["3000"]

@@ -1,4 +1,4 @@
-# Sent to the driver by consume-submenu
+# The conversation of consume-submenu with its driver
 consume: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 consume: start
 consume: run rows ["^, : Comma","Consumed by"]

@@ -1,4 +1,4 @@
-# Sent to the driver by capsword-auto-off
+# The conversation of capsword-auto-off with its driver
 capsword: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nshortcuts = true\n[shortcuts.caps_word]\nidle_timeout_seconds = 2\n"
 capsword: start
 capsword: run pump ["2500"]

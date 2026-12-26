@@ -1,4 +1,4 @@
-# Sent to the driver by clear-restore-categories
+# The conversation of clear-restore-categories with its driver
 spawn reg.exe
 scopes: seed autohotkey/config.toml "[script]\nlocale = 'en'\n# a comment the user wrote\n[zz_live_unknown]\nkeep = 'unknown key'\n[llm]\ntrigger_shortcut = '^!a'\n"
 scopes: start
