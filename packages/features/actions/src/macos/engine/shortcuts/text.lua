@@ -1220,7 +1220,8 @@ function M.paste_as_plain_text(parent)
 	end
 	-- An image or a file has no text flavor: writing "" and pasting it would
 	-- delete the selection and lose what the user copied.
-	if type(plain) ~= "string" or plain == "" then
+	local holds_content = type(prior) == "table" and next(prior) ~= nil
+	if holds_content and (type(plain) ~= "string" or plain == "") then
 		owner.business_open = false
 		maybe_release_text_owner(owner)
 		Logger.warn(LOG, "Plain-text paste refused: the clipboard holds no text.")
