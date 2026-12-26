@@ -1,0 +1,52 @@
+# Sent to the driver by number-row-layouts
+layouts-native: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n[layout]\ndirect_access_digits = \"native\"\n"
+layouts-native: start
+layouts-native: run pump ["2000"]
+layouts-native: run keyboard_layouts
+layouts-native: run edit_open
+layouts-native: run edit_layout ["040c"]
+layouts-native: run layout_row ["040c"]
+layouts-native: run edit_clear
+layouts-native: type [["mode","event"],["level","100"],["gap","50"],["key","{Blind}{SC002}"],["key","{Blind}{SC003}"],["key","{Blind}{SC004}"],["key","{Blind}{SC005}"],["key","{Blind}{SC006}"],["key","{Blind}{SC007}"],["key","{Blind}{SC008}"],["key","{Blind}{SC009}"],["key","{Blind}{SC00A}"],["key","{Blind}{SC00B}"],["wait","300"]]
+layouts-native: run edit_value
+layouts-native: run edit_layout ["0409"]
+layouts-native: run layout_row ["0409"]
+layouts-native: run edit_clear
+layouts-native: type [["mode","event"],["level","100"],["gap","50"],["key","{Blind}{SC002}"],["key","{Blind}{SC003}"],["key","{Blind}{SC004}"],["key","{Blind}{SC005}"],["key","{Blind}{SC006}"],["key","{Blind}{SC007}"],["key","{Blind}{SC008}"],["key","{Blind}{SC009}"],["key","{Blind}{SC00A}"],["key","{Blind}{SC00B}"],["wait","300"]]
+layouts-native: run edit_value
+layouts-native: run edit_close
+layouts-native: stop
+layouts-digits: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n[layout]\ndirect_access_digits = \"digits\"\n"
+layouts-digits: start
+layouts-digits: run pump ["2000"]
+layouts-digits: run keyboard_layouts
+layouts-digits: run edit_open
+layouts-digits: run edit_layout ["040c"]
+layouts-digits: run layout_row ["040c"]
+layouts-digits: run edit_clear
+layouts-digits: type [["mode","event"],["level","100"],["gap","50"],["key","{Blind}{SC002}"],["key","{Blind}{SC003}"],["key","{Blind}{SC004}"],["key","{Blind}{SC005}"],["key","{Blind}{SC006}"],["key","{Blind}{SC007}"],["key","{Blind}{SC008}"],["key","{Blind}{SC009}"],["key","{Blind}{SC00A}"],["key","{Blind}{SC00B}"],["wait","300"]]
+layouts-digits: run edit_value
+layouts-digits: run edit_layout ["0409"]
+layouts-digits: run layout_row ["0409"]
+layouts-digits: run edit_clear
+layouts-digits: type [["mode","event"],["level","100"],["gap","50"],["key","{Blind}{SC002}"],["key","{Blind}{SC003}"],["key","{Blind}{SC004}"],["key","{Blind}{SC005}"],["key","{Blind}{SC006}"],["key","{Blind}{SC007}"],["key","{Blind}{SC008}"],["key","{Blind}{SC009}"],["key","{Blind}{SC00A}"],["key","{Blind}{SC00B}"],["wait","300"]]
+layouts-digits: run edit_value
+layouts-digits: run edit_close
+layouts-digits: stop
+layouts-symbols: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n[layout]\ndirect_access_digits = \"symbols\"\n"
+layouts-symbols: start
+layouts-symbols: run pump ["2000"]
+layouts-symbols: run keyboard_layouts
+layouts-symbols: run edit_open
+layouts-symbols: run edit_layout ["040c"]
+layouts-symbols: run layout_row ["040c"]
+layouts-symbols: run edit_clear
+layouts-symbols: type [["mode","event"],["level","100"],["gap","50"],["key","{Blind}{SC002}"],["key","{Blind}{SC003}"],["key","{Blind}{SC004}"],["key","{Blind}{SC005}"],["key","{Blind}{SC006}"],["key","{Blind}{SC007}"],["key","{Blind}{SC008}"],["key","{Blind}{SC009}"],["key","{Blind}{SC00A}"],["key","{Blind}{SC00B}"],["wait","300"]]
+layouts-symbols: run edit_value
+layouts-symbols: run edit_layout ["0409"]
+layouts-symbols: run layout_row ["0409"]
+layouts-symbols: run edit_clear
+layouts-symbols: type [["mode","event"],["level","100"],["gap","50"],["key","{Blind}{SC002}"],["key","{Blind}{SC003}"],["key","{Blind}{SC004}"],["key","{Blind}{SC005}"],["key","{Blind}{SC006}"],["key","{Blind}{SC007}"],["key","{Blind}{SC008}"],["key","{Blind}{SC009}"],["key","{Blind}{SC00A}"],["key","{Blind}{SC00B}"],["wait","300"]]
+layouts-symbols: run edit_value
+layouts-symbols: run edit_close
+layouts-symbols: stop

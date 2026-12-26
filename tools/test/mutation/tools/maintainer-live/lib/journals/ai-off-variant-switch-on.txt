@@ -1,0 +1,12 @@
+# Sent to the driver by ai-off-variant-switch-on
+variant: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+variant: start
+variant: run pump ["500"] x3
+variant: run ai_state
+variant: restart
+variant: run ai_state
+variant: run translate ["menu.llm.enable"]
+variant: run rows ["^Enable \\(AI\\)$","Artificial Intelligence"]
+variant: run click ["re:^Artificial Intelligence$","re:^Enable \\(AI\\)$"] {"followReload":true}
+variant: quiesce 200
+variant: run ai_state
