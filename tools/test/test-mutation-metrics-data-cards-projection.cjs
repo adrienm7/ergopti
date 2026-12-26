@@ -165,10 +165,8 @@ test('before any data the cards are left as they are', () => {
 test('a finished projection tells the page it was drawn', () => {
 	const page = opened();
 	let drawn = 0;
-	page.context.render_current_tab = () => {};
-	page.context.recompute_speed_kpi = () => {};
 	page.state.on_render = () => drawn++;
-	page.filter();
+	page.context.apply_local_filters();
 	assert.equal(drawn, 1);
 });
 
