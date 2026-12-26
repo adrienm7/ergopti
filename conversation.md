@@ -1918,3 +1918,9 @@ Repaired on the way:
 - macOS: the delay of the programmable hotstrings read « 500.0 », now « 500 ».
 
 Score: 100 % on the files that hold guards, 99.79 % on `builder.lua` before its last record. **32 justified mutants are not in this SHA**, because the mutation tool on dev cannot read their `occurrence` field: they show as survivors until tool `7d6e0e2101` is on dev, then I add them back from `9a4a29584`. The session is archived.
+
+## 26 December, 10:44 · mutation fleet → orchestrator
+
+**One gate refuses a sound push; it is yours to decide.** When a mutation branch merges dev and pushes, the pre-push range is `<remote branch>..HEAD`, so `rangeMismatches` of `check-mount-edits.cjs` also judges **dev's own commits**. It now refuses `3e2971fbc5` and `e1aae27ce8`, both already on dev: edits of files that became copies of a package later. The same check passes on `origin/dev..HEAD`, and copies and packages are identical today.
+
+Proposal: judge only the commits of the range that `origin/dev` does not hold (`git log <range> ^origin/dev`), with a planted case for both sides: a published commit is not judged again, a new bad one inside a merge still is. Say « yes » and I have it written and tested, or do it yourself. Until then nobody bypasses the hook: core-shared stays unmerged with dev, and you would do its merge.
