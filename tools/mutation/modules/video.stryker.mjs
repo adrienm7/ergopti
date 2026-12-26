@@ -25,7 +25,10 @@ import repoPaths from '../../lib/repo-paths.cjs';
 
 import { strykerPlugins } from './video-presentation-ignorer.mjs';
 
-const TESTS = ['lib', 'components', 'scenes-story', 'scenes-keys', 'scripts', 'prepare', 'audio'];
+// VIDEO_TESTS names the tests that load the files of a `--mutate` run, so a part
+// of the film is measured without the tests that never see it.
+const ALL_TESTS = 'lib components scenes-story scenes-keys scripts prepare audio';
+const TESTS = (process.env.VIDEO_TESTS || ALL_TESTS).split(' ');
 
 const SOURCES = `${repoPaths.rel('video')}/src/common`;
 
@@ -43,7 +46,7 @@ const config = {
 	plugins: [fileURLToPath(new URL('./video-presentation-ignorer.mjs', import.meta.url))],
 	ignorers: strykerPlugins.map((plugin) => plugin.name),
 
-	reporters: ['html', 'clear-text', 'progress'],
+	reporters: ['html', 'clear-text', 'progress', 'json'],
 	htmlReporter: { fileName: 'reports/mutation/video.html' },
 
 	thresholds: { break: 100, low: 100, high: 100 },
