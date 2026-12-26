@@ -976,6 +976,8 @@ _LogBootProgress("loading gestures modules")
 ; These source-image cases do not invoke actions or native output.
 #Include ../../_shared/tap_hold/engine/buffered_data_snapshot_owner.ahk
 #Include unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk
+#Include unit/core/lifecycle/engine/test_buffered_data_snapshot_leaves.ahk
+#Include unit/core/lifecycle/engine/test_buffered_data_snapshot_ports.ahk
 ; Load the definitions-only onboarding worker owner so its elevated-launch
 ; reservation can be exercised without constructing the wizard UI.
 #Include ../onboarding/ui/gesture_registration.ahk
