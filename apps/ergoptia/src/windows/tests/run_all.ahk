@@ -874,6 +874,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_capture_files_end.ahk
 #Include unit/updater/engine/test_staged_files.ahk
 #Include unit/updater/engine/test_staged_files_debt.ahk
+#Include unit/updater/engine/test_updater_core_ends.ahk
 #Include unit/updater/engine/test_config_restore_custody.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_source_run.ahk
@@ -3151,6 +3152,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/updater/ui/test_update_check_window.ahk
 #Include unit/updater/ui/test_update_check_page.ahk
 #Include unit/updater/ui/test_update_check_states.ahk
+#Include unit/updater/ui/test_failure_window_owners.ahk
 #Include unit/updater/ui/test_update_check_answers.ahk
 #Include unit/updater/ui/test_update_check_ends.ahk
 #Include unit/updater/ui/test_versions_window.ahk

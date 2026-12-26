@@ -457,6 +457,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "Deliver(ExpectedWindowEpoch, Payload, ExpectedController := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 both mean the window's own browser: tried with a message given without its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
 			"source": "this.TimerFn.Call(this._RunFailureScript.Bind(this, Work), -1)",
 			"original": "1",
 			"replacement": "2",
@@ -498,6 +505,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "compared with a window object: closed a window that was never registered"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "if this.Owners.Get(Scope, 0) != Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an unknown scope takes the default, and neither 0 nor 1 is an owner that can be asked: tried with a scope nobody owns"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
@@ -688,34 +702,33 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "global _UC_WindowEpoch := 0",
+			"source": "\"current\", Current, \"latest\", \"\", \"others\", []), true)",
+			"original": "\"latest\"",
+			"replacement": "\"\"",
+			"reason": "a state without a latest version is written as one whose latest is empty: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "'mutated' is a channel no answer lists, like '': asked every other action without a channel"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the counter only has to change at each step, whatever it starts from"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "'mutated' is a channel no answer lists, like '': asked every other action without a channel"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "'mutated' is a channel no answer lists, like '': asked every other action without a channel"
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
@@ -724,6 +737,13 @@
 			"replacement": "\"\"",
 			"occurrence": 2,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UpdateCheck_Present(State, Reopen := false, Current := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
@@ -735,11 +755,17 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 6,
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+			"source": "if _UC_PendingHost == Host",
+			"original": "_UC_PendingHost == Host",
+			"replacement": "(true)",
+			"reason": "an opening that replaced this one ended before it, so nothing else is pending: tried by opening again while a window opens"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "if !Failed",
+			"original": "!Failed",
+			"replacement": "(false)",
+			"reason": "a window closed or replaced meanwhile has another number, which gives the same refusal to speak: tried with both"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
@@ -764,10 +790,24 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UpdateCheck_HandleMessage(Epoch, Raw, BornSuspended := false, Effects := 0, ActionOwner := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
 			"source": "Message := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "only a Map is a message: posted '{'"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UpdateCheck_ShowManagedFailure(Request, State, Report, PresentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
 		},
 		{
 			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
@@ -917,6 +957,27 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "(Json, CompletedRequest, Terminal := 0) => _Updater_OneClickUpdateCallback(",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with a Kind is a cancellation, 0 and 1 are both none: tried with an answer given without an end"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "_Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with a Kind is a cancellation, 0 and 1 are both none: tried with an answer given without an end"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "(FeedJson, CompletedRequest, FeedTerminal := 0) => _Updater_OneClickUpdateCallback(",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with a Kind is a cancellation, 0 and 1 are both none: tried with a feed answer given without an end"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -930,6 +991,20 @@
 			"replacement": "\"\"",
 			"occurrence": 2,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "|| Payload.Get(\"session\", \"\") !== ExpectedSession",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a session token, so a message without one is refused either way: tried with a message without a session"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "|| Payload.Get(\"action\", \"\") !== \"open_url\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is open_url, so a message without an action is refused either way: tried with a message without an action"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
@@ -1112,6 +1187,20 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"reason": "both branches that refuse the lease set it, and only a refusal reads it: tried free, with a closed admission and with another action"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Reason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "both branches that refuse the lease set it, and only a refusal reads it: tried free, with a closed admission and with another action"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -1128,10 +1217,32 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_InvokeAsyncOnJson(OnJson, Json, Request, Terminal := 0, Context := \"async request\", TerminalRecord := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a Map counts here, 0 and 1 are both none: tried with an answer given without a record"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "_Updater_ChannelConfigBundleReceipt(Bundle, Operation := \"inspect\", RetentionOwner := 0) {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !(Bundle is Object) || !(Operation is String)",
+			"original": "!(Bundle is Object) || !(Operation is String)",
+			"replacement": "(false)",
+			"reason": "each operation refuses such arguments further down, since neither is a current hold nor a known operation: tried with 0 and 7"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !(Bundle is Object) || !(Operation is String)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "each operation refuses such arguments further down, since neither is a current hold nor a known operation: tried with 0 and 7"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
@@ -1319,6 +1430,13 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if (IsObject(_UpdaterChannelReloadTransition)",
+			"original": "(IsObject(_UpdaterChannelReloadTransition)\n\t\t\tand !_UpdaterChannelReloadTransition.Scheduled)",
+			"replacement": "(true)",
+			"reason": "arming refuses by itself no plan at all and a plan already scheduled: tried with none, with a scheduled one and with one to arm"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -1364,6 +1482,13 @@
 			"replacement": "1",
 			"occurrence": 6,
 			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if IsObject(BoundaryOwner)",
+			"original": "IsObject(BoundaryOwner)",
+			"replacement": "(true)",
+			"reason": "without a boundary the change is refused before the cadence is read: tried with another action under way"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
@@ -1435,6 +1560,13 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Candidate := (Seconds is String && RegExMatch(Seconds, \"^\\d+$\")) ? Seconds + 0 : Seconds",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or taking away 0 both read the text as its number: tried with \"300\""
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "Utc := Buffer(16, 0)",
 			"original": "16",
 			"replacement": "17",
@@ -1450,10 +1582,24 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "static Identity := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by asking for the identity twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "return StrLen(ai) > StrLen(bi) ? 1 : -1",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "the two lengths differ on this line, so greater and greater or equal agree: tried with numbers of 1 to 30 digits"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if (aNumeric and bNumeric) {",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the line above already returned when only one of the two is a number, so both are equal here: tried with two numbers, two words and one of each"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
@@ -1572,6 +1718,13 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !(IsSuspended ?? A_IsSuspended) {",
+			"original": "!(IsSuspended ?? A_IsSuspended)",
+			"replacement": "(true)",
+			"reason": "during a pause the notices taken out are put back by the loop below, which answers false too: tried by resuming while still paused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -1616,6 +1769,13 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_RecordServerUnavailable(Request?, Status := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither 0 nor 1 is an HTTP 5xx: tried without a status"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "_Updater_NewFetchCacheEntry(Etag, Json, Index := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -1630,11 +1790,32 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_ReleaseNamesAsset(ReleaseJson, AssetName, &Notes := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first line empties it whatever the caller gave: tried with and without the notes"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_ParseReleaseFeed(Body, Owner, Repo, &Detail := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first line empties it whatever the caller gave: tried with and without the reason"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "Position := 1",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
 			"reason": "a feed never begins with an entry nor an entry with a link, the opening tag comes first: tried with the shared feeds and hand-written entries"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updated := RegExMatch(Entry[0], \"<updated[^>]*>\\s*([^<]*?)\\s*</updated>\", &Stamp) ? Stamp[1] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that is no timestamp is emptied two lines below, as mutated is: tried with an entry without its date"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
@@ -1728,6 +1909,14 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"original": "Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "deleting a report that is not there does nothing: tried with a request with and without one"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "_Updater_PrepareFeedAsyncTransport(Owner, FactoryFn := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -1739,6 +1928,14 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"original": "Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "deleting a report that is not there does nothing: tried with a request with and without one"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
@@ -1756,6 +1953,30 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if CancelledDuringLease",
+			"original": "CancelledDuringLease",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "a canceled request is no longer registered, so both exits below answer false and tell nobody: tried with a cancellation during the sending"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !IsObject(rec)",
+			"original": "!IsObject(rec)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "a request that is over gets no turn on the next line, which answers false too: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "Install := IsSet(_UpdaterDownloadRequest) ? _UpdaterDownloadRequest : 0",
 			"original": "0",
 			"replacement": "1",
@@ -1768,6 +1989,29 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !IsObject(rec)",
+			"original": "!IsObject(rec)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "a request that is over gets no turn on the next lines, which answer false too: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Release := Release.Length ? Release[1] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map has a tag, 0 and 1 have none: tried with an empty list"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
