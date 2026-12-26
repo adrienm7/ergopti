@@ -749,6 +749,48 @@
 			"reason": "the empty or nil name is refused again by the second of the two guards"
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/state.lua",
+			"source": "lifecycle_generation       = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only compared for equality: the first value of the counter is never observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/state.lua",
+			"source": "WORD_TIMEOUT_SEC           = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Overwritten by recompute_word_timeout before new() returns."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/state.lua",
+			"source": "s.recompute_word_timeout()",
+			"original": "s.recompute_word_timeout()",
+			"replacement": "do end",
+			"reason": "IDLE_RESET_SEC is 0 here, the value WORD_TIMEOUT_SEC already holds."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/reminder.lua",
+			"source": "local LOG = \"keymap.reminder\"",
+			"original": "\"keymap.reminder\"",
+			"replacement": "\"\"",
+			"reason": "Log tag only: it labels the log lines and decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/reminder.lua",
+			"source": "local _seen_buffer, _hand_typed = nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first typed call meets a nil seen buffer and resets the count before reading it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/reminder.lua",
+			"source": "_seen_buffer, _hand_typed = nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With the seen buffer cleared, the next typed call resets the count before reading it."
+		},
+		{
 			"file": "{hotstrings}/src/macos/adapters/editor_selection.lua",
 			"source": "return not (ok and type(data) == \"string\" and data:find(LINE_COPY.mark, 1, true) ~= nil)",
 			"original": "true",
