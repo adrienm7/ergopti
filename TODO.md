@@ -19,17 +19,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.30.0** (emoji picker and clipboard manager included).
+- [ ] **Land the phone keyboard 0.34.0** (branch `android-016`, on `dev` up to 0.32.0): suggestions sent away by a long press, the
+      selected text changed or made a hotstring, several copies pasted together, one application apart, training.
 - [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
-- [ ] Keyboard: a long press on a suggestion forgets it for good.
-- [ ] Keyboard: create a hotstring from the keyboard: select a text, press the star key, choose the abbreviation.
-- [ ] Keyboard: change the selection: capitals, small letters, « guillemets », without accents, without extra spaces.
-- [ ] Keyboard: paste without formatting, and paste several copies in a row.
 - [ ] Keyboard: one-handed and floating keyboard, above all for the unfolded screen.
 - [ ] Keyboard: learn where this user touches each key and shift the areas, the drawing unchanged.
-- [ ] Keyboard: a layout and a set of aids remembered per application.
 - [ ] Keyboard: an optional row with Ctrl, Alt, Esc and Tab.
-- [ ] Keyboard: training: show the hotstring that would have served and the keys it saves.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
       keys of its own; pictures of the user as memes, found by the words they give them.
 - [ ] **Share more between the phone and the computers** (maintainer, 2026-12-26): only what is Android's own stays in
@@ -42,6 +37,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
+- [ ] **In progress on their own branches (2026-12-26, evening):** `deps-security`, `android-performance`, `android-tests`,
+      `android-audit-fixes`, `android-shared` (data shared with the computers), `android-comfort` (one-handed, floating, touch
+      areas, Ctrl row), `keyboard-languages`, `ios-keyboard`, `site-phone-keyboard`, `ci-unstable`. Each is brought up to date on
+      the `dev` that the mutation fleet announces in `conversation.md`, then landed one by one.
 - [ ] **Bring back the lint and CI commits of the phone keyboard** (`0f92e5c158`, `a6fc43daf1`).
 - [ ] **More languages in the word engine:** German, Spanish, Italian, Portuguese and Dutch are ready on
       `keyboard-intelligence` (`18726ce08f..3982b00fc8`). To land them: a `glued` line per language in `context.toml`,
