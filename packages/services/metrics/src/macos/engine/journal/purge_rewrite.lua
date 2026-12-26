@@ -16,9 +16,7 @@
 --- 3. Appends go on meanwhile: what was appended is read and judged with the
 ---    rest, and the stage replaces the file only in the turn that found nothing
 ---    left to read.
---- 4. A batch is positioned by its place in the file: today.log offsets start
----    again at 0 each day, so they do not order the batches of two days.
---- 5. Pure: files and clock are ports.
+--- 4. Pure: files and clock are ports.
 --- ==============================================================================
 
 local M = {}
@@ -118,8 +116,7 @@ function Scan:pragma() end
 function Scan:close() self.batch = nil end
 
 function Scan:open()
-	self.batches = self.batches + 1
-	self.batch = { batch = { from = self.batches - 1, to = self.batches }, entries = {} }
+	self.batch = { batch = true, entries = {} }
 	self.items[#self.items + 1] = self.batch
 end
 
@@ -224,17 +221,20 @@ local function drops(stays)
 	return false
 end
 
---- Asks the shared rule about everything read, an unfinished last statement
---- included. A copy made with other answers starts again.
+--- Asks the shared rule about everything read, what follows the last complete
+--- statement included. A copy made with other answers starts again.
 local function judge(job)
 	local scan = job.scan
-	local items = scan.items
-	local unfinished = select(2, split(scan.rest)) ~= ""
-	if unfinished then items[#items + 1] = { unparsable = true } end
+	local items, walked = scan.items, #scan.items
+	local comments, unfinished = split(scan.rest)
+	for line in comments:gmatch("[^\n]+") do
+		if line:find(ROLLOVER_HEADER) then scan:rollover() end
+	end
+	if unfinished ~= "" then items[#items + 1] = { unparsable = true } end
 	job.stays = Maintenance.ledger_survivors(items, scan.purges, false)
 	job.changed = drops(job.stays)
-	if unfinished then items[#items] = nil end
-	job.unfinished_stays = unfinished and job.stays[#items + 1]
+	-- Read again as items once the statement they precede is complete
+	for index = #items, walked + 1, -1 do items[index] = nil end
 	job.judged = scan.offset + #scan.rest
 	for index, answer in ipairs(job.copy.used) do
 		if not same(answer, job.stays[index]) then
@@ -258,15 +258,19 @@ local function write_out(job)
 	return true
 end
 
---- What follows the last statement copied: the open batch, the markers no
---- statement follows yet and an unfinished statement the rule keeps.
+--- What follows the last statement copied: the open batch, then the markers and
+--- the unfinished statement the rule keeps.
 local function ending(job)
 	local text = job.copy:framed()
 	local comments, code = split(job.copy.rest)
+	local index = job.copy.index
 	for line in comments:gmatch("[^\n]+") do
-		if line:find(ROLLOVER_HEADER) then text = text .. "\n" .. line .. "\n" end
+		if line:find(ROLLOVER_HEADER) then
+			index = index + 1
+			if job.stays[index] then text = text .. "\n" .. line .. "\n" end
+		end
 	end
-	if job.unfinished_stays then text = text .. code end
+	if job.stays[index + 1] then text = text .. code end
 	return text
 end
 
@@ -354,7 +358,7 @@ end
 ---   is_idle = function, now_ms = function, budget_ms = number }
 --- @return table rewrite { step() -> "more"|"wait"|"done"|"unchanged"|"failed", reason }
 function M.new(options)
-	local scan = setmetatable({ offset = 0, rest = "", items = {}, batches = 0, purges = {} }, Scan)
+	local scan = setmetatable({ offset = 0, rest = "", items = {}, purges = {} }, Scan)
 	for _, purge in ipairs(options.purges) do scan.purges[#scan.purges + 1] = purge end
 	local job = { files = options.files, is_idle = options.is_idle, now_ms = options.now_ms,
 		budget_ms = options.budget_ms, scan = scan, copy = new_copy(), written = 0, high = 0 }
