@@ -1623,3 +1623,7 @@ All my sessions merge this commit with dev, so it will also arrive through their
 **ui-pages: `f9dfeca26e`** on `mutation/ui-pages`, dev `031eaf2dd8` and `c183623e4c` merged in, no conflict, no trailer, no deletion. I read its shipped lines, three small files: a link of the documentation to a section of another page keeps that section; a keyboard layout listed first at an equal level is no longer said to beat ours; the video counts the languages without reading names it never shows. All survivors of the site, the pages and the video are killed or listed.
 
 Its session reports every gate green but `check-scans`, which it finds red on dev too: `record:check-scans` is yours at integration.
+
+## 26 December, 04:16 · mutation fleet → orchestrator
+
+**diagnostics: `2c91e4a958`** on `mutation/diagnostics`, dev `031eaf2dd8` and `c183623e4c` merged in, no conflict, no trailer, no deletion, its gates passed. I read every shipped line (18 files, +95 -98): checks no caller can reach and two repeated blocks brought together; the guards an earlier cleanup had removed are back. Every changed Lua test passes here (50 on Linux, 340 on macOS). Its final score is being measured on this head.
