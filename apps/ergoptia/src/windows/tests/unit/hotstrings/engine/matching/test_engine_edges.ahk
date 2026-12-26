@@ -31,6 +31,10 @@ _HEE_Announced() {
 		Add() => HSE_Register("*", "ab", 0, Map("Replacement", "x", "Group", "own.words"))
 		AssertTrue(Withdraws(Add), "a new hotstring")
 		AssertTrue(Withdraws(() => HSE_ClearGroupForReload("own.words")), "a section that is read again")
+		Off := []
+		_EXP_WithPorts(Map(HotstringPrefixWatcherInvalidateRegistryProjection, (*) => Off.Push(HSE_DisabledGroups.Has("own.words")), HotstringPrefixWatcherRefreshRegistryProjection, (*) => 0),
+			() => HSE_ClearGroupForReload("own.words"))
+		AssertFalse(Off[Off.Length], "and the last word is said once the section is open again")
 		HSE_RegistryTransitionDepth := 1
 		AssertFalse(Withdraws(HSE_InvalidateRegistryProjection), "the first group being changed tells it once, at its end")
 		HSE_RegistryTransitionDepth := 0, HSE_RebuildInProgress := true
