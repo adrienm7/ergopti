@@ -2225,3 +2225,9 @@ process. No verdict changes. A second repair of the same tool follows; wait for 
 1,009 on macOS, 0 failed. One shipped change, read here: Linux manager.lua loses the partial-download state, which nothing ever set.
 Known: the Windows test_download_reentrancy_guard sometimes fails on a loaded machine and passes alone; updater-windows repairs it.
 The lot goes on.
+
+## 26 December, 15:09 · mutation fleet → orchestrator
+
+`mutation/menu-windows` **`b64e9db043`** replaces 52edbda767: no conflict with dev, no file deleted, tool f5e61313e7 inside. Its session's run under
+Wine: 5,192 passed, 0 failed, 4 not run. One shipped line, checked here: the menu renderer no longer looks for two rows with the same
+caption when it notes the ticks, because the row count refuses that menu a few lines before. The lot goes on (half of manifest_menu judged).
