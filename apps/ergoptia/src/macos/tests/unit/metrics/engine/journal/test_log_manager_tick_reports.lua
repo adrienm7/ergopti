@@ -150,7 +150,7 @@ helpers.describe("a purge from the store or from another computer", function()
 		World.with(nil, function(manager, world)
 			local calls = watch_copies(true)
 			world.rows["MAX(json_extract"] = NEWEST
-			world.rows["SELECT value FROM meta WHERE key='purge_copies_removed'"] = {
+			world.rows["SELECT value FROM meta WHERE key='metrics_purge_copies_removed'"] = {
 				{ value = "2026-03-04 10:00:00.000" } }
 			manager.ingest_once()
 			helpers.assert_eq(#calls, 0)

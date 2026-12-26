@@ -2402,7 +2402,7 @@ local function _finish_maintenance(request, success, path, state)
 end
 
 --- Meta key of the newest purge whose private copies were removed.
-local PURGE_FORGOTTEN_KEY = "purge_copies_removed"
+local PURGE_FORGOTTEN_KEY = Maintenance.TOMBSTONE_ACTION .. "_copies_removed"
 
 --- Removes the private copies of the history once for each purge the store
 --- newly holds, whether this Mac asked for it or another computer's ledger
