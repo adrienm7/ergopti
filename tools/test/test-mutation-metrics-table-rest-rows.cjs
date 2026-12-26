@@ -49,6 +49,9 @@ assert.equal(page.rows()[0].avg, '700 ms');
 // Sequences typed once count in the column's mean delay.
 draw('w', { a: entry(1, { time: 700 }), b: entry(3, { time: 300 }) });
 assert.equal(page.text('col_global_avg'), '~ 250 ms');
+// An untimed sequence does not pull that mean down.
+draw('w', { a: entry(1, { time: 700 }), b: entry(3, { time: 300 }), c: entry(4) });
+assert.equal(page.text('col_global_avg'), '~ 250 ms');
 
 // A combination written between brackets is a shortcut, not a character.
 page.setData({ c: { a: entry(1) }, sc: { '[ctrl+a]': entry(5) } });
