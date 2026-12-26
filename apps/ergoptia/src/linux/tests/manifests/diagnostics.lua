@@ -51,6 +51,7 @@ return {
 	"tests.unit.diagnostics.engine.test_control_driver_control_behaviour_contract",
 	"tests.unit.diagnostics.engine.test_day_log_behaviour_contract",
 	"tests.unit.diagnostics.engine.test_engine_survivors_behaviour_contract",
+	"tests.unit.diagnostics.engine.test_shared_guard_survivors",
 	"tests.unit.diagnostics.engine.test_operation_reporter_behaviour_contract",
 	"tests.unit.diagnostics.engine.test_private_label_behaviour_contract",
 	"tests.unit.diagnostics.engine.test_report_shortcut_behaviour_contract",
