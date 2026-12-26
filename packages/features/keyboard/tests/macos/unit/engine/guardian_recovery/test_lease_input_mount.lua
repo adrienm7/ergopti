@@ -299,3 +299,75 @@ helpers.describe("a lease that changes while its inputs start", function()
 		end)
 	end)
 end)
+
+
+
+
+
+-- ======================================
+-- ======================================
+-- ======= 4/ What a Mount Leaves =======
+-- ======================================
+-- ======================================
+
+helpers.describe("a mount that finds something already there", function()
+	helpers.it("keeps the gesture watcher that already runs", function()
+		Probe.with_started_lease("public", function(calls, probe, answers)
+			calls.publish_phase("paused", calls.current_token)
+			probe.take()
+			probe.state.watcher = { kind = "kept" }
+			table.remove(calls.start_callbacks, 1).callback(true, "ready-paused")
+			probe.expect("bind:cycle", "bind:windows", "bind:monitor", "bind:apps", "classifier.refresh", "resume")
+			calls.deliver_resumed()
+			helpers.assert_eq(answers[1].ok, true, tostring(answers[1].reason))
+			calls.publish_phase("idle", nil)
+			helpers.assert_eq(probe.take()[2], "gesture.stop:kept", "it is released with its lease")
+		end)
+	end)
+
+	helpers.it("fences live rules over a held input although a pause just caught up", function()
+		fixture.with_remap({ initial_phase = "idle" }, function(remap, calls)
+			local probe = Probe.attach(calls)
+			probe.go_live(remap)
+			probe.state.watcher = nil
+			probe.faults["gesture.start"] = function(start)
+				calls.current_token = TOKENS[5]
+				return start()
+			end
+			probe.faults["gesture.stop:gesture"] = "false"
+			probe.regenerate(remap)
+			probe.take()
+			-- The look that decides whether the lease may stay paused.
+			probe.on_status(6, function(status)
+				local _, snapshot = status()
+				return "paused", snapshot
+			end)
+			assert_refused(probe.regenerate(remap), FAILED)
+			helpers.assert_eq(probe.take()[1], "fence")
+		end)
+	end)
+end)
+
+helpers.describe("the pause state while a lease goes live", function()
+	helpers.it("does not matter to the resume that ends the pause", function()
+		Probe.with_started_lease("resume", function(calls, probe)
+			calls.pause_query_failures_remaining = 1
+			calls.deliver_ready()
+			probe.expect(ENDED, MOUNT, "classifier.refresh", "resume")
+		end)
+	end)
+
+	helpers.it("is asked once by a rebuild of live rules", function()
+		Probe.with_started_lease("public", function(calls, probe, _, remap)
+			calls.deliver_ready()
+			calls.deliver_resumed()
+			local asked = 0
+			calls.shortcuts.is_paused = function()
+				asked = asked + 1
+				if asked > 1 then error("synthetic-pause-query-failure") end
+				return false
+			end
+			helpers.assert_eq(probe.regenerate(remap)[1].reason, "already-active")
+		end)
+	end)
+end)
