@@ -146,25 +146,25 @@ gate pins its annealing checks to `method: 'annealing'`).
 
 ### Survey
 
-What published optimizers use (sources read in 2026-11; the analysers'
+What published optimizers use (sources read in 2026-11; the analyzers'
 report, [packages/analysis/analyzer/docs/layout-analysers/report.md](../../analyzer/docs/layout-analysers/report.md),
 lists them):
 
-| Optimizer                            | Method                                                                                                                                                                             | Parameters                                                                                                                                                                                                                                                     |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Carpalx                              | Simulated annealing, 1 or 2 key swaps per move                                                                                                                                     | T = T₀·e^(−ik/N), acceptance p₀·e^(−ΔE/T); T₀ 10, k 10, p₀ 1, N 10,000                                                                                                                                                                                         |
-| keygen (xsznix)                      | Carpalx's annealing, then exhaustive steepest descent over k swaps                                                                                                                 | T₀ 1.5, k 10, N 15,000                                                                                                                                                                                                                                         |
-| dariogoetz Keyboard Layout Optimizer | Simulated annealing (argmin) and a genetic algorithm (genevo)                                                                                                                      | SA: T₀ from the cost spread of random neighbours, ×0.998 per iteration, stop after 5,000 without acceptance. GA: population 1,000, mutation 0.01, crossover disabled (PMX and cycle crossover commented out); its README says annealing gives the best layouts |
-| Oxeylyzer                            | Random restarts, each a steepest ascent over all swaps (its swaps are scored very cheaply); newer engines add annealing, late acceptance, iterated local search and depth-2 search | 500–1,000 restarts; LAHC history 100                                                                                                                                                                                                                           |
-| genkey                               | First-improvement hill climbing from 1,000 random layouts, then 1, 2, 3 simultaneous swaps on the best 100                                                                         | 500 failures in a row per climb                                                                                                                                                                                                                                |
-| Cyanophage's optimiser               | Steepest descent over all key and column swaps, a kick of shrinking size at each optimum, visited optima remembered                                                                | 20 rounds                                                                                                                                                                                                                                                      |
-| AdNW `opt`                           | Random start, swaps until no gain, many restarts                                                                                                                                   | about 10,000 restarts                                                                                                                                                                                                                                          |
-| Halmak                               | Genetic algorithm with mutation only, elitism                                                                                                                                      | population 12, tournament of 3                                                                                                                                                                                                                                 |
+| Optimizer                            | Method                                                                                                                                                                             | Parameters                                                                                                                                                                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Carpalx                              | Simulated annealing, 1 or 2 key swaps per move                                                                                                                                     | T = T₀·e^(−ik/N), acceptance p₀·e^(−ΔE/T); T₀ 10, k 10, p₀ 1, N 10,000                                                                                                                                                                                        |
+| keygen (xsznix)                      | Carpalx's annealing, then exhaustive steepest descent over k swaps                                                                                                                 | T₀ 1.5, k 10, N 15,000                                                                                                                                                                                                                                        |
+| dariogoetz Keyboard Layout Optimizer | Simulated annealing (argmin) and a genetic algorithm (genevo)                                                                                                                      | SA: T₀ from the cost spread of random neighbors, ×0.998 per iteration, stop after 5,000 without acceptance. GA: population 1,000, mutation 0.01, crossover disabled (PMX and cycle crossover commented out); its README says annealing gives the best layouts |
+| Oxeylyzer                            | Random restarts, each a steepest ascent over all swaps (its swaps are scored very cheaply); newer engines add annealing, late acceptance, iterated local search and depth-2 search | 500–1,000 restarts; LAHC history 100                                                                                                                                                                                                                          |
+| genkey                               | First-improvement hill climbing from 1,000 random layouts, then 1, 2, 3 simultaneous swaps on the best 100                                                                         | 500 failures in a row per climb                                                                                                                                                                                                                               |
+| Cyanophage's optimizer               | Steepest descent over all key and column swaps, a kick of shrinking size at each optimum, visited optima remembered                                                                | 20 rounds                                                                                                                                                                                                                                                     |
+| AdNW `opt`                           | Random start, swaps until no gain, many restarts                                                                                                                                   | about 10,000 restarts                                                                                                                                                                                                                                         |
+| Halmak                               | Genetic algorithm with mutation only, elitism                                                                                                                                      | population 12, tournament of 3                                                                                                                                                                                                                                |
 
 No tool gives evidence for a crossover, and none uses tabu search. The
 expensive objective (100–700 trials per second here, against millions for
-Oxeylyzer's cached swaps) favours a method that learns from every trial over
-one that scans whole neighbourhoods.
+Oxeylyzer's cached swaps) favors a method that learns from every trial over
+one that scans whole neighborhoods.
 
 ### Benchmark
 
@@ -258,7 +258,7 @@ What the runs show:
   on the good starts.
 - **Hill climbing** is nearly the same for every seed (a scan's best gain
   does not depend on the order) and good from a good start, poor from
-  AZERTY or QWERTY: one step scores the whole neighbourhood (about 400 swaps
+  AZERTY or QWERTY: one step scores the whole neighborhood (about 400 swaps
   on letters only).
 - **The genetic algorithm** gains the most per trial (best on bépo N at an
   equal trial count) but its children are far from the arrangement the
@@ -266,7 +266,7 @@ What the runs show:
   equal CPU.
 - **Tabu search** on a candidate list stalls: forced to make the best of 24
   random swaps, it drifts below its best (a probe on AZERTY: current −67,
-  best −29) and rarely climbs back. A whole-neighbourhood tabu search would
+  best −29) and rarely climbs back. A whole-neighborhood tabu search would
   cost hill climbing's scans.
 
 **Default** (decided by the agent on 2026-11-20, to review by the
@@ -411,7 +411,7 @@ is left out, as one the start does not type (gap under 1 point of % on
 Ergopti after 300 random swaps).
 
 **Objective.** With `changeWeight` w (score points per % moved; a search
-setting with `changeCost`), the search maximises score − w × share. A tracker
+setting with `changeCost`), the search maximizes score − w × share. A tracker
 (`changeCost(...).tracker`) follows the arrangement the search stands on: a
 swap of units a and b walks only the characters whose way holds a or b, and
 `trial(a, b)` equals the full recompute `moved()` after every swap (property
@@ -439,7 +439,7 @@ for +102 points, 1 moves 71 % for +95, 3 moves 8 % for +36.
 
 ## Page
 
-A tab of the analyser: its bar is the Comparer's (`comparer/tabs_markup.js`),
+A tab of the analyzer: its bar is the Comparer's (`comparer/tabs_markup.js`),
 whose other tabs open the Comparer on the same text and keyboard, and back
 (`comparer/shared_view.js`: the app's window through its host, the site through
 the tab's storage). The bar also holds the corpus and the keyboard. The page
@@ -531,7 +531,7 @@ without it.
 
 **In Ergopti+.** The Studio window of the app
 (`_shared/ui/layout_editor_window`, on Windows, macOS and Linux) mounts the page
-the first time the analyser's « Optimiser » tab opens, with the window as host: « Open in the editor » opens the layout in a new tab of its
+the first time the analyzer's « Optimiser » tab opens, with the window as host: « Open in the editor » opens the layout in a new tab of its
 « Éditer » (`openLayout`) and « Compare with other layouts » adds it in its
 « Comparer ». The keystats n-grams the window reads (`studio-ngrams`) become
 the corpus « My typing », listed first and chosen, even when they arrive
@@ -598,7 +598,7 @@ Nemolivier (QWERTY 188.04, BEO 192.58), so the threshold holds across the
 French built-in corpora.
 
 **Card.** A card under the result: the verdict with a mark (≈, ▲, ★) and a
-coloured edge; the best existing layout with a ring gauge of its
+colored edge; the best existing layout with a ring gauge of its
 similarity, its score, its gap (▲ above, ▼ below the optimized layout, in
 words) and its other two similarities; the alike layouts as bars on one
 track (same key solid, same finger and row hatched behind it), each with
@@ -607,8 +607,8 @@ the layout's name (`LAYOUT_ANALYSIS_FILES.handOff` and `handOffToEditor`,
 or the host's `openComparer` and `openEditor` in the app). A library layout
 handed to the Comparer replaces its own entry there and is ticked, so the
 Comparer needs no new hook. Every visual repeats its number in text; the
-bars and the gauge are hidden from assistive technology, and forced-colours
-modes draw them in the system's colours. `LAYOUT_OPTIMIZER_PAGE.libraryCard`
+bars and the gauge are hidden from assistive technology, and forced-colors
+modes draw them in the system's colors. `LAYOUT_OPTIMIZER_PAGE.libraryCard`
 builds the card from a summary, so the page gate renders it without a
 browser.
 

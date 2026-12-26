@@ -42,7 +42,8 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 const TESTS_DIR = repoPaths.abs('ergoptia.windows', 'tests');
 // The app folder's repository path, in either separator: a test that rebuilds
 // the app tree under a fixture root spells it, and its first segment (apps)
@@ -169,7 +170,7 @@ for (const file of filesUnder(TESTS_DIR).filter((name) =>
 	/^test_.*\.ahk$/.test(path.basename(name))
 )) {
 	const src = stripComments(fs.readFileSync(file, 'utf8'));
-	const rel = path.relative(TESTS_DIR, file).replace(/\\/g, '/');
+	const rel = runnerRelative(TESTS_DIR, file);
 
 	// Path-literal count first, and unconditionally: a helper elsewhere in the
 	// file does not make a raw path beside it move-resilient. Files that never

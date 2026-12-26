@@ -40,7 +40,7 @@ application it builds, as the macOS 15 cold cell does.
 The three test stages split by what a test exercises, the same way on every
 row:
 
-- **Unit tests** check one module or one source contract, with its neighbours
+- **Unit tests** check one module or one source contract, with its neighbors
   stubbed.
 - **Integration tests** run several real modules together, or real files,
   processes, generators, packaging scripts or the driver's own startup. They

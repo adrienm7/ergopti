@@ -30,7 +30,7 @@ class NativeRecorder {
 		return Refused ? 7 : 0
 	}
 
-	; Numbers in their shortest form, colours as they are, points as floats.
+	; Numbers in their shortest form, colors as they are, points as floats.
 	static Spell(Value) {
 		if Value is Buffer {
 			Text := ""

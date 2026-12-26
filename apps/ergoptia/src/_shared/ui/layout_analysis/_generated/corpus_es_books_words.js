@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: CC BY 3.0. Attribution: Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011).
+// License of these tables: CC BY 3.0. Attribution: Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011).
 
 /**
  * One table: token → count, in the order of the tokens.

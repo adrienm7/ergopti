@@ -20,7 +20,7 @@ const { load } = require('./memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-layout-analysis-data-js.cjs';
+const SCRIPT = 'layouts/codegen-layout-analysis-data-js.cjs';
 
 const EXPOSED = [
 	'wordListCounts',
@@ -189,10 +189,10 @@ function catalogue(entries, results, status = 'ship') {
 		files,
 		roots: [LANGUAGES, CODE],
 		modules: {
-			'../lib/derived-cache.cjs': {
+			'../../lib/host/derived-cache.cjs': {
 				derived: (name, inputs) => results[JSON.parse(inputs[1]).id]
 			},
-			'../build/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }
+			'../../build/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }
 		}
 	});
 	return plain(api.buildCorpora({}, {}));
@@ -207,7 +207,7 @@ const entry = (id, more = {}) =>
 // ===================================
 // ===================================
 
-const POLICY = repoPaths.abs('tools.ci', 'windows-exe-av-surface.json');
+const POLICY = repoPaths.abs('tools.ci', 'security/windows-exe-av-surface.json');
 
 const PURITY = path.join(
 	repoPaths.REPO_ROOT,

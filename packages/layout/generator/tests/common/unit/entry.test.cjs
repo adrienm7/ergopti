@@ -17,11 +17,9 @@ const generator = require('../../../src/common/index.js');
 
 // Each name, and an export only the module behind that name has.
 const KBD_DLL = {
-	build: ['buildDlls', require('../../../src/common/kbd-dll/build.cjs')],
 	compare: ['compareLayout', require('../../../src/common/kbd-dll/compare.cjs')],
 	constants: ['DEFAULT_SCANCODES', require('../../../src/common/kbd-dll/constants.cjs')],
 	emitC: ['emitRc', require('../../../src/common/kbd-dll/emit-c.cjs')],
-	installer: ['buildInstaller', require('../../../src/common/kbd-dll/installer.cjs')],
 	klc: ['fromKlc', require('../../../src/common/kbd-dll/klc.cjs')],
 	layoutIni: ['STUB_MAX_TEXT', require('../../../src/common/kbd-dll/layout-ini.cjs')],
 	model: ['scanTable', require('../../../src/common/kbd-dll/model.cjs')],
@@ -49,4 +47,13 @@ test('each name holds its own module', () => {
 test('no caller can replace a module of the entry', () => {
 	assert.ok(Object.isFrozen(generator));
 	assert.ok(Object.isFrozen(generator.kbdDll));
+});
+
+test('the Windows entry holds what needs a compiler or makensis', () => {
+	const windows = require('../../../src/windows/index.js');
+	assert.deepEqual(Object.keys(windows).sort(), ['build', 'installer']);
+	assert.equal(windows.build, require('../../../src/windows/kbd-dll/build.cjs'));
+	assert.equal(windows.installer, require('../../../src/windows/kbd-dll/installer.cjs'));
+	assert.equal(typeof windows.build.buildDlls, 'function');
+	assert.equal(typeof windows.installer.buildInstaller, 'function');
 });

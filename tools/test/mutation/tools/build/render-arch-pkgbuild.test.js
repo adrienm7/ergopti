@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import { createRequire } from 'node:module';
 
 const { BUILD, ROOT, load } = harness;
@@ -35,7 +35,7 @@ function renderer(meta = META, extra = {}) {
 		main: false,
 		...extra,
 		fakes: {
-			'../lib/app-metadata.cjs': {
+			'../lib/product/app-metadata.cjs': {
 				readMetadata: () => meta,
 				desktopEntry: (...args) => (entries.push(args), '[Desktop Entry]\nX=1\n\n')
 			},

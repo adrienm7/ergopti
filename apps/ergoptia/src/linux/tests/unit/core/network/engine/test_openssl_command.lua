@@ -56,6 +56,16 @@ helpers.describe("OpenSSL command receipts", function()
 			eq(reason, nil)
 		end
 	end)
+	helpers.it("ends the text on a line of its own, which the text does not hold", function()
+		for _, text in ipairs({ "", "abc", "abc\n", "ERGOPTI_STDIN" }) do
+			scripted(function(command)
+				local token = command:match("4<<'([%w_]+)'")
+				eq(command:sub(-#text - #token - 3), "\n" .. text .. "\n" .. token .. "\n")
+				eq(("\n" .. text .. "\n"):find("\n" .. token .. "\n", 1, true), nil)
+				return ""
+			end, CAT, text)
+		end
+	end)
 	helpers.it("leaves the text on stdin only, under no other descriptor", function()
 		-- The process that runs the tests may itself hold a fourth descriptor: only the text's own counts.
 		eq(Command.exec("{ read -r text; [ /proc/$$/fd/4 -ef /proc/$$/fd/0 ] && printf open || printf closed; }", "secret\n"), "closed")
@@ -131,6 +141,7 @@ helpers.describe("OpenSSL command refusals and frames", function()
 		end)
 		_G.tostring = original
 		if not ok then error(err, 0) end
+		assert(prefixes[1]:match("^ERGOPTI_OPENSSL_EXIT_STATUS_0x1_%d+=$"), "an address and a number, apart: " .. prefixes[1])
 		assert(prefixes[1] ~= prefixes[2] and prefixes[2] ~= prefixes[3] and prefixes[1] ~= prefixes[3], "one frame per call")
 		local output, reason = scripted(function() return "useful\n" .. prefixes[1] .. "0\n" end, "openssl")
 		eq(output, nil)

@@ -86,3 +86,16 @@ _TCV_WarnsOnlyWhenRemote() {
 	AssertFalse(InStr(Sent[1]["message"], "{1}") || InStr(Sent[1]["message"], "{2}"), "every placeholder is filled")
 }
 Test("config volume: only a network folder logs and notifies (config-folder-network-warning)", _TCV_WarnsOnlyWhenRemote)
+
+_TCV_Words() {
+	Message := ""
+	try ConfigVolumeIsRemote("")
+	catch ValueError as Err
+		Message := Err.Message
+	AssertContains(Message, "folder path", "the refusal says what is missing")
+	Sent := []
+	ConfigVolumeWarnIfRemote("Z:\Ergopti\config\", _TCV_Drives(Map("Z:\", 4), []),
+		(Text, Opts) => (Sent.Push(Opts), true))
+	AssertEqual(t("notify.config_folder_network.title"), Sent[1]["title"], "the notice carries its title")
+}
+Test("config volume: the refusal and the notice are worded (config-folder-network-warning)", _TCV_Words)

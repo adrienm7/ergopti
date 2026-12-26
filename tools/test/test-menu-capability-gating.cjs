@@ -29,13 +29,13 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { shared, SHARED_DIR, appPath } = require('../lib/paths.cjs');
-const availability = require('../lib/menu-row-availability.cjs');
+const availability = require('../lib/menu/menu-row-availability.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 

@@ -44,7 +44,7 @@ mechanical ones; the others are for review.
 - First paragraph: the verdict in one sentence, and who should pick the other
   option. Honesty is what makes the page citable and trusted.
 - A comparison table with measured rows (from the Lab), each row with its unit
-  and corpus, and qualitative rows (licence, OS, price, install, maturity).
+  and corpus, and qualitative rows (license, OS, price, install, maturity).
 - A "When to choose X" and a "When to choose Ergopti" section.
 - Link to the Lab comparison of the two layouts and to the install page.
 - FAQPage for the three or four questions the page answers visibly.

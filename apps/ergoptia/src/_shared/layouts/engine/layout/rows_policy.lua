@@ -7,7 +7,7 @@
 -- row holds, read from the shared physical-key registry, and whether a row is
 -- emulated. Twin of _shared/settings/data/features/layout_rows_policy.ahk; both replay
 -- tests/corpus/layouts/layout_rows.json. Only Windows emulates a layout today,
--- so macOS and Linux use it to state the rows their menus grey.
+-- so macOS and Linux use it to state the rows their menus gray.
 -- ============================================================================
 
 local M = {}

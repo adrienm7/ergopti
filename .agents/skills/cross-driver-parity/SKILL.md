@@ -1,6 +1,6 @@
 ---
 name: cross-driver-parity
-description: Preserve behaviour and single sources across the Windows, macOS, Linux and web drivers (shared tree, single-source tests, parity suites, generated manifests, absolute command paths, intentional asymmetries). Use when a change affects more than one driver or a shared constant, or for "parité entre les OS", "même comportement sur les trois OS", "cross-platform parity".
+description: Preserve behavior and single sources across the Windows, macOS, Linux and web drivers (shared tree, single-source tests, parity suites, generated manifests, absolute command paths, intentional asymmetries). Use when a change affects more than one driver or a shared constant, or for "parité entre les OS", "même comportement sur les trois OS", "cross-platform parity".
 ---
 
 # Cross-driver parity
@@ -25,7 +25,7 @@ is safe because the code compiles.
 
 ## The rule
 
-When you change a value, default or behaviour that more than one driver
+When you change a value, default or behavior that more than one driver
 implements, you must either:
 
 1. **Move it into `_shared/`** and have every driver read it from there, or

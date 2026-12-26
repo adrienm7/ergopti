@@ -29,7 +29,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const buildScript = fs.readFileSync(

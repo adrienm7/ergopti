@@ -17,14 +17,14 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const subject = require('../ci/site-deploy-admission.cjs');
+const subject = require('../ci/release/site-deploy-admission.cjs');
 const controls = require('./fixtures/site-deploy-admission-controls.cjs');
 
 const { fixture, reader, producerPlan } = controls;
 const REPOSITORY = subject.REPOSITORY;
 const SHA = 'a'.repeat(40);
 const OTHER = 'd'.repeat(40);
-const PAGE = require('../ci/github-api-page.cjs').API_PAGE_SIZE;
+const PAGE = require('../ci/runner/github-api-page.cjs').API_PAGE_SIZE;
 const CENSUS_LIMIT = 1000;
 
 const refused = (action, reason, label) => assert.rejects(async () => action(), reason, label);

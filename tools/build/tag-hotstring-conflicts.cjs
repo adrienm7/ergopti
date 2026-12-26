@@ -56,8 +56,13 @@ const { parse } = require('smol-toml');
 const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const catalogue = require('../lib/hotstring-catalogue.cjs');
-const { SOURCES, fold, readWordList, withoutMasked } = require('../lib/hotstring-word-lists.cjs');
+const catalogue = require('../lib/hotstrings/hotstring-catalogue.cjs');
+const {
+	SOURCES,
+	fold,
+	readWordList,
+	withoutMasked
+} = require('../lib/hotstrings/hotstring-word-lists.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');

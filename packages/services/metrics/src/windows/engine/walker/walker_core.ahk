@@ -242,7 +242,7 @@ KLW_CharClass(c) {
 				return "letter"
 		; Accented Latin, Greek, Cyrillic, Armenian and Hebrew, as far as the shared Lua
 		; walker's two-byte range goes: a Russian text is typed in letters too.
-		; Outside or inside that range, a few characters differ from their neighbours:
+		; Outside or inside that range, a few characters differ from their neighbors:
 		; × and ÷ are signs, ª, µ and º are letters.
 		if (code = 0xD7 || code = 0xF7)
 				return "other"

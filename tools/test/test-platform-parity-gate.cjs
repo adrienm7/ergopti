@@ -13,7 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const Parity = require('../lib/platform-parity.cjs');
+const Parity = require('../lib/features/platform-parity.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 // ==============================

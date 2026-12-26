@@ -18,7 +18,8 @@ const pipeline = require('./ci-full-default.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 const framework = fs.readFileSync(
 	path.join(ROOT, `${repoPaths.rel('ergoptia.windows')}/tests/test_framework.ahk`),
 	'utf8'
@@ -29,7 +30,7 @@ const groups = [...table[1].matchAll(/^\t\["([a-z][a-z0-9-]*)",/gm)].map((match)
 assert.ok(groups.length >= 2, 'the suite is split into module groups');
 assert.equal(new Set(groups).size, groups.length, 'every module group name is unique');
 
-// The rows come from the change impact plan (tools/ci/unit-scope.cjs), which
+// The rows come from the change impact plan (tools/ci/scope/unit-scope.cjs), which
 // reads this same table: every group in order, or on a narrowed run the groups
 // holding the change's tests. The matrix must take them from the plan alone.
 const MATRIX = '        module: ${{ fromJSON(inputs.unit_scope).rows }}';
@@ -44,7 +45,7 @@ function matrixFromPlan(body) {
 const body = pipeline.job('test-ahk');
 assert.ok(matrixFromPlan(body), 'the Windows unit job takes its rows from the Unit scope');
 assert.deepEqual(
-	require('../ci/unit-scope.cjs').allRows('windows'),
+	require('../ci/scope/unit-scope.cjs').allRows('windows'),
 	groups,
 	'a full Unit scope runs exactly the AHK module groups, in order'
 );
@@ -81,7 +82,7 @@ const registering = [];
 for (const top of ['unit', 'meta'])
 	for (const file of filesUnder(path.join(TESTS, top)))
 		if (file.endsWith('.ahk') && /^\s*Test\(/m.test(fs.readFileSync(file, 'utf8')))
-			registering.push(path.relative(TESTS, file).replace(/\\/g, '/'));
+			registering.push(runnerRelative(TESTS, file));
 assert.ok(registering.length > 1000, 'the category scan found the registering test files');
 const undeclared = registering.filter((relative) => categoryOf(relative) === null);
 assert.deepEqual(undeclared, [], 'every registering test file belongs to a declared category');

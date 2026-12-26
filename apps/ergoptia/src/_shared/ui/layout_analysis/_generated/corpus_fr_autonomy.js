@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: CC BY-SA 1.0. Attribution: Jean-Michel Smith; French translation by Thomas Tempé, Frédéric Henry, Thibaud Choné, Germain Chazot and Cédric Corazza.
+// License of these tables: CC BY-SA 1.0. Attribution: Jean-Michel Smith; French translation by Thomas Tempé, Frédéric Henry, Thibaud Choné, Germain Chazot and Cédric Corazza.
 
 /**
  * One table: token → count, in the order of the tokens.

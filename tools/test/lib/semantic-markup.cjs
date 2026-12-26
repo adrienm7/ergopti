@@ -25,7 +25,7 @@
 
 'use strict';
 
-const { escapeRegExp } = require('../../lib/text-escape.cjs');
+const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 const GENERIC = Object.freeze(['div', 'span']);
 // Every element HTML, SVG and MathML define that a page here may write; any
 // other plain name is unknown to the browser (HTMLUnknownElement) and, like a

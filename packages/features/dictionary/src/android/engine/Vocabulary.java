@@ -367,9 +367,17 @@ public final class Vocabulary {
 		return alphabet;
 	}
 
+	/** Whether a word is only a name: the context data write it with a capital, and no dictionary lists it. */
+	boolean isOnlyName(String word) {
+		return shown.containsKey(placeOf(word)) && !isListed(word);
+	}
+
 	/** Whether a lower-case word exists. */
 	public boolean knows(String word) {
-		if (placeOf(word) >= 0) return true;
+		return placeOf(word) >= 0 || isListed(word);
+	}
+
+	private boolean isListed(String word) {
 		if (word.isEmpty()) return false;
 		int from = lexicon.find(bytes(word.substring(0, Math.min(2, word.length()))));
 		if (from < 0) return false;

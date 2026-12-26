@@ -53,3 +53,20 @@ _TCRR_HeldReceiptIsReadOnceReleased() {
 }
 Test("suite: a child receipt held by another process is read once released (pac-ready-receipt-race)",
 	_TCRR_HeldReceiptIsReadOnceReleased)
+
+; A child's file is read once it opens, not once it is named.
+_TCRR_PublishedFileIsWaitedFor() {
+	Path := A_Temp . "\ergopti_published_" . A_ScriptHwnd . "_" . A_TickCount . ".txt"
+	FileAppend("4711", Path, "UTF-8-RAW")
+	Holder := FileOpen(Path, "r-rwd")
+	Release := (*) => Holder.Close()
+	try {
+		AssertThrows(() => FileRead(Path, "UTF-8-RAW"), "the file is held first")
+		SetTimer(Release, -30)
+		AssertEqual("4711", TestReadPublished(Path, "UTF-8-RAW"))
+	} finally {
+		SetTimer(Release, 0), Holder.Close()
+		FileDelete(Path)
+	}
+}
+Test("child receipt: a file a child just published is read once it opens (child-receipt)", _TCRR_PublishedFileIsWaitedFor)

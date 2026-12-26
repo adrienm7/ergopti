@@ -254,7 +254,7 @@ function M.windows_body(deps, component, what)
 end
 
 --- Records the window component the start check found missing, so the tray
---- greys the rows that open a window (webview_manager.command_unavailable_reason).
+--- grays the rows that open a window (webview_manager.command_unavailable_reason).
 --- @param component string M.LGI_COMPONENT or M.WEBKIT_COMPONENT.
 function M.record_windows_missing(component)
 	if component ~= M.LGI_COMPONENT and component ~= M.WEBKIT_COMPONENT then
@@ -280,7 +280,7 @@ end
 ---   os_release, file_exists, on_windows_missing }; indicator is
 ---   platform.tray.appindicator and status core.ui.engine.component_status unless
 ---   a test supplies a double; on_windows_missing(component) receives the missing
----   window component, so the tray greys the rows that open a window.
+---   window component, so the tray grays the rows that open a window.
 --- @return integer|nil The exit status when the daemon must not start, nil to continue.
 function M.check_at_start(deps)
 	local Logger = deps.logger or require("core.logger.engine.shim")

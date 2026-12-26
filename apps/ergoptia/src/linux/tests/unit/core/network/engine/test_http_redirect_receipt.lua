@@ -284,7 +284,7 @@ helpers.describe("final response header frame", function()
 			"HTTP/1.1 304 No\r\nETag: a\r\n\r\n", "HTTP/1.1 200 OK\r\nETag: a\r\nETAG: a\r\n\r\n", "HTTP/1.1 200 OK\r\nETag: \t\r\n\r\n",
 			"HTTP/1.1 200 OK\r\nETag : a\r\n\r\n", "HTTP/1.1 200 OK\r\nno colon\r\n\r\n", "HTTP/1.1 200 OK\r\n: a\r\n\r\n",
 			"HTTP/1.1 20 OK\r\nETag: a\r\n\r\n", "ICY 200 OK\r\nETag: a\r\n\r\n", "\r\nHTTP/1.1 200 OK\r\nETag: a\r\n\r\n",
-			"garbage\r\n\r\nHTTP/1.1 200 OK\r\nETag: a\r\n\r\n", 7 }) do
+			"garbage\r\n\r\nHTTP/1.1 200 OK\r\nETag: a\r\n\r\n", "HTTP/1.1 200 OK\r\nETag: a\r\n\r\nx", 7 }) do
 			eq(Receipt.response_etag(bytes, 200, admit), nil, tostring(bytes))
 		end
 		eq(Receipt.response_etag(nil, 200, admit), nil)

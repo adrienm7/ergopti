@@ -47,7 +47,7 @@ const DOCUMENTED_BASE = appNames.target.cask ?? Cask.TOKEN_BASE;
 const documentedToken = (entry) => entry.token.replace(Cask.TOKEN_BASE, DOCUMENTED_BASE);
 
 const BUILD_SCRIPT = require(
-	path.join(ROOT, 'tools', 'lib', 'shell-identifiers.cjs')
+	path.join(ROOT, 'tools', 'lib', 'product/shell-identifiers.cjs')
 ).expandIdentifiers(
 	fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8')
 );
@@ -987,7 +987,7 @@ function nativeHttpClockPipeline(workflow, expected) {
 		'ERGOPTI_NATIVE_CLOCK_EVIDENCE="$clock_root/payload" "$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"\nclient_status=("${PIPESTATUS[@]}")\n',
 		'for code in "${owned_status[@]}" "${public_status[@]}" "${client_status[@]}"; do\n    if [ "$code" -ne 0 ]; then status=1; fi\ndone\n',
 		' - "$clock_root/native-statuses.json" "${owned_status[@]}" "${public_status[@]}" "${client_status[@]}" || clock_status=1\n',
-		'node tools/ci/native_http_clock_evidence.cjs judge "$clock_root/source-before.json" "$clock_root/payload" "$clock_root/native-statuses.json" "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/clock-verdict.json" || clock_status=1\n',
+		'node tools/ci/verdicts/native_http_clock_evidence.cjs judge "$clock_root/source-before.json" "$clock_root/payload" "$clock_root/native-statuses.json" "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/clock-verdict.json" || clock_status=1\n',
 		'if [ "$clock_status" -ne 0 ]; then status=1; fi\n'
 	]) {
 		assert.strictEqual(

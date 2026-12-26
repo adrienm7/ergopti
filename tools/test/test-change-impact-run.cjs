@@ -17,10 +17,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const Impact = require('../ci/change-impact.cjs');
-const { carriedNames } = require('../ci/change-impact.cjs');
-const UnitScope = require('../ci/unit-scope.cjs');
-const CommonScope = require('../ci/common-scope.cjs');
+const Impact = require('../ci/scope/change-impact.cjs');
+const { carriedNames } = require('../ci/scope/change-impact.cjs');
+const UnitScope = require('../ci/scope/unit-scope.cjs');
+const CommonScope = require('../ci/scope/common-scope.cjs');
 const { sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 
@@ -85,6 +85,7 @@ const NAMES = [
 	...LANES.map((lane) => 'lane_' + lane),
 	...LANES.flatMap((lane) => ['tail_', 'unit_scope_', 'unit_rows_'].map((part) => part + lane)),
 	'complete',
+	'android',
 	'common_site',
 	'common_scope',
 	'common_checks',
@@ -149,6 +150,7 @@ function complete() {
 		`Windows lane runs: ${reason}.`,
 		'macOS lane skipped: not selected.',
 		`Linux lane runs: ${reason}.`,
+		`Android app runs: ${reason}.`,
 		`Common site chain runs: ${reason}.`
 	]);
 	assert.equal(result.summary.length, 1);

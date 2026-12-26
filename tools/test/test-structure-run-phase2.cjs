@@ -162,7 +162,7 @@ function run() {
 	);
 	// S33 empties windows/adapters: gates that found a driver by its adapters/
 	// folder saw two drivers. A driver is found by its _generated tree.
-	const { driverNames } = require('../lib/driver-roots.cjs');
+	const { driverNames } = require('../lib/drivers/driver-roots.cjs');
 	const os = require('node:os');
 	const fsx = require('node:fs');
 	const drivers = fsx.mkdtempSync(path.join(os.tmpdir(), 'ergopti-drivers-'));

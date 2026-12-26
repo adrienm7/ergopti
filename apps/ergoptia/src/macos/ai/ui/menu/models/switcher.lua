@@ -657,7 +657,7 @@ function M.new(ctx)
 		end
 		if type(TimerScheduler.cancel) ~= "function" then
 			Logger.error(LOG,
-				"Requirement replay timer cannot be cancelled; exact stage retained.")
+				"Requirement replay timer cannot be canceled; exact stage retained.")
 			return false
 		end
 		local ok, settled = Logger.callback(LOG,
@@ -1361,7 +1361,7 @@ function M.new(ctx)
 				cancel = function()
 					if pending ~= true then return false end
 					pending = false
-					Logger.debug(LOG, "Deferred profile intent cancelled by its parent transaction.")
+					Logger.debug(LOG, "Deferred profile intent canceled by its parent transaction.")
 					return true
 				end,
 			}

@@ -135,3 +135,24 @@ _PIA_Damaged() {
 }
 Test("personal inventory: a damaged inventory is refused (personal-damaged)",
 	_PIA_Isolated.Bind(_PIA_Damaged))
+
+_PIA_SealReport() {
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try {
+		RegisterPersonalFeature("kept")
+		PersonalShortcutsInventorySeal(Map("shortcuts", Map("personal", Map("kept", 1))))
+		for Line in Lines
+			Assert(!InStr(Line, "saved personal shortcut switch"), "nothing is unused: " . Line)
+		_PersonalShortcutsInventoryState()["sealed"] := false
+		PersonalShortcutsInventorySeal(Map("shortcuts", Map("personal", Map("kept", 1, "stale", 1))))
+	} finally LoggerClearTestSink()
+	Reported := ""
+	for Line in Lines
+		if InStr(Line, "saved personal shortcut switch")
+			Reported .= Line
+	AssertContains(Reported, "Ignored 1 saved", "only the unregistered switch is counted")
+	AssertContains(Reported, "(stale)")
+}
+Test("personal inventory: only unregistered saved switches are reported (personal-seal-report)",
+	_PIA_Isolated.Bind(_PIA_SealReport))

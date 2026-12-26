@@ -54,7 +54,7 @@ function M.note_repair(result)
 		_refusal_origin = _relay_refusal and result.origin or nil
 	elseif result.ok == false and result.error ~= "runtime_cancelled" then
 		_failure = tostring(result.error)
-		Logger.warn(LOG, "Local Ollama repair failed (%s); the page greys Ollama.", _failure)
+		Logger.warn(LOG, "Local Ollama repair failed (%s); the page grays Ollama.", _failure)
 	end
 end
 

@@ -792,7 +792,7 @@ end
 --- which moves the caret, differently from one start to the next; on the
 --- Ergopti layout, whose types put Shift on level 3, most characters came out
 --- wrong or went through the clipboard.
---- @param require_source boolean|nil Require the existing native desktop acknowledgement.
+--- @param require_source boolean|nil Require the existing native desktop acknowledgment.
 --- @return table|nil char → { keycode = evdev, level = integer, mods = table }
 --- @return string|nil error
 --- @return table|nil Opaque reconstructed-state receipt, never desktop authority.

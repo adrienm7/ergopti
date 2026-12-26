@@ -13,6 +13,7 @@
 #Include capture_doubles.ahk
 #Include ../../../../metrics/engine/capture/device.ahk
 
+; The version a new identity is written with.
 global LEDGER_VERSION := 9
 
 ; The documents by path; a text stands for one that cannot be decoded.

@@ -15,7 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { parseJsDoc, exportsOf, jsApi } = require('../lib/site-js-api.cjs');
+const { parseJsDoc, exportsOf, jsApi } = require('../lib/site/site-js-api.cjs');
 
 const text = (...lines) => lines.join('\n');
 

@@ -17,7 +17,7 @@
 ;    French-typography punctuation that gets a thin non-breaking space prefix
 ;    on Shift but is plain on CapsLock.
 ; 3. ``LayerDispatch`` consults the symbol overrides first then falls back to
-;    the shared letters table. Single dispatcher for both layers, parameterised
+;    the shared letters table. Single dispatcher for both layers, parameterized
 ;    by which override Map to consult.
 ; 4. No character is written here: the tables follow the .keylayout, so a
 ;    layout change is a new .keylayout, not an edit of this file.
@@ -82,7 +82,7 @@ _BuildShiftCapsTables() {
 	CAPSLOCK_SYMBOLS := CapsSymbols
 }
 
-; A descriptor that only types its text, with no overlay behaviour.
+; A descriptor that only types its text, with no overlay behavior.
 _ShiftCapsIsPlainText(Descriptor) {
 	return Descriptor.Has("text") && (Descriptor.Count == 1)
 }
@@ -109,7 +109,7 @@ _ShiftCapsIsPlainText(Descriptor) {
 ; Sleeps (it runs under its own Critical), and the SC039 wrap path is Sleep-free
 ; too — though "Sleep-free" is not the same as "fast": WrapTextIfSelected makes a
 ; synchronous clipboard snapshot and therefore releases Critical itself.
-; Leaving the Shift layer unserialized let a neighbouring remapped-letter emit
+; Leaving the Shift layer unserialized let a neighboring remapped-letter emit
 ; (itself Critical) preempt between the two SendNewResult halves of an NNBSP+symbol
 ; pair, transposing or splitting it when typing fast — the same interleave class
 ; already fixed for the letters (layer-dispatch-capslock-symbols-unserialized).
@@ -348,7 +348,7 @@ _NumberRowRegistryOwnsRowRead(&Owned) {
 }
 
 ; A number-row criterion that throws once the driver is ready is a bug, not the
-; first pump: it is logged, and the row keeps its native behaviour instead of
+; first pump: it is logged, and the row keeps its native behavior instead of
 ; raising inside the #HotIf evaluator, where an error is fatal.
 ; @param What {String} The state that could not be read.
 ; @param Err {Error} The contained failure.

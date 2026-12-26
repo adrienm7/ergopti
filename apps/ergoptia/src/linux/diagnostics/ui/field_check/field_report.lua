@@ -19,7 +19,7 @@
 --- 2. One run at a time: a click while it runs brings the window back.
 --- 3. Stop cancels the run: the session closes it as interrupted. Close while
 ---    the run goes on asks first (field report 2026-12-09, macOS: one key on
----    the focused Close button cancelled the run silently).
+---    the focused Close button canceled the run silently).
 --- 4. The page sends action names only. Copy puts the complete report on the
 ---    clipboard, the text saved as report.txt beside report.json, the run's
 ---    aggregate (_shared/diagnostics/engine/field_check/field_report.lua
@@ -268,7 +268,7 @@ end
 
 --- Stops the run on screen, if it still goes on.
 --- @param run table
---- @return boolean cancelled
+--- @return boolean canceled
 local function cancel(run)
 	if run.report ~= nil then return false end
 	logger().info(LOG, "The person stopped the field report.")

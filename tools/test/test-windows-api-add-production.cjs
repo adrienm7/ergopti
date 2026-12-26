@@ -15,13 +15,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const windows = path.join(root, 'apps/ergoptia/src/windows');
 const menu = fs.readFileSync(path.join(windows, 'ai/ui/menu/api_entries.ahk'), 'utf8');
 const remote = fs.readFileSync(path.join(windows, 'ai/engine/api/remote.ahk'), 'utf8');
 const suite = fs.readFileSync(
-	path.join(windows, 'tests/unit/ai/api/test_add_production.ahk'),
+	testPath('windows/tests/unit/ai/api/test_add_production.ahk'),
 	'utf8'
 );
 

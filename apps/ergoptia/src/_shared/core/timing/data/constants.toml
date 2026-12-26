@@ -2562,7 +2562,7 @@ metrics_overlay_slack_bytes = 268435456
 
 # Every sleep and poll interval of the Swift launcher (macos/launcher), its
 # fixtures and its tests. The launcher cannot parse this file, so
-# tools/codegen/codegen-registry-constants.cjs projects the section onto
+# tools/codegen/app/codegen-registry-constants.cjs projects the section onto
 # LauncherTimings.generated.swift; tools/test/test-launcher-sleep-registry.cjs
 # refuses a literal sleep duration and a key no Swift file reads. macOS only:
 # Windows and Linux have no native launcher.

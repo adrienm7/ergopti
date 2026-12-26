@@ -42,7 +42,7 @@ local LOG = "platform.system.notifier"
 
 -- The title shown when a caller supplies none. From the port contract, so the
 -- three drivers name the application identically in the user's notification
--- centre.
+-- center.
 local DEFAULT_TITLE = Identifiers.app.display_name
 
 -- The freedesktop urgency for each contract level.

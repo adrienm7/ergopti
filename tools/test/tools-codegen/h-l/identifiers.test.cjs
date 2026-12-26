@@ -13,15 +13,15 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const MANIFEST = require('../../../lib/products.cjs').manifest;
+const MANIFEST = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
-const { bashExecutable } = require('../../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-identifiers.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-identifiers.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${SHARED}/core/text/data/identifiers.json`;
 const OUT = {
@@ -70,7 +70,7 @@ function source() {
 		'windows_vendor'
 	])
 		s[group] = { [`${group}_key`]: `v-${group}` };
-	s.app = { display_name: 'Appy+', bundle: 'Appy.app' };
+	s.app = { bundle: 'Appy.app' };
 	s.linux_launchers = { system: '/usr/bin/appy' };
 	s.linux_desktop = { secret_service_application: 'keyring-app' };
 	s.linux_input = { keyboard: 'Appy virtual keyboard' };
@@ -89,7 +89,7 @@ const PRODUCTS = {
 const COPIES = [
 	SCRIPT,
 	`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-	`${repoPath('{tools.lib}')}/products.cjs`,
+	`${repoPath('{tools.lib}')}/product/products.cjs`,
 	`${repoPath('{tools.lib}')}/paths.cjs`
 ];
 
@@ -117,6 +117,13 @@ function refused(t, edit, pattern) {
 	for (const file of Object.values(OUT)) assert.equal(repo.exists(file), false, file);
 }
 
+/** The planted declaration with the name every projection takes from the products manifest. */
+function named() {
+	const s = source();
+	s.app.display_name = 'Appy+';
+	return s;
+}
+
 /** The group names a projection declares, matched by one pattern. */
 const declared = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
 
@@ -129,7 +136,7 @@ const declared = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1])
 test('Lua reads every group but the Windows one, and the product names', (t) => {
 	const repo = generate(t);
 	const value = loadLua(repo.at(OUT.lua));
-	const expected = source();
+	const expected = named();
 	delete expected._comment;
 	delete expected.windows_vendor;
 	expected.product_names = { app_name: 'Appy+', lab_name: 'The Lab' };
@@ -188,7 +195,7 @@ test('the Python module exposes one dictionary per shared group', (t) => {
 		{ encoding: 'utf8' }
 	);
 	assert.equal(py.status, 0, py.stderr);
-	const expected = Object.fromEntries(SHARED_GROUPS.map((g) => [g.toUpperCase(), source()[g]]));
+	const expected = Object.fromEntries(SHARED_GROUPS.map((g) => [g.toUpperCase(), named()[g]]));
 	expected.PRODUCT_NAMES = { app_name: 'Appy+', lab_name: 'The Lab' };
 	assert.deepEqual(JSON.parse(py.stdout), expected);
 });
@@ -200,10 +207,19 @@ test('the browser script defines one frozen global of the shared groups', (t) =>
 		({ json: JSON.stringify(ERGOPTI_IDENTIFIERS),
 		   frozen: [ERGOPTI_IDENTIFIERS, ...Object.values(ERGOPTI_IDENTIFIERS)].every(Object.isFrozen) })`
 	);
-	const expected = Object.fromEntries(SHARED_GROUPS.map((g) => [g, source()[g]]));
+	const expected = Object.fromEntries(SHARED_GROUPS.map((g) => [g, named()[g]]));
 	expected.product_names = { app_name: 'Appy+', lab_name: 'The Lab' };
 	assert.deepEqual(JSON.parse(read.json), expected);
 	assert.equal(read.frozen, true);
+});
+
+test('the browser script leaves out the engine files, which no page shows', (t) => {
+	const repo = generate(t, (s) => {
+		s.app.engine_bundle = 'Motor.app';
+		s.app.engine_executable = 'Motor';
+	});
+	assert.doesNotMatch(repo.read(OUT.js), /engine_|Motor/);
+	assert.equal(loadLua(repo.at(OUT.lua)).app.engine_bundle, 'Motor.app');
 });
 
 test('Swift gets the shared and macOS groups as camel-cased enums', (t) => {
@@ -223,7 +239,7 @@ test('Swift gets the shared and macOS groups as camel-cased enums', (t) => {
 	]);
 	assert.match(
 		swift,
-		/\tenum App \{\n\t\tstatic let displayName = "Appy\+"\n\t\tstatic let bundle = "Appy\.app"\n\t\}/
+		/\tenum App \{\n\t\tstatic let bundle = "Appy\.app"\n\t\tstatic let displayName = "Appy\+"\n\t\}/
 	);
 	assert.match(swift, /static let macosHostKey = "v-macos_host"/);
 	assert.match(swift, /"app_name": "Appy\+",\n\t\t\t"lab_name": "The Lab",\n\t\t\]/);
@@ -246,7 +262,7 @@ test('AutoHotkey gets its own groups as upper-cased statics, BOM first', (t) => 
 		'WindowsVendor',
 		'ProductNames'
 	]);
-	assert.match(ahk, /static DISPLAY_NAME := "Appy\+"\n\t\tstatic BUNDLE := "Appy\.app"/);
+	assert.match(ahk, /static BUNDLE := "Appy\.app"\n\t\tstatic DISPLAY_NAME := "Appy\+"/);
 	assert.match(ahk, /static WINDOWS_VENDOR_KEY := "v-windows_vendor"/);
 	assert.match(
 		ahk,
@@ -389,11 +405,11 @@ test('only the frozen keyring identity may repeat an app name', async (t) => {
 	);
 });
 
-test('the display name must be the product manifest one', (t) => {
+test('the display name comes from the product manifest and is refused in the declaration', (t) => {
 	refused(
 		t,
 		(s) => (s.app.display_name = 'Other'),
-		/app\.display_name "Other" differs from manifest\/products\.json products\.app\.current\.display "Appy\+"\./
+		/app\.display_name is read from manifest\/products\.json, never stored\./
 	);
 });
 

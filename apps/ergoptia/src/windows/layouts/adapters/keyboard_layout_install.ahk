@@ -64,7 +64,7 @@ LayoutInstallRegSubkeys64(Key) {
 	} finally SetRegView(Previous)
 }
 
-; The one UAC prompt: a refused prompt throws, like a cancelled ShellExecute.
+; The one UAC prompt: a refused prompt throws, like a canceled ShellExecute.
 ; @param Command {Map} executable and arguments.
 ; @returns {Integer} The exit code of the elevated process.
 LayoutInstallElevate(Command) {

@@ -22,14 +22,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-app/run-linux-dev.sh';
 const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
 const DRIVER = 'apps/ergoptia/src/linux';
 const LIBRARY = `${DRIVER}/bin/libergopti_archive_publication.so`;
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The Linux developer runner is a Linux shell tool; not run on Windows.');

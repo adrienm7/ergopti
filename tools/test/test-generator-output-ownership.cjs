@@ -38,9 +38,9 @@ console.log(`[OK] ${owners.size} generated outputs have exactly one execution ow
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const PersonalFiles = require('../codegen/codegen-personal-file-descriptors.cjs');
+const PersonalFiles = require('../codegen/hotstrings/codegen-personal-file-descriptors.cjs');
 const personalOwner = GENERATORS.find(
-	(entry) => entry.script === 'codegen/codegen-personal-file-descriptors.cjs'
+	(entry) => entry.script === 'codegen/hotstrings/codegen-personal-file-descriptors.cjs'
 );
 assert.deepEqual(personalOwner.outputs, [PersonalFiles.LUA_OUTPUT, PersonalFiles.AHK_OUTPUT]);
 const privateRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-personal-descriptors-'));

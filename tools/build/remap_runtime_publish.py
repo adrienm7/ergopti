@@ -46,8 +46,9 @@ from repo_paths import PRODUCTS as _PRODUCTS  # noqa: E402  (the generated produ
 # 16.3.0-<app slug>.N, with its identifiers under the application's namespace and its system
 # folder named after the application; the slug and file stem come from manifest/products.json.
 # .10: every native custody check reads a missing ACL as the empty ACL (field report 2026-12-20;
-# never published); .11: .10 plus a Core that admits the app's embedded engine under both of its
-# folder names, the app's engine bundle and the former Hammerspoon.app.
+# never published); .11: .10 rebuilt with the current installer helper. The engine folders
+# core_sdk declares are not in it: the published build compiles the other source profile
+# (remap_runtime_engine_folders.py reads the built programs).
 RUNTIME_REVISION = 11
 RUNTIME_VERSION = "16.3.0-" + _PRODUCTS["app.slug"] + "." + str(RUNTIME_REVISION)
 FILE_PREFIX = _PRODUCTS["app.file_stem"] + "-Remap-Runtime-"

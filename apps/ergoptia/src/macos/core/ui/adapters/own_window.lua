@@ -146,6 +146,14 @@ function M.is_webview_focused(view)
 	return focused ~= nil and focused:id() == number
 end
 
+--- Tells whether a window already read through this adapter is the focused one.
+--- @param window userdata|table The hs.window.
+--- @return boolean focused False when no window is focused.
+function M.is_window_focused(window)
+	local focused = hs.window.focusedWindow()
+	return focused ~= nil and focused:id() == window:id()
+end
+
 --- The id of this process's focused window, read only while this process is
 --- the frontmost application. The frontmost check comes from NSWorkspace, so
 --- no other application is ever asked anything; Accessibility is asked only

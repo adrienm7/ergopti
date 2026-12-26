@@ -22,7 +22,7 @@ const {
 	plain,
 	templateLocales,
 	driverLanguages
-} = require('../lib/hotstring-template-locales.cjs');
+} = require('../lib/hotstrings/hotstring-template-locales.cjs');
 
 assert.equal(plain('\u200e5\u00a0h\u202f06\u2009x\u200f\u061c'), '5 h 06 x');
 const languages = ['ja', 'en', 'es', 'fr', 'hi', 'ko', 'pl', 'ru'];

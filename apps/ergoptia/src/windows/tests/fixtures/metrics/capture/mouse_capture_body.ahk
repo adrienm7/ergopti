@@ -4,7 +4,7 @@
 ; MODULE: Mouse Capture Child
 ; DESCRIPTION:
 ; What the metrics keep of the mouse: clicks, drags, turns of the wheel, the way
-; travelled and the rests. The pointer, the timers and the journal are recorded
+; traveled and the rests. The pointer, the timers and the journal are recorded
 ; doubles, so nothing moves.
 ; ==============================================================================
 
@@ -357,7 +357,7 @@ Case_Distance() {
 	Same("distance 1", Look(102, 204, 1300))
 	for Row in [[true, false, true], [false, true, true], [false, false, false]] {
 		Same("", Look(500, 204, 1400, Row*), "row " . A_Index)
-		Same("distance 100", Look(600, 204, 1500), "what was travelled meanwhile is not counted")
+		Same("distance 100", Look(600, 204, 1500), "what was traveled meanwhile is not counted")
 	}
 	Reset()
 	Same("", Look(500, 204, 1400, true))

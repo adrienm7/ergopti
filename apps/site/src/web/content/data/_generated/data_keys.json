@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"generator": "tools/codegen/codegen-site-data-keys.cjs",
+	"generator": "tools/codegen/site/codegen-site-data-keys.cjs",
 	"keys": {
 		"alphabet.en_wikipedia_1m.distance": {
 			"value": 14.5,
@@ -87895,15 +87895,15 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 1128,
+			"value": 1132,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 2271,
+			"value": 2314,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 4013,
+			"value": 4087,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -87911,7 +87911,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2973,
+			"value": 3100,
 			"unit": null
 		},
 		"counts.ui_languages.count": {

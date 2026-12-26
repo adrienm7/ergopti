@@ -26,7 +26,7 @@ const { pathToFileURL } = require('node:url');
 const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const LOCALES = 21;
 // A key one unit wide, less keyviz's gap between keys and its padding, in key units.

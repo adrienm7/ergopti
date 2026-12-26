@@ -163,12 +163,12 @@ local function _about_update_rows(ctx)
 
 	-- A local version has no installation to update, so it checks for nothing
 	-- (the updater starts no background check for it). Its channel, check and
-	-- frequency rows are still drawn, greyed with the reason: left out, nobody
+	-- frequency rows are still drawn, grayed with the reason: left out, nobody
 	-- could tell whether the automatic update exists. The manifest's
-	-- `disabled_when = ["installed_build"]` greys the two choices.
+	-- `disabled_when = ["installed_build"]` grays the two choices.
 	local source_run = Installation.is_source_run()
 	-- A system package, an AppImage or a Flatpak never self-updates either, so it
-	-- gets the same greyed rows with its own origin's reason (the key the Versions
+	-- gets the same grayed rows with its own origin's reason (the key the Versions
 	-- window already shows).
 	local update_blocked_reason = source_run and "menu.about.source_run_reason" or nil
 	if not source_run and type(up.installation_kind) == "function" then
@@ -244,8 +244,8 @@ local function _about_update_rows(ctx)
 		elseif rel and update_blocked_reason then
 			-- A source run offers the latest release to look at, but has no
 			-- installation to replace; a system package is updated by its
-			-- package manager: the row stays, greyed, and the renderer names why
-			-- as on every greyed row with a reason, with no action a click could
+			-- package manager: the row stays, grayed, and the renderer names why
+			-- as on every grayed row with a reason, with no action a click could
 			-- start.
 			out[#out + 1] = {
 				label = _fill(i18n_safe("menu.about.update_now"), "{tag}", rel.tag),
@@ -388,7 +388,7 @@ local function _build_about(ctx)
 	}
 
 	-- A local version run from source has nothing to uninstall: the row stays,
-	-- greyed, and says why (the manifest's disabled_reason_key).
+	-- grayed, and says why (the manifest's disabled_reason_key).
 	local getters = {}
 	for key, getter in pairs(type(render_ctx.state_getters) == "table" and render_ctx.state_getters or {}) do
 		getters[key] = getter

@@ -46,7 +46,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const PayloadExclusions = require('../lib/payload-exclusions.cjs');
+const PayloadExclusions = require('../lib/host/payload-exclusions.cjs');
 
 const { globToRegExp } = PayloadExclusions;
 

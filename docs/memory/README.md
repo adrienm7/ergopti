@@ -29,7 +29,7 @@ and makes stale details harder to notice.
   deployment, and release assets.
 - [Maintainer decisions](maintainer-decisions.md) — settled product and
   engineering choices (labels, policies, scope, update and CI layout) that
-  should not be raised again; read before proposing a change of behaviour.
+  should not be raised again; read before proposing a change of behavior.
 - Competitors — each module lists the products it is compared with in its own
   `competitors.json` (schema `manifest/competitors.schema.json`, gate
   `npm run test:competitors`); read it before working on that module and add

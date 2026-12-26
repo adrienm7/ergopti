@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Widget Display Child
 ; DESCRIPTION:
-; The samples of the live speed, its colours, and the widget's show and hide.
+; The samples of the live speed, its colors, and the widget's show and hide.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -140,11 +140,11 @@ Case_Calc() {
 
 
 
-; ==========================
-; ==========================
-; ======= 2/ Colours =======
-; ==========================
-; ==========================
+; =========================
+; =========================
+; ======= 2/ Colors =======
+; =========================
+; =========================
 
 Case_CategoryColour() {
 	Files := Map("a", "#AA0001", "b", "AA0002", "c", "red", "d", "", "magickey", "#BB0001", "rolls", "blue", "personal", "")
@@ -160,7 +160,7 @@ Case_CategoryColour() {
 	Same("BB0001", WPMWidget_CategoryBgColor("d", "F", "MagicKeyJ"))
 	Same("toml d, toml magickey", Calls())
 	Same("debug WPMWidget CategoryBgColor '<d>' via section 'magickey' → 'BB0001'", Logs())
-	Same("F", WPMWidget_CategoryBgColor("d", "F", "rollsX"), "a colour that is none falls back")
+	Same("F", WPMWidget_CategoryBgColor("d", "F", "rollsX"), "a color that is none falls back")
 	Same("F", WPMWidget_CategoryBgColor("d", "F", "personalX"))
 	Calls()
 	Same("F", WPMWidget_CategoryBgColor("d", "F", "other"))

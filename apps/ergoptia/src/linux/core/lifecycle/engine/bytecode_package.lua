@@ -112,7 +112,8 @@ local function valid_relative(relative)
 		or relative:find("\\", 1, true) or relative:find("\0", 1, true) then
 		return false
 	end
-	if relative:find("/./", 1, true) or relative:find("/../", 1, true) or relative:find("//", 1, true) then return false end
+	if relative:find("/./", 1, true) or relative:find("/../", 1, true) then return false end
+	if relative:find("//") then return false end
 	if relative:sub(-4) ~= ".lua" then return false end
 	return (#relative > 10 and relative:sub(1, 6) == "linux/") or (#relative > 12 and relative:sub(1, 8) == "_shared/")
 end

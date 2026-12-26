@@ -33,13 +33,13 @@ prochaine étape (plan de restructuration, section 9.8).
 
 ## API publique
 
-<!-- translates: 0ee5dd695d2d -->
+<!-- translates: 4342434e6e04 -->
 
 Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,
 `generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL
 (`klc`, `model`, `source`, `peWriter`, `build`, `installer`, `reader`, `compare` et les autres). Aucun
 module ne lit de fichier du dépôt : `kbdDll.source.toSource` et `fromSource` reçoivent le registre des
-touches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/generator.cjs` qui fait le lien. Ces
+touches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/layouts/generator.cjs` qui fait le lien. Ces
 modules ne dépendent que les uns des autres, car la page de l’éditeur de dispositions embarque les mêmes
 fichiers au moyen de son générateur de code.
 

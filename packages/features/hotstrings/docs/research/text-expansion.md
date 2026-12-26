@@ -8,21 +8,21 @@ This note compares the text-expansion (hotstring) features of eleven tools that
 overlap with the Ergoptia hotstring engine: Espanso, AutoHotkey v2 hotstrings,
 TextExpander, aText, Typinator, Beeftext, PhraseExpress, Alfred snippets,
 Raycast snippets, macOS built-in text replacements and Breevy. It focuses on
-behaviour that a hotstring engine must get right and that tests should pin
+behavior that a hotstring engine must get right and that tests should pin
 down: when a trigger fires, word-boundary rules, case propagation, end
 characters, recognizer reset, backspace undo and the injection method.
 
-Method: official documentation, changelogs and help centres were read first;
+Method: official documentation, changelogs and help centers were read first;
 GitHub issues (mainly `espanso/espanso`, the only large public tracker in this
 set), vendor community forums and the AutoHotkey forum were then searched for
 user-reported edge cases. All sources were accessed on 2026-12-21. Sources are
 numbered `[Sn]`; the full URL list with access dates is in section 6. Every
 table cell and every claim refers to at least one source. "Unknown" means the
-behaviour could not be verified from a public source during this research,
+behavior could not be verified from a public source during this research,
 not that the feature is absent. Claims made by a vendor about a competitor are
 flagged as such. Text is paraphrased; no long passages are quoted.
 
-Some vendor pages (Typinator help centre, PhraseExpress autotext docs, the
+Some vendor pages (Typinator help center, PhraseExpress autotext docs, the
 Breevy site) refused automated access (HTTP 403/404/503); facts for those tools
 come from search-engine extracts of the same official pages and are marked
 when that is the case.
@@ -46,7 +46,7 @@ replacements, BRV = Breevy.
 | Left-boundary rule (word start only)      | Yes (`left_word`)                                        | Yes (default, off with `?`)       | Partial ("Expand when" group rule) | Yes ("placed after") | Yes (word break)               | Yes (Strict) | Yes ("start of word")                             | Unknown             | Yes                                        | Unknown | Unknown | S1 S4 S11 S12 S13 S16 S18 S23         |
 | Fire inside a word                        | Yes (default for plain triggers)                         | Yes (`?`)                         | Partial                            | Yes                  | Yes ("Expand on Match")        | Yes (Loose)  | Yes ("middle of word")                            | Unknown             | Partial (Mac only; Windows toggle removed) | Unknown | Unknown | S1 S4 S12 S13 S16 S18 S23 S24         |
 | Case-sensitive matching option            | Unknown                                                  | Yes (`C`)                         | Yes                                | Unknown              | Yes                            | Unknown      | Yes                                               | Yes (case as typed) | Unknown                                    | Unknown | Unknown | S4 S10 S13 S18 S21                    |
-| Case propagation (Capitalised / ALL CAPS) | Yes (`propagate_case`, `uppercase_style`)                | Yes (default; off with `C1`)      | Yes ("Adapt to case")              | Unknown              | Yes ("Case affects expansion") | Unknown      | Partial (SmartCase; all caps needs expert option) | No                  | Unknown                                    | Unknown | Unknown | S1 S4 S9 S10 S13 S18 S21              |
+| Case propagation (Capitalized / ALL CAPS) | Yes (`propagate_case`, `uppercase_style`)                | Yes (default; off with `C1`)      | Yes ("Adapt to case")              | Unknown              | Yes ("Case affects expansion") | Unknown      | Partial (SmartCase; all caps needs expert option) | No                  | Unknown                                    | Unknown | Unknown | S1 S4 S9 S10 S13 S18 S21              |
 | Recognizer reset on mouse click           | Unknown                                                  | Yes (default, `NoMouse` disables) | Yes                                | Unknown              | Unknown                        | Unknown      | Unknown                                           | Unknown             | Unknown                                    | Unknown | Unknown | S4 S6 S11                             |
 | Reset on arrow/navigation keys            | Unknown                                                  | Yes                               | Yes                                | Unknown              | Unknown                        | Unknown      | Unknown                                           | Unknown             | Unknown                                    | Unknown | Unknown | S4 S11                                |
 | Reset after each trigger (option)         | Unknown                                                  | Yes (`Z`)                         | Unknown                            | Unknown              | Unknown                        | Unknown      | Unknown                                           | Unknown             | Unknown                                    | Unknown | Unknown | S4                                    |
@@ -92,9 +92,9 @@ replacements, BRV = Breevy.
 | macOS                                  | Yes                                                    | No                             | Yes                                    | Yes                                                  | Yes                                            | No                                   | Yes (subset)                   | Yes                                 | Yes                                                | Yes                                  | No                             | S31 S32 S28 S27 S20 S21 S24 S22             |
 | Linux X11                              | Yes                                                    | No                             | No                                     | No                                                   | No                                             | No                                   | No                             | No                                  | No                                                 | No                                   | No                             | S31 S19 S32                                 |
 | Linux Wayland                          | Partial (experimental; no app filters)                 | No                             | No                                     | No                                                   | No                                             | No                                   | No                             | No                                  | No                                                 | No                                   | No                             | S19 S3                                      |
-| Licence / price                        | Free, GPL-3                                            | Free, open source              | Free tier; Pro 5 USD/user/month annual | ~5 USD/yr or ~30 USD lifetime (third party)          | Basic one-time (Mac), Advanced/Business yearly | Free, open source (maintenance mode) | Free personal; paid commercial | Powerpack 40 GBP                    | Snippets in free plan                              | Bundled                              | 34.95 USD (third party)        | S31 S32 S38 S36 S27 S16 S17 S20 S39 S25 S37 |
+| License / price                        | Free, GPL-3                                            | Free, open source              | Free tier; Pro 5 USD/user/month annual | ~5 USD/yr or ~30 USD lifetime (third party)          | Basic one-time (Mac), Advanced/Business yearly | Free, open source (maintenance mode) | Free personal; paid commercial | Powerpack 40 GBP                    | Snippets in free plan                              | Bundled                              | 34.95 USD (third party)        | S31 S32 S38 S36 S27 S16 S17 S20 S39 S25 S37 |
 
-## 3. How tricky behaviour is implemented
+## 3. How tricky behavior is implemented
 
 ### 3.1 Espanso
 
@@ -111,7 +111,7 @@ replacements, BRV = Breevy.
   default list. [S2]
 - **Case.** `propagate_case: true` maps `alh`/`Alh`/`ALH` to
   `although`/`Although`/`ALTHOUGH`. For multi-word output only the first word
-  is capitalised unless `uppercase_style: capitalize_words` is set. [S1]
+  is capitalized unless `uppercase_style: capitalize_words` is set. [S1]
 - **Backspace.** `backspace_limit` (default 5) is the number of Backspace
   presses tracked to correct a typo inside a trigger. `undo_backspace`
   (default true) reverts an expansion when Backspace is the very next key; the
@@ -150,7 +150,7 @@ replacements, BRV = Breevy.
 - **Linux.** Reads `/dev/input/eventX` and writes `/dev/uinput` on Wayland,
   needs `cap_dac_override` set by `setcap`; non-US layouts must be declared in
   `keyboard_layout` (rules/model/layout/variant/options); new keyboards need
-  `espanso restart`. Wayland is labelled experimental. [S19] [S2]
+  `espanso restart`. Wayland is labeled experimental. [S19] [S2]
 - **macOS Secure Input.** When an app holds Secure Input (often a password
   manager), Espanso cannot expand; the menu-bar icon changes, and an
   experimental auto-fix exists for older macOS releases. [S30]
@@ -170,7 +170,7 @@ replacements, BRV = Breevy.
   `?` cannot be changed on an existing dynamic hotstring. [S4] [S5]
 - **Case conformity (default).** If the abbreviation is typed in all caps,
   the replacement is sent in all caps (`BTW` gives `BY THE WAY`); if only the
-  first letter is capitalised, the replacement's first letter is capitalised
+  first letter is capitalized, the replacement's first letter is capitalized
   (`Btw` gives `By the way`); any other mix sends the replacement as written.
   `C1` turns this off. [S4]
 - **Reset rules.** Left/right mouse clicks reset the recognizer by default
@@ -199,7 +199,7 @@ replacements, BRV = Breevy.
   explains that keys typed during the Backspace-then-send window can land in
   the middle of the output; it uses `#Hotstring XB0O` and
   `#MaxThreadsPerHotkey` above 1 to take control of erasing and sending.
-  This is community code, not official behaviour. [S41]
+  This is community code, not official behavior. [S41]
 
 ### 3.3 TextExpander
 
@@ -238,7 +238,7 @@ replacements, BRV = Breevy.
   the snippet. [S15]
 - Blocked by macOS Secure Input in password fields; inserting from the menu
   bar or a "Search snippets" hotkey still works. [S15]
-- Auto-correction capitalises sentences and fixes DOuble CApitals; works in
+- Auto-correction capitalizes sentences and fixes DOuble CApitals; works in
   VMs and remote desktop clients per the vendor. Abbreviation case options
   could not be verified. [S28]
 
@@ -247,9 +247,9 @@ replacements, BRV = Breevy.
 - Per abbreviation: "Expand at Word Break" (does not fire inside a word, e.g.
   `ty` must not fire in `typical`) or "Expand on Match" (fires immediately,
   useful for fragment autocorrect like `reciev`). [S13] (search extract of the
-  official help centre; direct access returned 403)
+  official help center; direct access returned 403)
 - Case options: "Case must match", "Case does not matter", "Case affects
-  expansion" (capitalised abbreviation gives capitalised output). Defaults can
+  expansion" (capitalized abbreviation gives capitalized output). Defaults can
   be preset per set. [S12] [S14] (search extracts)
 - Regex abbreviations since Typinator 6 (used for DOuble CAps correction and
   inline calculations); Windows 1.0 shipped on 2026-11-30, and regex support
@@ -263,7 +263,7 @@ replacements, BRV = Breevy.
   disables clipboard restoration. "Strict" matching (default) avoids firing
   inside words; "Loose" fires anywhere. `#{clipboard}` inserts the clipboard
   as plain text and is ignored if the clipboard holds non-text. [S16] (search
-  extract summarising the user manual and release notes)
+  extract summarizing the user manual and release notes)
 
 ### 3.7 PhraseExpress
 
@@ -282,7 +282,7 @@ replacements, BRV = Breevy.
 ### 3.8 Alfred, Raycast, macOS, Breevy
 
 - **Alfred.** Auto-expansion is off by default and part of the paid Powerpack;
-  collections can add a prefix/suffix to all keywords; keyword capitalisation
+  collections can add a prefix/suffix to all keywords; keyword capitalization
   is respected (Alfred recommends unusual case to avoid accidental triggers);
   no expansion in secure fields; advanced options slow key events and
   exclude apps. [S21] [S39]
@@ -389,7 +389,7 @@ Each entry: symptom, tool, and source. Dates are issue creation dates.
 
 ### 4.7 Terminals, Electron, browsers, remote sessions, games
 
-- Different behaviour in WezTerm vs Kitty; Ghostty on Wayland where neither
+- Different behavior in WezTerm vs Kitty; Ghostty on Wayland where neither
   backend works; VS Code terminal cannot paste (Espanso). [S69] [S70] [S71]
 - Obsidian (Electron) and Firefox did not support macOS text replacements.
   [S33]
@@ -397,7 +397,7 @@ Each entry: symptom, tool, and source. Dates are issue creation dates.
   doubled letters or offset text (TypeWell support page). [S72]
 - RDP, screen sharing and remote control (Teams, Zoom, AnyDesk, TeamViewer)
   issues are grouped in a low-priority Espanso epic. [S73] AutoHotkey forum
-  reports Send failing when the RDP window is minimised. [S74]
+  reports Send failing when the RDP window is minimized. [S74]
 - In Minecraft Java the trigger was not removed and the cursor hint failed
   (Espanso, 2021). [S75]
 

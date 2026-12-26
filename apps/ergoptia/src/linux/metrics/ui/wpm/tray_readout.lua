@@ -5,14 +5,14 @@
 --- DESCRIPTION:
 --- The live typing speed in the panel, beside the Ergoptia icon: the Linux
 --- counterpart of the macOS menu bar readout. A second tray item that appears
---- while the user types, shows the number on the source's colour, and leaves
+--- while the user types, shows the number on the source's color, and leaves
 --- the panel when typing stops.
 ---
 --- FEATURES & RATIONALE:
 --- 1. An icon, not a label. A StatusNotifier label is drawn by some panels and
 ---    ignored by others (KDE among them); an icon is drawn by all of them, so
 ---    the number is painted into the icon itself.
---- 2. Everything it decides is shared: the label, the colour, when to show —
+--- 2. Everything it decides is shared: the label, the color, when to show —
 ---    _shared/metrics/engine/wpm_widget_model.lua, the same code the macOS menu bar
 ---    readout runs, from the same canon.
 --- 3. Two icon files, alternated. Panels cache an icon by its path, so writing
@@ -143,8 +143,8 @@ local function paint_png(frame, path)
 	cr:set_source_rgba(rgb.red, rgb.green, rgb.blue, alpha)
 	cr:fill()
 	local layout = PangoCairo.create_layout(cr)
-	-- Greyscale edges: a panel scales and composites the icon, where subpixel
-	-- antialiasing shows as colour fringes.
+	-- Grayscale edges: a panel scales and composites the icon, where subpixel
+	-- antialiasing shows as color fringes.
 	local options = cairo.FontOptions.create()
 	options:set_antialias("GRAY")
 	PangoCairo.context_set_font_options(layout:get_context(), options)
@@ -162,7 +162,7 @@ local function paint_png(frame, path)
 		return box
 	end
 	-- The digits are laid out on their ink (Model.icon_digit_layout), so every
-	-- number sits on the icon's centre; the font's own « 1 » gives the
+	-- number sits on the icon's center; the font's own « 1 » gives the
 	-- flat-digit band and its « I » the stem of the « 1 », drawn as a plain bar.
 	local reference, stem = ink_of("1"), ink_of("I")
 	if not frame.number:match("^%d+$") then error("the readout icon paints digits only") end
@@ -362,7 +362,7 @@ function M.set_use_source_colors(enabled)
 	if _restore_debt or not Preferences.admit() then return false end
 	local wanted = enabled and true or false
 	if not store_bool("colors", wanted) then
-		Logger.error(LOG, "The colour state could not be persisted — it was not changed.")
+		Logger.error(LOG, "The color state could not be persisted — it was not changed.")
 		return false
 	end
 	_state.use_colors = wanted

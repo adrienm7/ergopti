@@ -112,7 +112,7 @@ local function server_options(llm, dialogs, changed, context)
 	end
 	return { order = Servers.order(), servers = Servers.servers(), detected = Servers.detected(),
 		result = Servers.result, sweeping = Servers.is_sweeping(),
-		-- A pause greys nothing: only the AI off, an unreadable pause or the
+		-- A pause grays nothing: only the AI off, an unreadable pause or the
 		-- verdicts a pause holds without current evidence leave the rows inert.
 		inert = not (admit() and ai_on()) or Servers.is_held(),
 		entry_id = function(id) local target = Servers.target(id); return target and target.entry_id end,
@@ -123,7 +123,7 @@ local function server_options(llm, dialogs, changed, context)
 end
 
 --- The local servers as shared menu rows, with this driver's actions: the
---- projection the behaviour suite drives (the page reads page_rows below).
+--- projection the behavior suite drives (the page reads page_rows below).
 --- @return table rows
 function M.rows(llm, dialogs, changed, context)
 	return Menu.rows(server_options(llm, dialogs, changed, context))

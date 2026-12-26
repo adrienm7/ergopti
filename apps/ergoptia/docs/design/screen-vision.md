@@ -82,7 +82,7 @@ Where each driver reads the display scale:
 ## Interface
 
 Lua drivers (`platform/system/vision/screen_vision.lua`). Every call that captures,
-matches or recognises answers through a callback, so the macOS driver can run
+matches or recognizes answers through a callback, so the macOS driver can run
 it in the launcher; Linux calls back before returning.
 
 | Call                                         | Answer                                                          |
@@ -126,7 +126,7 @@ corpora.
   GNOME's, KDE's and maim. Each tool is one logged step; Escape ends the cascade, and
   no tool is `capture_tool_missing`, never a silent cancel. OCR is the optional `tesseract`
   command (TSV output), with the interface language and English when
-  installed; without it the text options are greyed with `ocr_engine_missing`.
+  installed; without it the text options are grayed with `ocr_engine_missing`.
 - **macOS**: capture, matching and Vision OCR run in the signed launcher
   (a headless worker mode, as the Keychain worker), since the shared Lua
   matcher takes about 0.8 s per scale on Lua 5.4 for an 800 × 600 window.

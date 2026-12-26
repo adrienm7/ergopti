@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const Codegen = require('../codegen/codegen-keystats-roi-case.cjs');
+const Codegen = require('../codegen/metrics/codegen-keystats-roi-case.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const profile = JSON.parse(

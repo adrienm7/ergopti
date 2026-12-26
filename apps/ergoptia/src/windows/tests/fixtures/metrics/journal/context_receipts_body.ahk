@@ -322,7 +322,7 @@ Case_PublishRefused() {
 	Same("0 0 0 1", Publish(Owned(), "App", Takes("App")), "another writer has it")
 	Same("0 0 0 1", Publish(Owned(), "Title", (*) => false))
 	Same("0 0 0 1", Publish(Owned(), "Title", (*) => true))
-	Same(1, Logged("error Keystats Context Title writer returned success without its exact clock acknowledgement."))
+	Same(1, Logged("error Keystats Context Title writer returned success without its exact clock acknowledgment."))
 	Same("0 0 0 2", Publish(Owned(), "Title", Refuses))
 	Same("0 0 0 1", Publish(Owned(), "Title", (Row, &Later, Args*) => (Later := true, KLHook.context_transition.Title.Writer := {}, false)),
 		"a write to try again is not taken from its new writer")

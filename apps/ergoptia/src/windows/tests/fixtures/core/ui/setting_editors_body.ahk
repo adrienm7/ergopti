@@ -62,7 +62,7 @@ global Desired := false, Switches := Map()
 _FeatureUsesDesiredState(Features) => Desired
 _FeatureBuildSinglePlan(Features, Key, Value, Fourth) => {updates: ["desired", Key, Value, Fourth], publish: () => Story.Say("published")}
 ReadFeatureStateV2(Key) => Map("enabled", Story.Ask("state", true, Key))
-HSE_AdvanceRuntimeDecisionGeneration() => Story.Say("generation")
+global HSE_AdvanceRuntimeDecisionGeneration := () => Story.Say("generation")
 HSE_InvalidateRuntimeDecisionProjection() => Story.Say("projection")
 ReloadPreservingSuspend() => Story.Ask("reload", 1)
 RebuildTrayMenu() => Story.Ask("menu", 1)
@@ -168,6 +168,16 @@ Blank() {
 }
 for Name, Save in Saves
 	Ways(Name, Save)
+Alone(Published) {
+	global HSE_AdvanceRuntimeDecisionGeneration
+	Kept := HSE_AdvanceRuntimeDecisionGeneration, HSE_AdvanceRuntimeDecisionGeneration := unset
+	Published ? (Known(), _EditorPublishDesiredRepeatKey(() => Story.Say("published"))) : _EditorPublishRepeatKey(1), HSE_AdvanceRuntimeDecisionGeneration := Kept
+	return HSE_RepeatEnabled
+}
+Known() {
+	global Features := Map("hotstrings", Map("repeat_key_enabled", "live"))
+}
+Run("publish the repeat key without its engine", () => Alone(false)), Run("publish the wanted repeat key without its engine", () => Alone(true))
 Run("save the repeat key from off", () => (Off(), ToggleRepeatKeyEnabled())), Run("save the magic key without a window", () => ModifyMagicKey(0, "k"))
 Off() {
 	global HSE_RepeatEnabled := 0

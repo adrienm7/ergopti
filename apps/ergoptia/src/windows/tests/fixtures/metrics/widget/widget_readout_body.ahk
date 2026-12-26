@@ -123,7 +123,7 @@ Case_Toggle() {
 	WPMTrayReadout._last_key := "72"
 	Same(true, WPMTrayReadout_ToggleColors("writer", "notify"))
 	Same("1  save notification-area readout colours 1 metrics.wpm_menubar_colors 1 writer notify 0",
-		WPMTrayReadout.use_colors . " " . WPMTrayReadout._last_key . " " . Calls(), "the next tick paints the new colour")
+		WPMTrayReadout.use_colors . " " . WPMTrayReadout._last_key . " " . Calls(), "the next tick paints the new color")
 	KeepsCritical(() => WPMTrayReadout_ToggleColors())
 	Same("save notification-area readout colours 1 metrics.wpm_menubar_colors 0 0 0 0, "
 		. "save notification-area readout colours 1 metrics.wpm_menubar_colors 1 0 0 0", Calls())
@@ -223,7 +223,7 @@ Case_Stop() {
 	Same("error WPMTrayReadout The readout worker refused to stop (status -1).", Logs())
 	Child.answers["cancel"] := false
 	Same("0 91172 cancel 9", Run())
-	Same("error WPMTrayReadout The readout refresh could not be cancelled.", Logs())
+	Same("error WPMTrayReadout The readout refresh could not be canceled.", Logs())
 }
 
 Case_Shutdown() {

@@ -19,7 +19,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const paths = require('../lib/paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const { MANIFEST_REL, REPO_ROOT } = repoPaths;
 
@@ -324,13 +324,13 @@ for (const name of ['gone', 'constructor'])
 function loadWith(source) {
 	const { readFileSync } = fs;
 	const manifestFile = path.join(REPO_ROOT, products.MANIFEST_REL);
-	const reader = require.resolve('../lib/products.cjs');
+	const reader = require.resolve('../lib/product/products.cjs');
 	const loaded = require.cache[reader];
 	delete require.cache[reader];
 	fs.readFileSync = (file, ...rest) =>
 		file === manifestFile ? JSON.stringify(source) : readFileSync(file, ...rest);
 	try {
-		return require('../lib/products.cjs');
+		return require('../lib/product/products.cjs');
 	} finally {
 		fs.readFileSync = readFileSync;
 		require.cache[reader] = loaded;

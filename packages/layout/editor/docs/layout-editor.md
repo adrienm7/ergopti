@@ -18,7 +18,7 @@ All in the editor package, `packages/layout/editor/src/common/layout_editor/` (t
 | `board_keys.js`    | What a layer shows on the drawn keys: sign, short words, usual character, holding key, Esc and F row.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `editor_page.js`   | The DOM: toolbar, layer tabs, the physical board (`LAYER_EDITOR_DATA` geometry, media keys; « Format » hides the blocks a 100 %, TKL, 75 %, 65 % or 60 % keyboard lacks, from the analysis model's `keyboard_formats`), the key inspector, modifiers and dead-key panels, Unicode palette, preview, export report, printable stickers. `LayoutEditorPage.mount(root, host)`.                                                                                                                                                                                     |
 | `standalone.js`    | The website host: browser file picker, downloads, `?lang=` locale.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `lua_runner.js`    | Runs the shared Lua export adapter (`_shared/layouts/engine/composer/source_export.lua`) in the vendored fengari VM (`vendor/fengari-web.js`, Lua 5.3), the module list the host fetches included, for the XKB conversion and the canonical `.keylayout` reading the KLC needs.                                                                                                                                                                                                                                                                                  |
+| `lua_runner.js`    | Runs the shared Lua export adapter (`packages/layout/layouts/src/common/engine/composer/source_export.lua`) in the vendored fengari VM (`vendor/fengari-web.js`, Lua 5.3), the module list the host fetches included, for the XKB conversion and the canonical `.keylayout` reading the KLC needs.                                                                                                                                                                                                                                                               |
 | `toml_prelude.js`  | The `exports` object the unmodified vendored CommonJS file assigns to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `unicode_names.js` | Decodes the generated Unicode names table: name, aliases and block of a code point, and the name search.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
@@ -50,13 +50,13 @@ Decided by the coordinator on 2026-11-11, to review by the maintainer.
   maintainer: one page per window rather than the editor inside the manager window.
 - **ErgoptiPlus, macOS and Linux.** The page posts `source_open` and
   `{action: "source_save", filename, text}` on `layout_editor_window_bridge`; the shared bridge
-  (`_shared/layouts/engine/manager_bridge.lua`) routes them to the registry's `source_open` / `source_save`, which use
-  `_shared/layouts/engine/composer/source_store.lua`. The host answers `window.sourceData({text, filename, folder})` and
+  (`packages/layout/layouts/src/common/engine/manager_bridge.lua`) routes them to the registry's `source_open` / `source_save`, which use
+  `packages/layout/layouts/src/common/engine/composer/source_store.lua`. The host answers `window.sourceData({text, filename, folder})` and
   `window.sourceResult({ok, code, detail, filename})`. Files go to `layout_sources/` of the configuration folder
-  (bounds in `_shared/layouts/data/defaults.json` `[source]`); saving never installs or selects a layout.
+  (bounds in `packages/layout/layouts/src/common/data/defaults.json` `[source]`); saving never installs or selects a layout.
   « Install and use » sends `composer_save` with `source`, the compiled `.keylayout` for the host's OS, the
   source's `emulation` table for that OS (`LayoutSourceIO.emulationTable`; none for a preserved import) and
-  `use: true`: the composer host (`_shared/layouts/engine/composer/composer.lua`) stores it, replaces any composition, installs
+  `use: true`: the composer host (`packages/layout/layouts/src/common/engine/composer/composer.lua`) stores it, replaces any composition, installs
   it as the `composed` layout and switches to it; its `composerResult` is routed back to the editor.
   « Emulate without installing » (shown when `initData` carries `emulate: true`) sends
   `{action: "composer_emulate", source, keylayout [, emulation]}`: the composer's `store` keeps the source, its
@@ -117,11 +117,11 @@ folder layout and `tools/kbd-dll.cjs`. Decided by the coordinator on 2026-11-11,
 | `nav_save`               | `{text}`                                                     | `navResult {saved, applied, errors}`                                             | the layer editor's codes                                                                                              |
 
 `initData` then carries `source_editor: true`, `emulate: true` and `nav_apply: true`. The checks are the shared
-composer's (`_shared/layouts/engine/composer/composer.lua` `check_source` and `check_emulation`): the source is TOML of format
+composer's (`packages/layout/layouts/src/common/engine/composer/composer.lua` `check_source` and `check_emulation`): the source is TOML of format
 `ergopti-layout` version 1, the `.keylayout` is named after `exports.macos.internal_name` or the layout id, the
 emulation table compiles and names the source's layout and `windows` as its platform (the page compiles one per
 host platform; `LayoutSourceIO.emulationTable(doc, "windows")`). Bounds and file names come from
-`_shared/layouts/data/defaults.json` `[composer]` (`layout_source.toml`, `layout_source.keylayout`,
+`packages/layout/layouts/src/common/data/defaults.json` `[composer]` (`layout_source.toml`, `layout_source.keylayout`,
 `layout_source_emulation.json`) and `[source]`.
 
 **Files and functions.**
@@ -131,7 +131,7 @@ host platform; `LayoutSourceIO.emulationTable(doc, "windows")`). Bounds and file
    `LayoutManager_HandleMessage` pushes on `ready`; `LayoutManager_OpenEditor()` (retired on 2026-11-19 with its menu row) = `LayoutManager_Open()` then, once
    `ready` arrives (`_LayMgrWeb_OnNavigationCompleted` / the page's `ready`), the same answer as `source_open`. Then
    empty `windowsPending` in `tools/test/test-layout-manager-page.cjs`.
-2. `windows/layouts/ui/layout_manager/source_store.ahk` (new): the rules of `_shared/layouts/engine/composer/source_store.lua` (file
+2. `windows/layouts/ui/layout_manager/source_store.ahk` (new): the rules of `packages/layout/layouts/src/common/engine/composer/source_store.lua` (file
    name `^[a-z][a-z0-9_]*\.(toml|keylayout)$`, at most `max_name_length`, UTF-8 text at most `max_file_bytes`, folder
    `layout_sources\`, `last_file`), replaying its Lua tests' cases.
 3. `windows/layouts/ui/layout_manager/composer.ahk`: `LayoutComposer_Handle` gains the source form of `composer_save` and
@@ -141,11 +141,11 @@ host platform; `LayoutSourceIO.emulationTable(doc, "windows")`). Bounds and file
      reloads the emulation.
    - `composer_save` stages the DLL images the page sent and registers them through the elevated helper (below),
      then switches to the layout.
-4. `windows/layouts/engine/keylayout/emulation.ahk`: in `KeylayoutEmulation_Boot`, when the id is the
+4. `packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk`: in `KeylayoutEmulation_Boot`, when the id is the
    composer's and `read_local` fails, read `layout_composer\layout_source.keylayout` (what `read_composed` does on
    macOS and Linux) instead of logging « save it again »; and perform `layout_source_emulation.json` for what the
    `.keylayout` cannot hold (tap-holds, layer holds, multi-character outputs): an AHK port of
-   `_shared/layouts/engine/composer/source_emulation.lua`, tested by replaying `_shared/tests/corpus/layouts/source/
+   `packages/layout/layouts/src/common/engine/composer/source_emulation.lua`, tested by replaying `_shared/tests/corpus/layouts/source/
 emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 5. `windows/layouts/ui/layout_manager/kbd_register.ahk` (new): the elevated helper below, `install <staging dir>` and
    `uninstall <dll>`.
@@ -169,7 +169,7 @@ emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 '"')`. This is the one UAC prompt. A refused prompt (`RunWait` throws, or exit code 1223) answers
    `composerResult {ok: false, code: "elevation_refused"}`.
 3. **`kbd_register.ahk install` (elevated, new file).** The same steps as the NSIS installer of
-   `packages/layout/generator/src/common/kbd-dll/installer.cjs`, in this order:
+   `packages/layout/generator/src/windows/kbd-dll/installer.cjs`, in this order:
    - Read `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ergopti_kbd_<dll>` `KLID`. When present, it is
      an upgrade: keep that KLID and its `Layout Id`.
    - Otherwise, take the first free KLID `a0nn<lcid>`, with `nn` from `01` to `ff` and no `Layout File` under
@@ -263,7 +263,7 @@ user really types. The contract (schema, families, refusal codes) is `_shared/me
 - The page publishes each host answer as a `studio-ngrams` DOM event for the analysis panel and « Comparer »; a
   host may answer twice (a saved projection at once, then the fresh one). The first arrival selects « My typing »,
   even before the panel or the Comparer exists; a later one replaces its tables without changing the user's corpus
-  and analyses again only while « My typing » is the chosen corpus.
+  and analyzes again only while « My typing » is the chosen corpus.
 - The analysis panels open their « i » links through `window.LAYOUT_ANALYSIS_HOST.openLink(url)`: the page posts
   `open_link`, and the host opens an https URL (and nothing else) in the system browser.
 
@@ -280,7 +280,7 @@ comparer is embedded were decided by the agent, to be reviewed by the maintainer
 - Personal layouts in the data folder: the host's `store` (`studio_layouts`, `studio_layout_save`,
   `studio_layout_remove`, each with the page's request number) keeps the layouts imported in « Comparer » in
   `layout_sources/studio_layouts.json`. Each layout is stored as the JSON text the page sent and returned
-  unchanged (`_shared/layouts/engine/composer/studio_store.lua`, Windows `StudioStore_*`). An unreadable store
+  unchanged (`packages/layout/layouts/src/common/engine/composer/studio_store.lua`, Windows `StudioStore_*`). An unreadable store
   refuses every operation and is never overwritten. The store waits for initData (`studio_store`), and a host
   without one refuses its calls. The Comparer's list renames an own layout (a save of the same id), duplicates it
   (a save of a new id) and removes it (`studio_layout_remove`, with an « Undo » that saves it again); the site keeps
@@ -301,7 +301,7 @@ sha256, bytes, refresh}`, defined only when initData offers `studio_corpus_text`
   cache folder or downloads it from the repository's static folder, and answers `studioCorpusText {request, ok,
 data}` (base64) or `{ok: false, code: corpus_text_unavailable, detail}`. The page checks the size and SHA-256 the
   codegen pinned and asks once more with `refresh` before it refuses. Windows `LayoutEditorWindow_StudioCorpusText`,
-  macOS and Linux `_shared/layouts/engine/composer/studio_corpus_text.lua` through the layout registry
+  macOS and Linux `packages/layout/layouts/src/common/engine/composer/studio_corpus_text.lua` through the layout registry
   (packages/analysis/analyzer/docs/layout-analysis.md, « Built-in texts in the app »).
 - Fingering profile: the comparer's « Doigté » profile is `store.loadProfile()` / `store.saveProfile(profile)`
   (`studio_profile_load`, `studio_profile_save` with `text` or `reset`). Each user has one profile, kept in
@@ -375,9 +375,9 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   on the site, the macOS bundle as one stored ZIP (`zip_writer.js`), the Linux XKB files as one stored ZIP (the
   `export-xkb` tree: symbols, `XCompose`, `xkb_types.txt`, `export.json`) and the Windows `.klc` (MSKLC bytes). The
   XKB and KLC downloads run the repository tool's own steps, byte for byte (`test-layout-editor-target-exports.cjs`):
-  the shared target export (`layout_composer/target_export.js`, also loaded by `tools/lib/layout-source-xkb.cjs` and
+  the shared target export (`layout_composer/target_export.js`, also loaded by `tools/lib/layouts/layout-source-xkb.cjs` and
   `layout-source-klc.cjs`), the shared Lua export adapter in fengari (the tool runs it with Lua 5.4 through
-  `tools/lib/layout_source_export.lua`) and the tool's KLC generator wrapped verbatim
+  `tools/lib/layouts/layout_source_export.lua`) and the tool's KLC generator wrapped verbatim
   (`_generated/klc_generator.js`, from `codegen-layout-editor-klc-js.cjs`). The site host (`standalone.js`) loads the
   VM, the Lua sources, the XKB data (`packages/layout/generator/src/linux/xkb_generation/data/`) and the generator on the first
   click only. The `.klc` needs the Windows metadata (language tag, LCID, DLL name) set in « Windows options ». The
@@ -387,7 +387,7 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   page and cannot fetch, and builds the files in the page as the site does. The macOS and Linux windows keep a
   strict content policy, without 'unsafe-eval', so fengari cannot run there (maintainer, 2026-11-15): their host
   offers `lua_export` in initData and runs the shared adapter's step with its own Lua (`lua_export {request, step,
-input}`, the registries' `source_export_step`, `_shared/layouts/engine/composer/export_step.lua`, answered by
+input}`, the registries' `source_export_step`, `packages/layout/layouts/src/common/engine/composer/export_step.lua`, answered by
   `luaExportResult`), and the page builds the same files from that result. The Windows host takes the
   same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/platform/script_native/ergopti_lua_export.c`
   (only the base, string, table, math and utf8 libraries; its own `require` reads text modules of `_shared` only),
@@ -412,7 +412,7 @@ input}`, the registries' `source_export_step`, `_shared/layouts/engine/composer/
   default, at most 20000), and its results insert into the mapping or drop onto a key. The character magnifier
   shows the hovered or focused key legend, palette cell or result large, with each code point, its name and block,
   and copies it.
-- The names are Unicode 17.0.0: `_generated/unicode_names.js` (418 KB, from `tools/codegen/codegen-unicode-names.cjs`
+- The names are Unicode 17.0.0: `_generated/unicode_names.js` (418 KB, from `tools/codegen/hotstrings/codegen-unicode-names.cjs`
   over the files vendored in `tools/codegen/unicode/`) is decoded by `unicode_names.js`. The site loads the table
   lazily, beside the decoder, the first time a search or the magnifier needs a name; the layout manager page lists
   it among its scripts, because the macOS and Linux hosts inline the page and cannot fetch a file (decided by the

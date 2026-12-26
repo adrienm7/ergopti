@@ -32,7 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 // The Windows driver's anchor, found by its role so its product name stays out.
 const WINDOWS_DRIVER_ID = Object.keys(repoPaths.manifest.anchors).find((id) =>

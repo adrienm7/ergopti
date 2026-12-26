@@ -1,12 +1,12 @@
 <!-- packages/analysis/analyzer/docs/layout-analysers/ux-study.md -->
 
-# UX study of the keyboard layout analysers
+# UX study of the keyboard layout analyzers
 
 Written on 2026-11-19 (Paris time). This study complements the metrics and
 scoring study ([report.md](report.md)). It looks only at the interface and the
 workflow of each tool: how a layout is entered, which corpus is used, how the
 results are shown, how the weights are tuned, how layouts are compared and how a
-result is shared. It ends with a prioritised list of changes for Ergopti Studio
+result is shared. It ends with a prioritized list of changes for Ergopti Studio
 (Éditer, Comparer, Optimiser).
 
 ## Method and limits
@@ -37,7 +37,7 @@ result is shared. It ends with a prioritised list of changes for Ergopti Studio
   features), a200 (a command-line tool; its repository was unreachable, so the
   description comes from its README excerpt), and Keysolve web (its GitHub Pages
   site returns 404). An "a200 screenshot" tool was searched for under that
-  name; the only a200 found is ClemenPine's command-line analyser.
+  name; the only a200 found is ClemenPine's command-line analyzer.
 
 ## 1. The tools
 
@@ -65,7 +65,7 @@ Screenshots: `klanext-01-compare.png` to `klanext-08-misc.png`.
 - **Sharing and export.** Export as JSON text; image of a keyboard.
 - **Speed.** "Compare Layouts" on the default 12k-character text with 12
   layouts took 3.9 s to show the results.
-- **Accessibility.** Canvas charts with no text alternative. The colour-only
+- **Accessibility.** Canvas charts with no text alternative. The color-only
   heat blur has no scale. A modal backdrop stayed over the page after the
   Import modal was closed and the route changed, which blocked every click
   until a reload.
@@ -111,7 +111,7 @@ Screenshots: `spray-01.png`, `spray-02-layouts.png`.
 - **Pleasant detail.** The "Similarity" factor scores how hard the switch from
   QWERTY is, next to ergonomics ("Ergonomics vs Difficulty").
 
-### 1.4 Ergo-L analyser (ergol.org/stats)
+### 1.4 Ergo-L analyzer (ergol.org/stats)
 
 Screenshots: `ergol-01-stats.png`, `ergol-02-stats-full.png`.
 
@@ -121,7 +121,7 @@ Screenshots: `ergol-01-stats.png`, `ergol-02-stats-full.png`.
   is no editing and no import.
 - **Corpus.** Three choices.
 - **Results.** Every view is on one page, with no tabs and no button: finger
-  load as stacked bars (one colour per layer), SFU and SKU per finger, then
+  load as stacked bars (one color per layer), SFU and SKU per finger, then
   four "top" columns (SFU, LSB, scissors, wide scissors; SKU and rolls;
   trigrams SKS, SFS, redirects, bad redirects), each with "show more".
 - **Weights.** None by design: an "Évaluation" section says there is no global
@@ -165,10 +165,10 @@ Screenshots: `oxey-01-playground.png`, `oxey-02-playground-full.png`.
   field.
 - **Corpus.** 37 languages and variants (English, French, French Qu, Toki
   Pona, Korean, e200, 450k…).
-- **Results.** Two text panels: finger usage, hand and centre-column usage,
+- **Results.** Two text panels: finger usage, hand and center-column usage,
   home-key usage, SFB per finger, then SFB, DSFB, LSB, rolls, alternates,
   redirects, bad redirects and invalid.
-- **Speed.** About 3.9 s to load (the analyser is compiled to WebAssembly),
+- **Speed.** About 3.9 s to load (the analyzer is compiled to WebAssembly),
   then instant on each swap.
 - **Oxeylyzer desktop (Tauri, from its README).** Analyze (a heatmap; click a
   bigram to highlight its keys; disable keys on the fly), Compare (two layouts
@@ -191,7 +191,7 @@ Ergopti Studio: [layouts-wiki-playground.md](layouts-wiki-playground.md).
   each with a one-line description) and alphabet (letters; letters, comma and
   period; common punctuation; printable US ANSI).
 - **Results.** Dockable panels (Browse, Inspect, Metrics) that can be added,
-  maximised and closed. The Browse panel is a sortable table (SFB, SFS, Alt,
+  maximized and closed. The Browse panel is a sortable table (SFB, SFS, Alt,
   Roll, Redir, Weak) with Search and Query modes and a "Hide incompatible
   layouts" filter. Inspect draws every layer with layer activators and
   keysets. Metrics shows "Movement & Rhythm" or "Finger Usage" (editable metric
@@ -258,7 +258,7 @@ Screenshots: `keyboarddesign-02-illdb.png`, `tryout-01.png`.
   A web version is on its roadmap.
 - a200 (ClemenPine): a command line (`./a200 view colemak semimak`, sort by a
   metric with percentage weights, filter by cut-offs, corpora from `data/`,
-  themes, saved configs). The output is coloured terminal tables.
+  themes, saved configs). The output is colored terminal tables.
 - genkey (semilin): a REPL with `analyze`, `rank`, `generate`, `improve`
   (better swaps for a given layout) and `heatmap` (PNG).
 
@@ -271,17 +271,17 @@ Screenshots: `ergopti-01-edit.png` to `ergopti-15-171-layouts.png`.
   Annuler, Rétablir, Fermer), layer buttons (Base, Maj, AltGr, Maj + AltGr,
   Verr. Maj, Maj + Verr. Maj, Ctrl, Raccourcis, Gérer les couches…), a system
   scope, the keyboard form (ISO, ANSI, JIS, ABNT) and size (100 % to 60 %).
-  The full-size keyboard is coloured by score. Drag swaps keys, Ctrl+drag
+  The full-size keyboard is colored by score. Drag swaps keys, Ctrl+drag
   copies, a "Échanger avec la touche" select does it without dragging (WCAG
   2.5.7), and Ctrl+C and Ctrl+V copy a key. The key panel has the Unicode
   palette, a character magnifier, key properties, physical remapping,
   shortcuts and tap-hold. Below are « Essayer », the analysis panel (corpus,
-  keyboard, key colours, rank among the library, 20 metrics with their change
-  since the last analysis, the fingering, eleven other analysers' scores) and
+  keyboard, key colors, rank among the library, 20 metrics with their change
+  since the last analysis, the fingering, eleven other analyzers' scores) and
   tools (details, layers, modifiers, dead keys, fill from a layout, navigation
   layer, Windows options, export, stickers).
 - **Comparer.** "Copier le lien", corpus (language, text type, about 45
-  corpora with size, licence and source), text typed (keys, final text,
+  corpora with size, license and source), text typed (keys, final text,
   final text with « + » layouts), keyboard and size, the layout list with
   filters (name, family, origin, language, completeness, score range), then
   tabs Vue d'ensemble, Doigts et mains, Bigrammes, Trigrammes, Rangées et
@@ -295,8 +295,8 @@ Screenshots: `ergopti-01-edit.png` to `ergopti-15-171-layouts.png`.
   "Comparer avec d'autres dispositions".
 - **Measured speed.** The window was ready with its analysis in 3.6 s. A drag
   swap changed the score in 0.84 s on Don Quichotte (1,949,220 characters).
-  The Comparer analysed 7 layouts in 113 ms and 171 layouts in 1,033 ms (its
-  own count), 2.3 s from the click to the redraw. The Optimiser evaluated
+  The Comparer analyzed 7 layouts in 113 ms and 171 layouts in 1,033 ms (its
+  own count), 2.3 s from the click to the redraw. The Optimizer evaluated
   22,447 layouts in 23 s from AZERTY on Swann, about 1,000 per second.
 
 ### Defects seen during the study
@@ -350,8 +350,8 @@ Legend: ● full, ◐ partial, ○ absent, — not applicable.
 | Many layouts ranked               | ● (171)           | ◐ (12)    | ◐ (5) | ◐     | ○      | ●          | ○        | ●            | ●         | ●    |
 | Families, pins                    | ◐ (family filter) | ○         | ○     | ○     | ○      | ○          | ○        | ○            | ●         | ◐    |
 | Two layouts head to head          | ●                 | ○         | ○     | ○     | ○      | ◐          | ○        | ●            | ○         | ○    |
-| Other analysers' scores           | ●                 | ○         | ○     | ○     | ○      | ○          | ○        | ○            | ○         | ○    |
-| Optimiser in the browser          | ●                 | ○         | ○     | ○     | ○      | ○          | ○        | ○            | ○         | ●    |
+| Other analyzers' scores           | ●                 | ○         | ○     | ○     | ○      | ○          | ○        | ○            | ○         | ○    |
+| Optimizer in the browser          | ●                 | ○         | ○     | ○     | ○      | ○          | ○        | ○            | ○         | ●    |
 | Share link with the layouts       | ◐ (library only)  | ○         | ●     | ○     | ?      | ●          | ○        | ?            | ●         | ◐    |
 | Image or CSV export               | ○                 | ● (image) | ○     | ○     | ○      | ○          | ○        | ?            | ○         | ○    |
 | Export to OS layout files         | ●                 | ○         | ○     | ○     | ○      | ○          | ○        | ○            | ○         | ○    |
@@ -407,7 +407,7 @@ Legend: ● full, ◐ partial, ○ absent, — not applicable.
 | Götz one-line string (32 characters)     | ○                        | Götz                          | Not read (its key order is not the rows order)   |
 | a200 / Keysolve JSON                     | ○                        | a200, Keysolve                | Not read (close to cmini; check the schema)      |
 | keyboard-layout-editor (KLE) raw data    | ○                        | KLE, Keyboard-design.com      | Not read (legends only, no levels: lossy)        |
-| QMK `keymap.json`, ZMK `.keymap`, kanata | ○                        | none of the analysers         | Not read (firmware keymaps)                      |
+| QMK `keymap.json`, ZMK `.keymap`, kanata | ○                        | none of the analyzers         | Not read (firmware keymaps)                      |
 | Layouts Wiki export                      | ?                        | Layouts Wiki                  | Not checked                                      |
 
 Ergopti already reads more formats than any other tool. What it lacks is the
@@ -426,16 +426,16 @@ and dropping a file on the page.
 | Undo and redo shortcuts                         | ○ (defect 4)                              | none of the tools tested          |
 | Swap by drag, copy by Ctrl+drag, swap by select | ●                                         | ours is the most complete         |
 | Exclude a key from the analysis                 | ○                                         | Oxey playground (right-click)     |
-| Pin keys before optimising                      | ● (Optimiser)                             | Oxeylyzer                         |
+| Pin keys before optimizing                      | ● (Optimizer)                             | Oxeylyzer                         |
 | Best single swaps for this layout               | ○                                         | genkey `improve`                  |
 
-## 6. Prioritised improvements for Ergopti Studio
+## 6. Prioritized improvements for Ergopti Studio
 
 These items leave out the work already planned: the corpus picker merge, the
-tabs on top with Accueil, the icons and colours on tabs, the layout list search
+tabs on top with Accueil, the icons and colors on tabs, the layout list search
 with letter groups, number formatting with NBSP and units, the compact headers
 with tooltips, the score settings sections, the import and export of score
-settings, and the similarity card in the Optimiser. Each item gives the page
+settings, and the similarity card in the Optimizer. Each item gives the page
 area, the change and why. P1 items are defects or blockers of the core
 "edit, see, compare" loop. P2 items are the competitors' best ideas. P3
 items are polish.
@@ -527,7 +527,7 @@ items are polish.
     loss report. Why: KLA, KLAnext and cyanophage import by paste; downloading
     a file first is the slow path today.
 16. **Comparer › each heatmap and table: image and CSV export.** Add
-    "Télécharger l'image (PNG/SVG)" on each heatmap card and keyboard (serialise
+    "Télécharger l'image (PNG/SVG)" on each heatmap card and keyboard (serialize
     the SVG or DOM keyboard, through the host's `saveFile` in the app), and
     "Télécharger le tableau (CSV)" on Classement with the visible columns. Why:
     KLAnext's "Generate image" is how layouts reach Reddit and Discord; CSV
@@ -539,7 +539,7 @@ items are polish.
     results; today only the current best is kept and it is hard to tell
     whether the search is still improving.
 18. **Optimiser › Corpus et départ: start from the open layout.** When the
-    Optimiser is opened from the Studio, preselect the active editor tab as
+    Optimizer is opened from the Studio, preselect the active editor tab as
     the starting layout (today the default was AZERTY while "Mon Ergopti" was
     open). Add "Optimiser cette disposition" in the editor's analysis panel.
     Why: the expected flow is edit, then improve; the Comparer already lists
@@ -562,7 +562,7 @@ items are polish.
     at 1440 × 900 the results begin about 690 px down; cyanophage and Ergo-L
     put results first. This complements the planned compact headers.
 22. **Comparer › analysis off the page thread.** Run `LAYOUT_ANALYSIS` for the
-    Comparer in a Worker (the Optimiser already uses one) and keep the
+    Comparer in a Worker (the Optimizer already uses one) and keep the
     previous results visible with a "Mise à jour…" mark. Why: 171 layouts
     took 1.0 s of engine time and 2.3 s from click to redraw. A long task of
     that length blocks typing in the filter fields. Measure the long tasks
@@ -594,7 +594,7 @@ items are polish.
 8. "Copier le lien": carry personal layouts in the URL fragment.
 9. Percentile against the library next to each metric.
 10. Worst n-grams visible on Vue d'ensemble, and keys highlighted on hover.
-11. "Meilleurs échanges": the 10 best single swaps from the optimiser core.
+11. "Meilleurs échanges": the 10 best single swaps from the optimizer core.
 12. Named score presets built on the planned settings import and export.
 13. Ranking: families folded to their best member, and pinned rows.
 14. Paste or drop a layout (KLA JSON, rows, cyanophage URL) in the editor and the Comparer.
@@ -605,7 +605,7 @@ items are polish.
 - KLAnext: <https://klanext.keyboard-design.com/>
 - Keyboard Layout Analyzer: <https://patorjk.com/keyboard-layout-analyzer/>
 - Spray's fork: <https://nsuspray.github.io/keyboard-layout-analyzer/>
-- Ergo-L analyser: <https://ergol.org/stats/>
+- Ergo-L analyzer: <https://ergol.org/stats/>
 - Cyanophage: <https://cyanophage.github.io/> and
   <https://cyanophage.github.io/playground.html>
 - Oxey's Layout Playground and Oxeylyzer: <https://oxey.dev/playground>,

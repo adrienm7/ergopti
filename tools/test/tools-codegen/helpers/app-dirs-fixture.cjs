@@ -15,12 +15,12 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const PRODUCTS = require('../../../lib/products.cjs').manifest;
+const PRODUCTS = require('../../../lib/product/products.cjs').manifest;
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { withSandbox } = require('./script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-app-dirs.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-app-dirs.cjs`;
 
 const TOML_PATH = `${repoPath('{ergoptia.shared}')}/core/fs/data/paths/app_dirs.toml`;
 
@@ -34,7 +34,7 @@ const COPY = [
 	SCRIPT,
 	`${repoPath('{tools.lib}')}/paths.cjs`,
 	`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-	`${repoPath('{tools.lib}')}/products.cjs`,
+	`${repoPath('{tools.lib}')}/product/products.cjs`,
 	'manifest/paths.json'
 ];
 

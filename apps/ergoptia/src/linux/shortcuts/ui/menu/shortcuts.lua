@@ -120,7 +120,7 @@ local function _extension_shortcut_rows()
 					local external_rows = _as_provider_row_list(collected)
 					if external_rows then
 						-- « <extension> (n) »: the admitted entries of its menu,
-						-- separators and greyed rows aside (maintainer, 2026-12-21,
+						-- separators and grayed rows aside (maintainer, 2026-12-21,
 						-- as every Shortcuts submenu counts), never the raw items.
 						local entries = MenuCounts.extension_entries(external_rows)
 						rows[#rows + 1] = { label = (pack.name or id) .. " (" .. entries .. ")", items = external_rows }
@@ -141,7 +141,7 @@ end
 --- @param title_key string
 --- @param prompt_key string
 --- @param allow_empty boolean Whether an empty answer is accepted ("").
---- @param on_symbol function Receives the symbol; never called when cancelled.
+--- @param on_symbol function Receives the symbol; never called when canceled.
 --- @return boolean opened
 local function ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
 	return TextPrompt.ask_async(i18n_safe(title_key), i18n_safe(prompt_key), "", false, nil, function(raw)
@@ -178,7 +178,7 @@ local function wrap_symbol_rows(ctx, sc)
 	local WrapPair = require("keyboard.engine.wrap_pair")
 	if type(sc.get_wrap_choices) ~= "function" or type(sc.commit_wrap_choices) ~= "function"
 		or type(sc.get_wrap_groups) ~= "function" then
-		-- A shortcuts owner without wrap choices: the controls are drawn greyed.
+		-- A shortcuts owner without wrap choices: the controls are drawn grayed.
 		Logger.error(LOG, "The shortcuts owner has no wrap-symbol choices; the wrap controls are unavailable.")
 	end
 	local choices = type(sc.get_wrap_choices) == "function" and sc.get_wrap_choices() or nil
@@ -566,7 +566,7 @@ local function _build_shortcuts(ctx)
 
 	-- « Raccourcis de gestion du script », declared by script_control_group as
 	-- on every driver: the chords' switch, the restore of their preset, the
-	-- clear to the system's behaviour, then one row per slot. The restore and
+	-- clear to the system's behavior, then one row per slot. The restore and
 	-- the clear apply at once, without a question, through the Shortcuts scope
 	-- narrowed to the chords; the clear writes "none" in every slot, since an
 	-- absent slot starts with its preset. The title is ticked from the switch.
@@ -579,7 +579,7 @@ local function _build_shortcuts(ctx)
 			action_label = function(action, gestures) return gestures.get_action_label(action) end,
 			open_picker = open_action_picker, error = show_error,
 			-- Asynchronous: the daemon keeps reading the keyboard, so the emulation
-			-- types in the dialog; on_answer receives the text, or nil when cancelled.
+			-- types in the dialog; on_answer receives the text, or nil when canceled.
 			prompt_delay = function(current, declared, on_answer)
 				return TextPrompt.ask_async(i18n_safe("menu.tapholds.simultaneous_dialog_title"),
 					plain_markup(string.format(i18n_safe("menu.tapholds.simultaneous_dialog_prompt"), declared)),
@@ -692,7 +692,7 @@ local function _build_shortcuts(ctx)
 	-- applies to the CapsWord running now from its next event.
 	-- « Raccourcis personnels », declared by personal_shortcuts_group: one
 	-- switch per part the personal file registered
-	-- (shortcuts/engine/personal_features.lua), or one greyed hint row when it
+	-- (shortcuts/engine/personal_features.lua), or one grayed hint row when it
 	-- registered none. « ↳ Éditer le fichier… » is its child row here.
 	group_builders["personal_shortcuts"] = function()
 		return ManifestMenu.build("personal_shortcuts_group", "Shortcuts", nil, nil, ctx, {
@@ -774,7 +774,7 @@ local function _build_shortcuts(ctx)
 			return rows
 		end
 		-- One checkbox per kind the manifest declares, in its order; a kind
-		-- this driver cannot see is drawn greyed with its own reason.
+		-- this driver cannot see is drawn grayed with its own reason.
 		providers_cw["caps_word_pointer_kinds"] = function()
 			local rows = {}
 			for _, entry in ipairs(AutoOff.pointer_kind_rows()) do

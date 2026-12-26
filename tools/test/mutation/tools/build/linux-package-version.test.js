@@ -21,7 +21,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 const { BUILD, load } = harness;
 const require = createRequire(import.meta.url);
 
-const { bashExecutable } = require(repoPaths.abs('tools.lib', 'git-bash.cjs'));
+const { bashExecutable } = require(repoPaths.abs('tools.lib', 'host/git-bash.cjs'));
 const USAGE =
 	'[package-version] ERROR: usage: linux-package-version.cjs deb|rpm|appimage|flatpak <copied shared tree> <source package.json>';
 

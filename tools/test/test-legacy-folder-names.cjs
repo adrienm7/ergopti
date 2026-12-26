@@ -12,7 +12,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Old Spellings: the old names are every former folder name of
- *    products.json app.former (tools/lib/products.cjs formerFolders), so the
+ *    products.json app.former (tools/lib/product/products.cjs formerFolders), so the
  *    gate follows a rename with no list of its own.
  * 2. Owners Only: the TOML, its generated files, the migration modules, their
  *    tests and vectors, the TODO item and the TODO-tests checks
@@ -78,7 +78,7 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SEP = '[\\\\/]+';
 
 // Every former folder name (products.json app.former, both spellings).
-const FORMER = require('../lib/products.cjs')
+const FORMER = require('../lib/product/products.cjs')
 	.formerFolders()
 	.flatMap((entry) => [entry.file_stem, entry.folder]);
 
@@ -89,7 +89,7 @@ function oldSpellings() {
 	const add = (label, source) => rows.push({ label, pattern: new RegExp(source) });
 	// The old managed Ollama folders, one pair per former name (the codegen's
 	// legacy_ollama_folder_suffix and legacy_ollama_stem_suffix).
-	for (const entry of require('../lib/products.cjs').formerFolders())
+	for (const entry of require('../lib/product/products.cjs').formerFolders())
 		for (const folder of [
 			entry.folder + windows.legacy_ollama_folder_suffix,
 			entry.file_stem + windows.legacy_ollama_stem_suffix
@@ -108,7 +108,7 @@ function oldSpellings() {
 // The XDG folder spellings of every former name (products.json app.former).
 const FORMER_XDG = [
 	...new Set(
-		require('../lib/products.cjs')
+		require('../lib/product/products.cjs')
 			.formerFolders()
 			.map((e) => e.folder)
 	)

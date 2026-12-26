@@ -47,7 +47,7 @@ repository's JavaScript gates (`npm run test:js`).
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[QMK Firmware](https://qmk.fm/)**, compared with QMK 0.35.2 (git tag) on 2026-12-21 (keyboard firmware; open-source, free).
   - Keyboard firmware: the logic runs on the keyboard itself.

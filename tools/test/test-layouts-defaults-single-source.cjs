@@ -27,8 +27,8 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -48,10 +48,13 @@ function check(name, fn) {
 }
 
 // Registered generator outputs project the manifests (the repository paths
-// table names the registry folder because the paths manifest defines it).
+// table names the registry folder because the paths manifest defines it). A mounted
+// copy of a package's source is authored code, and stands for it in the driver.
+const MOUNTED = new Set(require('../build/build-module-mounts.cjs').mountOutputs('sources'));
 const GENERATED = new Set(
 	require('../build/generators.cjs')
 		.allOutputs()
+		.filter((rel) => !MOUNTED.has(rel))
 		.map((rel) => path.join(require('#paths').REPO_ROOT, rel))
 );
 

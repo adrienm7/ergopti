@@ -6,11 +6,11 @@
 
 Workman is an English layout by OJ Bucao, a programmer with RSI and wrist
 tendonitis. They published it in a blog post dated 6 September 2010, Labor
-Day, and named it in honour of people who type for a living [1][2]. It was
+Day, and named it in honor of people who type for a living [1][2]. It was
 designed for row-staggered keyboards, and the author also graded keys for
-matrix (grid) boards [1][2]. Its main idea is to optimise keys inside the
+matrix (grid) boards [1][2]. Its main idea is to optimize keys inside the
 hand's natural range of motion, not just the home row. It avoids the two
-centre columns, rejecting Colemak's placement of D and H there [1]. A
+center columns, rejecting Colemak's placement of D and H there [1]. A
 programmer variant, Workman-P, followed in November 2010 [1]. The text now
 lives at workmanlayout.org [2]. The blogspot address workmanlayout.blogspot.com
 shows no posts [7].
@@ -26,25 +26,25 @@ shows no posts [7].
   about once every 26 keystrokes. At 40 wpm, they say, that is 8 twists per
   minute [1]. They add that "The", with a shifted T, is particularly awkward
   [1].
-- They also criticised Colemak's G, L and O for horizontal and diagonal
+- They also criticized Colemak's G, L and O for horizontal and diagonal
   stretches and for loading the right pinky [1].
-- Their broader claim is that home-row-first optimisation is misguided. Keys
+- Their broader claim is that home-row-first optimization is misguided. Keys
   should instead be ranked by how comfortably the fingers reach them [1][2].
 
 ## Goals and design principles
 
 The designer's principles [1][2]:
 
-- Prioritise the "home keys", which they distinguish from the home row.
+- Prioritize the "home keys", which they distinguish from the home row.
 - Vertical reaching and folding are less strenuous than sideways movement.
-  Diagonal reaches to the top and bottom centre keys are the worst.
+  Diagonal reaches to the top and bottom center keys are the worst.
 - Finger profiles: index strong and short, middle strong and very long, ring
   weak and long, pinky weak and short.
 - Where vertical movement is unavoidable, long fingers reach up and short
   fingers fold down.
 - Put frequent keys under strong fingers and make common bigrams easy.
 - Balance the hands and lighten the right pinky.
-- Prefer a high same-hand utilisation (SHU), that is rolls, over Dvorak-style
+- Prefer a high same-hand utilization (SHU), that is rolls, over Dvorak-style
   alternation. Bucao considers this better suited to modern keyboards [1].
 
 ## Key decisions and their rationale
@@ -61,9 +61,9 @@ Z X M C V   K L , . /
 
 - **H on the left home row under the middle finger.** HE becomes a
   cross-hand bigram, since E is on the right home row. This removes the
-  lateral twist criticised in Colemak [1].
-- **Centre columns (B, G, Y, J, V, K) take rarer letters.** The author
-  reports 6% centre-column use (5% in their _Don Quixote_ section), against
+  lateral twist criticized in Colemak [1].
+- **Center columns (B, G, Y, J, V, K) take rarer letters.** The author
+  reports 6% center-column use (5% in their _Don Quixote_ section), against
   12% for Colemak, 14% for Dvorak and 22% for QWERTY [1].
 - **D and R on the top row under the ring and middle fingers.** This applies
   the rule that long fingers reach up. M and C sit on the bottom row under
@@ -116,7 +116,7 @@ Z X M C V   K L , . /
 For comparison, the carpalx author's own QGMLWB scored 1.668 total on the
 same corpus (b 0.382, p 0.570, s 0.716). The carpalx row figures are
 millions of keystrokes, so they come from a large but unnamed corpus [3].
-Workman's own figures mix two analyzers. The centre-column value is
+Workman's own figures mix two analyzers. The center-column value is
 inconsistent between 5% and 6% within the article [1].
 
 ## Known weaknesses and criticisms
@@ -138,7 +138,7 @@ inconsistent between 5% and 6% within the article [1].
   - Moving ZXCV breaks copy and paste across windows with different
     layouts.
   - More keys move and change hands, which ignores ease of learning.
-  - Long same-hand runs are favoured over alternation, with more row
+  - Long same-hand runs are favored over alternation, with more row
     jumping.
   - The statistics come from a small corpus of six books.
   - Shift+Caps Lock as Escape is awkward.
@@ -155,13 +155,13 @@ inconsistent between 5% and 6% within the article [1].
 
 ## Relevance to Ergopti
 
-Workman's lasting contribution is a hand-centred effort model. Its rules are
+Workman's lasting contribution is a hand-centered effort model. Its rules are
 per-finger reach and fold preferences, a strong penalty on lateral
-index stretches, and centre columns reserved for rare letters. This
+index stretches, and center columns reserved for rare letters. This
 reasoning carries over directly to a French/English layout. Workman also
 shows the trade-off: lowering lateral movement while keeping a familiar
 bottom row raised same-finger bigrams. Any Ergopti metric suite should
-therefore report same-finger rate and centre-column use together. The
+therefore report same-finger rate and center-column use together. The
 _Don Quixote_ figures can be reproduced in principle, but only if the
 Gutenberg edition is pinned.
 

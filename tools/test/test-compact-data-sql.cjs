@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 // The 15 tests own 11 CLI calls (each bounded at 30 s), five standalone disk

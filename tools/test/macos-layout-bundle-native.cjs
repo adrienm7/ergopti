@@ -31,7 +31,7 @@ const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { spawnSync } = require('node:child_process');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const FIXTURE = shared('tests', 'corpus', 'layouts', 'source', 'source.toml');

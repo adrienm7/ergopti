@@ -8,7 +8,7 @@
 --- The shared actions macOS and Linux each leave to the other systems, with the
 --- reason and the place among the ones it offers: the action each follows, or the
 --- one it comes before when it opens a section. Read by a picker that lists them
---- greyed (actions/every_action.lua), never at start.
+--- grayed (actions/every_action.lua), never at start.
 --- ==============================================================================
 
 return {

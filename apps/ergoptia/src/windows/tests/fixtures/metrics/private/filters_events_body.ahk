@@ -156,7 +156,7 @@ Case_StartPolling() {
 Case_StartGuards() {
 	Same(false, Suspended(MF_StartFocusRefresh))
 	MetricsFocusCache.timer_fn := Refuse
-	Same(false, MF_StartFocusRefresh(), "a timer that was not cancelled is not forgotten")
+	Same(false, MF_StartFocusRefresh(), "a timer that was not canceled is not forgotten")
 	Same("0 timer 0 0 [] 0, 10 20 30", Held() . Calls() . Logs())
 	MetricsFocusCache.timer_fn := 0
 	KeepsCritical(() => (MetricsFocusCache.running := false, MetricsFocusCache.timer_fn := 0, MF_StartFocusRefresh()))

@@ -244,3 +244,37 @@ _CUS_CloseOtherOwner() {
 	} finally ConfigCleanupWindow.Current := Previous
 }
 Test("cleanup window: closing releases only its own place", _CUS_CloseOtherOwner)
+
+_CUS_FakeBuild(Built, Cancel, Self) {
+	Self.Gui := _CUS_Gui()
+	Self.Gui.DefineProp("OnEvent", { Call: (*) => 0 })
+	if Cancel
+		Self.Cancelled := true
+	return Built
+}
+
+; Opens the window with a browser that answers Built, or closes during creation.
+_CUS_Open(Built, Cancel) {
+	Seams := _TXM_Seams()
+	Proto := ConfigCleanupWindow.Prototype
+	Own := Proto.GetOwnPropDesc("_Build")
+	Saved := ConfigCleanupWindow.Current
+	Opened := ""
+	try {
+		ConfigCleanupWindow.Current := 0
+		Seams.Stub(WebView_RequireAvailable, (*) => true)
+		Proto.DefineProp("_Build", { Call: _CUS_FakeBuild.Bind(Built, Cancel) })
+		Opened := ConfigCleanupWindow.Open("cus.toml")
+	} finally {
+		Seams.Restore()
+		Proto.DefineProp("_Build", Own)
+		ConfigCleanupWindow.Current := Saved
+	}
+	return Opened
+}
+
+_CUS_Opens() {
+	AssertEqual(true, _CUS_Open(true, false), "a built window is reported as opened")
+	AssertEqual(false, _CUS_Open(true, true), "a window closed while it was built is not")
+}
+Test("cleanup window: opening answers whether the window is there", _CUS_Opens)

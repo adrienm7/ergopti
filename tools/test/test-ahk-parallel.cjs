@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 const {
 	parseTap,
 	foldResults,
@@ -196,7 +197,7 @@ for (const file of [
 	// Its second BM_CLICK went unanswered among neighbours on 2026-11-18.
 	'unit/core/ui/windows/test_app_picker_generation.ahk'
 ]) {
-	const source = fs.readFileSync(path.join(TESTS_DIR, file), 'utf8');
+	const source = fs.readFileSync(testPath('windows/tests', file), 'utf8');
 	assert.notDeepEqual(exclusiveReasons(source, fixtures), [], file);
 }
 

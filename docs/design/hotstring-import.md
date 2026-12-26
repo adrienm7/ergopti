@@ -11,13 +11,13 @@ shared importer; the per-tool export steps are in
 
 - `_shared/ui/hotstring_import/core.js` and one reader per tool under
   `adapters/` are classic scripts. The personal hotstrings editor loads them
-  on the three drivers; `tools/lib/hotstring-import.cjs` loads the same
+  on the three drivers; `tools/lib/hotstrings/hotstring-import.cjs` loads the same
   scripts, in the order the page declares them, into a vm context for
   `npm run migrate` and the tests. No driver has a copy.
 - The catalogue of tools (name, extensions, default folders per OS) is data:
   `_shared/hotstrings/data/import_sources.json`, projected onto
   `_shared/ui/_generated/hotstring_import_sources.js` by
-  `tools/codegen/codegen-hotstring-import-sources.cjs`.
+  `tools/codegen/hotstrings/codegen-hotstring-import-sources.cjs`.
 - YAML and ZIP come from pinned vendors (`js-yaml`, `fflate`) in
   `_shared/ui/vendor/`; property lists, CSV, HTML and RTF have small readers
   in the core.

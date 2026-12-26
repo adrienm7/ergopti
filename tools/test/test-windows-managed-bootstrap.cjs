@@ -10,6 +10,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 const root = path.resolve(__dirname, '../../apps/ergoptia/src/windows');
 const checker = fs.readFileSync(path.join(root, 'ai/engine/ollama/deps_checker.ahk'), 'utf8');
 assert.match(
@@ -184,7 +185,7 @@ const nativeCases = [
 	'test_ollama_managed_origin.ahk',
 	'test_ollama_managed_model_offer.ahk'
 ]
-	.map((file) => fs.readFileSync(path.join(root, 'tests/unit/ai/servers', file), 'utf8'))
+	.map((file) => fs.readFileSync(testPath('windows/tests/unit/ai/servers', file), 'utf8'))
 	.join('\n');
 for (const name of [
 	'READY native factory throw preserves bootstrap observer',

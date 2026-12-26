@@ -278,7 +278,7 @@ end
 local function on_capture(generation, backend, model, config, answer_set, outcome, data)
 	if not is_current(generation, "capture") then return end
 	if outcome == "cancelled" then
-		Logger.info(LOG, "Screen reading cancelled: no region was selected.")
+		Logger.info(LOG, "Screen reading canceled: no region was selected.")
 		return
 	end
 	if outcome ~= "image" then

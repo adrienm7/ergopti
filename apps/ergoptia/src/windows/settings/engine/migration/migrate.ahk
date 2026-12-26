@@ -343,12 +343,6 @@ ConfigMigrateStampNewFile(Updates, Path) {
 ; ======================
 ; ======================
 
-; The comparison class of a typed value: integers and floats compare by value,
-; every other value only within its own kind.
-_ConfigMigrateKind(Value) {
-	return _TOML_ValueKind(Value)
-}
-
 ; The document reader owns typed equality for both migration and ordinary saves.
 ConfigMigrateSameValue(Left, Right) {
 	return TOML_SameValue(Left, Right)
@@ -1217,7 +1211,7 @@ ConfigMigrateRun(FilePath, Registry := 0, Stamp := "", BackupFn := 0, PublishFn 
 		Result["read_only"] := 1
 		TOML_RefuseWrites(FilePath, Detail)
 		Effect := _TOML_SessionHasPartialPublication(FilePath)
-			? "This session contains a native publication without complete durable acknowledgement; no further writes are admitted."
+			? "This session contains a native publication without complete durable acknowledgment; no further writes are admitted."
 			: "The file is left untouched and this session will not write it."
 		try LoggerError("ConfigMigrate", "Config migration of '{1}' refused ({2}): {3}. {4}",
 			FilePath, Status, Detail, Effect)

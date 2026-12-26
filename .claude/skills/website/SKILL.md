@@ -7,7 +7,7 @@ description: Apply the ergopti.fr website rules on top of skill quality-bar (Git
 
 The maintainer's rules for ergopti.fr (decided 2026-12-21). Skill
 `quality-bar` holds the repository-wide rules (best solution, engineering
-principles, content as data, derived colour tokens, no `px`, zero
+principles, content as data, derived color tokens, no `px`, zero
 `!important`, WCAG 2.2 AAA, budgets that only move down); this skill adds what
 is specific to the site. They are acceptance criteria, not wishes: each one
 that can be checked is enforced by a gate, and a red gate blocks the change
@@ -43,7 +43,7 @@ like any other.
 - Every page, not only the home page: LCP gated at 1.0 s (target 0.5 s) on the
   slow mobile profile, FCP 0.5 s, CLS 0, TBT 0, INP 50 ms on islands; zero JS on
   static pages.
-- AAA checked on every page in light, dark and forced colours.
+- AAA checked on every page in light, dark and forced colors.
 - Responsive from 320 px-equivalent to ultrawide, touch, mouse and keyboard, zoom
   400 % without horizontal scroll.
 - Works without JavaScript, behind ad blockers, in very old browsers (IE11 gets

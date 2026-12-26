@@ -19,7 +19,7 @@
 --- 2. diagnostics.error_policy decides: one window per error signature per
 ---    session, at most max_dialogs per window_sec, errors logged while a window
 ---    is open are counted in it, nothing while the Debug menu's "Show a window
----    for every error" is unticked.
+---    for every error" is unchecked.
 --- 3. A crash stops the daemon before any window can open; it is announced by the
 ---    crash reporter's immediate desktop notification (as on macOS), and this
 ---    window never opens for it at the next start.
@@ -108,7 +108,7 @@ end
 
 -- =================================
 -- =================================
--- ======= 1/ Initialisation =======
+-- ======= 1/ Initialization =======
 -- =================================
 -- =================================
 
@@ -122,7 +122,7 @@ end
 
 --- Loads the policy and the Debug menu setting. Called once by the daemon,
 --- before the logger's error observer is installed.
---- @return boolean initialised
+--- @return boolean initialized
 function M.init()
 	if not _scope.admit_change() then return false end
 	return DialogCore.init_shared(Logger, LOG, _policy ~= nil, adopt_policy)
@@ -152,7 +152,7 @@ local function retire_scheduled()
 	if _scheduled ~= nil then _scheduled, _busy, _folded, _pending = nil, false, 0, nil end
 end
 
---- Ticks or unticks "Show a window for every error", durably.
+--- Ticks or unchecks "Show a window for every error", durably.
 --- @param enabled boolean
 --- @return boolean saved
 function M.set_enabled(enabled)

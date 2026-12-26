@@ -29,7 +29,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const Generator = require('../codegen/codegen-action-catalogue.cjs');
+const Generator = require('../codegen/actions/codegen-action-catalogue.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const LUA = process.env.LUA || 'lua';

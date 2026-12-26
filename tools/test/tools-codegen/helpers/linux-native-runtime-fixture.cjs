@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { REPO, makeTree } = require('./script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-linux-native-runtime.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-linux-native-runtime.cjs`;
 
 // ==================================
 // ==================================

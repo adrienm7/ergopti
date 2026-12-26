@@ -21,7 +21,7 @@ and Ergopti measure themselves [5][6][7].
   page records that co-founder Thomas Tempé judged Leboutte's dvorak-fr a very
   good piece of work, while the community went on to design its own layout
   [1]. Claude Marsan's 1991 layout
-  is cited by the Ergo-L authors as an even earlier optimised French layout
+  is cited by the Ergo-L authors as an even earlier optimized French layout
   (1,400 m vs AZERTY 3,216 m of finger travel per 100,000 keystrokes) [9].
 - **Start (2003).** In May/June 2003 Thomas Tempé and Fabien Jobin launched
   the project and a wiki to archive decisions; the dvorak-fr mailing list
@@ -40,11 +40,11 @@ and Ergopti measure themselves [5][6][7].
   March 2009 (rc3 was nearly identical to rc2) [1].
 - **Version 1.1 (AFNOR revision).** 1.1 is described by the wiki as a "minor
   evolution" of 1.0 made for inclusion in the future French standard, with
-  the simplified map kept frozen [2]. The macOS release of 1.1 is labelled
+  the simplified map kept frozen [2]. The macOS release of 1.1 is labeled
   1.1rc2, and the xkeyboard-config `fr(bepo_afnor)` variant is documented as
   "Version 1.1rc2 ... normalized by the AFNOR NF Z71-300 norm" [10][11].
-- **Normalisation.** AFNOR first contacted the community on 6 October 2014;
-  the June 2017 public enquiry received more than 3,000 comments, and NF
+- **Normalization.** AFNOR first contacted the community on 6 October 2014;
+  the June 2017 public inquiry received more than 3,000 comments, and NF
   Z71-300 was published on 4 April 2019 per the bépo wiki [1], or 2 April 2019
   per AFNOR's press kit [12]. See [azerty-afnor.md](azerty-afnor.md).
 
@@ -68,14 +68,14 @@ statement of the method [3]. Its steps were:
 The placement rules listed in that annex [3], echoed by the bépo presentation
 page [4]:
 
-- maximise left/right hand alternation;
+- maximize left/right hand alternation;
 - concentrate typing on and around the home row;
 - spread the load over all fingers, without overloading the pinkies, which
   already carry Shift, Ctrl and Enter [4];
 - every capital is on level 2 of its lowercase letter;
 - paired characters `()`, `{}`, `<>`, `«»`, `[]`, `“”` sit on adjacent keys,
   opener on the left;
-- basic maths operators are grouped, with a variant (`/` and `÷`) on the same
+- basic math operators are grouped, with a variant (`/` and `÷`) on the same
   key in group 2;
 - dead accents are in group 2 (AltGr) on the most mnemonic key, and never on
   AltGr+Shift on the right hand, "to guarantee that they are really usable";
@@ -119,7 +119,7 @@ $ " « » ( ) @ + - / * = %
   adjacent pairs and on direct French typography [3][4].
 - **Digits on Shift of the number row** → the number row carries frequent
   symbols instead; this matches the AZERTY habit. No explicit rationale was
-  found on the fetched pages; unverified. Ergopti's site criticises this
+  found on the fetched pages; unverified. Ergopti's site criticizes this
   choice (see Relevance) [7].
 - **Only `^` is a direct dead key; 17 dead keys on AltGr, 5 on AltGr+Shift,
   11 more by double press** → access to a large Unicode repertoire by
@@ -134,7 +134,7 @@ $ " « » ( ) @ + - / * = %
   diacritic split into oblique and horizontal bar keys [2].
 - **Rejected alternatives**: positional Ctrl-Z/X/C/V shortcuts were not
   preserved, following Dvorak [6]; English received no specific
-  optimisation, and the Ergo-L authors call bépo poorly suited to English
+  optimization, and the Ergo-L authors call bépo poorly suited to English
   [19].
 
 ## Tools, corpus and metrics used to design it
@@ -149,7 +149,7 @@ $ " « » ( ) @ + - / * = %
 - **Tools**: shell (`aspell`, `awk`, `egrep`), Perl one-liners, and a Java
   applet adapted from the Colemak comparator comparing bépo, AZERTY,
   Dvorak-fr and Dvorak-US [13]. ConfigGenerator (Python and Perl) generates
-  drivers from layout files; it is not an optimiser [16].
+  drivers from layout files; it is not an optimizer [16].
 - **Generator algorithm**: the annex says the first layout was "created by
   algorithm" [3], but no page describing that program was found
   (`bepo.fr/wiki/Algorithme` returned 404); unverified.
@@ -176,7 +176,7 @@ Notes: the two home-row values for the Nicolas C. corpus (62% and 69.03%)
 appear on the same wiki page without explanation [13]. The Tempé corpus
 link is given but its availability was not checked. The Ergo-L corpora are
 downloadable from the Ergo-L repository (`corpus/fr.txt`, `corpus/en.txt`,
-Project Gutenberg texts) [17][18]. As a cross-check, Ergopti's own analyser
+Project Gutenberg texts) [17][18]. As a cross-check, Ergopti's own analyzer
 records bépo at SFB 2.553% on its Don Quichotte French corpus
 (`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`,
 corpus `fr_don_quichotte`), matching the published 2.55% to rounding.
@@ -193,16 +193,16 @@ corpus `fr_don_quichotte`), matching the published 2.55% to rounding.
   the `w` placement [6][19].
 - **Shortcuts**: Ctrl-Z/X/C/V lose their positional grouping [6].
 - **AltGr for frequent French characters** (`ù`, `œ`, `æ`, ellipsis) [6].
-- **Optimisation basis**: a long-time user on LinuxFr calls the optimisation
+- **Optimization basis**: a long-time user on LinuxFr calls the optimization
   metrics somewhat arbitrary and questions the representativeness of the
   corpus (forum opinion, not a formal evaluation) [20].
-- **Digits on Shift** are criticised by Ergopti's author [7].
+- **Digits on Shift** are criticized by Ergopti's author [7].
 
 ## Relevance to Ergopti
 
 Bépo shows that a community process (accessibility duels, corpus statistics,
 an algorithmic first draft, then votes and hand corrections) can reach
-standardisation, and that explicit, written placement rules (pairs adjacent,
+standardization, and that explicit, written placement rules (pairs adjacent,
 capitals on Shift, dead keys never on right-hand AltGr+Shift) survive longer
 than any single score. Its known costs, an overloaded right pinky, outer
 columns and weak English, are the exact points its successors attacked;

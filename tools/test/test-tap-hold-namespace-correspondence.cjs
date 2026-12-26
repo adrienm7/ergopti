@@ -47,7 +47,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const TapDanceFields = require('../lib/tap-dance-fields.cjs');
+const TapDanceFields = require('../lib/features/tap-dance-fields.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULTS = path.join(ROOT, 'apps/ergoptia/src/_shared/tap_hold/data/defaults.toml');

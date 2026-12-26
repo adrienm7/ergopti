@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layer-editor-data-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layer-editor-data-js.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const OUTPUT = `${repoPath('{editor}')}/_generated/layer_editor/layer_data.js`;
 

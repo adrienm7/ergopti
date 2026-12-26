@@ -66,7 +66,10 @@ end
 --- Counts the warnings logged while `body` runs.
 local function warned(body)
 	local original, count = Logger.warn, 0
-	Logger.warn = function() count = count + 1 end
+	Logger.warn = function(tag)
+		helpers.assert_eq(tag, "core.network.adapters.check_ports", "a report names its module")
+		count = count + 1
+	end
 	local ok, err = pcall(body)
 	Logger.warn = original
 	if not ok then error(err, 0) end
@@ -152,13 +155,13 @@ helpers.describe("network check ports: the PAC and the feed", function()
 	helpers.it("(check-ports) downloads the PAC within its bounds and reports a missing status", function()
 		local cases = {
 			{ { status = "200", body = "text" }, { 200, "text" }, 0 }, { { status = 404, body = "" }, { 404, "" }, 0 },
-			{ { status = 0, error = "timeout" }, { 0 }, 1 }, { "no result", {}, 1 }, { { body = "text" }, { nil, "text" }, 1 },
+			{ { status = 0, error = "timeout" }, { 0 }, 1 }, { "no result", {}, 1 }, { false, {}, 1 }, { { body = "text" }, { nil, "text" }, 1 },
 		}
 		for index, case in ipairs(cases) do
 			local got, calls
 			helpers.assert_eq(warned(function()
 				local built
-				built, calls = ports({ answer = case[1] })
+				built, calls = ports({ answer = case[1] or nil })
 				built.fetch_pac("http://pac/p", function(status, body) got = { status, body } end)
 			end), case[3], "case " .. index)
 			helpers.assert_eq(got, case[2], "case " .. index)

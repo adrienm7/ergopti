@@ -188,7 +188,7 @@ Case_WriterAnswers() {
 	Again := (Row, &Later, Guard := 0, Commit := 0, Frozen := 0, Refuse := 0) => (Asked.Push(Guard.Call()), Later := true, false)
 	Declines := (Row, &Later, Guard := 0, Commit := 0, Frozen := 0, Refuse := 0) => (Refuse.Call(), false)
 	Asked := []
-	for Expected in [[Accepts, 1, ""], [Lies, 0, "error Keystats Context App writer returned success without its exact clock acknowledgement."],
+	for Expected in [[Accepts, 1, ""], [Lies, 0, "error Keystats Context App writer returned success without its exact clock acknowledgment."],
 		[Throws, 0, "error Keystats Context App publication remains pending: no answer."], [ThrowsLate, 1, ""], [Silent, 0, ""],
 		[Again, 0, ""], [Declines, 1, ""]] {
 		Front()

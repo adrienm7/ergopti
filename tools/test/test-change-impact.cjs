@@ -18,8 +18,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { rel, expand } = require('#paths');
-const Impact = require('../ci/change-impact.cjs');
-const PartPlan = require('../ci/part-plan.cjs');
+const Impact = require('../ci/scope/change-impact.cjs');
+const PartPlan = require('../ci/scope/part-plan.cjs');
 // The Windows driver's entry script is named after the application (manifest/products.json).
 const WINDOWS_ENTRY = `${require('#products').name('app', 'file_stem')}.ahk`;
 
@@ -94,7 +94,7 @@ for (const file of [
 	'package-lock.json',
 	'package.json',
 	'.node-version',
-	rel('tools.ci', 'change-impact.cjs'),
+	rel('tools.ci', 'scope/change-impact.cjs'),
 	rel('tools.lib', 'repo-paths.cjs')
 ]) {
 	const result = plan([file]);
@@ -348,7 +348,7 @@ checks++;
 // ==================================================
 
 const sha = (letter) => letter.repeat(40);
-const PARTS = PartPlan.runParts(require('../ci/common-lots.cjs').lotsOf('refs/heads/dev'));
+const PARTS = PartPlan.runParts(require('../ci/scope/common-lots.cjs').lotsOf('refs/heads/dev'));
 const passed = (part) => ({ name: PARTS[part].proof, conclusion: 'success' });
 // Every job that proves a lane, or one of the other kinds of part, green.
 const lane = (name) =>
@@ -525,7 +525,7 @@ refuses(() =>
 );
 
 // A source change runs the suite on every distribution's interpreter too.
-const DISTROS = require('../ci/unit-scope.cjs').distroRows('linux');
+const DISTROS = require('../ci/scope/unit-scope.cjs').distroRows('linux');
 assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 // Every running lane gets its Unit scope; every run says whether the site
 // chain runs and, when a dev push skips it, which green run's site it reuses.
@@ -638,7 +638,10 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 // Started as a program, the planner must export before it runs: the selection it
 // loads requires it back, and met an empty module on the first scoped lane.
 {
-	const source = fs.readFileSync(path.join(ROOT, rel('tools.ci', 'change-impact.cjs')), 'utf8');
+	const source = fs.readFileSync(
+		path.join(ROOT, rel('tools.ci', 'scope/change-impact.cjs')),
+		'utf8'
+	);
 	const [exported, started] = ['module.exports = {', 'if (require.main === module)'].map((text) =>
 		source.indexOf(text)
 	);

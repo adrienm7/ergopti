@@ -30,9 +30,8 @@
 		"./package.json": "./package.json"
 	},
 	"files": [
-		"src",
-		"_generated",
-		"!_generated/reference",
+		"src/web",
+		"_generated/web",
 		"types",
 		"catalog/common",
 		"!catalog/common/*/kbdedit",

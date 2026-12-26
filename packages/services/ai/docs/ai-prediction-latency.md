@@ -54,13 +54,13 @@ property of the server, not of the app:
   The replay phase measures it: a server that keeps going delays the next
   trigger's time to first token (TTFT).
 - Killing the curl that holds the stream is the cancel every driver has, and
-  it is enough for a server that honours the disconnect. Since 2026-12-07
+  it is enough for a server that honors the disconnect. Since 2026-12-07
   `tools/test/test-ai-keystroke-bench.cjs` replays it on the mock's
   `/api/chat` with each driver's kill (the process group on POSIX,
   TerminateProcess on Windows): the server sees every candidate go, decodes
   nothing afterwards, and the next trigger is served at once. The same test
   with a server that keeps decoding (`abortOnDisconnect: false`, the
-  `mlx_lm.server` behaviour) wastes the whole budget and queues the next
+  `mlx_lm.server` behavior) wastes the whole budget and queues the next
   trigger behind it, so the check can fail.
 - `mlx_lm.server` serves one request at a time. A comment in the macOS engine
   says an unreleased stream blocks the next prediction there.
@@ -185,7 +185,7 @@ Mac. It does settle four server facts, though, and one fact about our prompt.
 
 - **Ollama `/v1` ignores `n`.** A request with `n=3` returns one choice. The
   `n` strategy is unavailable on Ollama.
-- **Ollama `/v1` honours `logprobs`/`top_logprobs` and continues a trailing
+- **Ollama `/v1` honors `logprobs`/`top_logprobs` and continues a trailing
   assistant message.** The `branch` strategy produced 3 distinct candidates.
   At 5 words its time to the third candidate was 0.31× the time of one cold
   candidate, though that ratio came from the run before the sweep's
@@ -248,7 +248,7 @@ against 1):
 - costs about 80 ms at 228 tok/s with MTP.
 
 On an M1 to M3 the absolute times are larger and the claimed ratio is
-smaller. Short generations also amortise less of the drafting overhead, so
+smaller. Short generations also amortize less of the drafting overhead, so
 the speedup at 10 to 20 tokens can be well below the 192-token figure.
 
 What MTP can do is flatten the length curve enough that 10 words fit the
@@ -294,7 +294,7 @@ Each item says whether it is implemented.
    on the same mock. These are mock numbers; a real server's ratio is still
    to be measured.
 4. **Abort at the server.** Verified on the mock on 2026-12-07 (section 1,
-   Cancellation): the drivers' kill stops a server that honours the
+   Cancellation): the drivers' kill stops a server that honors the
    disconnect, for every candidate in flight. `mlx_lm.server` keeps one
    request in flight (its candidates stay one after another, see item 3).
    Whether a given Ollama version stops needs the replay phase on a real
@@ -385,7 +385,7 @@ skipped with its reason.
 Not ported (developer tool only): the `cache` and `replay` phases, the
 `parallel`, `n` and `branch` strategies, TTFT (the in-app requests are not
 streamed, so the first-candidate time is its end-to-end latency) and the
-`--metrics-url` acceptance counters. Windows and Linux grey the row
+`--metrics-url` acceptance counters. Windows and Linux gray the row
 (`platform_reason.ai_benchmark_runs_on_macos`): their drivers have no runtime
 entry point for their Ollama yet; `tools/bench/ai-keystroke/suite.cjs`
 measures it from a checkout.

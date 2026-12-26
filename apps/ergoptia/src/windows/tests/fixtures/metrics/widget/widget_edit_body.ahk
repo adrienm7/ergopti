@@ -172,7 +172,7 @@ Case_Session() {
 	Same("0 success WPMWidget Widget edit ended.", WPMWidget.editing . " " . Logs())
 	WPMWidget.editing := true
 	_WPMWidget_EditDone("control", 1)
-	Same("0 menu", WPMWidget.editing . " " . Calls(), "the menu row is unticked")
+	Same("0 menu", WPMWidget.editing . " " . Calls(), "the menu row is unchecked")
 }
 
 Case_Step() {

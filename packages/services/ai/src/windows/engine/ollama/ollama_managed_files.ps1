@@ -55,7 +55,7 @@ function Initialize-OllamaManagedNative {
 	# Built at build time from windows/platform/script_native/script_assemblies (never compiled here).
 	[void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_ollama_managed_native.dll'))
 	# Loaded by strong name: the type compiler cmdlet counts toward the
-	# antivirus surface of the exe (tools/ci/windows-exe-av-surface.json).
+	# antivirus surface of the exe (tools/ci/security/windows-exe-av-surface.json).
 	[void][Reflection.Assembly]::Load('System.IO.Compression, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089')
 }
 

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The one list of password managers and vaults whose whole application is a
 --- secure field (_shared/data/secure_apps.json, projected into
---- secure_apps_data.lua by tools/codegen/codegen-secure-apps.cjs), and how each
+--- secure_apps_data.lua by tools/codegen/app/codegen-secure-apps.cjs), and how each
 --- driver matches its own application identity against it. macOS and Linux
 --- read it here; Windows reads the same file's `windows` entries.
 ---

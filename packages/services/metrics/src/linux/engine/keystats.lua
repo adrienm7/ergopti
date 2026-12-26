@@ -400,7 +400,7 @@ local _verdict = { private_window = false, secure_field = false, epoch = 0, with
 -- metrics.secure_filter_enabled for recording; the whole-application gate of
 -- text automation is is_context_protected, which no metrics switch turns off
 -- (ADD-1, decided by the maintainer on 2026-11-11). The "coverage must never
--- narrow" guard in tests/unit/metrics/engine/core/test_keystats.lua locks it.
+-- narrow" guard in tests/unit/metrics/engine/keystats/test_keystats.lua locks it.
 local _SECURE_APPS = require("apps.engine.secure_apps").linux_fragments()
 
 -- OS-level authentication prompts. Gated by metrics.system_auth_filter_enabled,

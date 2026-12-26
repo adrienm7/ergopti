@@ -52,7 +52,7 @@ local function init_cases(helpers)
 		end)
 	end)
 
-	for _, port in ipairs({ "json_decode", "resolve_locale_path" }) do
+	for _, port in ipairs({ "json_decode", "resolve_locale_path", "read_file" }) do
 		helpers.it("stays uninitialised without a " .. port .. " function and says which", function()
 			with_core(function(Core)
 				local w = world(standard())
@@ -95,6 +95,7 @@ local function init_cases(helpers)
 			Core.init({
 				json_decode = function() return {} end,
 				resolve_locale_path = function() return "" end,
+				read_file = function() return nil end,
 			})
 			helpers.assert_eq(Core.get("absent"), "")
 			helpers.assert_eq(Core.is_initialised(), true)
