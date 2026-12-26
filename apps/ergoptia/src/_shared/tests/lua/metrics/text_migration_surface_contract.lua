@@ -61,6 +61,19 @@ local function count(w, needle)
 	return found
 end
 
+--- A refused timer.
+local function refused_timer_cases(helpers)
+	helpers.describe("metrics.engine.privacy.text_migration_driver: a refused timer", function()
+		helpers.it("cancels nothing when the refusal gave no handle", function()
+			local w = world({ scheduler = true })
+			local asked = 0
+			w.scheduler.cancel = function() asked = asked + 1 end
+			w.refuse = true
+			helpers.assert_eq({ w.module.start(DEVICE), asked }, { false, 0 })
+		end)
+	end)
+end
+
 --- What the constructor refuses.
 local function port_cases(helpers)
 	helpers.describe("metrics.engine.privacy.text_migration_driver: its ports", function()
@@ -170,6 +183,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	port_cases(helpers)
+	refused_timer_cases(helpers)
 	pass_cases(helpers)
 	follow_up_cases(helpers)
 end
