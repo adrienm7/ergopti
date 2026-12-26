@@ -1657,6 +1657,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-table.cjs"],
 			"repro": "npm run test:mutation-import-readers-table"
+		},
+		{
+			"id": "mutation-import-adapters-a-names",
+			"ordinal": 1249,
+			"name": "A macro naming a key or filter that every object answers to is listed as lost and the rest of the file imports.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-names.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-names"
 		}
 	]
 }

@@ -23,7 +23,9 @@
 
 /* global HOTSTRING_IMPORT */
 HOTSTRING_IMPORT.registerSyntax('breevy', (body, ctx) => {
+	// Looked up by what the file says: no name an object inherits may answer.
 	const DATE_PARTS = {
+		__proto__: null,
 		day: 'DD',
 		month: 'MM',
 		year: 'YYYY',
@@ -35,6 +37,7 @@ HOTSTRING_IMPORT.registerSyntax('breevy', (body, ctx) => {
 		second: 'ss'
 	};
 	const KEYS = {
+		__proto__: null,
 		enter: 'enter',
 		tab: 'tab',
 		esc: 'escape',
@@ -51,7 +54,7 @@ HOTSTRING_IMPORT.registerSyntax('breevy', (body, ctx) => {
 		space: 'space'
 	};
 	// Breevy's name of a modifier whose template name differs.
-	const MODIFIERS = { win: 'super' };
+	const MODIFIERS = { __proto__: null, win: 'super' };
 	const MARKUP = ['b', 'i', 'u', '/b', '/i', '/u'];
 
 	/** %(key ctrl+a 2): a key or a chord, repeated. */

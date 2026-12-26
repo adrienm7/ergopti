@@ -19,7 +19,9 @@
 
 /* global HOTSTRING_IMPORT */
 HOTSTRING_IMPORT.registerSyntax('rockettypist', (body, ctx) => {
+	// Looked up by what the file says: no name an object inherits may answer.
 	const KEYS = {
+		__proto__: null,
 		tab: 'tab',
 		return: 'enter',
 		enter: 'enter',

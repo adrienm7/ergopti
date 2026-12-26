@@ -20,7 +20,9 @@
 
 /* global HOTSTRING_IMPORT */
 HOTSTRING_IMPORT.registerSyntax('circut', (body, ctx) => {
+	// Looked up by what the file says: no name an object inherits may answer.
 	const FILTERS = {
+		__proto__: null,
 		upper: 'upper',
 		lower: 'lower',
 		capitalize: 'capitalize',
