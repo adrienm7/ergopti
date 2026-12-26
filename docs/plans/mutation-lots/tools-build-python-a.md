@@ -2,6 +2,18 @@
 
 Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: [README.md](README.md).
 
+## Progress
+
+On branch `mutation/tools-build-python-a-tests`, 27 December, about 00:00 (Paris).
+
+- **Under way**, one agent each: authentication transport, namespace patch, Ollama catalogue and inputs,
+  source and product build, network runtime and artifact, publish/Mach-O/transport/build.
+- **Measuring**: `remap_runtime_build.py` with the tests of `dev`.
+- **Left**: merge `dev`, the final run with `--check-equivalents`, the equivalents of the configuration.
+- **Bugs**: none confirmed so far.
+- **To resume**, as a normal user after `npm ci`:
+  `node tools/mutation/run.cjs tools/mutation/modules/tools-build-python-a.mutation.json --file=<source> --report=<file outside the checkout>`
+
 ## Work to do
 
 Measured on Linux on 14,239 mutants (test support modules left out): **58.11 %** of those
