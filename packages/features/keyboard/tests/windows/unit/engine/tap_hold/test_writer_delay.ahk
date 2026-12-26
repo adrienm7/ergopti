@@ -114,12 +114,13 @@ Test("tap-hold delay: a captured key stops matching when any map on its way move
 _THWR_KeyMovesDuringTheRead(Target) {
 	Source := _TH_CaptureDurationContext(_TH_CaptureDurationSource(Target), "caps_lock")
 	_THWR_Strict("unchanged", 1, _TH_DurationSourceMatches(Source, Target))
-	Read(Self, Args*) {
-		_THWR_SetLive(_THWR_State())
+	Read(Next, Self, Args*) {
+		_THWR_SetLive(Next)
 		return _THWR_Real(Self, Args*)
 	}
-	_THWR_Strict("the live map is replaced while the file is read", 0,
-		_THWR_Doors([[_TOML_WriteSourceMatches, Read]], () => _TH_DurationSourceMatches(Source, Target)))
+	Compare := (Next) => _THWR_Doors([[_TOML_WriteSourceMatches, Read.Bind(Next)]], () => _TH_DurationSourceMatches(Source, Target))
+	_THWR_Strict("the live map is replaced while the file is read", 0, Compare.Call(_THWR_State()))
+	_THWR_Strict("the live map comes back only while the file is read", 0, Compare.Call(Source["state"]))
 }
 Test("tap-hold delay: a key that changes while its file is compared no longer matches",
 	() => _THWR_In(_THWR_KeyMovesDuringTheRead))
