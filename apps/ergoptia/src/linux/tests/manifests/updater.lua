@@ -30,6 +30,9 @@ return {
 	"tests.unit.updater.engine.installer.test_install_transaction",
 	"tests.unit.updater.engine.installer.test_install_admission",
 	"tests.unit.updater.engine.installer.test_install_resolve",
+	"tests.unit.updater.engine.installer.test_install_listing",
+	"tests.unit.updater.engine.installer.test_install_operations",
+	"tests.unit.updater.engine.installer.test_install_disk",
 	"tests.unit.updater.engine.install.test_signature_refusals",
 	"tests.unit.updater.engine.vectors.test_release_decisions",
 }
