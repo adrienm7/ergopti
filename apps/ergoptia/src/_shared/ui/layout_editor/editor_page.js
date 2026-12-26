@@ -5148,7 +5148,7 @@ var LayoutEditorPage = (function () {
 										text: tl('btn.remove'),
 										onclick: () =>
 											apply(
-												(d) => LayoutEditorModel.setDeadRule(d, current.id, rule.input, null),
+												(d) => LayoutEditorModel.removeDeadRule(d, current.id, rule),
 												step('edit_history.step.dead_key', { name: current.id })
 											)
 									})
