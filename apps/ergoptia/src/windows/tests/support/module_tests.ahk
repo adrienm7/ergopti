@@ -35,6 +35,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/lifecycle_fixture.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/key_combination_fixtures.ahk"] := true
 		Names["unit/keyboard/engine/keys/key_file_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
@@ -984,8 +985,15 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/altgr/test_script_chord_dispatch.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_altgr_role_edges.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_configuration.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_engine.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_policy.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_writers.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_effects.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_menu.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_press.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_slots.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_writers.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_ctrl_alt_numpad_gate.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_key_combinations.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_multi_tap_counter.ahk"] := true
@@ -1717,6 +1725,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_fixture.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/key_combination_fixtures.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/key_file_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
@@ -2666,8 +2675,15 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_script_chord_dispatch.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_takes_its_lctrl.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_altgr_role_edges.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_configuration.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_policy.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_writers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_effects.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_menu.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_slots.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_writers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_ctrl_alt_numpad_gate.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_multi_tap_counter.ahk
