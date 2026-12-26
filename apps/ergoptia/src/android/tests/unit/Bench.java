@@ -128,6 +128,17 @@ public abstract class Bench {
 		lay();
 	}
 
+	/** Waits for what is written off the thread that draws: the copies and the learned words. */
+	static void written() throws Exception {
+		String[] waits = { "written", "settle" };
+		Class<?>[] of = { Clips.class, Learned.class };
+		for (int i = 0; i < of.length; i++) {
+			java.lang.reflect.Method m = of[i].getDeclaredMethod(waits[i]);
+			m.setAccessible(true);
+			m.invoke(null);
+		}
+	}
+
 	void lay() {
 		fr.measure(
 			View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),

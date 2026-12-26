@@ -379,7 +379,7 @@ public class FilesTest extends Bench {
 	@Test
 	public void shared() throws Exception {
 		Partage p = Robolectric.setupContentProvider(Partage.class);
-		File now = new File(app().getCacheDir(), "capture.png"),
+		File now = new File(app().getCacheDir(), "given-3.png"),
 			kept = new File(Clips.pictures(app()), "capture-12.jpg");
 		kept.getParentFile().mkdirs();
 		Store.write(now, "12345");
