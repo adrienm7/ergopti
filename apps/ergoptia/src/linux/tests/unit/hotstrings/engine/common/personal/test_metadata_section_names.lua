@@ -77,6 +77,12 @@ helpers.describe("personal metadata: a section the editor named", function()
 		helpers.assert_eq(parsed.meta.sections.words.priority, 3)
 	end)
 
+	helpers.it("ends the name's line when it completes a last table being cleared", function()
+		local content = BODY .. '[_meta.sections]\nwords = "Mots"\n' .. EMPTY_TABLE
+		local _, written = saved(content, "delay", nil)
+		helpers.assert_contains(written, 'description = "Mots"\n')
+	end)
+
 	helpers.it("clears a setting of a file that names the section twice", function()
 		local content = file('words = "Old"', EMPTY_TABLE .. '\ndescription = "Kept"\ndelay = 2\n')
 		local parsed = saved(content, "delay", nil)

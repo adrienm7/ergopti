@@ -2716,6 +2716,13 @@
 			"original": "content, false",
 			"replacement": "nil",
 			"reason": "The writer makes the table before the second call, and the first reads only whether it exists"
+		},
+		{
+			"file": "{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua",
+			"source": "local stem, start, from = lower:sub(1, -#EXTENSION - 1), nil, 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A search from the second byte misses only an infix at the first, which is refused anyway: tried it"
 		}
 	]
 }
