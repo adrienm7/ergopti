@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Preserves the layout client's argv/result API while the canonical native
 --- owner retains child exit, process-group absence and every handle close ACK.
---- Shutdown closes admission before cancelling the captured operations; no
+--- Shutdown closes admission before canceling the captured operations; no
 --- callback can restart an installer or publish UI after that boundary.
 --- ==============================================================================
 

@@ -40,7 +40,7 @@ M.KINDS = { command = true, path = true, workflow = true }
 -- Escapes text for a dialog's --text, which is Pango markup.
 local markup_plain = require("core.ui.ui.native_dialog").plain_markup
 
---- The choices of a closed option set, labelled through the locale.
+--- The choices of a closed option set, labeled through the locale.
 --- @param options table Array of { value, key }.
 --- @return table choices Array of { value, label }.
 local function labelled(options)

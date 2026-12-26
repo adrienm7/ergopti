@@ -88,7 +88,7 @@ function M.current_directory()
 	return out ~= "" and out or nil
 end
 
---- Normalises native separators without rewriting POSIX filename bytes.
+--- Normalizes native separators without rewriting POSIX filename bytes.
 --- The bootstrap and updater share this boundary; backslash is data on Linux.
 --- @param path string
 --- @return string
@@ -138,7 +138,7 @@ local function shared_probe(path)
 end
 
 --- Resolves the shared tree beside or inside an explicit driver root.
---- This is the non-memoised seam used to validate a staged update before it
+--- This is the non-memoized seam used to validate a staged update before it
 --- replaces the running tree; it deliberately applies the same probe and
 --- precedence as shared_root().
 --- @param root string Absolute driver root.

@@ -10,7 +10,7 @@
 --- and reboots without depending on D-Bus or gconf.
 ---
 --- FEATURES & RATIONALE:
---- 1. XDG-compliant path: respects XDG_CONFIG_HOME so containerised environments
+--- 1. XDG-compliant path: respects XDG_CONFIG_HOME so containerized environments
 ---    and users with non-standard home directories work out of the box.
 --- 2. Atomic write: data is written to a per-process .tmp file then renamed so a crash during
 ---    a write never corrupts the main store.
@@ -162,7 +162,7 @@ end
 -- ========================================
 -- ========================================
 
---- Closes a file and normalises Lua's protected-call return shape.
+--- Closes a file and normalizes Lua's protected-call return shape.
 --- @param fh file*
 --- @return boolean
 local function _close(fh)
@@ -299,7 +299,7 @@ local function _flush(payload, admit)
 	local open_ok, fh = pcall(_open_owned_temp)
 	if not open_ok or not fh then
 		-- Create the directory only after a direct open proved it is needed. This
-		-- keeps an already-existing directory independent of shell flavour while
+		-- keeps an already-existing directory independent of shell flavor while
 		-- still requiring mkdir's exact result on a first write. The path comes
 		-- from the environment and is quoted as one inert POSIX word.
 		if not prepare_config_dir(_config_dir()) then
@@ -338,7 +338,7 @@ local function _flush(payload, admit)
 	return true
 end
 
---- Initialises the ordinary cache only while native recovery is permitted.
+--- Initializes the ordinary cache only while native recovery is permitted.
 --- Cached reads stay read-only. A refused initialization leaves the cache unset,
 --- so release and actual source repair can admit a later fresh ordinary read.
 --- @param ordinary_init boolean|nil Private unclaimed ordinary bootstrap only.

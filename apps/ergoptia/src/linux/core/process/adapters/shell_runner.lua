@@ -15,7 +15,7 @@
 ---    allowed to use; string.format("%q") is a LUA literal quoter, not a shell
 ---    one — it leaves $, ` and $( ) live inside the double quotes it emits, so
 ---    every call site that used it executed its own input.
---- 2. run(): normalises os.execute() across Lua versions. Lua 5.1/LuaJIT report
+--- 2. run(): normalizes os.execute() across Lua versions. Lua 5.1/LuaJIT report
 ---    success as the exit code 0, Lua 5.2+ as the boolean true, so a call site
 ---    comparing against only one of the two is dead on the other interpreter.
 ---    CI runs LuaJIT and developers run 5.4, which is exactly how such a bug
@@ -75,7 +75,7 @@ local _log_exit = RuntimeLog.new_process_log(Logger, LOG, Monotonic.now_ms)
 --- Counts the child (the forks per key and per startup are the figure that
 --- matters), times it as the phase process.<program> exactly as the macOS
 --- driver does, then reports its exit as above. The phase name is the program
---- basename that RuntimeLog.program_name sanitised, never the command line.
+--- basename that RuntimeLog.program_name sanitized, never the command line.
 local function _record_exit(name, status, duration_ms)
 	Perf.count("shell.spawns")
 	PhaseStats.add_ms("process." .. name, duration_ms)
@@ -394,7 +394,7 @@ function M.with_exact_stdin(cmd, input, token_base)
 end
 
 --- Runs a command with EXACTLY the bytes of `input` on its standard input.
---- The plain exec_stdin() normalises the payload's trailing newlines away, which
+--- The plain exec_stdin() normalizes the payload's trailing newlines away, which
 --- is fine for a SQL script and silent corruption for a value being encrypted.
 --- @param cmd   string Fully composed command (quote every interpolation).
 --- @param input string Payload for standard input, delivered byte for byte.

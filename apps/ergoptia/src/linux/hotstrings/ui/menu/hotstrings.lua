@@ -84,7 +84,7 @@ end
 --- parent row show on this driver, where the master is that set of gates
 --- rather than a flag of its own. It used to be « every category on », so the
 --- wizard's recommendation, which opens one category, showed the switch
---- unticked while ★ expanded, and a click switched every category on.
+--- unchecked while ★ expanded, and a click switched every category on.
 --- @param ctx table Menu context: config, dyn_hotstrings.
 --- @return boolean
 local function _hotstrings_on(ctx)
@@ -388,7 +388,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					-- A section an extension binds is drawn in that extension's submenu.
 					if section and section.extension then goto continue_section end
 					-- CHECKED, not ENABLED. The two are different questions and answering
-					-- both with the effective state made a switched-off category untick
+					-- both with the effective state made a switched-off category uncheck
 					-- every section it holds — so the information "here is what comes back
 					-- when you switch it on" disappeared, and it looked as though the
 					-- per-section choices had been reset. They never were; only the screen
@@ -401,7 +401,7 @@ local function _manifest_hotstring_rows(ctx, config)
 						-- and one with nine hundred are the same line without it.
 						label    = string.format("%s (%d)", section_label(name, section), section and section.count or 0),
 						checked  = section_checked and true or false,
-						-- Greyed rather than hidden while the category is off: a row that
+						-- Grayed rather than hidden while the category is off: a row that
 						-- disappears reads as a bug, and the user still needs to see what
 						-- they will get back when they switch the category on.
 						disabled = not on,
@@ -594,7 +594,7 @@ local function _manifest_hotstring_rows(ctx, config)
 	--- @param default number|table|nil Seconds a blank answer resets to (PCK-13),
 	---   or ValueCheck.INHERIT, given back for an override's blank answer.
 	--- @param on_value function Receives the seconds or the INHERIT marker and
-	---   returns the commit's outcome; never called when the dialog is cancelled
+	---   returns the commit's outcome; never called when the dialog is canceled
 	---   or the answer refused (the answer's continuation then returns nil).
 	--- @return boolean opened
 	local function prompt_delay(title, current_sec, key, default, on_value)
@@ -894,7 +894,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			local catalogue_rows = sub
 			sub = {}
 			--- Validates and stores a delimiter typed in its dialog.
-			--- @param char string|nil The answer; nil when the dialog was cancelled.
+			--- @param char string|nil The answer; nil when the dialog was canceled.
 			--- @return boolean committed
 			local function add_delimiter(char)
 				if not word_expanders_ready() then return false end
@@ -983,7 +983,7 @@ local function _manifest_hotstring_rows(ctx, config)
 						require("platform.input.keycodes.key_names").fill("dialog.magic_key.prompt",
 							MagicKey.display(MagicKey.default()), i18n_safe),
 						current, function(chosen)
-							-- nil is a cancelled dialog, which must change nothing. An empty
+							-- nil is a canceled dialog, which must change nothing. An empty
 							-- string is a user who cleared the box and pressed OK, and that is
 							-- refused by validate() with its own message rather than silently
 							-- treated as a cancel.
@@ -1180,7 +1180,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- Its own handler, not append_class. This driver's group list comes from
 			-- TOML file stems and there is no dynamic-hotstrings TOML — the rules are
 			-- registered in code — so append_class matched nothing and the row
-			-- resolved to a greyed "(aucun groupe chargé)" while the engine was
+			-- resolved to a grayed "(aucun groupe chargé)" while the engine was
 			-- running and expanding dates and @-tags. A user could not see the
 			-- category, count it, or switch it off.
 			local dyn = ctx.dyn_hotstrings
@@ -1259,7 +1259,7 @@ local function _manifest_hotstring_rows(ctx, config)
 							-- and the engine that answers what "{date}" is today.
 							label    = family_label,
 							checked  = enabled,
-							-- Greyed while the category itself is off, like a section
+							-- Grayed while the category itself is off, like a section
 							-- row: the tick still says what comes back when it is
 							-- switched on.
 							disabled = not on,
@@ -1510,7 +1510,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- reduction and rolls, which keep their historical ids). Grouped by
 			-- extension rather than listed flat because an extension is the unit the
 			-- user installed and the unit they will want to turn off; its individual
-			-- packs are an implementation detail of how its author organised them.
+			-- packs are an implementation detail of how its author organized them.
 			local by_extension, order, names = {}, {}, {}
 			for _, name in ipairs(groups) do
 				local extension_id = Extensions.parse_category_key(name)
@@ -1611,7 +1611,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					bound_rows[#bound_rows + 1] = {
 						label    = string.format("%s (%d)", description, bound.count),
 						checked  = checked and true or false,
-						-- Greyed while its category is off, like a section row there.
+						-- Grayed while its category is off, like a section row there.
 						disabled = not category_on,
 						action   = category_on and function()
 							-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
@@ -1655,19 +1655,19 @@ local function _manifest_hotstring_rows(ctx, config)
 	}
 
 	-- word_expanders left params_handlers: its manifest row is `type = "list"`
-	-- now, so the shared renderer materialises every row of the submenu from the
+	-- now, so the shared renderer materializes every row of the submenu from the
 	-- data the provider returns rather than this driver assembling the menu.
 	local params_providers = {
 		["word_expanders"] = params_handlers["word_expanders"],
 		["magic_key_config"] = params_handlers["magic_key_config"],
 		["delays_colors"] = params_handlers["delays_colors"],
 		-- The four toggles the manifest has declared for this driver all along and
-		-- that nothing could reach: core/ui/ui/tooltip/preview.lua honoured them on the hot
+		-- that nothing could reach: core/ui/ui/tooltip/preview.lua honored them on the hot
 		-- path while its set_enabled() had no caller, so they were fixed at their
 		-- load-time value. PreviewSettings owns them now; this menu is the way in.
 		--
 		-- Provider DATA since 2026-08-07: `{label, checked, action}` rows the
-		-- renderer materialises, rather than a menu tree this driver assembled.
+		-- renderer materializes, rather than a menu tree this driver assembled.
 		["preview_bubbles"] = function()
 			local function toggle_preview(name)
 				local saved, noticed = PreviewSettings.toggle_with_notice(name)
@@ -1725,7 +1725,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				["preview_colored_ready"] = function() return true end,
 			})
 			if row then choices[#choices + 1] = row end
-			-- The category symbols, a style switch beside the colours (2026-11-19).
+			-- The category symbols, a style switch beside the colors (2026-11-19).
 			local glyph_rows = {}
 			local glyph_row = ManifestMenu.check_row("preview_glyphs_control", require("settings.engine.keys").LEAF.PREVIEW_CATEGORY_GLYPHS, {
 				[require("settings.engine.keys").LEAF.PREVIEW_CATEGORY_GLYPHS] = function()
@@ -1850,7 +1850,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				return word_reset_changed(WordReset.set_idle_seconds(seconds))
 			end
 			--- Commits a typed idle delay once its asynchronous prompt answers.
-			--- @param answer string|nil The answer; nil when cancelled.
+			--- @param answer string|nil The answer; nil when canceled.
 			--- @return boolean committed
 			local function commit_idle_answer(answer)
 				if answer == nil then return false end
@@ -1903,7 +1903,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				return word_reset_changed(WordReset.set_backspace_restore_window_ms(window_ms))
 			end
 			--- Commits a typed Backspace undo window once its prompt answers.
-			--- @param answer string|nil The answer; nil when cancelled.
+			--- @param answer string|nil The answer; nil when canceled.
 			--- @return boolean committed
 			local function commit_backspace_window_answer(answer)
 				if answer == nil then return false end

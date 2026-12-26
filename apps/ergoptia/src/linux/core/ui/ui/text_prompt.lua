@@ -8,7 +8,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Cancel is not an empty answer: the dialog's own exit status tells them
----    apart, so a cancelled dialog answers nil and a confirmed empty entry "".
+---    apart, so a canceled dialog answers nil and a confirmed empty entry "".
 --- 2. No prompt blocks the daemon's event loop: the loop watches the dialog's
 ---    child and keeps reading the grabbed keyboard, so the dialog is typed in
 ---    like any other window, with the emulation and the hotstrings (maintainer
@@ -36,7 +36,7 @@ local LOG = "core.ui.ui.text_prompt"
 --- @param hidden boolean|nil Mask the typed text (an API key).
 --- @param choices table|nil Values offered in the entry's drop-down list.
 --- @param on_answer function Called once with the entered text, or nil when the
----   dialog was cancelled or failed; never called when the dialog did not open.
+---   dialog was canceled or failed; never called when the dialog did not open.
 --- @param accept string|nil An answer rule of the dialog host (core/ui/ui/dialog_host.lua
 ---   ACCEPT_RULES): OK stays disabled until the field satisfies it.
 --- @return boolean opened False when the dialog could not start (logged).
@@ -94,7 +94,7 @@ end
 --- @param initial string|nil Pre-filled value.
 --- @param hidden boolean|nil Mask the typed text (an API key).
 --- @param choices table|nil Values offered in the entry's drop-down list.
---- @return string|nil The entered text, or nil when cancelled or not opened.
+--- @return string|nil The entered text, or nil when canceled or not opened.
 function M.await(title, prompt, initial, hidden, choices)
 	local co = coroutine.running() -- LuaJIT answers nil on the main thread.
 	assert(co ~= nil, "text_prompt.await: call it inside text_prompt.run")

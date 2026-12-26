@@ -240,7 +240,7 @@ helpers.describe("asynchronous native privacy context", function()
 		end
 		local env = {
 			RuntimeGuard = { call = function(name, callback)
-				assert(name == "metrics SQLite flush acknowledgement", "only the declared metrics idle owner is guarded")
+				assert(name == "metrics SQLite flush acknowledgment", "only the declared metrics idle owner is guarded")
 				assert(callback == pump_metrics, "the actual keystats receipt callback must be forwarded")
 				guarded_calls = guarded_calls + 1
 				callback()

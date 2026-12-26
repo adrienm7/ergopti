@@ -131,7 +131,7 @@ local INPUT_EVENT_SIZE = require("platform.input.event").native_size()
 local TIME_FIELD_SIZE = (INPUT_EVENT_SIZE - 8) / 2
 
 -- Bus type and identifiers reported by the virtual device (linux/input.h).
--- BUS_VIRTUAL is what a software-synthesised keyboard should claim; a real bus
+-- BUS_VIRTUAL is what a software-synthesized keyboard should claim; a real bus
 -- id would make the device indistinguishable from hardware in `libinput list`.
 local BUS_VIRTUAL   = 0x06
 -- Read, never redeclared: the remap daemon excludes this exact name and the
@@ -1054,7 +1054,7 @@ end
 --- @param capability table Original opaque output capability.
 --- @param capture_getter function|nil Original constructor getter when wiring input proof.
 --- @return function|nil observer No syscall, reservation, mutation or new authority.
---- @return function|nil retired Exact original destroy/close acknowledgement only.
+--- @return function|nil retired Exact original destroy/close acknowledgment only.
 function M.capture_output_observer(capability, capture_getter)
 	if capture_getter ~= nil and capture_getter ~= original_capture_output then return nil end
 	if not output_current(capability) then return nil end
@@ -1096,7 +1096,7 @@ function M.emit_owned(capability, code, value)
 	return emit_owned(capability, code, value)
 end
 
---- Requires exact destroy/close acknowledgements; unknown close is never retried.
+--- Requires exact destroy/close acknowledgments; unknown close is never retried.
 --- @param capability table Opaque capability.
 --- @return boolean retired
 function M.close_owned(capability)
@@ -1243,7 +1243,7 @@ function M.commit_transaction(token, expected)
 end
 
 --- Compensates only changes in this reservation's acknowledged roster.
---- Failed native acknowledgement retains the reservation/debt; no borrowed list is read.
+--- Failed native acknowledgment retains the reservation/debt; no borrowed list is read.
 --- @param token table Opaque transaction capability.
 --- @return boolean restored
 function M.restore_transaction(token)

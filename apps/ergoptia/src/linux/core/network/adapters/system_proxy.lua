@@ -6,7 +6,7 @@
 --- Runs GIO's blocking proxy resolver in a shell-free LuaJIT child. Request
 --- bytes use a private stdin pipe; logs never contain destination, proxy
 --- credentials or native stderr. Each owner retains its exact operation until
---- child exit and all native close acknowledgements, including cancellation.
+--- child exit and all native close acknowledgments, including cancellation.
 --- Environment precedence, loopback admission and retry policy belong to the
 --- shared HTTP policy and are applied by callers before this native adapter.
 --- ==============================================================================

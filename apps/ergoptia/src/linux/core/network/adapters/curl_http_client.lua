@@ -858,7 +858,7 @@ local function bind_output_target(request, target)
 	return true
 end
 
---- Normalizes native metadata once without acquiring or cancelling resources.
+--- Normalizes native metadata once without acquiring or canceling resources.
 --- @param url string
 --- @param headers table
 --- @param body string|nil

@@ -7,7 +7,7 @@
 --- GTK 3 host (core/ui/ui/dialog_host.lua), run by the interpreter running the daemon.
 --- The host's command line is the zenity subset the call sites always wrote,
 --- so a site prefixes its arguments with M.command() and keeps reading the
---- answer on stdout and the exit status (0 accepted, 1 cancelled).
+--- answer on stdout and the exit status (0 accepted, 1 canceled).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Never the host's zenity or kdialog (owned runtimes registry): the dialog
@@ -27,7 +27,7 @@ M.HOST = "core/ui/ui/dialog_host.lua"
 M.EXIT_CANCELLED = 1
 
 --- How long a dialog the daemon does not wait for may stay open: a day, after
---- which one the user left behind is closed and read as cancelled. The child needs
+--- which one the user left behind is closed and read as canceled. The child needs
 --- a deadline (core/process/adapters/shell_runner.lua run_async).
 M.UNATTENDED_DIALOG_TIMEOUT_MS = 24 * 60 * 60 * 1000
 

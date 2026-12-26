@@ -15,7 +15,7 @@
 ---    timer and socket are closed and the resolver request has returned, so the
 ---    caller's operation never outlives a handle it started.
 --- 3. The answer names a closed reason ("timeout", "resolve", "connect",
----    "cancelled"), never the host.
+---    "canceled"), never the host.
 --- ==============================================================================
 
 local M = {}

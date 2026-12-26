@@ -770,7 +770,7 @@ end
 --- Captures this exact privacy admission without acquiring output resources.
 --- Closing/reinstalling retires both functions; no successor is substituted.
 --- @return function|nil redact Returns a string only while the admission is live.
---- @return function|nil current Strict lifetime acknowledgement.
+--- @return function|nil current Strict lifetime acknowledgment.
 function M.capture_redactor()
 	if not _installed or type(_redact) ~= "function" then return nil end
 	local active, factory = _redact, M.capture_redactor

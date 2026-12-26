@@ -250,7 +250,7 @@ function M.attach(target, producer, input)
 			if observed and writing == false and pending == work then
 				pending, record.pending = nil, nil
 				-- No IO was retained. Reconsider exact native cleanup without
-				-- manufacturing a physical write acknowledgement.
+				-- manufacturing a physical write acknowledgment.
 				pcall(write_ack, input)
 			end
 			self:stop(true)

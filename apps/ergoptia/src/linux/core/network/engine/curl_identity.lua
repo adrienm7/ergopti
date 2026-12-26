@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Reads only fdinfo for explicitly owned regular-file descriptors. Decimal
 --- kernel inode text never passes through a Lua number. Every descriptor stays
---- in one acquisition ledger until an explicit native close acknowledgement;
+--- in one acquisition ledger until an explicit native close acknowledgment;
 --- a refused/ambiguous close loses destructive authority and is never retried.
 --- ==============================================================================
 

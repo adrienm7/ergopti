@@ -132,7 +132,7 @@ function M.begin()
 	_origin_ms = Monotonic.now_ms()
 	_cpu_origin_ms = _cpu_ms()
 	_load_ms = _process_age_ms()
-	-- The marker line the field log analyser and macOS share, left as it is.
+	-- The marker line the field log analyzer and macOS share, left as it is.
 	Logger.info(LOG, "Boot timing started.")
 	if _load_ms then
 		Logger.info(LOG, "Process age at boot timing: %.0f ms (runtime start and module loading).", _load_ms)

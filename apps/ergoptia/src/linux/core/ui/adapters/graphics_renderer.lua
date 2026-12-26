@@ -9,14 +9,14 @@
 --- WHY GTK AND CAIRO RATHER THAN A WEBVIEW:
 --- The driver already embeds WebKit2GTK for its settings windows, and a tooltip
 --- is not a settings window. It appears on a keystroke, must be measured before
---- it is placed (the layout maths needs the panel's size to clamp it on screen),
+--- it is placed (the layout math needs the panel's size to clamp it on screen),
 --- must never take focus, and must never eat a click. A WebView gives none of
 --- those cheaply and costs a page load per preview.
 ---
 --- WHY IT IS AN ADAPTER AND NOT A UI MODULE:
 --- Everything here is the OS drawing surface. What to draw — which candidates,
 --- in what order, dimmed or not — is core/ui/ui/tooltip/preview.lua, and the geometry
---- and colours are shared with the other two drivers. This file knows about
+--- and colors are shared with the other two drivers. This file knows about
 --- cairo and knows nothing about hotstrings.
 ---
 --- FEATURES & RATIONALE:
@@ -192,7 +192,7 @@ local function segment_font(segment, style)
 end
 
 --- Measures a segmented row: a prefix, then pieces that each have their own
---- colour, weight and size, laid out one after the other on a single line,
+--- color, weight and size, laid out one after the other on a single line,
 --- and an optional label right-aligned on the same line (the AI tooltip's
 --- shortcut column).
 --- @param row table { prefix?, segments, label? }
@@ -334,8 +334,8 @@ local function rounded_rect(cr, w, h, radius)
 	cr:close_path()
 end
 
---- Paints a segmented row: the prefix when it has a colour (without one it is
---- spacing only), then each piece in its own colour, weight and size. The
+--- Paints a segmented row: the prefix when it has a color (without one it is
+--- spacing only), then each piece in its own color, weight and size. The
 --- pieces sit on the row's bottom edge, so a smaller one lines up with the
 --- text beside it instead of hanging from the top.
 --- @param cr userdata Cairo context.
@@ -402,7 +402,7 @@ local function paint(cr, rows, metrics, style, size, background)
 	local g = bind()
 
 	-- Transparent first, so the corners outside the rounded path are not black
-	-- squares on a compositor that honours alpha.
+	-- squares on a compositor that honors alpha.
 	cr:set_operator("SOURCE")
 	cr:set_source_rgba(0, 0, 0, 0)
 	cr:paint()
@@ -430,14 +430,14 @@ local function paint(cr, rows, metrics, style, size, background)
 		end
 		-- A dimmed row is one the engine will not fire — a candidate whose
 		-- category is off, or one a higher-priority mapping beats. Showing it
-		-- greyed rather than hiding it is what tells the user WHY nothing
+		-- grayed rather than hiding it is what tells the user WHY nothing
 		-- happened.
 		local alpha = row.dimmed and 0.45 or 1.0
 
 		-- The row's own accent, as a bar down its left edge. One accent for the
 		-- WHOLE panel is what this used to draw, taken from the first candidate —
 		-- so when several categories were pending at once, which is the common
-		-- case, every row after the first was labelled by a colour belonging to
+		-- case, every row after the first was labeled by a color belonging to
 		-- another category. A bar per row is the smallest thing that cannot lie.
 		if row.accent then
 			cr:set_source_rgba(row.accent.red, row.accent.green, row.accent.blue, alpha)
@@ -446,8 +446,8 @@ local function paint(cr, rows, metrics, style, size, background)
 		end
 
 		-- The category glyph chip first, at the far left: a square fill in the
-		-- chip grey, dimmed with the row like its label, and the glyph centred on
-		-- it in the panel's own colour (knocked out), as on Windows and macOS.
+		-- chip gray, dimmed with the row like its label, and the glyph centered on
+		-- it in the panel's own color (knocked out), as on Windows and macOS.
 		local text_y = y + math.floor((m.height - m.text_h) / 2)
 		if m.badge then
 			local badge = m.badge
@@ -465,7 +465,7 @@ local function paint(cr, rows, metrics, style, size, background)
 				badge_y + style.layout.glyph_badge_pad_y)
 			-- Filled and outlined by a fraction of a pixel: DejaVu Sans draws ✎
 			-- with strokes thinner than a pixel at the hint size, so no pixel of it
-			-- reached the knocked-out colour and it read at 4.8:1 on its chip
+			-- reached the knocked-out color and it read at 4.8:1 on its chip
 			-- (tests/hardware/run_preview_bubble_pixels.lua asks 7:1).
 			g.PangoCairo.layout_path(cr, pango_layout)
 			cr:fill_preserve()
