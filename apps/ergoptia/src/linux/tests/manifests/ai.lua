@@ -88,6 +88,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_followup",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_log_lines",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_pause_refusals",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_reinit",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_requests",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_triage",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_waiting",
