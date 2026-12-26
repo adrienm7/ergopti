@@ -1119,6 +1119,9 @@ public class KeyboardTest {
 			Assert.assertTrue(read.isEmpty());
 			after("Eddy Malou");
 			k.tool(9);
+			java.lang.reflect.Field state = Gifs.class.getDeclaredField("state");
+			state.setAccessible(true);
+			((View) state.get(fr.getChildAt(2))).performClick();
 			for (int i = 0; i < 40 && read.size() < 2; i++) {
 				Thread.sleep(25);
 				settle();

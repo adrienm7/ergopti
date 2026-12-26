@@ -141,8 +141,24 @@ final class Gifs extends Page {
 		search.set(first);
 		field.show();
 		clear.setVisibility(first.isEmpty() ? GONE : VISIBLE);
-		ask();
+		state.setOnClickListener(
+			new OnClickListener() {
+				public void onClick(View v) {
+					if (waiting) ask();
+				}
+			}
+		);
+		if (first.isEmpty() || source == null) ask();
+		else {
+			// The words come from the text being written: the user decides whether they leave the phone.
+			hand.removeCallbacks(asking);
+			waiting = true;
+			show(items, "Toucher pour chercher « " + first + " » sur " + source.name);
+		}
 	}
+
+	/** Whether the words filled in at the start still wait for a touch. */
+	private boolean waiting;
 
 	/** The source chosen is filled, and said to a screen reader. */
 	private void chosen() {
@@ -188,6 +204,7 @@ final class Gifs extends Page {
 
 	private void ask() {
 		hand.removeCallbacks(asking);
+		waiting = false;
 		final int mine = ++asked;
 		if (source == null) {
 			show(new ArrayList<Web.Item>(), "Aucune source : ajoute une clé dans les réglages, page « GIF et mèmes »");

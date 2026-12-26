@@ -1431,7 +1431,7 @@ public final class Reglages
 	private void gifs() {
 		ui.card(
 			"GIF et mèmes",
-			"Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : quand tu l’ouvres, les derniers mots écrits, quatre au plus, sont envoyés au site choisi. Rien n’est envoyé avant, ni dans un champ de mot de passe."
+			"Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi quand tu lances la recherche. Un champ privé, d’adresse ou de mot de passe n’en donne aucun."
 		);
 		ui.toggle("Activer les GIF", "", Web.ON, false, again);
 		if (!Web.on(prefs)) {
