@@ -147,6 +147,7 @@ public final class Reglages
 	@Override
 	protected void onCreate(Bundle b) {
 		super.onCreate(b);
+		Known.mend(this);
 		prefs = Store.prefs(this);
 		ui = new Ui(this);
 		ask = new Dialogues(ui);
@@ -2431,8 +2432,11 @@ public final class Reglages
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
 			else if (q == GROUND) ground(d.getData());
 			else if (q == RESTORE) {
-				Backup.read(this, new String(read(d.getData()), "UTF-8"));
-				ui.say("Réglages importés");
+				int left = Backup.read(this, new String(read(d.getData()), "UTF-8"));
+				ui.say(
+					"Réglages importés" +
+						(left == 0 ? "" : left == 1 ? ", sauf 1 que cette version ne connaît pas" : ", sauf " + left + " que cette version ne connaît pas")
+				);
 			} else if (q == SAVE) {
 				OutputStream o = getContentResolver().openOutputStream(d.getData());
 				if (o == null) throw new IOException("fichier inaccessible");

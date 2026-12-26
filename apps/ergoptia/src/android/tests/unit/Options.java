@@ -70,6 +70,9 @@ public abstract class Options extends Bench {
 	/** Whatever was chosen, the keyboard shows its keys and still writes. */
 	void works(String where) throws Exception {
 		settle(a);
+		// What a page stores is what a backup brings back.
+		for (Map.Entry<String, ?> x : p.getAll().entrySet())
+			Assert.assertTrue(where + " stores " + x + ", that Known refuses", Known.takes(x.getKey(), x.getValue()));
 		Assert.assertTrue(where, v.getHeight() > 0);
 		v.draw(new android.graphics.Canvas(sheet()));
 		Board b = (Board) g("board");
@@ -162,6 +165,12 @@ public abstract class Options extends Bench {
 			b.performAccessibilityAction(android.R.id.accessibilityActionSetProgress, to);
 			Assert.assertEquals(where, at, b.getProgress());
 			if (was != at) Assert.assertNotEquals(where + " is not kept", before, p.getAll());
+			// One further than the slider goes is refused: both say the same range.
+			for (Map.Entry<String, ?> x : p.getAll().entrySet())
+				if (x.getValue() instanceof Integer && !x.getValue().equals(before.get(x.getKey()))) Assert.assertFalse(
+					where + " goes further in Known: " + x,
+					Known.takes(x.getKey(), (Integer) x.getValue() + (at == 0 ? -1 : 1))
+				);
 			works(where + " at " + at);
 		}
 	}

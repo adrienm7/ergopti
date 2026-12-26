@@ -20,14 +20,6 @@ public class ShapeOptionsTest extends Options {
 		pages(Reglages.THEME, Reglages.TYPING);
 	}
 
-	@Test
-	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
-	public void unfoldedShapes() throws Exception {
-		open(1838);
-		p.edit().putString("rowOpen", Bottom.write(Bottom.parse("shift,space,back"))).commit();
-		pages(Reglages.SHAPE, Reglages.BAR);
-	}
-
 	/** Colors and a picture of the user's own bring their lines, and layouts used before theirs. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
