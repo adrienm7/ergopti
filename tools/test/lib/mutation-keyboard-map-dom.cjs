@@ -164,7 +164,8 @@ class Element {
 
 	get dataset() {
 		return new Proxy(this, {
-			get: (node, key) => node.attributes.get(`data-${key}`)
+			get: (node, key) =>
+				node.attributes.get(`data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`)
 		});
 	}
 
