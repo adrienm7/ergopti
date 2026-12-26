@@ -44,10 +44,19 @@ helpers.describe("engine runtime: the life of an API selection receipt", functio
 		end)
 	end)
 
+	helpers.it("refuses to finish a receipt it never issued", function()
+		with_engine(API, function(world)
+			world.engine.begin_api_selection()
+			for _, forged in ipairs({ {}, "receipt" }) do
+				helpers.assert_eq(world.engine.finish_api_selection(forged, true, true), false)
+				helpers.assert_eq(world.engine.api_selection_is_current(forged), false)
+			end
+		end)
+	end)
+
 	helpers.it("runs no source check for a receipt an earlier pause made stale", function()
 		with_engine(API, function(world)
 			local receipt = world.engine.begin_api_selection()
-			world.engine.on_pause_change(true)
 			world.engine.on_pause_change(false)
 			local checks = 0
 			helpers.assert_eq(world.engine.api_selection_is_current(receipt, function()
