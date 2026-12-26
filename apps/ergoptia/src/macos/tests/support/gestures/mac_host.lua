@@ -21,7 +21,7 @@ local AppleScript = require("tests.support.gestures.applescript_model")
 
 local M = {}
 
-M.OWN_BUNDLE = "fr.ergopti.ergoptia"
+M.OWN_BUNDLE = "com.example.driver"
 M.NEW_FILE_NAME = "Untitled note"
 
 local OWNED = {

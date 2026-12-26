@@ -60,7 +60,7 @@ helpers.describe("ending the application in front", function()
 					mac.settle()
 					helpers.assert_nil(ending.ended(mac, spared), spared .. " is spared")
 					helpers.assert_eq(#mac.asked, 1, "only the question was asked")
-					mac.says("warn", ending.label .. " refused", spared == Mac.OWN_BUNDLE and "ErgoptiPlus" or spared)
+					mac.says("warn", ending.label .. " refused", spared == Mac.OWN_BUNDLE and "use Quit in its menu" or spared)
 				end, desk_with(500, spared))
 			end
 		end)
@@ -127,7 +127,7 @@ helpers.describe("ending the application a question was asked about", function()
 		end)
 
 		local refused = {
-			{ from = { pid = 500, bundle_id = Mac.OWN_BUNDLE }, level = "warn", says = { "ErgoptiPlus itself" } },
+			{ from = { pid = 500, bundle_id = Mac.OWN_BUNDLE }, level = "warn", says = { "use Quit in its menu" } },
 			{ from = { pid = 301, bundle_id = SHELL[1] }, level = "warn", says = { SHELL[1], "desktop shell" } },
 			{ from = { pid = 302, bundle_id = SHELL[2] }, level = "warn", says = { SHELL[2], "desktop shell" } },
 			{ from = { pid = 303, bundle_id = SHELL[3] }, level = "warn", says = { SHELL[3], "desktop shell" } },
