@@ -1026,12 +1026,15 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_catalog.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_commands.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_commit.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_delay.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_import.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_layer.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_model.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_picker.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_scope.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_stage.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
 		Names["unit/keyboard/test_caps_word_auto_off_submenu.ahk"] := true
@@ -2691,12 +2694,15 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_user_held.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_catalog.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_commands.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_commit.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_delay.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_import.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_layer.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_model.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_picker.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_scope.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_stage.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/test_caps_word_auto_off_submenu.ahk
