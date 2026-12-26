@@ -17,6 +17,7 @@ from remap_runtime_build_signing_mutation_support import (
     CORE,
     CORE_PRIMARY,
     CORE_RESOURCE,
+    STAGED,
     SigningCase,
     put,
 )
@@ -118,7 +119,7 @@ class Files(Copying):
             return usual(descriptor, data)
 
         put(
-            self.stage / "src/apps/CoreService/build/Release" / CORE_RESOURCE[8:],
+            self.stage / STAGED["core"] / CORE_RESOURCE[len(CORE) + 1 :],
             b"r" * 70000,
             0o644,
         )

@@ -18,6 +18,7 @@ from remap_runtime_build_signing_mutation_support import (
     CORE_RESOURCE,
     CORE_SIGNATURE,
     PHASES,
+    PRODUCTS,
     SIGNED_IMAGE,
     STAGED,
     UNSIGNED_IMAGE,
@@ -244,9 +245,8 @@ class Limits(Tampering):
 
 class Products(Tampering):
     def test_a_bundle_missing_its_program_is_refused_before_any_command(self):
-        (self.stage / STAGED["core"] / "Contents/MacOS/Ergoptia-Remap-Core").rename(
-            self.stage / STAGED["core"] / "Contents/MacOS/Other"
-        )
+        programs = self.stage / STAGED["core"] / "Contents/MacOS"
+        (programs / PRODUCTS[0][2]).rename(programs / "Other")
         with self.assertRaises(Exception) as caught:
             self.sign()
         self.assertEqual(getattr(caught.exception, "code", ""), "inventory")

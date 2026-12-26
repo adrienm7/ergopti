@@ -19,10 +19,16 @@ import time
 import unittest
 from unittest.mock import patch
 
-from remap_runtime_macho_mutation_support import X86_64, adhoc, fat, signed, unsigned
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+
+from repo_paths import repo_root  # noqa: E402
+
+from remap_runtime_macho_mutation_support import X86_64, adhoc, fat, signed, unsigned  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-REPOSITORY = HERE.parents[1]
+REPOSITORY = repo_root(HERE)
+# First folder of the upstream tree, not of this repository.
+SRC = "src"
 
 SPEC = importlib.util.spec_from_file_location(
     "remap_runtime_build_signing_subject", HERE / "remap_runtime_build.py"
@@ -33,9 +39,12 @@ SPEC.loader.exec_module(BUILD)
 
 PRODUCTS = BUILD._SIGNED_PRODUCTS
 STAGED = {
-    "core": "src/apps/CoreService/build/Release/Ergoptia-Remap-Core.app",
-    "console": "src/apps/ConsoleUserServer/build/Release/Ergoptia-Remap-Console.app",
-    "cli": "src/bin/cli/build/Release/ergoptia_remap_cli",
+    target: SRC + folder + "/build/Release/" + destination.rsplit("/", 1)[1]
+    for target, folder, (destination, _, _) in zip(
+        ("core", "console", "cli"),
+        ("/apps/CoreService", "/apps/ConsoleUserServer", "/bin/cli"),
+        PRODUCTS,
+    )
 }
 UNSIGNED_IMAGE = fat([unsigned(cpu=X86_64), adhoc()])
 SIGNED_IMAGE = fat([signed(cpu=X86_64), signed()])
@@ -146,7 +155,7 @@ class SigningCase(unittest.TestCase):
             path = Path(target)
             identifier = command[command.index("--identifier") + 1]
             executable = next(row[2] for row in PRODUCTS if row[1] == identifier)
-            bundle = path if path.is_dir() else path.parents[2] if executable else None
+            bundle = path if path.is_dir() else path.parent.parent.parent if executable else None
             primary = bundle / "Contents/MacOS" / executable if executable else path
             primary.write_bytes(SIGNED_IMAGE)
             if executable:
