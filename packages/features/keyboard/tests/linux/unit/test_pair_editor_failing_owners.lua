@@ -19,13 +19,9 @@ local PUBLICATION = "Combination configuration publication refused."
 local NONE, SETTLED, RETAINED = "none", "settled", "retained"
 
 local EARLY = { { raises = true }, { answer = false }, { answer = "yes" } }
-local LATE = { raises = true, late = true }
+local LATE = { { raises = true, late = true }, { answer = false, late = true } }
 
-local function edit(editor)
-	return editor.edit({ World.row("tap", "copy"), World.row("hold", "alt"), World.row("parameter", "https://new.example") })
-end
-
-local function copy_chords(editor) return editor.copy_taps_to_chords() end
+local edit, copy_chords, COPIED = World.edit, World.copy_chords, World.COPIED
 
 local function label_of(name, call, fault)
 	return string.format("%s call %d %s%s", name, call, fault.late and "after its effect " or "",
@@ -66,7 +62,7 @@ local function check_cases(cases, source, run)
 	for _, case in ipairs(cases) do
 		for call, debt in ipairs(case.debts) do
 			for _, fault in ipairs(EARLY) do check_refusal(case, source, run, call, fault, debt) end
-			if case.late then check_refusal(case, source, run, call, LATE, case.late) end
+			for _, fault in ipairs(case.late and LATE or {}) do check_refusal(case, source, run, call, fault, case.late) end
 		end
 	end
 end
@@ -112,9 +108,6 @@ local COPYING_NOTHING = {
 	parameter_owner("release_parameter_configuration", PUBLICATION, { RETAINED }),
 	parameter_owner("capture_parameter_source_guard", PUBLICATION, { SETTLED }),
 }
-
--- Every tap is already its pair's chord: copying them has nothing to write.
-local COPIED = World.SOURCE .. '[mod_combos.config.caps_lock_then_tab]\ncombo = "open_url"\n'
 
 helpers.describe("pair editor whose owners fail", function()
 	helpers.it("refuses the edit and gives every lease back when a lease cannot be taken", function()
@@ -179,6 +172,20 @@ helpers.describe("pair editor whose lease identity is unknown", function()
 			helpers.assert_eq(edit(editor), false)
 			helpers.assert_eq(editor.pending(), true)
 			World.assert_untouched(world, "owns_delivery_fence")
+		end
+	end)
+	helpers.it("keeps the debt when the pairs cannot say whether they were fenced again", function()
+		for _, fault in ipairs(UNKNOWN) do
+			local world = World.new()
+			local editor = world.editor()
+			World.break_answer(world.gestures, "release_parameter_configuration", { answer = false }, 1, 1)
+			World.break_answer(world.combinations, "owns_configuration", fault, 2, 2)
+			helpers.assert_eq(edit(editor), false)
+			World.assert_untouched(world, "an unknown fence")
+			helpers.assert_eq(editor.pending(), true, "one unknown answer is asked again before the next edit")
+			helpers.assert_eq(editor.retry_restore(), true)
+			helpers.assert_eq(editor.pending(), false)
+			World.assert_free(world, "an unknown fence")
 		end
 	end)
 	helpers.it("refuses a grant that no owner confirms", function()

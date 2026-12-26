@@ -23,6 +23,7 @@ return {
 	"tests.unit.keyboard.test_pair_delivery_frame",
 	"tests.unit.keyboard.test_pair_editor_commands",
 	"tests.unit.keyboard.test_pair_editor_failing_owners",
+	"tests.unit.keyboard.test_pair_editor_rollback",
 	"tests.unit.keyboard.test_pair_editor_rows",
 	"tests.unit.keyboard.test_pair_editor_sessions",
 	"tests.unit.keyboard.test_pair_engine_lifecycle",

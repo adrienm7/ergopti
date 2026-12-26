@@ -43,6 +43,9 @@ M.SOURCE = table.concat({
 	"",
 }, "\n")
 
+-- Every tap is already its pair's chord: copying them has nothing to write.
+M.COPIED = M.SOURCE .. '[mod_combos.config.caps_lock_then_tab]\ncombo = "open_url"\n'
+
 local TAP_ACTIONS = { none = true, open_url = true, copy = true, one_shot_shift = true }
 local CHORD_ACTIONS = { none = true, open_url = true, copy = true, alt_tab_monitor = true }
 local HOLDS = { none = true, shift = true, alt = true }
@@ -109,8 +112,14 @@ local function same(left, right)
 	return true
 end
 
---- What the keyboard does with a decoded configuration.
-local function pairs_of(document)
+--- What the keyboard does with a decoded configuration. An unknown value of one of
+--- its pairs is read as none, except in a configuration about to be written.
+local function pairs_of(document, strict)
+	local function value(accepted, stored)
+		if stored == nil or accepted[stored] then return stored or "none" end
+		assert(not strict, "invalid known pair slot")
+		return "none"
+	end
 	local shortcuts, combos = document.shortcuts or {}, document.mod_combos or {}
 	local taps, holds = shortcuts.key_combination_taps or {}, shortcuts.key_combination_holds or {}
 	local chords = combos.config or {}
@@ -118,8 +127,8 @@ local function pairs_of(document)
 		enabled = (document.category_enabled or {}).key_combinations ~= false,
 		delay = combos.simultaneous_threshold_ms or 100, symmetric = combos.symmetric == true }
 	for id in pairs(KNOWN) do
-		result.taps[id], result.holds[id] = taps[id] or "none", holds[id] or "none"
-		result.chords[id] = (chords[id] or {}).combo or "none"
+		result.taps[id], result.holds[id] = value(TAP_ACTIONS, taps[id]), value(HOLDS, holds[id])
+		result.chords[id] = value(CHORD_ACTIONS, (chords[id] or {}).combo)
 	end
 	return result
 end
@@ -210,7 +219,7 @@ local function new_combinations(world)
 		if receipt then receipt.guard = function() return world.bytes[M.PATH] == receipt.content end end
 		return receipt
 	end
-	function owner.configuration_candidate(decoded) return pairs_of(decoded) end
+	function owner.configuration_candidate(decoded, strict) return pairs_of(decoded, strict) end
 	function owner.apply_configuration(token, selected)
 		if world.pair_lease ~= token then return false end
 		world.pairs = copy(selected)
@@ -248,7 +257,7 @@ local function new_parameters(world)
 		return world.parameter_lease == token and copy(world.parameters) or nil
 	end
 	function owner.apply_parameter_configuration(token, values)
-		if world.parameter_lease ~= token then return false end
+		if world.parameter_lease ~= token or type(values) ~= "table" then return false end
 		world.parameters = copy(values)
 		return true
 	end
@@ -342,5 +351,13 @@ function M.row(slot, value)
 	local keys = { tap = M.PAIR, hold = M.PAIR, combo = "combo", parameter = M.PARAMETER }
 	return { section = sections[slot], key = keys[slot], value = value, delete = value == nil or nil }
 end
+
+--- Edits the tap, the hold and the parameter of the first pair at once.
+function M.edit(editor)
+	return editor.edit({ M.row("tap", "copy"), M.row("hold", "alt"), M.row("parameter", "https://new.example") })
+end
+
+--- Copies the taps to the chords.
+function M.copy_chords(editor) return editor.copy_taps_to_chords() end
 
 return M

@@ -107,9 +107,9 @@ helpers.describe("pair editor sessions", function()
 			["a delay of zero"] = function(scope) return scope.set_chord_settings(settings(0, true)) end,
 		}) do
 			with_session(nil, function(scope, world)
-				package.loaded["settings.engine.paths"].config = function() error("no session may open") end
-				helpers.assert_eq(scope.retry_restore(), true)
+				local _, opened = World.break_answer(package.loaded["settings.engine.paths"], "config", { raises = true })
 				helpers.assert_eq(run(scope), false, label)
+				helpers.assert_eq(opened(), 0, label .. ": no session opens")
 				World.assert_untouched(world, label)
 			end)
 		end
@@ -117,10 +117,11 @@ helpers.describe("pair editor sessions", function()
 	helpers.it("writes the values as they were when the menu asked", function()
 		with_session(nil, function(scope, world)
 			local values, row = settings(75, true), World.row("tap", "copy")
-			local acquire = world.combinations.acquire_configuration
-			world.combinations.acquire_configuration = function(token)
+			local paths = package.loaded["settings.engine.paths"]
+			local config = paths.config
+			paths.config = function(name)
 				values.simultaneous_threshold_ms, row.value = 9, "one_shot_shift"
-				return acquire(token)
+				return config(name)
 			end
 			helpers.assert_eq(scope.set_chord_settings(values), true)
 			helpers.assert_eq(world.pairs.delay, 75)
@@ -134,14 +135,15 @@ end)
 
 
 
+--- Leaves the first edit of a session in debt: the programs would not stop.
+local function in_debt(scope, world)
+	local repair = World.break_answer(world.gestures, "stop_programs", { answer = false })
+	helpers.assert_eq(scope.edit(ROWS), false)
+	helpers.assert_eq(pending(), "key_combinations_scope", "Quit sees the debt")
+	return repair
+end
+
 helpers.describe("pair editor debt between two menus", function()
-	--- Leaves the first edit of a session in debt: the programs would not stop.
-	local function in_debt(scope, world)
-		local repair = World.break_answer(world.gestures, "stop_programs", { answer = false })
-		helpers.assert_eq(scope.edit(ROWS), false)
-		helpers.assert_eq(pending(), "key_combinations_scope", "Quit sees the debt")
-		return repair
-	end
 	helpers.it("settles the debt on request, and only then lets Quit go", function()
 		with_session(nil, function(scope, world)
 			helpers.assert_eq(scope.retry_restore(), true, "no session, no debt")
@@ -171,6 +173,12 @@ helpers.describe("pair editor debt between two menus", function()
 			end)
 		end
 	end)
+end)
+
+
+
+
+helpers.describe("pair editor sessions that meet", function()
 	helpers.it("runs one session at a time, visible to Quit while it runs", function()
 		with_session(nil, function(scope, world)
 			local nested
@@ -183,6 +191,20 @@ helpers.describe("pair editor debt between two menus", function()
 			helpers.assert_eq(nested, { false, false, "key_combinations_scope" })
 			helpers.assert_eq(world.pairs.taps[World.PAIR], "open_url", "the nested edit wrote nothing")
 			helpers.assert_eq(scope.edit(ROWS), true, "the next command runs")
+		end)
+	end)
+	helpers.it("opens one session at a time", function()
+		with_session(nil, function(scope, world)
+			local paths = package.loaded["settings.engine.paths"]
+			local config, nested = paths.config, nil
+			paths.config = function(name)
+				paths.config = config
+				nested = { scope.edit(ROWS), scope.retry_restore(), pending() }
+				return config(name)
+			end
+			helpers.assert_eq(scope.set_enabled(false), true)
+			helpers.assert_eq(nested, { false, false, "key_combinations_scope" })
+			helpers.assert_eq(world.pairs.taps[World.PAIR], "open_url", "the nested edit wrote nothing")
 		end)
 	end)
 	helpers.it("settles one debt at a time", function()

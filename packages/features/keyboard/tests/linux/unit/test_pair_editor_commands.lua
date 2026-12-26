@@ -112,6 +112,7 @@ helpers.describe("pair editor commands at their limits", function()
 			local editor, nested = world.editor(), nil
 			local acquire = world.combinations.acquire_configuration
 			world.combinations.acquire_configuration = function(token)
+				world.combinations.acquire_configuration = acquire
 				nested = { editor.pending(), run(editor), editor.retry_restore(), editor.revert(), editor.release() }
 				return acquire(token)
 			end
@@ -269,7 +270,12 @@ helpers.describe("pair editor in a build that lacks its settings", function()
 		}) do assert_not_started(World.new(), run, label) end
 	end)
 	helpers.it("refuses to open on owners that lack a function", function()
-		helpers.assert_eq(pcall(require("keyboard.engine.keys.combinations_scope").new, "options"), false)
+		local open = require("keyboard.engine.keys.combinations_scope").new
+		for _, options in ipairs({ 7, "options" }) do
+			local opened, refusal = pcall(open, options)
+			helpers.assert_eq(opened, false)
+			helpers.assert_true(tostring(refusal):find("assertion failed!", 1, true) ~= nil, "checked before any owner is opened: " .. tostring(refusal))
+		end
 		for _, name in ipairs({ "acquire_configuration", "release_configuration", "acquire_delivery_fence", "owns_delivery_fence",
 			"release_delivery_fence", "owns_configuration", "configuration_domain", "validate_slot", "configuration_snapshot",
 			"configuration_source", "configuration_source_matches", "capture_edit_source", "configuration_candidate",
