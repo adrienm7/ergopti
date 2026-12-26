@@ -105,6 +105,7 @@ return {
 	"tests.unit.metrics.ui.test_statistics_menu_commands",
 	"tests.unit.metrics.ui.test_statistics_menu_readouts",
 	"tests.unit.metrics.ui.test_statistics_menu_wpm",
+	"tests.unit.metrics.ui.test_statistics_tray_defects",
 	"tests.unit.metrics.ui.test_typing_dashboard_actions",
 	"tests.unit.metrics.ui.test_typing_dashboard_answers",
 	"tests.unit.metrics.ui.test_widget_choices",
