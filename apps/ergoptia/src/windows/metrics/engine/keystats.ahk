@@ -1070,7 +1070,6 @@ KL_MidnightCheck() {
 ; and a part of one, left by a first start that was cut, is written again: a batch after half
 ; a statement would make the whole history unreadable.
 KL_BootstrapDataSql() {
-    static BOM_BYTES := 3
     header := "-- ergopti metrics — device " . Keystats.device_id
         .  " — schema_version " . LEDGER_VERSION . "`n"
         .  "-- This file is APPEND-ONLY. Do not edit by hand.`n"
@@ -1078,7 +1077,7 @@ KL_BootstrapDataSql() {
         .  "PRAGMA foreign_keys = OFF;`n"
     if FileExist(Keystats.data_sql_path) {
         ; Only a file shorter than the heading is read: a history can be very large.
-        Written := FSSize(Keystats.data_sql_path) < StrPut(header, "UTF-8") + BOM_BYTES ? FSRead(Keystats.data_sql_path) : 0
+        Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, "UTF-8") ? FSRead(Keystats.data_sql_path) : 0
         if !(Written is String) || Written == header || !(Written == SubStr(header, 1, StrLen(Written)))
             return KL_AdmitExistingDataSql()
     }
