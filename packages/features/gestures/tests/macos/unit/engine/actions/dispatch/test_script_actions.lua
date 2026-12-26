@@ -118,29 +118,29 @@ helpers.describe("saving then reloading", function()
 	end
 end)
 
-helpers.describe("quitting the script", function()
-	--- Prepares a quit whose coordinator and notifier are recorded.
-	local function quit_world(world, request)
-		local record = { requests = 0, notices = {}, closed = 0 }
-		package.loaded["core.lifecycle.engine.shutdown.termination_coordinator"].request_user_exit = function(reason)
-			record.requests = record.requests + 1
-			record.reason = reason
-			return request()
-		end
-		package.loaded["core.ui.engine.notifications"] = {
-			notify = function(text, body, level)
-				record.notices[#record.notices + 1] = { text = text, body = body, level = level }
-				return true
-			end,
-		}
-		world.calls.hs.closeConsole = function() record.closed = record.closed + 1; throws() end
-		world.calls.hs.timer.doAfter = function(delay, callback)
-			record.delay, record.fire = delay, callback
-			return {}
-		end
-		return record
+--- Prepares a quit whose coordinator and notifier are recorded.
+local function quit_world(world, request)
+	local record = { requests = 0, notices = {}, closed = 0 }
+	package.loaded["core.lifecycle.engine.shutdown.termination_coordinator"].request_user_exit = function(reason)
+		record.requests = record.requests + 1
+		record.reason = reason
+		return request()
 	end
+	package.loaded["core.ui.engine.notifications"] = {
+		notify = function(text, body, level)
+			record.notices[#record.notices + 1] = { text = text, body = body, level = level }
+			return true
+		end,
+	}
+	world.calls.hs.closeConsole = function() record.closed = record.closed + 1; throws() end
+	world.calls.hs.timer.doAfter = function(delay, callback)
+		record.delay, record.fire = delay, callback
+		return {}
+	end
+	return record
+end
 
+helpers.describe("quitting the script", function()
 	it("closes the console, then asks once after the gesture has returned", function(world)
 		local record = quit_world(world, function() return true end)
 		eq(world.actions.execute_single("script_quit", "tap_3"), true)
@@ -166,7 +166,9 @@ helpers.describe("quitting the script", function()
 			eq(world.logged("warn", "Quit was refused"), 1)
 		end)
 	end
+end)
 
+helpers.describe("a quit that cannot be told or scheduled", function()
 	it("warns when the notice of a refused quit is not shown", function(world)
 		local record = quit_world(world, function() return false end)
 		package.loaded["core.ui.engine.notifications"].notify = function() return false end
