@@ -1001,6 +1001,349 @@
 			"original": "_active_session = nil",
 			"replacement": "do end",
 			"reason": "assigned again below before anything can read it"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _enable_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter is only ever compared with a value taken from it, so where it starts changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _runtime_app_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter is only ever compared with a value taken from it, so where it starts changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _request_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter is only ever compared with a value taken from it, so where it starts changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _tone_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter is only ever compared with a value taken from it, so where it starts changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _vision_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter is only ever compared with a value taken from it, so where it starts changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _agent_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter is only ever compared with a value taken from it, so where it starts changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not timer then return true end",
+			"original": "not timer",
+			"replacement": "false",
+			"reason": "every caller passes the timer it holds: none ever retires nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not timer then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "every caller passes the timer it holds: none ever retires nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return type(app_id) == \"string\" and app_id:find(\"%S\") ~= nil and not app_id:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is a single NUL byte, which has no pattern meaning, so a plain search finds the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if url_enabled == nil then url_enabled = HttpBridge.DEFAULT_DISABLE_URL_BARS end",
+			"original": "url_enabled == nil",
+			"replacement": "false",
+			"reason": "the shipped settings give this leaf a boolean, so it is never nil here"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if url_enabled == nil then url_enabled = HttpBridge.DEFAULT_DISABLE_URL_BARS end",
+			"original": "url_enabled = HttpBridge.DEFAULT_DISABLE_URL_BARS",
+			"replacement": "do end",
+			"reason": "the shipped settings give this leaf a boolean, so it is never nil here"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_offer_notified = false",
+			"original": "_offer_notified = false",
+			"replacement": "do end",
+			"reason": "every path that offers again starts from predict() or open_offer(), which reset it, and with no suggestion the dismissal test already fails"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_offer_notified = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every path that offers again starts from predict() or open_offer(), which reset it, and with no suggestion the dismissal test already fails"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not _overlay or type(_overlay.show) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "init() refuses an overlay without show(), and the one caller reading the answer also requires an overlay"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if type(provider) ~= \"function\" then return false end",
+			"original": "type(provider) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of a value that is no function answers false, which the next line turns into the same false"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _rate_timer then",
+			"original": "_rate_timer",
+			"replacement": "true",
+			"reason": "retiring a nil timer answers true without an effect"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if config then schedule(buffer, output_context, { cause = \"typing\", ends_word = ends_word(buffer) }, true)",
+			"original": "config",
+			"replacement": "true",
+			"reason": "live mode starts only after live_config() answered, which caches it for the whole run"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #sentence > #params.context then params.context = sentence end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the sentence is the tail of the context, so at equal length both are the same text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if inline and not rewrite and (first.deletes or 0) <= trigger_chars and request_current(false) then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "append_unique() always sets deletes, so the fallback is never read"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #candidates > 0 then publish() else clear_offer() end",
+			"original": "#candidates > 0",
+			"replacement": "false",
+			"reason": "candidates are only appended with concurrent.answered, so finish_failed() runs a concurrent request with none"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #candidates > 0 then publish() else clear_offer() end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "candidates are only appended with concurrent.answered, so finish_failed() runs a concurrent request with none"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _rate_timer then _debounce.retire(_rate_timer) end",
+			"original": "_rate_timer",
+			"replacement": "true",
+			"reason": "retiring a nil timer answers true without an effect"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if concurrent.on then concurrent.inflight = concurrent.inflight + 1 end",
+			"original": "concurrent.on",
+			"replacement": "true",
+			"reason": "the in-flight count is only read by concurrent requests"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "line_mode = not is_batch and not system_prompt:find(\"TAIL_CORRECTED\", 1, true),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle holds no pattern character, so a plain search finds the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _is_paused() then return \"paused\", \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the callers read the second value only when the reason is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not _enabled then return \"disabled\", \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the callers read the second value only when the reason is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return \"backend_not_ready\", \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the callers read the second value only when the reason is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if type(buffer) ~= \"string\" or buffer == \"\" then return \"empty_context\", \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the callers read the second value only when the reason is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_vision_generation = _vision_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the counter is written only here and only compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_vision_generation = _vision_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the counter is written only here and only compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_agent_generation = _agent_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the counter is written only here and only compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_agent_generation = _agent_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the counter is written only here and only compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local text = Vision.extract(Parser.strip_thinking(full_text or \"\"), config.answer_tag)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an answer without the block extracts nothing, whatever stands in for a missing text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local screen = Vision.extract(Parser.strip_thinking(text or \"\"), spec.config.screen_tag)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an answer without the block extracts nothing, whatever stands in for a missing text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local text = Translate.extract(config, Parser.strip_thinking(full_text or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an answer without the block extracts nothing, whatever stands in for a missing text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _, count = text:gsub(\"[%z\\1-\\127\\194-\\244][\\128-\\191]*\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the count of gsub() is used, which does not depend on the replacement"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"reason": "retiring a nil timer answers true without an effect"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then _debounce.retire(_agent_timer) end",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"reason": "retiring a nil timer answers true without an effect"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if timer then _debounce.retire(timer) end",
+			"original": "timer",
+			"replacement": "true",
+			"reason": "retiring a nil timer answers true without an effect"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local focus = context and context.focus or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a translation offer always carries the focus it was opened with"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if focus == \"\" or current_focus() ~= focus or not current() then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a translation offer always carries the focus it was opened with"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local focus = continuation_context.focus or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent focus is refused whatever stands for it, since the observed one differs"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if current() then M.dismiss() end",
+			"original": "current()",
+			"replacement": "true",
+			"reason": "continuation_current() answered just above and nothing runs in between, so current() holds too"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local key = tostring(detail.key or detail.char or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither empty nor any other stand-in text is a digit key"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if type(source_current) ~= \"function\" then return false end",
+			"original": "type(source_current) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of a value that is no function answers false, which refuses the selection just the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return nil end",
+			"original": "_runtime_closed or _scope_owner",
+			"replacement": "false",
+			"reason": "initial() below tests the same two states before anything changes"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "initial() below tests the same two states before anything changes"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "M.finish_api_selection(receipt, false, true)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the receipt never leaves this function, so how it is recorded cannot be read"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_suggestions, _suggestion_context, _offer_notified = {}, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every path that offers again starts from predict() or open_offer(), which reset the flag"
 		}
 	]
 }
