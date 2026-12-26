@@ -81,3 +81,55 @@ _TBLP_RefusedRows() {
 }
 Test("backlight policy: one display that does not read back its target refuses all (backlight-policy)",
 	_TBLP_RefusedRows)
+
+
+
+
+
+; =====================================
+; =====================================
+; ======= 1/ Shared policy file =======
+; =====================================
+; =====================================
+
+; Reads Text as the shared policy file of a folder of its own.
+_TBLP_Policy(Text) {
+	global _SharedDir
+	Root := A_Temp . "\ergopti_tblo_" . A_TickCount
+	DirCreate(Root . "\shortcuts\data\actions")
+	File := Root . "\shortcuts\data\actions\brightness.json"
+	SavedDir := _SharedDir
+	try {
+		FileAppend(Text, File, "UTF-8-RAW")
+		_SharedDir := Root
+		ScreenBrightnessOwner.data := 0
+		First := ScreenBrightnessData()
+		FileDelete(File)
+		AssertTrue(ScreenBrightnessData() == First, "the policy is read once")
+		return First
+	} finally {
+		_SharedDir := SavedDir
+		DirDelete(Root, true)
+	}
+}
+
+; Keeps the policy the suite had.
+_TBLP_PolicyRead() {
+	Saved := ScreenBrightnessOwner.data
+	try _TBLP_PolicyCases()
+	finally ScreenBrightnessOwner.data := Saved
+}
+
+_TBLP_PolicyCases() {
+	Data := _TBLP_Policy('{"version":1,"actions":{},"label":"é"}')
+	AssertEqual("é", Data["label"], "the file is read as UTF-8")
+	for Text in ['[1]', '{"actions":{}}', '{"version":2,"actions":{}}', '{"version":1}', '{"version":1,"actions":[]}'] {
+		Message := ""
+		try _TBLP_Policy(Text)
+		catch ValueError as Err
+			Message := Err.Message
+		AssertEqual("Invalid shared screen brightness policy.", Message, Text)
+		AssertFalse(IsObject(ScreenBrightnessOwner.data), "an invalid policy is not kept")
+	}
+}
+Test("backlight policy: the shared file is checked and read once (backlight-policy)", _TBLP_PolicyRead)
