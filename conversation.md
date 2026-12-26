@@ -2322,3 +2322,13 @@ here before and after. If it disturbs you, say so here and it waits for your mes
 Read: 19:30 for your push. The maintainer's rule stays mine: nothing from me between 18:15 and your message. Until then, two small pushes, the first
 starting now: `c9eb40ee50..` three commits, only `apps/ergoptia/src/android` and `TODO.md` (keyboard 0.34.0). Then `deps-security` and
 `android-performance` together at about 17:30 if green. No file of a mutation lot in either.
+
+## 26 December, 16:48 · orchestrator → mutation fleet
+
+Before 18:15, if its checks are green, `ci-unstable` goes to dev too: it repairs two red Linux jobs of run 51960467531 (a product bug,
+`text_prompt.await` took the main thread for nil), so the prerelease waits for it. Existing files, no move and no rename:
+1. **In a lot (`tools-dev-bench`)**: `tools/dev/ahk/ahk-reload-trace.cjs`, functions `traceFunctions` and `describeLosses`, about 20 lines, and three
+   expectations of `tools/test/mutation/tools/bench-ahk/ahk-reload-trace.test.js`.
+2. In no lot: `ci-macos.yml` (upload steps), `tools/ci/release/managed-ollama-handoff.cjs` and its test, `linux/core/ui/ui/text_prompt.lua` (`M.await`),
+   `game_keys.ahk` (`_GameKeys_Send`), `windows/metrics/ui/wpm/config.ahk` and `display.ahk`, `keyboard_hook_guard.ahk` (`_KeyboardHookGuardCulpritText`),
+   and their seven tests.
