@@ -10,6 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
+#Include ../../../../support/metrics/child_cases.ahk
 #Include ../../../../support/metrics/journal_home.ahk
 #Include ../../../../support/metrics/reader_ledger.ahk
 
@@ -243,3 +244,5 @@ _PGFL_Sibling(Home) {
 }
 Test("Purge of the files: another computer's purge cleans this one's file (purge-files)",
 	JournalHome_Run.Bind(_PGFL_Run.Bind(_PGFL_Sibling)))
+
+Test("Purge of the files: with the metrics off too (purge-files)", ChildCases_Run.Bind("journal\purge_while_off_body.ahk", 4))

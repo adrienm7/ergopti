@@ -165,6 +165,8 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 	Refused := Map("ok", false, "path", "", "state", "")
 	if (Kind != "export" && Kind != "purge") || KLMaintenance.active
 		return Refused
+	if !Keystats.initialized
+		return KL_LedgerPurge_WithJournal(MetricsDir, KL_RunMetricsMaintenance.Bind(Kind, MetricsDir)) || Refused
 	KLMaintenance.active := true
 	LoggerStart("Keystats", "Metrics {1} requested; waiting for the writer to settle.", Kind)
 	HadImage := KLRCache.db != 0

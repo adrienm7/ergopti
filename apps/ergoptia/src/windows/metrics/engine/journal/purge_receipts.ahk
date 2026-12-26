@@ -35,42 +35,59 @@ KLPF_ReadPurgeList(metrics_dir, Kind) {
 	return FSExists(Path) ? FSReadStrict(Path) : ""
 }
 
-; Removes the saved copies for each purge of another device that was not dealt with yet.
-; The reader image stays: it has applied the purge, and leaves nothing of what it deleted.
+; The purges a worker has read that are not written down as dealt with.
+; @returns {Array} Their lines.
+KLPF_NewPurges(metrics_dir) {
+	Done := KLPF_ReadPurgeList(metrics_dir, "done"), New := []
+	for Line in StrSplit(KLPF_ReadPurgeList(metrics_dir, "read"), "`n")
+		if Line != "" && !InStr("`n" . Done, "`n" . Line . "`n", true)
+			New.Push(Line)
+	return New
+}
+
+; Whether another device than this one asked for a purge.
+KLPF_IsForeignPurge(Line, device_id) => InStr(Line, device_id . " ", true) != 1
+
+; Deals with each purge of another device that was not yet: this computer's saved copies
+; are removed, and its files cleaned. The reader image stays: it has applied the purge,
+; and leaves nothing of what it deleted.
 ; @param metrics_dir {String} The store a worker has just read.
 ; @returns {Boolean} True when there was one.
 KL_FinishForeignPurges(metrics_dir) {
 	; The purges of this run, by list: one that cannot be written down would otherwise be
 	; found again by the read its own removal starts, without end.
 	static Seen := Map()
-	List := KLPF_PurgeListPath(metrics_dir, "done"), Done := KLPF_ReadPurgeList(metrics_dir, "done")
-	Written := Done, Found := false
-	for Line in StrSplit(KLPF_ReadPurgeList(metrics_dir, "read"), "`n") {
-		if Line == "" || InStr("`n" . Done, "`n" . Line . "`n", true)
-			continue
+	List := KLPF_PurgeListPath(metrics_dir, "done"), Written := KLPF_ReadPurgeList(metrics_dir, "done")
+	New := KLPF_NewPurges(metrics_dir), Found := false, Foreign := false
+	for Line in New {
 		Written .= Line . "`n"
 		; This device's own purges were dealt with when their row was stored
-		if !Seen.Has(List . "`n" . Line) && InStr(Line, Keystats.device_id . " ", true) != 1 {
-			Found := true
-			if RegExMatch(Line, "^\S+ \d+ (.+)$", &Purge)
-				KL_LedgerPurge_Ask(Purge[1])
-		}
-		Seen[List . "`n" . Line] := true
+		if !KLPF_IsForeignPurge(Line, Keystats.device_id)
+			continue
+		Foreign := true
+		if RegExMatch(Line, "^\S+ \d+ (.+)$", &Purge)
+			KL_LedgerPurge_Ask(Purge[1])
+		Found := Found || !Seen.Has(List . "`n" . Line), Seen[List . "`n" . Line] := true
 	}
 	if Found {
 		LoggerInfo("Keystats", "A metrics purge asked on another device was read; this computer's saved copies are removed.")
 		KL_DropPurgedCopies(metrics_dir, true)
 	}
-	; Each computer cleans its own files too, which takes the open journal: with the metrics
-	; off, the purge is read again by the first start that has them on.
-	if !Keystats.initialized
+	if !New.Length
+		return false
+	; Cleaning takes the open journal. With the metrics off it is opened apart, and only then
+	; is the purge written down as dealt with.
+	if !Keystats.initialized {
+		if Found
+			KL_LedgerPurge_ArmWhileOff(metrics_dir)
 		return Found
-	if Found {
+	}
+	if Foreign {
 		KL_SaveState()
 		KL_LedgerPurge_Arm()
 	}
 	; Only added to: a list that was lost must not make the others forgotten
-	if !(Written == Done) && !KLPF_WriteAtomic(List, Written)
+	if !KLPF_WriteAtomic(List, Written)
 		LoggerWarn("Keystats", "The purges that are dealt with could not be written down; the copies are removed again after the next start.")
 	return Found
 }

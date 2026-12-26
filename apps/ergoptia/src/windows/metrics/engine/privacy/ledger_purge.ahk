@@ -1,4 +1,4 @@
-﻿; metrics/engine/journal/ledger_purge.ahk
+﻿; metrics/engine/privacy/ledger_purge.ahk
 
 ; ==============================================================================
 ; MODULE: Purge of the History File
@@ -15,11 +15,13 @@
 ; 3. One move replaces data.sql, while the journal is owned: a row typed meanwhile waits
 ;    for its turn in memory, as it does for any other writer.
 ; 4. Only this device's own files: each computer cleans its own when it reads the purge.
+; 5. With the metrics off, the journal is opened for the cleaning alone and closed again:
+;    someone who turned them off may never turn them on again.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
-#Include ../privacy/text_migration_check.ahk
+#Include text_migration_check.ahk
 
 
 
@@ -110,6 +112,49 @@ KL_LedgerPurge_Tick() {
 ; ======= 2/ Cleaning =======
 ; ===========================
 ; ===========================
+
+; Does what needs the journal open, with the metrics on or off: off, nothing is captured
+; meanwhile, and the journal is closed again.
+; @param MetricsDir {String} The metrics folder.
+; @param Body {Func} What is to be done.
+; @returns {Any} What Body answered, or 0 when the journal could not be opened.
+KL_LedgerPurge_WithJournal(MetricsDir, Body) {
+	if Keystats.initialized
+		return Body.Call()
+	if !KL_Init(MetricsDir, true)
+		return 0
+	try return Body.Call()
+	finally KL_LiveStop()
+}
+
+; With the metrics off: whether this device's files wait for a purge.
+; @param DeviceDir {String} Its folder.
+; @param MetricsDir {String} The metrics folder.
+KL_LedgerPurge_WaitsWhileOff(DeviceDir, MetricsDir) {
+	if !FSExists(DeviceDir . "\data.sql")
+		return false
+	State := FSExists(DeviceDir . "\state.json") ? KL_JsonDecode(FSRead(DeviceDir . "\state.json")) : Map()
+	if KL_LedgerPurge_Load(State is Map ? State : Map()) != ""
+		return true
+	SplitPath(DeviceDir, &DeviceId)
+	for Line in KLPF_NewPurges(MetricsDir)
+		if KLPF_IsForeignPurge(Line, DeviceId)
+			return true
+	return false
+}
+
+; Cleans soon, with the metrics off: a purge of another device was read, or was waiting.
+KL_LedgerPurge_ArmWhileOff(MetricsDir) {
+	static Pending := 0
+	if IsObject(Pending)
+		SetTimer(Pending, 0)
+	TimerArmOneShotMs(Pending := _KL_LedgerPurge_CleanWhileOff.Bind(MetricsDir), KL_MIG_BOOT_DELAY_MS)
+}
+_KL_LedgerPurge_CleanWhileOff(MetricsDir) {
+	if Keystats.initialized
+		return
+	KL_LedgerPurge_WithJournal(MetricsDir, () => (KL_FinishForeignPurges(Keystats.metrics_dir), KL_LedgerPurge_Run()))
+}
 
 ; Removes what the newest purge deletes from every file of this device.
 ; @returns {Boolean} False when a file could not be cleaned: it stays to be done.

@@ -101,7 +101,7 @@ class Keystats {
     static rollover_pending := 0
     static data_sql_receipt := 0
     ; The purge whose rows are still in this device's files, "" when none is
-    ; (journal/ledger_purge.ahk). state.json holds it.
+    ; (privacy/ledger_purge.ahk). state.json holds it.
     static ledger_purge := ""
     ; Ownership latch for the multi-batch midnight transaction. It prevents
     ; an ingest timer from starting a second rollover while the first one is
@@ -554,7 +554,8 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,
     static ShutdownClosingTypes := Map("app_switch", true, "window_switch", true, "roi_snapshot", true)
     filtered := false
     try {
-        if !FrozenClosing && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))
+        ; A purge names no window, and the one in front does not decide it.
+        if !FrozenClosing && entry.Get("action", "") != KLMaintenance.TOMBSTONE_ACTION && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))
             filtered := MF_ShouldFilter()
     } catch {
         ; Module not loaded or error — fail closed (treat as filtered) so sensitive
@@ -1345,8 +1346,11 @@ KL_CleanWhileOff(MetricsDir) {
 	loop files MetricsDir . "\by_device\*", "D" {
 		Device := KL_JsonDecode(FSRead(A_LoopFileFullPath . "\device.json"))
 		; Another computer writes its own state.
-		if Device is Map && Device.Get("host_signature", "") == Host
+		if Device is Map && Device.Get("host_signature", "") == Host {
 			_KL_Clean("by_device\" . A_LoopFileName . "\state.json", KL_ForgetTypedState.Bind(A_LoopFileFullPath . "\state.json"))
+			if KL_LedgerPurge_WaitsWhileOff(A_LoopFileFullPath, MetricsDir)
+				KL_LedgerPurge_ArmWhileOff(MetricsDir)
+		}
 	}
 }
 

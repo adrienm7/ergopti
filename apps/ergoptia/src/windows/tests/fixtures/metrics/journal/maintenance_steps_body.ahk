@@ -28,6 +28,7 @@ class KeystatsConst {
 }
 
 class Keystats {
+	static initialized := true
 	static metrics_dir := "C:\store"
 }
 
@@ -41,6 +42,13 @@ KL_FlushBuffer() => Called("typed")
 KL_Roi_Forget() => Called("counts")
 KL_LedgerPurge_Run() => Called("clean")
 KL_LedgerPurge_Arm() => Called("clean-soon")
+KL_LedgerPurge_WithJournal(Folder, Body) {
+	if !Called("open", Folder)
+		return 0
+	Keystats.initialized := true
+	try return Body.Call()
+	finally Keystats.initialized := false, Called("shut")
+}
 KL_IngestOnce(Force) => (Called("read"), Map("ok", Child.answers.Get("read", 1), "eof", true))
 KLR_BuildDatabase(Folder) => (KLRCache.db := Called("build", Folder))
 KLR_ResetCache() => (Called("close"), KLRCache.db := 0)
@@ -130,6 +138,16 @@ Case_FilesThatStay() {
 		Child.logs[2])
 }
 
+; With the metrics off, the journal is opened for the request and closed again.
+Case_MetricsOff() {
+	Keystats.initialized := false
+	Same("1|", Asked("purge"))
+	Same("open C:\store, journal metrics_purge, counts, typed, read, build C:\store, rows, clean, copies C:\store, close, shut", Steps())
+	Child.answers["open"] := 0
+	Same("0|", Asked("purge"), "a journal that cannot be opened")
+	Same("open C:\store", Steps())
+}
+
 ; A purge the writer could not finish is stored by a later pass, or by the next start.
 Case_StoredLater() {
 	Later := [Map("type", "typing", "action", "metrics_purge"), Map("type", "system_event", "action", "lock"),
@@ -175,4 +193,4 @@ Case_CopyRefused() {
 	Same("error Keystats Metrics export refused; the store is unchanged: VACUUM INTO refused the copy.", Child.logs[2])
 }
 
-Child_RunCases(() => KLRCache.db := 0, Case_Purge, Case_OneAtATime, Case_NoStore, Case_WriterRefuses, Case_CopiesThatStay, Case_FilesThatStay, Case_JournalRefuses, Case_StoredLater, Case_Export, Case_NoDownloads, Case_CopyRefused)
+Child_RunCases(() => (KLRCache.db := 0, Keystats.initialized := true), Case_Purge, Case_OneAtATime, Case_NoStore, Case_WriterRefuses, Case_CopiesThatStay, Case_FilesThatStay, Case_MetricsOff, Case_JournalRefuses, Case_StoredLater, Case_Export, Case_NoDownloads, Case_CopyRefused)

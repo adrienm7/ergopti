@@ -9,7 +9,7 @@
 
 #Include ../constants.ahk
 #Include maintenance.ahk
-#Include ledger_purge.ahk
+#Include ../privacy/ledger_purge.ahk
 
 ; Reject malformed allocation/checkpoint fields before publishing any of them.
 ; Startup then recovers historical identities without trusting a partial state.
