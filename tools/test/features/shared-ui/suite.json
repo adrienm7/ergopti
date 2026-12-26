@@ -1385,6 +1385,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-b-espanso.cjs"],
 			"repro": "npm run test:mutation-import-adapters-b-espanso"
+		},
+		{
+			"id": "mutation-palette-rows",
+			"ordinal": 1215,
+			"name": "The hotstring palette draws each result with its trigger, text, category and keycap, and a click on a row or a pill acts on it.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-rows.cjs"],
+			"repro": "npm run test:mutation-palette-rows"
 		}
 	]
 }
