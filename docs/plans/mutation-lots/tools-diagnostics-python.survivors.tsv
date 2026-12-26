@@ -5289,9 +5289,9 @@ file	line	state	operator	original	replacement
 {tools}/diagnostics/number_row_current_test_causal.py	34	uncovered	arithmetic	+	-
 {tools}/diagnostics/number_row_current_test_causal.py	34	uncovered	string	"Package.resolved"	""
 {tools}/diagnostics/number_row_current_test_causal.py	34	uncovered	string	"dependency-lock"	""
-{tools}/diagnostics/number_row_current_test_causal.py	37	uncovered	string	".github/ci/dev_release_qualification_exceptions.json"	""
+{tools}/diagnostics/number_row_current_test_causal.py	37	uncovered	string	"{github}/ci/dev_release_qualification_exceptions.json"	""
 {tools}/diagnostics/number_row_current_test_causal.py	37	uncovered	string	"qualification-policy"	""
-{tools}/diagnostics/number_row_current_test_causal.py	38	uncovered	string	".github/ci/stable_release_qualification_exception.json"	""
+{tools}/diagnostics/number_row_current_test_causal.py	38	uncovered	string	"{github}/ci/stable_release_qualification_exception.json"	""
 {tools}/diagnostics/number_row_current_test_causal.py	38	uncovered	string	"qualification-policy"	""
 {tools}/diagnostics/number_row_current_test_causal.py	39	uncovered	string	"{ergoptia.shared}/tests/corpus/layouts/number_row_levels.json"	""
 {tools}/diagnostics/number_row_current_test_causal.py	40	uncovered	string	"selected-test-runtime-fixture"	""

@@ -240,9 +240,9 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_auth_transport.py	42	uncovered	string	f"anchor count {source.count(old)}: {old[:70]}"	""
 {tools.build}/remap_runtime_auth_transport.py	42	uncovered	number	70	71
 {tools.build}/remap_runtime_auth_transport.py	43	uncovered	assignment	source = source.replace(old, new)	pass
-{tools.build}/remap_runtime_auth_transport.py	45	uncovered	statement	one('#include "../options.hpp"', '#include "../options.hpp"\\n#include "remap_runtime_auth.hpp"')	pass
-{tools.build}/remap_runtime_auth_transport.py	45	uncovered	string	'#include "../options.hpp"'	""
-{tools.build}/remap_runtime_auth_transport.py	45	uncovered	string	'#include "../options.hpp"\\n#include "remap_runtime_auth.hpp"'	""
+{tools.build}/remap_runtime_auth_transport.py	45	uncovered	statement	one('#include "{..}/options.hpp"', '#include "{..}/options.hpp"\\n#include "remap_runtime_auth.hpp"')	pass
+{tools.build}/remap_runtime_auth_transport.py	45	uncovered	string	'#include "{..}/options.hpp"'	""
+{tools.build}/remap_runtime_auth_transport.py	45	uncovered	string	'#include "{..}/options.hpp"\\n#include "remap_runtime_auth.hpp"'	""
 {tools.build}/remap_runtime_auth_transport.py	46	uncovered	statement	one(\n        "const common_options& options)\\n",\n        "const common_options& options,\\n       std::optional<std::shared_ptr<ergoptiplus::remap::auth::socket_lifetime>> owned = std::nullopt)\\n",\n    )	pass
 {tools.build}/remap_runtime_auth_transport.py	47	uncovered	string	"const common_options& options)\\n"	""
 {tools.build}/remap_runtime_auth_transport.py	48	uncovered	string	"const common_options& options,\\n       std::optional<std::shared_ptr<ergoptiplus::remap::auth::socket_lifetime>> owned = std::nullopt)\\n"	""
@@ -485,9 +485,9 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_auth_transport.py	321	uncovered	string	f"anchor {source.count(old)} {old[:60]}"	""
 {tools.build}/remap_runtime_auth_transport.py	321	uncovered	number	60	61
 {tools.build}/remap_runtime_auth_transport.py	322	uncovered	assignment	source = source.replace(old, new)	pass
-{tools.build}/remap_runtime_auth_transport.py	324	uncovered	statement	one(\n        '#include "../types.hpp"',\n        '#include "../types.hpp"\\n#include "remap_runtime_auth.hpp"\\n#include <limits>',\n    )	pass
-{tools.build}/remap_runtime_auth_transport.py	325	uncovered	string	'#include "../types.hpp"'	""
-{tools.build}/remap_runtime_auth_transport.py	326	uncovered	string	'#include "../types.hpp"\\n#include "remap_runtime_auth.hpp"\\n#include <limits>'	""
+{tools.build}/remap_runtime_auth_transport.py	324	uncovered	statement	one(\n        '#include "{..}/types.hpp"',\n        '#include "{..}/types.hpp"\\n#include "remap_runtime_auth.hpp"\\n#include <limits>',\n    )	pass
+{tools.build}/remap_runtime_auth_transport.py	325	uncovered	string	'#include "{..}/types.hpp"'	""
+{tools.build}/remap_runtime_auth_transport.py	326	uncovered	string	'#include "{..}/types.hpp"\\n#include "remap_runtime_auth.hpp"\\n#include <limits>'	""
 {tools.build}/remap_runtime_auth_transport.py	328	uncovered	statement	one(\n        "dispatcher::extra::dispatcher_client& dispatcher_client)\\n",\n        "dispatcher::extra::dispatcher_client& dispatcher_client,\\n                  std::shared_ptr<ergoptiplus::remap::auth::channel_owner> owned = nullptr)\\n",\n    )	pass
 {tools.build}/remap_runtime_auth_transport.py	329	uncovered	string	"dispatcher::extra::dispatcher_client& dispatcher_client)\\n"	""
 {tools.build}/remap_runtime_auth_transport.py	330	uncovered	string	"dispatcher::extra::dispatcher_client& dispatcher_client,\\n                  std::shared_ptr<ergoptiplus::remap::auth::channel_owner> owned = nullptr)\\n"	""
@@ -4067,25 +4067,25 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_patch.py	599	uncovered	string	"{src}/{apps}/ConsoleUserServer/project.yml"	""
 {tools.build}/remap_runtime_patch.py	600	uncovered	string	"      - path: swift\\n"	""
 {tools.build}/remap_runtime_patch.py	601	uncovered	string	"      - path: swift/KarabinerConsoleUserServerApp.swift\\n"	""
-{tools.build}/remap_runtime_patch.py	603	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: ../../{apps}/share/swift/KarabinerAppHelper.swift\\n",\n        "",\n    )	pass
+{tools.build}/remap_runtime_patch.py	603	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: {..}/{..}/{apps}/share/swift/KarabinerAppHelper.swift\\n",\n        "",\n    )	pass
 {tools.build}/remap_runtime_patch.py	604	uncovered	string	"{src}/{apps}/ConsoleUserServer/project.yml"	""
-{tools.build}/remap_runtime_patch.py	605	uncovered	string	"      - path: ../../{apps}/share/swift/KarabinerAppHelper.swift\\n"	""
+{tools.build}/remap_runtime_patch.py	605	uncovered	string	"      - path: {..}/{..}/{apps}/share/swift/KarabinerAppHelper.swift\\n"	""
 {tools.build}/remap_runtime_patch.py	606	uncovered	string	""	"mutated"
-{tools.build}/remap_runtime_patch.py	608	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: ../../{apps}/share/swift/Views/MouseInsideModifier.swift\\n",\n        "",\n    )	pass
+{tools.build}/remap_runtime_patch.py	608	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: {..}/{..}/{apps}/share/swift/Views/MouseInsideModifier.swift\\n",\n        "",\n    )	pass
 {tools.build}/remap_runtime_patch.py	609	uncovered	string	"{src}/{apps}/ConsoleUserServer/project.yml"	""
-{tools.build}/remap_runtime_patch.py	610	uncovered	string	"      - path: ../../{apps}/share/swift/Views/MouseInsideModifier.swift\\n"	""
+{tools.build}/remap_runtime_patch.py	610	uncovered	string	"      - path: {..}/{..}/{apps}/share/swift/Views/MouseInsideModifier.swift\\n"	""
 {tools.build}/remap_runtime_patch.py	611	uncovered	string	""	"mutated"
-{tools.build}/remap_runtime_patch.py	613	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: ../../{apps}/share/swift/Views/Color+Extensions.swift\\n",\n        "",\n    )	pass
+{tools.build}/remap_runtime_patch.py	613	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: {..}/{..}/{apps}/share/swift/Views/Color+Extensions.swift\\n",\n        "",\n    )	pass
 {tools.build}/remap_runtime_patch.py	614	uncovered	string	"{src}/{apps}/ConsoleUserServer/project.yml"	""
-{tools.build}/remap_runtime_patch.py	615	uncovered	string	"      - path: ../../{apps}/share/swift/Views/Color+Extensions.swift\\n"	""
+{tools.build}/remap_runtime_patch.py	615	uncovered	string	"      - path: {..}/{..}/{apps}/share/swift/Views/Color+Extensions.swift\\n"	""
 {tools.build}/remap_runtime_patch.py	616	uncovered	string	""	"mutated"
-{tools.build}/remap_runtime_patch.py	618	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: ../../{apps}/share/swift/Views/View+Extensions.swift\\n",\n        "",\n    )	pass
+{tools.build}/remap_runtime_patch.py	618	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: {..}/{..}/{apps}/share/swift/Views/View+Extensions.swift\\n",\n        "",\n    )	pass
 {tools.build}/remap_runtime_patch.py	619	uncovered	string	"{src}/{apps}/ConsoleUserServer/project.yml"	""
-{tools.build}/remap_runtime_patch.py	620	uncovered	string	"      - path: ../../{apps}/share/swift/Views/View+Extensions.swift\\n"	""
+{tools.build}/remap_runtime_patch.py	620	uncovered	string	"      - path: {..}/{..}/{apps}/share/swift/Views/View+Extensions.swift\\n"	""
 {tools.build}/remap_runtime_patch.py	621	uncovered	string	""	"mutated"
-{tools.build}/remap_runtime_patch.py	623	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: ../../{apps}/share/swift/NSImage+Extensions.swift\\n",\n        "",\n    )	pass
+{tools.build}/remap_runtime_patch.py	623	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "      - path: {..}/{..}/{apps}/share/swift/NSImage+Extensions.swift\\n",\n        "",\n    )	pass
 {tools.build}/remap_runtime_patch.py	624	uncovered	string	"{src}/{apps}/ConsoleUserServer/project.yml"	""
-{tools.build}/remap_runtime_patch.py	625	uncovered	string	"      - path: ../../{apps}/share/swift/NSImage+Extensions.swift\\n"	""
+{tools.build}/remap_runtime_patch.py	625	uncovered	string	"      - path: {..}/{..}/{apps}/share/swift/NSImage+Extensions.swift\\n"	""
 {tools.build}/remap_runtime_patch.py	626	uncovered	string	""	"mutated"
 {tools.build}/remap_runtime_patch.py	628	uncovered	statement	replace(\n        "{src}/{apps}/ConsoleUserServer/project.yml",\n        "          - '*.plist.in'\\n",\n        "          - '*.plist.in'\\n          - Assets.xcassets\\n",\n    )	pass
 {tools.build}/remap_runtime_patch.py	629	uncovered	string	"{src}/{apps}/ConsoleUserServer/project.yml"	""
@@ -4421,9 +4421,9 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_patch.py	1043	uncovered	assignment	text += "      - sdk: Security.framework\\n"	pass
 {tools.build}/remap_runtime_patch.py	1043	uncovered	arithmetic	+=	-=
 {tools.build}/remap_runtime_patch.py	1043	uncovered	string	"      - sdk: Security.framework\\n"	""
-{tools.build}/remap_runtime_patch.py	1044	uncovered	assignment	text = _replace(\n            text,\n            "      OTHER_LDFLAGS:\\n        - ../../../vendor/duktape-{src}/build/Release/libduktape.a\\n",\n            "      OTHER_LDFLAGS:\\n        - $(inherited)\\n        - ../../../vendor/duktape-{src}/build/Release/libduktape.a\\n        - -lbsm\\n",\n        )	pass
-{tools.build}/remap_runtime_patch.py	1046	uncovered	string	"      OTHER_LDFLAGS:\\n        - ../../../vendor/duktape-{src}/build/Release/libduktape.a\\n"	""
-{tools.build}/remap_runtime_patch.py	1047	uncovered	string	"      OTHER_LDFLAGS:\\n        - $(inherited)\\n        - ../../../vendor/duktape-{src}/build/Release/libduktape.a\\n        - -lbsm\\n"	""
+{tools.build}/remap_runtime_patch.py	1044	uncovered	assignment	text = _replace(\n            text,\n            "      OTHER_LDFLAGS:\\n        - {..}/{..}/{..}/vendor/duktape-{src}/build/Release/libduktape.a\\n",\n            "      OTHER_LDFLAGS:\\n        - $(inherited)\\n        - {..}/{..}/{..}/vendor/duktape-{src}/build/Release/libduktape.a\\n        - -lbsm\\n",\n        )	pass
+{tools.build}/remap_runtime_patch.py	1046	uncovered	string	"      OTHER_LDFLAGS:\\n        - {..}/{..}/{..}/vendor/duktape-{src}/build/Release/libduktape.a\\n"	""
+{tools.build}/remap_runtime_patch.py	1047	uncovered	string	"      OTHER_LDFLAGS:\\n        - $(inherited)\\n        - {..}/{..}/{..}/vendor/duktape-{src}/build/Release/libduktape.a\\n        - -lbsm\\n"	""
 {tools.build}/remap_runtime_patch.py	1049	uncovered	assignment	output[path] = text.encode("utf-8")	pass
 {tools.build}/remap_runtime_patch.py	1049	uncovered	string	"utf-8"	""
 {tools.build}/remap_runtime_patch.py	1050	uncovered	statement	_deadline(absolute_deadline)	pass
