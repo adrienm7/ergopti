@@ -21,6 +21,29 @@ _CBT_TakeNativeLock(Hwnd) {
 	}
 }
 
+; Nobody keeps the native lock: a program of the desktop reading the clipboard lets it
+; go in a moment, a lock this process forgot never does.
+_CBT_AssertLockFree(Why := "the lock is free again") {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Started := A_TickCount
+	while Holder := DllCall("User32\GetOpenClipboardWindow", "Ptr") {
+		if Holder == A_ScriptHwnd || TickElapsed(Started) >= TEST_NATIVE_SETTLE_TIMEOUT_MS
+			break
+		Sleep(1)
+	}
+	AssertEqual(0, Holder, Why)
+}
+
+; Asks Probe again until it answers true, while a program of the desktop reads the
+; clipboard. @returns {Any} Its last answer.
+_CBT_Eventually(Probe) {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Started := A_TickCount
+	while !(Answer := Probe.Call()) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(10)
+	return Answer
+}
+
 ; Runs Body while Hwnd holds the native lock.
 _CBT_WhileHeld(Hwnd, Body) {
 	_CBT_TakeNativeLock(Hwnd)
@@ -146,7 +169,7 @@ _CBT_LeaseIsClosedAfterEveryOutcome() {
 				{Expected: 501, Sequence: 501, Accept: true}, {Expected: 501, Sequence: 0, Accept: true}] {
 			State := _CBT_DebtState(Outcome.Accept, Outcome.Sequence)
 			_CBT_Debt(State, Outcome.Expected)
-			AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"), "no attempt may keep the lock")
+			_CBT_AssertLockFree("no attempt may keep the lock")
 			AssertEqual(17, _CBT_CriticalAfter(), "the attempt restores the caller's Critical")
 			CBClipboardOwner.restore_debt := 0
 		}
@@ -201,7 +224,7 @@ _CBT_ReleaseRestoreLock() {
 		_CBT_TakeNativeLock(A_ScriptHwnd)
 		Own := {Opened: true, Released: false, PreviousCritical: "On"}
 		AssertTrue(_CB_ReleaseRestoreLock(Own))
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"), "the owned lease is closed")
+		_CBT_AssertLockFree("the owned lease is closed")
 		AssertEqual(0, Own.Opened)
 		_Foreign(HolderHwnd) {
 			Later := {Opened: true, Released: false, PreviousCritical: "On"}
