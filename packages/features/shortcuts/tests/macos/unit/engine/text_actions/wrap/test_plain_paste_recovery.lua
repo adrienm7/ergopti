@@ -40,6 +40,13 @@ local function settle_by_pause(world)
 	assert_restored(world)
 end
 
+local UNARMED = {
+	{ name = "the dispatcher refuses", defer = "false" },
+	{ name = "the dispatcher raises", defer = "throw" },
+	{ name = "the dispatcher runs inline", defer = function(callback) callback() return true end },
+	{ name = "there is no dispatcher", options = { no_defer = true } },
+}
+
 helpers.describe("plain paste: a refused restore is retried", function()
 	helpers.it("retries on a timer until the clipboard is back", function()
 		World.run(nil, function(world)
@@ -101,13 +108,9 @@ helpers.describe("plain paste: a refused restore is retried", function()
 			settle_by_pause(world)
 		end)
 	end)
+end)
 
-	local UNARMED = {
-		{ name = "the dispatcher refuses", defer = "false" },
-		{ name = "the dispatcher raises", defer = "throw" },
-		{ name = "the dispatcher runs inline", defer = function(callback) callback() return true end },
-		{ name = "there is no dispatcher", options = { no_defer = true } },
-	}
+helpers.describe("plain paste: a refused restore is retried, part 2", function()
 	for _, case in ipairs(UNARMED) do
 		helpers.it("keeps the snapshot and says so when " .. case.name, function()
 			World.run(case.options, function(world)
@@ -172,6 +175,13 @@ helpers.describe("plain paste: a refused restore is retried", function()
 	end)
 end)
 
+-- A native key-down that was attempted owes the grace even when the paste
+-- transaction ends badly
+local HANDOFFS = {
+	{ name = "a delivered batch", batch = {}, status = "dispatched" },
+	{ name = "an attempted key-down", batch = { native_down_attempted = true }, status = "failed" },
+}
+
 helpers.describe("plain paste: pause and resume", function()
 	helpers.it("cancels an unsent paste and restores at once", function()
 		World.run(nil, function(world)
@@ -198,12 +208,6 @@ helpers.describe("plain paste: pause and resume", function()
 		end)
 	end)
 
-	-- A native key-down that was attempted owes the grace even when the paste
-	-- transaction ends badly
-	local HANDOFFS = {
-		{ name = "a delivered batch", batch = {}, status = "dispatched" },
-		{ name = "an attempted key-down", batch = { native_down_attempted = true }, status = "failed" },
-	}
 	for _, case in ipairs(HANDOFFS) do
 		helpers.it("keeps the grace when cancellation follows " .. case.name, function()
 			World.run(nil, function(world)

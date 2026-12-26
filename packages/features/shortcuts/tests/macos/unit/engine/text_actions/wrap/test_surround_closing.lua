@@ -10,31 +10,15 @@
 local helpers = require("tests.helpers")
 local World = require("tests.unit.shortcuts.engine.text_actions.wrap.wrap_world")
 
+local Surround = require("tests.unit.shortcuts.engine.text_actions.wrap.surround_helpers")
+
+local start = Surround.start
+local open = Surround.open
+local close_last = Surround.close_last
+local assert_done = Surround.assert_done
+local assert_logged = Surround.assert_logged
+local BOTH = Surround.BOTH
 local logged = World.logged
-local BOTH = { "cmd+left", "(", "cmd+right", ")" }
-
-local function start(world)
-	return world.text.surround_with_parens()
-end
-
-local function open(world)
-	helpers.assert_eq(start(world), true)
-	world.terminal(world.batches[1], "dispatched")
-end
-
-local function close_last(world)
-	world.terminal(world.batches[#world.batches], "dispatched")
-end
-
-local function assert_done(world)
-	helpers.assert_eq(world.typed, BOTH)
-	helpers.assert_eq(world.text.has_pending_text_action(), false)
-	helpers.assert_eq(#world.armed(), 0)
-end
-
-local function assert_logged(world, fragment)
-	helpers.assert_true(logged(world, "error", fragment), "missing: " .. fragment)
-end
 
 -- A closing batch that cannot be built is dropped and rebuilt later
 local BUILD = {
@@ -108,7 +92,9 @@ helpers.describe("surround: the closing half is owed", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("surround: the closing half is owed, part 2", function()
 	for _, outcome in ipairs({ "false", "nil", "throw" }) do
 		helpers.it("waits for the terminal of a closing dispatch that answered " .. outcome, function()
 			World.run(nil, function(world)

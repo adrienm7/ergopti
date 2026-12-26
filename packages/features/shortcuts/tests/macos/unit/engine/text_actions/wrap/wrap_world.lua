@@ -202,6 +202,54 @@ end
 -- ==================================
 -- ==================================
 
+--- The ports of the retained, batched transaction the surround action uses.
+local function add_batch_ports(input, world, finish)
+	function input.retain(tx)
+		local handled, value = script(world, "retain")
+		if handled then return value end
+		tx.retain_token = { active = true }
+		return tx.retain_token
+	end
+	function input.release(tx, token)
+		local handled, value = script(world, "release")
+		if handled then return value end
+		token.active = false
+		finish(tx, "complete")
+		return true
+	end
+	function input.begin_batch(tx, token)
+		local handled, value = script(world, "begin_batch", tx)
+		if handled then return value end
+		assert(not tx.sealed or token == tx.retain_token, "sealed transaction without its retain")
+		local batch = { tx = tx, events = {} }
+		return batch
+	end
+	function input.discard_batch(batch)
+		local handled, value = script(world, "discard")
+		if handled then return value end
+		if batch then batch.discarded = true end
+		return true
+	end
+	function input.keyStroke(batch, mods, key)
+		local handled, value = script(world, "key", batch)
+		if handled then return value end
+		batch.events[#batch.events + 1] = table.concat(mods, "+") .. "+" .. key
+		return true
+	end
+	function input.keyStrokes(batch, text)
+		local handled, value = script(world, "chars", batch)
+		if handled then return value end
+		batch.events[#batch.events + 1] = text
+		return true
+	end
+	function input.dispatch(batch)
+		world.batches[#world.batches + 1] = batch
+		local handled, value = script(world, "dispatch", batch)
+		if handled then return value end
+		return true
+	end
+end
+
 local function synthetic_port(world)
 	local input = {}
 	local function finish(tx, status)
@@ -268,50 +316,7 @@ local function synthetic_port(world)
 		world.deferred[#world.deferred + 1] = { label = label, callback = callback }
 		return true
 	end
-	function input.retain(tx)
-		local handled, value = script(world, "retain")
-		if handled then return value end
-		tx.retain_token = { active = true }
-		return tx.retain_token
-	end
-	function input.release(tx, token)
-		local handled, value = script(world, "release")
-		if handled then return value end
-		token.active = false
-		finish(tx, "complete")
-		return true
-	end
-	function input.begin_batch(tx, token)
-		local handled, value = script(world, "begin_batch", tx)
-		if handled then return value end
-		assert(not tx.sealed or token == tx.retain_token, "sealed transaction without its retain")
-		local batch = { tx = tx, events = {} }
-		return batch
-	end
-	function input.discard_batch(batch)
-		local handled, value = script(world, "discard")
-		if handled then return value end
-		if batch then batch.discarded = true end
-		return true
-	end
-	function input.keyStroke(batch, mods, key)
-		local handled, value = script(world, "key", batch)
-		if handled then return value end
-		batch.events[#batch.events + 1] = table.concat(mods, "+") .. "+" .. key
-		return true
-	end
-	function input.keyStrokes(batch, text)
-		local handled, value = script(world, "chars", batch)
-		if handled then return value end
-		batch.events[#batch.events + 1] = text
-		return true
-	end
-	function input.dispatch(batch)
-		world.batches[#world.batches + 1] = batch
-		local handled, value = script(world, "dispatch", batch)
-		if handled then return value end
-		return true
-	end
+	add_batch_ports(input, world, finish)
 
 	--- Delivers the native terminal of one dispatched batch.
 	function world.terminal(batch, status)

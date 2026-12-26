@@ -95,7 +95,9 @@ helpers.describe("plain paste: the healthy path", function()
 			helpers.assert_eq(world.calls.set, 0)
 		end)
 	end)
+end)
 
+helpers.describe("plain paste: the healthy path, part 2", function()
 	helpers.it("refuses a destination already gone at its first check", function()
 		World.run(nil, function(world)
 			local capture = world.destination.capture_text_destination
@@ -214,7 +216,9 @@ helpers.describe("plain paste: a refused stage restores the clipboard", function
 			helpers.assert_true(logged(world, "error", "aborted at destination: focus changed"))
 		end)
 	end)
+end)
 
+helpers.describe("plain paste: a refused stage restores the clipboard, part 2", function()
 	helpers.it("pastes nothing once the user copies over the temporary payload", function()
 		World.run(nil, function(world)
 			world.text.paste_as_plain_text()

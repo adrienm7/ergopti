@@ -11,35 +11,18 @@
 local helpers = require("tests.helpers")
 local World = require("tests.unit.shortcuts.engine.text_actions.wrap.wrap_world")
 
+local Surround = require("tests.unit.shortcuts.engine.text_actions.wrap.surround_helpers")
+
+local start = Surround.start
+local open = Surround.open
+local close_last = Surround.close_last
+local assert_done = Surround.assert_done
+local assert_logged = Surround.assert_logged
 local logged = World.logged
-local BOTH = { "cmd+left", "(", "cmd+right", ")" }
-
-local function start(world)
-	return world.text.surround_with_parens()
-end
-
-local function open(world)
-	helpers.assert_eq(start(world), true)
-	world.terminal(world.batches[1], "dispatched")
-end
-
-local function close_last(world)
-	world.terminal(world.batches[#world.batches], "dispatched")
-end
-
-local function assert_done(world, typed)
-	helpers.assert_eq(world.typed, typed or BOTH)
-	helpers.assert_eq(world.text.has_pending_text_action(), false)
-	helpers.assert_eq(#world.armed(), 0)
-end
 
 local function assert_pending(world)
 	helpers.assert_eq(world.text.has_pending_text_action(), true)
 	helpers.assert_eq(start(world), false)
-end
-
-local function assert_logged(world, fragment)
-	helpers.assert_true(logged(world, "error", fragment), "missing: " .. fragment)
 end
 
 helpers.describe("surround: the healthy path", function()
@@ -108,7 +91,9 @@ helpers.describe("surround: the healthy path", function()
 			helpers.assert_eq(start(world), true)
 		end)
 	end)
+end)
 
+helpers.describe("surround: the healthy path, part 2", function()
 	helpers.it("answers false for an opening that failed inside dispatch", function()
 		World.run(nil, function(world)
 			world.plan.dispatch = { function(batch)
@@ -139,6 +124,12 @@ local OPENING = {
 		says = "dispatch observer failed", cancels = 1 },
 }
 
+local PAUSES = {
+	{ port = "begin_batch", says = "revoked before opening output" },
+	{ port = "key", says = "revoked during opening output" },
+	{ port = "chars", says = "revoked before opening callback registration" },
+}
+
 helpers.describe("surround: a refused opening types nothing", function()
 	for _, case in ipairs(OPENING) do
 		helpers.it(case.name, function()
@@ -153,11 +144,6 @@ helpers.describe("surround: a refused opening types nothing", function()
 		end)
 	end
 
-	local PAUSES = {
-		{ port = "begin_batch", says = "revoked before opening output" },
-		{ port = "key", says = "revoked during opening output" },
-		{ port = "chars", says = "revoked before opening callback registration" },
-	}
 	for _, case in ipairs(PAUSES) do
 		helpers.it("stops when a pause arrives inside " .. case.port, function()
 			World.run(nil, function(world)
@@ -207,7 +193,9 @@ helpers.describe("surround: a refused opening types nothing", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("surround: a refused opening types nothing, part 2", function()
 	for _, outcome in ipairs({ "nil", "throw" }) do
 		helpers.it("reports a seal that answered " .. outcome, function()
 			World.run(nil, function(world)

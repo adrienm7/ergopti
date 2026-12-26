@@ -43,6 +43,12 @@ local function completed(world)
 	world.complete("complete")
 end
 
+local UNARMED = {
+	{ name = "the dispatcher refuses", defer = { "false" } },
+	{ name = "the dispatcher raises", defer = { "throw" } },
+	{ name = "there is no dispatcher", options = { no_defer = true } },
+}
+
 helpers.describe("wrap selection: a refused restore is retried", function()
 	helpers.it("retries after the paste settle delay", function()
 		World.run(nil, function(world)
@@ -85,11 +91,6 @@ helpers.describe("wrap selection: a refused restore is retried", function()
 		end)
 	end)
 
-	local UNARMED = {
-		{ name = "the dispatcher refuses", defer = { "false" } },
-		{ name = "the dispatcher raises", defer = { "throw" } },
-		{ name = "there is no dispatcher", options = { no_defer = true } },
-	}
 	for _, case in ipairs(UNARMED) do
 		helpers.it("keeps the snapshot when " .. case.name, function()
 			World.run(case.options, function(world)
@@ -118,7 +119,9 @@ helpers.describe("wrap selection: a refused restore is retried", function()
 			assert_restored(world)
 		end)
 	end)
+end)
 
+helpers.describe("wrap selection: a refused restore is retried, part 2", function()
 	helpers.it("waits for an unstoppable restore timer before retrying", function()
 		World.run(nil, function(world)
 			local half
@@ -208,7 +211,9 @@ helpers.describe("wrap selection: pause", function()
 			assert_restored(world)
 		end)
 	end)
+end)
 
+helpers.describe("wrap selection: pause, part 2", function()
 	helpers.it("arms no grace timer while the old one cannot be stopped", function()
 		World.run(nil, function(world)
 			completed(world)

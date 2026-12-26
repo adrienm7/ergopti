@@ -91,7 +91,9 @@ helpers.describe("wrap selection: the healthy path", function()
 			assert_restored(world)
 		end)
 	end)
+end)
 
+helpers.describe("wrap selection: the healthy path, part 2", function()
 	helpers.it("uses the dispatcher when the post-paste restore timer is refused", function()
 		World.run(nil, function(world)
 			wrap(world)
@@ -176,6 +178,13 @@ local function revoke_during(world, port)
 	end
 end
 
+local DECLINES = {
+	{ name = "an empty selection", args = { "", "(", ")" } },
+	{ name = "a missing selection", args = { nil, "(", ")" } },
+	{ name = "a numeric opener", args = { "word", 1, ")" } },
+	{ name = "a missing closer", args = { "word", "(" } },
+}
+
 helpers.describe("wrap selection: a refused stage commits nothing", function()
 	for _, case in ipairs(REFUSALS) do
 		helpers.it(case.name, function()
@@ -194,12 +203,6 @@ helpers.describe("wrap selection: a refused stage commits nothing", function()
 		end)
 	end
 
-	local DECLINES = {
-		{ name = "an empty selection", args = { "", "(", ")" } },
-		{ name = "a missing selection", args = { nil, "(", ")" } },
-		{ name = "a numeric opener", args = { "word", 1, ")" } },
-		{ name = "a missing closer", args = { "word", "(" } },
-	}
 	for _, case in ipairs(DECLINES) do
 		helpers.it("declines " .. case.name .. " before touching the clipboard", function()
 			World.run(nil, function(world)
@@ -249,7 +252,9 @@ helpers.describe("wrap selection: a refused stage commits nothing", function()
 			helpers.assert_eq(world.text.has_pending_text_action(), false)
 		end)
 	end)
+end)
 
+helpers.describe("wrap selection: a refused stage commits nothing, part 2", function()
 	helpers.it("declines while paused", function()
 		World.run(nil, function(world)
 			world.text.pause_text_actions()
