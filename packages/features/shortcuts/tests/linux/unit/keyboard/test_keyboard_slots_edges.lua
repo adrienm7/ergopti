@@ -79,6 +79,7 @@ helpers.describe("keyboard slots: rows and punctuation", function()
 
 	helpers.it("keyboard-edges: an id that is not a text reads as it is", function()
 		with_module(nil, {}, function(Shortcuts)
+			helpers.assert_eq(Shortcuts.get_slot_label("physical_ctrl_Enter"), "Ctrl + Entrée")
 			helpers.assert_eq(Shortcuts.get_slot_label(3), "3")
 		end)
 	end)
