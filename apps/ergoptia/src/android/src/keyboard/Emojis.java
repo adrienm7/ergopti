@@ -265,7 +265,9 @@ final class Emojis extends Page implements EmojiTones.Host {
 		current = section;
 		for (int i = 0; i < tabs.getChildCount(); i++) tabs.getChildAt(i).setSelected(i == section);
 		View t = tabs.getChildAt(section);
-		bar.smoothScrollTo(t.getLeft() - (bar.getWidth() - t.getWidth()) / 2, 0);
+		int x = t.getLeft() - (bar.getWidth() - t.getWidth()) / 2;
+		if (android.animation.ValueAnimator.areAnimatorsEnabled()) bar.smoothScrollTo(x, 0);
+		else bar.scrollTo(x, 0); // Who turned the animations of Android off sees nothing glide.
 	}
 
 	/** Writes the first emoji found. */
