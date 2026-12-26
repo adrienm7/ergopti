@@ -4,7 +4,7 @@ Behaviors the site and the pages share, Windows keyboard DLL generator, Android 
 
 ## Work to do
 
-Measured on 2026-12-26 at 15:52 (Paris time): 311 mutants of the 7,753 judged in the files a check loads, 194 killed (**62 %**), 117 survived, 0 that no check executes. Files judged almost in full: 1 of 27; in the others the score is that of a sample spread over the file. Files no check loads: 1. Survivors: [web-packages.survivors.tsv](web-packages.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 16:53 (Paris time): 311 mutants of the 7,753 judged in the files a check loads, 194 killed (**62 %**), 117 survived, 0 that no check executes. Files judged almost in full: 1 of 27; in the others the score is that of a sample spread over the file. Files no check loads: 1. Survivors: [web-packages.survivors.tsv](web-packages.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 

@@ -4,7 +4,7 @@ Hotstring editor and its templates. Branch `mutation/web-hotstring-editor`. Test
 
 ## Work to do
 
-Measured on 2026-12-26 at 15:52 (Paris time): 1,859 mutants of the 10,987 judged in the files a check loads, 573 killed (**31 %**), 1,282 survived, 4 that no check executes. Files judged almost in full: 7 of 25; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 16:53 (Paris time): 5,382 mutants of the 10,987 judged in the files a check loads, 762 killed (**14 %**), 4,616 survived, 4 that no check executes. Files judged almost in full: 17 of 25; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -29,7 +29,7 @@ The first command traces which checks execute the file (a few minutes, kept in `
 
 | File                                    | Mutants | Judged | Score | Survived | Not executed | Checks |
 | --------------------------------------- | ------: | -----: | ----: | -------: | -----------: | -----: |
-| `hotstring_editor/script.js`            |    2975 |    336 |   5 % |      319 |            0 |     10 |
+| `hotstring_editor/script.js`            |    2975 |   2975 |   5 % |     2820 |            0 |     10 |
 | `hotstring_template.js`                 |    2904 |     12 |  75 % |        3 |            0 |     12 |
 | `hotstring_template_text.js`            |     704 |     12 | 100 % |        0 |            0 |     11 |
 | `hotstring_template_numbers.js`         |     597 |     12 |  92 % |        1 |            0 |     11 |
@@ -40,20 +40,20 @@ The first command traces which checks execute the file (a few minutes, kept in `
 | `hotstring_editor/entry_form.js`        |     272 |    272 |  30 % |      190 |            0 |     10 |
 | `hotstring_trigger_conflicts.js`        |     238 |    238 |  75 % |       57 |            3 |     12 |
 | `hotstring_editor/results_form.js`      |     230 |    230 |  71 % |       66 |            0 |     10 |
-| `hotstring_editor/places.js`            |     188 |     12 |   0 % |       12 |            0 |      8 |
-| `hotstring_editor/trigger_insight.js`   |     176 |     12 |   8 % |       11 |            0 |      8 |
-| `hotstring_editor/template_tools.js`    |     167 |     12 |   0 % |       12 |            0 |      9 |
+| `hotstring_editor/places.js`            |     188 |    188 |   7 % |      174 |            0 |      8 |
+| `hotstring_editor/trigger_insight.js`   |     176 |    176 |   7 % |      163 |            0 |      8 |
+| `hotstring_editor/template_tools.js`    |     167 |    167 |   3 % |      162 |            0 |      9 |
 | `hotstring_editor/library_export.js`    |     114 |    114 |  30 % |       80 |            0 |      9 |
 | `hotstring_editor/library_history.js`   |     111 |    111 |  14 % |       96 |            0 |      9 |
 | `hotstring_template_results.js`         |     109 |     12 |  92 % |        1 |            0 |     11 |
 | `hotstring_template_transform.js`       |     106 |     12 |  92 % |        1 |            0 |     12 |
-| `hotstring_editor/list_keys.js`         |     104 |     12 |   0 % |       12 |            0 |      8 |
-| `hotstring_editor/test_zone.js`         |      97 |     12 |   0 % |       12 |            0 |      8 |
-| `hotstring_editor/clipboard_prefill.js` |      80 |     12 |   0 % |       12 |            0 |      9 |
+| `hotstring_editor/list_keys.js`         |     104 |    104 |   1 % |      103 |            0 |      8 |
+| `hotstring_editor/test_zone.js`         |      97 |     97 |   0 % |       97 |            0 |      8 |
+| `hotstring_editor/clipboard_prefill.js` |      80 |     80 |   1 % |       79 |            0 |      9 |
 | `hotstring_editor/backup.js`            |      72 |     72 |   0 % |       72 |            0 |      9 |
-| `hotstring_editor/selected_text.js`     |      72 |     12 |   0 % |       12 |            0 |      8 |
-| `hotstring_editor/entry_row.js`         |      69 |     12 |   8 % |       11 |            0 |      9 |
-| `hotstring_editor/space_marks.js`       |      39 |     12 |   8 % |       11 |            0 |      8 |
+| `hotstring_editor/selected_text.js`     |      72 |     72 |   3 % |       70 |            0 |      8 |
+| `hotstring_editor/entry_row.js`         |      69 |     69 |  17 % |       57 |            0 |      9 |
+| `hotstring_editor/space_marks.js`       |      39 |     39 |  15 % |       33 |            0 |      8 |
 
 Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
 

@@ -52,6 +52,8 @@ const MUTANT_BUDGET_MS = 45000;
 /** A check reading more targets than this without running them only scans sources. */
 const SCANNER_READS = 40;
 const CLEAN_EVERY = 100;
+/** Checks that only inventory the sources: they execute nothing of a target and are slow. */
+const SCANNERS = /product-name|module-template|platform-stages/;
 
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
 const read = (file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
@@ -196,8 +198,9 @@ async function trace(targets, tree, sandboxes, options) {
 function judgesOf(file, traced) {
 	return traced
 		.filter(
-			({ green, ms, reads, scripts }) =>
+			({ name, green, ms, reads, scripts }) =>
 				green &&
+				!SCANNERS.test(name) &&
 				ms <= CHECK_CEILING_MS &&
 				(scripts[file] ||
 					(reads.includes(file) &&

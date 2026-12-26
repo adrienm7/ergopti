@@ -4,7 +4,7 @@ Small dialogs: action picker, news, health check, sequences, first run, updates.
 
 ## Work to do
 
-Measured on 2026-12-26 at 15:52 (Paris time): 239 mutants of the 8,567 judged in the files a check loads, 140 killed (**59 %**), 73 survived, 26 that no check executes. Files judged almost in full: 1 of 20; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-dialogs.survivors.tsv](web-dialogs.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
+Measured on 2026-12-26 at 16:53 (Paris time): 5,140 mutants of the 8,567 judged in the files a check loads, 3,163 killed (**62 %**), 1,689 survived, 288 that no check executes. Files judged almost in full: 11 of 20; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-dialogs.survivors.tsv](web-dialogs.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
 ### Command of the writers
 
@@ -29,24 +29,24 @@ The first command traces which checks execute the file (a few minutes, kept in `
 
 | File                                         | Mutants | Judged | Score | Survived | Not executed | Checks |
 | -------------------------------------------- | ------: | -----: | ----: | -------: | -----------: | -----: |
-| `action_picker/script.js`                    |    1782 |     12 |  50 % |        6 |            0 |      6 |
+| `action_picker/script.js`                    |    1782 |   1782 |  59 % |      730 |            0 |      6 |
 | `changelog/script.js`                        |    1489 |     12 | 100 % |        0 |            0 |     22 |
-| `onboarding/script.js`                       |    1157 |     12 | 100 % |        0 |            0 |     16 |
+| `onboarding/script.js`                       |    1157 |   1157 |  98 % |       19 |            0 |     16 |
 | `healthcheck/script.js`                      |     576 |     12 | 100 % |        0 |            0 |      6 |
-| `shortcut_sequences_editor/script.js`        |     544 |     12 |   8 % |       11 |            0 |      2 |
-| `keep_awake_library/script.js`               |     453 |     12 |   0 % |       12 |            0 |      4 |
-| `shortcut_sequences.js`                      |     444 |     12 |  92 % |        1 |            0 |      3 |
+| `shortcut_sequences_editor/script.js`        |     544 |    544 |   2 % |      531 |            0 |      2 |
+| `keep_awake_library/script.js`               |     453 |    181 |   1 % |      180 |            0 |      4 |
+| `shortcut_sequences.js`                      |     444 |    444 |  80 % |       79 |           11 |      3 |
 | `update_check/script.js`                     |     372 |     12 |  83 % |        2 |            0 |      4 |
-| `shortcut_sequences_engine.js`               |     327 |     12 |  75 % |        1 |            2 |      1 |
+| `shortcut_sequences_engine.js`               |     327 |    327 |  78 % |       41 |           32 |      1 |
 | `emulation_picker/script.js`                 |     326 |     12 |  58 % |        5 |            0 |      3 |
 | `field_report/script.js`                     |     316 |     12 |   0 % |       12 |            0 |      1 |
-| `shortcut_sequences_recorder.js`             |     275 |     12 |  67 % |        4 |            0 |      2 |
-| `shortcut_sequences_editor/words.js`         |     172 |     12 |   0 % |        0 |           12 |      1 |
+| `shortcut_sequences_recorder.js`             |     275 |    275 |  71 % |       68 |           12 |      2 |
+| `shortcut_sequences_editor/words.js`         |     172 |    172 |   0 % |        3 |          169 |      1 |
 | `numeric_prompt/script.js`                   |      93 |     12 |   0 % |       12 |            0 |      1 |
-| `shortcut_sequences_editor/step_controls.js` |      64 |     12 |   0 % |        0 |           12 |      1 |
+| `shortcut_sequences_editor/step_controls.js` |      64 |     64 |   0 % |        0 |           64 |      1 |
 | `token_prompt/script.js`                     |      55 |     12 |  75 % |        3 |            0 |      3 |
-| `onboarding/import_step_view.js`             |      54 |     12 | 100 % |        0 |            0 |     15 |
-| `onboarding/practice_step_view.js`           |      33 |     12 | 100 % |        0 |            0 |     15 |
+| `onboarding/import_step_view.js`             |      54 |     54 | 100 % |        0 |            0 |     15 |
+| `onboarding/practice_step_view.js`           |      33 |     33 | 100 % |        0 |            0 |     15 |
 | `release_notes/script.js`                    |      24 |     12 |  83 % |        2 |            0 |      2 |
 | `release_notes/pane.js`                      |      11 |     11 |  82 % |        2 |            0 |      4 |
 
