@@ -105,6 +105,14 @@ helpers.describe("tap-hold catalogue check (engine-small-rules)", function()
 end)
 
 helpers.describe("release pairs (engine-small-rules)", function()
+	helpers.it("runs no pair's shortcut before the pairs are named", function()
+		local kept = package.loaded["tap_hold.engine.release_partners"]
+		package.loaded["tap_hold.engine.release_partners"] = nil
+		local fresh = require("tap_hold.engine.release_partners")
+		package.loaded["tap_hold.engine.release_partners"] = kept
+		helpers.assert_eq({ fresh.live(), fresh.by_code }, { false, {} })
+	end)
+
 	helpers.it("names each key's partners, in place, and asks the switch at each call", function()
 		local table_kept, on = ReleasePartners.by_code, false
 		ReleasePartners.set({ a = 1, b = 2, c = 3 }, { { "a", "b" }, { "a", "c" }, { "a", "z" } }, function() return on end)
@@ -127,7 +135,12 @@ helpers.describe("home row attachment (engine-small-rules)", function()
 	local function read_shared(path) return FileHead.read(SharedPaths.shared(path)) end
 
 	helpers.it("builds no machine for a file that turns nothing on", function()
-		local loaded = HomeRow.attach({ user_path = "u.toml", lone_tap_max_ms = 0 }, nil, nil, read_shared)
+		local reads = {}
+		local loaded = HomeRow.attach({ user_path = "u.toml", lone_tap_max_ms = 0 }, nil, nil, function(path)
+			reads[#reads + 1] = path
+			return read_shared(path)
+		end)
+		helpers.assert_eq(#reads, 1, "no key code table is read for a feature that is off")
 		helpers.assert_eq({ loaded.home_row.enabled, loaded.home_row.layer_one_shots, loaded.home_row_machine }, { false, false })
 	end)
 
@@ -204,6 +217,10 @@ helpers.describe("tap-dance slots of a key (engine-small-rules)", function()
 			DanceConfig.validate(spelled, shared, PICKER, error)
 			helpers.assert_eq(spelled[holds], want)
 		end
+		-- A value that spells no modifier at all is left for the action check.
+		local plus = { [holds] = "+" }
+		DanceConfig.validate(plus, shared, PICKER, error)
+		helpers.assert_eq(plus[holds], "+")
 		local empty = { [holds] = "" }
 		DanceConfig.validate(empty, shared, PICKER, error)
 		helpers.assert_eq(empty, {})

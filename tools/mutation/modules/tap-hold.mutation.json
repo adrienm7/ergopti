@@ -525,6 +525,41 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only that each check gets a number of its own matters, whatever the step."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A layer spelled empty comes from a blank value, which trims to the same empty string; the kind has no reader."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
+			"original": "\"layer\"",
+			"replacement": "\"\"",
+			"reason": "A layer spelled empty comes from a blank value, which trims to the same empty string; the kind has no reader."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "return require(\"core.text.engine.utils_core\").trim(value), \"action\"",
+			"original": "\"action\"",
+			"replacement": "\"\"",
+			"reason": "The kind a hold is spelled as has no reader: the slot takes the first value only."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "local told = key_id .. \"|\" .. field",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"reason": "Every refused field is spelled like a slot of a fixed name, so a key id and a field join to one string for one pair only."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "if modifier and modifier ~= \"\" then return modifier, \"modifier\" end",
+			"original": "\"modifier\"",
+			"replacement": "\"\"",
+			"reason": "The kind a hold is spelled as has no reader: the slot takes the first value only."
 		}
 	]
 }
