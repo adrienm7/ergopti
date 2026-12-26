@@ -1,0 +1,141 @@
+# Mutation lot: tools-maintainer-mutation
+
+Maintainer scripts, the mutation tool itself, search-engine and preview scripts. Branch `mutation/tools-maintainer-mutation`. Tests: node. Rules: [README.md](README.md).
+
+## Work to do
+
+Not measured yet: the measuring session of this lot fills this section.
+
+## Files and number of mutants
+
+The number of possible changes the tool lists in each file; nothing says yet how
+many the tests notice.
+
+| File                                                     | Mutants |
+| -------------------------------------------------------- | ------: |
+| `tools/maintainer/windows-live-checks-list.cjs`          |    3381 |
+| `tools/mutation/mutants.cjs`                             |     822 |
+| `tools/maintainer/move-folder.cjs`                       |     505 |
+| `tools/mutation/ahk-batch.cjs`                           |     451 |
+| `tools/site-seo/lib/gate.js`                             |     438 |
+| `tools/maintainer/move-to-package.cjs`                   |     389 |
+| `tools/mutation/ahk-weave.cjs`                           |     388 |
+| `tools/maintainer/windows-live-checks-session.cjs`       |     374 |
+| `tools/mutation/python_mutants.py`                       |     374 |
+| `tools/site-seo/lib/jsonld.js`                           |     371 |
+| `tools/mutation/run.cjs`                                 |     369 |
+| `tools/site-seo/lib/config.js`                           |     368 |
+| `tools/site-seo/lib/llms.js`                             |     338 |
+| `tools/mutation/ahk-coverage.cjs`                        |     328 |
+| `tools/maintainer/windows-live-checks-steps.cjs`         |     327 |
+| `tools/mutation/python_server.py`                        |     316 |
+| `tools/mutation/node-mutants.cjs`                        |     307 |
+| `tools/social-preview/content.cjs`                       |     306 |
+| `tools/mutation/go/operators.go`                         |     290 |
+| `tools/maintainer/rename-product.cjs`                    |     287 |
+| `tools/mutation/ahk-lane.cjs`                            |     275 |
+| `tools/site-seo/lib/html.js`                             |     268 |
+| `tools/mutation/python-lane.cjs`                         |     255 |
+| `tools/mutation/go-lane.cjs`                             |     252 |
+| `tools/social-preview/board.cjs`                         |     249 |
+| `tools/mutation/lua-lane.cjs`                            |     247 |
+| `tools/site-seo/lib/browser-budget.js`                   |     235 |
+| `tools/mutation/ahk-syntax.cjs`                          |     221 |
+| `tools/mutation/ahk-kill-state.cjs`                      |     218 |
+| `tools/site-seo/lib/site-pages.js`                       |     215 |
+| `tools/mutation/modules/svelte-site/glob.mjs`            |     193 |
+| `tools/mutation/node-lane.cjs`                           |     193 |
+| `tools/mutation/go/weave.go`                             |     186 |
+| `tools/social-preview/misfits.js`                        |     183 |
+| `tools/mutation/modules/optimizer.harness.cjs`           |     180 |
+| `tools/mutation/modules/svelte-site/browser.mjs`         |     179 |
+| `tools/mutation/modules/svelte-site/bundle.mjs`          |     178 |
+| `tools/maintainer/windows-live-checks.cjs`               |     173 |
+| `tools/maintainer/windows-live-checks-tray.cjs`          |     169 |
+| `tools/maintainer/split-folder.cjs`                      |     167 |
+| `tools/mutation/ahk-runner.cjs`                          |     167 |
+| `tools/mutation/tokens.cjs`                              |     165 |
+| `tools/maintainer/new-action.cjs`                        |     162 |
+| `tools/mutation/modules/svelte-site/hooks.mjs`           |     158 |
+| `tools/mutation/node-sandbox.cjs`                        |     155 |
+| `tools/maintainer/new-geometry.cjs`                      |     154 |
+| `tools/site-seo/lib/head.js`                             |     152 |
+| `tools/maintainer/new-hotstring.cjs`                     |     143 |
+| `tools/mutation/modules/analyzer-comparer.stryker.cjs`   |     140 |
+| `tools/maintainer/new-module.cjs`                        |     133 |
+| `tools/maintainer/windows-live-checks-use.cjs`           |     130 |
+| `tools/mutation/modules/svelte-site/compile.mjs`         |     128 |
+| `tools/mutation/ahk-process.cjs`                         |     125 |
+| `tools/mutation/ahk-fitness.cjs`                         |     123 |
+| `tools/site-seo/lib/feed.js`                             |     121 |
+| `tools/maintainer/scaffold-lib.cjs`                      |     120 |
+| `tools/mutation/modules/svelte-site/run-tests.mjs`       |     118 |
+| `tools/site-seo/cli.js`                                  |     118 |
+| `tools/site-seo/lib/sitemap.js`                          |     118 |
+| `tools/mutation/modules/ui-pages.stryker.mjs`            |     115 |
+| `tools/site-seo/lib/share-image.js`                      |     115 |
+| `tools/social-preview/page.cjs`                          |     115 |
+| `tools/mutation/config.cjs`                              |     114 |
+| `tools/mutation/modules/analyzer-scores.harness.cjs`     |     105 |
+| `tools/mutation/modules/analyzer-scores.stryker.mjs`     |      96 |
+| `tools/mutation/modules/svelte-site/values.mjs`          |      96 |
+| `tools/maintainer/check-competitor-links.cjs`            |      88 |
+| `tools/mutation/modules/svelte-site/index.mjs`           |      87 |
+| `tools/social-preview/small_boards.cjs`                  |      87 |
+| `tools/mutation/node-coverage.cjs`                       |      86 |
+| `tools/site-seo/lib/csp.js`                              |      82 |
+| `tools/mutation/modules/svelte-site/stubs.mjs`           |      81 |
+| `tools/mutation/cache.cjs`                               |      78 |
+| `tools/mutation/go/module.go`                            |      74 |
+| `tools/mutation/coverage.lua`                            |      72 |
+| `tools/mutation/modules/video-presentation-ignorer.mjs`  |      71 |
+| `tools/mutation/modules/optimizer.preload.cjs`           |      67 |
+| `tools/mutation/node-checks.cjs`                         |      60 |
+| `tools/social-preview/pictures.cjs`                      |      59 |
+| `tools/mutation/modules/ui-pages.check.cjs`              |      57 |
+| `tools/mutation/verdicts.cjs`                            |      55 |
+| `tools/mutation/equivalents.cjs`                         |      54 |
+| `tools/social-preview/published.cjs`                     |      54 |
+| `tools/social-preview/render.cjs`                        |      54 |
+| `tools/mutation/ahk-compose.cjs`                         |      53 |
+| `tools/mutation/modules/svelte-site/app/page.svelte.js`  |      53 |
+| `tools/mutation/modules/svelte-site/paths.mjs`           |      53 |
+| `tools/mutation/modules/svelte-site/markup.mjs`          |      52 |
+| `tools/mutation/go/main.go`                              |      48 |
+| `tools/mutation/sandbox.cjs`                             |      48 |
+| `tools/mutation/modules/generator.harness.cjs`           |      47 |
+| `tools/mutation/python_coverage.py`                      |      44 |
+| `tools/site-seo/lib/generate.js`                         |      43 |
+| `tools/mutation/modules/analyzer-formats.harness.cjs`    |      42 |
+| `tools/mutation/modules/generator.stryker.cjs`           |      41 |
+| `tools/mutation/modules/analyzer-formats.targets.cjs`    |      40 |
+| `tools/mutation/modules/optimizer.stryker.mjs`           |      40 |
+| `tools/mutation/modules/video.stryker.mjs`               |      39 |
+| `tools/site-seo/lib/indexnow.js`                         |      39 |
+| `tools/maintainer/windows-live-checks-typing.cjs`        |      38 |
+| `tools/mutation/modules/svelte-site.stryker.mjs`         |      36 |
+| `tools/mutation/modules/svelte-site/instrumenter.mjs`    |      36 |
+| `tools/mutation/modules/analyzer-formats.stryker.mjs`    |      33 |
+| `tools/mutation/kill-order.cjs`                          |      31 |
+| `tools/maintainer/update-nixpkgs-pin.cjs`                |      30 |
+| `tools/social-preview/icons.cjs`                         |      30 |
+| `tools/mutation/modules/svelte-site/trace.mjs`           |      28 |
+| `tools/maintainer/windows-live-checks-config.cjs`        |      27 |
+| `tools/mutation/modules/editor.stryker.mjs`              |      25 |
+| `tools/mutation/node-hook.cjs`                           |      24 |
+| `tools/mutation/ahk-tree.cjs`                            |      23 |
+| `tools/mutation/modules/svelte-site/app/paths.js`        |      21 |
+| `tools/maintainer/new-locale-key.cjs`                    |      19 |
+| `tools/mutation/failfast.lua`                            |      19 |
+| `tools/mutation/lanes.cjs`                               |      17 |
+| `tools/social-preview/markup.cjs`                        |      16 |
+| `tools/mutation/ahk-judge.cjs`                           |      14 |
+| `tools/mutation/python-mutants.cjs`                      |      14 |
+| `tools/site-seo/lib/statistics.js`                       |      13 |
+| `tools/mutation/modules/svelte-site/app/navigation.js`   |      12 |
+| `tools/mutation/modules/svelte-site/app/state.svelte.js` |      11 |
+| `tools/mutation/ahk-child.cjs`                           |      10 |
+| `tools/mutation/loads.lua`                               |       7 |
+| `tools/mutation/modules/svelte-site/infrastructure.mjs`  |       6 |
+| `tools/mutation/modules/svelte-site/app/host.js`         |       4 |
+| `tools/mutation/modules/svelte-site/app/environment.js`  |       3 |
