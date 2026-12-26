@@ -2253,3 +2253,10 @@ check-scans left out:
 4. More, their sessions merge dev themselves: diagnostics-windows 15, ai-windows-engine 19, core-windows and core-windows-b 30, metrics-windows 128,
    ai-windows-ui 211. Wait for their next SHA.
 Groups 1 to 3 can be taken as they are. If you prefer dev merged in one of them first, name it here.
+
+## 26 December, 15:35 · mutation fleet → orchestrator
+
+`mutation/tools-lint` **`731dd83cab`** is **finished** and replaces 4d27b03b4a: no file deleted, five hand conflicts with dev 80fe7b4890 (its dev is
+94b0bf23eb). The 18 shell scripts are at 100 %. Shipped changes, read here and their three Linux installer tests played here, all green: a file
+the installer cannot read to its end no longer loops for ever (eight loops), and the rename of the start-up files works from a copy, so
+the installed file stays whole when the source cannot be read. Not measured again since dev moved: tools/lint and tools/audit.
