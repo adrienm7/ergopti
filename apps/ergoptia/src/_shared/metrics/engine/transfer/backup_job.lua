@@ -215,13 +215,20 @@ local function refresh(ports, job)
 	end)
 end
 
+--- Tries again the refresh a purge owes, at its own pace. Cheap when none is due.
+--- @return boolean tried
+local function retry_refresh(ports, job)
+	local now = ports.clock()
+	if not remembered(ports, job).purge_due or job.running
+		or (job.refresh_at and now < job.refresh_at and now >= job.refresh_at - PURGE_RETRY_SECONDS) then return false end
+	refresh(ports, job)
+	return true
+end
+
 --- Makes the day's copy when it is due. Cheap when it is not.
 local function copy_daily(ports, job)
+	if retry_refresh(ports, job) then return end
 	local now, last = ports.clock(), remembered(ports, job)
-	if last.purge_due and not job.running
-		and (not job.refresh_at or now >= job.refresh_at or now < job.refresh_at - PURGE_RETRY_SECONDS) then
-		return refresh(ports, job)
-	end
 	if not last.folder or job.running or not M.is_due(last.copied_at, now) then return end
 	if job.retry_at and now < job.retry_at and now >= job.retry_at - M.RETRY_SECONDS then return end
 	job.retry_at = now + M.RETRY_SECONDS
@@ -237,7 +244,7 @@ end
 ---   hotstrings = function() -> { { name, path } }: the *.toml files of <config>/hotstrings,
 ---   tell_stale = function(): tells the user the copy still holds the history a purge erased,
 ---   tool, run, log = as transfer_job.lua's }
---- @return table job { folder, set_folder, now, daily, purged }
+--- @return table job { folder, set_folder, now, daily, purged, owes_refresh, retry_refresh }
 function M.new(ports)
 	for _, name in ipairs({ "read_state", "write_state", "clock", "vault_state", "is_sealed", "vault_path", "devices",
 		"hotstrings", "tool", "run", "log", "tell_stale" }) do
@@ -268,6 +275,15 @@ function M.new(ports)
 			refresh(ports, job)
 			return true
 		end,
+		--- Whether the copy still waits for the ledger a purge rewrote.
+		--- @return boolean
+		owes_refresh = function()
+			local state = remembered(ports, job)
+			return state.folder ~= nil and state.purge_due ~= nil
+		end,
+		--- Tries that refresh again when its time came, and copies nothing else: for
+		--- a driver whose metrics are off, where nothing calls daily().
+		retry_refresh = function() retry_refresh(ports, job) end,
 	}
 end
 

@@ -25,6 +25,8 @@ local plan = assert(json.decode(assert(os.getenv("PURGE_PLAN"))))
 local metrics_dir = temporary .. "/metrics"
 local outcome = { kind = "done", replies = {}, logs = {}, stopped = false, replacements = 0 }
 local connections = {}
+-- The world of a run with a safety copy (purge_copy_ports.lua), or nil
+local copy_world = nil
 
 local function finish()
 	for _, db in ipairs(connections) do pcall(db.close, db) end
@@ -38,6 +40,15 @@ local function stop_here()
 	finish()
 	os.exit(0)
 end
+
+--- Each device is a computer of its own, with its own home folder.
+local function own_home()
+	local home, getenv = temporary .. "/home/" .. plan.device, os.getenv
+	os.execute("mkdir -p '" .. home .. "'")
+	os.getenv = function(name) return name == "HOME" and home or getenv(name) end
+end
+
+local function copy_ports() return require("tests.support.metrics.purge_copy_ports") end
 
 --- The bridge's SQLite, with the prepared statement the foreign import uses.
 local function sqlite_port()
@@ -166,6 +177,10 @@ local function load_manager(native)
 	package.loaded["core.fs.engine.dir"] = nil
 	record_logs()
 	external_ports()
+	if plan.copy then
+		copy_world = { plan = plan, outcome = outcome, metrics_dir = metrics_dir, temporary = temporary, stop_here = stop_here }
+		copy_ports().install(copy_world)
+	end
 	return helpers.load_with_stubs("metrics.engine.journal.log_manager", {
 		sqlite3 = sqlite_port(), json = json, hash = hash_port(),
 		fs = { attributes = lfs.attributes, dir = lfs.dir, mkdir = lfs.mkdir, rmdir = lfs.rmdir,
@@ -216,6 +231,8 @@ function steps.rollover(manager)
 	settle(manager)
 end
 
+function steps.copy() copy_ports().first_copy(copy_world) end
+
 --- The positions the cache keeps, as text.
 local function positions(db)
 	local found = {}
@@ -229,13 +246,15 @@ local function run_off(manager)
 	local cache = temporary .. "/cache-" .. plan.device
 	outcome.device_id = plan.off_id
 	require("metrics.engine.journal.purge_offline").start(metrics_dir, cache, manager.local_paths)
-	for _ = 1, 40 do
+	for round = 1, 40 do
 		local timers, armed = hs.timer.__timers, #hs.timer.__timers
 		for index = 1, armed do
 			if timers[index].running then timers[index]:fire() end
 		end
+		if round == 20 and plan.plug then copy_ports().plug(copy_world) end
 	end
 	if plan.stop_at_replace then stop_here() end
+	if copy_world then copy_ports().observe(copy_world) end
 	local db = assert(hs.sqlite3.open(cache .. "/" .. plan.off_id .. "/db.sqlite"))
 	outcome.positions = positions(db)
 	db:close()
@@ -243,6 +262,7 @@ local function run_off(manager)
 end
 
 local function run(native)
+	own_home()
 	watch_ledger()
 	local manager = load_manager(native)
 	if plan.off then return run_off(manager) end
@@ -265,6 +285,7 @@ local function run(native)
 	table.sort(outcome.rows)
 	table.sort(outcome.all_rows)
 	outcome.positions = positions(db)
+	if copy_world then copy_ports().observe(copy_world) end
 	manager.stop({ process_exit = true })
 	finish()
 end

@@ -202,6 +202,17 @@ function M.attach(engine_ports)
 	_engine = engine_ports
 end
 
+--- To call once data.sql holds nothing of what a purge erased: the safety copy
+--- still does. Also with the metrics off, before the engine attached anything.
+--- @param device_id string This Mac's device folder.
+--- @return boolean recorded False when the refresh of the copy could be lost.
+function M.ledger_purged(device_id)
+	local called, recorded = pcall(function() return M.service().backup.purged(device_id) end)
+	if called and recorded == true then return true end
+	Logger.error(LOG, "The safety copy's refresh after a purge could not be recorded.")
+	return false
+end
+
 --- What the maintenance timer asks: the vault everyone with statistics on has, and
 --- the day's copy when it is due.
 function M.maintain()

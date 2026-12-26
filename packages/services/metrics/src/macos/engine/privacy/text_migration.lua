@@ -51,6 +51,7 @@ local VaultData    = require("metrics.engine.privacy.vault_data").migration
 local LedgerRewrite = require("metrics.engine.journal.ledger_rewrite")
 local LedgerFiles  = require("core.fs.adapters.ledger_rewrite_files")
 local Json         = require("core.text.engine.json")
+local Queries      = require("metrics.engine.queries")
 
 local LOG = "metrics.engine.privacy.text_migration_core"
 
@@ -136,6 +137,9 @@ end
 -- ==================================
 
 local function now_ms() return Scheduler.now_ns() / 1e6 end
+
+-- The cache of this Mac while the metrics are off, or nil.
+local _closed_cache = nil
 
 -- The copy in flight: { vault_id, file, rewrite, saved } or nil.
 local _copy = nil
@@ -235,14 +239,32 @@ function module.forget_rewrite()
 	forget_copy()
 end
 
+--- Names the cache that answers is_ledger_sealed() while no writer has it open.
+--- @param path string db.sqlite of this Mac.
+function module.set_closed_cache(path) _closed_cache = path end
+
+--- The vault data.sql was sealed for, as the cache records it.
+--- @return string|nil
+local function ledger_vault()
+	if SqliteWriter.get_db() then return SqliteWriter.get_meta(LEDGER_VAULT_META) end
+	local recorded = nil
+	if _closed_cache then
+		require("core.fs.adapters.ledger_scrub").with_database(_closed_cache, function(db)
+			for row in db:nrows(Queries.render("meta.get", "native", { key = LEDGER_VAULT_META })) do recorded = row.value end
+		end)
+	end
+	return recorded
+end
+
 --- Whether no stored row of this Mac is left outside the open vault, in the
---- cache and in data.sql alike.
+--- cache and in data.sql alike. With the metrics off no row is added: what the
+--- closed cache recorded stays true.
 --- @return boolean
 function module.is_ledger_sealed()
 	local keyring = require("metrics.engine.privacy.vault").keyring()
-	if not keyring or SqliteWriter.get_db() == nil then return false end
+	if not keyring then return false end
 	local _, vault_id = keyring.active()
-	return vault_id ~= nil and SqliteWriter.get_meta(LEDGER_VAULT_META) == vault_id
+	return vault_id ~= nil and ledger_vault() == vault_id
 end
 
 return module

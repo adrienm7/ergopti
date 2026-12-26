@@ -12,6 +12,8 @@
 ---    written: the cache only has a pending replay sent back to its start.
 --- 2. A pass that covered the files as they are is recorded, so the next start
 ---    reads nothing again.
+--- 3. The safety copy a purge left behind is followed here until it is refreshed:
+---    the engine's maintenance timer is stopped.
 --- ==============================================================================
 
 local M = {}
@@ -29,13 +31,21 @@ local COVERED_FILE = require("metrics.engine.maintenance").TOMBSTONE_ACTION .. "
 
 local OFFLINE_SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
 
+--- The pause between two tries of the safety copy's refresh.
+local COPY_RETRY_SEC = require("metrics.engine.privacy.vault_data").backup.purge_retry_seconds
+
 -- The pass in flight, or nil
 local _job = nil
+
+-- The timer of the next try of the safety copy's refresh, or nil
+local _copy_timer = nil
 
 -- The parsing and rewriting modules are loaded once there is a file to read: a
 -- start of an empty folder needs none of them.
 local function entries() return require("metrics.engine.journal.purge_entries") end
 local function purge_ledger() return require("metrics.engine.journal.purge_ledger") end
+
+local function text_migration() return require("metrics.engine.privacy.text_migration") end
 
 local function now_ms() return Scheduler.now_ns() / 1e6 end
 
@@ -72,6 +82,33 @@ local function note_journal(job, path)
 	return true
 end
 
+local function stop_copy_timer()
+	if _copy_timer then Scheduler.cancel(_copy_timer) end
+	_copy_timer = nil
+end
+
+--- Tries the refresh a purge still owes the safety copy, then again later.
+--- @param paths table|nil This device's paths, once known.
+local function follow_copy(job, paths)
+	stop_copy_timer()
+	local called, owed = pcall(function()
+		local backup = require("metrics.adapters.transfer_host").service().backup
+		if not backup.owes_refresh() then return false end
+		paths = paths or job.local_paths(job.metrics_dir, job.cache_dir)
+		if not paths then return false end
+		text_migration().set_closed_cache(paths.sqlite_path)
+		backup.retry_refresh()
+		return backup.owes_refresh()
+	end)
+	if not called then
+		Logger.error(LOG, "The safety copy's refresh could not be tried; the next start retries.")
+	elseif owed then
+		local handle, committed = Scheduler.after(COPY_RETRY_SEC, function() follow_copy(job, paths) end)
+		if committed == true then _copy_timer = handle
+		elseif handle ~= nil then Scheduler.cancel(handle) end
+	end
+end
+
 --- Hands the gathered purges to the rewrite of this device's ledger.
 local function rewrite(job)
 	-- Asked only now: a start with no recorded purge needs no device identity
@@ -97,6 +134,7 @@ local function rewrite(job)
 			return
 		end
 	end
+	text_migration().set_closed_cache(paths.sqlite_path)
 	purge_ledger().rewrite({ paths = paths, is_idle = function() return true end, settled = function() end,
 		record = job.record,
 		cache = function(change) return LedgerScrub.with_database(paths.sqlite_path, change) end,
@@ -152,6 +190,7 @@ end
 
 --- Stops the pass, before a writer takes the files.
 function M.cancel()
+	stop_copy_timer()
 	if _job then
 		if _job.handle then Scheduler.cancel(_job.handle) end
 		_job = nil
@@ -170,13 +209,16 @@ function M.start(metrics_dir, cache_dir, local_paths)
 	if signature == "" then return end
 	local covered = cache_dir:gsub("/?$", "/") .. COVERED_FILE
 	local recorded, status = FileSystem.read_with_status(covered)
-	if status == "ok" and recorded == signature then return end
-	_job = { files = files, index = 1, purges = {}, metrics_dir = metrics_dir, cache_dir = cache_dir,
-		local_paths = local_paths, record = function()
+	local job = { files = files, index = 1, purges = {}, metrics_dir = metrics_dir, cache_dir = cache_dir,
+		local_paths = local_paths }
+	if status == "ok" and recorded == signature then return follow_copy(job) end
+	function job.record()
 		if FileSystem.write(covered, signature) ~= true then
 			Logger.debug(LOG, "The pass could not be recorded; the next start repeats it.")
 		end
-	end }
+		follow_copy(job)
+	end
+	_job = job
 	run_slice()
 end
 

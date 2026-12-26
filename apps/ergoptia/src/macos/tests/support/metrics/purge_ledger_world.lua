@@ -71,7 +71,9 @@ function M.with(body)
 	local world = { temporary = temporary, metrics = temporary .. "/metrics", ids = {} }
 
 	--- Runs the driver once. A purge never writes typed text to the log.
-	--- @param plan table { device, steps, stop_at_replace, refuse_replace, watch_word, vault_word }
+	--- @param plan table { device, steps, stop_at_replace, refuse_replace, watch_word, vault_word,
+	---   copy = true for a run with the real safety copy, then vault_locked, stop_at_copy,
+	---   refuse_copy_state and plug = true to give its folder back during an off run }
 	--- @return table outcome
 	function world.run(plan)
 		plan.device = plan.device or "a"

@@ -12,7 +12,9 @@
 ---    or a lost cache leaves no record, so the next start rewrites again.
 --- 2. The sources are cleaned before data.sql (purge_sources.lua).
 --- 3. A refused rewrite is not retried before the next start or the next purge.
---- 4. No message quotes an error: it could hold typed text.
+--- 4. The safety copy is told before the purge is recorded, also when data.sql had
+---    nothing left to erase: a stop after the last replacement told nobody.
+--- 5. No message quotes an error: it could hold typed text.
 --- ==============================================================================
 
 local M = {}
@@ -92,6 +94,10 @@ local function settle(status, reason)
 	_job = nil
 	if job.handle then Scheduler.cancel(job.handle) end
 	if job.files then job.files.discard() end
+	if status == "done" and not require("metrics.adapters.transfer_host").ledger_purged(
+		job.owner.paths.data_sql_path:match("([^/]+)/[^/]+$")) then
+		status, reason = "refused", "the safety copy was not told"
+	end
 	if status == "done" then
 		job.owner.record(job.mark)
 		Logger.success(LOG, "The history file holds nothing of the purged text.")
