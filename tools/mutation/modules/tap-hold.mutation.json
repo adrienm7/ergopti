@@ -350,6 +350,20 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "down() ends a gap older than the term before it asks the counter, so a window one millisecond wider joins nothing more."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/keyboards_editor.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the uniqueness of a window token matters, whatever number the count starts from."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/keyboards_editor.lua",
+			"source": "_serial = _serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the uniqueness of a window token matters, whatever the step of the count."
 		}
 	]
 }
