@@ -128,6 +128,14 @@ helpers.describe("a remap edit refused before it started", function()
 		end)
 	end)
 
+	helpers.it("answers a caller that names no scope at all", function()
+		Fixture.with_desk(function(desk)
+			local on_done, received = desk.outcomes()
+			helpers.assert_eq(desk.remap.apply_scope(nil, on_done), false)
+			Fixture.assert_outcome(received, { false, "invalid-scope-request", 0 })
+		end)
+	end)
+
 	helpers.it("lets one setting through once the failed deploy is made again", function()
 		Fixture.with_desk(function(desk)
 			local function loses(done) done(false, "worker-lost"); return true end
