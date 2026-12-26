@@ -43,11 +43,6 @@ var EDITOR_STORE = (function () {
 	let editing = null;
 	// Texts to keep as drafts, received before the host's file: { section, output, tell }.
 	let early = [];
-	// Drafts a sent save completes, { draft, save }, kept until that save is written.
-	let pending = [];
-	// Saves sent and answered: the host answers each one, in the order sent.
-	let sentSaves = 0;
-	let answeredSaves = 0;
 
 	// ============================
 	// ======= 1/ File ============
@@ -142,7 +137,6 @@ var EDITOR_STORE = (function () {
 
 	/** Records what the save that just happened replaced; persist() calls it. */
 	function record() {
-		sentSaves += 1;
 		const now = library();
 		const before = known;
 		known = now;
@@ -341,37 +335,15 @@ var EDITOR_STORE = (function () {
 		refreshDraftButton();
 	}
 
-	/**
-	 * A save of the form was sent. The draft it completes is over, at once unless
-	 * the host answers its saves (`answers_saves`): then only once it is written.
-	 */
+	/** A hotstring was saved from the form: the draft it completes is over. */
 	function formSaved() {
-		if (editing) {
-			if (D.answers_saves === true) pending.push({ draft: editing, save: sentSaves });
-			else dropDraft(editing);
-		}
+		if (editing) dropDraft(editing);
 		editing = null;
-	}
-
-	/**
-	 * Receives the host's answer to the oldest unanswered save. A refused one
-	 * keeps its draft: the next written save holds the hotstring, and ends it.
-	 * An answer that never comes keeps the draft too.
-	 * @param {{ok: boolean}} result - Whether the library was written.
-	 */
-	function saved(result) {
-		answeredSaves += 1;
-		if (!result || result.ok !== true) return;
-		const written = pending.filter((item) => item.save <= answeredSaves);
-		pending = pending.filter((item) => item.save > answeredSaves);
-		written.forEach((item) => dropDraft(item.draft));
 	}
 
 	/** Wires the page once it is ready and asks the host for the file. */
 	function wire() {
 		window.editorStore = receive;
-		window.hotstringsSaved = saved;
-		window.editorStoreRefused = () => showAlert(_t('editor.hotstrings.save_error'));
 		document.getElementById('save-draft').addEventListener('click', saveDraft);
 		['e-trig', 'e-out'].forEach((id) =>
 			document.getElementById(id).addEventListener('input', refreshDraftButton)
