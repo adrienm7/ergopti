@@ -81,10 +81,10 @@ Test("updater recovery step: the restored driver is told only what is known", _T
 ; The entry reads the recovery's claim before it loads the updater. A script that
 ; does the same runs in a process of its own: here the updater is already loaded.
 _TSUR_KeptByTheBoot() {
-	global _DriverDir, TEST_NATIVE_SETTLE_TIMEOUT_MS
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
 	Folder := A_Temp . "\self_update_boot_" . ProcessExist() . "_" . A_TickCount
 	DirCreate(Folder)
-	Source := _DriverDir . "\updater\engine\self_update.ahk"
+	Source := _DriverProductionFileForSymbol("_Updater_CompleteRecoveryHandoffOnExit")
 	Loaded(Before) {
 		Script := Folder . "\boot.ahk", Report := Folder . "\report.txt"
 		for Path in [Script, Report]
