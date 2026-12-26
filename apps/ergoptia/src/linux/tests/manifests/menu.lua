@@ -10,6 +10,7 @@ return {
 	"tests.unit.menu.renderer.test_renderer_malformed_entry",
 	"tests.unit.menu.renderer.test_native_caption_parent",
 	"tests.unit.platform.system.test_tray_host_untyped_owner",
+	"tests.unit.menu.hotstrings.test_personal_file_missing_lifecycle",
 	"tests.unit.menu.linux_menu_mut.test_menu_builder_mut",
 	"tests.unit.menu.linux_menu_mut.test_menu_builder_part2_mut",
 	"tests.unit.menu.linux_menu_mut.test_menu_command_mut",

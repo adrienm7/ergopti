@@ -466,7 +466,14 @@ local function _manifest_hotstring_rows(ctx, config)
 				enabled = function() return type(config.is_group_enabled) == "function" and config.is_group_enabled(id) == true end,
 				available = function(field) return controls ~= nil and controls.file[field] ~= true end,
 				enable = function(enabled)
-					local committed = (enabled and config.enable_group or config.disable_group)(id) == true
+					-- No `and … or`: a missing `enable_group` must never become `disable_group`.
+					local lifecycle
+					if enabled then lifecycle = config.enable_group else lifecycle = config.disable_group end
+					if type(lifecycle) ~= "function" then
+						Logger.error(LOG, "Personal file switch refused for '%s': the catalogue lacks its method.", id)
+						return false
+					end
+					local committed = lifecycle(id) == true
 					if committed then require("menu.ui.builder.feature_notice").feature(category_label(id, category), enabled) end
 					return committed
 				end,
