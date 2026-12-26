@@ -117,8 +117,9 @@ helpers.describe("the presenter of the Login Items steps", function()
 				if presenter[2] then engine.set_approval_presenter(presenter[2]) end
 				await_approval(engine, world)
 				helpers.assert_eq(world.count("notifications.notify"), 1, presenter[1])
-				helpers.assert_eq(world.logged("error", "Login Items steps raised", "no-window"),
-					presenter[1] == "raises" and 1 or 0, presenter[1])
+				local raised = presenter[1] == "raises"
+				helpers.assert_eq(world.logged("error", "Login Items steps raised", raised and "no-window" or ""),
+					raised and 1 or 0, presenter[1])
 			end)
 		end
 	end)

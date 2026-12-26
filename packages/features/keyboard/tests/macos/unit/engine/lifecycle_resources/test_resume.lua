@@ -50,6 +50,14 @@ helpers.describe("a resume of the remap bridge", function()
 		end)
 	end)
 
+	helpers.it("has no input consumer to release before the first activation", function()
+		fixture.with_running(nil, function(engine, world)
+			fixture.activate(engine, world)
+			helpers.assert_eq(world.count("watchers.stop_gesture_watcher"), 0)
+			helpers.assert_eq(world.count("registrar.unbind"), 0)
+		end)
+	end)
+
 	helpers.it("is refused before initialization and while the integration is off", function()
 		for _, initialized in ipairs({ false, true }) do
 			fixture.with_bridge(function(world) world.settings.enabled = false end, function(engine, world)

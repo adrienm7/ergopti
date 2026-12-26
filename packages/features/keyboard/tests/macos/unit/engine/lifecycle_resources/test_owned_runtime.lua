@@ -239,6 +239,18 @@ helpers.describe("Ergopti's own runtime follows the bridge", function()
 		end)
 	end)
 
+	helpers.it("stops on a pause even with the integration off or an installer that will not stop", function()
+		for _, prepare in ipairs({ function(world) world.settings.enabled = false end,
+			function(world) fixture.load_onboarding(world, false) end }) do
+			fixture.with_running(function(world) owned(world); prepare(world) end, function(engine, world)
+				helpers.assert_eq(engine.pause(), false)
+				helpers.assert_eq(wanted(world), { running = true, paused = true })
+				engine.resume()
+				helpers.assert_eq(wanted(world), { running = true, paused = false })
+			end)
+		end
+	end)
+
 	helpers.it("is released once at the end, and the user's Karabiner comes back on a quit only", function()
 		for reason, restored in pairs({ hammerspoon_quit = 1, hammerspoon_reload = 0 }) do
 			fixture.with_running(owned, function(engine, world)
