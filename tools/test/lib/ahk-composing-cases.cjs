@@ -34,6 +34,19 @@ function checkComposition() {
 	assert.equal(shared(tried), 'ac b de', 'the tries of a test are paid once');
 	const known = ({ ms }) => ({ trial: 0, run: ms });
 	assert.equal(shared(known), 'a c b de', 'a known test costs its run for each mutant');
+	const both = ({ test, ms }) =>
+		test === 'quick' ? { trial: 0, run: 9 } : { trial: 2 * ms, run: 0 };
+	const slow = composeBatches([1, 2, 3], () => [long, quick], both);
+	assert.deepEqual(slow, [[1, 2, 3]], 'long tries, once paid, never send the next ones apart');
+	const capped = composeBatches([1, 2, 3, 4], () => [long], known, PAID_MS / 2);
+	assert.deepEqual(
+		capped,
+		[
+			[1, 2],
+			[3, 4]
+		],
+		'a mutant costs no more than the time it is given'
+	);
 	const many = Array.from({ length: BATCH + 1 }, (_, index) => index);
 	const sizes = composeBatches(many, () => [quick], tried).map(({ length }) => length);
 	assert.deepEqual(sizes, [BATCH, 1], 'no mutant is left out');

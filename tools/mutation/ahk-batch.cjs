@@ -273,7 +273,8 @@ class BatchJudge {
 			return composeBatches(
 				list,
 				({ mutant }) => choose(mutant),
-				(test) => this.price(any, test)
+				(test) => this.price(any, test),
+				this.budget || Infinity
 			);
 		});
 		await this.each(batches, async (batch, worker) => {
