@@ -117,6 +117,7 @@ end)
 -- =====================================
 
 local TOMBSTONE = "SELECT 1 FROM events_system WHERE action="
+local ONE = { { mark = "1:4" } }
 
 local function request(manager, kind, replies)
 	return manager.request_metrics_maintenance(kind, function(ok, path, state)
@@ -136,7 +137,6 @@ end
 
 helpers.describe("a purge from the store or from another computer", function()
 	-- How many purge rows the store holds, and the last one inserted
-	local ONE = { { mark = "1:4" } }
 	local HANDLED = "SELECT value FROM meta WHERE key='metrics_purge_copies_removed'"
 
 	helpers.it("removes this Mac's saved copies for a purge row it did not ask for", function()
@@ -170,6 +170,30 @@ helpers.describe("a purge from the store or from another computer", function()
 		end)
 	end)
 
+	helpers.it("says a purge is done while a copy stays", function()
+		World.with(nil, function(manager, world)
+			watch_copies(false)
+			world.rows[TOMBSTONE] = { {} }
+			world.rows["COUNT(*)"] = { { mark = "1:4" } }
+			local replies = {}
+			helpers.assert_eq(request(manager, "purge", replies), true)
+			helpers.assert_eq(replies, { { true, nil, "held" } })
+		end)
+	end)
+
+	helpers.it("says a purge is recorded when the writer stops before it applied", function()
+		World.with(nil, function(manager, world)
+			world.ingest_blocked = true
+			local replies = {}
+			manager.ingest_once = function() end
+			helpers.assert_eq(request(manager, "purge", replies), true)
+			manager.stop()
+			helpers.assert_eq(replies, { { false, nil, "recorded" } })
+		end)
+	end)
+end)
+
+helpers.describe("the saved typing context after a purge made elsewhere", function()
 	helpers.it("empties the saved typing context, which holds the words being typed", function()
 		World.with(nil, function(manager, world)
 			watch_copies(true)
@@ -199,28 +223,6 @@ helpers.describe("a purge from the store or from another computer", function()
 				helpers.assert_true(sql:find("INSERT OR REPLACE INTO meta", 1, true) == nil, sql)
 			end
 			helpers.assert_eq(#calls, 1)
-		end)
-	end)
-
-	helpers.it("says a purge is done while a copy stays", function()
-		World.with(nil, function(manager, world)
-			watch_copies(false)
-			world.rows[TOMBSTONE] = { {} }
-			world.rows["COUNT(*)"] = { { mark = "1:4" } }
-			local replies = {}
-			helpers.assert_eq(request(manager, "purge", replies), true)
-			helpers.assert_eq(replies, { { true, nil, "held" } })
-		end)
-	end)
-
-	helpers.it("says a purge is recorded when the writer stops before it applied", function()
-		World.with(nil, function(manager, world)
-			world.ingest_blocked = true
-			local replies = {}
-			manager.ingest_once = function() end
-			helpers.assert_eq(request(manager, "purge", replies), true)
-			manager.stop()
-			helpers.assert_eq(replies, { { false, nil, "recorded" } })
 		end)
 	end)
 end)

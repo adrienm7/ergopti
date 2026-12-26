@@ -247,11 +247,6 @@ local Timestamp = require("metrics.engine.journal.timestamp")
 local Maintenance = require("metrics.engine.maintenance")
 local _now_ts = Timestamp.now_ts
 
---- Returns today's "YYYY-MM-DD" string.
-local function _today()
-	return os.date("%Y-%m-%d")
-end
-
 --- mkdir -p equivalent. An existing directory is answered from its attributes:
 --- each `mkdir -p` forks a shell from the Hammerspoon process and waited about
 --- 40 ms on the Mac, and keystats start ran four of them on every boot (L18).
@@ -1439,7 +1434,7 @@ local function _clear_derived_device_rows_at_once(db, device_id)
 		if commit_rc ~= sqlite3.OK then error(db:errmsg() or "cannot commit derived cleanup") end
 	end)
 	if not ok then
-		_rollback_sqlite(db, "Data.sql outbox clear")
+		_rollback_sqlite(db, "Derived row cleanup")
 		Logger.error(LOG, "Cannot clear derived device rows: %s.", tostring(err))
 		return false
 	end
