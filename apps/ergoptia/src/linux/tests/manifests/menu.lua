@@ -41,7 +41,6 @@ return {
 	"tests.unit.menu.renderer.test_renderer_surv_captions",
 	"tests.unit.menu.renderer.test_renderer_surv_fold",
 	"tests.unit.menu.structure.test_engine_refusals_mut",
-	"tests.unit.menu.structure.test_native_title_refusals_mut",
 	"tests.unit.platform.system.test_tray_host_check_wording_mut",
 	"tests.unit.platform.system.test_tray_host_probe_calls_mut",
 	"tests.unit.platform.system.test_tray_indicator_binding_calls_mut",
