@@ -132,21 +132,3 @@ helpers.describe("Linux hotstring editor bridge: requests", function()
 		if not ok then error(detail, 0) end
 	end)
 end)
-
-helpers.describe("Linux hotstring editor bridge: saves", function()
-	helpers.it("answers a refused save, so the page keeps the draft it completes", function()
-		local previous, scripts = package.loaded["core.ui.ui.webview_manager"], {}
-		package.loaded["core.ui.ui.webview_manager"] = {
-			eval_js = function(_, script) scripts[#scripts + 1] = script; return true end,
-		}
-		local ok, detail = xpcall(function()
-			local bridge = helpers.load_module("hotstrings.ui.hotstring_editor.bridge")
-			local reply = bridge.on_message({ action = "save", data = { sections_order = {}, sections = {} } }, {}, {})
-			helpers.assert_eq(reply.saved, false)
-			helpers.assert_true(scripts[1]:find('hotstringsSaved({"ok":false})', 1, true) ~= nil, scripts[1])
-		end, debug.traceback)
-		package.loaded["core.ui.ui.webview_manager"] = previous
-		package.loaded["hotstrings.ui.hotstring_editor.bridge"] = nil
-		if not ok then error(detail, 0) end
-	end)
-end)

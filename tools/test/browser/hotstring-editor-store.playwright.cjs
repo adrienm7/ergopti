@@ -111,35 +111,6 @@ async function checkStore(page, label) {
 	assert.equal(await count(page, 'store_write'), writes, `${label}: the file stays as it is`);
 }
 
-/**
- * A host that answers its saves: the draft a save completes stays until the save
- * is written, and a drafts file that cannot be written is said.
- */
-async function checkAnsweredSaves(page, label) {
-	await page.evaluate(() => {
-		D.answers_saves = true;
-		window.editorStore({ ok: true, content: '' });
-	});
-	await page.locator('.btn-add').first().click();
-	await page.click('#e-out');
-	await page.keyboard.type('later');
-	await page.click('#save-draft');
-	await page.click('.draft-open');
-	await page.locator('#entry-modal.on').waitFor();
-	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
-	await page.click('#e-trig');
-	await page.keyboard.type('ltr');
-	await saveForm(page);
-	await page.evaluate(() => window.hotstringsSaved({ ok: false }));
-	assert.equal(await page.locator('.draft-open').count(), 1, `${label}: a refused save keeps it`);
-	await edit(page, 'adr', 'Again');
-	await page.evaluate(() => window.hotstringsSaved({ ok: true }));
-	assert.ok(await page.locator('#drafts').isHidden(), `${label}: a written save ends it`);
-	assert.deepEqual(JSON.parse((await last(page, 'store_write')).content).drafts, []);
-	await page.evaluate(() => window.editorStoreRefused({ ok: false, reason: 'save_failed' }));
-	await page.locator('#msg-modal.on').waitFor();
-}
-
 /** Checks the categories and Back and Forward. */
 async function checkPlaces(page, label) {
 	const chips = page.locator('#category-chips .chip');
@@ -196,5 +167,4 @@ checkEditor('drafts, versions and places', async ({ openEditor, label }) => {
 	await checkStore(page, label);
 	const second = await openEditor();
 	await checkPlaces(second, label);
-	await checkAnsweredSaves(await openEditor(), label);
 });

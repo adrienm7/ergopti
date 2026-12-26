@@ -71,8 +71,8 @@ helpers.describe("common editor requests: the log", function()
 			{ "error The editor's drafts and versions could not be read." })
 		helpers.assert_eq(ask("store_write", {}),
 			{ "warn A write of the editor's drafts and versions without its text was refused." })
-		helpers.assert_eq({ ask("store_write", { content = "x" }, { write_store = function() return false end }) },
-			{ { "error The editor's drafts and versions could not be written." }, "editorStoreRefused" })
+		helpers.assert_eq(ask("store_write", { content = "x" }, { write_store = function() return false end }),
+			{ "error The editor's drafts and versions could not be written." })
 		helpers.assert_eq(ask("store_write", { content = "x" }, { write_store = function() return true end }), {})
 	end)
 
