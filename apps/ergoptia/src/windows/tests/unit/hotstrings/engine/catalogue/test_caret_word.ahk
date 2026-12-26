@@ -80,7 +80,7 @@ _CWT_PutChromiumData(Text) {
 	NumPut("UInt", StrLen(Text), Pointer + At)
 	StrPut(Text, Pointer + At + 4, "UTF-16")
 	DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
-	AssertTrue(DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int"))
+	_CBT_TakeNativeLock(A_ScriptHwnd)
 	DllCall("User32\EmptyClipboard")
 	DllCall("User32\SetClipboardData", "UInt", Format, "Ptr", Handle, "Ptr")
 	DllCall("User32\CloseClipboard")
