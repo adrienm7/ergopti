@@ -319,6 +319,13 @@ Tap-hold keys for the browser: one key that does one thing when tapped and anoth
 
 - The module: [`packages/features/tap-hold`](../packages/features/tap-hold)
 
+### touch-keyboard
+
+What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer. (package, `@ergopti/touch-keyboard`)
+
+- The module: [`packages/features/touch-keyboard`](../packages/features/touch-keyboard)
+- Update the emojis and their search words: [`packages/features/touch-keyboard/catalog/common/emoji/list.txt`](../packages/features/touch-keyboard/catalog/common/emoji/list.txt)
+
 ### updater
 
 Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares. (package, `@ergopti/updater`)

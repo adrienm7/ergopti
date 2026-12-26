@@ -1,0 +1,21 @@
+{
+	"schema": 1,
+	"name": "touch-keyboard",
+	"kind": "package",
+	"description": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+	"entry": "catalog/common/emoji/list.txt",
+	"test": "npm run test:touch-keyboard-data",
+	"platforms": {
+		"windows": "The computers type on real keys; their emoji and settings windows do not read this data yet.",
+		"macos": "The computers type on real keys; their emoji and settings windows do not read this data yet.",
+		"linux": "The computers type on real keys; their emoji and settings windows do not read this data yet.",
+		"android": true,
+		"web": "The site shows the phone keyboard in pictures only; its own keyboard is keyboard-web."
+	},
+	"where": [
+		{
+			"task": "Update the emojis and their search words",
+			"path": "catalog/common/emoji/list.txt"
+		}
+	]
+}

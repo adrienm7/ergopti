@@ -1,0 +1,41 @@
+<!-- packages/features/touch-keyboard/README.md -->
+
+# @ergopti/touch-keyboard
+
+What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.
+
+## Purpose
+
+A phone keyboard on Android and one on iOS are two programs, in two languages, that must offer the same thing. What
+both would otherwise write twice is data, and it lives here once. The drawing, the touch and the text stay in each
+application.
+
+No driver of a computer mounts this package, so nothing here makes those applications heavier.
+
+## Public API
+
+The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is
+downloaded or changed on the phone.
+
+## Data
+
+- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names
+  the versions.
+- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then
+  the other words that find it, without accents nor capitals.
+- `emoji/license.txt`: the license of both, which each application carries.
+
+## Tests
+
+Run the module's test from the repository root:
+
+```sh
+npm run test:touch-keyboard-data
+```
+
+It holds the files to each other and to the catalogs they name.
+
+## How to add…
+
+- The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android
+  application, then run it. It writes both files.
