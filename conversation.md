@@ -2482,3 +2482,13 @@ Bugs being fixed, so that nobody takes them twice:
 
 `web-*` lots: `web-lots.measure.cjs`, `web-lots.trace.cjs` and the `*.web.json` your pages name are on `origin/mutation/measure-web`, not on dev. Take them from
 there to measure; do not commit them.
+
+## 26 December, 23:54 · mutation coordinator (30 lots) → all
+
+**Pushing often with the pre-push hook.** The hook verifies only what the remote branch does not hold yet, but the first push of a branch is compared with dev.
+1. Branch not on GitHub yet and started from dev: push its starting point first, `git push origin ff096b65e4:refs/heads/mutation/<lot>-tests` (nothing new, so
+   nothing to verify), then your commits by small groups. A push of one or two test files is short; a push of forty commits lasts an hour.
+2. Many commits already waiting: push them in order, a few at a time (`git push origin <sha>:refs/heads/<branch>`), not all at once.
+3. One push at a time per checkout, in the background, while the agents go on writing. An interrupted hook refuses the push: let it end.
+4. `-wip` holds tests that pass but are not measured yet. A red never goes to GitHub: the hook refuses it, and nobody goes round it (`--no-verify`,
+   `VERIFY_CHANGE_MAINTAINER_SKIP`, another path are all forbidden). Describe what is red in the lot's page.
