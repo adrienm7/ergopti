@@ -493,9 +493,20 @@ public class Clavier
 		return Character.isLetterOrDigit(text.codePointAt(0)) || "'’-".contains(text) ? History.LETTER : History.SPACE;
 	}
 
+	/** A key pressed during a dictation keeps the words heard so far, and ends it. */
+	private void unhear(InputConnection c) {
+		if (!hearing) return;
+		hearing = false;
+		c.finishComposingText();
+		dictee.stop();
+		view.listening = false;
+		notice = "";
+	}
+
 	private void put(int remove, CharSequence text) {
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
+		unhear(c);
 		remember(kind(remove, text.toString()));
 		c.beginBatchEdit();
 		if (remove > 0) c.deleteSurroundingText(remove, 0);
@@ -662,6 +673,8 @@ public class Clavier
 
 	@Override
 	public void back() {
+		InputConnection c = hearing ? getCurrentInputConnection() : null;
+		if (c != null) unhear(c);
 		if (
 			last != null &&
 			Store.prefs(this).getBoolean("undo", true) &&
