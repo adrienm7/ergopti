@@ -113,7 +113,7 @@ final class Gifs extends Page {
 		credit.setMinHeight((int) (TOUCH * dp));
 		credit.setPadding((int) (8 * dp), 0, (int) (8 * dp), 0);
 		credit.setTextColor(colors.contrastOnBack());
-		credit.setOnClickListener(
+		Ui.tap(credit,
 			new OnClickListener() {
 				public void onClick(View v) {
 					host.open(source.home);
@@ -162,7 +162,7 @@ final class Gifs extends Page {
 		search.set(first);
 		field.show();
 		clear.setVisibility(first.isEmpty() ? GONE : VISIBLE);
-		state.setOnClickListener(
+		Ui.tap(state,
 			new OnClickListener() {
 				public void onClick(View v) {
 					if (waiting) ask();
