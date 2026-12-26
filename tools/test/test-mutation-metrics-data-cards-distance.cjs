@@ -100,6 +100,30 @@ test('keys without a finger or a count and pairs without a key change nothing', 
 	const page = shown({ kc, bg });
 	assert.equal(page.text('dist_val'), '6,249 km');
 	assert.equal(rows(page).length, 2);
+	assert.equal(page.text('dist_hand_balance'), '75,0 % / 25,0 %');
+});
+
+test('a key pressed once counts and a key without any count does not', () => {
+	const once = shown({ kc: { 14: item(1) }, bg: {} });
+	assert.deepEqual(fingers(once), ['Majeur']);
+	assert.equal(rows(once)[0][2], '100,0 %');
+	const none = shown({ bg: {} });
+	none.state.data.kc = { 14: {}, 38: { count: 1 } };
+	none.context.render_distance_kpi();
+	assert.deepEqual(rows(none), [[t(none, 'no_data')]]);
+	assert.equal(none.text('dist_hand_balance'), '0,0 % / 100,0 %');
+});
+
+test('moves between keys without any key count show a load of nothing', () => {
+	const page = shown({ kc: {}, bg: { ex: item(100000) } });
+	assert.deepEqual(rows(page), [['Majeur', 'G', '0,0 %', '2,7842 km']]);
+	const other = shown({ kc: { 38: item(10) }, bg: { ex: item(100000) } });
+	assert.equal(rows(other)[0][2], '0,0 %');
+});
+
+test('the table body holds its rows and nothing between them', () => {
+	const body = /<tbody>([\s\S]*)<\/tbody>/.exec(shown().html('dist_fingers_container'))[1];
+	assert.equal(body.replace(/<tr>[\s\S]*?<\/tr>/g, '').trim(), '');
 });
 
 test('a finger resting on its home key shows in the balance and not in the table', () => {
@@ -148,6 +172,9 @@ test('each title sorts its column, a second press reverses it', () => {
 	assert.equal(rows(page)[0][1], 'D', 'hands start from the first letter');
 	click(page, 2);
 	assert.deepEqual(fingers(page), ['Auriculaire', 'Majeur', 'Index']);
+	click(page, 2);
+	assert.deepEqual(fingers(page), ['Index', 'Majeur', 'Auriculaire']);
+	click(page, 2);
 	click(page, 3);
 	assert.deepEqual(fingers(page), ['Index', 'Majeur', 'Auriculaire'], 'distance starts longest');
 });

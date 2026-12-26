@@ -148,6 +148,26 @@ test('today is read like the history: by hand, any case, spaces counted', () => 
 	const page = shown({ history: {}, today });
 	assert.deepEqual(pairs(page), { de: 3 });
 	assert.equal(page.text('sfb_val'), '60 %');
+	assert.match(page.text('sfb_avoided'), /^1 /);
+});
+
+test('a single pair is already a share, spared or typed', () => {
+	assert.equal(shown({ history: { de: item(1) } }).text('sfb_val'), '100 %');
+	const spared = shown({ history: { de: item(1, { hs: 1 }), dea: item(9, { hs: 9 }) } });
+	assert.match(spared.text('sfb_avoided'), /^1 /);
+	const alone = shown({ history: { de: item(1, { hs: 1 }), ed: item(1) } });
+	assert.match(alone.text('sfb_avoided'), /\(100,0 %\)$/);
+});
+
+test('the heatmap waits until the keyboard view is on screen', () => {
+	const page = shown();
+	let drawn = 0;
+	page.context.render_sfb_heatmap = () => drawn++;
+	page.context.draw_waiting('elsewhere');
+	page.filter();
+	assert.equal(drawn, 0);
+	page.context.draw_waiting('keyboard');
+	assert.equal(drawn, 1);
 });
 
 test('a reply without live data keeps the history', () => {

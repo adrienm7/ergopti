@@ -110,6 +110,18 @@ test('each share is a part of every pair counted', () => {
 	assert.equal(page.text('ergo_lsb_pct'), '0,00 %');
 });
 
+test('the pair table opens on the most frequent pairs', () => {
+	const page = shown({ as: item(2), sa: item(7), db: item(4) });
+	const head = /<th [^>]*aria-sort="(\w+)"[^>]*><button[^>]*>([^<]*)</.exec(
+		page.html('ergo_bigram_table_container')
+	);
+	assert.deepEqual(head.slice(1), [
+		'descending',
+		`${page.context._t(['ui_typing', 'errors_table_occ'].join('.'))}\u00A0↓`
+	]);
+	assert.equal(page.rows('ergo_bigram_table_container')[0][1], '7');
+});
+
 test('a page without one of the figures still draws the others', () => {
 	for (const id of CARD) {
 		const page = shown({ as: item(1) }, { missing: [id] });
