@@ -240,3 +240,12 @@ _TMFS_Icons(Tokens) {
 	}
 }
 Test("tray menu font states: a row's own icon is painted, faded when greyed", (*) => _TMFS_With(_TMFS_Icons))
+
+; A GDI handle whose highest bit is set reaches the driver as a negative number.
+_TMFS_PredefinedBitmaps() {
+	for Value in [0, 1, 11, -1, 0xFFFFFFFF]
+		AssertTrue(_TrayMenuFont_IsPredefinedBitmap(Value), Value . " is a system glyph or none")
+	for Handle in [12, 0x120507A1, 0xFFFFFFFF8A0507A1, -2]
+		AssertFalse(_TrayMenuFont_IsPredefinedBitmap(Handle), Handle . " is a bitmap")
+}
+Test("tray menu font states: a bitmap with a negative handle is a bitmap", _TMFS_PredefinedBitmaps)
