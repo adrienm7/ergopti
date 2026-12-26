@@ -5,7 +5,7 @@
 			"lane": "linux",
 			"mutate": ["{ai.package}/src/linux/engine/{local_servers,ollama}/**/*.lua"],
 			"tests": [
-				"{ergoptia.linux}/tests/unit/ai/**/*.lua",
+				"{ai.package}/tests/linux/unit/**/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/**/*.lua"
