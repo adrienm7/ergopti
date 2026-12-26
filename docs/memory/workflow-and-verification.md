@@ -447,8 +447,8 @@ lockfile, toolchain pins and unclassified paths run everything, and
 the lanes whose workflow closure reaches it; a docs, site or driver file another
 lane quotes keeps that lane. The Release preflight requires every lane the plan left out
 skipped. main, manual runs and every publishing run are complete:
-they keep every lane and add what `ci-complete.yml` holds (screen readers, rename
-drill, layout installer, macOS updates). No timer starts one (maintainer,
+they keep every lane and add what `ci-complete.yml` holds (screen readers, live
+checks of the Windows driver, rename drill, layout installer, macOS updates). No timer starts one (maintainer,
 2026-12-24: a full CI every night is computing for nothing). The run summary
 lists why each lane ran and what a push left out (`complete-only.cjs`).
 GitHub dispatches only a workflow file that exists on the default branch: to

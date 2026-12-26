@@ -6440,6 +6440,21 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 		complete.readers.if
 	)
 		errors.push('a complete run must walk every page with the real screen readers');
+	// They saw that every pause of the Windows driver was refused while nothing waited
+	// for them (2026-12-26): Release waits for this workflow, so they belong in it.
+	const live = complete['windows-live'];
+	const drives = (live?.steps || []).filter((step) =>
+		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run || '')
+	);
+	if (
+		!/^windows-/.test(live?.['runs-on'] || '') ||
+		live.if !== undefined ||
+		live['continue-on-error'] !== undefined ||
+		drives.length !== 1 ||
+		drives[0].if !== undefined ||
+		drives[0]['continue-on-error'] !== undefined
+	)
+		errors.push('a release must wait for the live checks of the real Windows driver');
 }
 
 /** Requires real reporter subprocess regressions on each native host before product units. */
