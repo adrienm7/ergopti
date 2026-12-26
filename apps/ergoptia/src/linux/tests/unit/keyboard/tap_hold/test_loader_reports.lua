@@ -192,6 +192,177 @@ local function file_cases()
 	end)
 end
 
+--- What `load_document` raises on a defaults file holding `text`, or nil.
+local function raised(text)
+	local path = file(text)
+	local ok, err = pcall(Config.load_document, path, {})
+	os.remove(path)
+	return not ok and tostring(err) or nil, path
+end
+
+--- The shipped defaults with one section cut out.
+local function shipped_without(section)
+	local handle = assert(io.open(DEFAULTS))
+	local text = handle:read("*a")
+	handle:close()
+	local from = assert(text:find("\n[" .. section .. "]", 1, true))
+	local to = text:find("\n[", from + 2, true) or #text + 1
+	return text:sub(1, from) .. text:sub(to)
+end
+
+local function shipped_cases()
+	helpers.it("says exactly which shipped list or file it lacks, with no source position", function()
+		local err, path = raised(shipped_without("tap_hold.rollover"))
+		helpers.assert_eq(err, path .. ": [tap_hold.rollover] declares no keys")
+		local ok, unreadable = pcall(Config.load_document, "/nonexistent/defaults.toml", {})
+		helpers.assert_eq({ ok, unreadable },
+			{ false, "tap-hold defaults unreadable (absent): /nonexistent/defaults.toml" })
+		local Paths = require("core.fs.engine.paths")
+		local kept = Paths.shared
+		Paths.shared = function(relative)
+			if relative == "tap_hold/data/home_row.toml" then return "/nonexistent/home_row.toml" end
+			return kept(relative)
+		end
+		ok, unreadable = pcall(Config.load_document, DEFAULTS, {})
+		Paths.shared = kept
+		helpers.assert_eq({ ok, unreadable }, { false, "shared tap-hold file unreadable: tap_hold/data/home_row.toml" })
+	end)
+
+	helpers.it("skips a shipped key that is no table", function()
+		local path = file("[tap_hold.keys]\ncaps_lock = 3\n[tap_hold.keys.tab]\ntap_action = \"copy\"\n")
+		local keys = Config.preset_keys(path)
+		os.remove(path)
+		helpers.assert_eq(keys, { tab = { tap_action = "copy" } })
+		local handle = assert(io.open(DEFAULTS))
+		local text = handle:read("*a")
+		handle:close()
+		path = file(text .. "\n[tap_hold.keys]\nspace = 3\n")
+		local ok, loaded = pcall(Config.load_document, path, { tap_hold = { inherit_defaults = true } })
+		os.remove(path)
+		if ok then helpers.assert_nil(loaded.keys.space) end
+	end)
+
+	helpers.it("needs a folder in the path it looks for config.toml beside", function()
+		local ok, err = pcall(Config.config_path_for, "tap_hold.toml")
+		helpers.assert_true(not ok and tostring(err):find("tap_hold.toml needs a configuration folder", 1, true) ~= nil,
+			tostring(err))
+	end)
+
+	helpers.it("loads without a user file", function()
+		local loaded = Config.load(DEFAULTS, nil)
+		helpers.assert_eq({ loaded.keys, loaded.user_error }, { {} })
+	end)
+
+	helpers.it("takes the switch's declared default only when config.toml does not set it", function()
+		local Manifest = require("menu.engine.manifest_reader")
+		local kept = Manifest.default_for
+		Manifest.default_for = function(key)
+			if key == require("settings.engine.keys").KEY.TAP_HOLDS_ENABLED then return true end
+			return kept(key)
+		end
+		local unset, off = load({}).enabled, load({}, { tap_holds = { enabled = false } }).enabled
+		Manifest.default_for = kept
+		helpers.assert_eq({ unset, off }, { true, false })
+	end)
+end
+
+--- Runs `body` on a loader that has not read anything yet.
+local function on_first_load(body)
+	local kept = package.loaded["tap_hold.engine.loader"]
+	local fresh = helpers.load_module("tap_hold.engine.loader")
+	local ok, err = pcall(body, fresh)
+	package.loaded["tap_hold.engine.loader"] = kept
+	if not ok then error(err, 0) end
+end
+
+local function user_key_cases()
+	helpers.it("admits the tap-dance fields of a first load", function()
+		on_first_load(function(fresh)
+			local loaded = fresh.load_document(DEFAULTS, { tap_hold = { keys = { tab = { tap_action_2 = "cut" } } } })
+			helpers.assert_eq(loaded.keys.tab.tap_action_2, "cut")
+		end)
+	end)
+
+	helpers.it("words what a dance notice says through the translations", function()
+		local Dance = require("tap_hold.engine.dance_config")
+		local kept, worded = Dance.notify_limit, {}
+		Dance.notify_limit = function(_, _, _, translate) worded[#worded + 1] = translate("common.cancel") end
+		listening(function()
+			load({ tap_hold = { keys = { tab = { tap_action_9 = "cut" } } } })
+		end)
+		Dance.notify_limit = kept
+		helpers.assert_eq(worded, { require("core.i18n.engine.i18n").get("common.cancel") })
+	end)
+
+	helpers.it("tells an unknown hold once, however often the file is read", function()
+		on_first_load(function(fresh)
+			local told = 0
+			fresh.notify_unknown_hold = function() told = told + 1 end
+			listening(function()
+				for _ = 1, 2 do fresh.load_document(DEFAULTS, { tap_hold = { keys = { tab = { hold_modifier = "Maj" } } } }) end
+			end)
+			helpers.assert_eq(told, 1)
+		end)
+	end)
+
+	helpers.it("keeps the PC key's own entry over a Mac thumb key at its place", function()
+		local keys = load({ tap_hold = { keys = { right_command = { tap_action = "copy" },
+			alt_gr = { tap_action = "paste" } } } }).keys
+		helpers.assert_eq(keys.alt_gr.tap_action, "paste")
+		helpers.assert_eq(load({ tap_hold = { keys = { right_command = { tap_action = "copy" } } } }).keys.alt_gr.tap_action,
+			"copy")
+	end)
+
+	helpers.it("keeps the recommended layer of a key whose tap alone is chosen", function()
+		local loaded = load({ tap_hold = { inherit_defaults = true, keys = { left_alt = { tap_action = "copy" } } } })
+		helpers.assert_eq({ loaded.keys.left_alt.tap_action, loaded.keys.left_alt.hold_layer }, { "copy", "nav" })
+	end)
+
+	helpers.it("remembers the left key a hold names, whatever layer the entry also names", function()
+		local loaded = load({ tap_hold = { keys = { tab = { hold_modifier = "lctrl", hold_layer = "nav" } } } })
+		helpers.assert_eq(loaded.keys.tab.hold_left_modifiers, "ctrl")
+	end)
+end
+
+--- Whether the report calls the left Alt key of a user file the recommendation.
+local function judged(text)
+	local path = file("[tap_hold.keys.left_alt]\n" .. text)
+	local report = assert(Config.key_report(DEFAULTS, path))
+	os.remove(path)
+	return assert(report.keys.left_alt) == "recommended"
+end
+
+local function report_cases()
+	helpers.it("calls a key recommended only when it does what the recommendation does", function()
+		local same = 'tap_action = "backspace"\nhold_layer = "nav"\n'
+		helpers.assert_eq(judged(same), true)
+		helpers.assert_eq(judged(same .. "enabled = true\n"), true)
+		helpers.assert_eq(judged(same .. "enabled = false\n"), false)
+		helpers.assert_eq(judged(same .. "time_activation_seconds = 0.5\n"), false)
+		helpers.assert_eq(judged('tap_action = "copy"\nhold_layer = "nav"\n'), false)
+		helpers.assert_eq(judged('tap_action = "backspace"\n'), false)
+		helpers.assert_eq(judged('tap_action = "backspace"\nhold_modifier = "ctrl"\n'), false)
+		local path = file('[tap_hold.keys.enter]\ntap_action = "copy"\n')
+		local report = assert(Config.key_report(DEFAULTS, path))
+		os.remove(path)
+		helpers.assert_true(report.keys.enter ~= nil and report.keys.enter ~= "recommended")
+	end)
+
+	helpers.it("reads the user's file with its shapes, so an array is told as one", function()
+		listening(function(told)
+			local path = file('[tap_hold.keys]\ntab = ["copy"]\n')
+			local report = assert(Config.key_report(DEFAULTS, path))
+			os.remove(path)
+			helpers.assert_eq(report.keys, {})
+			helpers.assert_eq(told[1],
+				path .. "|tap_hold.keys.tab|it must be a table, not a scalar or array; repair the stored entry by hand")
+		end)
+	end)
+end
+
 helpers.describe("tap-hold loader reports: entries (loader-reports)", entry_cases)
 helpers.describe("tap-hold loader reports: sections (loader-reports)", section_cases)
 helpers.describe("tap-hold loader reports: files (loader-reports)", file_cases)
+helpers.describe("tap-hold loader reports: shipped files (loader-reports)", shipped_cases)
+helpers.describe("tap-hold loader reports: user keys (loader-reports)", user_key_cases)
+helpers.describe("tap-hold loader reports: key report (loader-reports)", report_cases)
