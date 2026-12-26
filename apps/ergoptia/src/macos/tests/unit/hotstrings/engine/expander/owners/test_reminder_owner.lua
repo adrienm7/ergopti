@@ -116,7 +116,7 @@ helpers.describe("reminder counts only what was typed by hand", function()
 	helpers.it("answers nothing for a character the owner did not note", function()
 		with({}, function(owner, world)
 			started(world, "reminder")
-			typing(world, "hello")
+			typing(world, "say hello")
 			world.core.buffer = world.core.buffer .. " "
 			helpers.assert_eq(owner.on_char(" ", 1), false)
 			turn(world)
@@ -149,7 +149,48 @@ helpers.describe("reminder counts only what was typed by hand", function()
 			helpers.assert_eq(world.shown[1].text, "remind hello with hl*")
 		end)
 	end)
+end)
 
+helpers.describe("reminder counts what was erased and rewritten", function()
+	helpers.it("counts from zero after something else wrote the buffer, however much was typed", function()
+		with({}, function(_, world)
+			started(world, "reminder")
+			typing(world, "hello")
+			world.core.buffer = "say hello"
+			key(world, " ")
+			helpers.assert_eq(world.owner.on_char(" ", 1), false)
+			turn(world)
+			helpers.assert_eq(#world.shown, 0)
+		end)
+	end)
+
+	helpers.it("takes erased letters out of a long run", function()
+		with({ buffer = "say hel" }, function(owner, world)
+			started(world, "reminder")
+			typing(world, "loxxxx")
+			for _ = 1, 4 do
+				local before = world.core.buffer
+				world.core.buffer = before:sub(1, -2)
+				owner.backspaced(before)
+			end
+			word(world, "")
+			helpers.assert_eq(#world.shown, 0, "only the last two letters were typed")
+		end)
+	end)
+
+	helpers.it("never counts below zero when more is erased than was typed", function()
+		with({ buffer = "say he" }, function(owner, world)
+			started(world, "reminder")
+			typing(world, "q")
+			for _ = 1, 2 do
+				local before = world.core.buffer
+				world.core.buffer = before:sub(1, -2)
+				owner.backspaced(before)
+			end
+			word(world, "ello")
+			helpers.assert_eq(#world.shown, 0, "the h was there before the typing")
+		end)
+	end)
 end)
 
 helpers.describe("reminder forgets a run it cannot vouch for", function()

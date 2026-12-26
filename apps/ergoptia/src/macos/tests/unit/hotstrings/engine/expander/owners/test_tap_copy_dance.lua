@@ -123,3 +123,49 @@ helpers.describe("tap copy: a watch with nothing pending", function()
 		helpers.assert_contains(failure, "tap_copy.new: port 'log' must be a function")
 	end)
 end)
+
+helpers.describe("tap copy: two keys setting one modifier", function()
+	local RIGHT_SHIFT, RIGHT_COMMAND = 60, 54
+
+	--- Releases one key while its twin keeps the flag set, then the twin.
+	local function release_both(w, first, second, flags)
+		w.watch:modifier_edge(first, flags, 200)
+		w.up(second, 210)
+	end
+
+	helpers.it("releases a key whose twin is still held", function()
+		local w = world()
+		w.down(LEFT_SHIFT, 0)
+		w.down(RIGHT_SHIFT, 10)
+		release_both(w, LEFT_SHIFT, RIGHT_SHIFT, { shift = true })
+		helpers.assert_eq(copies_after(w, LEFT_CONTROL, 300), 1)
+	end)
+
+	helpers.it("watches no tap made while the second key is still held", function()
+		local w = world()
+		w.down(LEFT_SHIFT, 0)
+		w.down(RIGHT_SHIFT, 10)
+		w.watch:modifier_edge(LEFT_SHIFT, { shift = true }, 200)
+		helpers.assert_eq(copies_after(w, LEFT_CONTROL, 300), 0)
+	end)
+
+	helpers.it("releases the second tap of a dance whose twin is held", function()
+		local w = world()
+		w.wait = 400
+		copied(w)
+		w.down(LEFT_SHIFT, 100)
+		w.down(RIGHT_SHIFT, 110)
+		release_both(w, LEFT_SHIFT, RIGHT_SHIFT, { shift = true })
+		helpers.assert_eq(copies_after(w, LEFT_CONTROL, 1000), 1)
+	end)
+
+	helpers.it("releases the copy's own Command while the other Command is held", function()
+		local w = world()
+		w.tap_key(LEFT_SHIFT, 0)
+		w.down(COMMAND, 51)
+		w.down(RIGHT_COMMAND, 60)
+		release_both(w, COMMAND, RIGHT_COMMAND, { cmd = true })
+		w.run()
+		helpers.assert_eq(copies_after(w, LEFT_CONTROL, 1000), 1)
+	end)
+end)
