@@ -59,6 +59,8 @@ final class Ui {
 	final SharedPreferences prefs;
 	final float dp;
 	final int page, card, ink, dim, line, hot, soft, onHot;
+	/** The least side of what a finger presses, in dp: smaller, a trembling hand or a large finger misses it. */
+	static final int TARGET = 48;
 	/** A longer value goes under its name. */
 	private static final int WIDE = 22;
 	private LinearLayout box, into;
@@ -351,7 +353,7 @@ final class Ui {
 		SeekBar b = new SeekBar(a);
 		b.setMax((max - min) / step);
 		b.setProgress((now - min) / step);
-		b.setMinimumHeight(px(46));
+		b.setMinimumHeight(px(TARGET));
 		b.setPadding(px(10), px(12), px(10), px(12));
 		b.setContentDescription(name);
 		b.setProgressTintList(ColorStateList.valueOf(hot));
@@ -465,7 +467,7 @@ final class Ui {
 			final int n = i;
 			TextView t = text(names[i], 15, ink, true);
 			t.setGravity(Gravity.CENTER);
-			t.setMinHeight(px(44));
+			t.setMinHeight(px(TARGET));
 			Ui.tap(t,
 				new Act() {
 					void run() {

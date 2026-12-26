@@ -217,11 +217,15 @@ final class Dialogues {
 		for (int i = 0; i < cells.size(); i++) {
 			final int n = i;
 			final Bottom.Cell c = cells.get(i);
+			// The name stands above its five buttons, which would leave it no room beside them at their full size.
 			LinearLayout r = new LinearLayout(ui.a);
-			r.setGravity(Gravity.CENTER_VERTICAL);
+			r.setGravity(Gravity.END);
 			final boolean own = c.id.equals(Bottom.TEXT);
 			TextView name = ui.text(c.title(), 15, own ? ui.hot : ui.ink, own);
-			r.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+			name.setPadding(0, ui.px(10), 0, own ? ui.px(10) : 0);
+			name.setGravity(Gravity.CENTER_VERTICAL);
+			if (own) name.setMinHeight(ui.px(Ui.TARGET));
+			l.addView(name, new LinearLayout.LayoutParams(-1, -2));
 			if (own) Ui.tap(name,
 				new Act() {
 					void run() {
@@ -235,7 +239,7 @@ final class Dialogues {
 				b.setGravity(Gravity.CENTER);
 				b.setContentDescription(says[k] + " : " + c.title());
 				ui.press(b, 0, ui.px(10));
-				r.addView(b, new LinearLayout.LayoutParams(ui.px(40), ui.px(48)));
+				r.addView(b, new LinearLayout.LayoutParams(ui.px(Ui.TARGET), ui.px(Ui.TARGET)));
 				Ui.tap(b,
 					new Act() {
 						void run() {

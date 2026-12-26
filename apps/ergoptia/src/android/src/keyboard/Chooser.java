@@ -62,7 +62,7 @@ final class Chooser extends LinearLayout {
 		LinearLayout top = new LinearLayout(c);
 		top.setGravity(Gravity.CENTER_VERTICAL);
 		top.setPadding(px(12), px(6), px(12), 0);
-		top.addView(search(), new LayoutParams(0, px(46), 1));
+		top.addView(search(), new LayoutParams(0, px(Ui.TARGET), 1));
 		count = text("", 13);
 		count.setPadding(px(10), 0, 0, 0);
 		top.addView(count);
@@ -147,7 +147,8 @@ final class Chooser extends LinearLayout {
 		boolean on = prefs.getInt(key, 0) == i;
 		TextView t = text(name, 14);
 		t.setGravity(Gravity.CENTER);
-		t.setMinHeight(px(38));
+		t.setMinHeight(px(Ui.TARGET));
+		t.setMinWidth(px(Ui.TARGET));
 		t.setPadding(px(14), 0, px(14), 0);
 		t.setBackground(Ui.shape(on ? strong : chip, px(19)));
 		t.setTextColor(on ? Palette.readable(plain, strong, Palette.SIGN) : ink);

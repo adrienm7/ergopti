@@ -23,7 +23,7 @@ abstract class Page extends LinearLayout {
 	}
 
 	/** The smallest side of a button, and the height of the top row. */
-	static final int TOUCH = 44,
+	static final int TOUCH = Ui.TARGET,
 		TOP = 52;
 	private static final int WIDE = 52,
 		ROUND = 10;
