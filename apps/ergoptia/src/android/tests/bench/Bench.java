@@ -85,6 +85,21 @@ public class Bench {
 		}
 
 		@Override
+		public CharSequence getTextAfterCursor(int n, int flags) {
+			asked++;
+			return super.getTextAfterCursor(n, flags);
+		}
+
+		@Override
+		public android.view.inputmethod.SurroundingText getSurroundingText(int before, int after, int flags) {
+			int once = asked + 1;
+			android.view.inputmethod.SurroundingText t = super.getSurroundingText(before, after, flags);
+			// What the application asks itself crosses to nobody.
+			asked = once;
+			return t;
+		}
+
+		@Override
 		public CharSequence getSelectedText(int flags) {
 			asked++;
 			return super.getSelectedText(flags);
@@ -366,7 +381,16 @@ public class Bench {
 		service.text.text.replace(0, service.text.text.length(), "merc");
 		told();
 		if (!labels().contains("merci")) throw new AssertionError("still offered after « merc »: " + labels());
+		// The same line before the cursor, but inside a word now: what the word could be, no longer its ends.
+		service.text.text.replace(0, service.text.text.length(), "Une mais");
+		told();
+		String ends = labels();
+		service.text.text.append("on");
+		Selection.setSelection(service.text.text, "Une mais".length());
+		told();
+		if (labels().equals(ends)) throw new AssertionError("the end of the word changed nothing: " + ends);
 		service.text.text.replace(0, service.text.text.length(), "bo");
+		Selection.setSelection(service.text.text, service.text.text.length());
 		service.value("n");
 		if (!labels().contains("bon")) throw new AssertionError("offered after « bon »: " + labels());
 	}

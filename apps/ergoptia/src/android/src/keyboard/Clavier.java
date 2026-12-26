@@ -3,6 +3,7 @@ package keyboard;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.inputmethodservice.InputMethodService;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -15,6 +16,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.SurroundingText;
 import android.widget.AdapterView;
 import android.widget.FrameLayout;
 import android.widget.ListView;
@@ -330,7 +332,7 @@ public class Clavier
 		read = null;
 		if (view == null || !isInputViewShown()) return;
 		// What the keys wrote comes back here: the bar already answers this very text.
-		if (seen != null && seen.equals(before())) return;
+		if (seen != null && seen.equals(around())) return;
 		auto();
 		tips();
 		view.invalidate();
@@ -385,16 +387,54 @@ public class Clavier
 	 * application, and one key used to ask the same one ten times. Null when it must be asked again.
 	 */
 	private String read;
-	/** The line the bar was made for, or null when the bar holds something else than an answer to it. */
+	/** The text around the cursor the bar was made for, or null when the bar holds something else than an answer to it. */
 	private String seen;
 
 	private String before() {
 		if (read != null) return read;
 		InputConnection c = connection();
-		CharSequence s = c == null ? null : c.getTextBeforeCursor(80, 0);
-		String t = s == null ? "" : s.toString();
-		read = t.substring(t.lastIndexOf('\n') + 1);
+		following = null;
+		if (c != null && Build.VERSION.SDK_INT >= 31) {
+			// The three answers in one question.
+			SurroundingText around = c.getSurroundingText(BEFORE, AFTER, 0);
+			if (around != null && around.getSelectionStart() >= 0) {
+				String all = around.getText().toString();
+				marked = around.getSelectionStart() != around.getSelectionEnd();
+				following = all.substring(Math.max(around.getSelectionStart(), around.getSelectionEnd()));
+				read = line(all.substring(0, Math.min(around.getSelectionStart(), around.getSelectionEnd())));
+				return read;
+			}
+		}
+		CharSequence s = c == null ? null : c.getTextBeforeCursor(BEFORE, 0);
+		read = line(s == null ? "" : s.toString());
 		return read;
+	}
+
+	private static String line(String t) {
+		return t.substring(t.lastIndexOf('\n') + 1);
+	}
+
+	/** How many characters are read on each side of the cursor. */
+	private static final int BEFORE = 80,
+		AFTER = 40;
+	/** What follows the cursor, and whether text is selected, as long as the line before is kept; null until asked. */
+	private String following;
+	private boolean marked;
+
+	private String following() {
+		before();
+		if (following != null) return following;
+		InputConnection c = connection();
+		CharSequence s = c == null ? null : c.getSelectedText(0),
+			t = c == null ? null : c.getTextAfterCursor(AFTER, 0);
+		marked = s != null && s.length() > 0;
+		following = t == null ? "" : t.toString();
+		return following;
+	}
+
+	/** All that the bar answers to. */
+	private String around() {
+		return before() + '\n' + following() + '\n' + marked;
 	}
 
 	/** What Undo goes back to; see `remember(int)`. */
@@ -867,8 +907,8 @@ public class Clavier
 		);
 		final String w = current();
 		token = w;
-		seen = before();
-		view.likely.putAll(words.next(seen));
+		seen = around();
+		view.likely.putAll(words.next(before()));
 		final String copied = clips.fresh();
 		if (w.isEmpty() && copied != null) l.add(
 			new Tip(Icons.CLIPS, Clips.brief(copied), null) {
@@ -995,18 +1035,15 @@ public class Clavier
 
 	/** The cursor put back inside a word, or on one that Space corrected: offers what the word could be instead. */
 	private boolean touched(List<Tip> l, int most) {
-		InputConnection c = getCurrentInputConnection();
-		if (c == null || !knownWords || !plain) return false;
-		CharSequence s = c.getSelectedText(0),
-			t = c.getTextAfterCursor(40, 0);
-		String b = before(),
-			a = t == null ? "" : t.toString();
+		if (!knownWords || !plain) return false;
+		String a = following(),
+			b = before();
 		int n = 0;
 		while (n < a.length() && Character.isLetter(a.charAt(n))) n++;
 		final int right = n;
 		final String head = words.word(b),
 			whole = head + a.substring(0, n);
-		if ((s != null && s.length() > 0) || head.isEmpty()) return false;
+		if (marked || head.isEmpty()) return false;
 		final String typed = mended.get(whole);
 		if (n == 0 && (typed == null || a.isEmpty())) return false;
 		if (typed != null) l.add(
