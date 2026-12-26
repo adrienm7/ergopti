@@ -1452,6 +1452,13 @@
 			"original": "'wx'",
 			"replacement": "''",
 			"reason": "The output folder is new, so no list file can exist before it is written."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "demand(fs.statSync(context.tap).mtimeMs >= entry.started_ms - 1000, 'stale native TAP receipt');",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A receipt stamped exactly one second before the start is not one a running child can produce."
 		}
 	]
 }
