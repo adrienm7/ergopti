@@ -5,7 +5,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 
 ## Notes
 
-- The pre-push hook compares a new branch with all of dev, so the first push of `metrics-macos-end`, `metrics-windows-end`, `hotstrings-windows-end` and `swift-end` takes about an hour; at 23:57 on 26 December their merges with dev existed only in their containers. If those branches are missing here, redo the merge from `origin/mutation/<lot>`.
+- The pre-push hook compares a new branch with all of dev, so the first push of `metrics-macos-end`, `metrics-windows-end`, and `hotstrings-windows-end` takes about an hour; at 23:57 on 26 December their merges with dev existed only in their containers. If those branches are missing here, redo the merge from `origin/mutation/<lot>`.
 - The Node lane repair (a test that uses `vm` never gets the mutant) is awaited from `tools-maintainer-mutation`; it goes to dev first, then the `web-*` and Node lots measure.
 - `swift` never goes to dev before the test on a real Mac.
 - `tools-build-node` starts after `keyboard-languages` has landed on dev.
@@ -19,6 +19,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Reported, to check: Windows `workflows/engine/editor_host.ahk` 380 and 420 keeps a pending binding after the window closes (`actions-workflows-windows`); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`); Windows `combinations.ahk` lost letter on suspend, error when the last pair is removed (`keyboard-windows`).
 - Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
 - `keyboard-macos-engine`: 11 of 12 files done (2,029 mutants, 1,983 killed, 46 equivalents to review at integration, 0 alive), `init.lua` left; final run with the full test list still to do.
+- `swift-end` holds the merge with dev (`2cd5c7748b`), measuring under way. The Swift lane of the tool is only on `mutation/swift-lane` (`f6817ffd69`, tools alone): to bring to dev with the tool repairs.
 
 ## Branches
 
