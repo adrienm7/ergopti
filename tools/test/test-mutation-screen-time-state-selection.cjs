@@ -94,7 +94,7 @@ assert.deepEqual(empty.rich.system, {
 	audio_muted_ms: 0,
 	night_wake_count: 0
 });
-assert.deepEqual(Object.values(empty.rich.typing), Array(17).fill(0));
+assert.deepEqual(Object.values(empty.rich.typing), Array(16).fill(0));
 assert.deepEqual(
 	[empty.rich.sessions.count, empty.rich.sessions.total_active_ms, empty.rich.sessions.rows],
 	[0, 0, []]
