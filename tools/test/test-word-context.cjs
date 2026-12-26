@@ -194,6 +194,7 @@ const MISTAKES = [
 	(text, at, letter) => text.slice(0, at) + letter + text.slice(at + 1),
 	(text, at) => text.slice(0, at) + text.slice(at + 1),
 	(text) => text.normalize('NFD').replace(/\p{M}/gu, ''),
+	(text) => text.replace(/ (?=\S+$)/, ''),
 	(text) => text
 ];
 

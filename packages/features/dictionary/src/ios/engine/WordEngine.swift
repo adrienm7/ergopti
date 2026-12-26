@@ -25,7 +25,7 @@ public final class WordEngine {
 	}
 
 	private struct Costs {
-		let neighbour, doubled, swapped, missing, other, unfinished, space, apostrophe, touchSquare: Int
+		let neighbour, doubled, swapped, missing, other, unfinished, apostrophe, touchSquare: Int
 
 		init(_ rules: Rules) throws {
 			func cost(_ name: String) throws -> Int { try rules.number("correction.cost_\(name)") }
@@ -35,9 +35,21 @@ public final class WordEngine {
 			missing = try cost("missing")
 			other = try cost("other")
 			unfinished = try cost("unfinished")
-			space = try cost("space")
 			apostrophe = try cost("apostrophe")
 			touchSquare = try cost("touch_square")
+		}
+	}
+
+	/// What two words typed without their space need.
+	private struct Parting {
+		/// What the missing space costs.
+		let cost: Int
+		/// The least each of the two words scores alone.
+		let least: Int
+
+		init(_ rules: Rules, _ group: String) throws {
+			cost = try rules.number("\(group).cost_space")
+			least = try rules.number("\(group).min_part_score")
 		}
 	}
 
@@ -63,9 +75,12 @@ public final class WordEngine {
 	public var neighbours: KeyNeighbours
 
 	private let costs: Costs
+	private let parting: Parting
+	/// The same, by language, when nothing else explains the letters.
+	private let glued: [String: Parting]
 	private let step, detected, maxForeign, unknown, minLengthMistake: Int
 	private let gain, newWordScore, pairScore: Int
-	private let minPartLength, minPartScore, minWordLength, minLengthAccent: Int
+	private let minPartLength, minWordLength, minLengthAccent: Int
 	private let foreignAccent, seldomBare, minScore: Int
 	private let offeredScore, margin, accentMargin: [Strength: Int]
 	/// How many words a bar shows.
@@ -96,7 +111,10 @@ public final class WordEngine {
 		newWordScore = try rules.number("learning.new_word_score")
 		pairScore = try rules.number("learning.pair_score")
 		minPartLength = try rules.number("correction.min_part_length")
-		minPartScore = try rules.number("correction.min_part_score")
+		parting = try Parting(rules, "correction")
+		glued = Dictionary(uniqueKeysWithValues: try languages.map {
+			($0.language, try Parting(rules, "languages.\($0.language).glued"))
+		})
 		minWordLength = try rules.number("correction.min_word_length")
 		minLengthAccent = try rules.number("correction.min_length_accent")
 		foreignAccent = try rules.number("correction.accent_foreign")
@@ -415,8 +433,22 @@ public final class WordEngine {
 		return guards.contains { $0.knows(word) || $0.knows(apart) }
 	}
 
+	/// What the comparisons below put their answers in.
+	private protocol Answers {
+		mutating func add(_ candidate: Units, _ shown: Units, _ kind: Kind?, _ score: Int)
+	}
+
+	/// Every answer, not the winner alone.
+	private struct Listing: Answers {
+		var offers = Offers()
+
+		mutating func add(_ candidate: Units, _ shown: Units, _ kind: Kind?, _ score: Int) {
+			if kind != nil { offers.add(candidate, shown, score) }
+		}
+	}
+
 	/// The best and second-best answers, to refuse a guess between two.
-	private struct Contest {
+	private struct Contest: Answers {
 		private(set) var best: (word: Units, shown: Units, kind: Kind?, score: Int)?
 		private var second: Int?
 
@@ -442,6 +474,31 @@ public final class WordEngine {
 		}
 	}
 
+	/// What a word already written could have been, best first: its other accents, then the words a mistake away.
+	/// Unlike a correction, it answers for a right word too: the user asked.
+	public func alternatives(_ context: Context, count: Int) -> [String] {
+		precondition(count >= 1, "alternatives wanted: \(count)")
+		let shape = letters.shape(context.typed)
+		guard let typed = letters.toLower(context.typed), !typed.isEmpty, shape != .mixed else { return [] }
+		let plain = letters.fold(typed)
+		var accents = Listing()
+		var mistakes = Listing()
+		for place in places(context, user.after(context.second)) {
+			compareSameLetters(place, typed, &accents)
+			compareAccents(place, typed, plain, &accents)
+			if typed.count < minWordLength { continue }
+			compareEdits(place, typed, shape != .lower, nil, &mistakes)
+			if !isRight(typed, shape) { compareSplits(place, context, typed, isGlued: true, &mistakes) }
+		}
+		var chosen: [Units] = []
+		let answers = accents.offers.ranked() + mistakes.offers.ranked().prefix { $0.score >= minScore }
+		for (shown, _) in answers where chosen.count < count {
+			let text = letters.write(shown, shape)
+			if text != context.typed, !chosen.contains(text) { chosen.append(text) }
+		}
+		return chosen.map(WordEngine.text)
+	}
+
 	/// What a finished word should have been, or nil to leave it alone.
 	/// - Parameter touches: Where the finger fell for each typed letter; nil when it is not known.
 	public func correct(_ context: Context, _ strength: Strength, touches: [Touch]? = nil) -> Correction? {
@@ -462,8 +519,15 @@ public final class WordEngine {
 		for place in places(context, learnedAfter) {
 			compareSameLetters(place, typed, &contest)
 			compareEdits(place, typed, shape != .lower, touches, &contest)
-			compareSplits(place, context, typed, &contest)
+			compareSplits(place, context, typed, isGlued: false, &contest)
 			compareUnfinished(place, typed, &contest)
+		}
+		if contest.best.map({ $0.score < minScore }) ?? true {
+			contest = Contest()
+			for place in places(context, learnedAfter) {
+				compareSplits(place, context, typed, isGlued: true, &contest)
+				compareUnfinished(place, typed, &contest)
+			}
 		}
 		guard let best = contest.best, let kind = best.kind, best.score >= minScore, !contest.isClose(margin[strength]!) else {
 			return nil
@@ -499,7 +563,7 @@ public final class WordEngine {
 	}
 
 	/// The words that differ from the typed one by the accents left out.
-	private func compareAccents(_ place: Place, _ typed: Units, _ plain: [UInt8], _ contest: inout Contest) {
+	private func compareAccents(_ place: Place, _ typed: Units, _ plain: [UInt8], _ contest: inout some Answers) {
 		let vocabulary = place.vocabulary
 		for i in vocabulary.folds(equalTo: plain) {
 			let word = vocabulary.placeAtFold(i)
@@ -519,7 +583,7 @@ public final class WordEngine {
 	}
 
 	/// The words that differ by accents or an apostrophe alone.
-	private func compareSameLetters(_ place: Place, _ typed: Units, _ contest: inout Contest) {
+	private func compareSameLetters(_ place: Place, _ typed: Units, _ contest: inout some Answers) {
 		let vocabulary = place.vocabulary
 		for i in vocabulary.folds(equalTo: letters.fold(typed)) {
 			let word = vocabulary.placeAtFold(i)
@@ -538,7 +602,7 @@ public final class WordEngine {
 	}
 
 	private func compareEdits(
-		_ place: Place, _ typed: Units, _ capital: Bool, _ touches: [Touch]?, _ contest: inout Contest
+		_ place: Place, _ typed: Units, _ capital: Bool, _ touches: [Touch]?, _ contest: inout some Answers
 	) {
 		let vocabulary = place.vocabulary
 		var found: [Int: Int] = [:]
@@ -555,29 +619,35 @@ public final class WordEngine {
 	}
 
 	/// Two words typed without their space, or with a key beside the space bar.
-	private func compareSplits(_ place: Place, _ context: Context, _ typed: Units, _ contest: inout Contest) {
-		for cut in 1..<typed.count {
+	/// - Parameter isGlued: Whether nothing else explains the letters, which makes two words of them likelier.
+	private func compareSplits(
+		_ place: Place, _ context: Context, _ typed: Units, isGlued: Bool, _ contest: inout some Answers
+	) {
+		let parting = isGlued ? glued[place.vocabulary.language]! : self.parting
+		for cut in 1..<max(1, typed.count) {
 			let head = Units(typed[..<cut])
 			let tail = Units(typed[cut...])
-			split(place, context, head + [Letters.apostrophe], tail, [], &contest)
-			if cut < minPartLength { continue }
-			if tail.count >= minPartLength { split(place, context, head, tail, WordEngine.space, &contest) }
+			split(place, context, head + [Letters.apostrophe], tail, nil, &contest)
+			// « qu » never stands alone: « quil » is « qu’il ».
+			if cut < minPartLength || place.vocabulary.place(of: head + [Letters.apostrophe]) != nil { continue }
+			if tail.count >= minPartLength { split(place, context, head, tail, parting, &contest) }
 			if tail.count - 1 >= minPartLength, neighbours.besideSpace(tail[0]) {
-				split(place, context, head, Units(tail.dropFirst()), WordEngine.space, &contest)
+				split(place, context, head, Units(tail.dropFirst()), parting, &contest)
 			}
 		}
 	}
 
+	/// - Parameter parting: What the missing space needs; nil when an apostrophe joins the two words.
 	private func split(
-		_ place: Place, _ context: Context, _ head: Units, _ tail: Units, _ between: Units, _ contest: inout Contest
+		_ place: Place, _ context: Context, _ head: Units, _ tail: Units, _ parting: Parting?, _ contest: inout some Answers
 	) {
 		let vocabulary = place.vocabulary
 		guard let first = vocabulary.place(of: head), let second = vocabulary.place(of: tail) else { return }
-		let isSpaced = !between.isEmpty
-		if isSpaced, vocabulary.alone(first) < minPartScore || vocabulary.alone(second) < minPartScore { return }
+		if let parting, min(vocabulary.alone(first), vocabulary.alone(second)) < parting.least { return }
 		let after = score(self.place(vocabulary, Context(context.second, head, []), user.after(head)), second)
 		// Both scores are per billion: together they count that twice.
-		let total = score(place, first) + after - WordEngine.certainScore - (isSpaced ? costs.space : costs.apostrophe)
+		let total = score(place, first) + after - WordEngine.certainScore - (parting?.cost ?? costs.apostrophe)
+		let between = parting == nil ? [] : WordEngine.space
 		contest.add(head + between + tail, vocabulary.shown(first) + between + vocabulary.shown(second), .split, total)
 	}
 }
