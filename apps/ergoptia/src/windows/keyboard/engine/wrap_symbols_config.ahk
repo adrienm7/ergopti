@@ -437,8 +437,7 @@ _WS_BuildActivePairs(Disabled, Custom) {
 			return false
 		if _WS_StateEnabled(Disabled, L) {
 			Active[L] := Pair
-			if (R != L)
-				Active[R] := Pair
+			Active[R] := Pair
 		}
 	}
 	for Pair in Custom {
@@ -449,8 +448,7 @@ _WS_BuildActivePairs(Disabled, Custom) {
 		if !(L is String) || !(R is String)
 			return false
 		Active[L] := Pair
-		if (R != L)
-			Active[R] := Pair
+		Active[R] := Pair
 	}
 	return Active
 }
