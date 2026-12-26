@@ -3,10 +3,7 @@
 	"targets": [
 		{
 			"lane": "windows",
-			"mutate": [
-				"packages/features/tap-hold/src/windows/**/*.ahk",
-				"{ergoptia.windows}/tap_hold/ui/*.ahk"
-			],
+			"mutate": ["{tap_hold.package}/src/windows/**/*.ahk", "{ergoptia.windows}/tap_hold/ui/*.ahk"],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/keyboard/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/settings/**/*.ahk",
