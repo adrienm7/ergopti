@@ -177,6 +177,9 @@ helpers.describe("auto-clicker native ports (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("auto-clicker lock and secure fields (Linux)", function()
 	helpers.it("leaves a locked or unreadable session alone", function()
 		for _, answer in ipairs({ { ok = true, stdout = "yes\n" }, { ok = false, stdout = "no" },
 			{ ok = true }, { ok = false } }) do
@@ -218,6 +221,9 @@ helpers.describe("auto-clicker native ports (Linux)", function()
 		end
 	end)
 
+end)
+
+helpers.describe("auto-clicker native runs and refusals (Linux)", function()
 	helpers.it("does nothing without a focused window", function()
 		with_module(function(AutoClick, state)
 			state.window = nil
@@ -249,6 +255,9 @@ helpers.describe("auto-clicker native ports (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("auto-clicker refusals (Linux)", function()
 	helpers.it("refuses a plan without the auto-click switch, checking nothing", function()
 		with_module(function(AutoClick, state)
 			local started, reason = AutoClick.start({ auto_click = false, templates = {}, text_targets = {} })

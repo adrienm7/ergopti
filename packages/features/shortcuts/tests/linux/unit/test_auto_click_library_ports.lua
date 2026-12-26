@@ -51,18 +51,19 @@ end
 
 local function exists(path) return require("luv").fs_stat(path) ~= nil end
 
---- The red reasons of the status rows, without their dot.
+local function text(key) return require("core.i18n.engine.i18n").get(key) end
+
+--- The reasons the red rows give, each a grayed row after the click counter.
 local function reasons(rows)
 	local found = {}
-	for index = 2, #rows do found[#found + 1] = rows[index].label end
+	for index = 2, #rows do
+		helpers.assert_eq(rows[index].disabled, true)
+		found[#found + 1] = rows[index].label:match("^%S+ (.*)$")
+	end
 	return found
 end
 
-local function text(key) return require("core.i18n.engine.i18n").get(key) end
-
-local function row_of(reason)
-	return require("shortcuts.engine.keep_awake.menu").PROBLEM_DOT .. " " .. text("keepawake.reason." .. reason)
-end
+local function reason_text(reason) return text("keepawake.reason." .. reason) end
 
 helpers.describe("auto-clicker presets document (Linux)", function()
 	helpers.it("is written whole in a private folder beside the images", function()
@@ -128,7 +129,7 @@ helpers.describe("auto-clicker status rows (Linux)", function()
 	helpers.it("names a missing OCR engine", function()
 		with_library(function(AutoClick, state)
 			state.tesseract = false
-			helpers.assert_eq(reasons(AutoClick.status_rows()), { row_of("ocr_engine_missing") })
+			helpers.assert_eq(reasons(AutoClick.status_rows()), { reason_text("ocr_engine_missing") })
 		end)
 	end)
 
@@ -136,7 +137,7 @@ helpers.describe("auto-clicker status rows (Linux)", function()
 		with_library(function(AutoClick, state)
 			state.tesseract = false
 			state.env = { XDG_SESSION_TYPE = "wayland" }
-			helpers.assert_eq(reasons(AutoClick.status_rows()), { row_of("auto_click_wayland") })
+			helpers.assert_eq(reasons(AutoClick.status_rows()), { reason_text("auto_click_wayland") })
 		end)
 	end)
 end)
