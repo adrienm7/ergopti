@@ -105,6 +105,24 @@ _KLTR_WithWork(Home) {
 Test("Transfer work: its folder is removed whatever happened, and the reason kept (transfer-work)",
 	VaultHome_Run.Bind(_KLTR_WithWork))
 
+; A driver stopped in the middle of a transfer leaves its folder: the next one knows it.
+_KLTR_LeftWork(Home) {
+	static GONE := 4294967280 ; no process of Windows has a number this high
+	global _KLPF_CLEANUP_DEBTS
+	Reason := ""
+	Name := _KL_Transfer_WithWork((Work) => SubStr(Work, StrLen(AppFoldersRoot()) + 1), &Reason)
+	Left := AppFoldersRoot() . StrReplace(Name, "transfer-" . ProcessExist(), "transfer-" . GONE)
+	AssertTrue(InStr(Left, GONE), "the name says which driver made the folder")
+	DirCreate(Left . "\files")
+	VaultHome_Put(Left . "\files\data.sql", "statistics in clear")
+	KL_Transfer_ReapLeft()
+	AssertFalse(DirExist(Left), "nothing in clear outlives the driver that was stopped")
+	AssertFalse(_KLPF_CLEANUP_DEBTS.Has(Left), "a removed folder is not tried again")
+	AssertTrue(KLPF_DeletePrivateStage(Left, _KL_Transfer_DropWork), "a folder removed in between is done")
+}
+Test("Transfer work: the folder of a stopped driver is removed by the next one (transfer-work)",
+	VaultHome_Run.Bind(_KLTR_LeftWork))
+
 _KLTR_Export(Home) {
 	Path := Home.Root . "\export"
 	VaultHome_Put(Path, "a former export")
