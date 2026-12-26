@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.shortcuts.keyboard.test_config_load_owner",
 	"tests.unit.shortcuts.manager.test_caps_word_endings",
 	"tests.unit.shortcuts.manager.test_caps_word_session",
 	"tests.unit.shortcuts.manager.test_case_and_wrap_actions",
