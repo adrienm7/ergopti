@@ -13,6 +13,7 @@ return {
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_presets_contract",
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_session_contract",
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_text_target_contract",
+	"tests.unit.shortcuts.keep_awake.test_keep_awake_window_contract",
 	"tests.unit.shortcuts.keyboard.test_accented_shortcuts_writes",
 	"tests.unit.shortcuts.keyboard.test_config_load_owner",
 	"tests.unit.shortcuts.keyboard.test_star_key_source_custody",
