@@ -114,7 +114,7 @@ const options = [
 	[
 		'B and the send modes change nothing and are not flagged',
 		() => {
-			for (const option of ['B', '*', 'SI', 'SE', 'S0', 'si'])
+			for (const option of ['B', '*', 'SI', 'SP', 'SE', 'S0', 'si', 'sp'])
 				assert.deepEqual(only(`:${option}:a::b`).lookalikes, [], option);
 		}
 	],

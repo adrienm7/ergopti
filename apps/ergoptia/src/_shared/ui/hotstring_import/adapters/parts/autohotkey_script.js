@@ -28,7 +28,8 @@
 
 	const optionsOf = (text, defaults) => {
 		const options = Object.assign({}, defaults);
-		for (const match of text.matchAll(/([*?BCKOPRSTXZ])(\d*)|S[IPE]/gi)) {
+		// The send modes are tried first: the P of SP is not the priority option.
+		for (const match of text.matchAll(/S[IPE]|([*?BCKOPRSTXZ])(\d*)/gi)) {
 			const letter = match[1] ? match[1].toUpperCase() : 'S';
 			const off = match[2] === '0';
 			if (SWITCHES[letter]) options[SWITCHES[letter]] = !off;
