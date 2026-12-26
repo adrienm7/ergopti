@@ -357,17 +357,28 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 
 	/** Keeps a screenshot the user took from the bar. */
 	void add(File picture, String mime) throws IOException {
-		if (days(c) < 0 || place.secret()) return;
+		Clip k = expect(picture, mime);
+		if (k != null && fill(k, picture)) keep(k);
+	}
+
+	/** The line of a screenshot about to be kept, or null when none may be. */
+	Clip expect(File picture, String mime) {
+		if (days(c) < 0 || place.secret()) return null;
 		Clip k = begin();
 		String name = picture.getName();
 		k.picture = "capture-" + k.at + name.substring(name.lastIndexOf('.'));
 		k.mime = mime;
+		return k;
+	}
+
+	/** Copies a screenshot and makes its small picture, which takes a while: any thread may do it. Tells whether it could be read. */
+	boolean fill(Clip k, File picture) throws IOException {
 		pictures(c).mkdirs();
 		Captures.copy(new FileInputStream(picture), picture(k));
 		Bitmap b = Captures.small(new FileInputStream(picture), SMALLER);
 		if (b == null) {
-			picture(k).delete();
-			return;
+			if (!picture(k).delete()) Log.w("Clavier", "screenshot not deleted");
+			return false;
 		}
 		OutputStream out = new FileOutputStream(thumbnail(k));
 		try {
@@ -375,11 +386,18 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		} finally {
 			out.close();
 		}
+		return true;
+	}
+
+	/** Adds the line once its pictures are there. */
+	void keep(Clip k) {
+		if (!picture(k).exists()) return; // Swept since, the keyboard having closed meanwhile.
 		all.add(0, k);
 		used();
 		bound();
 		save();
 	}
+
 
 	/** The text copied in the last minute and not pasted from the bar yet. */
 	String fresh() {
