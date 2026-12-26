@@ -23,6 +23,7 @@ return {
 	"tests.unit.shortcuts.manager.test_send_actions",
 	"tests.unit.shortcuts.manager.test_text_destination",
 	"tests.unit.shortcuts.manager.test_wrap_catalogue",
+	"tests.unit.shortcuts.sequences.test_sequence_check",
 	"tests.unit.shortcuts.sequences.test_sequence_config",
 	"tests.unit.shortcuts.sequences.test_sequence_display",
 	"tests.unit.shortcuts.sequences.test_sequences_adapter_keys",
