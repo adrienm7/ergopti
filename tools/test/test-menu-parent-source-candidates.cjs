@@ -16,7 +16,11 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { checkParentSource, SHARED_PATH, IMPORT } = require('../lib/menu-parent-source-gate.cjs');
+const {
+	checkParentSource,
+	SHARED_PATH,
+	IMPORT
+} = require('../lib/menu/menu-parent-source-gate.cjs');
 
 const SHARED = fs.readFileSync(SHARED_PATH, 'utf8');
 const READER = 'local function read_source(renderer, platform, section)';

@@ -13,7 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { publicationReaders } = require('../lib/menu-publication-readers.cjs');
+const { publicationReaders } = require('../lib/menu/menu-publication-readers.cjs');
 
 const BOUND = 64 * 1024 * 1024;
 let parsed = 0;

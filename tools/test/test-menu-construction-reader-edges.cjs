@@ -16,7 +16,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { shortcutConstructionReaderEvidence } = require('../lib/menu-row-availability.cjs');
+const { shortcutConstructionReaderEvidence } = require('../lib/menu/menu-row-availability.cjs');
 const { appPath, shared } = require('../lib/paths.cjs');
 const { gate, masker, servedBy } = require('./lib/served-loop-gate.cjs');
 

@@ -74,6 +74,15 @@ async function census() {
 	await refused(() => collect(long), changed, 'an oversized page');
 	const extra = listing(1, () => ({ total_count: 1, jobs: rows(2) }));
 	await refused(() => collect(extra), /census has extra records/);
+	// A server that answers full pages for ever is still asked a bounded number of times.
+	const endless = (total) =>
+		listing(1, (answer, page) => ({ total_count: total, jobs: rows(PAGE, (page - 1) * PAGE + 1) }));
+	const full = endless(CENSUS_LIMIT);
+	assert.equal((await collect(full)).length, CENSUS_LIMIT);
+	assert.equal(full.calls.length, CENSUS_LIMIT / PAGE);
+	const past = endless(CENSUS_LIMIT - 1);
+	await refused(() => collect(past), /census has extra records/);
+	assert.equal(past.calls.length, CENSUS_LIMIT / PAGE);
 	// A listing that moves between pages is read again from page one, three times in all.
 	const moving = (passes) => {
 		let started = 0;

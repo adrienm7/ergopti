@@ -380,167 +380,11 @@ async function replay(options) {
 		console.log(`Replay evidence: ${directory}`);
 	}
 }
-async function selfTest() {
-	const tap = (names) =>
-		`1..${names.length}\n${names.map((name, index) => `RUNNING ${index + 1}/${names.length} - ${name}\nok ${index + 1} - ${name}\n# duration_ms ${index + 1} 0.125\n`).join('')}# ${names.length} passed, 0 failed.\n`;
-	const plan = parsePlan('core\tunit/a.ahk\tAlpha (one)\ncore\tunit/b.ahk\tBeta (two)\n');
-	const selection = {
-		expected_count: 2,
-		filters: [
-			{ contains: '(one)', expected_count: 1 },
-			{ contains: '(two)', expected_count: 1 }
-		]
-	};
-	assert.deepEqual(selectTests(plan, selection), ['Alpha (one)', 'Beta (two)']);
-	for (const selected of [true, false])
-		assert.deepEqual(selectTests(plan, { ...selection, native_proxy_relay_owner_e2e: selected }), [
-			'Alpha (one)',
-			'Beta (two)'
-		]);
-	for (const invalid of ['true', 'false', 0, 1, null, {}, []])
-		assert.throws(() => selectTests(plan, { ...selection, native_proxy_relay_owner_e2e: invalid }));
-	for (const selected of [true, false])
-		assert.deepEqual(selectTests(plan, { ...selection, native_http_client_e2e: selected }), [
-			'Alpha (one)',
-			'Beta (two)'
-		]);
-	for (const invalid of ['true', 1, null])
-		assert.throws(() => selectTests(plan, { ...selection, native_http_client_e2e: invalid }));
-	for (const selected of [true, false])
-		assert.deepEqual(selectTests(plan, { ...selection, native_hotstring_e2e: selected }), [
-			'Alpha (one)',
-			'Beta (two)'
-		]);
-	for (const invalid of ['false', 0, null])
-		assert.throws(() => selectTests(plan, { ...selection, native_hotstring_e2e: invalid }));
-	assert.deepEqual(
-		selectTests([...plan, ...parsePlan('core\ta\tUnselected\ncore\tb\tunselected\n')], selection),
-		['Alpha (one)', 'Beta (two)']
-	);
-	for (const filters of [
-		[selection.filters[0], selection.filters[0]],
-		[{ contains: 'unknown', expected_count: 1 }],
-		[
-			{ contains: 'Alpha', expected_count: 1 },
-			{ contains: '(one)', expected_count: 1 }
-		]
-	])
-		assert.throws(() => selectTests(plan, { ...selection, filters }));
-	assert.throws(() =>
-		selectTests(parsePlan('core\ta\tAlpha\ncore\tb\talpha\n'), {
-			expected_count: 2,
-			filters: [{ contains: 'alpha', expected_count: 2 }]
-		})
-	);
-	validateExecution(tap(['Alpha', 'Beta']), ['Alpha', 'Beta']);
-	validateExecution(tap(['Beta', 'Alpha']), ['Beta', 'Alpha']);
-	const observed = 'sample input_bytes=65536 encoded_units=2147562052';
-	assert.deepEqual(numericObservations(`# OBSERVATION ${observed}\r\n`), {
-		records: [observed],
-		omitted: 0
-	});
-	assert.deepEqual(
-		numericObservations(
-			[
-				'# unrelated comment',
-				'# OBSERVATION sample units=secret',
-				'# OBSERVATION sample units=-1',
-				'# OBSERVATION sample units=1\u001b[31m',
-				`# OBSERVATION sample units=${'1'.repeat(21)}`,
-				`# OBSERVATION sample${(' ' + 'k'.repeat(64) + '=1').repeat(16)}`
-			].join('\n')
-		),
-		{ records: [], omitted: 0 }
-	);
-	const crowdedObservations = numericObservations(`# OBSERVATION ${observed}\n`.repeat(20));
-	assert.equal(crowdedObservations.records.length, 16);
-	assert.equal(crowdedObservations.omitted, 4);
-	const lines = tap(['Alpha', 'Beta']).split('\n');
-	const reordered = [lines[0], ...lines.slice(4, 7), ...lines.slice(1, 4), ...lines.slice(7)].join(
-		'\n'
-	);
-	for (const [source, expected] of [
-		[tap(['Alpha']), ['Beta']],
-		[tap(['Alpha', 'Beta']), ['Beta', 'Alpha']],
-		[
-			tap(['Alpha'])
-				.replace('ok 1', 'not ok 1')
-				.replace('# 1 passed, 0 failed.', '# 0 passed, 1 failed.'),
-			['Alpha']
-		],
-		['1..1\nRUNNING 1/1 - Alpha\n', ['Alpha']],
-		[tap(['Alpha']).replace('1..1', '1..2'), ['Alpha']],
-		[tap(['Alpha']).replace(/^# duration_ms.*\n/gm, ''), ['Alpha']],
-		[`# dry-run - skipping execution.\n${tap(['Alpha'])}`, ['Alpha']],
-		[reordered, ['Alpha', 'Beta']]
-	])
-		assert.throws(() => validateExecution(source, expected));
-	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ahk-replay-selftest-'));
-	try {
-		const diagnosticFile = path.join(directory, 'diagnostic.txt');
-		const diagnosticText = '::error::inert\n\u001b[31m' + 'x'.repeat(40000) + 'final assertion';
-		fs.writeFileSync(diagnosticFile, diagnosticText);
-		const diagnostic = failureDiagnostic(diagnosticFile);
-		assert.equal(diagnostic.bytes, Buffer.byteLength(diagnosticText));
-		assert.equal(diagnostic.omitted_bytes, diagnostic.bytes - 16384);
-		assert.equal(diagnostic.head, diagnosticText.slice(0, 8192));
-		assert.equal(diagnostic.tail, diagnosticText.slice(-8192));
-		assert(!/[\n\r\u001b]/.test(JSON.stringify(diagnostic)));
-		for (const text of ['', 'short receipt', 'a'.repeat(10000)]) {
-			fs.writeFileSync(diagnosticFile, text);
-			const complete = failureDiagnostic(diagnosticFile);
-			assert.equal(complete.omitted_bytes, 0);
-			assert.equal(complete.head + complete.tail, text);
-		}
-		const failedTap = tap(['Alpha', 'Beta'])
-			.replace('ok 1', 'not ok 1')
-			.replace('# 2 passed, 0 failed.', '# 1 passed, 1 failed.');
-		fs.writeFileSync(diagnosticFile, failedTap);
-		const failedManifest = failureManifest(diagnosticFile);
-		assert.equal(failedManifest.complete, true);
-		assert.deepEqual(
-			failedManifest.executed.map(({ name, status }) => [name, status]),
-			[
-				['Alpha', 'not ok'],
-				['Beta', 'ok']
-			]
-		);
-		fs.truncateSync(diagnosticFile, 16 * 1024 * 1024 + 1);
-		assert.equal(failureManifest(diagnosticFile).skipped, 'TAP exceeds diagnostic parse budget');
-		const fake = (mode) => async (_, args, context) => {
-			fs.writeFileSync(context.stdout, '');
-			fs.writeFileSync(context.stderr, '');
-			if (mode !== 'missing') fs.writeFileSync(context.tap, tap(['Alpha']));
-			if (mode === 'stale') fs.utimesSync(context.tap, 1, 1);
-			return {
-				native_exit_code: mode === 'exit' ? 1 : 0,
-				timeout: mode === 'timeout',
-				signal: null
-			};
-		};
-		for (const mode of ['missing', 'stale', 'exit', 'timeout'])
-			await assert.rejects(invocation(directory, mode, 'fake-ahk', [], 1000, [], fake(mode)));
-		await invocation(directory, 'accepted', 'fake-ahk', [], 1000, [], fake('accepted'));
-		await assert.rejects(
-			invocation(directory, 'accepted', 'fake-ahk', [], 1000, [], fake('accepted'))
-		);
-		const context = {
-			stdout: path.join(directory, 'node.stdout'),
-			stderr: path.join(directory, 'node.stderr'),
-			tap: path.join(directory, 'node.tap'),
-			timeout_ms: 5000
-		};
-		const result = await nativeChild(
-			process.execPath,
-			['-e', 'process.stdout.write("native child receipt")'],
-			context
-		);
-		assert.equal(result.native_exit_code, 0);
-		assert.equal(fs.readFileSync(context.stdout, 'utf8'), 'native child receipt');
-	} finally {
-		fs.rmSync(directory, { recursive: true, force: true });
-	}
-	console.log('Replay self-tests passed: selection, receipts, ordering, freshness and child exit.');
+/** Runs the tool's tests in their own process. */
+function selfTest() {
+	const tests = path.join(__dirname, '..', '..', 'test', 'test-ci-windows-test-replay.cjs');
+	const result = spawnSync(process.execPath, [tests], { stdio: 'inherit' });
+	demand(result.status === 0, `replay self-tests failed with status ${result.status}`);
 }
 async function main(args) {
 	if (args.length === 1 && args[0] === '--self-test') return selfTest();
@@ -566,7 +410,18 @@ async function main(args) {
 	await replay(options);
 }
 
-module.exports = { parsePlan, validateExecution };
+module.exports = {
+	failureDiagnostic,
+	failureManifest,
+	invocation,
+	main,
+	nativeChild,
+	numericObservations,
+	parsePlan,
+	reportFailure,
+	selectTests,
+	validateExecution
+};
 
 if (require.main === module)
 	main(process.argv.slice(2)).catch((error) => {

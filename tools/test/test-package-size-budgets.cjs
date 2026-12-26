@@ -26,7 +26,8 @@ const { REPO_ROOT } = require('../lib/paths.cjs');
 const {
 	BUDGETS_PATH,
 	platformPackages,
-	judge
+	judge,
+	table
 } = require('../ci/publishing/check-package-sizes.cjs');
 
 const budgets = JSON.parse(fs.readFileSync(BUDGETS_PATH, 'utf8'));
@@ -38,10 +39,22 @@ const budgets = JSON.parse(fs.readFileSync(BUDGETS_PATH, 'utf8'));
 assert.deepEqual(judge(10, [{ name: 'a.zip', recorded: 1000, bytes: 1100 }]).errors, []);
 assert.match(
 	judge(10, [{ name: 'a.zip', recorded: 1000, bytes: 1101 }]).errors[0],
-	/1 over its budget of 1100/
+	/^a\.zip is 1101 bytes, 1 over its budget of 1100:/
 );
 assert.throws(() => judge(undefined, []), /margin_percent/);
-assert.throws(() => platformPackages(budgets, 'beos'), /no packages are declared/);
+assert.throws(() => judge(-1, []), /margin_percent is not a percentage: -1/);
+assert.deepEqual(judge(0, [{ name: 'a.zip', recorded: 1, bytes: 1 }]).errors, []);
+const planted = (size) => ({ platforms: { x: { folder: 'x', packages: { a: size } } } });
+assert.equal(platformPackages(planted(1), 'x')[0].recorded, 1);
+for (const size of [0, -1, 1.5])
+	assert.throws(() => platformPackages(planted(size), 'x'), /^Error: a: \S+ is no recorded size$/);
+for (const platform of ['beos', 'toString'])
+	assert.throws(() => platformPackages(budgets, platform), /no packages are declared/);
+// Megabytes are decimal: on ten billion bytes another divisor would show.
+assert.match(
+	table([{ name: 'a', bytes: 1e10, recorded: 1e10, budget: 1e10 }]),
+	/\| a \| 10000000000 \| 10000\.00 MB \| 0\.0 % \| 10000\.00 MB \|$/
+);
 assert.throws(
 	() => platformPackages({ platforms: { x: { folder: 'x', packages: { a: null } } } }, 'x'),
 	/is no recorded size/
@@ -61,11 +74,9 @@ try {
 	copy(repoPaths.abs('tools.lib'));
 	copy(REPO_ROOT, 'manifest');
 	const summary = path.join(scratch, 'summary.md');
+	const environment = { ...process.env, GITHUB_STEP_SUMMARY: summary };
 	const run = (...args) =>
-		spawnSync(process.execPath, [tool, ...args], {
-			encoding: 'utf8',
-			env: { ...process.env, GITHUB_STEP_SUMMARY: summary }
-		});
+		spawnSync(process.execPath, [tool, ...args], { encoding: 'utf8', env: environment });
 	const packages = platformPackages(budgets, 'macos').map((one) => ({
 		...one,
 		file: path.join(scratch, path.relative(REPO_ROOT, one.file))
@@ -88,7 +99,27 @@ try {
 		assert.ok(over.stdout.includes(`| ${name} |`), over.stdout);
 		assert.ok(fs.readFileSync(summary, 'utf8').includes(`| ${name} |`));
 	}
-	assert.equal(run().status, 2);
+	// The table a developer reads: megabytes of a million bytes, the change in percent.
+	const { recorded } = packages[0];
+	const budget = Math.floor(recorded * (1 + budgets.margin_percent / 100));
+	const megabytes = (bytes) => `${(bytes / 1000000).toFixed(2)} MB`;
+	const [header, rule, first] = over.stdout.split('\n');
+	assert.equal(header, '| Package | Bytes | Size | Against the recorded size | Budget |');
+	assert.equal(rule, '| --- | ---: | ---: | ---: | ---: |');
+	assert.equal(
+		first,
+		`| ${packages[0].name} | ${recorded * 2} | ${megabytes(recorded * 2)} | 100.0 % | ${megabytes(budget)} |`
+	);
+	assert.ok(fs.readFileSync(summary, 'utf8').includes(`### Package sizes\n\n${header}\n`));
+	delete environment.GITHUB_STEP_SUMMARY;
+	write(packages[0], recorded);
+	const unsummarised = run('macos');
+	assert.equal(unsummarised.status, 0, unsummarised.stderr);
+	for (const args of [[], ['macos', 'linux']]) {
+		const usage = run(...args);
+		assert.equal(usage.status, 2);
+		assert.equal(usage.stderr, 'Usage: check-package-sizes.cjs windows|macos|linux\n');
+	}
 } finally {
 	fs.rmSync(scratch, { recursive: true, force: true });
 }

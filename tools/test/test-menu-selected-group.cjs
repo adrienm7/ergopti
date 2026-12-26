@@ -15,7 +15,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { publishesSelectedMenuGroup } = require('../lib/menu-shared-delegation.cjs');
+const { publishesSelectedMenuGroup } = require('../lib/menu/menu-shared-delegation.cjs');
 const { gate, masker, servedBy } = require('./lib/served-loop-gate.cjs');
 
 const ROW = { type: 'group', id: 'g' };

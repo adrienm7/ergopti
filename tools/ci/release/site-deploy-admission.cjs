@@ -64,8 +64,8 @@ async function collectOnce(readApi, endpoint, field) {
 	const records = [];
 	const ids = new Set();
 	let expected;
-	// Each page ends the pass or adds a full page of new records, up to the bounded total.
-	for (let page = 1; ; page++) {
+	// The pages come from a server, so the loop is bounded here, not by what it answers.
+	for (let page = 1; page <= MAX_RECORDS / API_PAGE_SIZE; page++) {
 		const response = await readApi(
 			endpoint +
 				(endpoint.includes('?') ? '&' : '?') +

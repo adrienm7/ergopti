@@ -12,13 +12,13 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated constant
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {
 	delegatedMenuSources,
 	publishesMenuTemplate
-} = require('../lib/menu-shared-delegation.cjs');
+} = require('../lib/menu/menu-shared-delegation.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const MODULE = 'menu.engine.personal_files';

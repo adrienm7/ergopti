@@ -245,7 +245,16 @@ async function main() {
 		);
 }
 
-module.exports = { REGISTER, actionable, judge, pinnedDependencies };
+module.exports = {
+	REGISTER,
+	actionable,
+	advisoriesOf,
+	judge,
+	npmPackages,
+	pinnedDependencies,
+	swiftPackages,
+	uvPackages
+};
 
 if (require.main === module)
 	main().catch((error) => {
