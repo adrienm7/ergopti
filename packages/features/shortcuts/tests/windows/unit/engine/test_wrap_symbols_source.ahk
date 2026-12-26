@@ -27,6 +27,8 @@ _WSL_ReadsWhatAPersonWrites(World) {
 	Sources := [
 		["no final line break", '[[disabled]]`nchar = "("', "(:1 | "],
 		["a byte order mark", Chr(0xFEFF) . '[[disabled]]`nchar = "("`n', "(:1 | "],
+		["two byte order marks", Chr(0xFEFF) . Chr(0xFEFF) . '[[disabled]]`nchar = "("`n', "(:1 | "],
+		["a byte order mark inside a comment", "#" . Chr(0xFEFF) . ' note`n[[disabled]]`nchar = "("`n', "(:1 | "],
 		["only pairs", '[[custom]]`nleft = "a"`nright = "b"`n', "| ab"],
 		["only symbols switched on", '[[enabled]]`nchar = "-"`n', "-:0 | "],
 		["comments with a semicolon", '`; ends with "`n`; second [line`n[[disabled]]`nchar = "(" `; here "`n`; last "one"', "(:1 | "],
