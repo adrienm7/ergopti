@@ -27,7 +27,7 @@ import { strykerPlugins } from './video-presentation-ignorer.mjs';
 
 // VIDEO_TESTS names the tests that load the files of a `--mutate` run, so a part
 // of the film is measured without the tests that never see it.
-const ALL_TESTS = 'lib components scenes-story scenes-keys scripts prepare audio';
+const ALL_TESTS = 'lib components scenes-story scenes-keys scripts prepare audio driver-facts';
 const TESTS = (process.env.VIDEO_TESTS || ALL_TESTS).split(' ');
 
 const SOURCES = `${repoPaths.rel('video')}/src/common`;
