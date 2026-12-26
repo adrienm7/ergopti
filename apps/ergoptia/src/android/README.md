@@ -24,7 +24,6 @@ the Internet (`Web`): it is off until the user turns it on, and sends nothing be
 - What the keyboard of iOS needs too lives in the touch-keyboard package: every emoji of Unicode, and its names
   and keywords in seven languages. `tools/make-emoji.mjs` writes both files; run it with the new versions when
   Unicode or CLDR publishes one.
-- `data/families.json`: the hotstring families offered, and which are on at first.
 - `tools/make-data.cjs` turns the JSON files of the packages (shapes of the keyboard, colors…) into the constants of
   one class, `Shared`: a name or a default changes there, once for every phone.
 - `tools/make-assets.mjs` writes the layouts and hotstrings from the shared data;

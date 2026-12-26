@@ -5360,6 +5360,18 @@
 				"zero[].name": ["string"]
 			}
 		},
+		"touch-keyboard-hotstrings": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"families": ["list"],
+				"families[]": ["table"],
+				"families[].hint": ["string"],
+				"families[].id": ["string"],
+				"families[].name": ["string"],
+				"families[].on": ["boolean"]
+			}
+		},
 		"touch-keyboard-look": {
 			"version": 1,
 			"shape": {

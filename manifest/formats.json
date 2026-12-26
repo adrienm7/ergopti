@@ -630,6 +630,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-hotstrings",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/hotstrings.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-look",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/look.json"],
 			"version": 1
