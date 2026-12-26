@@ -122,7 +122,9 @@ local function leaf_cases(helpers)
 		saved(document, { tap_holds = fixed }, { tap_holds = cleared })
 		helpers.assert_eq(document.tap_hold.keys, emptied)
 	end)
+end
 
+local function carried_cases(helpers)
 	helpers.it("writes over a value the model never read", function()
 		local after = model_of("caps_lock", { tap = "enter" })
 		helpers.assert_eq(saved({ tap_hold = "scalar" }, {}, after), file_of("caps_lock", { tap_action = "enter" }))
@@ -337,6 +339,7 @@ end
 function M.register(helpers)
 	helpers.describe("tap-hold file translation: writing (tap-hold-translation-writing)", function()
 		leaf_cases(helpers)
+		carried_cases(helpers)
 		shape_cases(helpers)
 		document_cases(helpers)
 		reset_cases(helpers)

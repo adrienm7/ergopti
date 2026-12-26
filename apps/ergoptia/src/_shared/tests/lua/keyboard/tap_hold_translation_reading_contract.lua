@@ -189,7 +189,9 @@ local function key_cases(helpers)
 			tap_action_2 = "copy" }), { mine = 1 })
 		helpers.assert_eq(read_key({ enabled = true, tap_action = "enter" }), { tap = "enter" })
 	end)
+end
 
+local function hold_reading_cases(helpers)
 	helpers.it("reads one hold: the macOS action, else the layer, else the modifier", function()
 		local function held(entry) local model, notes = read_key(entry); return model.hold, notes end
 		for _, entry in ipairs({ { hold_layer = "nav" }, { hold_modifier = "ctrl" }, { hold_modifier = "" },
@@ -358,6 +360,7 @@ function M.register(helpers)
 		layout_cases(helpers)
 		context_cases(helpers)
 		key_cases(helpers)
+		hold_reading_cases(helpers)
 		file_cases(helpers)
 		config_cases(helpers)
 	end)
