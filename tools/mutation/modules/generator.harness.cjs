@@ -5,8 +5,9 @@
  * MODULE: Layout Generator Mutation Harness
  * DESCRIPTION:
  * Runs every unit test of @ergopti/generator in this one process and
- * stops at the first failure: Stryker starts it once per mutant. An argument,
- * the mutated file's name, puts the tests named after that file first.
+ * stops at the first failure: Stryker starts it once per mutant. A run cut short
+ * fails too. An argument, the mutated file's name, puts the tests named after
+ * that file first.
  * ==============================================================================
  */
 
@@ -35,6 +36,11 @@ const files = names
 	.map((name) => path.join(TESTS, name));
 
 let passed = 0;
+let complete = false;
+// A mutant can end the process before the run does: that is no surviving mutant.
+process.on('exit', () => {
+	if (!complete) process.exitCode = 1;
+});
 run({ files, isolation: 'none', concurrency: false })
 	.on('test:fail', (event) => {
 		console.error(`${event.name}: ${event.details.error.message}`);
@@ -46,5 +52,6 @@ run({ files, isolation: 'none', concurrency: false })
 	.on('end', () => {
 		// A run that loaded no test must not read as a surviving mutant.
 		if (passed === 0) throw new Error('the harness ran no test');
+		complete = true;
 	})
 	.resume();
