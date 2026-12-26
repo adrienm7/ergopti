@@ -127,6 +127,23 @@ local function writer_cases(helpers)
 			helpers.assert_eq(inner, { "e", "f" })
 		end)
 
+		helpers.it("hands a writer its arguments while a binding is published", function()
+			local w = world()
+			local receive, got = w.receive, nil
+			w.receive = function(record)
+				got = got or { w.actor.run("stop", returns, w.snapshot(), "g", "h") }
+				return receive(record)
+			end
+			w.bind()
+			helpers.assert_eq(got, { "g", "h" })
+		end)
+
+		helpers.it("says the budget is spent before an initial observation", function()
+			local w = world()
+			w.bind(1, w.snapshot())
+			helpers.assert_eq(w.refusals, { "Lifecycle receipt budget exhausted" })
+		end)
+
 		helpers.it("takes a writer of the same source for a reentry unless the event is bridged", function()
 			local w = world()
 			w.bind()

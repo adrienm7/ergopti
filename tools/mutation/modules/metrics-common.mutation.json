@@ -805,6 +805,398 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "local _, astral = text:gsub(\"[\\240-\\244]\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the number of replacements is read, not the text"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "word = {}, word_units = 0, overflow = false, generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every read of the word in progress comes after observe(), whose first context discards and resets it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "word = {}, word_units = 0, overflow = false, generation = 0,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every read of the word in progress comes after observe(), whose first context discards and resets it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.generation = state.generation + 1",
+			"original": "state.generation = state.generation + 1",
+			"replacement": "do end",
+			"reason": "discard() also drops the context, so the context comparison already refuses the word"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.generation = state.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "discard() also drops the context, so the context comparison already refuses the word"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.generation = state.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "discard() also drops the context, so the context comparison already refuses the word"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "cp = cp - 0x10000",
+			"original": "cp = cp - 0x10000",
+			"replacement": "do end",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "cp = cp - 0x10000",
+			"original": "-",
+			"replacement": "+",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "append(0xD800 + math.floor(cp / 0x400))",
+			"original": "0xD800",
+			"replacement": "55297",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "append(0xDC00 + cp % 0x400)",
+			"original": "0xDC00",
+			"replacement": "56321",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "return a.count > b.count",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "equal counts have already returned on the line above"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.word, state.word_units, state.overflow = {}, 0, true",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an overflowed word takes no character and no Backspace, and completing it resets the units"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "or type(now_ms) ~= \"number\" or now_ms ~= now_ms or now_ms == math.huge or now_ms < state.last_check_ms",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "an instant equal to the last check is refused by the hourly interval on the next line anyway"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "if not current_authority() then busy = false; return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the history is ended at this point, and the receipt is refused all the same by the check before publication"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "return actual_current(owner, token) and state ~= \"terminal\" and state ~= \"stopped\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a live subscription means the state is neither terminal nor stopped, so this operand never decides"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "local active, busy, retired, retirement_reentered = true, false, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "retired() and detach() assign the reentry flag before they read it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(name:find(\"generation\", 1, true) and integer(value)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no field name starts with \"generation\", so searching from the second byte finds the same ones"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(name:find(\"generation\", 1, true) and integer(value)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"generation\" holds no pattern character, so both searches agree"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "or not name:find(\"generation\", 1, true) and type(value) == \"boolean\", \"Invalid lifecycle writer field\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no field name starts with \"generation\", so searching from the second byte finds the same ones"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "or not name:find(\"generation\", 1, true) and type(value) == \"boolean\", \"Invalid lifecycle writer field\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"generation\" holds no pattern character, so both searches agree"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "for _, name in ipairs({ \"source\", \"event\", \"component\", \"value\" }) do",
+			"original": "\"component\"",
+			"replacement": "\"\"",
+			"reason": "the source is equal by now, and the notification check above fixes the component for each source"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "for _, name in ipairs({ \"source\", \"event\", \"component\", \"value\" }) do",
+			"original": "\"value\"",
+			"replacement": "\"\"",
+			"reason": "the source is equal by now, and the notification check above fixes the value for each source"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if source.source == \"binding\" or source.source == \"initial_snapshot\" or source.source == \"initialization\" or source.source == \"hardware_start\"",
+			"original": "\"binding\"",
+			"replacement": "\"\"",
+			"reason": "a binding is the first receipt of its domain, when no system posture was ever set"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if source.source == \"binding\" or source.source == \"initial_snapshot\" or source.source == \"initialization\" or source.source == \"hardware_start\"",
+			"original": "\"initial_snapshot\"",
+			"replacement": "\"\"",
+			"reason": "the initial observation follows the binding directly, when no system posture was ever set"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if source.source == \"binding\" or source.source == \"initial_snapshot\" or source.source == \"initialization\" or source.source == \"hardware_start\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the two sources that can arrive before any posture was set are affected"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(current(), \"Lifecycle authority changed before facts publication\")",
+			"original": "\"Lifecycle authority changed before facts publication\"",
+			"replacement": "\"\"",
+			"reason": "current() tells its own reason before this assert can"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(current(), \"Lifecycle authority changed after facts publication\")",
+			"original": "\"Lifecycle authority changed after facts publication\"",
+			"replacement": "\"\"",
+			"reason": "current() tells its own reason before this assert can"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.on_refused then",
+			"original": "candidate.on_refused",
+			"replacement": "true",
+			"reason": "calling an absent listener inside pcall does nothing"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return nil end",
+			"original": "not current(candidate)",
+			"replacement": "false",
+			"reason": "every caller asks current() again before it uses the instant"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return false end",
+			"original": "not current(candidate)",
+			"replacement": "false",
+			"reason": "every caller has just found the subscription current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller has just found the subscription current, so this answer is never given"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then return refuse(candidate, \"Lifecycle publication reentered\") end",
+			"original": "candidate.dispatching",
+			"replacement": "false",
+			"reason": "every path to publish() already refused a dispatching subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then return refuse(candidate, \"Lifecycle publication reentered\") end",
+			"original": "refuse(candidate, \"Lifecycle publication reentered\")",
+			"replacement": "nil",
+			"reason": "every path to publish() already refused a dispatching subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then return refuse(candidate, \"Lifecycle publication reentered\") end",
+			"original": "\"Lifecycle publication reentered\"",
+			"replacement": "\"\"",
+			"reason": "every path to publish() already refused a dispatching subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if at == nil or not current(candidate) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "there is no instant only when the subscription is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if at ~= nil and current(candidate) and rawequal(frame, ticket) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an instant is returned only to a current subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, ticket) then",
+			"original": "current(candidate) and rawequal(frame, ticket)",
+			"replacement": "true",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, ticket) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "delivered = publish(candidate, { source = \"initial_snapshot\" }, fields, false, at, true)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "an initial observation is never complete, whatever this flag says"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "candidate.active = false; candidate.lifetime.detach()",
+			"original": "candidate.active = false",
+			"replacement": "do end",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "candidate.active = false; candidate.lifetime.detach()",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "binding.active = false; binding.lifetime.detach(); binding = nil",
+			"original": "binding.active = false",
+			"replacement": "do end",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "binding.active = false; binding.lifetime.detach(); binding = nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if rawequal(frame, ticket) then frame = nil end",
+			"original": "rawequal(frame, ticket)",
+			"replacement": "true",
+			"reason": "nothing can replace this frame while it is held: every other writer is refused"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not pending or pending.manual ~= true or ticket == nil or not rawequal(pending.token, ticket) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a frame without a ticket of its own cannot equal the ticket given, so the last test refuses the same calls"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"original": "candidate.dispatching",
+			"replacement": "false",
+			"reason": "a ticket exists only once begin() returned, and only finish() publishes after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"original": "refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"replacement": "do end",
+			"reason": "a ticket exists only once begin() returned, and only finish() publishes after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"original": "\"Lifecycle asynchronous completion reentered\"",
+			"replacement": "\"\"",
+			"reason": "a ticket exists only once begin() returned, and only finish() publishes after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if at ~= nil and current(candidate) and rawequal(frame, pending) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an instant is returned only to a current subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, pending) then",
+			"original": "current(candidate) and rawequal(frame, pending)",
+			"replacement": "true",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, pending) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if rawequal(frame, pending) then frame = nil end",
+			"original": "rawequal(frame, pending)",
+			"replacement": "true",
+			"reason": "nothing can replace this frame while it is held: every other writer is refused"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "assert(candidate.lifetime.leave(pending.subscription_frame), \"Async subscription frame was already retired\")",
+			"original": "\"Async subscription frame was already retired\"",
+			"replacement": "\"\"",
+			"reason": "the frame entered by begin() is left here only, once"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "return execute(source, writer, snapshot, false, ...)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "with no subscription the writer is called directly, bridged or not"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "return execute(source, writer, snapshot, true, ...)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "with no subscription the writer is called directly, bridged or not"
 		}
 	]
 }

@@ -417,12 +417,14 @@ local function after_the_end_cases(helpers)
 		helpers.it("ends when the source withdraws before the lease is read", function()
 			local w = world()
 			local calls = 0
+			local reads = 0
 			w.ports.current = function() calls = calls + 1 return calls ~= 2 end
+			w.ports.lease_identity = function() reads = reads + 1 return w.lease end
 			w.policy = Policy.new(w.owner, w.ports)
 			w.begin()
 			calls = 0
 			helpers.assert_eq(w.policy.captured(w.owner, w.request, w.lease), false)
-			helpers.assert_eq(w.state(), "terminal")
+			helpers.assert_eq({ w.state(), reads }, { "terminal", 0 })
 		end)
 	end)
 end

@@ -111,6 +111,22 @@ local function word_cases(helpers)
 			helpers.assert_eq(counted(state, "abcd"), 2)
 		end)
 
+		helpers.it("goes on over a key that neither ends nor discards it", function()
+			local state = finished("abcd")
+			Roi.key(state, "Shift", context(), unknown)
+			type_text(state, "ef ")
+			helpers.assert_eq(state.words, { abcdef = 1 })
+		end)
+
+		helpers.it("counts nothing when its lease was renewed while the trigger was looked up", function()
+			local state = Roi.new(0, true)
+			Roi.text(state, "abcd ", context(), function()
+				Roi.observe(state, context())
+				return false
+			end)
+			helpers.assert_eq(state.words, {})
+		end)
+
 		helpers.it("is dropped by an expansion and by the end of a session", function()
 			local state = finished("abcd")
 			Roi.hotstring(state, "x", "y", false, 1, "App", WHEN)
@@ -133,6 +149,7 @@ local function word_cases(helpers)
 			local bmp, astral = "\239\191\191", "\240\144\128\128"
 			helpers.assert_eq(counted(finished(string.rep("a", 63) .. bmp .. " "), string.rep("a", 63) .. bmp), 1)
 			helpers.assert_eq(counted(finished(astral .. astral .. " "), astral .. astral), 1, "four units")
+			helpers.assert_eq(finished(string.rep("a", 65) .. " ").words, {}, "one unit too long")
 			for _, long in ipairs({ string.rep("a", 63) .. astral, string.rep("a", 65) }) do
 				local state = finished(long .. "tail")
 				helpers.assert_eq(#state.word, 0, "nothing of it is retained")
@@ -159,7 +176,9 @@ end
 local function prune_cases(helpers)
 	local UTF16_ASCENDING = {
 		"zz\195\191z", "zz\196\129z",
+		"\228\183\191aaa", "\228\184\128aaa", "\228\185\142aaa",
 		"\237\159\191\238\128\128aa", "\240\144\128\128aa", "\240\144\143\191aa", "\240\144\144\168aa",
+		"\240\144\159\191aa", "\240\144\160\128aa", "\240\144\160\130aa",
 		"\244\143\191\191aa", "\238\128\128aaa", "\239\189\129aaa",
 	}
 
@@ -207,6 +226,13 @@ local function halflife_cases(helpers)
 			state = used()
 			Roi.tick(state, 30 * DAY + DAY / 4, "App", WHEN)
 			helpers.assert_eq(events(state)[1].days_since_use, 30.3)
+		end)
+
+		helpers.it("counts the days from the use, not from the start", function()
+			local state = Roi.new(0, true)
+			Roi.hotstring(state, "brb", "be right back", false, 10 * DAY, "App", WHEN)
+			Roi.tick(state, 30 * DAY, "App", WHEN)
+			helpers.assert_eq(events(state), {}, "twenty days only")
 		end)
 
 		helpers.it("looks once an hour, at a dated and monotonic time", function()
