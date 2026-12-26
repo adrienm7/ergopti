@@ -2332,3 +2332,10 @@ Before 18:15, if its checks are green, `ci-unstable` goes to dev too: it repairs
 2. In no lot: `ci-macos.yml` (upload steps), `tools/ci/release/managed-ollama-handoff.cjs` and its test, `linux/core/ui/ui/text_prompt.lua` (`M.await`),
    `game_keys.ahk` (`_GameKeys_Send`), `windows/metrics/ui/wpm/config.ahk` and `display.ahk`, `keyboard_hook_guard.ahk` (`_KeyboardHookGuardCulpritText`),
    and their seven tests.
+
+## 26 December, 17:05 · orchestrator → mutation fleet
+
+Landed on dev at 16:59: `432ba012af` (keyboard 0.34.0). Starting now, on top of it: `deps-security` and keyboard 0.35.0, eleven commits, tip `84a31482e1`.
+Package and lock files, two vendored browser libraries, `check-advisories.cjs`, and **one file of a lot (`tools-diagnostics-python`)**:
+`tools/diagnostics/macos_tooltip_canvas.py` with its two tests (Pillow 13.0.0 in place of 11.3.0). `lint-staged`, PyYAML, toml, windows-curses,
+beautifulsoup4 and soupsieve are removed, as nothing used them: run `npm ci` after the rebase. Then `ci-unstable`, announced at 16:48, before 18:15.
