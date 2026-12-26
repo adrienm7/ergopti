@@ -179,8 +179,7 @@ _THRO_WaitsAgainWhileTheKeyIsDown() {
 	}
 	try {
 		SendEvent("{Blind}{XButton2 down}")
-		Sleep(20)
-		if !GetKeyState("XButton2", "P")
+		if !KeyWait("XButton2", "D T1")
 			TestNotExecuted("This host does not count an injected mouse button as physically down: run it under Wine.")
 		_TapHoldRollWaitUp("XButton2", Answer)
 	} finally SendEvent("{Blind}{XButton2 up}")
