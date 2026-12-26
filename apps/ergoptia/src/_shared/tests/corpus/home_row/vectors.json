@@ -172,6 +172,38 @@
 			]
 		},
 		{
+			"id": "same_hand_under_a_held_modifier_left",
+			"description": "Without the opposite hand rule, a key of the same hand (the left one) struck under a modifier already down is its shortcut, every time.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyD", 300, ""],
+				["up KeyD", 340, "KeyD -KeyD"],
+				["down KeyD", 400, "KeyD"],
+				["up KeyD", 440, "-KeyD"],
+				["up KeyF", 500, "-ctrl"]
+			]
+		},
+		{
+			"id": "same_hand_under_a_held_modifier_right",
+			"description": "Without the opposite hand rule, a key of the same hand (the right one) struck under a modifier already down is its shortcut, every time.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyJ", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyK", 300, ""],
+				["up KeyK", 340, "KeyK -KeyK"],
+				["down KeyK", 400, "KeyK"],
+				["up KeyK", 440, "-KeyK"],
+				["up KeyJ", 500, "-ctrl"]
+			]
+		},
+		{
 			"id": "typing_never_waits",
 			"description": "A letter struck soon after another letter is a letter at its key-down, and can be held to repeat.",
 			"steps": [
