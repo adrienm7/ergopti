@@ -92,7 +92,9 @@ helpers.describe("personal prefix mappings", function()
 		helpers.assert_eq(rows(mappings, "phoneprefixes"),
 			{ Defaults.info.phone_number:sub(1, 2) .. "*>" .. Defaults.info.phone_number })
 	end)
+end)
 
+helpers.describe("personal prefix mappings: triggers and families", function()
 	helpers.it("keeps the first of two values sharing a trigger", function()
 		local found = rows(Prefix.build({ phone_number = "061234", phone_number_clean = "06123 4" }, nil, "*"),
 			"phoneprefixes")

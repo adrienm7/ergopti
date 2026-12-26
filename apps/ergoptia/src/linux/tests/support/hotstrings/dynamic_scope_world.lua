@@ -8,6 +8,8 @@
 --- one refusal at a time can be injected.
 --- ==============================================================================
 
+local Files = require("tests.support.hotstrings.files")
+
 local M = {}
 
 --- The families of the manifest, written out rather than read from the planner.
@@ -21,21 +23,8 @@ function M.owned_paths()
 	return paths
 end
 
---- Reads a whole file, or nil.
-function M.read(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local content = handle:read("*a")
-	handle:close()
-	return content
-end
-
---- Writes a whole file.
-function M.write(path, content)
-	local handle = assert(io.open(path, "wb"))
-	handle:write(content)
-	handle:close()
-end
+M.read = Files.read
+M.write = Files.write
 
 --- Builds the recording owners.
 --- @param world table Switches read at call time; gets `calls`.

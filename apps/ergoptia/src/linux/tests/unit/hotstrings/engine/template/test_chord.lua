@@ -25,11 +25,15 @@ local NAMED = {
 }
 
 -- name -> { character the layout is asked for, its US position }
-local CHARACTERS = {
-	minus = { "-", 12 }, equal = { "=", 13 }, bracket_left = { "[", 26 }, bracket_right = { "]", 27 },
-	semicolon = { ";", 39 }, quote = { "'", 40 }, backquote = { "`", 41 }, backslash = { "\\", 43 },
-	comma = { ",", 51 }, period = { ".", 52 }, slash = { "/", 53 },
-}
+local CHARACTERS = {}
+-- The marks of the registry: name, character, US position.
+for _, mark in ipairs({
+	{ "minus", "-", 12 }, { "equal", "=", 13 }, { "bracket_left", "[", 26 }, { "bracket_right", "]", 27 },
+	{ "semicolon", ";", 39 }, { "quote", "'", 40 }, { "backquote", "`", 41 }, { "backslash", "\\", 43 },
+	{ "comma", ",", 51 }, { "period", ".", 52 }, { "slash", "/", 53 },
+}) do
+	CHARACTERS[mark[1]] = { mark[2], mark[3] }
+end
 for _, row in ipairs({ { "qwertyuiop", { 16, 17, 18, 19, 20, 21, 22, 23, 24, 25 } },
 	{ "asdfghjkl", { 30, 31, 32, 33, 34, 35, 36, 37, 38 } }, { "zxcvbnm", { 44, 45, 46, 47, 48, 49, 50 } },
 	{ "1234567890", { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 } } }) do

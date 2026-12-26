@@ -36,11 +36,26 @@ local function read_config()
 end
 
 --- Runs body over a fresh owner and the given config.toml, then restores it.
+--- body receives the owner and what it logged, one « level message » per line.
 local function with_owner(text, body)
 	local before = read_config()
 	if text == nil then os.remove(config_path()) else write_config(text) end
+	local logs = {}
+	local logger = helpers.make_logger_stub()
+	for _, level in ipairs({ "warn", "error" }) do
+		logger[level] = function(source, format, ...)
+			logs[#logs + 1] = level .. " " .. source .. " " .. format:format(...)
+		end
+	end
+	local shim = package.loaded["core.logger.engine.shim"]
+	package.loaded["core.logger.engine.shim"] = logger
+	-- A private reporter: an outdated entry is named once per run otherwise.
+	local reporter = package.loaded["settings.engine.migration.outdated"]
+	package.loaded["settings.engine.migration.outdated"] = nil
 	local owner = helpers.fresh_module("hotstrings.engine.catalogue.language_settings")
-	local ok, problem = pcall(body, owner)
+	package.loaded["core.logger.engine.shim"] = shim
+	package.loaded["settings.engine.migration.outdated"] = reporter
+	local ok, problem = pcall(body, owner, function() return table.concat(logs, "\n") end)
 	owner._reset_for_tests()
 	if before == nil then os.remove(config_path()) else write_config(before) end
 	if not ok then error(problem, 0) end
@@ -108,7 +123,9 @@ helpers.describe("typed languages (linux-language-settings)", function()
 			helpers.assert_true(not AppGate.blocks(BUNDLED))
 		end)
 	end)
+end)
 
+helpers.describe("typed languages: applications and entries (linux-language-settings)", function()
 	helpers.it("refuses a list of applications that is none", function()
 		with_owner("", function(owner)
 			for _, list in ipairs({ "gimp", { "" }, { 4 }, { name = "gimp" }, { "gimp", x = "y" } }) do
@@ -174,6 +191,78 @@ helpers.describe("typed languages (linux-language-settings)", function()
 			table.sort(marked)
 			helpers.assert_eq(table.concat(marked, ","),
 				"disabled_apps,disabled_entries,typed_languages,typed_languages_apps")
+		end)
+	end)
+end)
+
+local TAG = " hotstrings.language_settings "
+
+helpers.describe("what the owner of the typed languages says (linux-language-settings)", function()
+	helpers.it("names every refused choice", function()
+		with_owner("", function(owner, logs)
+			helpers.assert_true(owner.refresh())
+			helpers.assert_eq(logs(), "")
+			owner.toggle_language("klingon")
+			owner.set_languages({ "klingon" })
+			owner.set_app_languages("slack", { "klingon" })
+			owner.set_entry_disabled("btw", true)
+			owner.set_disabled_apps({ "" })
+			owner.set_personal_only_apps({ "" })
+			local said = logs()
+			for _, part in ipairs({ "Unknown typed language 'klingon'", "Typed languages refused: ",
+				"Typed languages refused for an application: ", "Disabled entry refused: ",
+				"Applications without hotstrings refused", "Applications with personal hotstrings only refused" }) do
+				helpers.assert_contains(said, "warn" .. TAG .. part, part)
+			end
+		end)
+	end)
+
+	helpers.it("accepts a folder with no file yet, and says why a file is unusable", function()
+		with_owner(nil, function(owner, logs)
+			helpers.assert_true(owner.refresh())
+			helpers.assert_eq(logs(), "")
+			assert(os.execute("mkdir -p '" .. config_path() .. "'"))
+			helpers.assert_true(not owner.refresh())
+			os.execute("rmdir '" .. config_path() .. "'")
+			helpers.assert_contains(logs(), "hotstring language configuration is unreadable: ")
+		end)
+		with_owner("[hotstrings\n", function(owner, logs)
+			owner.current()
+			helpers.assert_contains(logs(), "error" .. TAG .. "Hotstring language configuration refresh refused: ")
+			helpers.assert_contains(logs(), "hotstring language configuration is malformed")
+			helpers.assert_contains(logs(), "nothing is excluded until a refresh succeeds")
+		end)
+	end)
+
+	helpers.it("reports each value it cannot use and leaves it unmarked", function()
+		with_owner("", function(owner, logs)
+			local marked = {}
+			owner.mark_config_reads({ hotstrings = { typed_languages = { "klingon" }, disabled_apps = { "" } } },
+				function(_, leaf) marked[#marked + 1] = leaf end)
+			helpers.assert_eq(#marked, 0)
+			helpers.assert_contains(logs(), "typed_languages")
+			helpers.assert_contains(logs(), "disabled_apps")
+			helpers.assert_contains(logs(), "the value is not a list of applications")
+			owner.mark_config_reads({ hotstrings = "off" }, function(_, leaf) marked[#marked + 1] = leaf end)
+			helpers.assert_eq(#marked, 0)
+			helpers.assert_contains(logs(), "hotstrings")
+		end)
+	end)
+
+	helpers.it("forgets the cached choices, the application and the gate between cases", function()
+		with_owner("", function(owner)
+			owner._adopt_for_tests({ languages = { "en" }, apps = {}, disabled_apps = {},
+				personal_only_apps = { "vim" }, disabled_set = {} })
+			helpers.assert_true(AppGate.blocks(BUNDLED))
+			owner.follow_focus("vim")
+			owner.note_fired({ group = "magic_key", section = "words", source_trigger = "btw" })
+			owner._reset_for_tests()
+			helpers.assert_nil(owner.current_app())
+			helpers.assert_nil(owner.last_entry())
+			helpers.assert_true(not owner.personal_only())
+			helpers.assert_true(not AppGate.blocks(BUNDLED))
+			helpers.assert_true(not AppGate.blocks({ category = "magic_key" }))
+			helpers.assert_eq(#owner.current().languages, 0, "the file is read again")
 		end)
 	end)
 end)

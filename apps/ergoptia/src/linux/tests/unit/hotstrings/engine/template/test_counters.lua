@@ -110,7 +110,9 @@ helpers.describe("template counters file (hotstring-templates)", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("template counters commit (hotstring-templates)", function()
 	helpers.it("refuses an unreadable file and gives the system's detail (hotstring-templates)", function()
 		local original = FileSystem.read_with_status
 		FileSystem.read_with_status = function() return nil, "error", "permission denied" end

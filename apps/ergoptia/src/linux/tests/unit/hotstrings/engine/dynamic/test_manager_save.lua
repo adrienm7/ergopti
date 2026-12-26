@@ -96,7 +96,9 @@ helpers.describe("personal information editing", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("personal information saving", function()
 	helpers.it("writes the edited fields, refreshes the rules and hands the next receipt", function()
 		ready(function(manager, world)
 			local values = { first_name = "Grace", zip = "2", bic = "C", city = "Nice", iban = "J", last_name = "H" }
@@ -148,7 +150,9 @@ helpers.describe("personal information editing", function()
 			helpers.assert_eq(World.read(world.path), FILE)
 		end)
 	end)
+end)
 
+helpers.describe("personal information admission", function()
 	helpers.it("writes nothing from a receipt it did not give or that a restart outdated", function()
 		for _, key in ipairs({ "*", "+" }) do
 			ready(function(manager, world)
@@ -213,7 +217,9 @@ helpers.describe("personal information editing", function()
 			helpers.assert_eq({ committed, type(receipt) }, { true, "table" })
 		end)
 	end)
+end)
 
+helpers.describe("personal information after the commit", function()
 	helpers.it("gives no next receipt for bytes it did not commit", function()
 		ready(function(manager, world)
 			local batch = Writer.batch_write

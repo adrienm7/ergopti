@@ -171,7 +171,9 @@ helpers.describe("template runner over the real sinks (hotstring-templates)", fu
 			end
 		end)
 	end)
+end)
 
+helpers.describe("template runner desktop operations and waits (hotstring-templates)", function()
 	helpers.it("shows a notice, rings, opens and runs through the desktop (hotstring-templates)", function()
 		with_runner(function(Runner, world)
 			world.workflow_ok = true

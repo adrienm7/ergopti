@@ -91,7 +91,9 @@ helpers.describe("template executor boundaries (hotstring-templates)", function(
 		helpers.assert_eq(result.finished, { { ok = false, reason = "focus", index = 2 } })
 		helpers.assert_eq(Seams.level(result.lines, "error"), { "Template operation 2 failed: focus." })
 	end)
+end)
 
+helpers.describe("template executor failures and waits (hotstring-templates)", function()
 	helpers.it("names each operation that could not be done (hotstring-templates)", function()
 		local cases = {
 			{ { key = "ctrl+x" }, { chord = function() error("x") end }, "key ctrl+x cannot be pressed" },

@@ -88,7 +88,9 @@ helpers.describe("dynamic master switch", function()
 			helpers.assert_eq({ manager.refresh() }, { false, "builtin-unavailable" })
 		end)
 	end)
+end)
 
+helpers.describe("dynamic master switch: programmable runtime", function()
 	helpers.it("refuses a refresh while programmable work cannot be cancelled", function()
 		World.ready({}, function(manager, world)
 			world.prefs[World.MASTER] = false
@@ -212,7 +214,9 @@ helpers.describe("dynamic families and menu data", function()
 		World.ready({ personal = PERSONAL, modules = { ["hotstrings.engine.dynamic.prefix_rules"] = false } },
 			function(manager) helpers.assert_eq(manager.active_count(), 5) end)
 	end)
+end)
 
+helpers.describe("dynamic menu data and prefixes", function()
 	helpers.it("lists the families with their switch, today's label and their count", function()
 		local today = Engine.today_date_strings
 		Engine.today_date_strings = function() return { long_fr = "lundi 1%2", fr = "01/02", iso = 7 } end

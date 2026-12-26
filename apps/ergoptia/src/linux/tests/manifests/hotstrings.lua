@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.hotstrings.engine.expander.test_game_chat_capture_flow",
 	"tests.unit.hotstrings.engine.catalogue.test_language_settings_owner",
 	"tests.unit.hotstrings.engine.template.test_chord",
 	"tests.unit.hotstrings.engine.template.test_counters",

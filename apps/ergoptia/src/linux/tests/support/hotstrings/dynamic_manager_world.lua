@@ -8,6 +8,7 @@
 --- The shared rule engine, the manifest and the case tables are the real ones.
 --- ==============================================================================
 
+local Files = require("tests.support.hotstrings.files")
 local Seams = require("tests.support.hotstrings.seams")
 
 local M = {}
@@ -96,21 +97,8 @@ local function injector(world)
 	}
 end
 
---- Reads a whole file, or nil.
-function M.read(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local content = handle:read("*a")
-	handle:close()
-	return content
-end
-
---- Writes a whole file.
-function M.write(path, content)
-	local handle = assert(io.open(path, "wb"))
-	handle:write(content)
-	handle:close()
-end
+M.read = Files.read
+M.write = Files.write
 
 --- Runs `body(manager, world)` with a freshly loaded manager.
 --- @param options table|nil World switches, set before the module loads; `modules`

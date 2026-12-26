@@ -145,7 +145,9 @@ helpers.describe("template runner inputs (hotstring-templates)", function()
 		helpers.assert_eq(env.counter("c"), 5)
 		os.remove(path)
 	end)
+end)
 
+helpers.describe("template runner choices and draws (hotstring-templates)", function()
 	helpers.it("shows each result at the caret, where the list was asked to open (hotstring-templates)", function()
 		local world = { injected = {} }
 		local deps = seams(world)

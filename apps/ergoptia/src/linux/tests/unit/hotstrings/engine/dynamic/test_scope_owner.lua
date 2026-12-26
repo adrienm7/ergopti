@@ -110,7 +110,9 @@ helpers.describe("dynamic bulk selection owner", function()
 			helpers.assert_eq(World.count(world, "adopt"), 0)
 		end)
 	end)
+end)
 
+helpers.describe("dynamic bulk selection refusals", function()
 	helpers.it("takes only a boolean posture, before taking any lease", function()
 		local world = {}
 		with_owner(world, function(owner)
@@ -183,7 +185,9 @@ helpers.describe("dynamic bulk selection owner", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("dynamic bulk selection restoration", function()
 	helpers.it("names a family or a master nobody owns", function()
 		local function without(path)
 			local paths = {}
@@ -255,7 +259,9 @@ helpers.describe("dynamic bulk selection owner", function()
 			helpers.assert_eq(World.first(world, "config.restore")[3], { "config" })
 		end)
 	end)
+end)
 
+helpers.describe("dynamic bulk selection undo and leases", function()
 	helpers.it("undoes the last selection, once", function()
 		local world = {}
 		with_owner(world, function(owner, path)

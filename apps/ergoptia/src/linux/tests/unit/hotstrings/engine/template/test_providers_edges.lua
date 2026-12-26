@@ -97,7 +97,9 @@ helpers.describe("template provider boundaries (hotstring-templates)", function(
 		helpers.assert_eq(fetch("title", nil, { focused = function() return {} end }), { reason = "unavailable" })
 		helpers.assert_eq(fetch("app", nil, { focused = function() return { appId = 3 } end }), { reason = "unavailable" })
 	end)
+end)
 
+helpers.describe("template provider sources and deadline (hotstring-templates)", function()
 	helpers.it("hands each selection source what it needs (hotstring-templates)", function()
 		local emit, sleep, asked, got = function() end, function() end, nil, nil
 		local entry = fetch("selection", nil, {

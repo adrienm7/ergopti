@@ -110,7 +110,9 @@ helpers.describe("dynamic expansion on the magic key", function()
 			helpers.assert_eq((trigger(manager, world, " td*", { at_start = false })), true)
 		end)
 	end)
+end)
 
+helpers.describe("dynamic expansion refusals", function()
 	helpers.it("leaves a late magic key alone, without trying the user's rules", function()
 		World.ready({ user_accepts = true }, function(manager, world)
 			world.late = true
@@ -173,7 +175,9 @@ helpers.describe("dynamic expansion on the magic key", function()
 			helpers.assert_eq(world.injected, {})
 		end)
 	end)
+end)
 
+helpers.describe("dynamic ownership, claims and preview", function()
 	helpers.it("types only the user's own data where only their hotstrings run", function()
 		World.ready({}, function(manager, world)
 			local personal_only = LanguageSettings.personal_only
