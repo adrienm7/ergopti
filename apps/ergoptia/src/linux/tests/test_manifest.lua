@@ -38,6 +38,7 @@ local MODULES = {
 	"tests.unit.core.ui.editors.test_close_successor",
 	"tests.unit.core.ui.editors.test_vision_parameter_prompt",
 	"tests.unit.platform.input.keyboard_hook.test_modal_error_outcome",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_mask_key_callbacks",
 	"tests.unit.ai.engine.agent.test_file_receipts",
 	"tests.unit.updater.ui.downloads.test_model_browser_inventory_owner",
 	"tests.unit.shortcuts.text_actions.test_wrap_output_owner",

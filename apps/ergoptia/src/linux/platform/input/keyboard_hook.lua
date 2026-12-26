@@ -1930,6 +1930,14 @@ local function _dispatch_post_remap(ev, source)
 		_xkb_answered()
 	end
 
+	-- The F24 the home row and the tap-hold engine tap before a lone Alt or Super
+	-- goes up is for the desktop alone. Told of it, the statistics counted a key
+	-- nobody pressed, its hold, and a shortcut with the modifier still down.
+	if ev.remapped and not ev.original_owner and ev.code == EvdevCodes.KEY_F24 then
+		_forward_raw(ev, source)
+		return
+	end
+
 	-- Publish physical identity before any interpretation branch can return.
 	-- Down and up are both exposed so consumers can choose their metric; repeat is
 	-- not a new physical transition. This includes modifiers and CapsLock.
