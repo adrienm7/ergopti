@@ -89,6 +89,21 @@ test('a folder that is a module mount already is not moved again', (t) => {
 	}
 });
 
+test('a prepared edit of a file the move writes waits for it', (t) => {
+	const edits = [
+		{ file: `${PKG}/package.json`, replace: [['0.0.0', '1.0.0']] },
+		{ file: 'docs/guide.md', replace: [[`${PKG}/src`, 'there']] },
+		// The second replacement reads what the first one wrote.
+		{ file: '{tools.test}/reader.cjs', replace: [['read(', 'load(']] },
+		{ file: '{tools.test}/reader.cjs', replace: [['load(', 'open(']] }
+	];
+	const repo = world(t, { moved: move({ edits }) });
+	const run = repo.run(SCRIPT, [PREPARED, '--apply']);
+	assert.equal(run.status, 0, run.stderr + run.stdout);
+	assert.equal(repo.json(`${PKG}/package.json`).version, '1.0.0');
+	assert.match(repo.read('tools/test/reader.cjs'), /^open\(/);
+});
+
 test('a plan the mounts could not serve is refused', (t) => {
 	refused(t, exactly(`${ENGINE}/x.tmp: no move rule takes it.`), {
 		moved: move({
@@ -107,6 +122,23 @@ test('a plan the mounts could not serve is refused', (t) => {
 	merged.moves.push({ from: 'kept.md', to: 'catalog/common/kept.md' });
 	refused(t, exactly(`kept.md would also be served in ${SHARED}/feature/data: move it beside.`), {
 		moved: merged
+	});
+});
+
+test('a prepared edit whose text is gone refuses the move before anything moves', (t) => {
+	for (const file of ['{tools.test}/reader.cjs', `${PKG}/src/windows/engine/x.ahk`]) {
+		const moved = move({ edits: [{ file, replace: [['gone text', 'new']] }] });
+		const named = file.replace('{tools.test}', 'tools/test');
+		refused(t, exactly(`${named}: « gone text » is not there any more.`), { moved });
+	}
+});
+
+test('a list the move must enter and cannot find refuses it before anything moves', (t) => {
+	refused(t, exactly('competitors.cjs: no INTERNAL_MODULES list.'), {
+		more: { 'tools/lib/site/competitors/competitors.cjs': '// empty\n' }
+	});
+	refused(t, exactly('the contributor form lists no module.'), {
+		more: { '.github/ISSUE_TEMPLATE/contributor_task.yml': 'body:\n' }
 	});
 });
 
