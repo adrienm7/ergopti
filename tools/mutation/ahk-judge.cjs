@@ -13,8 +13,9 @@
  *    mutant never meets the others.
  * 2. A test some child script of which loads the source counts as evaluating every
  *    slot: a child has a memory of its own.
- * 3. The quick tests of a mutant run before the slow ones, those that start a child
- *    process above all: running them all costs less than one of the others.
+ * 3. The tests of a mutant run by pace: the quick ones, then those of a few seconds,
+ *    then the long ones, the cheapest first. All the quick ones cost less than one of
+ *    the others, and a long test never runs early because it killed once.
  * ==============================================================================
  */
 
@@ -27,7 +28,7 @@ const START = '\nRunTests()';
 const QUOTED_FAULT = 300;
 
 /**
- * The runner's own code. It reads « tries, quick or not, file, test » lines and « number, slot,
+ * The runner's own code. It reads « tries, pace, file, test » lines and « number, slot,
  * test ordinals » lines, and writes « number, state » lines.
  */
 const JUDGE = `
@@ -95,20 +96,22 @@ MutationTests() {
 	Tests := []
 	for Line in StrSplit(FileRead(EnvGet("ERGOPTI_MUTATION_TESTS"), "UTF-8"), "\`n")
 		if Line != ""
-			Tests.Push({ tries: Integer(SubStr(Line, 1, 1)), quick: Integer(SubStr(Line, 3, 1)), entry: ByName.Get(SubStr(Line, 5), 0) })
+			Tests.Push({ tries: Integer(SubStr(Line, 1, 1)), pace: Integer(SubStr(Line, 3, 1)), entry: ByName.Get(SubStr(Line, 5), 0) })
 	return Tests
 }
-; The tests of a mutant: the quick ones, then the others, and in each half those that
-; killed another mutant lately first.
+; The tests of a mutant, pace by pace. Among those of one pace, the tests that killed
+; another mutant lately come first, except the long ones: these keep the order of their cost.
 MutationOrder(Tests, Ordinals, Killers) {
 	Own := Map(), Order := []
 	for Ordinal in Ordinals
 		Own[Ordinal] := true
-	for Quick in [1, 0]
-		for List in [Killers, Ordinals]
+	loop 3 {
+		Pace := A_Index
+		for List in Pace == 3 ? [Ordinals] : [Killers, Ordinals]
 			for Ordinal in List
-				if Own.Has(Ordinal) && Tests[Integer(Ordinal)].quick == Quick
+				if Own.Has(Ordinal) && Tests[Integer(Ordinal)].pace == Pace
 					Order.Push(Ordinal), Own.Delete(Ordinal)
+	}
 	return Order
 }
 ; Whether a test can say something of a slot. It is first tried here.
@@ -143,7 +146,7 @@ MutationJudge() {
 			if !MutationAsks(Tests, Integer(Ordinal), Slot)
 				continue
 			Entry := Tests[Integer(Ordinal)].entry
-			if !Tests[Integer(Ordinal)].quick
+			if Tests[Integer(Ordinal)].pace > 1
 				MutationTell(Number . "\`trunning\`t" . Ordinal)
 			MutationSet(Number)
 			Red := !MutationPasses(Entry)
