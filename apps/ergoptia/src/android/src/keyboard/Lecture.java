@@ -18,7 +18,7 @@ final class Lecture implements TextToSpeech.OnInitListener {
 	private final Host host;
 	private TextToSpeech t;
 	private String engine, waiting;
-	private boolean ready;
+	private boolean ready, failed;
 
 	Lecture(Context c, Host host) {
 		this.c = c;
@@ -41,7 +41,10 @@ final class Lecture implements TextToSpeech.OnInitListener {
 			stop();
 			waiting = text;
 			engine = e;
+			failed = false;
 			t = new TextToSpeech(c, this, e.isEmpty() ? null : e);
+			// Without any engine, the answer comes before the line above ends.
+			if (failed) stop();
 		} else if (ready) speak();
 	}
 
@@ -64,6 +67,7 @@ final class Lecture implements TextToSpeech.OnInitListener {
 	public void onInit(int status) {
 		if (status != TextToSpeech.SUCCESS || t == null) {
 			stop();
+			failed = true;
 			host.said("Ce moteur de lecture ne répond pas");
 			return;
 		}
