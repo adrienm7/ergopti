@@ -1,0 +1,240 @@
+package keyboard;
+
+import android.content.Context;
+import android.os.Handler;
+import ergopti.dictionary.KeyNeighbours;
+import ergopti.dictionary.Letters;
+import ergopti.dictionary.Rules;
+import ergopti.dictionary.UserWords;
+import ergopti.dictionary.Vocabulary;
+import ergopti.dictionary.WordEngine;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * The words the keyboard expects: which come next, which letter follows, and what a finished word should have been. The
+ * decisions are those of the shared dictionary engine; this class loads it off the main thread, and remembers where the
+ * fingers fell on the word being typed.
+ */
+final class Predictor {
+
+	/** How much the engine dares, from the most careful. */
+	static final String BOLD = "wordsBold";
+	static final String[] BOLDS = { "quiet", "normal", "eager" },
+		BOLD_NAMES = { "Prudent : seulement les évidences", "Normal", "Audacieux : corrige et propose plus" };
+	private static final String[][] LANGUAGES = {
+		{ "fr", "french", "1" },
+		{ "en", "english", "" },
+	};
+	private static final int LONGEST = 40;
+
+	private final Context c;
+	private volatile WordEngine engine;
+	private Letters letters;
+	private boolean french;
+	private Rules rules;
+	private UserWords user;
+	private List<String> elisions = new ArrayList<String>();
+	private KeyNeighbours keys = new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList());
+	/** The letters just typed on the keys, and where each finger fell, x then y, in key widths. */
+	private final StringBuilder touched = new StringBuilder();
+	private final List<float[]> touches = new ArrayList<float[]>();
+
+	Predictor(Context c) {
+		this.c = c;
+	}
+
+	/** Reads the dictionaries of the languages the user writes, then tells `then` on the main thread. */
+	void load(final Learned learned, final Runnable then) {
+		final String known = learned.memory();
+		new Thread("words") {
+			@Override
+			public void run() {
+				try {
+					read(known);
+				} catch (IOException e) {
+					throw new IllegalStateException("words", e);
+				}
+				new Handler(c.getMainLooper()).post(then);
+			}
+		}.start();
+	}
+
+	private void read(String known) throws IOException {
+		Letters l = new Letters(Store.asset(c, "words/charset.txt"));
+		Rules r = new Rules(Store.asset(c, "words/context.toml"));
+		UserWords u = new UserWords(l, r);
+		List<Vocabulary> offered = new ArrayList<Vocabulary>(),
+			every = new ArrayList<Vocabulary>();
+		List<String> cut = new ArrayList<String>();
+		for (String[] g : LANGUAGES) {
+			// A language that is off still says which words exist, so that none of them is called a mistake.
+			Vocabulary v = new Vocabulary(
+				Store.bytes(c, "words/" + g[0] + ".txt"),
+				Store.bytes(c, "words/" + g[0] + "-context.txt"),
+				l
+			);
+			every.add(v);
+			if (!Store.prefs(c).getBoolean("words_" + g[0], !g[2].isEmpty())) continue;
+			offered.add(v);
+			Collections.addAll(cut, r.elisions(g[0]));
+		}
+		u.load(known);
+		synchronized (this) {
+			letters = l;
+			rules = r;
+			user = u;
+			elisions = cut;
+			french = Store.prefs(c).getBoolean("words_fr", true);
+			engine = new WordEngine(l, r, offered, every, keys, u);
+		}
+	}
+
+	boolean ready() {
+		return engine != null;
+	}
+
+	/** The keys as they stand now, in key widths. */
+	synchronized void keys(List<KeyNeighbours.Key> drawn) {
+		keys = new KeyNeighbours(drawn);
+		if (engine != null) engine.setNeighbours(keys);
+	}
+
+	private ergopti.dictionary.Context context(String before) {
+		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
+	}
+
+	private Rules.Strength strength() {
+		String s = Store.prefs(c).getString(BOLD, BOLDS[1]);
+		return s.equals(BOLDS[0])
+			? Rules.Strength.QUIET
+			: s.equals(BOLDS[2])
+				? Rules.Strength.EAGER
+				: Rules.Strength.NORMAL;
+	}
+
+	/** The word being typed at the end of a text, without « l’ » or « qu’ ». */
+	String word(String before) {
+		if (engine == null) return "";
+		int n = context(before).typed.length(),
+			i = before.length();
+		while (n > 0) n -= apart(before.substring(--i, i + 1)).length();
+		return before.substring(i);
+	}
+
+	/** Whether the next word starts a sentence, so that its capital is not its own. */
+	boolean starts(String before) {
+		return engine != null && context(before).startsSentence();
+	}
+
+	/** Whether a word exists, in a language or for this user. */
+	boolean knows(String word) {
+		String l = engine == null ? null : letters.toLower(word);
+		return l != null && engine.knows(l);
+	}
+
+	/** The likeliest words: the next one after a space, else the ends of the one being typed. */
+	List<String> suggest(String before) {
+		List<String> r = new ArrayList<String>();
+		if (engine == null) return r;
+		boolean ligature = ligated(word(before));
+		for (WordEngine.Suggestion s : engine.suggest(context(before), strength())) {
+			String w = mark(s.text, before);
+			if (!ligature || ligated(w)) r.add(w);
+		}
+		return r;
+	}
+
+	private static boolean ligated(String word) {
+		return word.toLowerCase(Locale.ROOT).indexOf('œ') >= 0;
+	}
+
+	/** The share of each letter to come. */
+	Map<Character, Float> next(String before) {
+		return engine == null ? new HashMap<Character, Float>() : engine.nextLetters(context(before));
+	}
+
+	/** What a finished word should have been, or null. */
+	String correct(String before) {
+		if (engine == null) return null;
+		String w = word(before);
+		// Nobody types « œ » by mistake.
+		if (ligated(w)) return ligature(w);
+		ergopti.dictionary.Context at = context(before);
+		WordEngine.Correction k = engine.correct(at, strength(), fell(at.typed));
+		if (k == null) return null;
+		// A word left before its end is not a longer way to write a shorter one.
+		if (k.text.length() < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
+			if (Words.fold(s.text).startsWith(Words.fold(at.typed))) return null;
+		return mark(k.text, before);
+	}
+
+	/** « œ » stands before u or i in French words: « cœru » can only be « cœur ». Null when nothing is out of order. */
+	private String ligature(String word) {
+		if (!french || knows(word)) return null;
+		String sorted = word.replaceAll("([œŒ])(\\p{L})([uiUI])", "$1$3$2");
+		return !sorted.equals(word) && knows(sorted) ? sorted : null;
+	}
+
+	/** As the dictionaries write it: « coeur ». */
+	private static String apart(String text) {
+		return text.replace("œ", "oe").replace("Œ", "Oe");
+	}
+
+	/** A word as it is written: « cœur » in French, and with the apostrophe the user types. */
+	private String mark(String word, String before) {
+		String text = french
+			? word.replace("oeu", "œu").replace("Oeu", "Œu").replace("oeil", "œil").replace("Oeil", "Œil")
+			: word;
+		return before.indexOf('\'') >= 0 && before.indexOf(Letters.APOSTROPHE) < 0
+			? text.replace(Letters.APOSTROPHE, '\'')
+			: text;
+	}
+
+	// ----- Where the fingers fell -----
+
+	/** A letter was typed by a finger that fell there. */
+	void touch(String letter, float x, float y) {
+		if (touches.size() == LONGEST) lift();
+		touched.append(letter);
+		touches.add(new float[] { x, y });
+	}
+
+	/** The last letter was erased. */
+	void erase() {
+		if (touches.isEmpty()) return;
+		touches.remove(touches.size() - 1);
+		touched.setLength(touches.size());
+	}
+
+	/** The next letters begin another word. */
+	void lift() {
+		touches.clear();
+		touched.setLength(0);
+	}
+
+	/** Where the fingers fell for a word, or null when it was not typed letter by letter on the keys. */
+	private float[] fell(String word) {
+		int n = word.length(),
+			from = touched.length() - n;
+		if (n == 0 || from < 0 || !touched.substring(from).equals(word)) return null;
+		float[] r = new float[2 * n];
+		for (int i = 0; i < n; i++) System.arraycopy(touches.get(from + i), 0, r, 2 * i, 2);
+		return r;
+	}
+
+	// ----- What is learned -----
+
+	void learn(String before, String word) {
+		if (user != null) user.learn(context(before), word);
+	}
+
+	void keep(String word) {
+		if (user != null) user.keep(word);
+	}
+}
