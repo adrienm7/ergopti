@@ -882,6 +882,349 @@
 			"original": ">=",
 			"replacement": ">",
 			"reason": "No marker starts with a cut's text, so a following marker never starts where the cut does."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/field_check_network.lua",
+			"source": "for id, state, value in tostring(output or \"\"):gmatch(\"step (%S+) (%S+) (%S+)\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any replacement for a missing output holds no step line."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_headers.lua",
+			"source": "if rawget(headers, name) ~= value then return false end",
+			"original": "rawget(headers, name) ~= value",
+			"replacement": "false",
+			"reason": "The second loop compares every header with the view and the counts match only when none is missing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if value:find(\".\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A value whose only dot is first fails the IPv4 pattern, and fails the hex group check without it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "local compression = value:find(\"::\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A pattern-free needle: plain and pattern search find the same match."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if compression and value:find(\"::\", compression + 2, true) then return false end",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A second '::' that close leaves a side starting with a colon, which is refused below."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if compression and value:find(\"::\", compression + 2, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A second '::' that close leaves a side starting with a colon, which is refused below."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if part ~= \"\" then",
+			"original": "part ~= \"\"",
+			"replacement": "true",
+			"reason": "An empty side has no colon at either end and no group."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if part ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty side has no colon at either end and no group."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if type(url) ~= \"string\" or url == \"\" or #url > maximum",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty URL does not match the absolute URL pattern below."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if not scheme or authority == \"\" or authority:find(\"@\", 1, true) then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The host patterns below refuse an empty authority and any '@'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if not scheme or authority == \"\" or authority:find(\"@\", 1, true) then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The host patterns below refuse an empty authority and any '@'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if not scheme or authority == \"\" or authority:find(\"@\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The host patterns below refuse an empty authority and any '@'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if not scheme or authority == \"\" or authority:find(\"@\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The host patterns below refuse an empty authority and any '@'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if port == \"\" then port = \"0\" end",
+			"original": "port == \"\"",
+			"replacement": "false",
+			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if port == \"\" then port = \"0\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if port == \"\" then port = \"0\" end",
+			"original": "port = \"0\"",
+			"replacement": "do end",
+			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if port == \"\" then port = \"0\" end",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if #port > 5 then return nil end",
+			"original": "#port > 5",
+			"replacement": "false",
+			"reason": "A port of six digits or more without a leading zero exceeds 65535 and fails the range check."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if #port > 5 then return nil end",
+			"original": "5",
+			"replacement": "6",
+			"reason": "A port of six digits or more without a leading zero exceeds 65535 and fails the range check."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if not protocols[target.scheme] or not protocols[current.scheme] then",
+			"original": "not protocols[target.scheme] or not protocols[current.scheme]",
+			"replacement": "false",
+			"reason": "Both schemes were already refused above; this second check stays as defence."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "if not protocols[target.scheme] or not protocols[current.scheme] then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both schemes were already refused above; this second check stays as defence."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "return { action = \"refuse\", error = \"HTTP redirect protocol refused\" }",
+			"original": "{ action = \"refuse\", error = \"HTTP redirect protocol refused\" }",
+			"replacement": "nil",
+			"reason": "Unreachable: both schemes were already refused above."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "return { action = \"refuse\", error = \"HTTP redirect protocol refused\" }",
+			"original": "\"refuse\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: both schemes were already refused above."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
+			"source": "return { action = \"refuse\", error = \"HTTP redirect protocol refused\" }",
+			"original": "\"HTTP redirect protocol refused\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: both schemes were already refused above."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "elseif first >= 0xF0 and first <= 0xF4 then",
+			"original": "0xF4",
+			"replacement": "245",
+			"reason": "A lead byte of 0xF5 decodes above 0x10FFFF, which is refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "local code = extra == 0 and first or (first % (2 ^ (6 - extra)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The bits the other modulus would keep are zero for every lead byte, and a larger two-byte value changes no bound."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "local code = extra == 0 and first or (first % (2 ^ (6 - extra)))",
+			"original": "6",
+			"replacement": "7",
+			"reason": "The bits the other modulus would keep are zero for every lead byte, and a larger two-byte value changes no bound."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "local first, second = text:byte(at, at + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A third byte is returned and no local receives it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "while index <= #text do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The length is even here and the index odd, so it is never equal to the length."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "if type(body) ~= \"string\" or body == \"\" then return nil, \"PAC is empty\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty body decodes to an empty text, refused with the same reason."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "if text:find(\"\\0\", 1, true) then return nil, \"PAC contains a null character\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A pattern-free needle: plain and pattern search find the same match."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/pac_check.lua",
+			"source": "if not text:find(\"FindProxyForURL\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A pattern-free needle: plain and pattern search find the same match."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_auth_relay_core.lua",
+			"source": "if host == \"\" or #host > 253 or host:find(\"[^%w%.%-]\") or host:find(\"%.%.\") then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both callers capture a non-empty host, so the empty test never decides."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if host:find(\":\", 1, true) or host == \"\" then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A pattern-free needle: plain and pattern search find the same match."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if not address:find(\":\", 1, true) or address:find(\"[^%x:]\") or address:find(\":::\" , 1, true) then return nil end",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "A lone leading colon or a leading ':::' is refused again by the group checks below."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if not address:find(\":\", 1, true) or address:find(\"[^%x:]\") or address:find(\":::\" , 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A lone leading colon or a leading ':::' is refused again by the group checks below."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if not address:find(\":\", 1, true) or address:find(\"[^%x:]\") or address:find(\":::\" , 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone leading colon or a leading ':::' is refused again by the group checks below."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if right and right:find(\"::\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A second '::' at the start of the right side is a ':::', already refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if right and right:find(\"::\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A second '::' at the start of the right side is a ':::', already refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if part == \"\" then return true end",
+			"original": "part == \"\"",
+			"replacement": "false",
+			"reason": "An empty part has no colon at either end and no word."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if part == \"\" then return true end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty part has no colon at either end and no word."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if right ~= \"\" and (right:sub(1, 1) == \":\" or right:sub(-1) == \":\") then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A colon at either end of the right side needs a ':::', already refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if right ~= \"\" and (right:sub(1, 1) == \":\" or right:sub(-1) == \":\") then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A colon at either end of the right side needs a ':::', already refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if right ~= \"\" and (right:sub(1, 1) == \":\" or right:sub(-1) == \":\") then return nil end",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "A colon at either end of the right side needs a ':::', already refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if not word:match(\"^%d+$\") or #word > 3 or (#word > 1 and word:sub(1, 1) == \"0\") then return nil end",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Four digits without a leading zero exceed 255, which is refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if #words ~= 4 or address:sub(1, 1) == \".\" or address:sub(-1) == \".\" or address:find(\"..\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A '..' at the start also begins with a dot, which is refused first."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if not base or not bits or bits < 0 or bits > 32 then return invalid() end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A matched base always comes with digit bits, so bits is never nil or negative here."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/proxy_policy_core.lua",
+			"source": "if not scheme or not host or not schemes[scheme] then return nil, \"proxy-selection-unsupported\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "authority returns a scheme together with its host or neither."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/engine/route_plan.lua",
+			"source": "local host = authority ~= \"\" and dns_host(authority) or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "dns_host refuses an empty authority too."
 		}
 	]
 }
