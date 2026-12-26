@@ -952,7 +952,7 @@ KL_Hook_OnChar(ih, c, FilterFn := unset, NowTick := unset, ErgoFn := unset) {
 }
 
 KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn := unset, ErgoFn := unset) {
-	if KL_CaptureHeld()
+	if KL_CaptureHeld() || vk = KLHOOK_VK_NONE
 		return
 	Intent := false
 	PotentialFocusMove := vk = 0x09
@@ -997,6 +997,8 @@ KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn :=
 
 ; A released key cannot authorize dropping a later standalone LF/Tab payload.
 KL_Hook_OnKeyUp(ih, vk, sc) {
+	if vk = KLHOOK_VK_NONE
+		return
 	; A modifier tapped alone ends the speed widget's typing burst (TWD-2).
 	try WPMWidget_ObserveKeyUp(sc)
 	PreviousCritical := Critical("On")

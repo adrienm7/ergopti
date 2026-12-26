@@ -66,6 +66,18 @@ Case_Characters() {
 	Same(1220, KLHook.last_tick)
 }
 
+; The mask the driver taps before it releases a lone Alt or Win, or a laptop's Fn.
+Case_NoKey() {
+	Ready()
+	Key(0x41, 1040, 0x1E), Char("a", 1041), Calls()
+	Asked := 0
+	KL_Hook_OnKeyDown(Source, 0xFF, 0, , 1060, (*) => (Asked += 1, "Alt+VKFF")), Up(0xFF, 0)
+	Same("0 65 30 1041", Asked . " " . KLHook.last_vk . " " . KLHook.last_sc . " " . KLHook.last_tick, "it is no shortcut, no key and no activity")
+	Same("", Calls(), "nobody is told")
+	Char("b", 1080)
+	Same("a 41 kc65 sk30, b 39 kc65 sk30, <ab>", Shown(), "the next character is not given its code")
+}
+
 Case_NamedKeys() {
 	Ready()
 	Char("a", 1010), Char("b", 1020)
@@ -489,7 +501,7 @@ Case_Activity() {
 	Same(3, KLWatch.last_authorized_tick)
 }
 
-Child_Main([Case_Characters, Case_NamedKeys, Case_Editing, Case_Echo, Case_Halves, Case_Parted, Case_LostHalves, Case_ManyLostHalves,
+Child_Main([Case_Characters, Case_NoKey, Case_NamedKeys, Case_Editing, Case_Echo, Case_Halves, Case_Parted, Case_LostHalves, Case_ManyLostHalves,
 	Case_LostThenKey, Case_History, Case_HistoryLimits, Case_Private, Case_BrokenFilter, Case_Generated, Case_RecordedText,
 	Case_Shortcuts, Case_Closed, Case_Revoked, Case_Hints, Case_Tab, Case_Activity])
 ExitApp(0)
