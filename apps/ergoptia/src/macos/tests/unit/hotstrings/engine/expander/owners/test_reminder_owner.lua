@@ -150,6 +150,9 @@ helpers.describe("reminder counts only what was typed by hand", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("reminder forgets a run it cannot vouch for", function()
 	helpers.it("ignores a Backspace over a buffer it did not see and forgets the run on a caret move", function()
 		with({}, function(owner, world)
 			started(world, "reminder")
