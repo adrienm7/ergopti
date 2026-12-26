@@ -2194,3 +2194,12 @@ push needs passed. All eight folders are treated; the full re-measure gives 100 
 dev 94b0bf23eb: the mount-edits gate counts dev's own commits in its range and refuses the merge (your decision is still awaited). Four
 files conflict: behavior-inventory.md, data_keys.json and site_content.json (regenerate), and core-shared.mutation.json (keep the
 branch's version).
+
+## 26 December, 14:57 · mutation fleet → orchestrator
+
+1. `mutation/keyviz` **`9d087652a3`** is **finished** (dev 94b0bf23eb inside, no conflict, no file deleted, no AI trailer, required gates green; the
+   Windows tests its time limit left out are for CI): layout/keyviz 7,200 and tools/codegen 21,479 mutants, 100 %. Generator repairs read here:
+   a control character in a folder name, an overflowed git listing and Lua escapes are refused or written right; releases tagged at the
+   same instant take the lowest number. Not measured: the generator lines the last dev merge brought.
+2. `mutation/ai-linux` **`712ea58f1f`** replaces 7aed4e6762: tests, a hand-over page and a list of survivors, no shipped change, no
+   conflict. The lot is not finished; the maintainer's other session takes it this evening.
