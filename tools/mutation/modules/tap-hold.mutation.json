@@ -1,0 +1,236 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"packages/features/tap-hold/src/common/**/*.lua",
+				"packages/features/tap-hold/src/linux/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/keyboard/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/shortcuts/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
+				"{ergoptia.linux}/tests/unit/shortcuts/key_combinations/**/*.lua",
+				"{ergoptia.linux}/tests/unit/platform/input/**/*.lua",
+				"{ergoptia.linux}/tests/unit/onboarding/**/*.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/expander/test_combination_labels.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"packages/features/tap-hold/src/common/**/*.lua",
+				"packages/features/tap-hold/src/macos/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/keyboard/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/tap_holds/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/**/*.lua",
+				"{ergoptia.macos}/tests/unit/settings/**/*.lua",
+				"{ergoptia.macos}/tests/unit/onboarding/**/*.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/**/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/input/**/*.lua",
+				"{ergoptia.macos}/tests/unit/hotstrings/engine/expander/**/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "local TAP_HOLD_FIELDS = { enabled = true, inherit_defaults = true, time_activation_seconds = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The leaf is also in MODEL_TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "sticky_timeout_ms = true, lone_modifier_tap_max_ms = true, keys = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The leaf is also in MODEL_TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "local MODEL_TAP_HOLD_FIELDS = { enabled = true, timeout_ms = true, sticky_timeout_ms = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The leaf is also in TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "lone_modifier_tap_max_ms = true, config = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The leaf is also in TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "local COMBO_FIELDS = { enabled = true, simultaneous_threshold_ms = true, symmetric = true, config = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A combination leaf carried as an unknown field is then overwritten at the same path by the loop over SAME_COMBO_LEAVES, with the same value."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if #parts == 0 then return nil end",
+			"original": "#parts == 0",
+			"replacement": "false",
+			"reason": "The pattern yields at least one part, and each part either returns or adds a modifier or repeats one added: the list is never empty here."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if positional ~= entry.key then hs_of_key[entry.key] = entry.id end",
+			"original": "positional ~= entry.key",
+			"replacement": "true",
+			"reason": "Where the positional id is the key's own, the line above already set that same entry."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if spec.hs_hold_actions[id] then names[#names + 1] = spec.hs_hold_actions[id] end",
+			"original": "spec.hs_hold_actions[id]",
+			"replacement": "true",
+			"reason": "For an action with no extra hold name the appended value is nil, which adds nothing."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if entry.time_activation_seconds ~= nil then model.timeout_ms = to_ms(entry.time_activation_seconds) end",
+			"original": "entry.time_activation_seconds ~= nil",
+			"replacement": "true",
+			"reason": "Without the field to_ms(nil) returns nil, so the model gets no timeout either way."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if section.time_activation_seconds ~= nil then tap_holds.timeout_ms = to_ms(section.time_activation_seconds) end",
+			"original": "section.time_activation_seconds ~= nil",
+			"replacement": "true",
+			"reason": "Without the field to_ms(nil) returns nil, so the model gets no timeout either way."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if tap_holds.timeout_ms ~= nil then",
+			"original": "tap_holds.timeout_ms ~= nil",
+			"replacement": "true",
+			"reason": "With no timeout the expression under the test gives nil, which sets no leaf."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if entry.timeout_ms ~= nil then",
+			"original": "entry.timeout_ms ~= nil",
+			"replacement": "true",
+			"reason": "With no timeout the expression under the test gives nil, which sets no leaf."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "holds[base] = false",
+			"original": "holds[base] = false",
+			"replacement": "do end",
+			"reason": "An absent entry and false are read alike by hold_of, and a path with no hold on either side changes nothing."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if value ~= nil then return end",
+			"original": "value ~= nil",
+			"replacement": "false",
+			"reason": "When the value is set every ancestor of the leaf holds something, so the pruning loop returns at once."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if type(left) == \"number\" and type(right) == \"number\" then",
+			"original": "type(left) == \"number\" and type(right) == \"number\"",
+			"replacement": "true",
+			"reason": "For two values that are not both numbers the extra tests reduce to their equality: math.type answers nil for each."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if type(left) == \"number\" and type(right) == \"number\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "For two values that are not both numbers the extra tests reduce to their equality: math.type answers nil for each."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "return left == right and kind(left) == kind(right) and (left ~= 0 or 1 / left == 1 / right)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The quotient only tells the two signs of zero apart: a numerator of 2 gives the same infinity as 1."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if change.value == nil and change.path:match(\"^\" .. M.TAP_HOLD .. \"%.keys%.[^%.]+%.tap_action$\") then",
+			"original": "\"^\"",
+			"replacement": "\"\"",
+			"reason": "Every flattened path starts with its section's name, so no other path holds that text further along."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "return hold.field .. \"=\" .. tostring(hold.value)",
+			"original": "\"=\"",
+			"replacement": "\"\"",
+			"reason": "The three hold field names differ before their ends, so no name and value can join into another's text."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "for path in pairs(new_holds) do hold_paths[path] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only walked with pairs, which visits a key whose value is false too."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "for path in pairs(old_holds) do hold_paths[path] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only walked with pairs, which visits a key whose value is false too."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if depth_left ~= depth_right then return depth_left < depth_right end",
+			"original": "depth_left ~= depth_right",
+			"replacement": "true",
+			"reason": "Only a path and its ancestor interfere, and the ancestor is shorter and sorts first by name too; paths of one depth commute."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if depth_left ~= depth_right then return depth_left < depth_right end",
+			"original": "depth_left ~= depth_right",
+			"replacement": "false",
+			"reason": "Only a path and its ancestor interfere, and the ancestor is shorter and sorts first by name too; paths of one depth commute."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if depth_left ~= depth_right then return depth_left < depth_right end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a path and its ancestor interfere, and the ancestor is shorter and sorts first by name too; paths of one depth commute."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "return left.path < right.path",
+			"original": "left.path < right.path",
+			"replacement": "nil",
+			"reason": "Paths of one depth are distinct leaves and commute; a repeated path is ordered by its last flag before this line."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if out[3] ~= nil then out[3] = ctx.key_of_hs[out[3]] or out[3] end",
+			"original": "out[3] ~= nil",
+			"replacement": "true",
+			"reason": "A nil third segment gives nil from the map and from the fallback."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "if out[4] ~= nil then out[4] = field[out[4]] or out[4] end",
+			"original": "out[4] ~= nil",
+			"replacement": "true",
+			"reason": "A nil fourth segment gives nil from the map and from the fallback."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "out.config = nil",
+			"original": "out.config = nil",
+			"replacement": "do end",
+			"reason": "The copied config is replaced just below whenever it exists, and is absent from the copy when it does not."
+		}
+	]
+}
