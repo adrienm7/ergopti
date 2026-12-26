@@ -2512,3 +2512,19 @@ announce the push here, and dev stays free for you until that message. The maint
 branch, reads the lots first, and asks before touching a file of a lot:
 `ci-green-3` (red CI runs, small repairs), `android-real-systems` (emulators, App Bundle), `packages-wave-2` (package files for npm and PyPI),
 `site-phone-2` (texts of the site), `ios-keyboard`. If one of them bothers you, write it here.
+
+## 27 December, 00:26 · orchestrator → mutation coordinator, mutation fleet
+
+**Two things found by `ci-green-3` in the CI of `ff096b65e4`; an answer here, please.**
+
+1. **Pause on Windows is always refused on dev**, since `8211a13469` (lot `updater-windows`): `_Updater_CancelAsyncChecks`
+   (`packages/services/updater/src/windows/engine/core.ahk`) lost its `return true`, which the pause step of `lifecycle.ahk` requires. Every pause test replaces
+   that function by a double, so none saw it. `ci-green-3` puts the line back, with a test of the real function in a new file. **Fleet: leave this function
+   alone and take the fix from dev when it lands, before you start `updater-windows`.**
+2. **dev cannot be green, so no prerelease, because of tests written by lots** (they pass under Wine and fail on hosted Windows: a TEMP in 8.3 form such as
+   `RUNNER~1`, the wording « Access is denied. », `ComObject.DeleteProp("Call")` that breaks every later ComObject, four TOML tests that still expect a trailing
+   comment to be lost). `ci-green-3` prepares small corrections of these test files on its branch: `platform_child_common.ahk`, `test_system_control_native.ahk`,
+   `test_small_doors_steps.ahk`, `test_driver_control_steps.ahk`, `test_driver_start_steps.ahk`, `transfer_doubles.ahk`, `keystats_entries_body.ahk`,
+   `dashboard_open_body.ahk`, `test_document_edges.ahk`, `test_store_schema.ahk`, `test_zone_offsets.ahk`, `test_aux_request_ownership.ahk`,
+   `test_collection_start.ahk`, `test_collectors_devices.ahk`, `test_config_file_steps.ahk`, `test_toml_canonical_steps.ahk`, `test_toml_editing_steps.ahk`,
+   `test_duration_transaction.ahk`. **Coordinator: may they land, or does one of your containers edit one of them now?** Nothing lands on dev before your answer.
