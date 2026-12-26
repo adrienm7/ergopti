@@ -4,19 +4,19 @@ import java.util.regex.Pattern;
 
 /** What a copied text is, recognized by its form alone. */
 enum ClipKind {
-	TEXT("Texte", null),
-	LINK("Lien", Icons.LINK),
-	MAIL("Adresse e-mail", Icons.MAIL),
-	COLOR("Couleur", Icons.COLORS),
-	CODE("Code", Icons.CODE),
-	PICTURE("Capture d’écran", Icons.PICTURE);
+	TEXT(Shared.Clipboard.KINDS_TEXT_NAME, null),
+	LINK(Shared.Clipboard.KINDS_LINK_NAME, Icons.LINK),
+	MAIL(Shared.Clipboard.KINDS_MAIL_NAME, Icons.MAIL),
+	COLOR(Shared.Clipboard.KINDS_COLOR_NAME, Icons.COLORS),
+	CODE(Shared.Clipboard.KINDS_CODE_NAME, Icons.CODE),
+	PICTURE(Shared.Clipboard.KINDS_PICTURE_NAME, Icons.PICTURE);
 
-	private static final int LONGEST = 2000;
-	private static final Pattern LINKED = Pattern.compile("(?i)(?:https?://|www\\.)\\S+"),
-		MAILED = Pattern.compile("(?i)(?:mailto:)?[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+"),
-		COLORED = Pattern.compile("#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})"),
+	private static final int LONGEST = Shared.Clipboard.RECOGNIZED_UP_TO;
+	private static final Pattern LINKED = Pattern.compile(Shared.Clipboard.KINDS_LINK_PATTERN),
+		MAILED = Pattern.compile(Shared.Clipboard.KINDS_MAIL_PATTERN),
+		COLORED = Pattern.compile(Shared.Clipboard.KINDS_COLOR_PATTERN),
 		// The short numbers that a site or a bank sends to prove who one is.
-		CODED = Pattern.compile("\\d{4,8}|\\d{3}[ -]\\d{3}");
+		CODED = Pattern.compile(Shared.Clipboard.KINDS_CODE_PATTERN);
 
 	final String title, icon;
 

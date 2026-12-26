@@ -2056,6 +2056,34 @@
 				"description": ["string"]
 			}
 		},
+		"clipboard-history": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"codeMs": ["number"],
+				"days": ["list"],
+				"days[]": ["table"],
+				"days[].count": ["number"],
+				"days[].name": ["string"],
+				"freshMs": ["number"],
+				"heaviest": ["number"],
+				"kinds": ["table"],
+				"kinds.*": ["table"],
+				"kinds.*.name": ["string"],
+				"kinds.*.pattern": ["string"],
+				"longest": ["number"],
+				"most": ["number"],
+				"recognizedUpTo": ["number"],
+				"styles": ["list"],
+				"styles[]": ["table"],
+				"styles[].id": ["string"],
+				"styles[].name": ["string"],
+				"thumbnail": ["table"],
+				"thumbnail.jpegQuality": ["number"],
+				"thumbnail.timesSmaller": ["number"],
+				"usualDays": ["number"]
+			}
+		},
 		"corpus-count-table-sources": {
 			"version": 1,
 			"shape": {
