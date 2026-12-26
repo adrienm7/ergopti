@@ -95,6 +95,10 @@ helpers.describe("script lifecycle notices and refusals", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("script lifecycle wiring refusals", function()
+
 	helpers.it("script-actions: a failing notice is logged with its key and the pause stands", function()
 		with_module(function(ScriptActions, logs)
 			local controller = ScriptActions.new(callbacks({ notify = function() error("no daemon", 0) end }))

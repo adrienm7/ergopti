@@ -99,6 +99,10 @@ helpers.describe("action catalogue projection", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("action catalogue projection refusals", function()
+
 	helpers.it("catalogue-projection: an extra may not replace a shared field", function()
 		with_catalogue(function(Catalogue)
 			for _, field in ipairs({ "platform", "sg_items", "ax_items", "actions" }) do

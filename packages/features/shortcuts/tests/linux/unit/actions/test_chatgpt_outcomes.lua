@@ -140,6 +140,10 @@ helpers.describe("ChatGPT address outcomes", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("ChatGPT address writes and launches", function()
+
 	helpers.it("chatgpt: a saved address is written against the source just read", function()
 		with_chatgpt({ content = STORED, committed = true }, function(Chat, seen)
 			helpers.assert_eq(Chat.set_url("https://new.example"), true)
@@ -196,6 +200,10 @@ helpers.describe("ChatGPT address outcomes", function()
 			helpers.assert_contains(seen.logs[1], "error: The ChatGPT URL could not be opened.")
 		end)
 	end)
+
+end)
+
+helpers.describe("ChatGPT address configuration ownership", function()
 
 	helpers.it("chatgpt: a held configuration refuses both a change and a launch", function()
 		with_chatgpt({ content = STORED, committed = true }, function(Chat, seen)
