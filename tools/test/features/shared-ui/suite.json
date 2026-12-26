@@ -1489,6 +1489,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-advice.cjs"],
 			"repro": "npm run test:mutation-import-plan-advice"
+		},
+		{
+			"id": "mutation-import-plan-output",
+			"ordinal": 1228,
+			"name": "An import reader builds keys, variables, items and skips that the application can replay.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-plan-output.cjs"],
+			"repro": "npm run test:mutation-import-plan-output"
 		}
 	]
 }
