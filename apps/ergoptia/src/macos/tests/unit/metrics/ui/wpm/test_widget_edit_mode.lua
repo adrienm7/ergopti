@@ -30,6 +30,19 @@ local function has(list, wanted)
 	return false
 end
 
+--- Drags the resize grip by one pill, doubling the widget.
+local function drag_grip_one_pill(canvas, Model, canon)
+	local pill_w, pill_h = Model.pill_size(canon)
+	local pointer = { x = 500, y = 500 }
+	hs.mouse = hs.mouse or {}
+	hs.mouse.absolutePosition = function() return { x = pointer.x, y = pointer.y } end
+	local layout = Model.edit_layout(canon, { width = pill_w, height = pill_h })
+	canvas.mouse_callback(canvas, "mouseDown", "_canvas_", layout.grip.x + 1, layout.grip.y + 1)
+	pointer = { x = 500 + pill_w, y = 500 + pill_h }
+	canvas.mouse_callback(canvas, "mouseMove", "_canvas_", 0, 0)
+	canvas.mouse_callback(canvas, "mouseUp", "_canvas_", 0, 0)
+end
+
 helpers.describe("WPM widget: edit position and size", function()
 	helpers.it("stays shown after a pointer move while editing, over a simulated speed", function()
 		with_widget(function(widget, state)
@@ -107,14 +120,7 @@ helpers.describe("WPM widget: edit position and size", function()
 			helpers.assert_true(widget.set_editing(true))
 			local canvas = state.canvases[1]
 			local before = canvas.current_frame
-			local pointer = { x = 500, y = 500 }
-			hs.mouse = hs.mouse or {}
-			hs.mouse.absolutePosition = function() return { x = pointer.x, y = pointer.y } end
-			local layout = Model.edit_layout(canon, { width = pill_w, height = pill_h })
-			canvas.mouse_callback(canvas, "mouseDown", "_canvas_", layout.grip.x + 1, layout.grip.y + 1)
-			pointer = { x = 500 + pill_w, y = 500 + pill_h }
-			canvas.mouse_callback(canvas, "mouseMove", "_canvas_", 0, 0)
-			canvas.mouse_callback(canvas, "mouseUp", "_canvas_", 0, 0)
+			drag_grip_one_pill(canvas, Model, canon)
 			local after = canvas.current_frame
 			helpers.assert_eq(after.w, pill_w * 2, "dragging the grip by one pill doubles the width")
 			helpers.assert_eq(after.h - canon.edit.bar_height, pill_h * 2, "and the height")
@@ -129,6 +135,29 @@ helpers.describe("WPM widget: edit position and size", function()
 			helpers.assert_true(state.deleted[canon.position.storage_scale], "reset clears the saved size")
 			helpers.assert_true(state.deleted[canon.position.storage_x], "and the saved place")
 			helpers.assert_eq(canvas.current_frame.w, pill_w, "reset returns to the default size at once")
+			helpers.assert_true(widget.stop())
+		end, { ["wpm_widget.pos_x"] = "400", ["wpm_widget.pos_y"] = "300" })
+	end)
+
+	helpers.it("a size the settings refuse leaves the saved place as it was", function()
+		with_widget(function(widget, state)
+			local Model = require("metrics.engine.wpm_widget_model")
+			local canon = widget._load_shared_const().canon
+			helpers.assert_true(widget.start(false))
+			helpers.assert_true(widget.set_editing(true))
+			local canvas = state.canvases[1]
+			state.refuse_set = function(key) return key == canon.position.storage_scale end
+			drag_grip_one_pill(canvas, Model, canon)
+			helpers.assert_eq(state.stored[canon.position.storage_x], "400", "the old place is put back")
+			helpers.assert_eq(state.stored[canon.position.storage_y], "300")
+			helpers.assert_nil(state.stored[canon.position.storage_scale])
+			local errors, placed = 0, false
+			for _, line in ipairs(state.logs) do
+				if line.level == "error" and line.message:find("could not be saved", 1, true) then errors = errors + 1 end
+				if line.message:find("Widget placed", 1, true) then placed = true end
+			end
+			helpers.assert_eq(errors, 1, "the refusal is reported")
+			helpers.assert_true(not placed, "no success is logged for a refused save")
 			helpers.assert_true(widget.stop())
 		end, { ["wpm_widget.pos_x"] = "400", ["wpm_widget.pos_y"] = "300" })
 	end)
