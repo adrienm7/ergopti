@@ -83,6 +83,17 @@ helpers.describe("keystats says how its start went", function()
 		helpers.assert_eq(said(lines, "info", "JSON fallback active"), 1)
 	end)
 
+	World.it("when categories already moved to their file stay in the old store", function(w)
+		local text = "Legacy category scores were imported but not deleted"
+		require("metrics.engine.reader.sqlite_reader").read_legacy_category_scores = function() return { editor = {} } end
+		with("metrics.engine.apps.category_file", "import_legacy", function() return true end, function()
+			for _, deleted in ipairs({ true, false }) do
+				require(WRITER).drop_legacy_category_scores = function() return deleted end
+				helpers.assert_eq(said(restarted(w), "warn", text), deleted and 0 or 1)
+			end
+		end)
+	end)
+
 	World.it("when the vault cannot be opened, and only then", function(w)
 		local VAULT = "metrics.engine.privacy.vault"
 		with(VAULT, "keyring", function() return nil end, function()
