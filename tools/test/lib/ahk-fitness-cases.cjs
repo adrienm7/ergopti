@@ -121,6 +121,7 @@ async function checkOnce() {
 			trying: null,
 			tried: listed.map((_, index) => index).filter((index) => !unusable.has(index)),
 			unusable,
+			capped: new Map(),
 			refusedLine: null,
 			output: '',
 			// It only reaches the first of the two values returned.
@@ -156,11 +157,49 @@ async function checkOnce() {
 	assert.deepEqual(apart(mutants[1]), ['good']);
 }
 
+/** A mutant out of time in a batch is settled there, as not judged, with what it did not meet. */
+async function checkBudget() {
+	const [quick, slow, beside] = [named('quick'), named('slow', 9000), named('beside')];
+	const lane = new AhkLane({
+		quick: true,
+		budget: 5000,
+		suite: 's',
+		roots: ['copy'],
+		...keeper(),
+		each: async (list, work) => {
+			for (const item of list) await work(item, 0);
+		}
+	});
+	lane.reaching = () => [[quick, slow], [beside]];
+	lane.batches.launch = async (_worker, _mutant, _text, listed, plan) => {
+		const state = listed.length > 1 ? 'capped' : 'survived';
+		return {
+			states: new Map(plan.map(({ number }) => [number, state])),
+			capped: new Map(state === 'capped' ? plan.map(({ number }) => [number, 1]) : []),
+			stopped: null,
+			trying: null,
+			tried: [],
+			unusable: new Map(),
+			refusedLine: null,
+			output: ''
+		};
+	};
+	const [mutant] = listMutants(SOURCE, 'ahk');
+	const told = [];
+	await lane.settle(
+		[{ mutant: { ...mutant, source: SOURCE, file: 'budget.ahk' } }],
+		(_job, state, left) => told.push(`${state} ${left}`),
+		null
+	);
+	assert.deepEqual(told, ['not judged 2'], 'the slow test, and the one that only loads beside');
+}
+
 /** Runs every case. */
 async function checkFitness() {
 	checkPace();
 	await checkMemory();
 	await checkOnce();
+	await checkBudget();
 }
 
 module.exports = { checkFitness, keeper };

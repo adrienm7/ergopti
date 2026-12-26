@@ -22,7 +22,7 @@ const {
 } = require('../../mutation/ahk-batch.cjs');
 const { judging } = require('../../mutation/ahk-judge.cjs');
 const { checkFitness, keeper } = require('./ahk-fitness-cases.cjs');
-const { AhkLane, stagesOf } = require('../../mutation/ahk-lane.cjs');
+const { AhkLane, capStages, stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
 
 /** Which verdicts of a batch are kept, and how long one mutant may take. */
@@ -36,6 +36,7 @@ function checkBatches() {
 				[4, 'killed'],
 				[5, 'survived']
 			]),
+			capped: new Map(),
 			stopped: 6,
 			ready: true,
 			trying: null,
@@ -45,6 +46,11 @@ function checkBatches() {
 			tried: [0],
 			places: null
 		}
+	);
+	assert.deepEqual(
+		readSteps('ready\n4\tstarted\n4\tcapped\t31\n').capped,
+		new Map([[4, 31]]),
+		'one out of time is settled, with the tests it did not meet'
 	);
 	assert.equal(readSteps('7\tstarted\n7\tdamaged\n').stopped, 7, 'damaged memory settles nothing');
 	assert.equal(refusedLine('Z:\\a.ahk (41) : ==> Missing operand.'), 41);
@@ -86,6 +92,14 @@ function checkBatches() {
 		'the slowest tests come last, and none is left out'
 	);
 	assert.deepEqual(shape([]), []);
+	const paid = (stages, budget) => {
+		const { stages: kept, left } = capStages(stages, budget);
+		return `${kept.map((stage) => stage.map(({ test }) => test).join()).join(' ')} ${left}`;
+	};
+	const stages = [timed(10, 400), timed(700, 5000)];
+	assert.equal(paid(stages, 0), 't0,t1 t0,t1 0', 'without a budget every test runs');
+	assert.equal(paid(stages, 1200), 't0,t1 t0 1');
+	assert.equal(paid([timed(9000), timed(1)], 1200), 't0 1', 'the first test always runs');
 }
 
 /** How long a script may stay silent, and what a test that never ends leaves. */
@@ -137,7 +151,8 @@ async function checkBlockedTest() {
 			tried: trying === null ? listed.map((_, index) => index) : [],
 			unusable: new Map(),
 			refusedLine: null,
-			output: ''
+			output: '',
+			capped: new Map()
 		};
 	};
 	const told = [];
@@ -196,7 +211,8 @@ async function checkRounds() {
 			stopped: null,
 			trying: null,
 			refusedLine: null,
-			output: ''
+			output: '',
+			capped: new Map()
 		};
 	};
 	const told = [];
@@ -214,8 +230,8 @@ async function checkRounds() {
 async function checkAlone() {
 	const test = (name, ms = 1) => ({ file: `${name}.ahk`, test: name, ms });
 	const [near, slow, beside] = [test('near'), test('slow', 90000), test('beside')];
-	const verdict = async ({ quick = false, met = false, fails = [], kills = null }) => {
-		const lane = new AhkLane({ quick, suite: '', ...keeper() });
+	const verdict = async ({ quick = false, met = false, fails = [], kills = null, budget = 0 }) => {
+		const lane = new AhkLane({ quick, budget, suite: '', ...keeper() });
 		const mutant = {
 			file: 'f.ahk',
 			source: 'A := 1',
@@ -250,6 +266,8 @@ async function checkAlone() {
 	assert.equal(await verdict({ quick: true }), 'not judged 1: near,slow');
 	assert.equal(await verdict({ quick: true, met: true }), 'not judged 1: near');
 	assert.equal(await verdict({ fails: ['slow', 'slow'] }), 'not judged 1: near,beside');
+	assert.equal(await verdict({ budget: 5 }), 'not judged 1: near,beside', 'the time left one out');
+	assert.equal(await verdict({ budget: 5, kills: 'near' }), 'killed: near');
 	const pair = new AhkLane({ quick: false, suite: '' });
 	pair.reaching = () => [[near, beside], []];
 	pair.tree = { write() {}, mend: () => [] };
