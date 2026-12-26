@@ -4,7 +4,7 @@ Tap-hold engine, its settings writer and menus. Branch `mutation/tap-hold-window
 
 ## Work to do
 
-Measured with `--quick --mutant-budget=5`, one run per file (not the 60 s of the rules: with 60 s a single run could not finish in the session). « Not judged » mutants outlived 5 s of their nearest tests: treat them as survivors. Score = killed over killed, survived and unreached. Over the 11 files: 67.7 % (5,626 killed, 2,313 survivors, 366 unreached, 581 not judged, 70 invalid). The verdicts are on the branch `mutation/tap-hold-windows-cache`: copy its file into `.mutation-cache/` to keep the kills.
+Measured with `--quick --mutant-budget=5`, one run per file (not the 60 s of the rules: with 60 s a single run could not finish in the session). « Not judged » mutants outlived 5 s of their nearest tests: treat them as survivors. Score = killed over killed, survived and unreached. Over the 11 files: 67.7 % (5,626 killed, 2,313 survivors, 366 unreached, 581 not judged, 70 invalid). No verdict cache branch was pushed: the pre-push hook refuses an orphan branch.
 
 | File                                      | Mutants |  Score | Survived | No test reaches | Not judged |
 | ----------------------------------------- | ------: | -----: | -------: | --------------: | ---------: |
