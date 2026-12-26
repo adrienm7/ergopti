@@ -2044,10 +2044,10 @@
 		},
 		{
 			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
-			"source": "if #issues <= max_lines then",
+			"source": "if #entries <= max_entries then return entries end",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "At the bound the loop below copies the same lines."
+			"reason": "At the bound the loop below copies the same entries."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_owner_ports.lua",
