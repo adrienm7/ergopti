@@ -2,7 +2,7 @@
 type: article
 slug: how-to-move-from-textexpander
 locale: fr
-translates: '9aae763a18b1'
+translates: 'ad2fa2f994b8'
 title: Comment passer de TextExpander à Ergoptia ?
 summary: Il faut exporter chaque groupe de TextExpander, puis déposer les fichiers dans la fenêtre d’import. Les textes, les dates, le presse-papiers et la position du curseur sont repris. Les formulaires, les scripts, les images et le partage en équipe ne le sont pas.
 description: 'Reprendre ses extraits TextExpander dans Ergoptia : exporter un groupe, ce qui est importé, ce qui ne l’est pas, et quand garder TextExpander.'
@@ -45,7 +45,7 @@ majuscules est signalé, car Ergoptia applique ses propres règles.
 ## Quand mieux vaut-il garder TextExpander ?
 
 TextExpander reste le bon choix pour partager des textes en équipe, pour remplir des
-formulaires ou pour retrouver ses extraits sur un téléphone.
-Ergoptia ne propose rien de tout cela. Ergoptia s’adresse plutôt à un usage individuel, sur Windows, macOS ou
-Linux {{data:platforms.ergoptia.linux.badge}}, et elle est gratuite. Mieux vaut
+formulaires ou pour retrouver ses extraits sur un iPhone ou un iPad. Ergoptia ne propose
+rien de tout cela. Ergoptia s’adresse plutôt à un usage individuel, sur Windows, macOS
+ou Linux {{data:platforms.ergoptia.linux.badge}}, et elle est gratuite. Mieux vaut
 conserver les fichiers exportés : ils servent de sauvegarde en cas de changement d’avis.

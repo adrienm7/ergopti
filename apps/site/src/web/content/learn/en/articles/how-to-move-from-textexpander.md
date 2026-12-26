@@ -65,7 +65,7 @@ flagged, because Ergoptia applies its own rules.
 
 ## When is it better to keep TextExpander?
 
-Keep it if a team shares its texts, if you need forms, or if you want the same
-snippets on a phone: Ergoptia has none of the three. Ergoptia suits one person who
-writes on Windows, macOS or Linux {{data:platforms.ergoptia.linux.badge}} and wants a free
-app. Keep your exported files: they are a backup if you change your mind.
+Keep it if a team shares its texts, if you need forms, or if you want the same snippets
+on an iPhone or an iPad: Ergoptia has none of the three. Ergoptia suits one person who
+writes on Windows, macOS or Linux {{data:platforms.ergoptia.linux.badge}} and wants a
+free app. Keep your exported files: they are a backup if you change your mind.

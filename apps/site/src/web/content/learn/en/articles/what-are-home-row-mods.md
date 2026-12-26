@@ -239,7 +239,7 @@ Several tools use that:
   other hand is pressed, using a `defhands` block that says which keys belong
   to which hand.
 - precondition's guide describes "bilateral combinations", a community
-  add-on by Manna Harbor built on the same idea.
+  add-on by Manna Harbour built on the same idea.
 
 Kanata has the same prior-idle idea, `require-prior-idle`, described in its
 configuration guide as equivalent to ZMK's.

@@ -205,7 +205,7 @@ Layouts deal with this in three ways:
 - **Keep the letters in place.** Colemak keeps Z, X, C and V where QWERTY has
   them, its site says.
 - **Move them and accept it.** On Dvorak, C, V and Z go to the right hand.
-- **Keep the positions, not the letters.** Ergopti keeps Ctrl+X, C, V and Z on
+- **Keep the left hand, not the same keys.** Ergopti keeps Ctrl+X, C, V and Z on
   the left hand: they are pressed on the keys that type Ê, É, À and È.
 
 Software can also help. A [key-remapping](term:key-remapping) tool or a

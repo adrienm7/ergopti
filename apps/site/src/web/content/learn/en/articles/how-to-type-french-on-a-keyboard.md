@@ -274,10 +274,10 @@ AFNOR's press kit gives the reason for no-break spaces: they stop a « ? » or �
 alone at the start of the next line. English does not use these spaces, and they break program code,
 because a compiler does not see them as normal spaces.
 
-Ergopti handles this in the layout itself. With Shift, the keys for ; ! and ? type a narrow no-break
-space before the sign, and : comes with a normal no-break space. With AltGr, the same keys type the
-bare sign, for code and English. This rule comes from the Ergopti presentation page: Shift for
-French text, AltGr for programming.
+Ergopti handles this in the layout itself. With Shift, the keys for ; ! and ? type a
+narrow no-break space before the sign, and : comes with a normal no-break space. With
+AltGr, the same keys type the bare sign, for code and English. The rule is simple: Shift
+for French text, AltGr for programming.
 
 ## Which keyboard layouts are designed for French?
 
@@ -300,8 +300,7 @@ A few words on each, in their authors' terms:
   dead key, which keeps every letter within one key of the home row but adds a press per accent.
 - **Optimot** is "une disposition optimisée pour le français et l'anglais", with comfort as its
   first goal and thousands of characters for writers and scientists.
-- **Ergopti** puts the French accented letters on direct keys. Its self-review page explains the
-  cost: with so many keys to place, a layout cannot keep every key within one step of the home row.
+- **Ergopti** puts the French accented letters on direct keys. This has [a cost](post:what-ergopti-is-not-built-for): with so many keys to place, a layout cannot keep every key within one step of the home row.
 
 None of these is "the best". A layout that saves effort for French prose may suit code less well,
 and the reverse. To compare them on the same text, use

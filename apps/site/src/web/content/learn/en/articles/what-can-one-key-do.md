@@ -52,9 +52,10 @@ have gaps. Windows sends a window to the next screen with Windows + Shift + an a
 that. macOS centers a window with Fn + Control + C, and Microsoft's list has none for it. We found no key for Wi-Fi in
 either.
 
-A program fills those gaps by giving an **action** to a key you choose. [Ergoptia](page:ergoptia) is ours: it knows
-{{data:counts.actions_per_os.windows}} actions on Windows, {{data:counts.actions_per_os.macos}} on macOS and
-{{data:counts.actions_per_os.linux}} on Linux ({{data:platforms.ergoptia.linux.badge}}).
+A program fills those gaps by giving an **action** to a key you choose.
+[Ergoptia](page:ergoptia) is ours: it knows {{data:counts.actions_per_os.windows}}
+actions on Windows, {{data:counts.actions_per_os.macos}} on macOS and
+{{data:counts.actions_per_os.linux}} on Linux {{data:platforms.ergoptia.linux.badge}}.
 
 ## What can you put on a key?
 

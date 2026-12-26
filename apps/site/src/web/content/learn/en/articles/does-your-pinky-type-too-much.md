@@ -88,5 +88,5 @@ What is certain is that this work can be measured, and moved.
    a few weeks to get used to.
 5. **Use your thumbs**, if your keyboard gives them [several keys](term:thumb-cluster).
 
-[Ergoptia](page:ergoptia) does the second and third in software, on an ordinary keyboard. The
-[Comparer](page:lab-compare) shows the load of each finger for any layout.
+[Ergoptia](page:ergoptia) does the second, third and fourth in software, on an ordinary
+keyboard. The [Comparer](page:lab-compare) shows the load of each finger for any layout.
