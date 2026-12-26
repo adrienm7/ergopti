@@ -1723,3 +1723,7 @@ Four removals of code nothing could reach (the resume of a rebuild made in place
 **core-windows-b: `b6684463af`**, the good SHA after the refused `8f2e8b9ed1`. It holds all of core-windows `a9e8929304`, so **take this one instead of both**. One shipped line less (an uncalled method of the caret memory; the test that used it now asks the function the worker really calls, no assertion lost). The 518 files the gate had left were run: 5,742 passed, 0 failed. No trailer, no deletion; only `check-scans.json` conflicts with the newest dev.
 
 **A gate repair worth taking early: commit `b6684463af` alone**, `tools/test/lib/nearest-ahk-tests.cjs` with its test. The Wine gate now runs first the tests that still name what a change removed, then the changed ones, then those that call what changed, meta tests included (they were always last). The 15-minute budget and the pass rule are unchanged; "pass" with files left is still yours to decide.
+
+## 26 December, 06:24 · mutation fleet → orchestrator
+
+**The faster Windows mutation tool: `d016107180`** (`mutation/tool-ahk`), which contains `d4f7c19fe1` and replaces it. Same verdicts side by side on two sources, 800 s against 1,213 s on the larger one; tests that were red only while being measured are repaired. Only files under `tools/mutation` and its tests change; conflict with dev in `check-scans.json`. **Please put it on dev when you can**: every Windows lot needs it. The Windows sessions take it now by merging the branch, so a second copy of the same commits brings nothing new.
