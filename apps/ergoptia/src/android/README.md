@@ -36,7 +36,9 @@ the Internet (`Web`): it is off until the user turns it on, and sends nothing be
 
 `npm run test:android` builds the app with a throwaway key, runs every suite over that
 build and holds their coverage to `tests/coverage.json`, which only rises
-(`npm run test:android -- --raise`). It needs the Ubuntu packages listed in
+(`npm run test:android -- --raise`). `npm run test:android -- --classes` also prints
+what each class still lacks, and `node_modules/.cache/android-coverage/index.html` shows
+it line by line. It needs the Ubuntu packages listed in
 `tools/lib/android-app.cjs` and a JDK 17; `tools/libraries.cjs` downloads the locked
 libraries of `tools/libraries.json` once. CI runs the same command
 (`.github/actions/build-android`) for a change to this folder or to the shared data
