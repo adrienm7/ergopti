@@ -427,6 +427,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-macos-applescripts.cjs"],
 			"repro": "node tools/test/test-macos-applescripts.cjs"
+		},
+		{
+			"id": "linux-native-module-admission",
+			"ordinal": 1141,
+			"name": "Linux native modules are admitted or refused before the daemon starts",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-native-module-admission.cjs"],
+			"repro": "npm run test:linux-native-module-admission"
 		}
 	]
 }

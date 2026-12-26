@@ -33,8 +33,8 @@ ergopti_admit_native_modules() {
 			return 1
 			;;
 	esac
-	if [ -L "$modules" ] || [ ! -d "$modules" ] \
-		|| [ -L "$modules/luv.so" ] || [ ! -f "$modules/luv.so" ]; then
+	# No folder, no file below it: the last test also refuses a missing folder.
+	if [ -L "$modules" ] || [ -L "$modules/luv.so" ] || [ ! -f "$modules/luv.so" ]; then
 		ergopti_msg native_modules.module_unpublished "$modules/luv.so" >&2
 		return 1
 	fi
