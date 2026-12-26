@@ -1,0 +1,128 @@
+[
+	{
+		"file": "scripts/check-flicker.mjs",
+		"source": "for (let at = 0; at + size <= raw.length; at += size) out.push(raw.subarray(at, at + size));",
+		"mutator": "ArithmeticOperator",
+		"replacement": "at - size",
+		"reason": "The extra iterations only append frames that start at or beyond the end of the buffer, so they are empty or partial. They come last, and every difference that involves one reads a missing byte or divides by zero, giving NaN, which is neither below SAME nor able to complete a return; no frame is added to or removed from the flickers found."
+	},
+	{
+		"file": "scripts/make-audio.mjs",
+		"source": "if (peak === 0) throw new Error('Silent buffer');",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "normalise is private and only receives the five interface sounds, synthesised from constants and a seeded noise that no input reaches; none is silent, so the guard never fires."
+	},
+	{
+		"file": "scripts/make-audio.mjs",
+		"source": "if (peak === 0) throw new Error('Silent buffer');",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "normalise is private and only receives the five interface sounds, synthesised from constants and a seeded noise that no input reaches; none is silent, so the guard never fires."
+	},
+	{
+		"file": "scripts/make-audio.mjs",
+		"source": "for (let i = 0; i < buf.length; i++) buf[i] = (buf[i] / peak) * level;",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= buf.length",
+		"reason": "The extra index is past the end of the Float32Array, where a write is ignored."
+	},
+	{
+		"file": "scripts/make-audio.mjs",
+		"source": "for (let i = 0; i < n; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= n",
+		"reason": "The extra write is past the end of the Float32Array and is ignored; the smoothed value is not read after the loop."
+	},
+	{
+		"file": "scripts/make-audio.mjs",
+		"source": "for (let i = 0; i < n; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= n",
+		"reason": "The extra sample is written past the end of L and R and is ignored. It advances only the noise and filter states local to the soundtrack, which nothing reads after this loop."
+	},
+	{
+		"file": "scripts/make-audio.mjs",
+		"source": "for (let i = d; i < n; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= n",
+		"reason": "The extra index is past the end of L and R, where a write is ignored."
+	},
+	{
+		"file": "scripts/make-audio.mjs",
+		"source": "for (let i = 0; i < n; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= n",
+		"reason": "The extra index is past the end of L and R, where a write is ignored."
+	},
+	{
+		"file": "scripts/prepare.mjs",
+		"source": "if (!dest.startsWith(PUBLIC_ROOT)) throw new Error(`Refusing to write outside public/: ${dest}`);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "The published paths are the constant keys of PUBLIC_MIRRORS, all relative and without '..', so join keeps every destination under PUBLIC_ROOT and the guard never fires."
+	},
+	{
+		"file": "scripts/prepare.mjs",
+		"source": "if (!dest.startsWith(PUBLIC_ROOT)) throw new Error(`Refusing to write outside public/: ${dest}`);",
+		"mutator": "StringLiteral",
+		"replacement": "``",
+		"reason": "The published paths are the constant keys of PUBLIC_MIRRORS, all relative and without '..', so join keeps every destination under PUBLIC_ROOT and the guard never fires."
+	},
+	{
+		"file": "scripts/prepare.mjs",
+		"source": "} catch {",
+		"mutator": "BlockStatement",
+		"replacement": "{}",
+		"reason": "isLink then returns undefined instead of false, and its two callers only test it for truth."
+	},
+	{
+		"file": "scripts/prepare.mjs",
+		"source": "const DATA_ONLY = process.argv.slice(2).includes('--data-only');",
+		"mutator": "MethodExpression",
+		"replacement": "process.argv",
+		"reason": "The two elements slice drops are the absolute paths of Node and of the script, neither of which can equal '--data-only'."
+	},
+	{
+		"file": "scripts/prepare.mjs",
+		"source": "if (Array.isArray(node)) node.forEach(walk);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "An array then takes the object branch: it has no id equal to the string looked for, and Object.values yields its elements in the same order, so the same description keys are found."
+	},
+	{
+		"file": "scripts/prepare.mjs",
+		"source": "const shortcutRows = (field) => shortcutTables.flatMap((table) => table[field] ?? []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A table without the field then yields a plain string, whose id is undefined; recommendedSlots, the only reader, requires role_letter and drops it."
+	},
+	{
+		"file": "scripts/render.mjs",
+		"source": "const outDir = outFolder(process.argv.slice(2));",
+		"mutator": "MethodExpression",
+		"replacement": "process.argv",
+		"reason": "The two elements slice drops are the absolute paths of Node and of the script; neither can be '--out', and the value is read relative to where '--out' sits."
+	},
+	{
+		"file": "components/Cursor.tsx",
+		"source": "for (const point of waypoints.slice(1)) {",
+		"mutator": "MethodExpression",
+		"replacement": "waypoints",
+		"reason": "Visiting the first waypoint again interpolates from it to itself or keeps it as the previous point, so the position returned is the same."
+	},
+	{
+		"file": "components/Stage.tsx",
+		"source": "const drift = interpolate(frame, [0, 600], [0, 1], { extrapolateRight: 'extend' });",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "Remotion's interpolate extends on the right by default, so the option restates the default."
+	},
+	{
+		"file": "components/Typewriter.tsx",
+		"source": "return typing.keyframes[lo].frame <= frame ? typing.keyframes[lo].runs : [];",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "The condition is false only for a frame before the first keyframe, where the search leaves lo at 0; the first keyframe of compileTyping, the only maker of a Typing, holds no runs and is never modified, so both branches yield an empty list."
+	}
+]

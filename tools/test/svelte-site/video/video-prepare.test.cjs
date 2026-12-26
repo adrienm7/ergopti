@@ -203,6 +203,46 @@ async function checkRuns(data) {
 	assert.deepEqual((await prepare(noOrder)).data.hotstrings, {});
 }
 
+/** Sources no usual run holds: each one is read exactly as written. */
+async function checkOddSources() {
+	const f = fixture();
+	f.magic.main[0]['ab★'].output = 'alpha\uFEFFbeta';
+	f.en['sg_actions.escape'] = 'A:escape [x] first';
+	f.en['sg_actions.tab'] = 'A:tab  [configurable]';
+	f.families[0].sections[0].entries.push(['gone★']);
+	const sections = Object.keys(f.manifest).filter((key) => key.endsWith('_menu'));
+	for (const key of sections) f.manifest[key] = [{ type: key, i18n: 'row.one' }];
+	const { data, warnings } = await prepare(f);
+	// Only a leading BOM is dropped, and only a trailing picker note.
+	assert.equal(data.hotstrings['ab★'].output, 'alpha\uFEFFbeta');
+	assert.deepEqual(data.tapHoldOptions.taps.slice(1, 4), [
+		'A:escape [x] first',
+		'A:backspace',
+		'A:tab'
+	]);
+	assert.ok(
+		warnings.includes('prepare: best-of triggers absent from the driver: missing★, gone★'),
+		warnings.join('\n')
+	);
+	assert.deepEqual(
+		data.menu.filter((row) => row.children?.length).map((row) => [row.id, row.children[0].type]),
+		[
+			['tap_holds', 'tap_holds_menu'],
+			['shortcuts', 'shortcuts_menu'],
+			['gestures', 'gestures_menu'],
+			['keyboard_layout', 'layout_menu'],
+			['hotstrings', 'hotstrings_menu'],
+			['metrics', 'metrics_menu'],
+			['llm', 'llm_menu'],
+			['agent', 'agent_menu'],
+			['about', 'about_menu'],
+			['configuration', 'configuration_menu'],
+			['language', 'language_menu'],
+			['debug', 'debug_menu']
+		]
+	);
+}
+
 async function checkRefusals() {
 	/** The script refuses a repository changed in one way. */
 	const refuses = async (change, message) => {
@@ -220,6 +260,17 @@ async function checkRefusals() {
 		(f) => (f.demoScript.hotstrings = ['ab★', 'no★', 'nor★']),
 		'Demo triggers absent from the driver hotstrings: no★, nor★. Update catalog/common/demo-script.json.'
 	);
+	// Neither the metadata of a hotstring file, nor an extension file that is not
+	// TOML, holds a trigger.
+	const absent = (trigger) =>
+		`Demo triggers absent from the driver hotstrings: ${trigger}. ` +
+		'Update catalog/common/demo-script.json.';
+	for (const trigger of ['meta★', 'skipped★'])
+		await refuses((f) => (f.demoScript.hotstrings = [trigger]), absent(trigger));
+	await refuses((f) => {
+		f.extensionFiles['e.toml2'] = { main: [{ 'backup★': { output: 'no' } }] };
+		f.demoScript.hotstrings = ['backup★'];
+	}, absent('backup★'));
 	await refuses((f) => f.site.hotstringCategories.pop(), 'No tooltip colour for category words');
 	await refuses(
 		(f) => delete f.en['sg_actions.one'],
@@ -262,6 +313,7 @@ async function main() {
 	checkTables(full);
 	checkContent(full);
 	await checkRuns(data);
+	await checkOddSources();
 	await checkRefusals();
 }
 
