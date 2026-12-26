@@ -224,6 +224,524 @@
 			"reason": "watchdog_is_running never receives a nil timer: a committed watchdog always holds one. Applies to both operands."
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "type(s) ~= \"string\" or s == \"\"",
+			"replacement": "false",
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty string given 'mutated' finds no bucket either: bucket keys are one codepoint"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(off) end",
+			"original": "ok and off",
+			"replacement": "true",
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(off) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "return s:sub(-1)",
+			"original": "s:sub(-1)",
+			"replacement": "nil",
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "return s:sub(-1)",
+			"original": "-",
+			"replacement": "",
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "return s:sub(-1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "type(s) ~= \"string\" or s == \"\"",
+			"replacement": "true",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(1, off - 1) end",
+			"original": "ok and off",
+			"replacement": "true",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(1, off - 1) end",
+			"original": "ok and off",
+			"replacement": "false",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(1, off - 1) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(1, off - 1) end",
+			"original": "s:sub(1, off - 1)",
+			"replacement": "nil",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(1, off - 1) end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "return s:sub(1, 1)",
+			"original": "s:sub(1, 1)",
+			"replacement": "nil",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "return s:sub(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if not _state then return end",
+			"original": "not _state",
+			"replacement": "false",
+			"reason": "both rebuilds are only called once the state exists (init, rename, group callbacks)"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "Groups.note_registry_mutation(\"lookup\")",
+			"original": "Groups.note_registry_mutation(\"lookup\")",
+			"replacement": "do end",
+			"reason": "every caller of rebuild_lookup has already advanced the publication token"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local magic_tail = magic ~= \"\" and text_utils.trig_fold(tail_codepoint(magic)) or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty magic key still matches no tail: no trigger has an empty tail character"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if fc then",
+			"original": "fc",
+			"replacement": "true",
+			"reason": "first_char is always a string from trig_fold, so it is never nil"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local base = (ok_base and base_offset) and m.trigger:sub(1, base_offset - 1) or \"\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "utf8.offset(s,-1) succeeds on every non-empty trigger, so this fallback never runs"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local base = (ok_base and base_offset) and m.trigger:sub(1, base_offset - 1) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "utf8.offset(s,-1) succeeds on every non-empty trigger, so this fallback never runs"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "Groups.note_registry_mutation()",
+			"original": "Groups.note_registry_mutation()",
+			"replacement": "do end",
+			"reason": "drop_classify_cache on the next line advances the publication token as well"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if a.tlen ~= b.tlen then return a.tlen > b.tlen end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the comparison only runs when the two values differ, so strict and non-strict agree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ap ~= bp then return ap > bp end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the comparison only runs when the two values differ, so strict and non-strict agree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local ao = a.group_order or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "add always stores a numeric group_order, and 1e9 or 1e9+1 ranks the same pairs"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local bo = b.group_order or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "add always stores a numeric group_order, and 1e9 or 1e9+1 ranks the same pairs"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ao ~= bo then return ao < bo end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the comparison only runs when the two values differ, so strict and non-strict agree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "return ok and offset and mapping.trigger:sub(1, offset - 1) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "utf8.offset(s,-1) succeeds on every non-empty trigger, so this fallback never runs"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if exact and suff then break end",
+			"original": "exact and suff",
+			"replacement": "false",
+			"reason": "the early exit only saves iterations: both flags are already true"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(word) ~= \"string\" then return nil end",
+			"original": "type(word) ~= \"string\"",
+			"replacement": "false",
+			"reason": "for a non-string word the tail lookup finds no bucket and known_among answers nil too"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "trigger = m.trigger, output = output, auto = m.auto == true,",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "auto only partitions collision keys; inverting it for every record keeps the same partition"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "trigger = m.trigger, output = output, auto = m.auto == true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "auto only partitions collision keys; inverting it for every record keeps the same partition"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "order = (m.group_order or 0) * 1e9 + m.seq,",
+			"original": "1e9",
+			"replacement": "1000000001",
+			"reason": "add always stores a numeric group_order, and 1e9 or 1e9+1 ranks the same pairs"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if _state.magic_key and _state.magic_key ~= CANONICAL_MAGIC_KEY then",
+			"original": "_state.magic_key and _state.magic_key ~= CANONICAL_MAGIC_KEY",
+			"replacement": "true",
+			"reason": "with the canonical key the gsub changes nothing; with no key the registration is refused or fails either way"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if _state.magic_key and _state.magic_key ~= CANONICAL_MAGIC_KEY then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "with the canonical key the gsub changes nothing; with no key the registration is refused or fails either way"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(active) ~= \"string\" or active == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the active magic key is one validated codepoint, it can never be that word"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "or #trigger < #active or trigger:sub(-#active) ~= active",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a trigger shorter than the key also fails the suffix comparison that follows"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local replacement_has_keys = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the value is overwritten when template is nil, and a template is final anyway"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "_state.seq_counter = _state.seq_counter + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the order of seq matters, and a step of two keeps it"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if not starts_with_space and t:match(\" \") then",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "without a space the two variants are the same trigger, which only refreshes the same entry"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if not use_conform then",
+			"original": "not use_conform",
+			"replacement": "true",
+			"reason": "computing the unused title and upper forms changes nothing on the conform path"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local upper_suffix = case_suffix ~= \"\" and (text_utils.trig_upper(case_suffix)[1] or case_suffix) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "trig_upper of an empty suffix gives the empty string as its first form"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "local first_char_src = (is_strict or is_case_sensitive) and trigger or lower_trig",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the first character is read, and lowering never changes a comma"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.tlen                = text_utils.utf8_len(new_tr)",
+			"original": "m.tlen                = text_utils.utf8_len(new_tr)",
+			"replacement": "do end",
+			"reason": "the rename keeps the trigger body and swaps one key codepoint for one, so this field already holds that value"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.has_magic           = true",
+			"original": "m.has_magic           = true",
+			"replacement": "do end",
+			"reason": "the rename keeps the trigger body and swaps one key codepoint for one, so this field already holds that value"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.star_base           = base",
+			"original": "m.star_base           = base",
+			"replacement": "do end",
+			"reason": "the rename keeps the trigger body and swaps one key codepoint for one, so this field already holds that value"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.star_base_bytes     = #base",
+			"original": "m.star_base_bytes     = #base",
+			"replacement": "do end",
+			"reason": "the rename keeps the trigger body and swaps one key codepoint for one, so this field already holds that value"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.star_base_tail_char = base == \"\" and \"\"",
+			"original": "m.star_base_tail_char = base == \"\" and \"\"\n\t\t\t\tor text_utils.trig_fold(tail_codepoint(base))",
+			"replacement": "do end",
+			"reason": "the rename keeps the trigger body and swaps one key codepoint for one, so this field already holds that value"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.has_magic = false",
+			"original": "m.has_magic = false",
+			"replacement": "do end",
+			"reason": "add and the magic-key rename set has_magic and the star_base fields together, so the two never disagree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.star_base = nil",
+			"original": "m.star_base = nil",
+			"replacement": "do end",
+			"reason": "add and the magic-key rename set has_magic and the star_base fields together, so the two never disagree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.star_base_bytes     = nil",
+			"original": "m.star_base_bytes     = nil",
+			"replacement": "do end",
+			"reason": "add and the magic-key rename set has_magic and the star_base fields together, so the two never disagree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "m.star_base_tail_char = nil",
+			"original": "m.star_base_tail_char = nil",
+			"replacement": "do end",
+			"reason": "add and the magic-key rename set has_magic and the star_base fields together, so the two never disagree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if previous.present then stored = previous.value end",
+			"original": "previous.present",
+			"replacement": "true",
+			"reason": "an absent previous cell has no value, so stored stays nil either way"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if stored == nil and not tostring(group_name):find(\"_\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "an underscore is not a pattern character, so plain and pattern find agree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "and not tostring(section_name):find(\"_\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "an underscore is not a pattern character, so plain and pattern find agree"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "owner.forgotten = true",
+			"original": "owner.forgotten = true",
+			"replacement": "do end",
+			"reason": "a forgotten receipt's owner is dropped at once, and only the current owner is ever settled"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "owner.forgotten = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a forgotten receipt's owner is dropped at once, and only the current owner is ever settled"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if _section_owner == owner then _section_owner = nil end",
+			"original": "_section_owner == owner",
+			"replacement": "true",
+			"reason": "a forgotten receipt's owner is dropped at once, and only the current owner is ever settled"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if type(before) ~= \"table\" then return false end",
+			"original": "type(before) ~= \"table\"",
+			"replacement": "false",
+			"reason": "every caller builds an expected cell for each key it asks to hold"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if type(before) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller builds an expected cell for each key it asks to hold"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "local verified, admitted = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both flags are reassigned whenever a receipt exists, and without one the plan is already refused"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "assert(type(config) == \"string\" and config ~= \"\", \"config path unavailable\")",
+			"original": "\"config path unavailable\"",
+			"replacement": "\"\"",
+			"reason": "the assert message is caught by pcall and discarded"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if not owner then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no caller uses this return value for anything but the already-logged case"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "return settled",
+			"original": "settled",
+			"replacement": "nil",
+			"reason": "no caller uses this return value for anything but the already-logged case"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if not selected[key] then keys[#keys + 1] = key; selected[key] = true end",
+			"original": "not selected[key]",
+			"replacement": "true",
+			"reason": "old keys are unique and each current key appears once, so nothing is ever selected twice"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if not selected[key] then keys[#keys + 1] = key; selected[key] = true end",
+			"original": "selected[key] = true",
+			"replacement": "do end",
+			"reason": "old keys are unique and each current key appears once, so nothing is ever selected twice"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if not selected[key] then keys[#keys + 1] = key; selected[key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "old keys are unique and each current key appears once, so nothing is ever selected twice"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if type(change) ~= \"table\" or type(change.name) ~= \"string\" or change.name == \"\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "an empty name is not a known group, so the next checks refuse it anyway"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "assert(selected[key] == nil, \"hotstring cache identities are ambiguous\")",
+			"original": "assert(selected[key] == nil, \"hotstring cache identities are ambiguous\")",
+			"replacement": "do end",
+			"reason": "current section keys are injective, so this assert cannot fire"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "assert(selected[key] == nil, \"hotstring cache identities are ambiguous\")",
+			"original": "\"hotstring cache identities are ambiguous\"",
+			"replacement": "\"\"",
+			"reason": "current section keys are injective, so this assert cannot fire"
+		},
+		{
 			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
 			"source": "pending._pending_next = nil",
 			"original": "pending._pending_next = nil",

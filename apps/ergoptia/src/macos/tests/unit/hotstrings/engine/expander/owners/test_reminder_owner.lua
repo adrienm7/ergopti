@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 
-local World = require("tests.support.hotstrings.reminder_world")
+local World = require("tests.support.hotstrings.worlds.reminder_world")
 local with, turn, key, typing, word, started, mapping = World.with, World.turn, World.key, World.typing,
 	World.word, World.started, World.mapping
 

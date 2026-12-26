@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local TapCopy = require("hotstrings.engine.expander.tap_copy")
 
-local Fixture = require("tests.support.hotstrings.tap_copy_world")
+local Fixture = require("tests.support.hotstrings.worlds.tap_copy_world")
 local world, C_KEY = Fixture.world, Fixture.C_KEY
 local LEFT_SHIFT, LEFT_CONTROL, LEFT_OPTION = Fixture.LEFT_SHIFT, Fixture.LEFT_CONTROL, Fixture.LEFT_OPTION
 local COMMAND, CAPS = Fixture.COMMAND, Fixture.CAPS

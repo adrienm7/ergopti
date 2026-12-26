@@ -1,4 +1,4 @@
---- tests/support/hotstrings/tap_copy_world.lua
+--- tests/support/hotstrings/worlds/tap_copy_world.lua
 
 --- ==============================================================================
 --- MODULE: Tap Copy World

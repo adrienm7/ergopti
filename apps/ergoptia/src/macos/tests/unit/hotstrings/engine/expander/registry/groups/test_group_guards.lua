@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local world = require("tests.support.hotstrings.registry_groups_world")
+local world = require("tests.support.hotstrings.worlds.registry_groups_world")
 
 local CALLBACKS = { "add", "sort_mappings", "is_section_enabled", "resolve_priority",
 	"rebuild_lookup", "rebuild_tail_indexes", "drop_classify_cache" }

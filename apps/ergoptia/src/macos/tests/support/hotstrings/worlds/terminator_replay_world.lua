@@ -1,4 +1,4 @@
---- tests/support/hotstrings/terminator_replay_world.lua
+--- tests/support/hotstrings/worlds/terminator_replay_world.lua
 
 --- ==============================================================================
 --- MODULE: Terminator Replay World (macOS test support)

@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local world = require("tests.support.hotstrings.registry_groups_world")
+local world = require("tests.support.hotstrings.worlds.registry_groups_world")
 
 local PERSONAL = "personal-file:6d696e652e746f6d6c"
 

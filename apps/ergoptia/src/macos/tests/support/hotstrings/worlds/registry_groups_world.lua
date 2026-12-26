@@ -1,4 +1,4 @@
---- tests/support/hotstrings/registry_groups_world.lua
+--- tests/support/hotstrings/worlds/registry_groups_world.lua
 
 --- ==============================================================================
 --- MODULE: Registry Groups World (macOS test support)

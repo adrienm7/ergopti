@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.hotstrings.registry_groups_world")
+local World = require("tests.support.hotstrings.worlds.registry_groups_world")
 
 local function case(label, body)
 	helpers.it(label, function() World.with(nil, body) end)

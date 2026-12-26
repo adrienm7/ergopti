@@ -1,4 +1,4 @@
---- tests/support/hotstrings/reminder_world.lua
+--- tests/support/hotstrings/worlds/reminder_world.lua
 
 --- ==============================================================================
 --- MODULE: Reminder World

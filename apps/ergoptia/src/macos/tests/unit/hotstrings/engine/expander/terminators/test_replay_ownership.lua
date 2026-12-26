@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local world = require("tests.support.hotstrings.terminator_replay_world")
+local world = require("tests.support.hotstrings.worlds.terminator_replay_world")
 
 local function case(name, body, options)
 	helpers.it(name, function() world.with(options, body) end)
