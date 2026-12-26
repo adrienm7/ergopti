@@ -36,6 +36,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}
+        # A module called App would hide the App of SwiftUI.
+        PRODUCT_MODULE_NAME: KeyboardSettings
         GENERATE_INFOPLIST_FILE: NO
     info:
       path: Info/App.plist
