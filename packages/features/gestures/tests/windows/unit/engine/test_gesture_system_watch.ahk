@@ -80,6 +80,19 @@ _GMNU_PublishStale(State, Handle) {
 	State["slots"] := Map("no_such_slot", true), State["ready"] := true, State["menu"] := Handle
 }
 
+; Returns once a timer armed now, later than the driver's own, has run: every
+; timer the driver armed before it has had its turn by then.
+_GMNU_AwaitLaterTimer() {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Ran := []
+	Marker := () => Ran.Push(1)
+	SetTimer(Marker, -50)
+	Started := A_TickCount
+	while !Ran.Length && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(10)
+	AssertEqual(1, Ran.Length, "the marker timer ran")
+}
+
 _GMNU_Refuse(Name) {
 	throw OSError("registry read refused for the test")
 }
@@ -209,10 +222,10 @@ _GMNU_RequestedInner(State) {
 	State["menu"] := 0, State["ready"] := false
 	GestureSystemRequestRefresh()
 	AssertFalse(State["ready"], "the caller never waits on the reading")
-	Sleep(60)
+	_GMNU_AwaitLaterTimer()
 	AssertTrue(State["ready"], "the settings are read on the next turn")
 	State["ready"] := false
-	Sleep(60)
+	_GMNU_AwaitLaterTimer()
 	AssertFalse(State["ready"], "they are read once, not on a period")
 }
 Test("Gestures availability: a registry rewrite asks for one later reading", _GMNU_Requested)
@@ -282,11 +295,11 @@ _GMNU_OpenAndExitInner(State) {
 		GestureSystemWatchMenu(Submenu)
 		AssertEqual(Submenu.Handle, State["menu"], "the built submenu is the watched one")
 		_GMNU_PublishStale(State, Submenu.Handle)
-		AssertEqual(1, _GMNU_RebuildRequests(() => (_GMNU_SendPopup(Submenu.Handle), Sleep(60))),
+		AssertEqual(1, _GMNU_RebuildRequests(() => (_GMNU_SendPopup(Submenu.Handle), _GMNU_AwaitLaterTimer())),
 			"opening the stale submenu rebuilds the tray once")
 		_GMNU_PublishStale(State, Submenu.Handle)
 		GestureSystemUnwatchMenu()
-		AssertEqual(0, _GMNU_RebuildRequests(() => (_GMNU_SendPopup(Submenu.Handle), Sleep(60))),
+		AssertEqual(0, _GMNU_RebuildRequests(() => (_GMNU_SendPopup(Submenu.Handle), _GMNU_AwaitLaterTimer())),
 			"after the exit teardown an open menu is left alone")
 	} finally {
 		OnMessage(0x117, GestureSystemOnInitPopup)
@@ -307,7 +320,8 @@ _GMNU_StaleMenuClosesInner(State) {
 	try {
 		GestureSystemWatchMenu(Submenu)
 		_GMNU_PublishStale(State, Submenu.Handle)
-		_GMNU_RebuildRequests(() => (SetTimer(Backstop, -3000), Submenu.Show(10, 10), Sleep(60)))
+		_GMNU_RebuildRequests(() => (SetTimer(Backstop, -(TEST_NATIVE_SETTLE_TIMEOUT_MS // 4)), Submenu.Show(10, 10),
+			_GMNU_AwaitLaterTimer()))
 		AssertEqual(0, Forced.Length, "the driver closes the stale menu, nobody else has to")
 	} finally {
 		SetTimer(Backstop, 0)
