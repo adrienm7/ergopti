@@ -207,6 +207,7 @@ _A4TransformStubs(World) {
 
 _A4TransformSend(World, Text, Keys, Target) {
 	World.Admission := Target
+	AssertEqual("", Keys, "the text replaces the selection with no extra keys")
 	if World.SendError
 		throw Error("paste failed")
 	_A4Note(World, "paste " . Text)

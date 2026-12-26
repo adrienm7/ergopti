@@ -91,6 +91,7 @@ class _A4MirrorSys {
 	Applied := []
 	Notices := []
 	Suspends := ""
+	Asked := []
 	ConnectedDisplayCount() {
 		this._Cross("count")
 		return this.Count
@@ -106,6 +107,7 @@ class _A4MirrorSys {
 	Notify(Text) => this.Notices.Push(Text)
 	_Cross(Point) {
 		global _LifecycleLatestTransition
+		this.Asked.Push(Point)
 		if this.Suspends == Point
 			_LifecycleLatestTransition += 1
 	}
@@ -143,6 +145,23 @@ _A4MirrorRoundTrip(Records) {
 Test("gesture mirror: the arrangement comes back after a mirror (gesture-chords)",
 	() => _A4Mirror(_A4MirrorRoundTrip))
 
+_A4MirrorFailure(Sys) {
+	try GestureDisplayMirrorToggle(Sys)
+	catch Error as Err
+		return Err
+	return Error("nothing was raised")
+}
+
+_A4MirrorNativeSystem(Records) {
+	Sys := _A4MirrorSys(), Given := []
+	_A4Stub(_GestureSys, (Passed) => (Given.Push(Passed), Sys))
+	AssertTrue(GestureDisplayMirrorToggle())
+	AssertEqual(0, Given[1], "with no system given, the Windows one is asked for")
+	AssertEqual(1, Sys.Applied.Length)
+}
+Test("gesture mirror: without a double it acts through Windows (gesture-chords)",
+	() => _A4Mirror(_A4MirrorNativeSystem))
+
 _A4MirrorRefusals(Records) {
 	global _GestureMirrorPriorTopology
 	for Count in [1, 0] {
@@ -161,12 +180,21 @@ _A4MirrorRefusals(Records) {
 	Suspend(true)
 	try AssertTrue(GestureDisplayMirrorToggle(Sys) == false)
 	finally Suspend(false)
-	AssertEqual(0, Sys.Applied.Length)
+	AssertEqual(0, Sys.Applied.Length + Sys.Asked.Length, "a paused driver reads nothing")
+	Sys := _A4MirrorSys(), Sys.Count := 1, Sys.Suspends := "count"
+	AssertTrue(GestureDisplayMirrorToggle(Sys) == false)
+	AssertEqual(0, Sys.Notices.Length, "a pause crossed while counting says nothing")
+	AssertEqual(1, Sys.Asked.Length)
 	Sys := _A4MirrorSys(), Sys.Topology := 16
-	AssertThrows(() => GestureDisplayMirrorToggle(Sys))
+	Failure := _A4MirrorFailure(Sys)
+	AssertEqual("Windows reports an unknown display topology.", Failure.Message)
+	AssertEqual("GestureDisplayMirrorToggle", Failure.What)
+	AssertEqual(16, Failure.Extra)
 	AssertEqual(0, Sys.Applied.Length)
 	Sys := _A4MirrorSys(), Sys.Status := 5
-	AssertThrows(() => GestureDisplayMirrorToggle(Sys))
+	Failure := _A4MirrorFailure(Sys)
+	AssertEqual(5, Failure.Number)
+	AssertEqual("SetDisplayConfig", Failure.What)
 	AssertEqual(0, _GestureMirrorPriorTopology, "a refused mirror remembers nothing")
 }
 Test("gesture mirror: nothing is applied without two displays or through a pause (gesture-chords)",

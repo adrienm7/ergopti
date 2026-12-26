@@ -114,10 +114,10 @@ _A4UiPageTable(Records) {
 		"hotstrings_settings", OpenHotstringsConfigWindow, MenuCommand.LAYOUT_MANAGER, LayoutManager_Open,
 		"studio_nav", LayoutEditorWindow_OpenOnNav, MenuCommand.TYPING_TRAINER, TypingTrainer_Open,
 		MenuCommand.KEYBOARD_MAP, KeyboardMap_Open, "model_browser", LLM_ModelBrowser_Show,
-		"changelog", Updater_ShowChangelog, MenuCommand.HEALTHCHECK, ShowHealthCheck)
+		"changelog", Updater_ShowChangelog)
 	for Page, Target in Openers
 		_A4Stub(Target, _A4UiOpened.Bind(Trace, Page))
-	for Page in Pages {
+	for Page, _ in Openers {
 		_GestureToggleUIPage(Page).Open.Call()
 		AssertEqual(Page, Trace[Trace.Length], Page . " opens its own window")
 	}
@@ -138,6 +138,17 @@ _A4UiOpened(Trace, Page, *) {
 	Trace.Push(Page)
 }
 Test("gesture catalog: each page has its own window and opener (gesture-catalog)", _A4UiCase.Bind(_A4UiPages))
+
+; Apart from the pages above: the health check's window is defined beside the
+; lifecycle, which only a full suite load provides.
+_A4UiHealth(Records) {
+	Trace := []
+	_A4Stub(ShowHealthCheck, _A4UiOpened.Bind(Trace, "healthcheck"))
+	_GestureToggleUIPage(MenuCommand.HEALTHCHECK).Open.Call()
+	AssertEqual("healthcheck", Trace[1])
+}
+Test("gesture catalog: the health check action opens the health check (gesture-catalog)",
+	_A4UiCase.Bind(_A4UiHealth))
 
 _A4UiDispatch(Records) {
 	Given := [], Requested := []
@@ -173,6 +184,22 @@ _A4UiHwnd() {
 }
 Test("gesture catalog: a closed or destroyed window has no handle (gesture-catalog)", _A4UiHwnd)
 
+; Opening asks whether the named file exists, whatever its name.
+_A4UiRelativeFile(Ran) {
+	Folder := A_Temp . "\ergopti_a4_open_" . A_ScriptHwnd . "_" . A_TickCount
+	Previous := A_WorkingDir
+	DirCreate(Folder)
+	try {
+		FileAppend("x", Folder . "\mutated", "UTF-8")
+		SetWorkingDir(Folder)
+		GestureOpenIfExists("mutated")
+		AssertEqual(ShellRunner_SystemProgramCommand("notepad.exe", '"mutated"'), Ran.Pop())
+	} finally {
+		SetWorkingDir(Previous)
+		DirDelete(Folder, true)
+	}
+}
+
 _A4UiFiles(Records) {
 	global ScriptInformation
 	Ran := [], Reports := [], Ensured := [true], Failing := [false], Asked := []
@@ -182,6 +209,7 @@ _A4UiFiles(Records) {
 	AssertEqual(0, Ran.Length)
 	GestureOpenIfExists(A_ScriptFullPath)
 	AssertEqual(ShellRunner_SystemProgramCommand("notepad.exe", '"' . A_ScriptFullPath . '"'), Ran[1])
+	_A4UiRelativeFile(Ran)
 	Saved := ScriptInformation
 	ScriptInformation := Saved.Clone()
 	ScriptInformation["PersonalAhkPath"] := "C:\a4\personal.ahk"
@@ -281,10 +309,21 @@ _A4UiPickerBody(Records) {
 	AssertFalse(GestureActionPickerItems()[3].HasOwnProp("Disabled"), "with the AI on it is offered")
 	AssertEqual("", _GestureActionRequirementHint("unlisted"))
 	AssertEqual("", _GestureActionRequirementHint("plain"))
-	AssertThrows(() => _GestureActionRequirementHint("odd"))
+	_A4UiRefusal(() => _GestureActionRequirementHint("odd"), "Unknown action requirement token 'moon:full'.")
 	GESTURE_ACTION_CATALOGUE.SgItems := [{Kind: "strange"}]
-	AssertThrows(() => GestureActionPickerIds())
-	AssertThrows(() => GestureActionPickerItems())
+	_A4UiRefusal(() => GestureActionPickerIds(), "Unknown action catalogue item kind 'strange'.")
+	_A4UiRefusal(() => GestureActionPickerItems(), "Unknown action catalogue item kind 'strange'.")
+	GESTURE_ACTION_CATALOGUE.SgItems := [Heading]
+	_A4Stub(t, (*) => "#Title")
+	AssertEqual("Title", GestureActionPickerItems()[1].Text, "one marker is one character")
+}
+
+_A4UiRefusal(Act, Message) {
+	Refused := ""
+	try Act.Call()
+	catch ValueError as Err
+		Refused := Err.Message
+	AssertEqual(Message, Refused)
 }
 
 _A4UiJoin(Values) {

@@ -112,7 +112,11 @@ _A4VisionAndTranslate(Records) {
 Test("gesture actions: screen and translation use the binding's value (gesture-behaviors)",
 	_A4ActCase.Bind(_A4VisionAndTranslate))
 
+; The stored names each validation was asked for.
+global _A4Validated := []
+
 _A4Validate(Self, Name, Value, &ErrorText := "") {
+	_A4Validated.Push(Name)
 	if Value == "good"
 		return true
 	ErrorText := "not valid"
@@ -127,12 +131,16 @@ _A4Links(Records) {
 	_A4Stub(MenuItemRef_Run, (Reference) => (Opened.Push(Reference), "ran"))
 	_A4Stub(Run, (Target) => Failing[1] ? _A4Raise("blocked") : Opened.Push(Target))
 	_A4Stub(NotifierSend, (Args*) => Notices.Push(Args))
+	_A4Validated.Length := 0
 	AssertEqual("ran", GestureRunMenuCommand("a"))
+	AssertEqual("menu_command", _A4Validated[1], "checked as a menu reference")
 	AssertEqual("ran", GestureRunMenuCommand())
 	AssertTrue(GestureRunMenuCommand("z") == false)
 	AssertContains(_A4LogText(Records), "warn gestures menu_command ignored for binding 'z': not valid")
 	Opened.Length := 0
+	_A4Validated.Length := 0
 	GestureOpenConfiguredURL("a")
+	AssertEqual("open_url", _A4Validated[1], "checked as a link")
 	GestureOpenConfiguredURL()
 	GestureOpenConfiguredURL("z")
 	AssertEqual(2, Opened.Length, "only a valid link is opened")
@@ -212,7 +220,9 @@ _A4NoteAndSearch(Records) {
 	_A4Stub(GetSelectionAsync, (OnReady, *) => (Asked.Push(1), OnReady.Call(Selected[1])))
 	_A4Stub(UriEncode, (Text) => "[" . Text . "]")
 	_A4Stub(Run, (Target) => Failing[1] ? _A4Raise("no browser") : Opened.Push(Target))
+	_A4Validated.Length := 0
 	GestureSearchWeb("z")
+	AssertEqual("search_web", _A4Validated[1], "checked as a search engine")
 	AssertEqual(0, Asked.Length, "an invalid engine captures nothing")
 	AssertContains(_A4LogText(Records), "warn gestures search_web ignored for binding 'z': not valid")
 	GestureSearchWeb("a")
@@ -248,7 +258,8 @@ _A4Teleport(Records) {
 	_A4Stub(Ui_MsgBox, (Text, *) => Boxes.Push(Text))
 	; Each position, its screen, and the center of the screen after it.
 	for Where in [[0, 0, "200,60"], [99, 79, "200,60"], [100, 10, "-25,-30"], [300, 110, "-25,-30"],
-		[-50, -60, "50,40"], [-1, -1, "50,40"], [100, 9, "200,60"], [301, 50, "200,60"], [50, 80, "200,60"]] {
+		[-50, -60, "50,40"], [-1, -1, "50,40"], [100, 9, "200,60"], [301, 50, "200,60"], [50, 80, "200,60"],
+		[150, 111, "200,60"]] {
 		Point["x"] := Where[1], Point["y"] := Where[2], Moves.Length := 0
 		GestureTeleportMouse()
 		AssertEqual(Where[3], Moves[1], "from " . Where[1] . "," . Where[2])
@@ -293,8 +304,9 @@ _A4Keys(Records) {
 Test("gesture actions: a binding's keys are sent once the carrier is up (gesture-behaviors)",
 	_A4ActCase.Bind(_A4Keys))
 
+; Only the active window has this area.
 _A4Area(Sizes, Self, &X, &Y, &W, &H, Title) {
-	X := 1, Y := 2, W := Sizes[1], H := Sizes[2]
+	X := 1, Y := 2, W := Title == "A" ? Sizes[1] : 0, H := Sizes[2]
 }
 
 _A4Instant(Records) {
