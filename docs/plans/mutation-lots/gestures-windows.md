@@ -98,10 +98,28 @@ Paths are below `packages/features/gestures/src/windows/`, or below `apps/ergopt
 
 ## Progress
 
-Work is on `mutation/gestures-windows-tests`. New tests for all six tasks are under way in
-`packages/features/gestures/tests/windows/unit/{adapters,engine}/`; none of the files has a
-final score yet, and the survivors list above is still the one of the first measure.
+Updated 27 December, 00:50 (Paris). New tests are committed on `mutation/gestures-windows-wip`
+(passing, scores not all measured); `-tests` gets them once measured.
 
-To resume: check out the branch, run `npm ci`, then measure each source file with
-`node tools/mutation/run.cjs tools/mutation/modules/gestures-windows.mutation.json --file=<source> --quick --mutant-budget=60 --report=<file outside the checkout>`,
-write tests for what survives, and follow the last step of [README.md](README.md).
+| Part                                        | State                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------- |
+| `virtual_desktops.ahk`                      | finished: 214 killed, 1 invalid, 3 equivalent, of 218                        |
+| `window_cycle.ahk`                          | finished: 246 killed, 28 timeout, 3 invalid, 12 left (11 equivalent), of 289 |
+| `gestures/ui/conflicts.ahk`                 | finished: 176 killed, 21 equivalent                                          |
+| `gestures/ui/menu/gestures.ahk`             | tests written, measure under way                                             |
+| `engine/config.ahk`                         | tests written, measure under way                                             |
+| the other `engine/` files                   | tests written, measure under way                                             |
+| `adapters/screenshots.ahk`                  | tests written, measure under way                                             |
+| `raw_touchpad`, `touchpad_hid`, `_registry` | tests written, measure under way                                             |
+
+Bug fixed: saving a region capture threw on the first clipboard poll (`ClipWait` mode 2), in
+`adapters/screenshots.ahk`, with a test seen red first.
+
+Left: finish the measures, kill the survivors, add the reasoned equivalents to the configuration,
+then the last step of [README.md](README.md).
+
+To resume: check out the `-wip` branch, run `npm ci`, and measure with a copy of
+`tools/mutation/modules/gestures-windows.mutation.json` kept outside the checkout and narrowed to
+one source file and the gesture tests that reach it (the coverage pass of the full configuration
+takes more than 45 minutes):
+`node tools/mutation/run.cjs <copy> --quick --mutant-budget=60 --report=<file outside the checkout>`.
