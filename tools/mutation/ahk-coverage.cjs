@@ -227,15 +227,23 @@ class Coverage {
 	 * Reads or measures the coverage of every test file for the sources given.
 	 * Each pair is kept apart, so another selection of sources reuses it. The
 	 * latest state of a source is the one kept.
+	 * @param {string[]} files The test files.
+	 * @param {Map<string, object>} sources Every source of the module: a test that has to
+	 *   run is measured over all of them, since that costs no more than over one.
+	 * @param {string[]} selected Those whose mutants are judged now.
 	 */
-	async measure(files, sources) {
-		const wanted = [...sources].map(([file, entry]) => ({
+	async measure(files, sources, selected) {
+		const every = [...sources].map(([file, entry]) => ({
 			file,
 			hash: digest(entry.source),
 			...entry
 		}));
-		const own = (file) => `coverage:${COVERAGE_FORMAT}:${file}:${this.hashes.get(file)}`;
+		const wanted = every.filter(({ file }) => selected.includes(file));
+		// What a test enters depends on its own code, not on the rest of the framework.
+		const at = (file, state) => `coverage:${COVERAGE_FORMAT}:${file}:${state}`;
+		const own = (file) => at(file, this.killStates(file));
 		const pair = (file, source) => `${own(file)}:${source.file}`;
+		files.forEach((file) => this.adopt(at(file, this.hashes.get(file)), own(file), every));
 		const known = (file) => {
 			const tests = this.cache.get(own(file));
 			return (
@@ -249,10 +257,10 @@ class Coverage {
 			left.includes(file) || this.cache.get(pair(file, source)).hash === source.hash;
 		if (!wanted.every((source) => files.some(fresh(source)))) left.push(files[0]);
 		if (left.length > 0)
-			await this.fill(left, wanted, (file, tests, loading) => {
+			await this.fill(left, every, (file, tests, loading) => {
 				const mine = tests.filter((test) => test.file === file);
 				const list = mine.map(({ test, ms }) => ({ file, test, ms }));
-				for (const source of wanted)
+				for (const source of every)
 					this.cache.set(pair(file, source), {
 						...share(source, mine, loading),
 						of: listDigest(list),
@@ -270,6 +278,15 @@ class Coverage {
 				const shared = this.cache.get(pair(file, source));
 				if (shared.hash === source.hash) this.read(source, tests, shared);
 			}
+		}
+	}
+
+	/** Takes over what was kept of a test file under the whole state of what runs beside it. */
+	adopt(from, to, sources) {
+		if (this.cache.get(to) || !this.cache.get(from)) return;
+		for (const part of ['', ':failing', ...sources.map(({ file }) => `:${file}`)]) {
+			const kept = this.cache.get(from + part);
+			if (kept) this.cache.set(to + part, kept);
 		}
 	}
 
