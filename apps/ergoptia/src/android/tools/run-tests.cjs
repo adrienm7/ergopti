@@ -205,10 +205,17 @@ function beside(name, args) {
 	});
 }
 
-/** The suites of Robolectric, the longest file first so that no worker ends alone with it. */
+/**
+ * The suites of Robolectric, the longest first so that no worker ends alone with it: their text tells, that of
+ * the class they share with others included.
+ */
 function suiteNames() {
 	const folder = path.join(ANDROID, 'tests', 'unit');
-	const size = (name) => fs.statSync(path.join(folder, `${name}.java`)).size;
+	const size = (name) => {
+		const text = fs.readFileSync(path.join(folder, `${name}.java`), 'utf8');
+		const parent = /^public (?:abstract )?class \w+ extends (\w+)/m.exec(text)?.[1];
+		return text.length + (parent && parent !== name ? size(parent) : 0);
+	};
 	return fs
 		.readdirSync(folder)
 		.filter((file) => file.endsWith('Test.java'))

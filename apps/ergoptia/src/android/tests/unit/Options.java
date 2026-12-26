@@ -124,9 +124,13 @@ public abstract class Options extends Bench {
 	}
 
 	private void restore(Map<String, ?> before) {
-		SharedPreferences.Editor e = p.edit().clear();
+		// Only what changed: clearing everything would read the dictionaries again each time.
+		Map<String, ?> now = p.getAll();
+		SharedPreferences.Editor e = p.edit();
+		for (String key : now.keySet()) if (!before.containsKey(key)) e.remove(key);
 		for (Map.Entry<String, ?> x : before.entrySet()) {
 			Object o = x.getValue();
+			if (o.equals(now.get(x.getKey()))) continue;
 			if (o instanceof Boolean) e.putBoolean(x.getKey(), (Boolean) o);
 			else if (o instanceof Integer) e.putInt(x.getKey(), (Integer) o);
 			else if (o instanceof Long) e.putLong(x.getKey(), (Long) o);
