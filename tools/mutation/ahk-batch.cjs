@@ -46,8 +46,10 @@ const LOADING_MS = 120000;
 const TRIES = 2;
 // The runs of a test that kills a mutant.
 const PROOFS = 4;
-// A test below this time runs before the others, however near these are.
+// A test below the first time runs before the others, however near these are, and
+// one beyond the second runs after them, whatever it killed.
 const QUICK_MS = 100;
+const LONG_MS = 3000;
 // Mutants judged by one process, and the test time each may take there.
 const BATCH = 250;
 const BATCH_TEST_MS = 2000;
@@ -79,8 +81,7 @@ async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 		at('tests.txt'),
 		tests
 			.map(
-				({ file, test, ms, tries = TRIES }) =>
-					`${tries}\t${Number(ms <= QUICK_MS)}\t${key(file)}\t${test}\n`
+				({ file, test, ms, tries = TRIES }) => `${tries}\t${paceOf(ms)}\t${key(file)}\t${test}\n`
 			)
 			.join('')
 	);
@@ -118,6 +119,12 @@ async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 	const steps = read();
 	fs.rmSync(dir, { recursive: true, force: true });
 	return { ...readSteps(steps), refusedLine: refusedLine(output), output };
+}
+
+/** The pace of a test: 1 for the quick ones, 3 for the long ones. */
+function paceOf(ms) {
+	if (ms <= QUICK_MS) return 1;
+	return ms <= LONG_MS ? 2 : 3;
 }
 
 /**
@@ -217,12 +224,13 @@ class BatchJudge {
 		});
 	}
 
-	/** The usable tests entering a mutant's function: the quick ones, then the others, the nearest first. */
+	/** The usable tests entering a mutant's function: the quick ones, the nearest first, then the others, the cheapest first. */
 	sorted(mutant) {
 		const usable = this.fitness.usable(mutant, this.reaching(mutant)[0]);
 		const sorted = this.order.sort(mutant.file, usable, (test) => test);
 		const quick = sorted.filter(({ ms }) => ms <= QUICK_MS);
-		return [...quick, ...sorted.filter(({ ms }) => ms > QUICK_MS)];
+		const others = sorted.filter(({ ms }) => ms > QUICK_MS);
+		return [...quick, ...others.sort((left, right) => left.ms - right.ms)];
 	}
 
 	/** Runs, once and in a fresh process, each « once » test some mutant still doubts. */
@@ -383,4 +391,4 @@ function openMutants(
 	return [woven.filter((index) => !states.has(index + 1) && index + 1 !== stopped)];
 }
 
-module.exports = { BatchJudge, limitAfter, openMutants, readSteps, refusedLine };
+module.exports = { BatchJudge, limitAfter, openMutants, paceOf, readSteps, refusedLine };
