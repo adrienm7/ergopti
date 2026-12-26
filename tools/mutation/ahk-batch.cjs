@@ -18,6 +18,8 @@
  * 4. The script first tries each test without any mutant, and names it before it
  *    does. The patience of the judge covers one test and not all of them, and a
  *    test that never ends is left out by its name: the batch then runs again whole.
+ * 5. A test that fails there without any mutant is said once, with the run it
+ *    failed and its message, and the next batches of that source leave it out.
  * ==============================================================================
  */
 
@@ -57,8 +59,9 @@ MutationSet(Number) {
 	Held.Close()
 	${SWITCH}.On := Number
 }
-; The verdict of one test, by the rules of RunTests.
-MutationPasses(Entry) {
+; The verdict of one test, by the rules of RunTests; Why says what failed it.
+MutationPasses(Entry, &Why := "") {
+	Why := ""
 	AuxMark := _TestLlmAuxMark()
 	if TEST_STATE_PUT_BACK
 		TEST_STATE_PUT_BACK.Call()
@@ -72,10 +75,22 @@ MutationPasses(Entry) {
 				Critical("Off")
 		}
 		if LeakedCritical || _TestLlmAuxLeaked(AuxMark) != ""
-			Passed := false
-	} catch Any
-		Passed := false
-	return Passed && _TestResidueLeft(ResidueMark, _TestResidueHeld()) == ""
+			Passed := false, Why := "it left the script critical or an LLM worker in flight"
+	} catch Any as Raised
+		Passed := false, Why := Raised is Error ? Raised.Message : "it threw " . Type(Raised)
+	Left := _TestResidueLeft(ResidueMark, _TestResidueHeld())
+	if Left != ""
+		Passed := false, Why .= (Why == "" ? "" : "; ") . "it left " . Left
+	return Passed
+}
+; Why a test cannot judge several mutants, or nothing: it has to pass twice.
+MutationUnfit(Entry) {
+	if !IsObject(Entry)
+		return "the runner does not register it"
+	for Turn in ["first", "second"]
+		if !MutationPasses(Entry, &Why)
+			return Turn . " run: " . RegExReplace(Why, "\\s+", " ")
+	return ""
 }
 ; The tests of a mutant, those that killed another one lately first.
 MutationOrder(Ordinals, Killers) {
@@ -107,24 +122,23 @@ MutationJudge() {
 	for Line in StrSplit(FileRead(EnvGet("ERGOPTI_MUTATION_TESTS"), "UTF-8"), "\`n")
 		if Line != ""
 			Tests.Push(ByName.Get(Line, 0))
-	Usable := []
-	; Twice: a test that passes only once cannot judge several mutants.
+	Unfit := []
 	for Index, Entry in Tests {
 		MutationTell("trying\`t" . Index)
-		Usable.Push(IsObject(Entry) && MutationPasses(Entry) && MutationPasses(Entry))
+		Unfit.Push(MutationUnfit(Entry))
 	}
 	Killers := []
 	MutationTell("ready")
-	for Index, Good in Usable
-		if !Good
-			MutationTell("unusable\`t" . Index)
+	for Index, Why in Unfit
+		if Why != ""
+			MutationTell("unusable\`t" . Index . "\`t" . SubStr(Why, 1, ${QUOTED_OUTPUT}))
 	for Line in StrSplit(FileRead(EnvGet("ERGOPTI_MUTATION_PLAN"), "UTF-8"), "\`n") {
 		if Line == ""
 			continue
 		Fields := StrSplit(Line, "\`t"), Number := Integer(Fields[1]), State := "survived"
 		MutationTell(Number . "\`tstarted")
 		for Ordinal in MutationOrder(StrSplit(Fields[2], ","), Killers) {
-			if !Usable[Integer(Ordinal)]
+			if Unfit[Integer(Ordinal)] != ""
 				continue
 			Entry := Tests[Integer(Ordinal)]
 			MutationSet(Number)
@@ -177,10 +191,10 @@ function judging(runner) {
  * @param {{file: string, test: string, ms: number}[]} tests Every test the batch needs; file is below tests/.
  * @param {{number: number, tests: number[]}[]} mutants Their switch numbers and the
  *   indexes of their tests, in the order to run them.
- * @returns {Promise<{states: Map<number, string>, stopped: number|null, trying: number|null, unusable: number[], refusedLine: number|null, output: string}>}
+ * @returns {Promise<{states: Map<number, string>, stopped: number|null, trying: number|null, unusable: Map<number, string>, refusedLine: number|null, output: string}>}
  *   states holds the settled mutants; stopped is the one the process ended on;
- *   trying is the index of the test it ended on before any mutant; unusable are
- *   the indexes of the tests that fail there without any mutant.
+ *   trying is the index of the test it ended on before any mutant; unusable gives,
+ *   by index, why each test that fails there without any mutant does.
  */
 async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
@@ -244,16 +258,16 @@ function costOf(mutant, tests) {
 /** Reads the lines a judging runner wrote. */
 function readSteps(steps) {
 	const states = new Map();
-	const unusable = [];
+	const unusable = new Map();
 	let stopped = null;
 	let trying = null;
 	const ready = /^ready$/m.test(steps);
 	const absent = steps.startsWith('absent');
 	for (const line of steps.split('\n').filter(Boolean)) {
-		const [number, state] = line.split('\t');
+		const [number, state, why] = line.split('\t');
 		if (!state) continue;
 		if (number === 'trying') trying = ready ? null : Number(state) - 1;
-		else if (number === 'unusable') unusable.push(Number(state) - 1);
+		else if (number === 'unusable') unusable.set(Number(state) - 1, why);
 		else if (state === 'started') stopped = Number(number);
 		else if (state === 'killed' || state === 'survived') {
 			states.set(Number(number), state);
@@ -277,8 +291,8 @@ class BatchJudge {
 		this.order = new KillOrder();
 		// The mutants every test entering their code let live.
 		this.met = new Set();
-		this.told = new Set();
-		// For each woven source, the tests that end or block the process without any mutant.
+		// For each woven source, the tests its batches leave out: they fail, end the
+		// process or block it without any mutant.
 		this.aside = new Map();
 	}
 
@@ -368,27 +382,20 @@ class BatchJudge {
 			.map((list) => list.map((index) => jobs[index]));
 	}
 
-	/**
-	 * The numbers of the mutants a test could not judge, having failed twice or once
-	 * without any mutant; the test is named, since the woven source may be its fault.
-	 */
+	/** The numbers of the mutants a test could not judge, having failed without any mutant. */
 	spared(unusable, listed, mutants, source) {
-		for (const index of unusable) {
-			const line = `${source}: « ${listed[index].test} » (${listed[index].file})`;
-			if (!this.told.has(line))
-				console.log(`  windows: woven ${line} fails without any mutant; its mutants run apart`);
-			this.told.add(line);
-		}
-		const failing = new Set(unusable);
+		for (const [index, why] of unusable) this.setAside(source, listed[index], `fails (${why})`);
 		return new Set(
-			mutants.filter(({ tests }) => tests.some((at) => failing.has(at))).map(({ number }) => number)
+			mutants
+				.filter(({ tests }) => tests.some((at) => unusable.has(at)))
+				.map(({ number }) => number)
 		);
 	}
 
-	/** Leaves out of the next batches of a source the test a process ended on. */
-	setAside(source, { file, test }) {
+	/** Leaves a test out of the next batches of a source; the woven text may be its fault. */
+	setAside(source, { file, test }, fault) {
 		console.log(
-			`  windows: woven ${source}: « ${test} » (${file}) never ends without any mutant; its mutants run apart`
+			`  windows: woven ${source}: « ${test} » (${file}) ${fault} without any mutant; its mutants run apart`
 		);
 		this.aside.set(source, (this.aside.get(source) || new Set()).add(`${file}\t${test}`));
 	}
@@ -426,7 +433,7 @@ class BatchJudge {
 		try {
 			const desktop = this.session.desktops[worker];
 			const result = await judgeBatch(this.session, desktop, scripts, listed, mutants);
-			if (result.trying !== null) this.setAside(mutant.file, listed[result.trying]);
+			if (result.trying !== null) this.setAside(mutant.file, listed[result.trying], 'never ends');
 			const failing = this.spared(result.unusable, listed, mutants, mutant.file);
 			return { ...result, spared: new Set([...apart, ...failing]) };
 		} finally {

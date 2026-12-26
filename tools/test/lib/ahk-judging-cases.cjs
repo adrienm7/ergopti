@@ -27,7 +27,9 @@ const { listMutants } = require('../../mutation/mutants.cjs');
 /** Which verdicts of a batch are kept, and how long one mutant may take. */
 function checkBatches() {
 	assert.deepEqual(
-		readSteps('ready\nunusable\t2\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'),
+		readSteps(
+			'ready\nunusable\t2\tfirst run: gone\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'
+		),
 		{
 			states: new Map([
 				[4, 'killed'],
@@ -37,7 +39,7 @@ function checkBatches() {
 			ready: true,
 			trying: null,
 			absent: false,
-			unusable: [1]
+			unusable: new Map([[1, 'first run: gone']])
 		}
 	);
 	assert.equal(readSteps('7\tstarted\n7\tdamaged\n').stopped, 7, 'damaged memory settles nothing');
@@ -118,7 +120,8 @@ async function checkBlockedTest() {
 		const left = batches.withoutAside('f.ahk', choose(jobs[0].mutant));
 		ran.push(`${jobs.length}: ${left.map(({ test }) => test)}`);
 		const trying = left.length > 1 ? 1 : null;
-		if (trying !== null) batches.setAside('f.ahk', { file: 'blocked.ahk', test: 'blocked' });
+		if (trying !== null)
+			batches.setAside('f.ahk', { file: 'blocked.ahk', test: 'blocked' }, 'never ends');
 		const states = trying === null ? woven.map((index) => [index + 1, 'survived']) : [];
 		const spared = new Set(trying === null ? woven.map((index) => index + 1) : []);
 		return {
@@ -165,6 +168,7 @@ async function checkRounds() {
 	];
 	const batches = new BatchJudge({
 		roots: ['copy'],
+		suite: '',
 		reaching: () => [tests, []],
 		each: async (list, work) => {
 			for (const item of list) await work(item, 0);
@@ -203,13 +207,24 @@ async function checkRounds() {
 			{ number: 4, tests: [0] },
 			{ number: 5, tests: [0, 1] }
 		];
-		assert.deepEqual([...batches.spared([1], tests, plan, 'f.ahk')], [5]);
-		batches.spared([1], tests, plan, 'f.ahk');
+		assert.deepEqual(
+			[...batches.spared(new Map([[1, 'second run: old']]), tests, plan, 'f.ahk')],
+			[5]
+		);
 	} finally {
 		console.log = log;
 	}
-	assert.equal(said.length, 1, 'a test failing without any mutant is named, once');
-	assert.match(said[0], /f\.ahk: « slow » \(slow\.ahk\) fails without any mutant/);
+	assert.equal(said.length, 1);
+	assert.match(
+		said[0],
+		/f\.ahk: « slow » \(slow\.ahk\) fails \(second run: old\) without any mutant/
+	);
+	assert.deepEqual(
+		batches.withoutAside('f.ahk', tests),
+		[tests[0]],
+		'the next batches of that source leave it out, so it is named once'
+	);
+	assert.deepEqual(batches.withoutAside('g.ahk', tests), tests, 'those of another do not');
 }
 
 /** A mutant judged alone survives only the tests that all judged it. */
