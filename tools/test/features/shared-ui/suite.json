@@ -1473,6 +1473,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-palette-choice-list.cjs"],
 			"repro": "npm run test:mutation-palette-choice-list"
+		},
+		{
+			"id": "mutation-import-plan-toml",
+			"ordinal": 1226,
+			"name": "An imported hotstring written as TOML reads back with the same trigger, text and settings.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-plan-toml.cjs"],
+			"repro": "npm run test:mutation-import-plan-toml"
 		}
 	]
 }
