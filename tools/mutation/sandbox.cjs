@@ -25,6 +25,9 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
+// The packages folder is linked into each copy, never copied.
+const MODULES = 'node_modules';
+
 /** Every file of the working tree Git tracks or would track, present on disk. */
 function treeFiles() {
 	return gitPaths(REPO_ROOT, [
@@ -74,7 +77,8 @@ function removeSandboxes(base) {
 function openSandboxes(count, files) {
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-'));
 	const list = path.join(base, 'files');
-	fs.writeFileSync(list, files.join('\0'));
+	// A checkout sharing its packages through a link lists that link as a file.
+	fs.writeFileSync(list, files.filter((file) => file !== MODULES).join('\0'));
 	const roots = [];
 	for (let index = 0; index < count; index += 1) {
 		const root = path.join(base, `w${index}`);
@@ -92,8 +96,8 @@ function openSandboxes(count, files) {
 			{ encoding: 'utf8' }
 		);
 		if (copy.status !== 0) throw new Error(`the sandbox copy failed: ${copy.stderr}`);
-		const modules = path.join(REPO_ROOT, 'node_modules');
-		if (fs.existsSync(modules)) fs.symlinkSync(modules, path.join(root, 'node_modules'));
+		const modules = path.join(REPO_ROOT, MODULES);
+		if (fs.existsSync(modules)) fs.symlinkSync(modules, path.join(root, MODULES));
 		roots.push(root);
 	}
 	return { roots, dispose: () => removeSandboxes(base) };
