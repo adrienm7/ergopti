@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Fixture = require("tests.support.shortcuts.tap_keys_fixture")
 local logged = require("tests.support.logger_capture")
 local Sandbox = require("tests.lua.settings.unused_keys_contract").sandbox
 local Writer = require("core.text.engine.toml_codec.writer")
@@ -17,46 +18,6 @@ local TAG = "shortcuts.engine.tap_keys"
 local ACTIONS = { screen_capture = true, send_text = true }
 local LEFT = { code = 41, mods = {} }
 
---- Runs a body over a fresh module, a throwaway config.toml and queued work.
---- @param content string|nil Initial bytes; nil leaves the file absent.
---- @param body function Receives (TapKeys, seen).
-local function with_keys(content, body)
-	local path = os.tmpname()
-	if content then Sandbox.write_bytes(path, content) else os.remove(path) end
-	local restore = helpers.keep_loaded({ "shortcuts.engine.tap_keys", "settings.engine.paths",
-		"gestures.engine.manager" })
-	local seen = { path = path, queue = {}, fired = {}, accept = true, active = true }
-	package.loaded["settings.engine.paths"] = { config = function() return path end }
-	seen.catalogue = {
-		is_assignable = function(id) return ACTIONS[id] == true end,
-		execute_action = function(action, binding) seen.fired[#seen.fired + 1] = action .. "@" .. binding end,
-	}
-	package.loaded["gestures.engine.manager"] = seen.catalogue
-	package.loaded["shortcuts.engine.tap_keys"] = nil
-	local ok, err = pcall(function()
-		local TapKeys = require("shortcuts.engine.tap_keys")
-		seen.ports = {
-			is_active = function() return seen.active end,
-			defer = function(fn) seen.queue[#seen.queue + 1] = fn return seen.accept end,
-		}
-		body(TapKeys, seen)
-	end)
-	restore()
-	os.remove(path)
-	os.remove(path .. ".tmp")
-	if not ok then error(err, 0) end
-end
-
-local CAPTURE_LEFT = '[shortcuts.tap_keys]\nnumber_row_left = "screen_capture"\n'
-
---- The lines of one level.
-local function of_level(lines, level)
-	local out = {}
-	for _, line in ipairs(lines) do
-		if line:sub(1, #level + 1) == level .. " " then out[#out + 1] = line end
-	end
-	return out
-end
 
 --- Answers every read of `path` with a failure while the body runs.
 local function unreadable(path, body)
@@ -69,14 +30,10 @@ local function unreadable(path, body)
 	Writer.read_classified = real
 	if not ok then error(err, 0) end
 end
-
---- Every key mapped to "none", with the given overrides.
-local function full_state(TapKeys, overrides)
-	local assignments = {}
-	for _, key in ipairs(TapKeys.keys()) do assignments[key.id] = "none" end
-	for id, action in pairs(overrides or {}) do assignments[id] = action end
-	return { assignments = assignments }
-end
+local with_keys = Fixture.with_keys
+local of_level = Fixture.of_level
+local full_state = Fixture.full_state
+local CAPTURE_LEFT = Fixture.CAPTURE_LEFT
 
 helpers.describe("tap keys: loading", function()
 	helpers.it("tap-custody: an unreadable file raises with its cause", function()
@@ -252,7 +209,9 @@ helpers.describe("tap keys: a press", function()
 			helpers.assert_eq(#of_level(lines, "error"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("tap keys: a queued press", function()
 	helpers.it("tap-custody: a reset or an owner retires the queued action", function()
 		for _, retire in ipairs({ "reset", "owner" }) do
 			with_keys(CAPTURE_LEFT, function(TapKeys, seen)
