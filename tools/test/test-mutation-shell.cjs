@@ -105,6 +105,10 @@ python3 -c 'import socket as s; a=s.create_server(("127.0.0.1", 0)); s.create_co
 echo left > /tmp/.mutation-left
 status=0; systemctl daemon-reload 2>/dev/null || status=$?
 [ "$status" = 126 ]
+# Units planted in a root of its own are only read.
+mkdir /tmp/own-root
+status=0; systemctl --root=/tmp/own-root is-enabled none.service >/dev/null 2>&1 || status=$?
+[ "$status" != 126 ]
 `,
 	'checks/test-read.cjs': `require('node:assert')(require('node:fs').readFileSync('install.sh','utf8').includes('greet'));\n`,
 	'checks/test-red.sh': '# install.sh\nexit 1\n'

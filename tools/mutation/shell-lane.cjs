@@ -15,7 +15,8 @@
  *    /var/tmp and /dev/shm are its own and empty, save for the worker's copy;
  *    the only network is its own loopback. HOME and TMPDIR are the worker's,
  *    and stubs refuse systemctl, udevadm, loginctl, sudo and pkexec where a
- *    check does not fake them itself.
+ *    check does not fake them itself (systemctl still answers about a root in
+ *    /tmp).
  * 2. The lane refuses to start as root, or where no such namespace can be made,
  *    rather than run a mutant unguarded.
  * 3. A check red without any mutant is left out and named.
@@ -100,13 +101,18 @@ function requireGuard() {
 		throw new Error(`the shell lane needs unprivileged namespaces and iproute2: ${probe.stderr}`);
 }
 
+// A check may ask systemd about units it planted: that reads its own folder only.
+const OFFLINE =
+	'for argument in "$@"; do case "$argument" in --root=/tmp/?*) exec /usr/bin/systemctl "$@" ;; esac; done\n';
+
 /** Writes the commands that refuse to act on the machine. */
 function refusals(folder) {
 	fs.mkdirSync(folder, { recursive: true });
 	for (const name of BARRED)
 		fs.writeFileSync(
 			path.join(folder, name),
-			`#!/bin/sh\necho "mutation: ${name} is not available" >&2\nexit ${REFUSAL}\n`,
+			`#!/bin/sh\n${name === 'systemctl' ? OFFLINE : ''}` +
+				`echo "mutation: ${name} is not available" >&2\nexit ${REFUSAL}\n`,
 			{ mode: 0o755 }
 		);
 }
