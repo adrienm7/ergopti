@@ -62,6 +62,8 @@ _TKE_ReadingSaysWhatEachKeyDoes() {
 	AssertFalse(InStr(Log, "unknown action"), "an absent key and « none » are no mistake")
 	AssertContains(Read(Map("number_row_left", "no_such_action")), "'number_row_left' holds unknown action 'no_such_action'",
 		"a typo is reported")
+	AssertEqual("none", TapKeysReadAssignments(Map("shortcuts.tap_keys", Map("number_row_left", "")))["number_row_left"],
+		"an emptied value leaves the key alone")
 }
 Test("tap keys: reading the settings says what each key does", _TKE_ReadingSaysWhatEachKeyDoes)
 
