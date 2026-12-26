@@ -156,6 +156,18 @@ helpers.describe("pair input authority: the guard of the action", function()
 		end)
 	end)
 
+	helpers.it("gives no guard for a frame of the configuration before", function()
+		local state = session()
+		local old = acting(state, function() end)
+		release_pair(state)
+		helpers.assert_true(state.native:activate())
+		local receipt = Native.capture_input_owner(state.native)
+		acting(state, function(frame, action)
+			helpers.assert_nil(Native.capture_input_guard(receipt, old, action))
+			helpers.assert_true(Native.capture_input_guard(receipt, frame, action) ~= nil)
+		end)
+	end)
+
 	helpers.it("keeps the guard after the action, until the engine restarts", function()
 		local state, receipt = session()
 		local guard
@@ -283,11 +295,13 @@ end)
 helpers.describe("pair input authority: the functions it was given with", function()
 
 	--- Replaces one field, reads whether the receipt is current, and restores it.
-	local function current_with(receipt, object, field, value)
+	local function current_with(state, receipt, object, field, value)
 		local original = rawget(object, field)
 		rawset(object, field, value)
 		local current = Native.input_owner_current(receipt)
+		local issued = Native.capture_input_owner(state.native)
 		rawset(object, field, original)
+		helpers.assert_nil(issued, "no new receipt is given either")
 		assert(Native.input_owner_current(receipt), "the restored function is accepted")
 		return current
 	end
@@ -296,9 +310,7 @@ helpers.describe("pair input authority: the functions it was given with", functi
 		"end_delivery", "release_all", "ack_retirement", "take_custody", "output_holder" }) do
 		helpers.it("refuses a replaced " .. name .. " of the pair engine", function()
 			local state, receipt = session()
-			helpers.assert_eq(current_with(receipt, state.native, name, yes), false)
-			state.native[name] = yes
-			helpers.assert_nil(Native.capture_input_owner(state.native), "and gives no new receipt")
+			helpers.assert_eq(current_with(state, receipt, state.native, name, yes), false)
 		end)
 	end
 
@@ -308,23 +320,33 @@ helpers.describe("pair input authority: the functions it was given with", functi
 		"commit_roll_origin", "take_roll_origins" }) do
 		helpers.it("refuses a replaced " .. name .. " of the tap-hold engine", function()
 			local state, receipt = session()
-			helpers.assert_eq(current_with(receipt, state.base, name, yes), false, "on this engine")
-			helpers.assert_eq(current_with(receipt, Engine, name, yes), false, "on every engine")
+			helpers.assert_eq(current_with(state, receipt, state.base, name, yes), false, "on this engine")
+			helpers.assert_eq(current_with(state, receipt, Engine, name, yes), false, "on every engine")
 		end)
 	end
 
 	helpers.it("refuses another tap-hold module or class", function()
 		local state, receipt = session()
-		helpers.assert_eq(current_with(receipt, package.loaded, "tap_hold.engine.engine", {}), false)
-		helpers.assert_eq(current_with(receipt, getmetatable(state.base), "__index", {}), false)
-		helpers.assert_eq(current_with(receipt, getmetatable(state.native), "__index", {}), false)
+		helpers.assert_eq(current_with(state, receipt, package.loaded, "tap_hold.engine.engine", {}), false)
+		helpers.assert_eq(current_with(state, receipt, getmetatable(state.base), "__index", {}), false)
+		helpers.assert_eq(current_with(state, receipt, getmetatable(state.native), "__index", {}), false)
 		for _, object in ipairs({ state.base, state.native }) do
 			local original = getmetatable(object)
 			setmetatable(object, { __index = original.__index })
 			helpers.assert_eq(Native.input_owner_current(receipt), false)
+			helpers.assert_nil(Native.capture_input_owner(state.native))
 			setmetatable(object, original)
 		end
 		helpers.assert_true(Native.input_owner_current(receipt))
+	end)
+
+	helpers.it("gives no receipt over a copy of the tap-hold engine", function()
+		local state = session()
+		local copy = {}
+		for name, value in pairs(Engine) do copy[name] = value end
+		setmetatable(state.base, { __index = copy })
+		local pair = Native.new(state.base, state.options)
+		helpers.assert_nil(Native.capture_input_owner(pair))
 	end)
 
 	helpers.it("gives the tap-hold engine's custody and holders as they are", function()
@@ -336,6 +358,35 @@ helpers.describe("pair input authority: the functions it was given with", functi
 		local custody = state.native:take_custody()
 		helpers.assert_eq(#custody, 1, "the hand's Ctrl is held by the engine already")
 		helpers.assert_eq(custody[1].code, 29)
+	end)
+
+end)
+
+
+
+
+helpers.describe("pair input authority: the press being kept", function()
+
+	helpers.it("names the one press the engine asks to keep, while it asks", function()
+		local state = Fixture.new({ tap_holds = { space = { hold_modifier = "shift", time_activation_seconds = 0.3 } },
+			roll_keys = { "space" }, buffered = true, roll = true })
+		local space, asked, answers = Fixture.CODES.space, 0, nil
+		local function current(code, at_ms) return Native.buffered_request_current(state.native, code, at_ms) end
+		state.on_capture = function(code, at_ms)
+			asked = asked + 1
+			answers = { current(code, at_ms), current(KEY_A, at_ms), current(code, at_ms + 1),
+				Native.buffered_request_current({}, code, at_ms) }
+			if asked == 2 then
+				state.native:release_all()
+				answers[#answers + 1] = current(code, at_ms)
+			end
+		end
+		helpers.assert_eq(current(space, 0), false, "nothing is asked yet")
+		state:send("space", DOWN, 0)
+		helpers.assert_eq(answers, { true, false, false, false })
+		helpers.assert_eq(current(space, 0), false, "the press is kept")
+		state:send("tab", DOWN, 10)
+		helpers.assert_eq(answers, { true, false, false, false, false }, "a retirement ends the request")
 	end)
 
 end)

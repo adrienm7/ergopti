@@ -231,6 +231,38 @@ helpers.describe("pair retirement: the presses it kept", function()
 		helpers.assert_true(handed[state.tokens[1]] and handed[state.tokens[2]])
 	end)
 
+	helpers.it("hands back once a press that served a chord and a roll", function()
+		with_chord(function(state)
+			local shared = {}
+			state.buffered.capture_buffered_input = function() return shared end
+			state:send("caps_lock", DOWN, 0)
+			state:settle("tab", DOWN, 10)
+			state:send("space", DOWN, 20)
+			helpers.assert_true(state.base.undecided ~= nil, "Space is kept by the roll")
+			state.native:begin_delivery({})
+			local _, _, frame = state:send(KEY_A, DOWN, 30)
+			helpers.assert_eq(#frame.orphans, 1)
+		end, { roll = true, tap_holds = { space = { hold_modifier = "shift", time_activation_seconds = 0.3 } }, roll_keys = { "space" } })
+	end)
+
+	helpers.it("forgets a roll retired in the middle of its replay", function()
+		local state = Fixture.new({ tap_holds = { space = { hold_modifier = "shift", time_activation_seconds = 0.3 } },
+			roll_keys = { "space" }, buffered = true, roll = true })
+		state:send("space", DOWN, 0)
+		local _, _, journal = state:send("space", UP, 50)
+		helpers.assert_true(journal.next() ~= nil, "a step is out")
+		retire(state)
+		helpers.assert_eq(state.native:activate(), true, "nothing of the roll is left")
+		helpers.assert_eq((state:send("space", DOWN, 100)), "", "and the next Space rolls")
+	end)
+
+end)
+
+
+
+
+helpers.describe("pair retirement: a chord or a letter it interrupted", function()
+
 	helpers.it("forgets a waiting chord when the engine starts again or is configured", function()
 		for _, restart in ipairs({ "activate", "configure" }) do
 			with_chord(function(state)
