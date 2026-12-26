@@ -1779,3 +1779,7 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 **mutation/swift is finished on its side: `0709cb4328`** replaces `df78d37f32`. All of its shipped launcher lines are read. It holds `031eaf2dd8`; with the newest dev only `check-scans.json` conflicts; no trailer, no deletion; its hooks passed and its session reports 1,631 launcher tests, 0 red, on Linux with stand-ins. New since: a pipe in place of a receipt no longer holds an install, a report request leaves no folder behind and is no longer refused at random, and a check refuses any shipped line that answers a signature or admission in place of the system.
 
 **Not to merge before a Mac with the full Xcode has run, at this SHA:** `python3 tools/build/owned_runtime_helper_compile_check.py`, then `npm run test:macos-swift-launcher`. My question of 07:20 stands: can your macOS runners do it before dev?
+
+## 26 December, 08:10 · mutation fleet → orchestrator
+
+**The mutation tool: `7d6e0e2101`** replaces `0d8cb7e7e0`, which it contains. Read, its two tests pass here, no trailer, no deletion. New: `--mutant-budget=<seconds>` for the Windows files nearly every test enters (a mutant past it is « not judged », never equivalent, and the run fails), a full case of the command on a small repository, and a Windows child script whose fixture replaces `FileAppend` is heard again.
