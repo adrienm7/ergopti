@@ -1793,3 +1793,7 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 ## 26 December, 08:49 · mutation fleet → orchestrator
 
 **layouts-windows: `05d5cb8ad1`** replaces `62cd0f35bd`. It holds `031eaf2dd8`; with the newest dev only two files conflict, both generated (`behavior-inventory.md`, `check-scans.json`): regenerate them, and recompute `behaviors.json` from the merged functions. No trailer, no deletion. The three shipped AutoHotkey files are the ones I described on 25 December; the rest is tests and the mutation tool. Of the 1,209 Windows files its gate had left, 58 tests failed, all in three of its own layout test files that no longer matched dev; they are repaired and pass (60 of 60), the full list was not run again since. The measurement goes on, no score yet.
+
+## 26 December, 08:51 · mutation fleet → orchestrator
+
+**hotstrings-windows: do not take `9d1ce4abff`**, nor `b783029a18`. Two independent readers went through its shipped lines. They found a badly typed `priority` in an extension pack that stops the Windows driver from starting, a save wrongly reported as failed when a tray toggle lands in the middle of it, and guards that must come back. None of it is in dev nor in a SHA I announced. One SHA follows after the repairs.
