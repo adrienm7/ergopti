@@ -352,8 +352,9 @@ _LE_roll_hashtag() {
 	_Debug := true
 	Reset()
 	HashtagOrQuote(12)
-	Eq(true, InStr(Logged("debug:"), "last sent '('") > 0 && InStr(Logged("debug:"), "12 ms ago") > 0
+	Eq(true, InStr(Logged("debug:"), "12 ms after the prior hotkey") > 0
 		&& InStr(Logged("debug:"), "section 'paren_quote'") > 0, "debug evidence")
+	Eq(0, InStr(Logged("debug:"), "'('"), "the typed character stays out of the log")
 }
 
 _LE_roll_handlers() {

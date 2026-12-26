@@ -111,15 +111,20 @@ Test("accented shortcut registration: the native map of the layout is the one re
 ; ====================================
 ; ====================================
 
-; Returns the text typed by Fn, as the keyboard hook sees it.
+; Returns the text typed by Fn, as the keyboard hook sees it. A marker typed
+; after it says when everything before it has arrived.
 _ASEB_Typed(Fn) {
 	Watch := InputHook("V")
 	Watch.Start()
 	try {
-		Fn()
-		Watch.Wait(0.3)
+		Fn.Call()
+		SendEvent("{Text}#")
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
+		while !InStr(Watch.Input, "#") && A_TickCount < Deadline
+			Sleep(10)
 	} finally Watch.Stop()
-	return Watch.Input
+	AssertEqual("#", SubStr(Watch.Input, -1), "the marker arrives after the typed text")
+	return SubStr(Watch.Input, 1, -1)
 }
 
 _ASEB_Emit() {

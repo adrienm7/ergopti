@@ -27,7 +27,7 @@ _LEB_Source(Extra := "") {
 	Fixtures := _DriverDir . "\tests\fixtures\layouts\layout_engine_"
 	Code := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n#Warn All, Off`n"
 	Code .= _LEB_Include(_DriverDir . "\_generated\config_keys.ahk")
-	for Symbol in ["_TextTailCodeUnits", "TickElapsed64", "UIASW_ContextMatches"]
+	for Symbol in ["_TextTailCodeUnits", "TickElapsed64", "UIASW_ContextMatches", "DeadKeyOutputs"]
 		Code .= _LEB_Owner(Symbol)
 	Code .= Extra . _LEB_Include(Fixtures . "ports.ahk")
 	Code .= _LEB_Owner("RemapKey") . _LEB_Include(Fixtures . "load.ahk")

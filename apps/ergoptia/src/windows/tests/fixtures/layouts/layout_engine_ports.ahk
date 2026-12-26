@@ -207,6 +207,11 @@ ErgoptiLayout_Init(Dir) => Note("load:init:" . Dir)
 _DigitRowSwapIsLive(Sc, *) => Sc
 _DigitRowSwapSend(Sc, *) => Sc
 LayoutEmulationHotkeysBegin(Enabled) => Note("load:begin:" . Enabled)
+; The chosen shortcut layout has its own suite; the built-in keys are these.
+ShortcutLayout_RegisterBuiltin(*) {
+}
+ShortcutLayout_BootRemapped(*) {
+}
 RegisterLayoutRowPassthrough(Register, Context) {
 	Note("load:passthrough:" . (Register == LayoutEmulationHotkey) . (Context == LayoutEmulationHotIf))
 }
