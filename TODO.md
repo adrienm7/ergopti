@@ -54,13 +54,18 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
 - [ ] **Take the newer commits of the mutation fleet**, except its `updater-windows` and `hotstrings-windows` branches.
-- [ ] **`MenuRenderer_AppendFrameData` has no caller:** use it or remove it.
+- [ ] **Remove `MenuRenderer_AppendFrameData`**, its private helpers, its tests and the `DeclaredFrames` path: no menu
+      declares a frame since 2026-12-20. On its own branch, after the mutation branch `menu-windows` has landed.
 - [ ] **Find why the Windows reload held a key for 3 to 4 s** in the stress job « prepared off » (2026-12-26, one hosted
       machine out of 13 runs; the key came out late). On its next red, read whether the stall names `GameKeys.Send`. It
       does not block a release.
-- [ ] **Register the static `#HotIf` hotkeys from the script** (750): a key struck before the first statement makes
-      AutoHotkey read a null pointer and leaves a driver without hotkeys (`windows-ahk.md`,
-      `project-ahk-key-before-the-first-statement`). The test of the prepared reload can fail until then.
+- [ ] **A key struck while the driver starts can leave it without hotkeys** (maintainer decides). AutoHotkey 2.0.26 arms
+      the 750 hotkeys written under `#HotIf` before the first statement; a key then makes it read a null pointer
+      (0xc0000005 at 0x14005F01E). Traced under Wine, about one reload in 400 at a key every 15 ms on a loaded host; not
+      measured on a real Windows. Cures: register these hotkeys from the script (sure, but it changes every tap-hold
+      file); report it to AutoHotkey and pin the repaired version; or have the previous driver start a dead successor
+      again (prepared reload only). Until then the test of the prepared reload can fail. Details: `windows-ahk.md`,
+      `project-ahk-key-before-the-first-statement`.
 
 Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
 xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
