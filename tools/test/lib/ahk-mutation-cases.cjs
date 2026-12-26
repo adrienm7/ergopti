@@ -323,6 +323,9 @@ function checkWeaving() {
 		)
 	);
 	checkOpenings(cloth.text);
+	// A child whose fixture answers FileAppend itself must still say that it loads the source.
+	assert.match(cloth.text, /if Append\.IsBuiltIn\n\t\t\tAppend\("x", MutationTold\.Log\)/);
+	assert.match(cloth.text, /else if Open\.IsBuiltIn/);
 	assert.equal(cloth.places.get(cloth.woven[0]), 1, 'a mutant has the number of its place');
 	assert.deepEqual(
 		[...weave(body, picked.slice(3), '').places.values()],

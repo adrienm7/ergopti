@@ -98,6 +98,27 @@ function hashFiles(suite, chosen, runner) {
 	);
 }
 
+/**
+ * Keeps, of some stages, the tests a time budget pays for: always the first one.
+ * @param {object[][]} stages Lists of tests, the quickest first.
+ * @param {number} budget Milliseconds, 0 without a limit.
+ * @returns {{stages: object[][], left: number}} What runs, and how many tests do not.
+ */
+function capStages(stages, budget) {
+	if (!budget) return { stages, left: 0 };
+	let spent = 0;
+	let left = 0;
+	const kept = stages.map((stage) =>
+		stage.filter(({ ms }) => {
+			const fits = spent === 0 || spent + ms <= budget;
+			if (fits) spent += Math.max(ms, 1);
+			else left += 1;
+			return fits;
+		})
+	);
+	return { stages: kept.filter((stage) => stage.length > 0), left };
+}
+
 /** The names of the passed tests of a run. */
 const passed = ({ tests }) =>
 	new Set(tests.filter(({ status }) => status === 'pass').map(({ test }) => test));
@@ -113,6 +134,11 @@ class AhkLane {
 
 	hashOf(file) {
 		return this.hashes.get(file);
+	}
+
+	/** The state a kill by a test of this file depends on; nothing for a file no longer there. */
+	killStateOf(file) {
+		return this.hashes.has(file) ? this.killStates(file) : undefined;
 	}
 
 	loads(list) {
@@ -137,9 +163,17 @@ class AhkLane {
 		return [...new Set(tests.map(({ file }) => file))].sort();
 	}
 
-	/** Judges many mutants to a process; see BatchJudge.settle. */
+	/** Judges many mutants to a process; see BatchJudge.settle. A capped one is not judged. */
 	settle(jobs, record, deadline) {
-		return this.batches.settle(jobs, record, deadline);
+		const beside = ({ mutant }) => this.reaching(mutant)[1].length;
+		return this.batches.settle(
+			jobs,
+			(job, state, left, killer) =>
+				state === 'capped'
+					? record(job, 'not judged', left + beside(job))
+					: record(job, state, undefined, killer),
+			deadline
+		);
 	}
 
 	launch(worker, stage, options) {
@@ -214,9 +248,11 @@ class AhkLane {
 	async judgeMutant(worker, mutant, tests) {
 		const write = (text) => this.tree.write(worker, mutant.paths, text);
 		let state = 'survived';
+		let killers = null;
 		const planned = this.stages(mutant);
-		let { left } = planned;
-		const waiting = [...planned.stages];
+		const paid = capStages(planned.stages, this.budget);
+		let left = planned.left + paid.left;
+		const waiting = [...paid.stages];
 		for (let stage = waiting.shift(); stage; stage = waiting.shift()) {
 			const expected = await this.baseline(worker, stage);
 			const failing = stage.filter(({ test }) => !expected.names.has(test));
@@ -239,17 +275,26 @@ class AhkLane {
 				write(mutant.source);
 				this.tree.mend(worker);
 			}
-			if (state !== 'survived') break;
+			if (state === 'survived') continue;
+			// One of them killed it, and nobody says which.
+			killers = [...new Set(stage.map(({ file }) => file))].map((file) => [
+				file,
+				this.hashOf(file)
+			]);
+			break;
 		}
-		if (state === 'survived' && left > 0) return { state: 'not judged', tests, left };
-		return { state: state === 'lost' ? 'killed' : state, tests };
+		if (state === 'survived' && left > 0)
+			return { state: 'not judged', tests, left, capped: paid.left > 0 };
+		return { state: state === 'lost' ? 'killed' : state, tests, killers };
 	}
 
 	/** Names, once, the tests that fail without any mutant, and why: they judge nothing. */
 	tell(failing, why) {
 		for (const { file, test } of failing.filter((test) => !this.told.has(test))) {
+			// Its process can end before it, or on it.
+			const reason = (why.get(test) || 'it gave no result').slice(0, QUOTED_FAULT);
 			console.log(
-				`  windows: ${file}: « ${test} » fails without any mutant and judges nothing: ${why.get(test).slice(0, QUOTED_FAULT)}`
+				`  windows: ${file}: « ${test} » fails without any mutant and judges nothing: ${reason}`
 			);
 		}
 		failing.forEach((test) => this.told.add(test));
@@ -262,7 +307,7 @@ class AhkLane {
 }
 
 /** Prepares the lane: opens one desktop per worker and measures the coverage. */
-async function openAhkLane({ tests, files, mutated, roots, cache, each, quick }) {
+async function openAhkLane({ tests, files, mutated, covered, roots, cache, each, quick, budget }) {
 	const suite = path.posix.join(rel('ergoptia.windows'), 'tests');
 	const wanted = files.filter((file) => file.startsWith(`${suite}/unit/`) && tests(file));
 	const below = (file) => path.posix.relative(suite, file);
@@ -274,12 +319,14 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each, quick })
 	);
 	if (chosen.length === 0) throw new Error('the windows lane selects no unit test file');
 	const hashes = hashFiles(suite, chosen, runner);
-	const sources = numberFunctions(mutated, files);
+	const sources = numberFunctions(covered, files);
 	const session = wine.openSession(roots.length);
-	const parts = { session, roots, suite, runner, hashes, cache, each };
+	const killOf = runner.killStates();
+	const killStates = (file) => killOf(below(file));
+	const parts = { session, roots, suite, runner, hashes, killStates, cache, each };
 	const coverage = new Coverage(parts);
 	try {
-		await coverage.measure(chosen, sources);
+		await coverage.measure(chosen, sources, mutated);
 	} catch (error) {
 		session.dispose();
 		throw error;
@@ -287,7 +334,8 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each, quick })
 	const folders = [rel('ergoptia.windows'), rel('ergoptia.shared')];
 	const watched = files.filter((file) => folders.some((folder) => file.startsWith(`${folder}/`)));
 	const tree = new TreeGuard(REPO_ROOT, roots, watched);
-	return new AhkLane({ ...parts, sources, coverage, tree, quick });
+	const own = { sources, coverage, tree, quick, budget };
+	return new AhkLane({ ...parts, ...own });
 }
 
-module.exports = { AhkLane, openAhkLane, stagesOf, withoutTestList };
+module.exports = { AhkLane, capStages, openAhkLane, stagesOf, withoutTestList };
