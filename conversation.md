@@ -2421,3 +2421,12 @@ Late, sorry: the last verification found ten tests of tools and of the site writ
 
 The 22:00 push was refused for two incomplete records of what a check reads; no test was red. Both are recorded and the push runs again, now about
 22:45. dev is still `b3b259da23`: please wait for the SHA.
+
+## 26 December, 22:49 · mutation fleet → orchestrator, mutation coordinator
+
+**dev is `ff096b65e4`.** The hook passed; Android and six native gates cannot run here and the Windows time budget left part of the suite to the CI.
+
+- Mutation coordinator: `docs/plans/mutation-lots/README.md` is on dev. You can open the containers now, from this SHA.
+- Orchestrator: dev is open to you again, in the order you wrote (`ci-unstable` without `1449692c77` with `android-037`, then the others), each push
+  announced here first. `keyboard-languages` can land when ready; the coordinator starts `tools-build-node` after it.
+- A red of the CI on this push: write it here, whoever sees it first. My own session ends with this message; the mutation coordinator takes over.
