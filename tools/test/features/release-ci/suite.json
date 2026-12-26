@@ -540,7 +540,7 @@
 		},
 		{
 			"id": "android-app",
-			"ordinal": 1131,
+			"ordinal": 1130,
 			"name": "the Android keyboard runs for its own changes alone, tells a refused download from a red test, and hands its key to two steps",
 			"cmd": "node",
 			"args": ["tools/test/test-android-app.cjs"],

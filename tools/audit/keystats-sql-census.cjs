@@ -81,13 +81,14 @@ function tokenize(text, ext) {
 	let i = 0;
 	let line = 1;
 	const lua = ext === '.lua';
-	const push = (kind, value, at) => tokens.push({ kind, value, line: at });
+	// Only a string's text and a code character are read back.
+	const push = (kind, at, value) => tokens.push({ kind, value, line: at });
 	while (i < text.length) {
 		const ch = text[i];
 		if (ch === '\n') {
 			line++;
 			i++;
-			push('newline', '\n', line);
+			push('newline', line);
 			continue;
 		}
 		// Comments.
@@ -108,11 +109,8 @@ function tokenize(text, ext) {
 			while (i < text.length && text[i] !== '\n') i++;
 			continue;
 		}
-		if (
-			!lua &&
-			text.startsWith('/*', i) &&
-			/(^|\n)\s*$/.test(text.slice(Math.max(0, i - 200), i))
-		) {
+		// An AutoHotkey block comment opens only at the start of its line.
+		if (!lua && text.startsWith('/*', i) && !text.slice(text.lastIndexOf('\n', i) + 1, i).trim()) {
 			const end = text.indexOf('*/', i);
 			const stop = end < 0 ? text.length : end + 2;
 			line += (text.slice(i, stop).match(/\n/g) || []).length;
@@ -129,7 +127,7 @@ function tokenize(text, ext) {
 				const stop = end < 0 ? text.length : end;
 				const at = line;
 				line += (text.slice(i, stop).match(/\n/g) || []).length;
-				push('string', text.slice(start, stop), at);
+				push('string', at, text.slice(start, stop));
 				i = stop + close.length;
 				continue;
 			}
@@ -149,26 +147,21 @@ function tokenize(text, ext) {
 				value += text[j];
 				j++;
 			}
-			push('string', value, line);
+			push('string', line, value);
 			i = j + 1;
 			continue;
 		}
 		if (lua && text.startsWith('..', i)) {
-			push('concat', '..', line);
+			push('concat', line);
 			i += 2;
 			continue;
 		}
 		if (!lua && ch === '.' && /\s/.test(text[i - 1] || ' ') && /\s/.test(text[i + 1] || ' ')) {
-			push('concat', '.', line);
+			push('concat', line);
 			i++;
 			continue;
 		}
-		if (!lua && text.startsWith('.=', i)) {
-			push('concat', '.=', line);
-			i += 2;
-			continue;
-		}
-		push('code', ch, line);
+		push('code', line, ch);
 		i++;
 	}
 	return tokens;
@@ -184,82 +177,60 @@ function tokenize(text, ext) {
  */
 function chains(tokens) {
 	const out = [];
-	// The open chain, the code of the operand being read after an operator,
-	// that operand's bracket depth, whether an operator awaits its operand, and
-	// whether a line ended after a complete operand (the chain then continues
-	// only when the next line opens with an operator).
-	let current = null;
-	let operand = '';
-	let depth = 0;
-	let sawConcat = false;
-	let awaiting = false;
-	const flush = () => {
-		if (current && STATEMENT_START.test(current.parts[0] || '')) {
-			out.push({ text: current.parts.join(''), line: current.line });
-		}
-		current = null;
-		operand = '';
+	// The open chain, whether an operator awaits or is reading an operand, whether
+	// that operand holds code and how deep its brackets are. A chain continues on
+	// the next line only when that line opens with an operator.
+	let current, sawConcat, operand, depth;
+	const closeOperand = () => {
+		if (operand) current.parts.push(' ? ');
+		operand = false;
 		depth = 0;
 		sawConcat = false;
-		awaiting = false;
 	};
-	const closeOperand = () => {
-		if (operand.trim()) current.parts.push(' ? ');
-		operand = '';
-		depth = 0;
+	const flush = () => {
+		if (current) {
+			closeOperand();
+			if (STATEMENT_START.test(current.parts[0]))
+				out.push({ text: current.parts.join(''), line: current.line });
+		}
+		current = null;
 	};
 	for (const token of tokens) {
 		if (token.kind === 'string') {
-			if (current && sawConcat && depth === 0) {
+			if (sawConcat) {
+				// A literal inside a spliced call, such as `Fn("x")`, is part of the operand.
+				if (depth > 0) continue;
 				closeOperand();
 				current.parts.push(token.value);
-				sawConcat = false;
-				awaiting = false;
-			} else if (current && sawConcat) {
-				// A literal inside a spliced call, such as `Fn("x")`: part of the operand.
-				operand += '"' + token.value + '"';
 			} else {
 				flush();
 				current = { parts: [token.value], line: token.line };
 			}
 		} else if (token.kind === 'concat') {
-			if (!current) continue;
-			if (depth === 0) {
-				closeOperand();
-				sawConcat = true;
-				awaiting = false;
-			} else operand += token.value;
+			if (depth > 0 || !current) continue;
+			closeOperand();
+			sawConcat = true;
 		} else if (token.kind === 'newline') {
-			if (!current || depth > 0) continue;
-			if (sawConcat && operand.trim()) {
-				closeOperand();
-				sawConcat = false;
-				awaiting = true;
-			} else if (!sawConcat) awaiting = true;
+			if (operand && depth === 0) closeOperand();
 		} else {
-			if (!current || !token.value.trim()) {
-				if (current && sawConcat) operand += token.value;
-				continue;
-			}
-			if (awaiting || !sawConcat) {
+			if (!token.value.trim()) continue;
+			if (!sawConcat) {
 				flush();
 				continue;
 			}
 			if (/[([{]/.test(token.value)) depth++;
 			if (/[)\]}]/.test(token.value)) {
 				if (depth === 0) {
-					closeOperand();
 					flush();
 					continue;
 				}
 				depth--;
 			}
 			if (token.value === ',' && depth === 0) {
-				closeOperand();
 				flush();
 				continue;
 			}
-			operand += token.value;
+			operand = true;
 		}
 	}
 	flush();
@@ -330,7 +301,6 @@ function shape(sql) {
 		.replace(/json_quote\((max|min)\(([a-z_.]+)\)\)as [a-z_]+_json/g, '$1($2)')
 		.replace(/\bas [a-z_]+/g, '')
 		.replace(/\bwhere\b.*?(?=\bgroup by\b|\border by\b|\blimit\b|$)/, 'where ? ')
-		.replace(/\?+/g, '?')
 		.replace(/\s+/g, ' ')
 		.trim();
 }
@@ -346,7 +316,6 @@ function family(sql) {
 	const target =
 		n.match(/\binsert(?: or [a-z]+)? into ([a-z0-9_?]+)/) ||
 		n.match(/\bupdate ([a-z0-9_?]+) set\b/) ||
-		n.match(/\bdelete from ([a-z0-9_?]+)/) ||
 		n.match(
 			/\bcreate (?:temp |temporary )?(?:table|index|trigger|view)(?: if not exists)? ([a-z0-9_?.]+)/
 		) ||
@@ -369,7 +338,6 @@ function family(sql) {
  * @returns {string[]} Absolute file paths, sorted.
  */
 function walk(dir, ext) {
-	if (!fs.existsSync(dir)) return [];
 	const out = [];
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		const abs = path.join(dir, entry.name);
@@ -383,15 +351,18 @@ function walk(dir, ext) {
 
 /**
  * Builds the census of every driver.
+ * @param {{base?: string, names?: string[]}} [input] The drivers' source root and the
+ *   catalogue's query names; this repository's by default.
+ * @throws {Error} When a listed source folder does not exist.
  * @returns {{driver: string, file: string, line: number, sql: string, family: string, exact: string, shape: string}[]}
  */
-function census() {
+function census({ base = BASE, names = CATALOGUE_NAMES } = {}) {
 	const rows = [];
 	for (const [driver, spec] of Object.entries(DRIVERS)) {
 		for (const dir of spec.dirs) {
-			for (const file of walk(path.join(BASE, dir), spec.ext)) {
+			for (const file of walk(path.join(base, dir), spec.ext)) {
 				const text = fs.readFileSync(file, 'utf8');
-				const rel = path.relative(BASE, file).split(path.sep).join('/');
+				const rel = path.relative(base, file).split(path.sep).join('/');
 				// The compiled catalogue is the source of the call sites, not one of them.
 				if (rel === GENERATED_CATALOGUE) continue;
 				for (const chain of chains(tokenize(text, spec.ext))) {
@@ -409,12 +380,9 @@ function census() {
 				}
 				// Catalogue call sites: one statement each, identified by the quoted
 				// catalogue name, whatever helper wraps the render call.
-				const callSite = new RegExp(
-					`["'](${CATALOGUE_NAMES.map(escapeRegExp).join('|')})["']`,
-					'g'
-				);
+				const callSite = new RegExp(`["'](${names.map(escapeRegExp).join('|')})["']`, 'g');
 				let match;
-				while (CATALOGUE_NAMES.length > 0 && (match = callSite.exec(text))) {
+				while (names.length > 0 && (match = callSite.exec(text))) {
 					const line = text.slice(0, match.index).split('\n').length;
 					rows.push({
 						driver,
@@ -492,11 +460,27 @@ function report(rows) {
 	return lines.join('\n') + '\n';
 }
 
-if (require.main === module) {
-	const rows = census();
-	if (process.argv.includes('--json'))
-		process.stdout.write(JSON.stringify(rows, null, '\t') + '\n');
+/**
+ * Prints the census of a checkout.
+ * @param {string[]} [argv] The command line.
+ * @param {Parameters<typeof census>[0]} [input] The checkout; this repository's by default.
+ */
+function main(argv = process.argv.slice(2), input) {
+	const rows = census(input);
+	if (argv.includes('--json')) process.stdout.write(JSON.stringify(rows, null, '\t') + '\n');
 	else process.stdout.write(report(rows));
 }
 
-module.exports = { tokenize, chains, splitStatements, normalize, shape, family, census, report };
+if (require.main === module) main();
+
+module.exports = {
+	tokenize,
+	chains,
+	splitStatements,
+	normalize,
+	shape,
+	family,
+	census,
+	report,
+	main
+};
