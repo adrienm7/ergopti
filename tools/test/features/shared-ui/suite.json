@@ -1417,6 +1417,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-palette-actions.cjs"],
 			"repro": "npm run test:mutation-palette-actions"
+		},
+		{
+			"id": "mutation-import-adapters-b-markers",
+			"ordinal": 1219,
+			"name": "An imported PhraseExpress or Typinator table translates its key, clipboard and date markers and lists the rest.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-b-markers.cjs"],
+			"repro": "npm run test:mutation-import-adapters-b-markers"
 		}
 	]
 }
