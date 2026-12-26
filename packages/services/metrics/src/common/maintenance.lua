@@ -94,37 +94,83 @@ local function purge_instant(purge, row_offset, linux)
 	return purge.ts
 end
 
---- Which entries of one device's data.sql stay when a purge rewrites it, beside
---- the heading and schema lines, which always stay:
+--- Whether one readable entry is later than every known purge. A tombstone is,
+--- as long as no known purge is newer than it.
+local function outlives(entry, purges, linux)
+	for _, purge in ipairs(purges) do
+		if entry.tombstone then
+			if purge.utc > entry.tombstone.utc then return false end
+		elseif not (entry.ts > purge_instant(purge, entry.utc_offset_min, linux)) then
+			return false
+		end
+	end
+	return true
+end
+
+--- Calls visit(entry, item_index, entry_index) for every entry in append order;
+--- entry_index is nil for one that stands outside a batch.
+local function each_entry(items, visit)
+	for index, item in ipairs(items) do
+		if item.batch then
+			for position, entry in ipairs(item.entries) do visit(entry, index, position) end
+		elseif not item.rollover then
+			visit(item, index, nil)
+		end
+	end
+end
+
+--- What of one device's data.sql stays when a purge rewrites it, beside the
+--- heading and schema lines, which always stay:
 ---   * a row stays when it is later than every known purge, this device's and
 ---     those replayed from others;
 ---   * of the file's own tombstones, only the newest stays;
----   * an entry that cannot be parsed counts as old text before that tombstone,
----     and stays after it. A file without one keeps no such entry.
---- @param entries table File order: { ts, utc_offset_min|nil } for a row,
----   { tombstone = { ts, utc } } for a tombstone, { unparsable = true }.
+---   * an entry that cannot be parsed stays only when the last readable entry
+---     before it is later than every known purge; with none before it, it goes;
+---   * a batch stays with its surviving entries and is dropped when none stays,
+---     except the newest consumed position, which stays even empty;
+---   * a day rollover marker stays when the batch after it stays.
+--- @param items table File order: a batch { batch = { from, to }, entries },
+---   a marker { rollover = true }, or an entry standing alone. An entry is
+---   { ts, utc_offset_min|nil } for a row, { tombstone = { ts, utc } } for a
+---   tombstone, or { unparsable = true }.
 --- @param purges table Every known tombstone { ts, utc, utc_offset_min|nil }.
 --- @param linux boolean Whether the file's device is registered as Linux.
---- @return table stays One boolean per entry.
-function M.ledger_survivors(entries, purges, linux)
-	assert(type(entries) == "table" and type(purges) == "table", "a rewrite needs entries and purges")
-	local newest
-	for index, entry in ipairs(entries) do
-		if entry.tombstone and (not newest or entry.tombstone.utc >= entries[newest].tombstone.utc) then newest = index end
-	end
+--- @return table stays One answer per item: a boolean, or { batch, entries } for a batch.
+function M.ledger_survivors(items, purges, linux)
+	assert(type(items) == "table" and type(purges) == "table", "a rewrite needs items and purges")
+	local newest, position_item
+	each_entry(items, function(entry)
+		if entry.tombstone and (not newest or entry.tombstone.utc >= newest.tombstone.utc) then newest = entry end
+	end)
 	local stays = {}
-	for index, entry in ipairs(entries) do
-		if entry.tombstone then
-			stays[index] = index == newest
-		elseif entry.unparsable then
-			stays[index] = newest ~= nil and index > newest
-		else
-			local later = true
-			for _, purge in ipairs(purges) do
-				if not (entry.ts > purge_instant(purge, entry.utc_offset_min, linux)) then later = false end
-			end
-			stays[index] = later
+	for index, item in ipairs(items) do
+		if item.batch then
+			stays[index] = { batch = false, entries = {} }
+			if not position_item or item.batch.to >= items[position_item].batch.to then position_item = index end
 		end
+	end
+	local readable
+	each_entry(items, function(entry, index, position)
+		local kept
+		if entry.tombstone then
+			kept, readable = entry == newest, entry
+		elseif entry.unparsable then
+			kept = readable ~= nil and outlives(readable, purges, linux)
+		else
+			kept, readable = outlives(entry, purges, linux), entry
+		end
+		if position then
+			stays[index].entries[position] = kept
+			if kept then stays[index].batch = true end
+		else
+			stays[index] = kept
+		end
+	end)
+	if position_item then stays[position_item].batch = true end
+	local following = false
+	for index = #items, 1, -1 do
+		if items[index].batch then following = stays[index].batch
+		elseif items[index].rollover then stays[index] = following end
 	end
 	return stays
 end

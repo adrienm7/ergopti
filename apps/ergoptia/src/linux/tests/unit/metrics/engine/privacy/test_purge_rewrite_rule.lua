@@ -24,14 +24,29 @@ local CASES = Json.decode(shared("tests/corpus/keystats/purge_rewrite_vectors.js
 
 local function quoted(value) return value == nil and "NULL" or ("'" .. tostring(value) .. "'") end
 
---- The rows the real triggers leave, as "index,index,..." of the case's entries.
+--- Every entry of a case in append order, with whether the case keeps it.
+local function flat(case)
+	local list = {}
+	for index, item in ipairs(case.items) do
+		local stays = case.stays[index]
+		if item.batch then
+			for position, entry in ipairs(item.entries) do list[#list + 1] = { entry, stays.entries[position] } end
+		elseif not item.rollover then
+			list[#list + 1] = { item, stays }
+		end
+	end
+	return list
+end
+
+--- The rows the real triggers leave, as "number,number,..." of the case's entries.
 local function kept_by_sqlite(case)
 	local dir = Store.temp_dir()
 	local db = dir .. "/metrics.sqlite"
 	local script = { ".output /dev/null", shared("metrics/data/db/schema.sql"), shared("metrics/data/db/media_schema.sql"),
 		"INSERT INTO devices (device_id, name, os, host_signature, created_at, updated_at) VALUES ('d', 'd', '"
 			.. (case.linux and "linux" or "darwin") .. "', 'h', '2026-01-01 00:00:00', '2026-01-01 00:00:00');" }
-	for index, entry in ipairs(case.entries) do
+	for index, pair in ipairs(flat(case)) do
+		local entry = pair[1]
 		if entry.ts then
 			script[#script + 1] = string.format(
 				"INSERT INTO events_typing (device_id, id, ts, date, app, is_fullscreen, in_meeting, mouse_clicks, mouse_scrolls, "
@@ -54,20 +69,20 @@ local function kept_by_sqlite(case)
 	return table.concat(kept, ",")
 end
 
-helpers.describe("purge rewrite: the entries data.sql keeps", function()
+helpers.describe("purge rewrite: what data.sql keeps", function()
 	helpers.it("has cases to replay", function()
-		helpers.assert_true(#CASES >= 8, "the shared vectors were not read")
+		helpers.assert_true(#CASES >= 17, "the shared vectors were not read")
 	end)
 
 	for _, case in ipairs(CASES) do
 		helpers.it("keeps what the shared vectors say when " .. case.name, function()
-			helpers.assert_eq(Maintenance.ledger_survivors(case.entries, case.purges, case.linux), case.stays)
+			helpers.assert_eq(Maintenance.ledger_survivors(case.items, case.purges, case.linux), case.stays)
 		end)
 
 		helpers.it("keeps the rows SQLite itself keeps when " .. case.name, function()
 			local expected = {}
-			for index, entry in ipairs(case.entries) do
-				if entry.ts and case.stays[index] then expected[#expected + 1] = tostring(index) end
+			for index, pair in ipairs(flat(case)) do
+				if pair[1].ts and pair[2] then expected[#expected + 1] = tostring(index) end
 			end
 			helpers.assert_eq(kept_by_sqlite(case), table.concat(expected, ","))
 		end)
