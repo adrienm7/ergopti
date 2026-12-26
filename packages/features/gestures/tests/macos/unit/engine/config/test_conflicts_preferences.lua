@@ -88,6 +88,46 @@ helpers.describe("system gesture preferences", function()
 		end
 	end)
 
+	helpers.it("frees the App Exposé swipe under either name of the four-finger setting", function()
+		for _, key in ipairs({ "TrackpadFourFingerVertSwipeGesture", "com.apple.trackpad.fourFingerVertSwipeGesture" }) do
+			local shown = "showAppExposeGestureEnabled = 1;"
+			helpers.assert_eq(state_after(shown .. '"' .. key .. '" = 0;', "swipe_4_down"), "free", key)
+			helpers.assert_eq(state_after(shown, "swipe_4_down"), "taken", key)
+		end
+	end)
+
+	helpers.it("does not take a longer quoted preference name for a known one", function()
+		Fixture.with(function(env)
+			env.read('"MyTrackpadPinch" = 1;')
+			helpers.assert_nil(env.subject.native_pinch_enabled())
+		end)
+	end)
+
+	helpers.it("counts a setting written in one domain only as observed", function()
+		for _, output in ipairs({ "TrackpadThreeFingerHorizSwipeGesture = 0;", "TrackpadThreeFingerDrag = 0;" }) do
+			Fixture.with(function(env)
+				env.read({ output, "", "", "" })
+				helpers.assert_eq(env.subject.slot_system_state("swipe_3_left"), "unverified", output)
+			end)
+		end
+		for _, case in ipairs({ { "TrackpadPinch = 1;", true }, { "TrackpadPinch = 0;", false } }) do
+			Fixture.with(function(env)
+				env.read({ case[1], "", "", "" })
+				helpers.assert_eq(env.subject.native_pinch_enabled(), case[2], case[1])
+			end)
+		end
+	end)
+
+	helpers.it("holds nothing but the scroll before the first read, and lists no disabled gesture", function()
+		Fixture.with(function(env)
+			for _, slot in ipairs({ "tap_2", "tap_3", "swipe_3_left", "swipe_4_up" }) do
+				helpers.assert_eq(env.subject.slot_system_state(slot), "free", slot)
+			end
+			env.read("TrackpadThreeFingerTapGesture = 0;")
+			helpers.assert_eq(env.subject.active_conflicts({ tap_3 = "a" }), {})
+		end)
+	end)
+
 	helpers.it("reports the native pinch from every domain", function()
 		Fixture.with(function(env)
 			helpers.assert_nil(env.subject.native_pinch_enabled(), "nothing is read yet")

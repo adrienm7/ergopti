@@ -231,7 +231,7 @@ helpers.describe("sticky modifiers: a call made while an arm is in flight", func
 		world.timers.after_hooks[1] = function() world.injector.callbacks[1]() end
 		helpers.assert_eq(world.sticky.toggle({ "cmd" }, DELAY, SHORTCUTS), true)
 		helpers.assert_eq(world.armed(), "-")
-		world.timers.cancel_modes = { "false" }
+		world.timers.cancel_modes = { "false", "false" }
 		helpers.assert_eq(world.sticky.toggle({ "shift" }, DELAY, SHORTCUTS), false)
 		helpers.assert_eq(world.sticky.toggle({ "alt" }, DELAY), true, "the debt is not the gestures'")
 	end)

@@ -275,6 +275,62 @@ helpers.describe("system gesture preference processes", function()
 		end)
 	end)
 
+	helpers.it("completes the read when a refused process never answers", function()
+		for _, broken in ipairs({ "start", "query" }) do
+			Fixture.with(function(env)
+				env.on_spawn = function(task, index)
+					if index == 1 then
+						task.start_answer = broken ~= "start"
+						task.query_raises = broken == "query"
+					end
+					return task.handle
+				end
+				local done = 0
+				env.subject.refresh(function() done = done + 1 end)
+				for index = 2, 4 do env.tasks[index].finish(0, ALL_OFF) end
+				helpers.assert_eq(done, 1, broken)
+			end)
+		end
+	end)
+
+	helpers.it("counts each process once however often it answers", function()
+		Fixture.with(function(env)
+			local done = 0
+			env.subject.refresh(function() done = done + 1 end)
+			for _ = 1, 4 do env.tasks[1].finish(0, ALL_OFF) end
+			helpers.assert_eq(done, 0, "three processes have not answered")
+			env.answer(ALL_OFF)
+			env.tasks[1].finish(0, ALL_OFF)
+			helpers.assert_eq(done, 1)
+		end)
+	end)
+
+	helpers.it("shuts down cleanly after a spawn that returned false", function()
+		Fixture.with(function(env)
+			env.on_spawn = function(task, index)
+				if index == 1 then task.settled = true; return false end
+				return task.handle
+			end
+			env.subject.refresh()
+			for index = 2, 4 do env.tasks[index].settled = true end
+			helpers.assert_eq(env.subject.restore_all_overrides(), true)
+		end)
+	end)
+
+	helpers.it("never terminates a process found exited, and releases one a retry ended", function()
+		Fixture.with(function(env)
+			local task = refuse_first_start(env)
+			task.settled = true
+			helpers.assert_eq(env.subject.refresh(), true)
+			helpers.assert_eq(task.terminations, 1, "only the first refusal terminated it")
+		end)
+		Fixture.with(function(env)
+			local task = refuse_first_start(env)
+			task.on_terminate = function() task.settled = true end
+			helpers.assert_eq(env.subject.refresh(), true)
+		end)
+	end)
+
 	helpers.it("logs a canceled read at shutdown and nothing when there is none", function()
 		Fixture.with(function(env)
 			helpers.assert_eq(env.subject.restore_all_overrides(), true)

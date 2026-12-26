@@ -46,6 +46,93 @@ helpers.describe("system gesture settings recheck", function()
 		end)
 	end)
 
+	helpers.it("reads once after Settings left, and ignores other applications", function()
+		Fixture.with(function(env)
+			local timers, front = Fixture.scheduler(), Fixture.front()
+			env.read(OFF)
+			env.subject.start_watch(timers, front)
+			front.activate("com.apple.Safari")
+			helpers.assert_eq(tick(env, timers), 0)
+			front.activate(SETTINGS)
+			front.activate("com.apple.Safari")
+			helpers.assert_eq(tick(env, timers), 4)
+			helpers.assert_eq(tick(env, timers), 0)
+		end)
+	end)
+
+	helpers.it("counts the slow period from zero, at the start and after each read", function()
+		Fixture.with(function(env)
+			local Timings = require("core.timing.engine.timings")
+			local real_sec = Timings.sec
+			local periods = { system_prefs_recheck_ms = 1, system_prefs_idle_recheck_ms = 3 }
+			Timings.sec = function(section, key) return periods[key] or real_sec(section, key) end
+			local ok, err = xpcall(function()
+				local timers = Fixture.scheduler()
+				env.read(OFF)
+				env.subject.start_watch(timers, Fixture.front())
+				local reads = {}
+				for number = 1, 6 do reads[number] = tick(env, timers) end
+				helpers.assert_eq(reads, { 0, 0, 4, 0, 0, 4 })
+			end, debug.traceback)
+			Timings.sec = real_sec
+			if not ok then error(err, 0) end
+		end)
+	end)
+
+	helpers.it("never reads from a timer it could not cancel", function()
+		Fixture.with(function(env)
+			local timers = Fixture.scheduler()
+			env.subject.start_watch(timers, Fixture.front())
+			timers.cancel_answer = false
+			helpers.assert_eq(env.subject.stop_watch(), false)
+			timers.armed[1].tick()
+			helpers.assert_eq(#env.tasks, 0)
+		end)
+	end)
+
+	helpers.it("keeps the timer armed while the previous one was being canceled", function()
+		Fixture.with(function(env)
+			local timers = Fixture.scheduler()
+			env.subject.start_watch(timers, Fixture.front())
+			local cancel, reentered = timers.cancel, false
+			timers.cancel = function(handle)
+				if not reentered then
+					reentered = true
+					helpers.assert_eq(env.subject.start_watch(timers, Fixture.front()), true)
+				end
+				return cancel(handle)
+			end
+			env.subject.stop_watch()
+			helpers.assert_eq(#timers.armed, 2)
+			helpers.assert_eq(env.subject.stop_watch(), true)
+			helpers.assert_eq(timers.cancelled[#timers.cancelled], timers.armed[2])
+		end)
+	end)
+
+	helpers.it("shares one read between overlapping rechecks and notifies once", function()
+		Fixture.with(function(env)
+			local changes = 0
+			env.read(OFF)
+			env.subject.set_state_listener(function() changes = changes + 1 end)
+			env.logs = {}
+			for _ = 1, 3 do helpers.assert_eq(env.subject.recheck(), true) end
+			env.answer(ON)
+			helpers.assert_eq(changes, 1)
+			helpers.assert_eq(#env.texts("info"), 1)
+			helpers.assert_eq(env.texts("error"), {}, "a listener that works is no error")
+		end)
+	end)
+
+	helpers.it("reads again when asked after a shutdown canceled a recheck", function()
+		Fixture.with(function(env)
+			env.subject.recheck()
+			for _, task in ipairs(env.tasks) do task.on_terminate = function() task.settled = true end end
+			helpers.assert_eq(env.subject.restore_all_overrides(), true)
+			helpers.assert_eq(env.subject.recheck(), true)
+			helpers.assert_eq(#env.tasks, 8)
+		end)
+	end)
+
 	helpers.it("reads on every tick while nothing or only part is known", function()
 		Fixture.with(function(env)
 			local timers = Fixture.scheduler()
@@ -94,8 +181,9 @@ helpers.describe("system gesture settings recheck", function()
 		}
 		for name, every in pairs(answers) do
 			Fixture.with(function(env)
-				local broken = Fixture.scheduler()
+				local broken, broken_cancels = Fixture.scheduler(), 0
 				broken.every = every
+				broken.cancel = function() broken_cancels = broken_cancels + 1; return true end
 				local front = Fixture.front()
 				helpers.assert_eq(env.subject.start_watch(broken, front), false, name)
 				helpers.assert_eq(env.texts("error"),
@@ -103,7 +191,7 @@ helpers.describe("system gesture settings recheck", function()
 				helpers.assert_nil(front.activate, name)
 				local timers = Fixture.scheduler()
 				helpers.assert_eq(env.subject.start_watch(timers, front), true, name)
-				helpers.assert_eq(#broken.cancelled, 0, name)
+				helpers.assert_eq(broken_cancels, 0, name)
 			end)
 		end
 	end)
