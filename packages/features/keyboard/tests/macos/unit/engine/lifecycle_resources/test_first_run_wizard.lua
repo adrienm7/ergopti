@@ -148,7 +148,9 @@ helpers.describe("the first-run wizard's timer", function()
 			helpers.assert_eq(world.logged("error", "could not be scheduled or settled"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("the first-run wizard's timer, fired early or canceled", function()
 	helpers.it("runs nothing when it fires before it is committed", function()
 		local attempts = 0
 		fixture.with_running(function(world)

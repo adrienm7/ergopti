@@ -15,7 +15,6 @@ local M = {}
 
 M.TOKEN = "00112233445566778899aabbccddeeff"
 M.OTHER_TOKEN = "ffeeddccbbaa99887766554433221100"
-M.SHARED_CONFIG = "~/.config/karabiner/karabiner.json"
 M.GUARDIAN_ENV = "ERGOPTI_REMAP_GUARDIAN_STATUS"
 -- The caffeinate events the modeled Mac sends.
 M.WAKE = { did_wake = 1, did_unlock = 2, will_sleep = 3 }

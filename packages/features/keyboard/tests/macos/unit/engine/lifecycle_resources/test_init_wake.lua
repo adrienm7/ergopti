@@ -67,7 +67,9 @@ helpers.describe("a wake from sleep", function()
 			helpers.assert_eq(effects(world), { 0, 1 })
 		end)
 	end)
+end)
 
+helpers.describe("the lease and the lifecycle at a wake", function()
 	helpers.it("recovers a lease that is gone, and only that one", function()
 		local cases = {
 			{ "renewed", { true }, false, 0 },
