@@ -185,13 +185,7 @@ helpers.describe("shortcuts manager: bad start and bad candidates", function()
 
 	for _, key in ipairs({ "shortcuts.enabled", "shortcuts.wrap_text_if_selected" }) do
 		helpers.it("names the manifest default it cannot accept: " .. key, function()
-			local ok, message = pcall(Fixture.with, { init = false, prepare = function()
-				local real = require("menu.engine.manifest_reader")
-				package.loaded["menu.engine.manifest_reader"] = setmetatable({ default_for = function(path)
-					if path == key then return "yes" end
-					return real.default_for(path)
-				end }, { __index = real })
-			end }, function() end)
+			local ok, message = Fixture.load_with_default(key, "yes")
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(tostring(message):find("The manifest default for " .. key, 1, true) ~= nil,
 				tostring(message))

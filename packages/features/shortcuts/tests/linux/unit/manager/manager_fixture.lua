@@ -194,6 +194,20 @@ function M.with(options, body)
 	if not ok then error(failure, 0) end
 end
 
+--- Loads a manager whose manifest answers `value` as one default.
+--- @param key string The manifest path whose default is replaced.
+--- @param value any The default it answers.
+--- @return boolean ok, string|nil message What the load raised.
+function M.load_with_default(key, value)
+	return pcall(M.with, { init = false, prepare = function()
+		local real = require("menu.engine.manifest_reader")
+		package.loaded["menu.engine.manifest_reader"] = setmetatable({ default_for = function(path)
+			if path == key then return value end
+			return real.default_for(path)
+		end }, { __index = real })
+	end }, function() end)
+end
+
 --- A config.toml holding content, removed after body.
 --- @param content string|nil nil leaves the file absent.
 --- @param body function body(path)
