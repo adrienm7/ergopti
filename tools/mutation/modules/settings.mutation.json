@@ -1622,6 +1622,279 @@
 			"original": "os.exit(69)",
 			"replacement": "do end",
 			"reason": "When require fails, ffi is the error string whose cdef field is nil, so the protected cdef call fails and the worker still exits 69."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/adapters/launcher.lua",
+			"source": "return (name ~= nil and name ~= \"\") and name or \"unknown\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "NativePath.basename returns nil or a non-empty string, so whether the first test uses 'and' or 'or', nil still yields \"unknown\" and a name is returned unchanged."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/adapters/launcher.lua",
+			"source": "local count = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "count is logged only after the pcall succeeded, and every successful path assigns count = #argv - 3 first, so its initial value is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "local _apps_cache_at = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_apps_cache_at is read only when _apps_cache is non-nil, and the only place that sets the cache assigns _apps_cache_at in the same uninterrupted block."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "return _active_request == request and request.settled ~= true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every request that is no longer active has settled=true and every active one has settled=false at all observable points, because both fields change together with no call in between, so 'owner matches or not settled' gives the same answer as 'owner matches and not settled'."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if _active_request == request then _active_request = nil end",
+			"original": "_active_request == request",
+			"replacement": "true",
+			"reason": "retire_request is only ever called with the currently active request, so clearing _active_request unconditionally changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "request.settled = true",
+			"original": "request.settled = true",
+			"replacement": "do end",
+			"reason": "retire_request also clears _active_request and a retired request is never made active again, so request_is_active is already false without the settled flag."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "request.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "retire_request also clears _active_request and a retired request is never made active again, so writing settled=false leaves request_is_active false."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if pending and request_is_active(pending.request) then retire_request(pending.request) end",
+			"original": "pending and request_is_active(pending.request)",
+			"replacement": "true",
+			"reason": "A held handoff token always has a pending presentation, and a pending request that is no longer active is already settled and not current, so retiring it again has no effect."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if pending and request_is_active(pending.request) then retire_request(pending.request) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "refuse_handoff only passes the token check while _pending_presentation is non-nil, so 'or' short-circuits to true, and retiring an already inactive request changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if phase == \"deleted\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Presentations never nest (re-entrant ones are queued), so delete_chooser is never asked about an already deleted active owner or debt entry, and no caller that can reach the 'deleted' branch reads its result."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if phase == \"deleting\" then return false end",
+			"original": "phase == \"deleting\"",
+			"replacement": "false",
+			"reason": "delete_chooser can never be re-entered for a chooser being deleted: its callback is ignored once _active_chooser is cleared, debt retries run only inside presentations that never nest, and the debt loop skips that phase."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if phase == \"deleting\" then return false end",
+			"original": "\"deleting\"",
+			"replacement": "\"\"",
+			"reason": "The 'deleting' phase comparison in delete_chooser is never true in any reachable call, so comparing with an empty string instead changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if phase == \"deleting\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The early return for the 'deleting' phase is unreachable because nothing calls delete_chooser on a chooser whose deletion is still on the stack."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"deleting\"",
+			"original": "_chooser_lifecycle[chooser] = \"deleting\"",
+			"replacement": "do end",
+			"reason": "Nothing ever observes the 'deleting' phase: a chooser being deleted is either not in the cleanup debt or is being retried inside a presentation that cannot nest, and its own callback is already ignored."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"deleting\"",
+			"original": "\"deleting\"",
+			"replacement": "\"\"",
+			"reason": "Storing an empty string instead of 'deleting' is only visible to two guards that no reachable call ever meets while a deletion is on the stack."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"deleted\"",
+			"original": "_chooser_lifecycle[chooser] = \"deleted\"",
+			"replacement": "do end",
+			"reason": "After a successful delete the chooser is neither active nor in the debt table, so no later call reads whether its phase says 'deleted'; the only repeat call ignores the result."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "_chooser_cleanup_debt[chooser] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The cleanup debt table is only iterated by key, and a key holding false is still iterated by pairs, so the retained chooser is retried exactly the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"pending\"",
+			"original": "\"pending\"",
+			"replacement": "\"\"",
+			"reason": "The phase is only compared with 'deleted' and 'deleting', so an empty string behaves exactly like 'pending'."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if _chooser_lifecycle[candidate] ~= \"deleting\"",
+			"original": "\"deleting\"",
+			"replacement": "\"\"",
+			"reason": "A debt entry is never in the middle of its own deletion when the debt loop visits it, because the loop runs only inside presentations that never nest, so the skip test always passes either way."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "elseif start_state == \"started\" then",
+			"original": "start_state == \"started\"",
+			"replacement": "true",
+			"reason": "The only other state reaching this branch is 'refused', where settled is already true and complete() returns immediately."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "start_state, settled = \"refused\", true",
+			"original": "start_state, settled = \"refused\", true",
+			"replacement": "do end",
+			"reason": "Without the assignment a late callback stays in 'starting' and only fills the local 'pending', which is never consumed after a refused start."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "start_state, settled = \"refused\", true",
+			"original": "\"refused\"",
+			"replacement": "\"\"",
+			"reason": "After a refusal, the callback ignores both 'refused' and an empty string, so a late completion does nothing either way."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "start_state, settled = \"refused\", true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "In the refused state the callback never calls complete(), which is the only reader of settled, so its value does not matter."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "superseded.settled = true",
+			"original": "superseded.settled = true",
+			"replacement": "do end",
+			"reason": "The superseded request is no longer _active_request and can never become it again, so request_is_active is false for it without the settled flag."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "superseded.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The superseded request is no longer _active_request and can never become it again, so settled=false leaves it inactive."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if not request_is_active(request) then",
+			"original": "not request_is_active(request)",
+			"replacement": "false",
+			"reason": "present_result runs only through run_presentation, called right after request_is_active was checked with no call in between, so the stale branch is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
+			"original": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
+			"replacement": "do end",
+			"reason": "The stale-result debug line sits in a branch that no execution can enter, because every caller of present_result has just verified the request is active."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if _active_chooser == chooser then _active_chooser = nil end",
+			"original": "_active_chooser == chooser",
+			"replacement": "true",
+			"reason": "The guard directly above returns unless _active_chooser equals chooser, so the condition is always true at this point."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if #menu == 0 then",
+			"original": "#menu == 0",
+			"replacement": "false",
+			"reason": "The 'add another app' row is inserted unconditionally above, so #menu is never 0 and the branch is dead."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"original": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"replacement": "do end",
+			"reason": "#menu is at least 1 because of the unconditional 'add another app' row, so the placeholder row is never inserted."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"original": "\"app_picker.no_app_excluded\"",
+			"replacement": "\"\"",
+			"reason": "The label key belongs to a row in a branch that never runs, since the menu always holds the 'add another app' row."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The disabled flag belongs to a row in a branch that never runs, since the menu always holds the 'add another app' row."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
+			"source": "if _icon_canvas == canvas then _icon_canvas = nil end",
+			"original": "_icon_canvas == canvas",
+			"replacement": "true",
+			"reason": "While canvas:delete runs the busy flag blocks any new canvas from being stored, so _icon_canvas still equals canvas when this line is reached."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
+			"source": "if name ~= \".\" and name ~= \"..\" and name:sub(-#suffix) == suffix then",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "Both internal suffixes (.app and .icns) are longer than the name \".\", so the suffix test already rejects it without this comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
+			"source": "if name ~= \".\" and name ~= \"..\" and name:sub(-#suffix) == suffix then",
+			"original": "\"..\"",
+			"replacement": "\"\"",
+			"reason": "Both internal suffixes (.app and .icns) are longer than the name \"..\", so the suffix test already rejects it without this comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
+			"source": "if not c then return nil end",
+			"original": "not c",
+			"replacement": "false",
+			"reason": "With no canvas, the append inside the pcall fails on nil, the busy flag is reset and the function still returns nil without logging."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
+			"source": "if task then M._active_tasks[task] = nil end  -- task captured by closure; clears the GC-root pin",
+			"original": "task",
+			"replacement": "true",
+			"reason": "The completion callback can only fire for a task that was created and started, at which point the local task is assigned, so the guard is always true."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
+			"source": "if not newest_pid or pid > newest_pid then newest, newest_pid = app, pid end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Running processes have distinct pids, so the running-application list never offers two different applications for which '>' and '>=' would choose differently."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
+			"source": "if newest then",
+			"original": "newest",
+			"replacement": "true",
+			"reason": "When newest is nil the activate call fails inside its pcall, which is discarded silently, so execution reaches the same retry or warning code."
 		}
 	]
 }
