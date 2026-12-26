@@ -84,6 +84,19 @@ helpers.describe("metrics calendar: the wall clock", function()
 		end)
 	end)
 
+	helpers.it("dates one observation by the local day and stamps it in universal time", function()
+		local seconds = os.time({ year = 2026, month = 10, day = 15, hour = 23, min = 59, sec = 30 })
+		with_modules({ luv = { gettimeofday = function() return seconds, 250000 end,
+			hrtime = function() return 5000000000 end } }, function()
+			local seen = helpers.fresh_module(CALENDAR).capture()
+			helpers.assert_eq(seen.wall_ms, seconds * 1000 + 250)
+			helpers.assert_eq(seen.date, "2026-10-15")
+			helpers.assert_eq(seen.ts, os.date("!%Y-%m-%d %H:%M:%S", seconds))
+			helpers.assert_eq(#seen.ts, 19)
+			helpers.assert_nil(seen.boot_ms, "the suspension clock is read only when asked")
+		end)
+	end)
+
 	helpers.it("refuses a native clock that answers something else than numbers", function()
 		for _, answer in ipairs({ { "10", 0 }, { 10, "0" } }) do
 			with_modules({ luv = { gettimeofday = function() return answer[1], answer[2] end } }, function()
@@ -102,7 +115,8 @@ helpers.describe("metrics calendar: the wall clock", function()
 				local count = warnings(function() first, second = Calendar.wall_ms(), Calendar.wall_ms() end)
 				local after = os.time()
 				helpers.assert_eq(count, 1, "the coarse clock is announced once")
-				for _, answer in ipairs({ first, second }) do
+				for _, answer in ipairs({ first or false, second or false }) do
+					helpers.assert_eq(type(answer), "number")
 					helpers.assert_eq(answer % 1000, 0)
 					helpers.assert_true(answer >= before * 1000 and answer <= after * 1000)
 				end

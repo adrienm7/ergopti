@@ -122,16 +122,23 @@ helpers.describe("metrics collector: the live speed", function()
 
 	helpers.it("measures no more than the newest keys its ring holds", function()
 		local capacity = Metrics.DEFAULT_WPM_RING_CAPACITY
-		local burst = string.rep("a", capacity)
-		local function speed(before)
-			local answer
-			started({ wpm_window_ms = 10000000 }, function(collector)
-				type_keys(collector, before, 0, 1000)
-				type_keys(collector, burst, 200000, 10)
-				answer = collector.get_wpm()
-			end)
-			return answer
-		end
-		helpers.assert_eq(speed(string.rep("b", 100)), speed(""))
+		-- A pause before the second of the newest keys: losing the first changes the speed.
+		local newest = { 200000, 201000 }
+		for index = 3, capacity do newest[index] = 201000 + (index - 2) * 10 end
+		started({ wpm_window_ms = 10000000 }, function(collector)
+			type_keys(collector, string.rep("b", 100), 0, 1000)
+			for _, instant in ipairs(newest) do collector.on_keydown("a", instant) end
+			helpers.assert_eq(collector.get_wpm(),
+				Metrics.compute_wpm_from_ring(newest, Metrics.DEFAULT_CHARS_PER_WORD))
+		end)
+	end)
+
+	helpers.it("drops the keys the window left behind as the next key arrives", function()
+		started({ wpm_window_ms = 1000 }, function(collector)
+			type_keys(collector, "abcdef", 0, 100)
+			type_keys(collector, "gh", 60000, 500)
+			helpers.assert_eq(collector.get_wpm(),
+				Metrics.compute_wpm_from_ring({ 60000, 60500 }, Metrics.DEFAULT_CHARS_PER_WORD))
+		end)
 	end)
 end)
