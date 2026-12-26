@@ -29,7 +29,7 @@ function M.new(dispatch, compose)
 	assert(type(compose) == "function", "application caption composer is required")
 	local function caption(label, decoration)
 		local bare_label = type(label) == "string" and label or ""
-		if type(decoration) == "string" and decoration ~= "" then
+		if type(decoration) == "string" then
 			bare_label = decoration .. bare_label
 		end
 		return compose(bare_label)
