@@ -34,4 +34,12 @@ return {
 	"tests.unit.keyboard.test_typing_roll_proof",
 	"tests.unit.keyboard.test_undecided_key_refusals",
 	"tests.unit.keyboard.test_waiting_first_key_alone",
+	"tests.unit.menu.shortcuts.test_bindable_slot_rows",
+	"tests.unit.menu.shortcuts.test_caps_word_auto_off_rows",
+	"tests.unit.menu.shortcuts.test_extension_shortcut_rows",
+	"tests.unit.menu.shortcuts.test_key_combination_ports",
+	"tests.unit.menu.shortcuts.test_selection_rows",
+	"tests.unit.menu.shortcuts.test_shortcuts_submenu_commands",
+	"tests.unit.menu.shortcuts.test_shortcuts_submenu_contents",
+	"tests.unit.menu.shortcuts.test_wrap_symbol_submenu",
 }
