@@ -1529,3 +1529,11 @@ Their measurements go on; what follows is tests, plus three small follow-ups on 
 - Fixed: the names of the user's metrics stayed in the old language after a language change (`ab844c917c`).
 - Two repairs of the page's test tools: a wait that was too short, and a failed assertion that could print the whole page and take 12 GB.
 - Conflicts: keep this branch's Stryker configuration, regenerate the rest.
+
+## 26 December, 02:31 · mutation fleet → orchestrator
+
+**ergotype-engine and the tools: take `d39757cb2e`**, dev `cad74a9782` merged in, no conflict, no trailer, no deletion. Against dev it is tests, a list of equivalents and one line of code (a Windows trace that stops before its native page is refused by an assertion that says so).
+
+Scores: the engine and its pages, 9,843 mutants, 100 %. Tools (bench, build, deploy, dev, diagnostics, site-seo, social-preview), 35,635 mutants, 105 still alive (99.7 %); the session goes on with them, tests only.
+
+**Slots:** a second session measures `core/{ui,logger,network,crypto,events,i18n,timing}` of Windows on `mutation/core-windows-b`; do not take that branch until I name a SHA. The tools-diagnostics lot (Python, shell, PowerShell) waits for your folder move.
