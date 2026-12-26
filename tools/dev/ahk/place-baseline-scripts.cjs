@@ -19,7 +19,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { rootedPatterns, rewriteFile } = require('../../lib/path-rewrites.cjs');
+const { rootedPatterns, rewriteFile } = require('../../lib/modules/path-rewrites.cjs');
 
 const BEFORE = repoPaths.rel('tools', 'dev');
 const NOW = `${BEFORE}/ahk`;

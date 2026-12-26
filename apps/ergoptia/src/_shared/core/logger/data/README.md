@@ -10,7 +10,7 @@ platform-neutral core). Conformance to the **line format** is verified by replay
 `test_vectors.json` from each driver suite — `windows/tests/unit/core/logger/test_logger.ahk`,
 `macos/tests/unit/core/logger/engine/test_logger.lua` and
 `linux/tests/unit/core/logger/test_contract.lua`. There is no `_shared/core/text/data/domain/Logger.spec.js`;
-that file has never existed, and no behavioural corpus covers the rest of the spec
+that file has never existed, and no behavioral corpus covers the rest of the spec
 (severity filtering, ring order, forced flush, dedup, date rollover) — adding one is
 still to be written.
 
@@ -20,7 +20,7 @@ still to be written.
 > vector replay are pinned by `linux/tests/unit/core/logger/test_sink.lua` and
 > `test_logger_contract.lua`.
 
-The 8 variants are organised on two axes — importance (`DEBUG`/`INFO`/`WARNING`/`ERROR`) and lifecycle role (`Misc`/`Start`/`End`) — giving `debug`, `trace`, `done`, `info`, `start`, `success`, `warn`, `error`.
+The 8 variants are organized on two axes — importance (`DEBUG`/`INFO`/`WARNING`/`ERROR`) and lifecycle role (`Misc`/`Start`/`End`) — giving `debug`, `trace`, `done`, `info`, `start`, `success`, `warn`, `error`.
 
 Beside them, one evidence entry point (`LoggerEvidence` / `Logger.evidence`, SPEC § 4.3) writes an INFO line that the dedup and repeat-collapsing layers never withhold. Use it only for result records a person is asked to send back (field checks, probes).
 

@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import { digest, source } from './lib/fakes.js';
 
 const content = source('content.cjs');

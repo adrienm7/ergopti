@@ -149,7 +149,7 @@ end
 -- =====================================
 -- =====================================
 
---- Names why GNOME Shell sends no focus report, from what the worker learnt.
+--- Names why GNOME Shell sends no focus report, from what the worker learned.
 --- @param state string|nil The extension's last reported state.
 --- @param silent boolean True once the silence bound passed with no report.
 --- @param reported boolean True once a report (focus or clear) arrived.

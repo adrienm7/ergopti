@@ -24,6 +24,7 @@ local M = {}
 local Layers = require("layouts.engine.layers.layers")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local Timings = require("core.timing.engine.timings")
+local WholeFile = require("core.fs.engine.whole_file")
 
 
 
@@ -143,16 +144,7 @@ end
 --- @param path string
 --- @return string|nil content
 function M.read_file(path)
-	local fh, err, code = io.open(path, "rb")
-	if not fh then
-		-- errno 2 (ENOENT): the file does not exist, which is no layer.
-		if code == 2 then return nil end
-		error(tostring(err), 0)
-	end
-	local content = fh:read("*a")
-	fh:close()
-	if content == nil then error("cannot read " .. path, 0) end
-	return content
+	return WholeFile.read(path)
 end
 
 --- Reads a shipped file; raises when it is missing or unreadable.

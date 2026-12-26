@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Json = require("core.text.engine.json")
 local Ports = require("tests.support.core.network.proxy_lookup_ports")
 
 local INVALID = { ok = false, error = "proxy-receipt-invalid" }
@@ -69,6 +70,7 @@ helpers.describe("system proxy receipts: the selection", function()
 			{ failure_provenance = "x" }, { backend = 7 }, { backend = "" }, { backend = "1x" }, { backend = "a b" },
 			{ backend = "_" .. string.rep("b", 128) }, { proxies = { 7 } }, { proxies = { "" } }, { proxies = { "a", "b\r" } },
 			{ proxies = { "a\nb" } }, { proxies = { "a\0" } }, { proxies = { key = "a" } } }) do cases[#cases + 1] = Ports.selection(override) end
+		cases[#cases + 1] = Json.encode(Ports.selection()):gsub('"direct://"', 'null,"direct://"')
 		refused(cases, "selection")
 	end)
 

@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PACKAGER = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), 'utf8');
@@ -82,7 +82,7 @@ assert.equal(save.with.key, '${{ steps.flatpak-builder-cache.outputs.cache-prima
 for (const input of [
 	'tools/build/build-linux-flatpak.sh',
 	'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
-	'tools/codegen/codegen-linux-native-runtime.cjs'
+	'tools/codegen/network/codegen-linux-native-runtime.cjs'
 ]) {
 	assert.ok(restore.with.key.includes(`'${input}'`), `the module cache key must hash ${input}`);
 	assert.ok(fs.existsSync(path.join(ROOT, input)), `${input} is gone`);

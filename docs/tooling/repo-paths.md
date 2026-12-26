@@ -19,7 +19,7 @@ baselines that only shrink.
 | AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                                 |
 | Shell                    | `tools/lib/repo_root.sh` (`repo_root` marker walk) then `. tools/lib/_generated/paths.env` (`P_<ID>`, `PRODUCT_<PRODUCT>_<FIELD>`).                     |
 | PowerShell               | `Import-Module tools/lib/RepoPaths.psm1` (`Get-RepoRoot`, `Get-RepoPath`).                                                                              |
-| CI workflows             | `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"` gives `P_<ID>`; `on.*.paths` filters are rewritten by `tools/codegen/codegen-workflow-path-filters.cjs`. |
+| CI workflows             | `node tools/ci/runner/paths-env.cjs >> "$GITHUB_ENV"` gives `P_<ID>`; `on.*.paths` filters are rewritten by `tools/codegen/repository/codegen-workflow-path-filters.cjs`. |
 | Docs (every Markdown file) | Literal paths stay so GitHub renders links (`literal_holders`); the mover rewrites them.                                                              |
 
 All generated files are registered in `tools/build/generators.cjs`, so
@@ -59,7 +59,7 @@ regenerates, runs the product-name ratchet and prints the manual checklist of
 
 ## Rename drill
 
-`tools/ci/rename-drill.cjs` copies the tracked tree to a scratch folder, moves
+`tools/ci/drills/rename-drill.cjs` copies the tracked tree to a scratch folder, moves
 every movable root whose baseline count is zero to a throwaway name with the
 mover, then builds the site and runs a fast subset. It runs in the Common
 integration lot `integration-generators-and-parity`. Its reach grows as the

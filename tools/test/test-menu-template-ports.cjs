@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const {
 	nativeTemplateBinding,
 	nativeBuildCommandBinding
-} = require('../lib/menu-template-binding.cjs');
+} = require('../lib/menu/menu-template-binding.cjs');
 
 const text = (...lines) => lines.join('\n');
 const quoted = (source) => JSON.stringify(source);

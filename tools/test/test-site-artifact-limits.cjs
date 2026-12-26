@@ -22,7 +22,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const site = require('../ci/site-artifact.cjs');
+const site = require('../ci/release/site-artifact.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const CNAME = Buffer.from('c');
@@ -275,7 +275,7 @@ function routes() {
 
 	// The same module over unapproved facts lists no legal page.
 	const approved = require.resolve(repoPaths.abs('site', 'content/legal/facts.json'));
-	const script = require.resolve('../ci/site-artifact.cjs');
+	const script = require.resolve('../ci/release/site-artifact.cjs');
 	const [factsEntry, scriptEntry] = [require.cache[approved], require.cache[script]];
 	require.cache[approved] = { ...factsEntry, exports: { ...facts, reviewed: false } };
 	delete require.cache[script];

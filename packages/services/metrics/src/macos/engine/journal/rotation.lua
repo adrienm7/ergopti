@@ -296,7 +296,20 @@ local function _resume_append()
 	_append_end = pending.anchor + #pending.bytes
 	_append_boundary_required = false
 	_pending_append = nil
+	-- Rows given back leave their set-aside file only once the journal has them
+	if pending.give_back then pending.give_back() end
 	return true
+end
+
+--- Finishes a refused give-back. No caller holds those rows, so nothing else
+--- would ever retry it, and the journal would refuse every later append.
+--- @return boolean clear True when no give-back remains pending.
+local function _resume_give_back()
+	if not (_pending_append and _pending_append.give_back) then return true end
+	_append_active = true
+	local attempted, accepted = pcall(_resume_append)
+	_append_active = false
+	return attempted and accepted == true
 end
 
 --- Distinguishes the IV input of every sealed field. Journal rows carry no
@@ -323,7 +336,7 @@ local _UNSEAL_PORTS = {
 --- A refused batch must be retried with exactly these entries.
 --- @return table|nil entries A copy of the pending batch.
 function M.pending_entries()
-	if _pending_append == nil then return nil end
+	if _pending_append == nil or _pending_append.give_back then return nil end
 	local copy = {}
 	for index, entry in ipairs(_pending_append.entries) do copy[index] = entry end
 	return copy
@@ -362,8 +375,10 @@ end
 --- on a network share every write is a round trip on the thread that serves
 --- the event taps, so a drain of N keystroke rows pays one, not N.
 --- @param entries table Ordered event entries retained by the deferred FIFO.
+--- @param give_back function|nil Run once the rows are written, now or on a later
+---        retry this module owns: the caller keeps no receipt of its own.
 --- @return boolean True only after every row of the batch is acknowledged.
-function M.append_batch(entries)
+function M.append_batch(entries, give_back)
 	if not _require_init("append_batch") or _pending_rollover or _append_active or _missing_path then return false end
 	if type(entries) ~= "table" or #entries == 0 then
 		Logger.warn(LOG, "append_batch: empty batch — skipping")
@@ -375,6 +390,7 @@ function M.append_batch(entries)
 			return false
 		end
 	end
+	if not _resume_give_back() then return false end
 	if _pending_append and not _same_batch(entries) then
 		Logger.error(LOG, "Cannot append another batch while the original journal append remains pending.")
 		return false
@@ -393,7 +409,7 @@ function M.append_batch(entries)
 			for index, entry in ipairs(entries) do owned[index] = entry end
 			_pending_append = { handle = _log_handle, entries = owned, anchor = _append_end,
 				bytes = (_append_boundary_required and "\n" or "") .. table.concat(lines),
-				verified = 0, failed = false }
+				verified = 0, failed = false, give_back = give_back }
 		end
 		return _resume_append()
 	end)
@@ -409,10 +425,6 @@ end
 --- @param entry table The exact event retained by the deferred FIFO operation.
 --- @return boolean True only after the complete row is acknowledged.
 function M.append_log(entry)
-	if type(entry) ~= "table" or type(entry.type) ~= "string" then
-		Logger.warn(LOG, "append_log: invalid entry — skipping")
-		return false
-	end
 	return M.append_batch({ entry })
 end
 
@@ -440,7 +452,8 @@ end
 --- @return integer offset New byte offset, or the previous committed offset on failure.
 --- @return string status One of READ_STATUS_BATCH, READ_STATUS_EOF, READ_STATUS_FAILED.
 function M.read_new_entries()
-	if not _require_init("read_new_entries") or _pending_rollover or _pending_append or _append_active or _missing_path then
+	if not _require_init("read_new_entries") or _pending_rollover or _append_active or _missing_path
+		or not _resume_give_back() or _pending_append then
 		return {}, _today_log_offset, M.READ_STATUS_FAILED
 	end
 
@@ -529,6 +542,10 @@ function M.read_new_entries()
 	if #sealed > 0 and not _set_aside.keep(sealed) then
 		return {}, _today_log_offset, M.READ_STATUS_FAILED
 	end
+	-- Bytes without a usable row (rows set aside, a line torn by a crash) are
+	-- consumed here: no ingest follows, and the rotation retires only a journal
+	-- read to its end
+	if #out == 0 then _today_log_offset = new_offset end
 	return out, new_offset, reached_eof and M.READ_STATUS_EOF or M.READ_STATUS_BATCH
 end
 

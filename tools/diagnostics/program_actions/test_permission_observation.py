@@ -18,7 +18,7 @@ from permission_observation import OPERATION, PermissionProtocol, PermissionQuer
 from run_signed_query_probe import QueryProtocol, Refused, SignedQuery
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from tools.lib.host_capabilities import require_symlinks  # noqa: E402
+from tools.lib.host.host_capabilities import require_symlinks  # noqa: E402
 
 
 @contextmanager

@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');

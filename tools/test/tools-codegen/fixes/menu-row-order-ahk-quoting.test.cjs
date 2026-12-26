@@ -16,7 +16,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-menu-row-order.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/menu/codegen-menu-row-order.cjs`;
 
 test('names are quoted the AutoHotkey way (menu-row-order-ahk-quoting)', (t) => {
 	const tree = makeTree(t, [SCRIPT]);

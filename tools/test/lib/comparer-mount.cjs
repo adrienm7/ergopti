@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const dom = require('./comparer-dom.cjs');
 const { define, installGlobals, pendingMessages } = require('./comparer-globals.cjs');
 

@@ -75,7 +75,7 @@ local NO_SYMBOL = "NoSymbol"
 
 --- Levels, and the modifiers that select them on the standard four-level types.
 --- Level 5 and above exist (the "level5" types some layouts use) and are
---- deliberately absent: this driver would have to synthesise a modifier it
+--- deliberately absent: this driver would have to synthesize a modifier it
 --- cannot name portably, and returning nothing is better than pressing something
 --- arbitrary.
 M.LEVEL_MODIFIERS = {

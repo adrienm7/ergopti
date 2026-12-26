@@ -94,7 +94,7 @@ end
 --- Attaches the shared entries to a driver's layout registry module.
 --- @param R table The driver module.
 --- @param ctx table { store, read_shared_json, logger, tag, platform, settings() -> settings|nil, err,
----   default_deps(settings) -> deps, scope(deps) -> deps, config_dir() -> string,
+---   shared_root() -> folder|nil, getenv(name) -> string|nil, default_deps(settings) -> deps, scope(deps) -> deps, config_dir() -> string,
 ---   copies_dir(deps) -> string, composer(deps) -> { shortcuts, active_id, select_after_login? } }.
 --- @return table helpers { resolve_deps, composer_operations, with_source, with_studio, refresh }
 function M.install(R, ctx)
@@ -196,7 +196,7 @@ function M.install(R, ctx)
 			log = log,
 			-- The editor's downloads land where the metrics export does.
 			downloads_dir = deps.downloads_dir or function()
-				return require("metrics.engine.maintenance").downloads_dir(os.getenv)
+				return require("metrics.engine.maintenance").downloads_dir(ctx.getenv)
 			end,
 		})
 	end
@@ -208,12 +208,12 @@ function M.install(R, ctx)
 		local StudioStore = require("layouts.engine.composer.studio_store")
 		local settings, settings_err = StudioStore.settings(layout_defaults)
 		if not settings then return nil, settings_err end
-		local Paths = require("core.fs.engine.paths")
+		local shared_root = ctx.shared_root()
 		return StudioStore.new({
 			settings = settings,
 			config_dir = config_dir(deps),
 			-- The root of _shared, where the built-in corpus tables are generated.
-			shared_dir = deps.shared_dir or (Paths.shared_root() and Paths.shared_root() .. "/"),
+			shared_dir = deps.shared_dir or (shared_root and shared_root .. "/"),
 			read_bounded = deps.read_bounded,
 			exists = deps.exists,
 			write = function(path, content) return store.write_file(deps, path, content) end,

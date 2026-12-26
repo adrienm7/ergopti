@@ -29,7 +29,7 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const PayloadExclusions = require('../lib/payload-exclusions.cjs');
+const PayloadExclusions = require('../lib/host/payload-exclusions.cjs');
 
 const COPIER = repoPaths.abs('tools.build', 'copy-tracked-tree.cjs');
 const MANIFEST = repoPaths.abs('tools.build', 'linux-bundle-manifest.json');

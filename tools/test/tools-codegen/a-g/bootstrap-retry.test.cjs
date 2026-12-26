@@ -15,8 +15,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const generator = require('../../../codegen/codegen-bootstrap-retry.cjs');
-const proxy = require('../../../codegen/codegen-proxy-precedence.cjs');
+const generator = require('../../../codegen/network/codegen-bootstrap-retry.cjs');
+const proxy = require('../../../codegen/network/codegen-proxy-precedence.cjs');
 const { makeTree, loadLua } = require('../helpers/script-tree-theme.cjs');
 
 // =================================

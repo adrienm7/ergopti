@@ -1047,7 +1047,6 @@ Tu as mangé tous les cookies ?
 J'ai eu une véritable amie.
 Un chewing-gum s'est collé au talon de ma chaussure.
 Elle réalise tous les vœux de ses enfants.
-Il doit partager sa chambre avec sa soeur.
 Je dois te poser une question idiote.
 Ici, il ne se passe rien !
 Qu'as-tu fait avec ?
@@ -1998,3 +1997,4 @@ Vous le savez et je le sais, et quelle folie est cette célébration d'une press
 Ne voyagerais-tu pas volontiers en montgolfière ?
 Sais-tu qui a inventé le microscope ?
 Il n'aimait pas voyager.
+Tu les as déjà entendus parler ?

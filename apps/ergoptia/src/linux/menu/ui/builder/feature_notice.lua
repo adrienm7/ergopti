@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Feature And Refusal Notices (Linux)
 --- DESCRIPTION:
---- Binds the shared feature_notice behaviour (the one the macOS menu uses) to the
+--- Binds the shared feature_notice behavior (the one the macOS menu uses) to the
 --- freedesktop notifier and the central logger. The menu builder calls it after
 --- every committed feature switch and when the daemon refuses Quit; the login
 --- startup toggle calls it once the new state is read back.
@@ -16,7 +16,7 @@ local SharedNotice = require("menu.engine.feature_notice")
 
 local LOG = "menu.ui.builder.feature_notice"
 
--- The ports the shared behaviour injects: the notifier is required at call time
+-- The ports the shared behavior injects: the notifier is required at call time
 -- so a daemon without notify-send only logs, and the logger lines carry this
 -- module's tag.
 local PORTS = {
@@ -26,7 +26,7 @@ local PORTS = {
 }
 
 --- Announces that a menu feature was switched on or off.
---- @param label string Already-localised feature name.
+--- @param label string Already-localized feature name.
 --- @param enabled boolean New state.
 function M.feature(label, enabled)
 	SharedNotice.feature(PORTS, label, enabled)

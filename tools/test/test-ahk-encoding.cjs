@@ -26,7 +26,7 @@ const fs = require('fs');
 const os = require('node:os');
 const path = require('path');
 const { spawnSync } = require('node:child_process');
-const { trackedUnder } = require('../lib/driver-files.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
 // ===================================
 // ===================================

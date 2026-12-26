@@ -25,12 +25,12 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
-const { TABLE, canonical, i18n, stickyModifiers } = require('../lib/key-names.cjs');
+const { TABLE, canonical, i18n, stickyModifiers } = require('../lib/layouts/key-names.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const LOCALE_COUNT = 21;

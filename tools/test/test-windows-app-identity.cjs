@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const paths = require('#paths');
-const { app } = require('../lib/identifiers.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 
 const ENTRY = paths.abs('ergoptia.windows', app.ahk);
 const BOOT = paths.abs('ergoptia.windows', 'core', 'lifecycle', 'engine', 'boot.ahk');

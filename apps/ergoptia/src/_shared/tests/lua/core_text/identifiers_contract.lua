@@ -37,6 +37,9 @@ function M.register(helpers, shared)
 		helpers.it("hold every declared group, name for name", function()
 			local declared, groups = Json.decode(read_all(shared("core/text/data/identifiers.json"))), 0
 			helpers.assert_type(declared[WINDOWS_GROUP], "table")
+			-- The name the user reads is declared in the products manifest alone.
+			helpers.assert_nil(declared.app.display_name, "the declaration stores a second display name")
+			declared.app.display_name = Json.decode(read_all(shared(PRODUCTS))).products.app.current.display
 			for group, names in pairs(declared) do
 				if type(names) == "table" and group ~= WINDOWS_GROUP then
 					helpers.assert_eq(Identifiers[group], names, group)

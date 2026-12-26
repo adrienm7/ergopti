@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: CC BY-SA 4.0. Attribution: Louis Hémon; Wikisource contributors (CC BY-SA 4.0), the pages and revisions read are listed in the note.
+// License of these tables: CC BY-SA 4.0. Attribution: Louis Hémon; Wikisource contributors (CC BY-SA 4.0), the pages and revisions read are listed in the note.
 
 /**
  * One table: token → count, in the order of the tokens.

@@ -5,6 +5,14 @@ import java.util.*;
 
 public class EngineCheck {
 
+	/** The first problems are enough to find the fault. */
+	static final int SHOWN = 40;
+	static int problems;
+
+	static void problem(String what) {
+		if (problems++ < SHOWN) System.out.println(what);
+	}
+
 	public static void main(String[] a) throws Exception {
 		Hotstrings h = new Hotstrings();
 		for (String f : new String[] { "french_autocorrection", "french_magickey", "autocorrection", "magic_key" })
@@ -19,7 +27,7 @@ public class EngineCheck {
 			String g = e == null ? "-1||" : e.remove + "|" + e.insert + "|" + e.restore,
 				w = c[2] + "|" + c[3] + "|" + c[4];
 			n++;
-			if (!g.equals(w) && bad++ < 8) System.out.println("DIFF [" + c[0] + "][" + c[1] + "] js=" + w + " java=" + g);
+			if (!g.equals(w) && bad++ < 8) problem("DIFF [" + c[0] + "][" + c[1] + "] js=" + w + " java=" + g);
 		}
 		System.out.println(n + " cases, " + bad + " different, " + (System.nanoTime() - t) / n + " ns each");
 		int lay = 0;
@@ -32,7 +40,7 @@ public class EngineCheck {
 			for (String d : l.dead.keySet())
 				if (
 					l.show("\u0001" + d).equals("★") != d.matches(".*(1dk|odk|star).*") && (d.matches("1dk|odk") || l.layer(d))
-				) System.out.println("STAR " + l.id + " " + d);
+				) problem("STAR " + l.id + " " + d);
 			java.util.List<Board> bl = new ArrayList<>();
 			for (boolean ansi : new boolean[] { false, true })
 				for (boolean d : new boolean[] { true, false })
@@ -73,19 +81,19 @@ public class EngineCheck {
 				) {
 					boolean in = false;
 					for (Board.Key k : bs[bi].keys) in |= c.equals(k.code);
-					if (!in) System.out.println("LOST " + l.id + " " + c + " board " + bi);
+					if (!in) problem("LOST " + l.id + " " + c + " board " + bi);
 				}
 			for (int q = 0; q < bs.length; q++) {
 				Board b = bs[q];
 				for (int i = 0; i < b.keys.size(); i++) {
 					Board.Key x = b.keys.get(i);
-					if (x.x < -.01 || x.x + x.w > b.width + .01 || x.y + x.h > b.height() + .01 || x.y < -.01) System.out.println(
+					if (x.x < -.01 || x.x + x.w > b.width + .01 || x.y + x.h > b.height() + .01 || x.y < -.01) problem(
 						"OUT " + l.id + q + x.code
 					);
 					for (int j = i + 1; j < b.keys.size(); j++) {
 						Board.Key y = b.keys.get(j);
 						if (x.x + x.w > y.x + .01 && y.x + y.w > x.x + .01 && x.y + x.h > y.y + .01 && y.y + y.h > x.y + .01) {
-							System.out.println("OVERLAP " + l.id + " " + q + " " + x.code + x.kind + " " + y.code + y.kind);
+							problem("OVERLAP " + l.id + " " + q + " " + x.code + x.kind + " " + y.code + y.kind);
 							i = 999;
 							break;
 						}
@@ -103,7 +111,7 @@ public class EngineCheck {
 					if (k.kind == Board.SPACE) sp++;
 					if (k.kind == Board.BACK) bk++;
 				}
-				if (en == 0 || sp == 0 || bk == 0 || (st == 0 && b != bs[bs.length - 1])) System.out.println(
+				if (en == 0 || sp == 0 || bk == 0 || (st == 0 && b != bs[bs.length - 1])) problem(
 					"MISSING " + l.id + " " + Arrays.asList(bs).indexOf(b)
 				);
 			}
@@ -155,5 +163,10 @@ public class EngineCheck {
 			);
 		}
 		System.out.println(lay + " layouts");
+		if (n == 0 || lay == 0) problem("NOTHING: no case or no layout was read");
+		if (problems > 0) {
+			System.out.println(problems + " problems");
+			System.exit(1);
+		}
 	}
 }

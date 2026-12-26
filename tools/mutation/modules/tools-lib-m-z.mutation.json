@@ -4,27 +4,27 @@
 		{
 			"lane": "node",
 			"mutate": [
-				"{tools.lib}/manifest-label-keys.cjs",
-				"{tools.lib}/md4.cjs",
-				"{tools.lib}/menu-command-constant.cjs",
-				"{tools.lib}/module-graph.cjs",
-				"{tools.lib}/module-readme.cjs",
-				"{tools.lib}/module-structure.cjs",
-				"{tools.lib}/module-template.cjs",
-				"{tools.lib}/modules.cjs",
-				"{tools.lib}/oklch.cjs",
-				"{tools.lib}/onboarding-list-ticks.cjs",
-				"{tools.lib}/onboarding-page-options.cjs",
-				"{tools.lib}/onboarding-practice.cjs",
-				"{tools.lib}/onboarding-tap-holds.cjs",
-				"{tools.lib}/owned-descriptor-read.cjs",
-				"{tools.lib}/owned-runtimes.cjs",
-				"{tools.lib}/package-example.cjs",
-				"{tools.lib}/package-links.cjs",
+				"{tools.lib}/menu/manifest-label-keys.cjs",
+				"{tools.lib}/host/md4.cjs",
+				"{tools.lib}/menu/menu-command-constant.cjs",
+				"{tools.lib}/modules/module-graph.cjs",
+				"{tools.lib}/modules/module-readme.cjs",
+				"{tools.lib}/modules/module-structure.cjs",
+				"{tools.lib}/modules/module-template.cjs",
+				"{tools.lib}/modules/modules.cjs",
+				"{tools.lib}/colors/oklch.cjs",
+				"{tools.lib}/features/onboarding-list-ticks.cjs",
+				"{tools.lib}/features/onboarding-page-options.cjs",
+				"{tools.lib}/features/onboarding-practice.cjs",
+				"{tools.lib}/features/onboarding-tap-holds.cjs",
+				"{tools.lib}/host/owned-descriptor-read.cjs",
+				"{tools.lib}/product/owned-runtimes.cjs",
+				"{tools.lib}/modules/package-example.cjs",
+				"{tools.lib}/modules/package-links.cjs",
 				"{tools.lib}/paths.cjs",
-				"{tools.lib}/payload-exclusions.cjs",
-				"{tools.lib}/products.cjs",
-				"{tools.lib}/python.cjs",
+				"{tools.lib}/host/payload-exclusions.cjs",
+				"{tools.lib}/product/products.cjs",
+				"{tools.lib}/host/python.cjs",
 				"{tools.lib}/quality/app-window-files.cjs",
 				"{tools.lib}/quality/code.cjs",
 				"{tools.lib}/quality/cross-file.cjs",
@@ -32,17 +32,17 @@
 				"{tools.lib}/quality/engine-floor.cjs",
 				"{tools.lib}/quality/js-facts.cjs",
 				"{tools.lib}/quality/lua-facts.cjs",
-				"{tools.lib}/readme-translation.cjs",
+				"{tools.lib}/modules/readme-translation.cjs",
 				"{tools.lib}/repo-paths.cjs",
-				"{tools.lib}/script-source.cjs",
-				"{tools.lib}/sentences.cjs",
-				"{tools.lib}/shell-identifiers.cjs",
-				"{tools.lib}/site-analyzer-data.cjs",
-				"{tools.lib}/site-content.cjs",
-				"{tools.lib}/site-js-api.cjs",
-				"{tools.lib}/tap-dance-fields.cjs",
-				"{tools.lib}/text-escape.cjs",
-				"{tools.lib}/toml-values.cjs"
+				"{tools.lib}/drivers/script-source.cjs",
+				"{tools.lib}/text/sentences.cjs",
+				"{tools.lib}/product/shell-identifiers.cjs",
+				"{tools.lib}/site/site-analyzer-data.cjs",
+				"{tools.lib}/site/site-content.cjs",
+				"{tools.lib}/site/site-js-api.cjs",
+				"{tools.lib}/features/tap-dance-fields.cjs",
+				"{tools.lib}/text/text-escape.cjs",
+				"{tools.lib}/text/toml-values.cjs"
 			],
 			"tests": [
 				"{tools.test}/test-quality-js-facts.cjs",
@@ -73,154 +73,154 @@
 	],
 	"equivalents": [
 		{
-			"file": "{tools.lib}/module-graph.cjs",
+			"file": "{tools.lib}/modules/module-graph.cjs",
 			"source": "let counter = 0;",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The numbers are only compared with each other."
 		},
 		{
-			"file": "{tools.lib}/modules.cjs",
+			"file": "{tools.lib}/modules/modules.cjs",
 			"source": "const schema = JSON.parse(fs.readFileSync(path.join(root, SCHEMA_REL), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/modules.cjs",
+			"file": "{tools.lib}/modules/modules.cjs",
 			"source": "manifest: fs.readFileSync(path.join(root, f), 'utf8'),",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/modules.cjs",
+			"file": "{tools.lib}/modules/modules.cjs",
 			"source": "readPackage: (rel) => (fileSet.has(rel) ? fs.readFileSync(path.join(root, rel), 'utf8') : null)",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const GAMUT_STEPS = 24;",
 			"original": "24",
 			"replacement": "25",
 			"reason": "One more step changes less than an eighth of a bit of a channel."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
 			"original": ">=",
 			"replacement": ">",
 			"reason": "The margin is far below the step of a channel."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
 			"original": "-",
 			"replacement": "",
 			"reason": "The margin is far below the step of a channel."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
 			"original": "<=",
 			"replacement": "<",
 			"reason": "The margin is far below the step of a channel."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
 			"original": "+",
 			"replacement": "-",
 			"reason": "The margin is far below the step of a channel."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const c = Math.min(1, Math.max(0, v));",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The mapping leaves less than the margin above one, which rounds away."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const e = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;",
 			"original": "<=",
 			"replacement": "<",
 			"reason": "No channel falls on the bound, and both sides agree there."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "if (!inGamut(rgb)) {",
 			"original": "!inGamut(rgb)",
 			"replacement": "true",
 			"reason": "Only the time changes: the search ends on the colour itself."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "for (let k = 0; k < GAMUT_STEPS; k++) {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "One step more or less changes less than an eighth of a bit of a channel."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "for (let k = 0; k < GAMUT_STEPS; k++) {",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "One step more or less changes less than an eighth of a bit of a channel."
 		},
 		{
-			"file": "{tools.lib}/oklch.cjs",
+			"file": "{tools.lib}/colors/oklch.cjs",
 			"source": "const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);",
 			"original": "<=",
 			"replacement": "<",
 			"reason": "No channel of 256 values equals the bound."
 		},
 		{
-			"file": "{tools.lib}/onboarding-page-options.cjs",
+			"file": "{tools.lib}/features/onboarding-page-options.cjs",
 			"source": "const readShared = (file) => JSON.parse(fs.readFileSync(shared(...file.split('/')), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/onboarding-tap-holds.cjs",
+			"file": "{tools.lib}/features/onboarding-tap-holds.cjs",
 			"source": "const actions = JSON.parse(fs.readFileSync(KARABINER_ACTIONS_PATH, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/owned-runtimes.cjs",
+			"file": "{tools.lib}/product/owned-runtimes.cjs",
 			"source": "return validate(JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/owned-runtimes.cjs",
+			"file": "{tools.lib}/product/owned-runtimes.cjs",
 			"source": "if (stop < 0) throw new Error(`${path.relative(ROOT, DOC_PATH)} has no \"${region}\" end marker`);",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The end marker follows the begin marker: it is never the first character."
 		},
 		{
-			"file": "{tools.lib}/owned-runtimes.cjs",
+			"file": "{tools.lib}/product/owned-runtimes.cjs",
 			"source": "if (stop < 0) throw new Error(`${path.relative(ROOT, DOC_PATH)} has no \"${region}\" end marker`);",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The end marker follows the begin marker: it is never the first character."
 		},
 		{
-			"file": "{tools.lib}/package-links.cjs",
+			"file": "{tools.lib}/modules/package-links.cjs",
 			"source": "const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/products.cjs",
+			"file": "{tools.lib}/product/products.cjs",
 			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, MANIFEST_REL), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
@@ -409,105 +409,105 @@
 			"reason": "Without a name the bytes are read and written in the same encoding."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "const end = source.indexOf(']' + long[1] + ']', at + long[0].length);",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The opening mark holds no closing one."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The mark is never the first character: it follows the opening one."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The mark is never the first character: it follows the opening one."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end;",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The mark is never the first character: it follows the opening one."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end;",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The mark is never the first character: it follows the opening one."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end + 2;",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The mark is never the first character: it follows the opening one."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end + 2;",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The mark is never the first character: it follows the opening one."
 		},
 		{
-			"file": "{tools.lib}/script-source.cjs",
+			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "const luaScan = memoizeBySource(frozenScan('.lua'));",
 			"original": "'.lua'",
 			"replacement": "''",
 			"reason": "Any other extension than .ahk is read as Lua."
 		},
 		{
-			"file": "{tools.lib}/site-js-api.cjs",
+			"file": "{tools.lib}/site/site-js-api.cjs",
 			"source": "for (let i = 0; i < body.length; i++) {",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "There is no character past the end."
 		},
 		{
-			"file": "{tools.lib}/site-js-api.cjs",
+			"file": "{tools.lib}/site/site-js-api.cjs",
 			"source": "for (let i = open; i < text.length; i++) {",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "There is no character past the end."
 		},
 		{
-			"file": "{tools.lib}/site-js-api.cjs",
+			"file": "{tools.lib}/site/site-js-api.cjs",
 			"source": "const body = braced(code, global.index + global[0].length - 1, where);",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The characters before the brace hold no other brace, and the last return is read alone."
 		},
 		{
-			"file": "{tools.lib}/site-js-api.cjs",
+			"file": "{tools.lib}/site/site-js-api.cjs",
 			"source": "const body = braced(code, global.index + global[0].length - 1, where);",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The characters before the brace hold no other brace, and the last return is read alone."
 		},
 		{
-			"file": "{tools.lib}/modules.cjs",
+			"file": "{tools.lib}/modules/modules.cjs",
 			"source": "return modules.sort((a, b) => (a.name < b.name ? -1 : 1));",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
 		},
 		{
-			"file": "{tools.lib}/modules.cjs",
+			"file": "{tools.lib}/modules/modules.cjs",
 			"source": "return modules.sort((a, b) => (a.name < b.name ? -1 : 1));",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
 		},
 		{
-			"file": "{tools.lib}/package-links.cjs",
+			"file": "{tools.lib}/modules/package-links.cjs",
 			"source": "const prose = markdown.replace(/^```[\\s\\S]*?^```$/gm, '').replace(/`[^`\\n]*`/g, ' ');",
 			"original": "''",
 			"replacement": "'mutated'",

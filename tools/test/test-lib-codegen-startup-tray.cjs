@@ -20,8 +20,8 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
-const tray = require('../lib/codegen-startup-tray.cjs');
+const products = require('../lib/product/products.cjs');
+const tray = require('../lib/menu/codegen-startup-tray.cjs');
 
 const REFUSED = { message: 'Canonical startup projection refused.' };
 const command = (id, extra) => ({ type: 'command', id, i18n: `k.${id}`, ...extra });

@@ -116,7 +116,7 @@ function validate(root) {
 			Pipeline.step(job, 'Install prerequisites for Qualify native HTTP streaming receipts'),
 			'run'
 		),
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" -y --no-install-recommends curl lua-luv/
+		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y --no-install-recommends curl lua-luv/
 	);
 	assert.match(
 		command,
@@ -240,7 +240,8 @@ function main() {
 			'tools/test/validate-ahk-e2e-manifest.cjs',
 			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
 			'tools/test/test-ahk-test-coverage.cjs',
-			'tools/lib/script-source.cjs',
+			repoPaths.rel('tools.lib', 'android-app.cjs'),
+			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
 			'tools/test/run-js-suite.cjs',
 			'tools/test/test-npm-aliases-match-the-suite.cjs'

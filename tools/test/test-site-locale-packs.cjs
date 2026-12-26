@@ -27,9 +27,9 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { LAB_PAGES, localePacks } = require('../build/site-locale-packs.cjs');
 
 // The largest pack, the editor's, is half of the locale it comes from.

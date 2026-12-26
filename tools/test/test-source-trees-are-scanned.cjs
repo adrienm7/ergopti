@@ -35,8 +35,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { isDriverMarkerPath } = require('../lib/driver-roots.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { isDriverMarkerPath } = require('../lib/drivers/driver-roots.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

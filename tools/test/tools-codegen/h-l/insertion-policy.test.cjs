@@ -14,7 +14,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const generator = require('../../../codegen/codegen-insertion-policy.cjs');
+const generator = require('../../../codegen/hotstrings/codegen-insertion-policy.cjs');
 const { makeTree, loadLua } = require('../helpers/script-tree-theme.cjs');
 
 // =================================

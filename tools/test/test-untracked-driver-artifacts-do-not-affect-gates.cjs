@@ -31,7 +31,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
 const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
-const DRIVER_ROOTS_LIB = 'tools/lib/driver-roots.cjs';
+const DRIVER_ROOTS_LIB = 'tools/lib/drivers/driver-roots.cjs';
 const PATH_HELPERS = ['paths.cjs', 'repo-paths.cjs']
 	.map((name) => repoPaths.rel('tools.lib', name))
 	.concat(repoPaths.MANIFEST_REL);
@@ -93,7 +93,7 @@ function verifyPlatformCandidate() {
 		fs.mkdirSync(path.join(fixture, 'tools', 'test'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, PLATFORM_GATE), path.join(fixture, PLATFORM_GATE));
 		// The gate reads the driver roots through the shared library.
-		fs.mkdirSync(path.join(fixture, 'tools', 'lib'), { recursive: true });
+		fs.mkdirSync(path.dirname(path.join(fixture, DRIVER_ROOTS_LIB)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, DRIVER_ROOTS_LIB), path.join(fixture, DRIVER_ROOTS_LIB));
 		// The library and the gate name the trees through the path helper and its manifest.
 		for (const file of PATH_HELPERS) {
@@ -106,7 +106,7 @@ function verifyPlatformCandidate() {
 		// It strips a hook's repository variables before its own git calls.
 		fs.copyFileSync(path.join(ROOT, GIT_ISOLATION_LIB), path.join(fixture, GIT_ISOLATION_LIB));
 		const seeds = [];
-		// A driver is a tree with a _generated folder (tools/lib/driver-roots.cjs).
+		// A driver is a tree with a _generated folder (tools/lib/drivers/driver-roots.cjs).
 		for (const driver of ['windows', 'macos', 'linux']) {
 			seeds.push(write(`apps/ergoptia/src/${driver}/_generated/README.md`));
 			seeds.push(write(`apps/ergoptia/src/${driver}/platform/remap/README.md`));

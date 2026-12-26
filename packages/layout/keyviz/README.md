@@ -265,7 +265,7 @@ MIT, the repository's license (`LICENSE` at the repository root).
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[KeyCastr](https://github.com/keycastr/keycastr)**, compared with KeyCastr v0.11.1 on 2026-12-21 (macOS; open-source, free).
 - **[Keyviz](https://github.com/mulaRahul/keyviz)**, compared with Keyviz v2.1.2-beta on 2026-12-21 (Windows, macOS, Linux; open-source, free; paid Keyviz Pro tier (price not stated)).

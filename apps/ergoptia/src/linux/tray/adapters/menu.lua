@@ -13,7 +13,7 @@
 --- impossible:
 ---   - `gdbus call … RequestName` acquires the bus name in the GDBUS process,
 ---     which then exits and releases it. The name was gone before the next line.
----   - The dbusmenu XML was serialised into a temp file. Nothing read it: a
+---   - The dbusmenu XML was serialized into a temp file. Nothing read it: a
 ---     panel calls GetLayout over D-Bus, it does not open a file.
 ---   - No icon was ever set — resolve_tray_icon() returned "" because the assets
 ---     directory does not exist, and the result was assigned to an unused local.
@@ -114,7 +114,7 @@ local _missing_reported = {}
 --- warning sign, logged once per missing file. Never "" — an empty icon is an
 --- invisible, unclickable tray entry, which is what the previous implementation
 --- produced on every machine — and never the other state's logo.
---- @param paused boolean|nil True for the greyed logo.
+--- @param paused boolean|nil True for the grayed logo.
 --- @return string
 local function resolve_icon(paused)
 	local Paths = require("core.fs.engine.paths")
@@ -131,7 +131,7 @@ local function resolve_icon(paused)
 end
 
 --- The icon's accessible description: the only place the paused state is
---- said in words, since a screen reader cannot see the greyed logo, and the
+--- said in words, since a screen reader cannot see the grayed logo, and the
 --- place that says the logo file is missing. "" while the locale catalogue is
 --- not loaded yet (get() would answer the key itself); the next menu build
 --- fills it.
@@ -214,7 +214,7 @@ local function replace_menu(items)
 		Logger.debug(LOG, "setMenu() before an icon exists — kept for when one does.")
 		return false
 	end
-	-- dbusmenu has no item tooltips: a greyed row's reason is drawn below it.
+	-- dbusmenu has no item tooltips: a grayed row's reason is drawn below it.
 	-- Plasma cannot scroll back to the top of a menu taller than the screen,
 	-- so an overlong submenu folds its sections.
 	if Indicator.set_menu(Renderer.fold_tall_menus(Renderer.with_reason_rows(_items), M.MAX_SUBMENU_ENTRIES)) ~= true then return false end
@@ -271,7 +271,7 @@ function M.showStatusWindow(title, text)
 	return Indicator.show_window(title, text) == true
 end
 
---- Shows the greyed logo while the daemon is paused, as the macOS menu bar and
+--- Shows the grayed logo while the daemon is paused, as the macOS menu bar and
 --- the Windows tray do; the normal one otherwise.
 --- @param paused boolean
 function M.setPaused(paused)

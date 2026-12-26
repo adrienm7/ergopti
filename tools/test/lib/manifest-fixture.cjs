@@ -16,14 +16,14 @@
 'use strict';
 
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 /** Repository-relative files a manifest reader needs beside it. */
 const MANIFEST_DEPENDENCIES = Object.freeze([
 	repoPaths.MANIFEST_REL,
 	products.MANIFEST_REL,
 	repoPaths.rel('tools.lib', 'repo-paths.cjs'),
-	repoPaths.rel('tools.lib', 'products.cjs')
+	repoPaths.rel('tools.lib', 'product/products.cjs')
 ]);
 
 module.exports = { MANIFEST_DEPENDENCIES };

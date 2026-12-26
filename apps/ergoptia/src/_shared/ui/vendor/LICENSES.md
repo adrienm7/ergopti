@@ -101,7 +101,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 `../layout_editor/_generated/unicode_names.js` holds the character names,
 name aliases and block names of the Unicode Character Database 17.0.0, encoded
-by `tools/codegen/codegen-unicode-names.cjs` from the files vendored in
+by `tools/codegen/hotstrings/codegen-unicode-names.cjs` from the files vendored in
 `tools/codegen/unicode/`, for the layout editor's name search and character
 magnifier.
 

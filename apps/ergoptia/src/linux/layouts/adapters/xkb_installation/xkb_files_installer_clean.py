@@ -239,7 +239,7 @@ def warn_stale_system_keymap(variant: str) -> None:
 
 
 def cleanup_previous_installations(roots: InstallerRoots) -> None:
-    """Neutralise artefacts left by earlier installer generations.
+    """Neutralize artifacts left by earlier installer generations.
 
     Idempotent: running an upgrade over any previous version or method ends in
     exactly one coherent package state.

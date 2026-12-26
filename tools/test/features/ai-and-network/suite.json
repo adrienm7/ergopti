@@ -610,6 +610,14 @@
 			"cmd": "node",
 			"args": ["tools/test/run-python-network-tests.cjs"],
 			"repro": "npm run test:python-network-adapters"
+		},
+		{
+			"id": "lua-data-codegen",
+			"ordinal": 1130,
+			"name": "the data the generators hand to the Lua drivers is the shipped one, and a value that is no positive whole number is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-lua-data-codegen.cjs"],
+			"repro": "npm run test:lua-data-codegen"
 		}
 	]
 }

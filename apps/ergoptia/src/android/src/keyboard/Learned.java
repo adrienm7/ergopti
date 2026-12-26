@@ -50,6 +50,8 @@ final class Learned {
 	private final Context c;
 	private final Map<String, Entry> words = new HashMap<String, Entry>(),
 		pairs = new HashMap<String, Entry>();
+	/** The spellings whose correction was taken back. */
+	private final java.util.Set<String> kept = new java.util.TreeSet<String>();
 	private boolean dirty;
 
 	Learned(Context c) {
@@ -68,11 +70,14 @@ final class Learned {
 	private void load() {
 		words.clear();
 		pairs.clear();
+		kept.clear();
 		if (!file(c).exists()) return;
 		try {
 			JSONObject o = new JSONObject(Store.text(file(c)));
 			read(o.getJSONObject("words"), words);
 			read(o.getJSONObject("pairs"), pairs);
+			JSONArray k = o.optJSONArray("kept");
+			for (int i = 0; k != null && i < k.length(); i++) kept.add(k.getString(i));
 		} catch (IOException e) {
 			Log.w("Clavier", "learned words", e);
 		} catch (JSONException e) {
@@ -105,7 +110,14 @@ final class Learned {
 		trim(pairs, MOST_PAIRS);
 		File part = new File(c.getFilesDir(), "mots-appris.part");
 		try {
-			Store.write(part, new JSONObject().put("words", write(words)).put("pairs", write(pairs)).toString());
+			Store.write(
+				part,
+				new JSONObject()
+					.put("words", write(words))
+					.put("pairs", write(pairs))
+					.put("kept", new JSONArray(kept))
+					.toString()
+			);
 			if (part.renameTo(file(c))) dirty = false;
 			else Log.w("Clavier", "learned words not saved");
 		} catch (IOException e) {
@@ -175,7 +187,9 @@ final class Learned {
 		for (Map<String, Entry> m : java.util.Arrays.asList(words, pairs))
 			for (Map.Entry<String, Entry> e : m.entrySet()) {
 				if (!e.getKey().equals(Hotstrings.lower(e.getKey()))) continue;
-				b.append(e.getValue().count).append('\t').append(e.getValue().day).append('\t').append(e.getKey()).append('\n');
+				b.append(e.getValue().count).append('\t').append(e.getValue().day).append('\t').append(e.getKey());
+				if (m == words && kept.contains(e.getKey())) b.append("\tkept");
+				b.append('\n');
 			}
 		return b.toString();
 	}
@@ -195,6 +209,12 @@ final class Learned {
 		String before2 = start.endsWith(" ") && !first ? last(rest) : "";
 		if (!before2.isEmpty()) count(pairs, Hotstrings.lower(before2) + " " + own);
 		dirty = true;
+	}
+
+	/** The user took back the correction of a word. */
+	void keep(String word) {
+		typed(word);
+		if (kept.add(Hotstrings.lower(word))) dirty = true;
 	}
 
 	/** Words typed often that begin with `typed`, accents aside, in its casing. */
@@ -246,6 +266,7 @@ final class Learned {
 
 	void forget(String word) {
 		words.remove(word);
+		kept.remove(Hotstrings.lower(word));
 		String w = Hotstrings.lower(word);
 		for (Iterator<String> i = pairs.keySet().iterator(); i.hasNext(); ) {
 			String k = Hotstrings.lower(i.next());

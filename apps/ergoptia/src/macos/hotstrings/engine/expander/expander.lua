@@ -1099,7 +1099,7 @@ local function fire_template(m, spec)
 	executor.resolve(compiled, function(result)
 		local wanted, why = current()
 		if not wanted then
-			Logger.warn(LOG, "A template hotstring was cancelled before it ran: %s.", why)
+			Logger.warn(LOG, "A template hotstring was canceled before it ran: %s.", why)
 			return
 		end
 		if result.ok then replace(result, true, private, mark_typed) end

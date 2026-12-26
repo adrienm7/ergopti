@@ -1137,6 +1137,7 @@ KL_Init(metrics_dir, DeferIngest := false) {
 		}
 		_KL_JournalLeave(RecoveryScope)
 	}
+	KL_EndTornRecord(Keystats.today_log_path)
 
     ; Harden next_event_id against id reuse: never trust state.json alone. A
     ; Reload mid-burst can leave the persisted counter lagging the true max id
@@ -1309,6 +1310,10 @@ KL_LiveStop() {
 			Keystats.lifecycle_generation += 1
 		}
 	} finally Critical(PreviousCritical)
+	; Metrics that are off keep no typed word of a dead driver in the temporary folder.
+	; The dashboards' own snapshots stay, as the history they show does.
+	KLPF_InitializeCleanup()
+	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")
 	return true
 }
 

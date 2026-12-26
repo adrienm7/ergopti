@@ -93,7 +93,7 @@ The public entry is `src/common/index.js`. It exports:
 npm receives `src/node/index.js`, which calls it on copies of the model, the codec and the tables.
 
 This entry reads no file and knows no repository path. In this repository,
-`tools/lib/layout-source.cjs` loads the scripts, codec and tables and calls it.
+`tools/lib/layouts/layout-source.cjs` loads the scripts, codec and tables and calls it.
 
 ## Data
 

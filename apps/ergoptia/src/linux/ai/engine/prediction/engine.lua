@@ -1807,7 +1807,7 @@ function M.shift_tone(direction, cycle)
 		_debounce.tone_inflight = nil
 		local ok, cancelled = pcall(inflight.backend.cancel)
 		if not ok or cancelled ~= true then
-			Logger.error(LOG, "The superseded tone request could not be cancelled: %s.", ok and "termination refused" or tostring(cancelled))
+			Logger.error(LOG, "The superseded tone request could not be canceled: %s.", ok and "termination refused" or tostring(cancelled))
 		end
 	end
 	M.drop_tone("superseded")
@@ -2206,7 +2206,7 @@ local function finish_capture(flow, spec, outcome)
 		discard_capture(capture)
 		_vision_flow = nil
 		if type(outcome) == "table" and outcome.status == "cancelled" then
-			Logger.info(LOG, "Screen reading cancelled: no region was captured.")
+			Logger.info(LOG, "Screen reading canceled: no region was captured.")
 			return
 		end
 		Logger.warn(LOG, "Screen capture failed: %s%s", tostring(type(outcome) == "table" and outcome.reason or outcome),

@@ -89,14 +89,19 @@ end
 
 --- Counts the errors reported while `body` runs.
 --- @param body function
+--- @param words string|nil What every one of them says.
 --- @return number
-local function reported(body)
-	local original, count = Logger.error, 0
-	Logger.error = function() count = count + 1 end
+local function reported(body, words)
+	local original, messages = Logger.error, {}
+	Logger.error = function(tag, message)
+		assert(tag == "core.network.adapters.tcp_probe", "a report names its module")
+		messages[#messages + 1] = message
+	end
 	local ok, err = pcall(body)
 	Logger.error = original
 	if not ok then error(err, 0) end
-	return count
+	for _, message in ipairs(messages) do helpers.assert_contains(message, words or "TCP probe") end
+	return #messages
 end
 
 helpers.describe("tcp probe ports: arguments and native calls", function()
@@ -258,6 +263,17 @@ helpers.describe("tcp probe ports: handle retirement", function()
 		helpers.assert_eq(answers, { { false, "connect" } })
 	end)
 
+	helpers.it("(tcp-probe-ports) still owes a refused socket it could not inspect", function()
+		local child, world, answers
+		reported(function()
+			child, world, answers = start({ tcp = { is_closing = function() error("inspection") end } })
+			world.resolved(nil, { ADDRESS })
+			world.connects[1].done("ECONNREFUSED")
+		end)
+		world.retire()
+		helpers.assert_eq({ child.is_settled(), answers }, { false, {} })
+	end)
+
 	helpers.it("(tcp-probe-ports) counts one close per handle even when it reports twice", function()
 		local child, world = start({ timer = { close = function(_, callback) callback(); callback() end } })
 		world.resolved(nil, { ADDRESS })
@@ -285,7 +301,7 @@ helpers.describe("tcp probe ports: handle retirement", function()
 				world.resolved("EAI_FAIL")
 				if closing == true then closing = false end
 				child.cancel()
-			end)
+			end, "close was refused")
 			return closes, errors, child, last
 		end
 		local cases = {
@@ -307,13 +323,13 @@ end)
 helpers.describe("tcp probe ports: reports", function()
 	helpers.it("(tcp-probe-ports) leaves a handle it cannot inspect, and reports it unless it is closing", function()
 		for index, case in ipairs({
-			{ function() return true end, 0 }, { function() return nil end, 1 }, { function() error("inspection") end, 1 },
+			{ function() return true end, 0 }, { function() return nil end, 1, "inconclusive" }, { function() error("inspection") end, 1, "inspection failed" },
 		}) do
 			local child, world
 			helpers.assert_eq(reported(function()
 				child, world = start({ timer = { is_closing = case[1] } })
 				world.resolved("EAI_FAIL")
-			end), case[2], "case " .. index)
+			end, case[3]), case[2], "case " .. index)
 			helpers.assert_eq(world.closes, {}, "case " .. index)
 			helpers.assert_eq(child.is_settled(), false, "case " .. index)
 		end
@@ -321,7 +337,7 @@ helpers.describe("tcp probe ports: reports", function()
 
 	helpers.it("(tcp-probe-ports) reports a raising callback once and no healthy one", function()
 		--- Runs one probe with the given callback and listeners.
-		local function run(callback, listener)
+		local function run(callback, listener, words)
 			return reported(function()
 				local luv, world = scripted()
 				local child = assert(Probe.probe("h", 80, 250, callback, luv))
@@ -329,13 +345,13 @@ helpers.describe("tcp probe ports: reports", function()
 				world.resolved("EAI_FAIL")
 				world.retire()
 				helpers.assert_eq(child.on_settled(listener), true)
-			end)
+			end, words)
 		end
 		local function healthy() end
 		local function raising() error("controlled") end
 		helpers.assert_eq(run(healthy, healthy), 0)
-		helpers.assert_eq(run(raising, healthy), 1)
-		helpers.assert_eq(run(healthy, raising), 2, "before and after settlement")
+		helpers.assert_eq(run(raising, healthy, "completion callback raised"), 1)
+		helpers.assert_eq(run(healthy, raising, "settlement callback raised"), 2, "before and after settlement")
 		local child = start()
 		helpers.assert_eq(child.on_settled("listener"), false)
 	end)

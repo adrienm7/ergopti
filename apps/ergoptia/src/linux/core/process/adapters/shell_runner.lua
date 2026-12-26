@@ -15,7 +15,7 @@
 ---    allowed to use; string.format("%q") is a LUA literal quoter, not a shell
 ---    one — it leaves $, ` and $( ) live inside the double quotes it emits, so
 ---    every call site that used it executed its own input.
---- 2. run(): normalises os.execute() across Lua versions. Lua 5.1/LuaJIT report
+--- 2. run(): normalizes os.execute() across Lua versions. Lua 5.1/LuaJIT report
 ---    success as the exit code 0, Lua 5.2+ as the boolean true, so a call site
 ---    comparing against only one of the two is dead on the other interpreter.
 ---    CI runs LuaJIT and developers run 5.4, which is exactly how such a bug
@@ -48,7 +48,6 @@ local Perf = require("core.logger.engine.perf_counters")
 local PhaseStats = require("metrics.engine.perf.phase_stats")
 local NumberPolicy = require("core.text.engine.number_policy")
 local SystemCommands = require("core.process.engine.system_commands")
-local OwnedProcess = nil
 local ok_luv, luv = pcall(require, "luv")
 if not ok_luv then luv = nil end
 
@@ -60,10 +59,6 @@ local EXIT_SUCCESS = 0
 
 -- Written only after the stdout transmitter succeeds, beyond caller bytes.
 local CHECKED_CAPTURE_TRAILER = "\nERGOPTI_CAPTURE_COMPLETE\n"
-
--- Default opening token of a stdin heredoc for this driver. The framing itself
--- lives in _shared/core/process/shell_heredoc.lua.
-local HEREDOC_BASE_TOKEN = "ERGOPTI_STDIN"
 
 -- Set by M._set_runner(). Declared above every closure that reads it so it can
 -- never be captured as a nil global: in Lua the scope of a local starts AFTER
@@ -80,11 +75,10 @@ local _log_exit = RuntimeLog.new_process_log(Logger, LOG, Monotonic.now_ms)
 --- Counts the child (the forks per key and per startup are the figure that
 --- matters), times it as the phase process.<program> exactly as the macOS
 --- driver does, then reports its exit as above. The phase name is the program
---- basename that RuntimeLog.program_name sanitised, never the command line.
+--- basename that RuntimeLog.program_name sanitized, never the command line.
 local function _record_exit(name, status, duration_ms)
 	Perf.count("shell.spawns")
-	local program = (type(name) == "string" and name ~= "") and name or "unknown"
-	PhaseStats.add_ms("process." .. program, duration_ms)
+	PhaseStats.add_ms("process." .. name, duration_ms)
 	return _log_exit(name, status, duration_ms)
 end
 
@@ -198,7 +192,7 @@ function M.exec(cmd)
 	local status = nil
 	local ok, out = pcall(function()
 		local pipe = io.popen(cmd, "r")
-		if not pipe then return "" end
+		if not pipe then return nil end
 		local content = pipe:read("*a")
 		local closed, _, code = pipe:close()
 		status = code or closed
@@ -228,7 +222,7 @@ function M.exec_checked(cmd, options)
 	if not admitted then return false, "", refusal end
 	if options ~= nil and type(options) ~= "table" then return false, "", "invalid checked command options" end
 	local output_dir = options and options.output_dir
-	if output_dir ~= nil and (type(output_dir) ~= "string" or output_dir == "" or output_dir:find("\0", 1, true)) then
+	if output_dir ~= nil and (type(output_dir) ~= "string" or output_dir == "" or output_dir:find("\0")) then
 		return false, "", "invalid checked output directory"
 	end
 	if _test_runner then
@@ -267,8 +261,7 @@ function M.exec_checked(cmd, options)
 			"printf '%s' " .. M.quote(CHECKED_CAPTURE_TRAILER),
 		}, "\n")
 		local framed_command = "/bin/sh -c " .. M.quote(wrapper)
-			.. " ergopti-exec-checked " .. M.quote(cmd)
-		if output_dir then framed_command = framed_command .. " " .. M.quote(output_dir) end
+			.. " ergopti-exec-checked " .. M.quote(cmd) .. " " .. M.quote(output_dir)
 		-- libc/Lua may prefix a popen error with the entire composed command,
 		-- including caller text. Keep the native errno, never that raw message.
 		local pipe, _, open_errno = io.popen(framed_command, "r")
@@ -283,10 +276,7 @@ function M.exec_checked(cmd, options)
 		if not read_ok or read_error ~= nil or type(framed) ~= "string" then
 			return false, "", "native pipe read failed"
 		end
-		local status, byte_count, payload
-		if type(framed) == "string" then
-			status, byte_count, payload = framed:match("^(%d+) (%d+)\n(.*)$")
-		end
+		local status, byte_count, payload = framed:match("^(%d+) (%d+)\n(.*)$")
 		if not status then
 			return false, "", "checked command did not return a status frame"
 		end
@@ -322,11 +312,7 @@ end
 --- @param cmd string Fully composed shell command (quote every interpolation).
 --- @return string|nil The first line without its newline, or nil when empty.
 function M.exec_line(cmd)
-	local out = M.exec(cmd)
-	if out == "" then return nil end
-	local line = out:match("^([^\r\n]*)")
-	if line == nil or line == "" then return nil end
-	return line
+	return M.exec(cmd):match("^[^\r\n]+")
 end
 
 
@@ -348,7 +334,7 @@ end
 --- @param external_only boolean|nil Kept for the callers that state it; every answer is external.
 --- @return boolean True when the program exists and is executable.
 function M.has_command(binary, external_only)
-	if type(binary) ~= "string" or binary == "" or binary:find("\0", 1, true) then return false end
+	if type(binary) ~= "string" or binary:find("\0") then return false end
 	if binary:sub(1, 1) == "/" then
 		-- An absolute path the caller already owns: only its file is checked.
 		if not (luv and type(luv.fs_access) == "function" and type(luv.fs_stat) == "function") then return false end
@@ -374,10 +360,10 @@ end
 --- Delegates to the shared framing: macOS shells out with the same user text,
 --- and a second copy of the collision rule is a second place for it to be wrong.
 --- @param text string Payload the terminator will delimit.
---- @param base string|nil Starting token.
+--- @param base string|nil Starting token, the shared one when absent.
 --- @return string
 function M.heredoc_token(text, base)
-	return Heredoc.token(text, base or HEREDOC_BASE_TOKEN)
+	return Heredoc.token(text, base)
 end
 
 --- Appends a quoted heredoc carrying `input` to a composed command.
@@ -386,7 +372,7 @@ end
 --- @param token_base string|nil Starting terminator token.
 --- @return string The command with its heredoc attached.
 function M.with_stdin(cmd, input, token_base)
-	return Heredoc.with_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN)
+	return Heredoc.with_stdin(cmd, input, token_base)
 end
 
 --- Runs a command with `input` on its standard input and captures stdout.
@@ -403,12 +389,12 @@ end
 --- @param token_base string|nil Starting terminator token.
 --- @return string The command with its byte-exact heredoc attached.
 function M.with_exact_stdin(cmd, input, token_base)
-	return Heredoc.with_exact_stdin(cmd, input, token_base or HEREDOC_BASE_TOKEN,
+	return Heredoc.with_exact_stdin(cmd, input, token_base,
 		SystemCommands.path("head") .. " -c")
 end
 
 --- Runs a command with EXACTLY the bytes of `input` on its standard input.
---- The plain exec_stdin() normalises the payload's trailing newlines away, which
+--- The plain exec_stdin() normalizes the payload's trailing newlines away, which
 --- is fine for a SQL script and silent corruption for a value being encrypted.
 --- @param cmd   string Fully composed command (quote every interpolation).
 --- @param input string Payload for standard input, delivered byte for byte.
@@ -461,8 +447,8 @@ function M.run_async(executable, args, options, callback)
 		return nil, "max_output_bytes must be a positive integer"
 	end
 	-- Synchronous shell consumers and cold connector shutdown own no native
-	-- process ledger. Capture it once only after an async request is admitted.
-	if not OwnedProcess then OwnedProcess = require("core.process.adapters.owned_process") end
+	-- process ledger. Load it only after an async request is admitted.
+	local OwnedProcess = require("core.process.adapters.owned_process")
 	local request = { name = executable, started = Monotonic.now_ms(), constructing = true, admitted = false }
 	local pending
 	local function record(result)

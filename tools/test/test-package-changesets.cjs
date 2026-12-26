@@ -19,10 +19,10 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { loadModules } = require('../lib/modules.cjs');
+const { loadModules } = require('../lib/modules/modules.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
-const Changesets = require('../ci/package-changesets.cjs');
+const Changesets = require('../ci/publishing/package-changesets.cjs');
 
 // 1/ The rules, on planted packages.
 const FILES = {

@@ -21,7 +21,7 @@ return function(helpers)
     helpers.describe("builtin dynamic word-start contract", function()
         helpers.it("never previews or resolves date inside update (dynamic-word-start)", function()
             with_rules(function()
-                Engine.register_date_rules("*")
+                Engine.register_date_rules("*", function() return os.date("*t") end)
                 local calls = 0
                 for _, rule in ipairs(Engine.get_rules()) do
                     local original = rule.resolver
@@ -38,7 +38,7 @@ return function(helpers)
         end)
         helpers.it("preserves known start and ordinary Unicode-aware boundaries", function()
             with_rules(function()
-                Engine.register_date_rules("*")
+                Engine.register_date_rules("*", function() return os.date("*t") end)
                 for _, trigger in ipairs({ "date", "dt", "td" }) do
                     helpers.assert_not_nil(Engine.preview(trigger, "dynamic", nil, true))
                     helpers.assert_not_nil(Engine.match_buffer(trigger, "dynamic", nil, true))

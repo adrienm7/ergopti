@@ -4,9 +4,9 @@
 --- MODULE: Global Scope (Linux)
 --- DESCRIPTION:
 --- Restores Ergopti's recommended values, or clears every category to the
---- system's own behaviour, by composing the daemon's per-scope owners through
+--- system's own behavior, by composing the daemon's per-scope owners through
 --- the shared composition. The manifest's `[scopes.global]` orders them; each
---- keeps its own backup, conflict detection and runtime acknowledgement, and a
+--- keeps its own backup, conflict detection and runtime acknowledgment, and a
 --- refusal reverts every category already committed.
 ---
 --- FEATURES & RATIONALE:

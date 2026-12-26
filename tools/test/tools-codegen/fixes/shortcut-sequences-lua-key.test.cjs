@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-shortcut-sequences.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-shortcut-sequences.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const GRAMMAR = `${SHARED}/shortcuts/data/shortcut_sequences.json`;
 const CHORDS = `${SHARED}/shortcuts/data/actions/modifier_chords.json`;

@@ -19,6 +19,7 @@ const { judging } = require('../../mutation/ahk-judge.cjs');
 const { checkComposing } = require('./ahk-composing-cases.cjs');
 const { checkKeptCoverage } = require('./ahk-kept-coverage-cases.cjs');
 const { checkKillStates } = require('./ahk-kill-state-cases.cjs');
+const { checkModuleTests } = require('./ahk-module-tests-cases.cjs');
 const { checkFitness, ended, keeper, parts } = require('./ahk-fitness-cases.cjs');
 const { AhkLane, capStages, stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
@@ -286,6 +287,7 @@ async function checkVerdicts() {
 	await checkComposing();
 	await checkKillStates();
 	await checkKeptCoverage();
+	checkModuleTests();
 	await checkAlone();
 	checkSilentTest();
 }

@@ -35,8 +35,8 @@ local function window_current(context, manager)
 		and type(manager.current_epoch) == "function" and manager.current_epoch(APP_NAME) == context.epoch
 end
 
--- The colour palette the window offers, generated from
--- _shared/core/ui/data/native_theme.toml like the macOS window's (same colours, same
+-- The color palette the window offers, generated from
+-- _shared/core/ui/data/native_theme.toml like the macOS window's (same colors, same
 -- order). A palette typed here again would be the second source rule 5.2 forbids.
 local COLOR_PRESETS = require("core.ui.engine.native_theme_data").hotstring_palette
 
@@ -127,7 +127,7 @@ local function to_ms(seconds)
 	return math.floor(seconds * MS_PER_SEC + 0.5)
 end
 
---- The localised display name of a category, or its file stem.
+--- The localized display name of a category, or its file stem.
 --- @param id string
 --- @param category table|nil
 --- @return string
@@ -408,7 +408,7 @@ function M.on_message(payload, state, context)
 	end
 
 	-- The shared settings window speaks eleven actions; this bridge answered four
-	-- of them, so every delay, colour and preview control in it was inert on this
+	-- of them, so every delay, color and preview control in it was inert on this
 	-- driver. They are not new controls — the window already draws them, and a
 	-- user clicking one got silence.
 	--
@@ -426,8 +426,8 @@ function M.on_message(payload, state, context)
 	-- The window sends `ms`, `hex` and `show_tooltip` — never `value`. This bridge
 	-- read `payload.value` for all three until 2026-08-05, so every control did
 	-- the OPPOSITE of what it looked like: typing 500 into a delay field passed
-	-- tonumber(nil) and CLEARED that category's delay, picking a colour cleared
-	-- the colour, and ticking "show the preview" wrote show_tooltip = false
+	-- tonumber(nil) and CLEARED that category's delay, picking a color cleared
+	-- the color, and ticking "show the preview" wrote show_tooltip = false
 	-- because `nil and true or false` is false. Nothing reported it, because the
 	-- bridge answers with a refreshed payload either way.
 	if action == "set_delay" and payload.category then
@@ -458,7 +458,7 @@ function M.on_message(payload, state, context)
 		-- and writing it as an override would pin the category to nothing.
 		local hex = payload.hex
 		if type(hex) ~= "string" or not require("hotstrings.engine.catalogue.personal_metadata").valid("color", hex) then
-			Logger.warn(LOG, "Refusing colour %s for '%s' — not a colour string.",
+			Logger.warn(LOG, "Refusing color %s for '%s' — not a color string.",
 				tostring(hex), tostring(payload.category))
 			return push_state(state, context)
 		end
@@ -513,18 +513,18 @@ function M.on_message(payload, state, context)
 	end
 
 	if action == "set_all_grey" then
-		-- Every category's own colour set to the neutral shade, and every per-section
-		-- colour override wiped so the neutral actually cascades down. Clearing the
+		-- Every category's own color set to the neutral shade, and every per-section
+		-- color override wiped so the neutral actually cascades down. Clearing the
 		-- sections is the half that matters: leaving them would repaint the headings
-		-- and leave the rows underneath in their old colours, which looks like the
+		-- and leave the rows underneath in their old colors, which looks like the
 		-- button half-worked.
 		--
-		-- Delays are deliberately untouched — the button is about colour, and a user
+		-- Delays are deliberately untouched — the button is about color, and a user
 		-- who wants their timing back has no way to ask for it here.
 		local config = state and state.config
 		if type(config) == "table" and type(config.get_categories) == "function"
 			and type(config.get_neutral_color) == "function" and type(config.set_override) == "function" then
-			-- No `or "#……"` here. The colour comes from the shared defaults, which
+			-- No `or "#……"` here. The color comes from the shared defaults, which
 			-- the config module loads fail-fast; substituting a literal would repaint
 			-- the user's categories a shade nothing else in the product uses.
 			local manager = require("core.ui.ui.webview_manager")
@@ -539,7 +539,7 @@ function M.on_message(payload, state, context)
 				return called and accepted == true and owned()
 			end
 			local function refused()
-				Logger.error(LOG, "All-grey stopped because a colour could not be saved; earlier changes may remain.")
+				Logger.error(LOG, "All-gray stopped because a color could not be saved; earlier changes may remain.")
 				if owned() then
 					push_state(state, context)
 					if owned() and type(state.notify_error) == "function" then
@@ -568,7 +568,7 @@ function M.on_message(payload, state, context)
 		-- Overrides only. This used to call config.reset_defaults() first, and on
 		-- this driver that is `return M.enable_all()` — so a user who had switched
 		-- off, say, autocorrection and rolls, and then clicked reset to undo a
-		-- colour experiment, silently got every disabled pack switched back on and
+		-- color experiment, silently got every disabled pack switched back on and
 		-- thousands of expansions firing again. Neither reference driver touches
 		-- enablement here: macOS clears overrides category by category and section
 		-- by section, and that is the whole contract of this button.

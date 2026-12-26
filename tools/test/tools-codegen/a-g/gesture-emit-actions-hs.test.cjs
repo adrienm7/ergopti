@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { makeTree } = require('../helpers/script-tree-glossary.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-gesture-emit-actions-hs.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-gesture-emit-actions-hs.cjs`;
 const CATALOGUE = `${repoPath('{ergoptia.shared}')}/shortcuts/data/actions/actions.toml`;
 const OUT = `${repoPath('{ergoptia.macos}')}/_generated/gesture_emit_actions.lua`;
 const tree = makeTree([SCRIPT]);

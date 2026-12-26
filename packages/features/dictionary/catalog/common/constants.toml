@@ -29,6 +29,9 @@ cost_adjacent_substitution = 5
 cost_transposition = 5
 cost_doubled_letter = 5
 cost_other_edit = 15
+# A word stopped before its end (« bonj ») is left alone: the longer word it
+# starts competes with the corrections at this cost, and wins by doing nothing.
+cost_unfinished = 15
 
 [completion]
 # The typed prefix needs this many letters before a completion is offered.

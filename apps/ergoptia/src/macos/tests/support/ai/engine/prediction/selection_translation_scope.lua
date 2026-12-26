@@ -58,6 +58,7 @@ local OWNED = {
 	"ai.engine.api.parser_core",
 	"ai.engine.api.parser_diff",
 	"ai.engine.settings.profile_selector",
+	"ai.engine.tables_data",
 	"ai.engine.prediction.prompt_action",
 	"ai.engine.prediction.prompt_builder_core",
 	"ai.engine.policy.provider_config_policy",

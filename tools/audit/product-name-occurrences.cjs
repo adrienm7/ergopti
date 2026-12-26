@@ -34,14 +34,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
-const { globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const products = require('../lib/product/products.cjs');
+const { globToRegExp, readText } = require('../lib/quality/literal-ratchet.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 // This script and its rules, beside it, by their repository paths.
 const SELF_REL = repoPaths.rel('tools', 'audit', path.basename(__filename));
 const RULES_REL = SELF_REL.replace(/\.cjs$/, '.rules.json');
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 const REPORT_REL = repoPaths.rel('docs.audits', 'product-name-occurrences.json');
 const CLASSES = [
 	'layout',

@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import test from 'node:test';
 
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import paths from '../../../../lib/repo-paths.cjs';
 import { SOURCES, digest, everyKey, fakeFiles, fakeKeyviz, source } from './lib/fakes.js';
 

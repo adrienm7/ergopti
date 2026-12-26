@@ -54,13 +54,13 @@ and clipboard parts of core. Covered by no lot: Python, Go, Swift, Svelte, `tool
 
 1. **Order.** Measure first (`--report`), then take the files that matter most to
    a user and have the most survivors. Finish a file at 100 % before the next.
-2. **A test states behaviour.** Read the source and say in the test what the code
+2. **A test states behavior.** Read the source and say in the test what the code
    promises; the mutant dies because the promise breaks. Never assert the source
    text, never copy the implementation into the test, never assert only that a
    call did not throw (skill `false-green-tests`). One table of cases that kills
    twenty mutants is better than twenty tests.
 3. **Shared Lua** is tested once, in a contract of `_shared/tests/lua/` that both
-   drivers' runners load, as the neighbouring contracts do.
+   drivers' runners load, as the neighboring contracts do.
 4. **A mutant nothing can observe** is either dead code, removed in its own commit
    after proof, or an entry of `equivalents` with its reason. Never list a mutant
    because it is hard to kill. Never change the tool's operators to raise a score.

@@ -24,7 +24,7 @@ const answer = (platform) => {
 };
 require.cache[GENERATOR] = { id: GENERATOR, loaded: true, exports: { luaDriverManifest: answer } };
 try {
-	const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+	const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 	for (const [driver, platform] of [
 		['linux', 'linux'],
 		['macos', 'hs'],

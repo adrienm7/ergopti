@@ -68,7 +68,7 @@ class SymbolsTests(RefusalCase):
             changed,
             [
                 ('xkb_symbols "ergopti" {', 'xkb_symbols "My_id_2" {'),
-                (name, '\tname[Group1] = "N \\1 é";'),
+                (name, '\tname[Group1] = "N \\\\1 é";'),
                 (
                     "        key <AC02> { [] };",
                     '        key <AC02> { type[group1] = "ERGOPTI_SEVEN_LEVEL", [%s] }; // %s'

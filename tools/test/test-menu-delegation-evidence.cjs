@@ -17,8 +17,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { shared, appPath } = require('../lib/paths.cjs');
-const delegation = require('../lib/menu-shared-delegation.cjs');
-const { shortcutConstructionReaderEvidence } = require('../lib/menu-row-availability.cjs');
+const delegation = require('../lib/menu/menu-shared-delegation.cjs');
+const { shortcutConstructionReaderEvidence } = require('../lib/menu/menu-row-availability.cjs');
 
 const MODULE = 'menu.engine.personal_files';
 const BUILDER = 'metrics.engine.view.menu_commands';

@@ -14,9 +14,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { stageAppDir } = require('./lib/linux-private-runtime-fixture.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 // Several archives are packed here: their size is judged on the release packages.
 process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
 

@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 const { spawnSync } = require('child_process');
 const { configSnapshot, diffSnapshots } = require('./windows-live-checks-config.cjs');
 const live = require('./windows-live-checks-session.cjs');
@@ -328,7 +328,7 @@ function privateTouchpadKey(session) {
  * @returns {Map<string, number>}
  */
 function touchpadFactoryDefaults() {
-	const { buildContract, SOURCE } = require('../codegen/codegen-touchpad-registry.cjs');
+	const { buildContract, SOURCE } = require('../codegen/actions/codegen-touchpad-registry.cjs');
 	const contract = buildContract(require('smol-toml').parse(fs.readFileSync(SOURCE, 'utf8')));
 	return new Map(contract.factoryDefaults.map((entry) => [entry.name, entry.value]));
 }

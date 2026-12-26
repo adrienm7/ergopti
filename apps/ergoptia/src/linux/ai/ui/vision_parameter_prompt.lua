@@ -32,7 +32,7 @@ local markup_plain = require("core.ui.ui.native_dialog").plain_markup
 --- @param title string Window title (the action being configured).
 --- @param prior string|nil The stored value, offered first.
 --- @param deps table|nil { choices = function() -> backend choices, pick, ask } (tests).
---- @return string|nil value "<backend>" or "<backend>|<model>", nil when cancelled.
+--- @return string|nil value "<backend>" or "<backend>|<model>", nil when canceled.
 function M.ask(title, prior, deps)
 	deps = deps or {}
 	local choices = (deps.choices or require("ai.engine.prediction.vision_request").backend_choices)()

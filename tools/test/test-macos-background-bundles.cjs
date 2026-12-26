@@ -28,8 +28,8 @@ const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const identifiers = require('../lib/identifiers.cjs');
-const products = require('../lib/products.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -50,6 +50,7 @@ const LAUNCHER = (() => {
 })();
 // The bundle names built from the application's file name, current and former.
 const APP = identifiers.app.bundle;
+const ENGINE = identifiers.app.engine_bundle;
 const FORMER_APP = identifiers.macos_former.bundle;
 const STEM = products.name('app', 'file_stem');
 const INSTALLER = `${STEM}-Runtime-Installer`;
@@ -86,9 +87,13 @@ const LEDGER = {
 	[APP]: { kind: 'main' },
 	'Ergopti.app': { kind: 'main', why: 'former file name of the application' },
 	[FORMER_APP]: { kind: 'main', why: 'former file name of the application' },
-	'Hammerspoon.app': {
+	[ENGINE]: {
 		kind: 'background',
 		proof: [BUILD_SCRIPT, 'plutil -replace LSUIElement -bool true "$hs_plist"']
+	},
+	'Hammerspoon.app': {
+		kind: 'alias',
+		why: `the official download the build renames to ${ENGINE}, and the engine's former folder`
 	},
 	[`${INSTALLER}.app`]: {
 		kind: 'background',
@@ -182,7 +187,7 @@ check('every bundle name the macOS build sources mention is classified', () => {
 	);
 	// The scan must see the bundles it exists for, or it proves nothing.
 	const seen = new Set(SCANNED.flatMap((rel) => bundleNames(read(rel))));
-	for (const name of ['Hammerspoon.app', `${INSTALLER}.app`, REMAP_CORE])
+	for (const name of [ENGINE, `${INSTALLER}.app`, REMAP_CORE])
 		assert.ok(seen.has(name), `the scan no longer finds ${name}`);
 });
 

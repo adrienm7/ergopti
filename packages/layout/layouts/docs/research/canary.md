@@ -199,9 +199,9 @@ Notes on the table:
   calls Canary an "extreme example" of vowel-hand load: about 33/67 with
   right-thumb space [4]. The README's own fix is left-thumb space on ortho
   boards [1].
-- **Heavy index use and centre column.** The AKL doc says Canary has little
+- **Heavy index use and center column.** The AKL doc says Canary has little
   pinky movement and less ring movement "in exchange for" more index movement
-  and more centre-column use [4].
+  and more center-column use [4].
 - **Redirects.** In the AKL doc's genkey measurement, Canary's redirects
   (7.1 %) are higher than Graphite's (3.1 %) or Hands Down Neu's (2.8 %). The
   same table gives Sturdy 5.3 % [4]. The README claims "minimal" redirects; the
@@ -221,7 +221,7 @@ Canary shows a community design process: several authors bring ideas
 together, and each choice is written down in the README with the alternative
 it rejected (Colemak-DH's `ue` column, `y` in the vowel cluster, the `K`/`V`
 swap). It also treats row stagger as an asset and puts letters on the
-stagger-favoured keys instead of designing only for ortho boards. A French and
+stagger-favored keys instead of designing only for ortho boards. A French and
 English layout can borrow two ideas from it: write down the rejected options,
 and publish a separate layout for each board type. Canary also measures the
 cost of putting all vowels on one hand. French adds `é`, `è` and `à` to the

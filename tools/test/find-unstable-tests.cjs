@@ -28,7 +28,7 @@ const path = require('node:path');
 const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
-const { trackedUnder } = require('../lib/driver-files.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = REPO_ROOT;
 const TOOL_TESTS = new RegExp(

@@ -29,6 +29,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { childFile, childInclude, forgetChildren, tellChildren } = require('./ahk-child.cjs');
 const { composeBatches } = require('./ahk-compose.cjs');
@@ -65,8 +66,9 @@ const BATCH_TEST_MS = 2000;
  * @param {{runner: string, told: string, budget: number}} scripts Absolute paths of a
  *   judging runner and of the file its child scripts read (ahk-child.cjs), and the time
  *   each mutant may take there in milliseconds, 0 without a limit.
- * @param {{file: string, test: string, ms: number, tries?: number}[]} tests Every test the
- *   batch needs; file is below tests/, and tries is how often it runs without any mutant.
+ * @param {{file: string, name: string, test: string, ms: number, tries?: number}[]} tests Every test the
+ *   batch needs; file is its path from tests/, name what the suite calls it, and tries is
+ *   how often it runs without any mutant.
  * @param {{number: number, place: number, tests: number[]}[]} mutants Their switch
  *   numbers, their places, and the indexes of their tests in the order to run them.
  * @param {(index: number, reached: string) => void} learn Told at once each test that can
@@ -90,7 +92,7 @@ async function judgeBatch(session, desktop, { runner, told, budget }, tests, mut
 		at('tests.txt'),
 		tests
 			.map(
-				({ file, test, ms, tries = TRIES }) => `${tries}\t${paceOf(ms)}\t${key(file)}\t${test}\n`
+				({ name, test, ms, tries = TRIES }) => `${tries}\t${paceOf(ms)}\t${key(name)}\t${test}\n`
 			)
 			.join('')
 	);
@@ -284,9 +286,10 @@ class BatchJudge {
 		return this.fitness.doubts(mutant, this.places.get(mutant), this.reaching(mutant)[0]);
 	}
 
-	/** A test as a runner names it, its file below the suite. */
+	/** A test for a runner: its file from the suite, and the name the suite gives this one. */
 	listed({ file, test, ms }) {
-		return { file: path.posix.relative(this.suite, file), test, ms };
+		const below = (at) => path.posix.relative(this.suite, at);
+		return { file: below(file), name: below(runnerPath(file)), test, ms };
 	}
 
 	/**

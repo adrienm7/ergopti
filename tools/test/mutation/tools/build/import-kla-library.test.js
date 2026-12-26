@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
-import identifiers from '../../../../lib/identifiers.cjs';
+import identifiers from '../../../../lib/product/identifiers.cjs';
 import { plain } from './lib/load-build-tool.cjs';
 import {
 	DIR,

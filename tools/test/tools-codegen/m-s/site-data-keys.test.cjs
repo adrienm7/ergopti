@@ -20,7 +20,7 @@ const path = require('node:path');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-site-data-keys.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/site/codegen-site-data-keys.cjs`;
 const GENERATED = 'content/data/_generated';
 const METRICS = repoPaths.rel('site', `${GENERATED}/layout_metrics.json`);
 const CONTENT = repoPaths.rel('site', `${GENERATED}/site_content.json`);
@@ -29,7 +29,7 @@ const ANALYZER = repoPaths.rel('analyzer', '_generated');
 const ENGINE = repoPaths.rel('analyzer', 'src', 'common', 'analysis_engine.js');
 const REGISTRY = repoPaths.rel('layouts.registry', 'index.json');
 const TIMING = repoPaths.rel('ergoptia.shared', 'core/timing/data/constants.toml');
-const SLUG = require('../../../lib/products.cjs').name('app', 'slug');
+const SLUG = require('../../../lib/product/products.cjs').name('app', 'slug');
 
 // =================================
 // =================================
@@ -105,14 +105,14 @@ function analyzer({ factors = FACTORS, tables = { fr: { chars: CHARS, bigrams: B
 /** Fact libraries reduced to probes; `facts` is the body of the keyboard one. */
 function probes(facts = '') {
 	return {
-		[`${repoPath('{tools.lib}')}/site-keyboard-facts.cjs`]: `exports.putKeyboardFacts = (put, engine, tables) => {
+		[`${repoPath('{tools.lib}')}/site/site-keyboard-facts.cjs`]: `exports.putKeyboardFacts = (put, engine, tables) => {
 			put('probe.keyboard', Object.keys(tables).sort().join(), null, 'k.js', 'probe.keyboard');
 			${facts}
 		};`,
-		[`${repoPath('{tools.lib}')}/site-layout-facts.cjs`]: `exports.CODE_CORPORA = ['code'];
+		[`${repoPath('{tools.lib}')}/site/site-layout-facts.cjs`]: `exports.CODE_CORPORA = ['code'];
 			exports.putLayoutFacts = (put, engine) =>
 				put('probe.layout', engine.SFS_DISTANCE_SHARE, null, 'l.js', 'probe.layout');`,
-		[`${repoPath('{tools.lib}')}/site-reader-facts.cjs`]: `exports.putReaderFacts = (put) =>
+		[`${repoPath('{tools.lib}')}/site/site-reader-facts.cjs`]: `exports.putReaderFacts = (put) =>
 			put('probe.reader', 1, 'u', 'r.js', 'probe.reader');`
 	};
 }
@@ -128,9 +128,9 @@ function site(t, over = {}) {
 		copy: [
 			SCRIPT,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-			`${repoPath('{tools.lib}')}/generated-file.cjs`,
-			`${repoPath('{tools.lib}')}/products.cjs`,
-			`${repoPath('{tools.lib}')}/site-analyzer-data.cjs`,
+			`${repoPath('{tools.lib}')}/host/generated-file.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
+			`${repoPath('{tools.lib}')}/site/site-analyzer-data.cjs`,
 			'manifest/paths.json',
 			'manifest/products.json'
 		],

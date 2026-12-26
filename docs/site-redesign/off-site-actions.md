@@ -41,7 +41,7 @@ after the new site is live, so every link points at the final URLs.
 ## Knowledge graph
 
 10. Wikidata: create an item "Ergopti" (instance of: keyboard layout; developer;
-    licence; official website; source code repository; operating systems;
+    license; official website; source code repository; operating systems;
     inception date). Add its id to `organization.same_as` in the SEO config.
 11. Wikipedia: add Ergopti to "List of Latin-script keyboard layouts" (French
     section) once an independent source exists (press article, linuxfr

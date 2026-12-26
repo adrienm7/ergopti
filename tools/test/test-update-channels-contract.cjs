@@ -53,14 +53,14 @@ const LOCALES_DIR = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const WORKFLOW_PATH = path.join(ROOT, '.github', 'workflows', 'ci.yml');
 const DEV_SERIES_PATH = path.join(
 	ROOT,
-	require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh')
+	require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh')
 );
 const RELEASE_CHANNEL_TOOL = path.join(ROOT, 'tools', 'build', 'release-channel.cjs');
 // The one expression every release step reads the published channel from.
 const pipeline = require('./ci-pipeline.cjs');
 const CALLER_CHANNEL_OUTPUT = '${{ needs.validate.outputs.channel }}';
 const RELEASE_CHANNEL_OUTPUT = '${{ needs.publication-plan.outputs.channel }}';
-const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-channels.cjs');
+const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'network/codegen-update-channels.cjs');
 const VERSION_PATH = path.join(SHARED, 'updater', 'data', 'version.js');
 const PAGE_DATA_PATH = path.join(SHARED, 'ui', '_generated', 'update_channel_registry.js');
 const SWIFT_FEEDS_PATH = path.join(

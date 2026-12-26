@@ -8,8 +8,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { validateFeatureJournals } = require('./lib/js-feature-results.cjs');
-const { collectJournals } = require('../ci/validate-js-feature-results.cjs');
-const { createMatrix, displayPlan, selectLot } = require('../ci/js-feature-matrix.cjs');
+const { collectJournals } = require('../ci/verdicts/validate-js-feature-results.cjs');
+const { createMatrix, displayPlan, selectLot } = require('../ci/scope/js-feature-matrix.cjs');
 const { prependObjectMember } = require('./lib/json-text-mutations.cjs');
 
 const context = { source: 'a'.repeat(40), run_id: '123', run_attempt: '2', platform: 'linux' };

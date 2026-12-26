@@ -33,9 +33,7 @@
 		"src/common/kbd-dll",
 		"data",
 		"types",
-		"!src/common/kbd-dll/build.cjs",
 		"!src/common/kbd-dll/compare.cjs",
-		"!src/common/kbd-dll/installer.cjs",
 		"!src/common/kbd-dll/layout-ini.cjs",
 		"README.md",
 		"CHANGELOG.md"

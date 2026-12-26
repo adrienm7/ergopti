@@ -25,7 +25,7 @@
 ;    prefix-watcher suppression or suppressing input hook is active. A busy
 ;    tick is skipped and tried again at the next. The asynchronous key state is
 ;    not scanned: it would add a key-state polling call to the compiled script
-;    (the antivirus surface ceiling of tools/ci/windows-exe-av-surface.json).
+;    (the antivirus surface ceiling of tools/ci/security/windows-exe-av-surface.json).
 ; 3. The cadence is [adapters] keyboard_hook_reinstall_interval_ms, the one
 ;    source of both drivers' timings. A reinstall costs microseconds and the
 ;    gate keeps it off typing, so a minute bounds the outage to the user's next
@@ -714,8 +714,9 @@ KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit, Work := 0, Evi
 ; key), a dead-key sequence, a hotstring expansion or prefix watcher holding
 ; suppression, a suppressing input hook (_EmitReachedScreen), or an exit that left the
 ; hooks out and is asked again in a moment. Every name is
-; guarded: the headless harness loads a subset of the driver.
-_KeyboardHookGuardInputBusy() {
+; guarded: the headless harness loads a subset of the driver. ScreenFn is the
+; test seam for _EmitReachedScreen, which that subset does not load.
+_KeyboardHookGuardInputBusy(ScreenFn := 0) {
 	if _KeyboardHookGuardLedgersBusy()
 		return true
 	if IsSet(ExitKeysAreOut) && ExitKeysAreOut()
@@ -730,7 +731,7 @@ _KeyboardHookGuardInputBusy() {
 		return true
 	; A driver that cannot say whether a suppressing capture is live is not
 	; proven idle: the guard waits for the next tick rather than reinstalling.
-	try return !_EmitReachedScreen()
+	try return !(ScreenFn ? ScreenFn.Call() : _EmitReachedScreen())
 	catch as Err {
 		try LoggerDebug("KeyboardHookGuard", "The capture state could not be read ({1}); the guard treats the driver as busy.", Err.Message)
 		return true

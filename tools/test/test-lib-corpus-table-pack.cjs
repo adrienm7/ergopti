@@ -18,7 +18,7 @@
 
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { TABLE_READER, tableText } = require('../lib/corpus-table-pack.cjs');
+const { TABLE_READER, tableText } = require('../lib/layouts/analysis/corpus-table-pack.cjs');
 
 const read = (text) =>
 	vm.runInNewContext(`${TABLE_READER}\nJSON.stringify(Object.entries(${text}))`);
