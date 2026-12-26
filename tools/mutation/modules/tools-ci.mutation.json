@@ -1613,6 +1613,293 @@
 			"original": "'Clock source changed during payload receiving'",
 			"replacement": "''",
 			"reason": "main catches the error and prints one fixed line, so this text is never shown"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "const known = Classes.impactClass(file, { readers: () => [], featuresOf: () => [], scriptLanes });",
+			"original": "[]",
+			"replacement": "undefined",
+			"reason": "the site rule reads no feature of a file"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": ".filter((line) => line !== '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the empty entry after the last separator names no file, and nothing asks for the empty path"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": ".filter((line) => line !== '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the empty entry after the last separator names no file, and nothing asks for the empty path"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (mention.startsWith('{')) {",
+			"original": "mention.startsWith('{')",
+			"replacement": "true",
+			"reason": "expand returns a mention without braces unchanged"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (mention.startsWith('{')) {",
+			"original": "'{'",
+			"replacement": "''",
+			"reason": "expand returns a mention without braces unchanged"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "named.push(...toolsNamedBy(command, 'package.json', tools));",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "for (const file of toolsNamedBy(command, 'package.json', tools)) reach(file);",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "from: 'package.json'",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "toolsNamedBy(command, 'package.json', tools)",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "{ text: mentionsIn([WEB_ROOT]).join('\\n'), from: 'package.json' }",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "return fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing file reads as a text naming no tool, whatever it holds"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "...toolsNamedBy(text.replace(/^\\s*#.*$/gm, ''), from, tools),",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "either way the comment line is gone and neither text names a tool"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&",
+			"original": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&\n\t\t\t\t\tpath.posix.extname(joined + suffix)",
+			"replacement": "true",
+			"reason": "a path that does not exist joins nothing: only tracked Common files are then removed"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "a path that does not exist joins nothing: only tracked Common files are then removed"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "for (let depth = 1; depth < parts.length; depth += 1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only folders of three or more parts are ever looked up"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "for (let cut = name.lastIndexOf('/'); cut > 0; cut = name.lastIndexOf('/', cut - 1))",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "the first cut at the whole name only repeats the name"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "let start = -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "no quote is open before the first one, so this start value is never read"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "let start = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no quote is open before the first one, so this start value is never read"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "let opening = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "no quote is open before the first one, so this start value is never read"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (!byPath.has(target)) byPath.set(target, []);",
+			"original": "!byPath.has(target)",
+			"replacement": "true",
+			"reason": "no two manifest anchors name the same path, so each list holds one id either way"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (reader.startsWith(APP + '/'))",
+			"original": "reader.startsWith(APP + '/')",
+			"replacement": "true",
+			"reason": "every other file searched lies outside a driver tree, which both branches answer alike"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (reader.startsWith(APP + '/'))",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "every other file searched lies outside a driver tree, which both branches answer alike"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "let output = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the placeholder is read only when Git found nothing, and it names no repository path"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (nul < 0) continue;",
+			"original": "nul < 0",
+			"replacement": "false",
+			"reason": "the only line without a NUL is the empty last one, which holds no quoted string"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (nul < 0) continue;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the only line without a NUL is the empty last one, which holds no quoted string"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (nul < 0) continue;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the only line without a NUL is the empty last one, which holds no quoted string"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the extra character before the NUL holds no quote, so the same strings are read"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "return file.includes('/') ? file.split('/')[0] : '';",
+			"original": "file.includes('/')",
+			"replacement": "true",
+			"reason": "a root file lies under no folder, so its guard root is never compared to a match"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "return file.includes('/') ? file.split('/')[0] : '';",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "a root file lies under no folder, so its guard root is never compared to a match"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "return file.includes('/') ? file.split('/')[0] : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a root file lies under no folder, so its guard root is never compared to a match"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (clean === '') return false;",
+			"original": "clean === ''",
+			"replacement": "false",
+			"reason": "an empty string names no file and is no longer than any guard root"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (clean === '') return false;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an empty string names no file and is no longer than any guard root"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "file.startsWith(APP + '/')",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "no manifest path lies in a folder merely named like the application"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "...new Set(files.map((file) => (file.startsWith(APP + '/') ? APP : file.split('/')[0])))",
+			"original": "file.startsWith(APP + '/')",
+			"replacement": "false",
+			"reason": "a broader search finds the same reads, since each string found is then judged"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "...new Set(files.map((file) => (file.startsWith(APP + '/') ? APP : file.split('/')[0])))",
+			"original": "+",
+			"replacement": "-",
+			"reason": "a broader search finds the same reads, since each string found is then judged"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": ".filter((line) => line.length > 2)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a two-character line is an empty string, which reads no file"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (names === null) return {};",
+			"original": "{}",
+			"replacement": "undefined",
+			"reason": "spreading nothing adds what spreading an empty object adds"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset base and any other text both fail the commit id pattern"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "Object.keys(parts).map((part) => [part, { base: env.CI_PR_BASE, run: '', red: null }])",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a pull request names no run: only a red part or a reused site would read it"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "...completePlan(selected, '').lanes[lane],",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the reason given here is replaced, and the scope reason is in no output"
+		},
+		{
+			"file": "{tools}/ci/change-impact.cjs",
+			"source": "if (file.startsWith(APP + '/')) {",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "an earlier class already takes every path under a folder merely named like the application"
 		}
 	]
 }

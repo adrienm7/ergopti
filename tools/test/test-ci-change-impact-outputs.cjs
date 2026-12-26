@@ -47,6 +47,11 @@ function siblingsAreNotTheFolder() {
 		'unclassified path',
 		'a folder merely named like the application is not its shared data'
 	);
+	assert.equal(
+		Impact.classifySiteFile(`${expand('{ergoptia.docs}')}x/a.json`, ports()).reason,
+		'unclassified path',
+		'a folder merely named like the documentation is not documentation'
+	);
 	assert.equal(Impact.classifySiteFile(`${rel('packages')}/a/index.js`, ports()).site, true);
 	// A source every lane runs reads the file as much as a lane's own source.
 	const shared = ports({ named: (name, lane, ofShared) => ofShared === true });
@@ -58,6 +63,7 @@ function quotedStringsAtTheirEdges() {
 	assert.deepEqual(reads(`'a/b/c'`, 'a'), ['a/b/c']);
 	assert.deepEqual(reads(`'a//b'`, 'a'), ['a//b']);
 	assert.deepEqual(reads(`'notes/guide'`, 'notes/gui'), []);
+	assert.deepEqual(reads(`'notes/guide'`, 'note'), [], 'part of a folder name is no folder');
 	assert.deepEqual(reads('x\nnotes\ny', 'notes'), [], 'a whole line is not a quoted string');
 }
 

@@ -45,7 +45,7 @@ function plantDepths() {
 		'codegen/dep.cjs': `run('npm run lint'); require('../pkg'); // unused.cjs notes\n`,
 		'codegen/table.json': '{"next": "codegen/unused.json"}\n',
 		'codegen/notes': 'x\n',
-		'codegen/spec.json': `{"code": "require('../test/run-js-suite.cjs')"}\n`,
+		'codegen/spec.json': `{"code": "require('../test/run-js-suite.cjs')", "see": "unused.json"}\n`,
 		'pkg/index.cjs': '\n',
 		'build/chain-1.cjs': `require('./chain-2');\n`,
 		'build/chain-2.cjs': `require('./chain-3');\n`,
@@ -94,6 +94,7 @@ function closures(Impact) {
 	])
 		assert.ok(windows.has(tool(name)), name);
 	assert.equal(windows.has(tool('test/run-js-suite.cjs')), false, 'a data file runs nothing');
+	assert.equal(windows.has(tool('codegen/unused.json')), false, "a data file's words join nothing");
 	assert.equal(windows.has(tool('build/mac-only.cjs')), false, "another driver's source");
 	assert.ok(linux.has(tool('pkg/index.cjs')), 'a folder required by name is its index');
 	for (const name of ['codegen/unused.json', 'codegen/notes', 'unused.cjs'])
