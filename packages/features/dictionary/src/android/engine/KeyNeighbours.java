@@ -21,14 +21,32 @@ public final class KeyNeighbours {
 		final float top;
 		final float width;
 		final float height;
+		/** Where the finger falls when it means this key: its middle, unless the habit of the user is known. */
+		final float aimX;
+		final float aimY;
 
 		/** @param letter The lower-case letter it types without a modifier, or a space. */
 		public Key(String letter, float left, float top, float width, float height) {
+			this(letter, left, top, width, height, 0, 0);
+		}
+
+		private Key(String letter, float left, float top, float width, float height, float right, float below) {
 			this.letter = letter;
 			this.left = left;
 			this.top = top;
 			this.width = width;
 			this.height = height;
+			aimX = left + width / 2 + right;
+			aimY = top + height / 2 + below;
+		}
+
+		/**
+		 * The same key for a user whose fingers fall beside its middle, in the unit
+		 * of the keys: a touch is then measured from there. The key itself, and so
+		 * its neighbours, stay where they are.
+		 */
+		public Key aimed(float right, float below) {
+			return new Key(letter, left, top, width, height, right, below);
 		}
 
 		/** Whether another key is close enough for a finger to miss one for the other. */
@@ -81,12 +99,12 @@ public final class KeyNeighbours {
 		return besideSpace.contains(letter);
 	}
 
-	/** The square of the distance from a point to the centre of a letter's key, or -1 without such a key. */
-	float squareFrom(char letter, float x, float y) {
+	/** The square of the distance from a point to where a finger falls for a letter, or -1 without such a key. */
+	public float squareFrom(char letter, float x, float y) {
 		Key key = keys.get(letter);
 		if (key == null) return -1;
-		float dx = x - key.left - key.width / 2;
-		float dy = y - key.top - key.height / 2;
+		float dx = x - key.aimX;
+		float dy = y - key.aimY;
 		return dx * dx + dy * dy;
 	}
 }
