@@ -1601,6 +1601,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-kanata.cjs"],
 			"repro": "npm run test:mutation-remap-kanata"
+		},
+		{
+			"id": "mutation-import-wizard-advice",
+			"ordinal": 1242,
+			"name": "Each advice of the import dialog is explained and its button changes the preview as it says, writing nothing.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-wizard-advice.cjs"],
+			"repro": "npm run test:mutation-import-wizard-advice"
 		}
 	]
 }
