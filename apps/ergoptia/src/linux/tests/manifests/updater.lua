@@ -28,6 +28,7 @@ return {
 	"tests.unit.updater.engine.check.test_manager_check_record",
 	"tests.unit.updater.engine.check.test_manager_public",
 	"tests.unit.updater.engine.check.test_manager_withheld",
+	"tests.unit.updater.engine.check.test_manager_native_owners",
 	"tests.unit.updater.engine.check.test_check_wording",
 	"tests.unit.updater.engine.install.test_appimage_update_edges",
 	"tests.unit.updater.engine.install.test_boot_ready_token",
