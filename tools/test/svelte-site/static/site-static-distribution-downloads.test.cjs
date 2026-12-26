@@ -187,7 +187,75 @@ async function checksDownloadSizes() {
 	await settle();
 }
 
+/** The releases list asked for a file the stable release does not carry. */
+const NEWEST = 'https://api.test/releases';
+
+/** Run downloads.js over a stable release and a releases list, each with one optional button. */
+async function optional(stable, releases, files = '.apk') {
+	const list = new Element('p', {
+		dataset: { release: 'https://api.test/latest', locale: 'en-US' }
+	});
+	const button = new Element('a', {
+		dataset: { files, releases: NEWEST, found: 'Download', missing: 'None yet' },
+		href: 'fallback',
+		text: 'See files',
+		removeAttribute(name) {
+			delete this[name];
+		}
+	});
+	const document = new Element('document', { createElement: (tag) => new Element(tag) })
+		.on('[data-release]', list)
+		.on('[data-files]', button);
+	const requests = [];
+	const script = run('downloads.js', {
+		document,
+		fetch: async (url, options) => {
+			requests.push([url, plain(options)]);
+			const found = url === NEWEST ? releases : stable;
+			return { ok: found !== null, json: async () => found };
+		}
+	});
+	await script.done;
+	return { button, urls: requests.map(([url]) => url), requests };
+}
+
+/** The button's own words, then what was appended to them. */
+const said = (button) => [
+	button.text,
+	...button.children.map((child) => (typeof child === 'string' ? child : child.textContent))
+];
+
+/** A file not every release carries: the stable one first, else the newest that has it. */
+async function checksOptionalFile() {
+	const release = (...assets) => ({ assets });
+	const stable = release(asset('a.apk', 3e6));
+	const here = await optional(stable, []);
+	assert.deepEqual(here.urls, ['https://api.test/latest']);
+	assert.equal(here.button.href, 'https://dl.test/a.apk');
+	assert.deepEqual(said(here.button), ['Download', ' ', '3 MB']);
+
+	const lacking = release(asset('other.exe', 1));
+	const older = await optional(lacking, [
+		release(asset('x.zip', 1)),
+		release(asset('new.apk', 2e6)),
+		release(asset('old.apk', 1e6))
+	]);
+	assert.deepEqual(older.urls, ['https://api.test/latest', NEWEST]);
+	assert.deepEqual(older.requests[1][1], { headers: { accept: 'application/vnd.github+json' } });
+	assert.equal(older.button.href, 'https://dl.test/new.apk');
+	assert.deepEqual(said(older.button), ['Download', ' ', '2 MB']);
+
+	const none = await optional(lacking, [release(), release(asset('x.zip', 1))]);
+	assert.equal(none.button.textContent, 'None yet');
+	assert.equal('href' in none.button, false);
+
+	const refused = await optional(lacking, null);
+	assert.equal(refused.button.textContent, 'See files');
+	assert.equal(refused.button.href, 'fallback');
+}
+
 check(async () => {
+	await checksOptionalFile();
 	await checksDistribution();
 	await checksDownloadSizes();
 });

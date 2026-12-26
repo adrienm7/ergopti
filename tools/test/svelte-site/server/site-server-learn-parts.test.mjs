@@ -137,17 +137,23 @@ test('a release stage follows its system in brackets, and leaves no blank once s
 });
 
 test('a reworded heading keeps the address it was published at', async () => {
-	const body = '## New words {#old-address}\n\n## Plain {#Not kept} end\n\n### Deeper {#deep-1}';
+	const body = [
+		'## New words {#old-address}',
+		'## Plain {#not-kept} end',
+		'### Deeper {#deep-1}',
+		'Two lines\nof title {#lower}\n---'
+	].join('\n\n');
 	const { readPage } = await load([file('en/articles/a.md', page('title: A', body))]);
 	const { html, contents } = readPage('en', 'articles', 'a');
 	assert.match(html, /<h2 id="old-address">New words<\/h2>/);
 	assert.match(html, /<h3 id="deep-1">Deeper<\/h3>/);
-	assert.match(html, /\{#Not kept\} end<\/h2>/);
+	assert.match(html, /\{#not-kept\} end<\/h2>/);
 	assert.deepEqual(
 		contents.map(({ id, text }) => [id, text]),
 		[
 			['old-address', 'New words'],
-			['plain-not-kept-end', 'Plain {#Not kept} end']
+			['plain-not-kept-end', 'Plain {#not-kept} end'],
+			['two-lines-of-title-lower', 'Two lines\nof title {#lower}']
 		]
 	);
 });

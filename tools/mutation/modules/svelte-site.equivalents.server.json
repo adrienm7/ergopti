@@ -243,5 +243,61 @@
 		"mutator": "MethodExpression",
 		"replacement": "[marks[code].badge, i + 1]",
 		"reason": "The only falsy item is the missing badge, which join already writes as nothing."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "while (fitted > tolerance && rgb.some((v) => v < -tolerance || v > 1 + tolerance)) {",
+		"mutator": "EqualityOperator",
+		"replacement": "v <= -tolerance",
+		"reason": "The two differ only for a linear channel that lands exactly on the bound -0.0005: a sum of cubes of floats, which no token or hue produces."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "while (fitted > tolerance && rgb.some((v) => v < -tolerance || v > 1 + tolerance)) {",
+		"mutator": "EqualityOperator",
+		"replacement": "v >= 1 + tolerance",
+		"reason": "The two differ only for a linear channel that lands exactly on 1.0005: a sum of cubes of floats, which no token or hue produces."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "const encoded = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;",
+		"mutator": "EqualityOperator",
+		"replacement": "c < 0.0031308",
+		"reason": "At the joint both branches of the sRGB curve print the same byte, and no channel is exactly that float."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;",
+		"mutator": "EqualityOperator",
+		"replacement": "c < 0.04045",
+		"reason": "c is a byte divided by 255, and no byte gives 0.04045 (it would be 10.31)."
+	},
+	{
+		"file": "lib/design/palette.js",
+		"source": "const darkGround = grounds.every((ground) => luminance(ground) < 0.18);",
+		"mutator": "EqualityOperator",
+		"replacement": "luminance(ground) <= 0.18",
+		"reason": "No colour of the 16 777 216 of sRGB has a luminance of exactly 0.18 with these weights, checked over all of them."
+	},
+	{
+		"file": "lib/js/visitorSystem.js",
+		"source": "return /aarch64|arm/i.test(agent + (browser.platform || '')) ? 'arm' : 'linux';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The text is appended to the agent and only searched for aarch64 or arm; no start of the replacement completes either word."
+	},
+	{
+		"file": "lib/js/driverWindowHost.js",
+		"source": "for (const family of provider.families ?? []) {",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A family that is a string has no models, so its own fallback gives none: the same list of models comes out."
+	},
+	{
+		"file": "lib/js/driverWindowHost.js",
+		"source": "async function renderMetricsCharts(win, id, { animate = true } = {}) {",
+		"mutator": "BooleanLiteral",
+		"replacement": "false",
+		"reason": "Its only caller, showDriverWindow, always passes animate, which it has already defaulted to true."
 	}
 ]

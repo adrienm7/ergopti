@@ -116,6 +116,24 @@ test('the whole ratio of black on white is still reached; more is refused', () =
 	});
 });
 
+test('grounds on both sides of the middle are searched from the dark end', () => {
+	const { x, grounds } = greyOver(2, 0.55, 0.97);
+	for (const ground of grounds) assert.ok(contrast(x, ground) >= 2);
+	assert.ok(level(x) < level(grounds[0]));
+});
+
+test('a chroma at the smallest step is kept, and the search runs its own steps', () => {
+	// Just over white with that chroma, one more reduction would print white.
+	assert.equal(solid(0.9995, 0.0005, 65), '#fffffe');
+	// A ratio whose limit sits on a rounding edge, where one more step changes the color.
+	const roles = {
+		g: { hue: 'n', lightness: 0.15, chroma: 0 },
+		x: { hue: 'h', chroma: 0.1, contrast: 7, on: ['g'] }
+	};
+	const edge = { hues: { h: 30, n: 0 }, themes: { light: roles }, fingers: NONE };
+	assert.equal(palette(edge, 'light').x, '#d58678');
+});
+
 const TOKENS = {
 	hues: { accent: 300, neutral: 140 },
 	halo: { light: 0, dark: 0.5 },

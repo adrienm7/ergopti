@@ -25,6 +25,8 @@ function addresses(navigation) {
 	assert.equal(navigation.addressOf('/(site)/[[lang=language]]/ergopti'), '/ergopti');
 	assert.equal(navigation.addressOf('/(site)/[[lang=language]]'), '/');
 	assert.equal(navigation.addressOf(undefined), '/');
+	// Only the frame at the start of an id is left out of its address.
+	assert.equal(navigation.addressOf('/a/(site)'), '/a/(site)');
 	assert.equal(navigation.addressOf(null), '/');
 	assert.equal(navigation.addressOf('/a/[slug]/b', { slug: 'x' }), '/a/x/b');
 	assert.equal(navigation.addressOf('/a/[slug]'), '/a/[slug]');
@@ -107,6 +109,11 @@ function menus(navigation) {
 		navigation.RELEASE_API,
 		'https://api.github.com/repos/adrienm7/ergopti/releases/latest'
 	);
+	assert.equal(
+		navigation.NEWEST_RELEASES_API,
+		'https://api.github.com/repos/adrienm7/ergopti/releases?per_page=5'
+	);
+	assert.equal(navigation.RELEASES, `${repository}/releases`);
 	assert.equal(navigation.DISCORD, 'https://discord.gg/ptxRzBqcQP');
 	assert.deepEqual(
 		{ ...navigation.COMMUNITY },
@@ -118,7 +125,17 @@ function menus(navigation) {
 	assert.ok(Object.isFrozen(navigation.COMMUNITY));
 }
 
+/** Until the legal pages are approved, the footer keeps the accessibility page alone. */
+async function unreviewedFooter() {
+	const unreviewed = openSite({
+		stubs: { '../content/legal/facts.json': { default: { reviewed: false } } }
+	});
+	const { LEGAL } = await unreviewed.import('lib/navigation.js');
+	assert.deepEqual([...LEGAL], ['accessibility']);
+}
+
 await run('site navigation', async () => {
+	await unreviewedFooter();
 	const navigation = await openSite().import('lib/navigation.js');
 
 	addresses(navigation);

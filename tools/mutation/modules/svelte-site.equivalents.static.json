@@ -40,5 +40,12 @@
 		"mutator": "BlockStatement",
 		"replacement": "{}",
 		"reason": "an undefined theme matches no choice, as null does"
+	},
+	{
+		"file": "js/downloads.js",
+		"source": "if (stable) await fill(stable.assets);",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "Without an answer, reading its files throws inside the try, which the empty catch swallows: nothing is changed either way."
 	}
 ]

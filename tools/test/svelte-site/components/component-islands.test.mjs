@@ -332,6 +332,16 @@ async function fileSteps() {
 		steps: []
 	});
 	optionalFile(only(optional.html, 'a'), optional, '/r', 'a.apk');
+	const stable = await rendered('en', 'FileSteps', {
+		file: { id: 'android', href: '/r', files: ['a.apk', 'b.apk'], optional: true },
+		steps: []
+	});
+	const kept = only(stable.html, 'a');
+	assert.equal(kept.attributes['data-files'], 'a.apk b.apk');
+	assert.equal(
+		kept.attributes['data-found'],
+		stable.t('app.download.android.action', { stage: '' })
+	);
 }
 
 /** The package's drawing stands until its live board is there, in the page's words. */
