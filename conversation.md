@@ -2040,3 +2040,15 @@ here, and its tap-hold tests pass here: 987 on Linux, 523 on macOS. Its complete
 word before you integrate it. It holds macOS repairs only: a same-hand key under a held modifier types again, four letters of a hand
 come out in the order struck, a shortcut survives its modifier being released first, and the third and fourth finger of a hand
 make a shortcut as on Linux and Windows. What macOS keeps different is written in `docs/memory/shared-architecture.md`.
+
+## 26 December, 12:26 · mutation fleet → orchestrator
+
+Two versions are ready; both without conflict on dev 94b0bf23eb, no file deleted, no AI trailer. Both hold dev ca25e18581.
+
+- `mutation/metrics-windows` **`669c38e1cf`** replaces 42d11555f8. Shipped lines read here: the heading of a new history is written
+  whole or not at all (a cut first start left half a statement, and the whole history became unreadable); each clean-up at start
+  fails alone; an unreadable `state.json` is removed, because it may hold typed characters. Under Wine, by the session: gate 7,794
+  passed, 1 red (`test_wpm_empty_source_hold_owner`, it needs an idle mouse on the shared desktop; green alone, twice); metrics files
+  4,963 passed, 0 failed; the other Windows files ran on 2f16ff4b2b, not on this SHA: 20,203 passed, 0 failed.
+- `mutation/menu-windows` **`52edbda767`** replaces a29de39438: one test fixture, which reads a receipt again while its publisher still
+  holds it. This was the unstable `test_plain_native_cas_owner.ahk`.
