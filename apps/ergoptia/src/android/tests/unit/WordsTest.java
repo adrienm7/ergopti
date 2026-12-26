@@ -320,7 +320,8 @@ public class WordsTest extends Bench {
 		press(1, r);
 		v.tips.get(1).run();
 		Assert.assertTrue(bar(), bar().contains(":bonjour;"));
-		// A short press writes it once the finger leaves.
+		// A short press writes it once the finger leaves; it is drawn again by then.
+		shot(fr, "forget_kept");
 		press(0, r);
 		eq("bonj");
 		press(1, r);

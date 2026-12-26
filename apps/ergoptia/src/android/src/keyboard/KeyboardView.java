@@ -181,6 +181,8 @@ final class KeyboardView extends View {
 	private long shiftAt, altAt;
 	String dead;
 	List<Tip> tips = new ArrayList<Tip>();
+	/** The suggestions in the boxes of the bar: `tips` may have changed since. */
+	private final List<Tip> drawn = new ArrayList<Tip>();
 	boolean listening;
 	private final List<RectF> tipBoxes = new ArrayList<RectF>(),
 		toolBoxes = new ArrayList<RectF>();
@@ -1168,6 +1170,7 @@ final class KeyboardView extends View {
 
 	private void drawBar(Canvas c) {
 		tipBoxes.clear();
+		drawn.clear();
 		toolBoxes.clear();
 		tools.clear();
 		nameBox.setEmpty();
@@ -1292,6 +1295,7 @@ final class KeyboardView extends View {
 				if (!from.isEmpty()) text(c, from, at + fw / 2, r.centerY(), 14 * dp, sw, ink, false);
 				text(c, s, at + fw + lw / 2, r.centerY(), 14 * dp, sw, ink, false);
 				tipBoxes.add(r);
+				drawn.add(e);
 				x = r.right + 5 * dp;
 			}
 		}
@@ -1648,11 +1652,9 @@ final class KeyboardView extends View {
 		hand.postDelayed(repeat, 400);
 	}
 
-	/** What the suggestion under this point writes; null elsewhere. */
+	/** What the suggestion drawn under this point writes, even when others were found since; null elsewhere. */
 	private String offered(float x, float y) {
-		for (int i = 0; i < tipBoxes.size() && i < tips.size(); i++) if (tipBoxes.get(i).contains(x, y)) return tips
-			.get(i)
-			.label;
+		for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) return drawn.get(i).label;
 		return null;
 	}
 
