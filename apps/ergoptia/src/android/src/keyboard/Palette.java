@@ -12,76 +12,22 @@ import android.os.Build;
  */
 final class Palette {
 
-	static final int ACCENT = 0xff6cb6ff,
-		ORANGE = 0xffff7a59,
-		NEUTRAL = 0xff14171a,
+	static final int ACCENT = Shared.Look.ACCENT,
+		ORANGE = Shared.Look.ORANGE,
+		NEUTRAL = Shared.Look.NEUTRAL,
 		WHITE = 0xffffffff,
 		BLACK = 0xff000000;
 	/** Contrast of WCAG AAA for text, and what a small sign or a shape needs. */
-	static final double TEXT = 7,
-		SIGN = 4.5;
+	static final double TEXT = Shared.Look.CONTRAST_TEXT,
+		SIGN = Shared.Look.CONTRAST_SIGN;
 	/** Accents to try, each with its name; any other color can be chosen too. */
-	static final int[] ACCENTS = {
-		ACCENT,
-		ORANGE,
-		0xffffab91,
-		0xffe8a87c,
-		0xffe5b567,
-		0xff8fbf9f,
-		0xff7fb7be,
-		0xffb9a7f0,
-		0xffe6a0b4,
-	};
-	static final String[] ACCENT_NAMES = {
-		"Bleu",
-		"Orange",
-		"Pêche",
-		"Abricot",
-		"Or",
-		"Sauge",
-		"Bleu-vert",
-		"Lavande",
-		"Rose",
-	};
+	static final int[] ACCENTS = Shared.Look.ACCENTS_COLOR;
+	static final String[] ACCENT_NAMES = Shared.Look.ACCENTS_NAME;
 	/** The themes, the first one until the user chooses; the last one needs Android 12. */
-	static final String[] THEMES = {
-		"petrol",
-		"blue",
-		"violet",
-		"rose",
-		"red",
-		"amber",
-		"green",
-		"light",
-		"dark",
-		"system",
-		"custom",
-		"dynamic",
-	};
-	static final String[] THEME_NAMES = {
-		"Pétrole",
-		"Bleu nuit",
-		"Violet",
-		"Rose",
-		"Rouge",
-		"Ambre",
-		"Vert",
-		"Clair",
-		"Sombre",
-		"Système",
-		"Les miennes",
-		"Fond d’écran",
-	};
+	static final String[] THEMES = Shared.Look.THEMES_ID;
+	static final String[] THEME_NAMES = Shared.Look.THEMES_NAME;
 	/** The themes of one hue: that of the keys, then that of the accent, in degrees. */
-	private static final float[][] HUES = {
-		{ 187, 208 },
-		{ 218, 208 },
-		{ 265, 265 },
-		{ 325, 325 },
-		{ 355, 355 },
-		{ 32, 38 },
-		{ 150, 150 },
-	};
+	private static final int[][] HUES = Shared.Look.HUES;
 
 	static String theme(SharedPreferences p) {
 		return p.getString("theme", THEMES[0]);
@@ -149,21 +95,19 @@ final class Palette {
 
 	static final int VIVID = 100,
 		VIVID_LEAST = 20;
+
 	/** Ready-made sets of the user's own colors: background, keys, accent. */
-	static final int[][] SETS = {
-		{ 0xff0d3338, 0xff1f4d53, ORANGE },
-		{ BLACK, 0xff1c1c1e, 0xff8ab4f8 },
-		{ 0xfff7f3ea, WHITE, 0xffb8451f },
-		{ 0xff2b1b3d, 0xff47305f, 0xffffc857 },
-		{ 0xffdcefe3, WHITE, 0xff1b7f4b },
-		{ 0xff3a0d18, 0xff61202f, 0xffffa3b1 },
-		{ 0xff10233f, 0xff20406b, 0xff7fd8ff },
-		{ 0xffffe3ec, WHITE, 0xffc2185b },
-		{ 0xff1a1a1a, 0xff2d2d2d, 0xffffd400 },
-		{ 0xff282a36, 0xff44475a, 0xffbd93f9 },
-		{ 0xff2e3440, 0xff4c566a, 0xff88c0d0 },
-		{ 0xfffdf6e3, 0xffeee8d5, 0xff268bd2 },
-	};
+	static final int[][] SETS = sets();
+
+	private static int[][] sets() {
+		int[][] l = new int[Shared.Look.SETS_BACK.length][];
+		for (int i = 0; i < l.length; i++) l[i] = new int[] {
+			Shared.Look.SETS_BACK[i],
+			Shared.Look.SETS_KEY[i],
+			Shared.Look.SETS_ACCENT[i],
+		};
+		return l;
+	}
 
 	/** The keyboard: background, keys, special keys, and what is written on each. */
 	int vivid;

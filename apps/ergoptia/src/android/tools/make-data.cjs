@@ -23,6 +23,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const COLOR = /^#[0-9a-f]{6}$/;
+/** A color someone cut or wrote another way: it would pass for a text. */
+const NEARLY = /^#[0-9a-f]{3,}$/i;
 
 /** A field name as a Java constant: spareRows gives SPARE_ROWS. */
 const constant = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
@@ -33,6 +35,8 @@ const className = (name) => name.replace(/(?:^|_)([a-z])/g, (_, letter) => lette
 /** The Java type that holds every one of these values. */
 function typeOf(values, where) {
 	const all = values.flat(Infinity);
+	const wrong = all.find((v) => NEARLY.test(v) && !COLOR.test(v));
+	if (wrong) throw new Error(`${where}: ${wrong} is no color of six hexadecimal digits`);
 	if (all.every((v) => typeof v === 'boolean')) return 'boolean';
 	if (all.every((v) => typeof v === 'string'))
 		return all.length > 0 && all.every((v) => COLOR.test(v)) ? 'int' : 'String';

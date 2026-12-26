@@ -24,6 +24,10 @@
 		{
 			"task": "Change the ready-made rows and centers of the phone keyboard",
 			"path": "catalog/common/arrangements.json"
+		},
+		{
+			"task": "Change the colors and the themes of the phone keyboard",
+			"path": "catalog/common/look.json"
 		}
 	]
 }

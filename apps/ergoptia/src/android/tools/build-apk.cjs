@@ -42,7 +42,7 @@ const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
 /** What the phone keyboards share, as the constants of one Java class. */
-const DATA = ['shapes', 'arrangements'].map((name) =>
+const DATA = ['shapes', 'arrangements', 'look'].map((name) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', `${name}.json`)
 );
 const PLATFORM =

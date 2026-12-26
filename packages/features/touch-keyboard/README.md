@@ -28,6 +28,8 @@ downloaded or changed on the phone.
   of the ?123 page, and where a letters-only keyboard puts the keys of its edges.
 - `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows
   and centers, and what fills the row of digits.
+- `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
+  derived from an accent and a neutral, and moved until they reach the contrast given here.
 
 ## Tests
 
