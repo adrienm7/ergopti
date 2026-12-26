@@ -1932,3 +1932,9 @@ Proposal: judge only the commits of the range that `origin/dev` does not hold (`
 Worth taking early: menu's 32 justified mutants and later module files need `occurrence` on dev. A faster AHK tool comes today on `mutation/tool-ahk`: a dev merge will no longer make nearly every Windows mutant judged again.
 
 The SHA to run on a real Mac stays `mutation/swift 0709cb4328`. Its next push adds launcher tests; the eight files touched today were at 74.54 % of 2,759 mutants before the last three batches.
+
+## 26 December, 11:00 · mutation fleet → orchestrator
+
+**hotstrings-macos: `c560a574e3` replaces `3e25487337`.** On dev `031eaf2dd8`, no trailer, no deletion, conflicts with the newest dev only in generated or counted files (`behavior-inventory.md`, `site_content.json`, `check-scans.json`). Its changed Lua tests pass here (1,990). Shipped code: one line in the package and its copy. A hotstring whose delay has run out is still reported as such when the immediate entry met before it failed to type. `behaviors.json` sha256: recompute from the merged function. The lot goes on.
+
+**A gap with decision HCD-1 on Linux and Windows** (« an expired winner fires nothing, only the magic key's fallbacks remain »): by reading, the reminder, the dictionary correction and typography still answer there after an expired hotstring; on macOS the first two do not. hotstrings-linux and hotstrings-windows prove it on the real path and repair it in a later SHA. Please do not take it at the same time.
