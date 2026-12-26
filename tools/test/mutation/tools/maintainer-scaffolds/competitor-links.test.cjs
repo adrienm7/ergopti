@@ -117,15 +117,16 @@ test('every link of a file is asked once, with a redirect followed and a timeout
 
 test('dead links are listed in order with every file citing them, and fail the run', async () => {
 	const files = [
-		...one(`${H}c`, `${H}a`, `${H}b`),
+		...one(`${H}c`, `${H}a`, `${H}b`, `${H}d`),
 		{ dir: 'n', file: { competitors: [{ features: [{ source: `${H}c` }] }] } }
 	];
 	const run = await check({ files, answer: (url) => (url === `${H}b` ? 200 : 404) });
 	assert.deepEqual(run.errors, [
 		`HTTP 404  ${H}a\n    cited by m/competitors.json`,
-		`HTTP 404  ${H}c\n    cited by m/competitors.json, n/competitors.json`
+		`HTTP 404  ${H}c\n    cited by m/competitors.json, n/competitors.json`,
+		`HTTP 404  ${H}d\n    cited by m/competitors.json`
 	]);
-	assert.deepEqual(run.logs, ['1 of 3 competitor links answer']);
+	assert.deepEqual(run.logs, ['1 of 4 competitor links answer']);
 	assert.deepEqual(run.exits, [1]);
 });
 
@@ -169,6 +170,7 @@ test('six requests run at once', async () => {
 test('the timeout is given in seconds and must be a positive number', async () => {
 	const run = await check({ argv: ['--timeout=2.5'] });
 	assert.deepEqual(run.timeouts, [2500]);
+	assert.deepEqual((await check({ argv: ['--timeout=0.5'] })).timeouts, [500]);
 	for (const flag of ['--timeout=0', '--timeout=-1', '--timeout=soon', '--timeout=Infinity']) {
 		const bad = await check({ argv: [flag] });
 		assert.deepEqual(bad.errors, [
