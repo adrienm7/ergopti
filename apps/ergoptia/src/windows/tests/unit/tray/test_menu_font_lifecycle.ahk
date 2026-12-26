@@ -217,7 +217,9 @@ _TMFL_FontHandles() {
 	AssertEqual(2, NumGet(LogFont, 23, "uchar"), "a symbol font")
 	Second := _TrayMenuFont_Handle("Courier New")
 	AssertTrue(Second != First)
-	AssertEqual(0, DllCall("gdi32\GetObjectType", "ptr", First, "uint"), "the replaced font is deleted")
+	; Asked to describe itself: Windows reads the type in the handle alone, deleted or not.
+	AssertEqual(0, DllCall("gdi32\GetObjectW", "ptr", First, "int", LogFont.Size, "ptr", LogFont, "int"),
+		"the replaced font is deleted")
 	AssertEqual(Check, _TrayMenuFont.CheckFont)
 }
 Test("tray menu font: a family's font is kept until another replaces it",
