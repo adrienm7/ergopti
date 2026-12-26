@@ -1,13 +1,125 @@
 file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/engine/capsword_auto_off.lua	31	survived	string	"capsword"	""
 {keyboard.package}/src/macos/engine/capsword_auto_off.lua	51	survived	condition	platform == PLATFORM	true
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	51	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	53	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	62	survived	condition	on_this_platform(entry)	true
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	64	survived	statement	assert(#kinds > 0, "the manifest declares no macOS kind in " .. section)	do end
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	64	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	64	survived	number	0	1
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	64	survived	string	"the manifest declares no macOS kind in "	""
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	81	survived	condition	type(value) ~= "table"	true
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	81	survived	string	"table"	""
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	130	survived	condition	type(state) ~= "table"	false
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	130	survived	return	nil, "invalid_settings"	nil
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	130	survived	string	"invalid_settings"	""
 {keyboard.package}/src/macos/engine/capsword_auto_off.lua	139	survived	string	"the manifest CapsWord defaults do not compile"	""
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	150	survived	condition	observer ~= nil and type(observer) ~= "function"	false
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	150	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	151	survived	statement	Logger.error(LOG, "CapsWord policy observer must be a function or nil.")	do end
 {keyboard.package}/src/macos/engine/capsword_auto_off.lua	152	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	155	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	172	survived	condition	policy.pointer[kind]	true
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	172	survived	condition	policy.pointer[kind]	false
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	172	survived	assignment	enabled[#enabled + 1] = kind	do end
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	172	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	172	survived	number	1	2
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	176	survived	condition	policy.key_kinds[kind]	true
 {keyboard.package}/src/macos/engine/capsword_auto_off.lua	176	survived	condition	policy.key_kinds[kind]	false
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	176	survived	assignment	enabled_keys[#enabled_keys + 1] = kind	do end
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	176	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	176	survived	number	1	2
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	178	survived	statement	Logger.debug(LOG, "CapsWord auto-off: delay=%ss, delimiters=[%s], keys=[%s], pointer=[%s].", tostring(state[M.IDLE_KEY]), table.concat(state[M.TERMINATORS_KEY], ","), table.concat(enabled_keys, ","), table.concat(enabled, ","))	do end
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	183	survived	condition	not ok	true
 {keyboard.package}/src/macos/engine/capsword_auto_off.lua	183	survived	condition	not ok	false
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	183	survived	negation	not	
+{keyboard.package}/src/macos/engine/capsword_auto_off.lua	183	survived	statement	Logger.error(LOG, "CapsWord policy observer raised: %s.", tostring(err))	do end
+{keyboard.package}/src/macos/engine/capsword_output.lua	17	survived	string	"capsword"	""
+{keyboard.package}/src/macos/engine/capsword_output.lua	26	survived	condition	observer ~= nil and type(observer) ~= "function"	false
+{keyboard.package}/src/macos/engine/capsword_output.lua	26	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/capsword_output.lua	27	survived	statement	Logger.error(LOG, "CapsWord output observer must be a function or nil.")	do end
+{keyboard.package}/src/macos/engine/capsword_output.lua	28	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/capsword_output.lua	31	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/capsword_output.lua	37	survived	condition	_observer == nil or type(text) ~= "string" or text == ""	false
 {keyboard.package}/src/macos/engine/capsword_output.lua	37	survived	logic	or	and
+{keyboard.package}/src/macos/engine/capsword_output.lua	37	survived	logic	or	and
+{keyboard.package}/src/macos/engine/capsword_output.lua	37	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/capsword_output.lua	39	survived	condition	not ok	true
+{keyboard.package}/src/macos/engine/capsword_output.lua	39	survived	condition	not ok	false
+{keyboard.package}/src/macos/engine/capsword_output.lua	39	survived	negation	not	
+{keyboard.package}/src/macos/engine/capsword_output.lua	39	survived	statement	Logger.error(LOG, "CapsWord output observer raised: %s.", tostring(err))	do end
+{keyboard.package}/src/macos/engine/capsword_reports.lua	24	survived	string	"ctrl"	""
+{keyboard.package}/src/macos/engine/capsword_reports.lua	24	survived	string	"alt"	""
+{keyboard.package}/src/macos/engine/capsword_reports.lua	24	survived	string	"shift"	""
+{keyboard.package}/src/macos/engine/capsword_reports.lua	30	survived	logic	and	or
+{keyboard.package}/src/macos/engine/capsword_reports.lua	37	survived	condition	type(watchers) ~= "table" or not M.running()	false
+{keyboard.package}/src/macos/engine/capsword_reports.lua	37	survived	logic	or	and
+{keyboard.package}/src/macos/engine/capsword_reports.lua	46	survived	string	"action "	""
+{keyboard.package}/src/macos/engine/capsword_reports.lua	60	survived	string	"shortcut"	""
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	number	0x0300	769
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	number	0x036F	880
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	number	0x1AB0	6833
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	7	survived	number	0x1AFF	6912
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	logic	or	and
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	number	0x1DC0	7617
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	number	0x1DFF	7680
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	logic	or	and
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	number	0x20D0	8401
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	8	survived	number	0x20FF	8448
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	logic	or	and
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	number	0xFE20	65057
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	number	0xFE2F	65072
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	number	0xFE00	65025
+{keyboard.package}/src/macos/engine/composed_text.lua	9	survived	number	0xFE0F	65040
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	number	0xE0100	917761
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	comparison	<=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	number	0xE01EF	918000
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	number	0x1F3FB	127996
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	10	survived	number	0x1F3FF	128000
+{keyboard.package}/src/macos/engine/composed_text.lua	11	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	11	survived	number	0xE0020	917537
+{keyboard.package}/src/macos/engine/composed_text.lua	11	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	11	survived	comparison	<=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	11	survived	number	0xE007F	917632
 {keyboard.package}/src/macos/engine/composed_text.lua	17	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/composed_text.lua	20	survived	condition	previous == nil	false
+{keyboard.package}/src/macos/engine/composed_text.lua	21	survived	assignment	joined = false	do end
+{keyboard.package}/src/macos/engine/composed_text.lua	24	survived	condition	code == 0x0A and previous == 0x0D	false
+{keyboard.package}/src/macos/engine/composed_text.lua	24	survived	number	0x0A	11
+{keyboard.package}/src/macos/engine/composed_text.lua	24	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/composed_text.lua	24	survived	number	0x0D	14
+{keyboard.package}/src/macos/engine/composed_text.lua	25	survived	assignment	joined = true	do end
+{keyboard.package}/src/macos/engine/composed_text.lua	25	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/composed_text.lua	26	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	26	survived	number	0x1F1E6	127463
+{keyboard.package}/src/macos/engine/composed_text.lua	26	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	26	survived	number	0x1F1FF	127488
+{keyboard.package}/src/macos/engine/composed_text.lua	29	survived	comparison	>=	>
+{keyboard.package}/src/macos/engine/composed_text.lua	29	survived	number	0x1F1E6	127463
+{keyboard.package}/src/macos/engine/composed_text.lua	29	survived	comparison	<=	<
+{keyboard.package}/src/macos/engine/composed_text.lua	29	survived	number	0x1F1FF	127488
+{keyboard.package}/src/macos/engine/composed_text.lua	31	survived	condition	not joined	true
+{keyboard.package}/src/macos/engine/composed_text.lua	31	survived	condition	not joined	false
 {keyboard.package}/src/macos/engine/composed_text.lua	31	survived	negation	not	
+{keyboard.package}/src/macos/engine/composed_text.lua	32	survived	assignment	regional_open = false	do end
+{keyboard.package}/src/macos/engine/composed_text.lua	48	survived	condition	not text:find("[\128-\255\r]")	false
+{keyboard.package}/src/macos/engine/composed_text.lua	48	survived	string	"[\128-\255\r]"	""
+{keyboard.package}/src/macos/engine/composed_text.lua	48	survived	comparison	>	>=
 {keyboard.package}/src/macos/engine/init.lua	113	survived	string	"../data/"	""
 {keyboard.package}/src/macos/engine/init.lua	142	survived	assignment	M.DEFAULT_SIMULTANEOUS_THRESHOLD_MS = Defaults.simultaneous_threshold_ms	do end
 {keyboard.package}/src/macos/engine/init.lua	190	survived	boolean	false	true
@@ -534,9 +646,41 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/engine/init.lua	7832	survived	assignment	lease_detail = "revocation-rejected"	do end
 {keyboard.package}/src/macos/engine/init.lua	7867	survived	string	"revocation-rejected"	""
 {keyboard.package}/src/macos/engine/init.lua	7877	survived	string	"hammerspoon_stop"	""
+{keyboard.package}/src/macos/engine/keys/capslock_chord_evidence.lua	19	survived	number	0	1
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	51	survived	string	"karabiner.nav_layer"	""
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	62	survived	string	"k"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	64	survived	string	"load_user_file"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	64	survived	string	"new_context"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	64	survived	string	"load"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	70	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	71	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	71	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	72	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	73	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	73	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	73	survived	logic	or	and
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	74	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	74	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	75	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	76	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	77	survived	condition	type(port) ~= "function" or Layers[name] ~= port	false
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	77	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	77	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	142	survived	string	"ctrl"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	142	survived	string	"alt"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	142	survived	string	"shift"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	142	survived	string	"fn"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	160	survived	condition	type(entry) ~= "table"	false
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	160	survived	string	"nav_layer: "	""
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	160	survived	string	" is not in the physical-key registry"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	160	survived	number	3	4
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	166	survived	condition	type(source) == "table"	true
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	171	survived	statement	error("nav_layer: Karabiner cannot take or send " .. tostring(code), 3)	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	171	survived	string	"nav_layer: Karabiner cannot take or send "	""
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	171	survived	number	3	4
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	190	survived	condition	event.key_code ~= nil	true
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	194	survived	condition	not name	false
+{keyboard.package}/src/macos/engine/layers/nav_layer.lua	194	survived	statement	error("nav_layer: Karabiner cannot send the " .. tostring(mod) .. " modifier", 3)	do end
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	195	survived	string	"fn"	""
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	199	survived	comparison	>	>=
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	270	survived	string	"repeat_count:"	""
@@ -576,31 +720,177 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	780	survived	logic	and	or
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	817	survived	logic	and	or
 {keyboard.package}/src/macos/engine/layers/nav_layer.lua	840	survived	statement	Logger.error(LOG, "%s refused: the recommended navigation layer cannot be imported (%s).", tostring(label), tostring(layer_err))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	36	survived	string	"keymap.nav_layer_save"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	63	survived	condition	not ok	true
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	63	survived	condition	not ok	false
 {keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	63	survived	negation	not	
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	64	survived	statement	Logger.error(LOG, "The layer's wheel bindings could not be applied: %s.", tostring(committed))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	65	survived	condition	committed ~= true	true
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	65	survived	condition	committed ~= true	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	65	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	65	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	66	survived	statement	Logger.warn(LOG, "The layer's wheel bindings are saved; the scroll wheel takes them at the next save or resume.")	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	76	survived	statement	Logger.warn(LOG, "The edited navigation layer is saved but not deployed yet: %s.", tostring(reason))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	79	survived	condition	not sent	true
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	79	survived	condition	not sent	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	79	survived	negation	not	
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	80	survived	statement	Logger.error(LOG, "The late regeneration failure could not be notified: %s.", tostring(notify_err))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	84	survived	condition	not ok	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	85	survived	statement	Logger.error(LOG, "The Karabiner regeneration request raised: %s.", tostring(accepted))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	86	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	112	survived	statement	Logger.warn(LOG, "Refused: %s (%s) — %s.", tostring(err.code), table.concat({ tostring(err.layer or ""), tostring(err.section or ""), tostring(err.key or "") }, "."), tostring(err.detail))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	113	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	113	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	113	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	116	survived	statement	Logger.error(LOG, "The navigation layer was not saved to '%s'.", tostring(result.path))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	119	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	119	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	120	survived	condition	not opts.current()	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	121	survived	statement	Logger.warn(LOG, "The layer was saved, but its editor destination changed before application.")	do end
 {keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	122	survived	return	stale	nil
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	125	survived	condition	not opts.current()	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	125	survived	return	stale	nil
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	127	survived	condition	not opts.current()	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	127	survived	return	stale	nil
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	128	survived	condition	applied	true
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	128	survived	condition	applied	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	129	survived	statement	Logger.success(LOG, "Navigation layer saved to '%s'; the Karabiner rules are regenerating.", result.path)	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	131	survived	statement	Logger.error(LOG, "Navigation layer saved to '%s' but its regeneration was refused.", result.path)	do end
 {keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	141	survived	string	"macos_"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	142	survived	condition	type(override) == "table" and override[field] ~= nil	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	142	survived	string	"table"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	142	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	142	survived	return	override[field]	nil
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	160	survived	condition	code	true
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	164	survived	statement	Logger.debug(LOG, "The layer key '%s' is not on the registry's board.", tostring(key.id))	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	168	survived	statement	table.sort(codes)	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	178	survived	condition	type(karabiner) ~= "table" or type(karabiner.get_hold_action) ~= "function"	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	178	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	179	survived	statement	error("the remap facade is unavailable", 0)	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	179	survived	string	"the remap facade is unavailable"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	179	survived	number	0	1
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	197	survived	statement	Logger.start(LOG, "Applying the navigation layer from the layout editor…")	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	200	survived	statement	Logger.error(LOG, "The navigation layer was not applied: %s.", detail)	do end
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	201	survived	boolean	false	true
 {keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	204	survived	string	"the remap facade is unavailable"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	207	survived	condition	not ok_ctx	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	207	survived	return	refused("the layer data could not be read: " .. tostring(ctx))	nil
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	207	survived	string	"the layer data could not be read: "	""
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	210	survived	condition	not dir_ok or type(config_dir) ~= "string" or config_dir == ""	false
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	210	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	210	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	210	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	211	survived	return	refused("the configuration folder is unknown")	nil
 {keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	211	survived	string	"the configuration folder is unknown"	""
+{keyboard.package}/src/macos/engine/layers/nav_layer_save.lua	217	survived	logic	and	or
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	17	survived	string	"k"	""
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	32	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	33	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	35	survived	boolean	false	true
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	36	survived	condition	status ~= "ok"	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	36	survived	return	false, "navigation-layer-source-unreadable: " .. tostring(detail or status)	nil
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	36	survived	string	"navigation-layer-source-unreadable: "	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	36	survived	logic	or	and
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	37	survived	condition	content ~= record.content	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	37	survived	return	false, "navigation-layer-source-changed"	nil
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	37	survived	string	"navigation-layer-source-changed"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	43	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	43	survived	string	"absent"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	43	survived	string	"ok"	""
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	44	survived	string	"navigation-layer-removal-refused"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	47	survived	string	"navigation-layer-removal-unverified: "	""
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	47	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	57	survived	condition	settled ~= true	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	57	survived	return	false, settle_err	nil
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	57	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	60	survived	string	"navigation-layer-restoration-cleanup-pending"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	61	survived	condition	published == true	true
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	61	survived	condition	published == true	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	61	survived	comparison	==	~=
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	61	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	64	survived	assignment	record.restoration_receipt = nil	do end
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	67	survived	string	"navigation-layer-restoration-target-unverified"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	69	survived	assignment	record.restoration_receipt = nil	do end
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	72	survived	condition	status == "ok" and content == record.content	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	72	survived	comparison	==	~=
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	72	survived	string	"ok"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	72	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	73	survived	condition	status ~= "absent"	false
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	74	survived	return	false, "navigation-layer-restore-conflict: " .. tostring(detail or status)	nil
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	74	survived	string	"navigation-layer-restore-conflict: "	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	74	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	78	survived	condition	type(retry_cleanup) == "function"	true
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	88	survived	string	"navigation-layer-import-already-prepared"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	92	survived	string	"nav-layer-import-failed"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	100	survived	condition	not record	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	100	survived	boolean	true	false
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	106	survived	condition	record.status == require("layouts.engine.layers.preset").IMPORTED	true
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	121	survived	return	nil, "invalid-navigation-layer-receipt"	nil
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	121	survived	string	"invalid-navigation-layer-receipt"	""
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	122	survived	boolean	false	true
 {keyboard.package}/src/macos/engine/layers/scope_layer.lua	132	survived	condition	not removed	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	138	survived	condition	record.status == require("layouts.engine.layers.preset").IMPORTED	true
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	138	survived	condition	record.status == require("layouts.engine.layers.preset").IMPORTED	false
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	138	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/layers/scope_layer.lua	139	survived	statement	require("keyboard.engine.layers.nav_layer").reconcile_wheel("Remap scope inverse")	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	53	survived	condition	_catalogue	false
 {keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	56	survived	condition	not handle	false
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	56	survived	statement	error("script chords: cannot read " .. tostring(path))	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	56	survived	string	"script chords: cannot read "	""
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	63	survived	condition	not ok or type(decoded) ~= "table"	false
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	63	survived	logic	or	and
 {keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	64	survived	statement	error("script chords: " .. tostring(path) .. " is malformed")	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	64	survived	string	"script chords: "	""
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	64	survived	string	" is malformed"	""
 {keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	101	survived	statement	assert(type(chords_on) == "boolean", "script chords: the switch default must be a boolean")	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_catalogue.lua	101	survived	string	"script chords: the switch default must be a boolean"	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	87	survived	statement	assert(type(chords) == "table" and type(chords.normal) == "table" and type(chords.paused) == "table", "script chord rules need a plan with normal and paused slots")	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	87	survived	logic	and	or
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	87	survived	logic	and	or
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	88	survived	string	"script chord rules need a plan with normal and paused slots"	""
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	122	survived	condition	extra	true
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	136	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	137	survived	statement	assert(type(code) == "number", "script chord rules: no sentinel for " .. slot.id)	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	137	survived	string	"script chord rules: no sentinel for "	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	156	survived	statement	assert(type(holder_var) == "string" and holder_var ~= "", "script chord rules need the holder variable")	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	156	survived	logic	and	or
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	156	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	156	survived	string	"script chord rules need the holder variable"	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	224	survived	condition	_sequence_keys	false
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	229	survived	condition	not handle	false
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	229	survived	statement	error("script chord rules: cannot read " .. tostring(path))	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	229	survived	string	"script chord rules: cannot read "	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	232	survived	condition	not read_ok or type(raw) ~= "string" or not close_ok or closed ~= true	false
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	232	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	232	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	232	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	233	survived	statement	error("script chord rules: cannot complete read of " .. tostring(path))	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	233	survived	string	"script chord rules: cannot complete read of "	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	236	survived	condition	not ok or type(registry) ~= "table" or type(registry.keys) ~= "table"	false
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	236	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	236	survived	logic	or	and
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	237	survived	statement	error("script chord rules: " .. tostring(path) .. " is malformed")	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	237	survived	string	"script chord rules: "	""
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	237	survived	string	" is malformed"	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	244	survived	string	"undefined"	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	244	survived	string	"^[a-z0-9_]+$"	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	245	survived	string	"fn"	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	246	survived	assignment	seen[code] = true	do end
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	246	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	251	survived	statement	assert(#keys > 0, "script chord rules: the physical-key registry names no Karabiner key")	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	251	survived	comparison	>	>=
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	251	survived	number	0	1
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	251	survived	string	"script chord rules: the physical-key registry names no Karabiner key"	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	252	survived	assignment	_sequence_keys = keys	do end
 {keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	276	survived	logic	and	or
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	278	survived	statement	error("script chord rules: no event raises " .. holder_var)	do end
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	278	survived	string	"script chord rules: no event raises "	""
+{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua	326	survived	return	rules	nil
+{keyboard.package}/src/macos/engine/network_download.lua	32	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/network_download.lua	33	survived	statement	phase.push("\n")	do end
 {keyboard.package}/src/macos/engine/network_download.lua	33	survived	string	"\n"	""
+{keyboard.package}/src/macos/engine/network_download.lua	37	survived	string	")"	""
+{keyboard.package}/src/macos/engine/network_download.lua	47	survived	statement	assert(type(curl_args) == "table", "a remap download needs its curl arguments")	do end
+{keyboard.package}/src/macos/engine/network_download.lua	47	survived	string	"a remap download needs its curl arguments"	""
+{keyboard.package}/src/macos/engine/network_download.lua	50	survived	condition	not prelude	false
+{keyboard.package}/src/macos/engine/network_download.lua	50	survived	return	nil, tostring(err)	nil

@@ -4,22 +4,22 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Work to do
 
-State at 15:08 UTC: 1,425 of 11,399 mutants judged (13 %), score 57.5 % on those, 605 survivors, 0 of them reached by no test. A file marked « N of M » is partly measured (an even sample, plus what a full run reached); « not measured » has no verdict at all. Run the file again before writing against it: only `keyboard-macos-engine.survivors.tsv` lists the survivors known so far.
+State at 16:23 UTC: 2,430 of 11,399 mutants judged (21 %), score 63.2 % on those, 895 survivors, 0 of them reached by no test. A file marked « N of M » is partly measured (an even 1/8 sample, plus what full runs reached), « all » is complete. « not measured » has no verdict at all. Run the file again before writing against it: only `keyboard-macos-engine.survivors.tsv` lists the survivors known so far.
 
-| File                                | Measured       |   Score | Survivors | No test reaches |
-| ----------------------------------- | -------------- | ------: | --------: | --------------: |
-| `init.lua`                          | 1,172 of 9,370 |  55.1 % |       526 |               0 |
-| `layers/nav_layer.lua`              | 128 of 1,020   |  67.2 % |        42 |               0 |
-| `layers/script_chord_rules.lua`     | 31 of 252      |  74.2 % |         8 |               0 |
-| `layers/scope_layer.lua`            | 25 of 193      |  56.0 % |        11 |               0 |
-| `layers/nav_layer_save.lua`         | 18 of 149      |  72.2 % |         5 |               0 |
-| `composed_text.lua`                 | 18 of 148      |  88.9 % |         2 |               0 |
-| `capsword_auto_off.lua`             | 12 of 95       |  50.0 % |         6 |               0 |
-| `layers/script_chord_catalogue.lua` | 7 of 59        |  57.1 % |         3 |               0 |
-| `capsword_reports.lua`              | 6 of 44        | 100.0 % |         0 |               0 |
-| `network_download.lua`              | 4 of 31        |  75.0 % |         1 |               0 |
-| `capsword_output.lua`               | 3 of 25        |  66.7 % |         1 |               0 |
-| `keys/capslock_chord_evidence.lua`  | 1 of 13        | 100.0 % |         0 |               0 |
+| File                                | Measured       |  Score | Survivors | No test reaches |
+| ----------------------------------- | -------------- | -----: | --------: | --------------: |
+| `init.lua`                          | 1,172 of 9,370 | 55.1 % |       526 |               0 |
+| `layers/nav_layer.lua`              | 249 of 1,020   | 70.7 % |        73 |               0 |
+| `layers/script_chord_rules.lua`     | all            | 83.3 % |        42 |               0 |
+| `layers/scope_layer.lua`            | all            | 74.1 % |        50 |               0 |
+| `layers/nav_layer_save.lua`         | all            | 57.7 % |        63 |               0 |
+| `composed_text.lua`                 | all            | 56.8 % |        64 |               0 |
+| `capsword_auto_off.lua`             | all            | 63.2 % |        35 |               0 |
+| `layers/script_chord_catalogue.lua` | all            | 81.4 % |        11 |               0 |
+| `capsword_reports.lua`              | all            | 81.8 % |         8 |               0 |
+| `network_download.lua`              | all            | 74.2 % |         8 |               0 |
+| `capsword_output.lua`               | all            | 44.0 % |        14 |               0 |
+| `keys/capslock_chord_evidence.lua`  | all            | 92.3 % |         1 |               0 |
 
 ### How it was measured
 
@@ -32,15 +32,17 @@ State at 15:08 UTC: 1,425 of 11,399 mutants judged (13 %), score 57.5 % on those
 ### Where the survivors are
 
 - `init.lua`: `M.set_enabled` 46, `M.regenerate` 42, `(file top)` 37, `M.init` 25, `probe_guardian_for_recovery` 18, `activate_lease_generation` 16, `perform_settled_layout_refresh` 15, `start_lease_bound_inputs` 11, `run_lease_recovery_attempt` 11, `apply_bulk_settings_transaction` 10
-- `layers/nav_layer.lua`: `project_configured_inputs` 14, `M.load` 5, `manipulators_for` 3, `keystroke_events` 2, `resolution_label` 2, `M.build_rule` 2, `error_where` 2, `(file top)` 1, `source_ports_current` 1, `karabiner_event` 1
-- `layers/script_chord_rules.lua`: `sequence_keys` 5, `M.plan_or_default` 1, `froms_of` 1, `holder_index` 1
-- `layers/scope_layer.lua`: `remove` 5, `replace` 3, `(file top)` 1, `M.import` 1, `M.inverse` 1
-- `layers/nav_layer_save.lua`: `M.apply_text` 2, `reconcile_wheel` 1, `M.save` 1, `M.iso_field` 1
-- `composed_text.lua`: `scan` 2
-- `capsword_auto_off.lua`: `(file top)` 2, `M.apply_state` 2, `on_this_platform` 1, `M.set_observer` 1
-- `layers/script_chord_catalogue.lua`: `M.get` 2, `M.defaults` 1
-- `network_download.lua`: `M.describe_failure` 1
-- `capsword_output.lua`: `M.report` 1
+- `layers/nav_layer.lua`: `source_ports_current` 14, `project_configured_inputs` 14, `(file top)` 9, `karabiner_event` 8, `keystroke_events` 5, `M.load` 5, `manipulators_for` 3, `resolution_label` 2, `M.build_rule` 2, `error_where` 2
+- `layers/script_chord_rules.lua`: `sequence_keys` 26, `M.plan_or_default` 4, `M.sequence_var` 4, `sentinel_of` 3, `holder_index` 3, `froms_of` 1, `M.apply_sequence` 1
+- `layers/scope_layer.lua`: `replace` 20, `remove` 16, `M.inverse` 8, `M.import` 5, `(file top)` 1
+- `layers/nav_layer_save.lua`: `M.save` 18, `M.apply_text` 14, `reconcile_wheel` 9, `request_regeneration` 8, `M.iso_field` 5, `M.studio_nav` 5, `M.layer_keys` 3, `(file top)` 1
+- `composed_text.lua`: `joins_previous` 40, `scan` 21, `M.last_start` 3
+- `capsword_auto_off.lua`: `M.apply_state` 15, `declared_kinds` 5, `M.set_observer` 5, `on_this_platform` 3, `compile_state` 3, `(file top)` 2, `copy_value` 2
+- `layers/script_chord_catalogue.lua`: `M.get` 9, `M.defaults` 2
+- `capsword_reports.lua`: `(file top)` 3, `judge` 2, `M.running` 1, `M.action` 1, `M.chord` 1
+- `network_download.lua`: `M.describe_failure` 4, `M.command` 4
+- `capsword_output.lua`: `M.report` 8, `M.set_observer` 5, `(file top)` 1
+- `keys/capslock_chord_evidence.lua`: `(file top)` 1
 
 ### Tasks
 
