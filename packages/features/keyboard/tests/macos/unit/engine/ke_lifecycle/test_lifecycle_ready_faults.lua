@@ -169,7 +169,9 @@ helpers.describe("A failed ready banner is retried", function()
 			helpers.assert_eq(#ctx.banners, 1)
 		end)
 	end)
+end)
 
+helpers.describe("A failed ready banner outlives a failed retry", function()
 	helpers.it("again and again while the boot setting cannot be read", function()
 		for _, case in ipairs({
 			{ function(lifecycle, ctx)
@@ -279,18 +281,18 @@ helpers.describe("A timer that cannot be stopped is kept for the next stop", fun
 	end)
 end)
 
-helpers.describe("A delay timer refused that fires all the same", function()
-	--- Sends the banner without a delay; callback 1 stays able to fire.
-	--- @param run function fn(lifecycle, ctx).
-	local function with_stray(run)
-		Fixture.with_lifecycle({}, function(lifecycle, ctx)
-			ctx.creation[1] = REFUSALS[2][1]
-			lifecycle.notify_ready()
-			helpers.assert_eq(#ctx.banners, 1)
-			run(lifecycle, ctx)
-		end)
-	end
+--- Sends the banner without a delay; callback 1 stays able to fire.
+--- @param run function fn(lifecycle, ctx).
+local function with_stray(run)
+	Fixture.with_lifecycle({}, function(lifecycle, ctx)
+		ctx.creation[1] = REFUSALS[2][1]
+		lifecycle.notify_ready()
+		helpers.assert_eq(#ctx.banners, 1)
+		run(lifecycle, ctx)
+	end)
+end
 
+helpers.describe("A delay timer refused that fires all the same", function()
 	helpers.it("does nothing once the module stopped or a newer request was made", function()
 		with_stray(function(lifecycle, ctx)
 			ctx.now = 200
@@ -334,8 +336,10 @@ helpers.describe("A delay timer refused that fires all the same", function()
 				"one line for each firing, none for a flush")
 		end)
 	end)
+end)
 
-	helpers.it("replaces the cooldown retry already armed, by its role", function()
+helpers.describe("A delay timer that fires twice replaces the armed retry", function()
+	helpers.it("of a cooldown, named by its role", function()
 		with_stray(function(lifecycle, ctx)
 			ctx.now = 101
 			ctx.fire(1)
@@ -352,7 +356,7 @@ helpers.describe("A delay timer refused that fires all the same", function()
 		end)
 	end)
 
-	helpers.it("replaces the retry of a failed banner, by its role", function()
+	helpers.it("with that of a failed banner, named by its role", function()
 		with_stray(function(lifecycle, ctx)
 			ctx.now = 101
 			ctx.fire(1)
