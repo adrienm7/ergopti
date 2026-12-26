@@ -51,7 +51,6 @@ local PrivateWindow = require("metrics.engine.view.private_window")
 local SharedMetrics    = require("metrics.engine.metrics")
 local Utils            = require("metrics.engine.utils")
 local TokenEncoding    = require("metrics.engine.privacy.token_encoding")
-local WPM_RING_CAPACITY = SharedMetrics.DEFAULT_WPM_RING_CAPACITY
 local MAX_TYPING_INTERVAL_MS = Timings.ms("keystats", "max_keystroke_delay_ms")
 -- The WPM readouts' live speed and last source, the same tracker macOS reads.
 -- Counted here because every character that reaches the page passes here —
@@ -153,7 +152,7 @@ local BACKSPACE_MARKER = "[BS]"
 -- =========================================
 -- =========================================
 
--- Per-app accumulators: { [appId] = { keystroke_count, wpm_ring, char_window, ngrams } }
+-- Per-app accumulators: { [appId] = { keystroke_count, ngrams } }
 local _app_stats = {}
 
 -- Foreground application accounting is independent of keystroke collection so
@@ -502,8 +501,6 @@ end
 local function new_app_stats(timestamp_ms)
 	return {
 		keystroke_count = 0,
-		wpm_ring         = {},
-		char_window      = {},
 		ngrams           = {},
 		first_seen       = timestamp_ms,
 		typing_time_ms   = 0,
@@ -1016,8 +1013,6 @@ record_app_key = function(app_id, ch, timestamp_ms, clock)
 			app.ngrams[token] = (app.ngrams[token] or 0) + 1
 		end
 	end
-	live.wpm_ring[#live.wpm_ring + 1] = timestamp_ms
-	while #live.wpm_ring > WPM_RING_CAPACITY do table.remove(live.wpm_ring, 1) end
 end
 
 --- Records one app key while retaining its capture date independently of flush.
@@ -3365,9 +3360,7 @@ local function dispatch_flush(periodic)
 	-- Media left out of this flush (no media store yet) stays pending.
 	if #payload.raw.media > 0 then _pending_media_events = {} end
 	if _maintenance.request and _maintenance.request.tombstone then _maintenance.tombstone_only(snapshot) end
-	state.constructing = true
 	local called, operation = pcall(SqliteWriter.start_flush, _device_id, payload)
-	state.constructing = false
 	if not called then
 		Logger.error(LOG, "SQLite dispatch raised; uncertain ownership and source remain retained.")
 		return false
