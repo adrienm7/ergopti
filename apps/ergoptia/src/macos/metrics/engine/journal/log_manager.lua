@@ -2410,7 +2410,7 @@ local function _answer_purge(db, request, settled, erased)
 	if found then
 		if not erased then return _finish_maintenance(request, false, nil, "recorded") end
 		-- The store is purged: the page drops its data even when a copy of it
-		-- stays for the next start to remove, and says so.
+		-- stays until it can be removed, and says so.
 		return _finish_maintenance(request, true, nil, request.copy_stays and "held" or nil)
 	end
 	-- A tombstone still waiting for the disk is applied by a later pass

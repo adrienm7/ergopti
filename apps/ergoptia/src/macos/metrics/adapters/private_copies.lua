@@ -10,8 +10,9 @@
 --- FEATURES & RATIONALE:
 --- 1. One owner: a purge removes them all at once, whether or not the page that
 ---    asked for it is still open, and a start removes what a kill left behind.
---- 2. A purge that cannot remove a file leaves a marker beside the store; the
----    next start removes it, so purged data is not painted again.
+--- 2. A purge that cannot remove a file tries it again while the metrics run, and
+---    leaves a marker beside the store: the next start removes it, so purged data
+---    is not painted again.
 --- 3. A build that read the store before a purge may not save its result, and
 ---    nothing is saved while the metrics are off.
 --- ==============================================================================
@@ -30,6 +31,9 @@ local Admission = require("metrics.engine.save_admission")
 
 --- db.sqlite of the store opened in this session, or nil.
 local _store = nil
+
+--- What the last purge could not remove: functions answering whether it is gone.
+local _held = {}
 
 
 
@@ -108,14 +112,20 @@ local function remove_staging(target)
 	return removed and (listed or hs.fs.attributes(directory, "mode") ~= "directory")
 end
 
---- Removes what a killed process left half written. The process that wrote
---- them is gone: only one instance runs.
 --- @return boolean removed
-function M.remove_leftovers()
+local function remove_half_written()
 	local removed = remove_path(M.typing_path() .. ".partial")
 	if _store ~= nil then
 		removed = remove_staging(require("metrics.engine.view.studio_ngrams").snapshot_path(_store)) and removed
 	end
+	return removed
+end
+
+--- Removes what a killed process left half written. The process that wrote
+--- them is gone: only one instance runs.
+--- @return boolean removed
+function M.remove_leftovers()
+	local removed = remove_half_written()
 	if not removed then Logger.error(LOG, "A half-written copy of the typing history could not be removed.") end
 	return removed
 end
@@ -123,15 +133,20 @@ end
 --- Removes every copy of the history a purge just made stale.
 --- @param store_path string db.sqlite.
 --- @param kept table Paths of kept copies of an older cache.
---- @return boolean removed False when a file remains; the next start retries.
+--- @return boolean removed False when a file remains; retry_purged() and the next
+---   start try it again.
 function M.forget_purged(store_path, kept)
 	Admission.note_purge()
-	_store = store_path
-	local removed = M.remove_leftovers()
-	for _, path in ipairs({ M.typing_path(), M.apps_path(), table.unpack(kept) }) do
-		removed = remove_path(path) and removed
+	_store, _held = store_path, {}
+	local function attempt(remove)
+		if not remove() then _held[#_held + 1] = remove end
 	end
-	removed = require("metrics.engine.studio_snapshot").retire(store_path) and removed
+	attempt(remove_half_written)
+	for _, path in ipairs({ M.typing_path(), M.apps_path(), table.unpack(kept) }) do
+		attempt(function() return remove_path(path) end)
+	end
+	attempt(function() return require("metrics.engine.studio_snapshot").retire(store_path) end)
+	local removed = #_held == 0
 	local marker = store_path and store_path .. PENDING_SUFFIX
 	if removed then
 		if marker then remove_path(marker) end
@@ -139,11 +154,25 @@ function M.forget_purged(store_path, kept)
 		local opened, file = pcall(io.open, marker, "w")
 		if opened and file then file:close()
 		else Logger.error(LOG, "The pending removal of the purged copies could not be recorded.") end
-		Logger.error(LOG, "A copy of the purged history could not be removed; the next start retries.")
+		Logger.error(LOG, "A copy of the purged history could not be removed yet; it is tried again.")
 	else
 		Logger.error(LOG, "A copy of the purged history could not be removed.")
 	end
 	return removed
+end
+
+--- Tries again what the last purge could not remove, and nothing saved since.
+--- Cheap when nothing is left.
+function M.retry_purged()
+	if #_held == 0 then return end
+	local held = {}
+	for _, remove in ipairs(_held) do
+		if not remove() then held[#held + 1] = remove end
+	end
+	_held = held
+	if #held > 0 then return end
+	if _store then remove_path(_store .. PENDING_SUFFIX) end
+	Logger.info(LOG, "Every copy of the purged history is removed.")
 end
 
 --- Removes what an interrupted write of one file left: for a file only this

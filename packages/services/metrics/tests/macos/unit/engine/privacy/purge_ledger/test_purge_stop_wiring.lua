@@ -25,6 +25,20 @@ helpers.describe("the engine stopped with the metrics off", function()
 	end)
 end)
 
+helpers.describe("the engine running after a purge left a saved copy", function()
+	helpers.it("tries the copy again from its maintenance timer", function()
+		local names = { "metrics.adapters.private_copies", "metrics.adapters.transfer_host" }
+		local previous, retries = {}, 0
+		for index, name in ipairs(names) do previous[index] = package.loaded[name] end
+		package.loaded[names[2]] = { attach = function() end, maintain = function() end }
+		local context = ActivationFixture.load_keystats({ timer_lifecycle = true })
+		package.loaded[names[1]] = { retry_purged = function() retries = retries + 1 end }
+		for _, timer in pairs(context.timer_handles) do timer:fire() end
+		for index, name in ipairs(names) do package.loaded[name] = previous[index] end
+		helpers.assert_eq({ context.maintenance_calls, retries }, { 1, 1 })
+	end)
+end)
+
 helpers.describe("a purge that has to tell the safety copy", function()
 	local COPY, TRANSFER = "metrics.engine.journal.purge_copy", "metrics.adapters.transfer_host"
 	local PATHS = { data_sql_path = "/metrics/by_device/device-a/data.sql" }
