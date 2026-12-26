@@ -40,6 +40,15 @@ M.TOKENS = {
 	D = "fedcba9876543210fedcba9876543210",
 }
 
+--- Every way a helper process may not start, with the reason its caller hears.
+M.LAUNCH_REFUSALS = {
+	{ function(rig) rig.helper_error = "inode changed" end, "inode changed" },
+	{ function(rig) rig.spawn_answers = { false } end, "helper-unavailable" },
+	{ function(rig) rig.start_answers = { false } end, "helper-start-failed" },
+	{ function(rig) rig.start_answers = { "nothing" } end, "helper-start-failed" },
+	{ function(rig) rig.start_answers = { "raise" } end, "helper-start-raised: port raised" },
+}
+
 local Rig = {}
 Rig.__index = Rig
 

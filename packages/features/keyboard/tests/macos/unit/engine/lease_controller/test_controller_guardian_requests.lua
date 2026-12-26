@@ -314,13 +314,7 @@ end)
 
 helpers.describe("lease controller guardian settings launch", function()
 	helpers.it("answers why the pane cannot be asked for", function()
-		for _, case in ipairs({
-			{ function(rig) rig.helper_error = "inode changed" end, "inode changed" },
-			{ function(rig) rig.spawn_answers = { false } end, "helper-unavailable" },
-			{ function(rig) rig.start_answers = { false } end, "helper-start-failed" },
-			{ function(rig) rig.start_answers = { "nothing" } end, "helper-start-failed" },
-			{ function(rig) rig.start_answers = { "raise" } end, "helper-start-raised: port raised" },
-		}) do
+		for _, case in ipairs(Rig.LAUNCH_REFUSALS) do
 			Rig.run_ready(function(rig, controller)
 				requires_approval(rig, controller)
 				case[1](rig)

@@ -99,13 +99,7 @@ helpers.describe("lease controller guardian probe launch", function()
 	end)
 
 	helpers.it("answers why the probe did not start", function()
-		for _, case in ipairs({
-			{ function(rig) rig.helper_error = "inode changed" end, "inode changed" },
-			{ function(rig) rig.spawn_answers = { false } end, "helper-unavailable" },
-			{ function(rig) rig.start_answers = { false } end, "helper-start-failed" },
-			{ function(rig) rig.start_answers = { "nothing" } end, "helper-start-failed" },
-			{ function(rig) rig.start_answers = { "raise" } end, "helper-start-raised: port raised" },
-		}) do
+		for _, case in ipairs(Rig.LAUNCH_REFUSALS) do
 			Rig.run_ready(function(rig, controller)
 				controller.probe_guardian_status(rig:client("older"))
 				case[1](rig)
