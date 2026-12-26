@@ -42,7 +42,8 @@ function describe() {
 	return {
 		language: document.documentElement.lang,
 		other: document.querySelector('.language a:not([aria-current])').href,
-		offered: [...document.querySelectorAll('.language a')].map((link) => [
+		// The language shown is no link (LanguageChoice.svelte), but it is offered with the others.
+		offered: [...document.querySelectorAll('.language a, .language [aria-current]')].map((link) => [
 			link.textContent.trim(),
 			link.querySelector('img').naturalWidth > 0,
 			link.ariaCurrent
