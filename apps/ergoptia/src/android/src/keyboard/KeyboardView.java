@@ -171,6 +171,8 @@ final class KeyboardView extends View {
 	float bar;
 	/** How high the keys are beside the usual, for a floating keyboard. */
 	private float tall = 1;
+	/** Ctrl and Alt, while they wait for the next key. */
+	final Modifiers mods = new Modifiers();
 	int shift, alt;
 	private long shiftAt, altAt;
 	String dead;
@@ -395,7 +397,7 @@ final class KeyboardView extends View {
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
 		String other = instead(k);
 		if (other != null) return Gestes.name(other);
-		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + on;
+		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		String v = value(k, level()),
 			s = layout.show(v);
 		return s.isEmpty()
@@ -663,6 +665,7 @@ final class KeyboardView extends View {
 			if (units > 0) board = board(s, mode, shape, digits, row, last, between + 2 * units, between + 2 * units);
 			Center.draw(board, center, units);
 		}
+		if (!padded) Modifiers.row(board, s, mode);
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
 		side += shiftX;
 		unit = used / board.width;
@@ -855,7 +858,7 @@ final class KeyboardView extends View {
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
-		String state = shift + "," + alt + "," + held() + "," + listening + "," + dead;
+		String state = shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead;
 		Picture[] l = recorded.get(state);
 		if (l != null) return l;
 		if (recorded.size() == MOST_RECORDED) recorded.clear();
@@ -942,6 +945,7 @@ final class KeyboardView extends View {
 			(k.kind == Board.SHIFT && shift > 0) ||
 			(k.kind == Board.CAPS && shift == 2) ||
 			(k.kind == Board.ALT && alt > 0) ||
+			mods.on(k.kind) ||
 			(isDead && v.substring(1).equals(dead));
 		boolean letter = k.kind == Board.CHAR || k.kind == Board.TEXT;
 		String how = k.kind == Board.STAR ? starStyle() : "";
@@ -955,6 +959,11 @@ final class KeyboardView extends View {
 			ink = letter ? (on ? colors.back : colors.ink) : dress.ink;
 		if (hit && !still) fill = k.kind == Board.STAR ? Palette.mix(colors.accent, Palette.WHITE, .4f) : colors.pressed;
 		if (k.kind == Board.CHAR && v == null) fill = Palette.clear(fill, 85);
+		if (Modifiers.label(k.kind) != null) {
+			// A text must read better than a sign: its color moves first, then the key when that is not enough.
+			ink = Palette.readable(ink, fill, Palette.TEXT);
+			fill = Palette.readable(fill, ink, Palette.TEXT);
+		}
 		if (letter || !dress.bare || hit) key(
 			c,
 			r,
@@ -1063,7 +1072,8 @@ final class KeyboardView extends View {
 				false
 			);
 			if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
-		} else Icons.draw(
+		} else if (Modifiers.label(k.kind) != null) text(c, Modifiers.label(k.kind), x, y, 14 * dp, w, ink, false);
+		else Icons.draw(
 			c,
 			k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
 			x,
@@ -2030,6 +2040,13 @@ final class KeyboardView extends View {
 				break;
 			case Board.SELECT:
 				host.act("selectword");
+				break;
+			case Board.CTRL:
+			case Board.META:
+				mods.tap(f.key.kind);
+				break;
+			case Board.ESCAPE:
+				host.act("escape");
 				break;
 			case Board.STAND:
 				host.act("stand");

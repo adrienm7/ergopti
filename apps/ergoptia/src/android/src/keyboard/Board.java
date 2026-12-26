@@ -43,7 +43,10 @@ final class Board {
 		WORD_LEFT = 33,
 		WORD_RIGHT = 34,
 		SELECT = 35,
-		STAND = 36;
+		STAND = 36,
+		CTRL = 37,
+		META = 38,
+		ESCAPE = 39;
 	/** Before the place of a key in the layout, for « the key that stands there on a computer ». */
 	static final String OF_LAYOUT = "layout=";
 
