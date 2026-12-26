@@ -311,18 +311,17 @@ final class Stage extends FrameLayout {
 
 		@Override
 		public boolean performAccessibilityAction(View v, int action, Bundle b) {
-			for (int i = 0; i < ids.length; i++)
-				if (ids[i] == action) {
-					int by = i % 2 == 0 ? -1 : 1,
-						x = stand.floatX(),
-						y = stand.floatY();
-					if (sizes) size(wide + by * WIDER, tall);
-					else if (i < 2) x += by * STEP;
-					else y += by * STEP;
-					stand.keep(Math.max(0, Math.min(Stand.END, x)), Math.max(0, Math.min(Stand.END, y)), wide, tall);
-					requestLayout();
-					return true;
-				}
+			for (int i = 0; i < ids.length; i++) if (ids[i] == action) {
+				int by = i % 2 == 0 ? -1 : 1,
+					x = stand.floatX(),
+					y = stand.floatY();
+				if (sizes) size(wide + by * WIDER, tall);
+				else if (i < 2) x += by * STEP;
+				else y += by * STEP;
+				stand.keep(Math.max(0, Math.min(Stand.END, x)), Math.max(0, Math.min(Stand.END, y)), wide, tall);
+				requestLayout();
+				return true;
+			}
 			return super.performAccessibilityAction(v, action, b);
 		}
 	}

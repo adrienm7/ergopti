@@ -264,7 +264,7 @@ public class Clavier
 
 	@Override
 	public void setInputView(View v) {
-		super.setInputView(stage = new Stage(this, v, view, this));
+		super.setInputView((stage = new Stage(this, v, view, this)));
 	}
 
 	@Override
@@ -1104,7 +1104,10 @@ public class Clavier
 					}
 				}
 			);
-		if (w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(before(), most))
+		if (w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(
+			before(),
+			most
+		))
 			l.add(
 				new Word(s) {
 					public void run() {
@@ -1489,7 +1492,6 @@ public class Clavier
 		);
 		done();
 	}
-
 
 	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
 	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {

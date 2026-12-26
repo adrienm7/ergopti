@@ -111,12 +111,13 @@ final class AimsPicture extends FrameLayout {
 		p.setStrokeWidth(LINE * dp);
 		p.setStrokeCap(Paint.Cap.ROUND);
 		c.drawLines(edges, p);
-		for (Area a : keys.areas()) if (a.spot != null) c.drawCircle(
-			a.drawn.centerX() + a.spot.x * a.unit,
-			a.drawn.centerY() + a.spot.y * a.row,
-			DOT * dp,
-			p
-		);
+		for (Area a : keys.areas())
+			if (a.spot != null) c.drawCircle(
+				a.drawn.centerX() + a.spot.x * a.unit,
+				a.drawn.centerY() + a.spot.y * a.row,
+				DOT * dp,
+				p
+			);
 	}
 
 	/** What the picture shows, in words. */

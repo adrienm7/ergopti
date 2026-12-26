@@ -240,7 +240,11 @@ public class GuardTest {
 			Assert.assertTrue(e.getMessage(), e.getMessage().contains("niveaux"));
 		}
 		Assert.assertEquals("a bracket in a text is no level", "[[[", Store.json("{\"a\":\"[[[\"}").getString("a"));
-		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(4000, 40, android.graphics.Bitmap.Config.ARGB_8888);
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(
+			4000,
+			40,
+			android.graphics.Bitmap.Config.ARGB_8888
+		);
 		ByteArrayOutputStream o = new ByteArrayOutputStream();
 		b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
 		Assert.assertEquals(1000, Gifs.read(t.k, o.toByteArray()).getIntrinsicWidth());
@@ -294,7 +298,10 @@ public class GuardTest {
 	@Test
 	public void codesAreNotLearned() throws Exception {
 		Learned l = (Learned) ((java.util.concurrent.Future<?>) part("learnedWords")).get();
-		for (int[] f : new int[][] { { TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0 }, { TEXT, 0 } }) {
+		for (int[] f : new int[][] {
+			{ TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0 },
+			{ TEXT, 0 },
+		}) {
 			field(f[0], f[1]);
 			for (int i = 0; i < 3; i++) {
 				write("");
@@ -489,7 +496,11 @@ public class GuardTest {
 	@Test
 	public void unreadablePhotosAreLeftAside() throws Exception {
 		Captures c = (Captures) part("captures");
-		java.lang.reflect.Method thumb = Captures.class.getDeclaredMethod("thumb", ContentResolver.class, android.net.Uri.class);
+		java.lang.reflect.Method thumb = Captures.class.getDeclaredMethod(
+			"thumb",
+			ContentResolver.class,
+			android.net.Uri.class
+		);
 		thumb.setAccessible(true);
 		RuntimeException[] whys = {
 			new IllegalStateException("Only owner is able to interact with pending item"),
@@ -498,7 +509,9 @@ public class GuardTest {
 		for (int i = 0; i < whys.length; i++) {
 			final RuntimeException why = whys[i];
 			android.net.Uri u = android.net.Uri.parse("content://media/external/images/media/" + (70 + i));
-			Shadows.shadowOf(t.k.getContentResolver()).registerInputStreamSupplier(u, () -> { throw why; });
+			Shadows.shadowOf(t.k.getContentResolver()).registerInputStreamSupplier(u, () -> {
+				throw why;
+			});
 			Assert.assertNull(thumb.invoke(c, t.k.getContentResolver(), u));
 			c.uri = u;
 			c.mime = "image/png";
@@ -619,11 +632,14 @@ public class GuardTest {
 	@Config(shadows = NoEngine.class)
 	public void missingReadingEngineIsToldEachTime() {
 		final List<String> said = new ArrayList<String>();
-		Lecture l = new Lecture(t.k, new Lecture.Host() {
-			public void said(String m) {
-				said.add(m);
+		Lecture l = new Lecture(
+			t.k,
+			new Lecture.Host() {
+				public void said(String m) {
+					said.add(m);
+				}
 			}
-		});
+		);
 		for (int i = 1; i < 4; i++) {
 			l.toggle("bonjour");
 			Assert.assertEquals(i, said.size());
@@ -666,13 +682,18 @@ public class GuardTest {
 	public void layoutsOfAnyScriptKeepTheirFile() {
 		Assert.assertNotEquals(Store.id("Русская"), Store.id("Ελληνικά"));
 		Assert.assertEquals("own-bepo-ete-2", Store.id("Bépo été 2"));
-		for (String s : new String[] { "Русская", "日本 (かな)" }) Assert.assertTrue(Store.id(s), Store.id(s).matches("own-[a-z0-9-]*"));
+		for (String s : new String[] { "Русская", "日本 (かな)" })
+			Assert.assertTrue(Store.id(s), Store.id(s).matches("own-[a-z0-9-]*"));
 	}
 
 	/** The picture behind the keys stays light, however tall it is. */
 	@Test
 	public void tallBackgroundsStayLight() throws Exception {
-		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(1080, 26000, android.graphics.Bitmap.Config.ARGB_8888);
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(
+			1080,
+			26000,
+			android.graphics.Bitmap.Config.ARGB_8888
+		);
 		try (FileOutputStream o = new FileOutputStream(Fond.file(t.k))) {
 			b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
 		}
@@ -725,10 +746,11 @@ public class GuardTest {
 				left.get(way).add(x.getAttributeValue(null, "domain"));
 			} else left.put((way = x.getName()), new HashSet<String>());
 		}
-		for (String w : new String[] { "cloud-backup", "device-transfer" }) Assert.assertEquals(
-			new HashSet<String>(Arrays.asList("root", "file", "database", "sharedpref", "external")),
-			left.get(w)
-		);
+		for (String w : new String[] { "cloud-backup", "device-transfer" })
+			Assert.assertEquals(
+				new HashSet<String>(Arrays.asList("root", "file", "database", "sharedpref", "external")),
+				left.get(w)
+			);
 	}
 
 	/** The access to some photos is named beside the full one, so that Android never gives one for the other. */

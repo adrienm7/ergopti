@@ -60,8 +60,7 @@ final class Mails {
 	/** Whether nothing but one address fits: neither a name, which a hint may allow too, nor several people. */
 	static boolean alone(EditorInfo a) {
 		return (
-			typed(a) &&
-			(a.inputType & (InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE)) == 0
+			typed(a) && (a.inputType & (InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE)) == 0
 		);
 	}
 

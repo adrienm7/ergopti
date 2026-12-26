@@ -398,7 +398,6 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		save();
 	}
 
-
 	/** The text copied in the last minute and not pasted from the bar yet. */
 	String fresh() {
 		return !all.isEmpty() && all.get(0).picture.isEmpty() && SystemClock.uptimeMillis() - fresh < FRESH_MS

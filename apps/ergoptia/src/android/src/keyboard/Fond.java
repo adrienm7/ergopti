@@ -82,7 +82,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			BitmapFactory.decodeFile(f, o);
 			int max = getResources().getDisplayMetrics().widthPixels,
 				n = 1;
-			while (o.outWidth / (n * 2) >= max || ((long) (o.outWidth / n)) * (o.outHeight / n) > PIXELS_MOST) n *= 2;
+			while (o.outWidth / (n * 2) >= max || (long) (o.outWidth / n) * (o.outHeight / n) > PIXELS_MOST) n *= 2;
 			o.inJustDecodeBounds = false;
 			o.inSampleSize = n;
 			still = BitmapFactory.decodeFile(f, o);

@@ -52,22 +52,22 @@ final class Aims {
 
 		void add(String code, float dx, float dy) {
 			Spot s = keys.get(code);
-			if (s == null) keys.put(code, s = new Spot());
+			if (s == null) keys.put(code, (s = new Spot()));
 			s.add(dx, dy);
 			touches++;
 		}
 
 		String write() {
 			StringBuilder b = new StringBuilder().append(touches);
-			for (Map.Entry<String, Spot> e : keys.entrySet()) b
-				.append(';')
-				.append(e.getKey())
-				.append(':')
-				.append(e.getValue().n)
-				.append(':')
-				.append(e.getValue().x)
-				.append(':')
-				.append(e.getValue().y);
+			for (Map.Entry<String, Spot> e : keys.entrySet())
+				b.append(';')
+					.append(e.getKey())
+					.append(':')
+					.append(e.getValue().n)
+					.append(':')
+					.append(e.getValue().x)
+					.append(':')
+					.append(e.getValue().y);
 			return b.toString();
 		}
 
@@ -181,13 +181,10 @@ final class Aims {
 		moved.put("", new float[] { most(x), most(y) });
 		for (Map.Entry<String, Spot> e : place.keys.entrySet()) {
 			Spot s = e.getValue();
-			moved.put(
-				e.getKey(),
-				new float[] {
-					most((s.n * s.x + SHARED * x) / (s.n + SHARED)),
-					most((s.n * s.y + SHARED * y) / (s.n + SHARED)),
-				}
-			);
+			moved.put(e.getKey(), new float[] {
+				most((s.n * s.x + SHARED * x) / (s.n + SHARED)),
+				most((s.n * s.y + SHARED * y) / (s.n + SHARED)),
+			});
 		}
 	}
 
@@ -237,10 +234,11 @@ final class Aims {
 
 	/** The word is finished as it was typed. */
 	void settle() {
-		for (Touch t : pending) if (Math.abs(t.dx) < FAR && Math.abs(t.dy) < FAR) {
-			place.add(t.code, t.dx, t.dy);
-			dirty = true;
-		}
+		for (Touch t : pending)
+			if (Math.abs(t.dx) < FAR && Math.abs(t.dy) < FAR) {
+				place.add(t.code, t.dx, t.dy);
+				dirty = true;
+			}
 		pending.clear();
 	}
 
