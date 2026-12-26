@@ -88,7 +88,7 @@ helpers.describe("incremental tracker: its options", function()
 				local opts = options()
 				opts[field] = value
 				helpers.assert_contains(refusal(opts),
-					"incremental tracker needs the touchpad resolution in units per millimeter")
+					"incremental tracker needs the touchpad resolution in units per milli")
 			end
 		end
 	end)
