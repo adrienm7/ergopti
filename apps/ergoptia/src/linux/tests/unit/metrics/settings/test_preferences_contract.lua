@@ -194,7 +194,7 @@ end)
 
 H.describe("statistics preferences writing", function()
 	H.it("a file that cannot be written is logged with the reason (prefs-unwritable)", function()
-		local paths = { config = function() return H.driver_root() .. "/tests/no-such-folder/config.toml" end }
+		local paths = { config = function() return os.tmpname() .. "-absent/config.toml" end }
 		World.with({ ["settings.engine.paths"] = paths }, FRESH, function(lines)
 			H.assert_eq(require("metrics.engine.preferences").set("metrics.enabled", true), false)
 			local said = World.said(lines, "error")
