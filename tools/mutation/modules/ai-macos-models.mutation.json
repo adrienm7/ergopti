@@ -5536,13 +5536,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "return true, true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the second value of the cleanup poll is ever read."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
 			"source": "if type(owner.retry_cleanup) == \"function\" then owner.retry_cleanup() end",
 			"original": "type(owner.retry_cleanup) == \"function\"",
 			"replacement": "true",
