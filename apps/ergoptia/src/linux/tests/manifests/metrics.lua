@@ -73,6 +73,8 @@ return {
 	"tests.unit.metrics.engine.storage.ledger.test_purge_rewrite_file",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_exchange",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_host",
+	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_kernel",
+	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_numbers",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_command_answers",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_admission",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_aggregates",

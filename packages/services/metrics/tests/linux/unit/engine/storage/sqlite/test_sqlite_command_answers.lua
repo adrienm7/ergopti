@@ -59,6 +59,17 @@ helpers.describe("sqlite command: reading a receipt", function()
 		end
 	end)
 
+	helpers.it("reads the status of the very command it built, whatever sqlite3 answered", function()
+		local options = { capture_stderr = true, capture_exit = true }
+		for _, case in ipairs({ { "SELECT 'saved';", true, "saved\n" }, { ".exit 7", false, "" } }) do
+			local pipe = assert(io.popen(assert(Command.build(":memory:", case[1], options)), "r"))
+			local accepted, output = Command.read_exit_receipt(pipe:read("*a"))
+			pipe:close()
+			os.remove(":memory:")
+			helpers.assert_eq({ accepted, output }, { case[2], case[3] })
+		end
+	end)
+
 	helpers.it("says in words which status a refused run ended with", function()
 		local _, _, reason = Command.read_exit_receipt("\nERGOPTI_SQL_EXIT_STATUS=19\n")
 		helpers.assert_eq(reason, "SQLite CLI exited with status 19")
