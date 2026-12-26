@@ -163,7 +163,7 @@ function main() {
 		...suites.map((file) => path.join('tests', 'unit', file))
 	]);
 	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
-	const watch = `-javaagent:${agent}=destfile=${record},includes=keyboard.*,inclnolocationclasses=true`;
+	const watch = `-javaagent:${agent}=destfile=${record},includes=keyboard.*:ergopti.dictionary.*,inclnolocationclasses=true`;
 	run('java', [
 		...[watch, '-cp', classpath(api, CLASSES, TESTS)],
 		...['keyboard.EngineCheck', repoPaths.abs('layouts.registry')]
