@@ -36,7 +36,7 @@ local REWRITTEN_KEY = Maintenance.TOMBSTONE_ACTION .. "_ledger_rewritten"
 local STAGE_SUFFIX = ".purge"
 
 --- The pause between two slices, and between two looks at a busy ledger.
-local SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
+local PURGE_SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
 local BUSY_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_busy_gap_ms")
 
 -- The rewrite in flight { rewrite, files, owner, mark, handle }, and the purges
@@ -152,7 +152,7 @@ local function slice()
 	if not ran then return settle("refused", "a step raised an error") end
 	if status == "failed" then return settle("refused", reason) end
 	if status == "done" or status == "unchanged" then return settle("done") end
-	arm(status == "wait" and BUSY_GAP_SEC or SLICE_GAP_SEC)
+	arm(status == "wait" and BUSY_GAP_SEC or PURGE_SLICE_GAP_SEC)
 	return "running"
 end
 

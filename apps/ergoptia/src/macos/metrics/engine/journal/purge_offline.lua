@@ -27,7 +27,7 @@ local LOG = "keystats.purge_offline"
 --- Records, in the cache root, the files a finished pass covered.
 local COVERED_FILE = require("metrics.engine.maintenance").TOMBSTONE_ACTION .. "_covered"
 
-local SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
+local OFFLINE_SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
 
 -- The pass in flight, or nil
 local _job = nil
@@ -142,7 +142,7 @@ local function run_slice()
 		_job = nil
 		return
 	end
-	local handle, committed = Scheduler.after(SLICE_GAP_SEC, run_slice)
+	local handle, committed = Scheduler.after(OFFLINE_SLICE_GAP_SEC, run_slice)
 	if committed == true then job.handle = handle
 	else
 		if handle ~= nil then Scheduler.cancel(handle) end

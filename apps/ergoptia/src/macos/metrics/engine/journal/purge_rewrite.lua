@@ -27,7 +27,7 @@ local Maintenance = require("metrics.engine.maintenance")
 local Entries = require("metrics.engine.journal.purge_entries")
 local LedgerRewrite = require("metrics.engine.journal.ledger_rewrite")
 
-local BLOCK_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
+local PURGE_BLOCK_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
 
 local BATCH_HEADER = "^%-%- === ingest batch "
 local ROLLOVER_HEADER = "^%-%- === day rollover "
@@ -82,7 +82,7 @@ end
 local function read_statements(job, pass, limit)
 	while true do
 		local from = pass.offset + #pass.rest
-		local wanted = limit and math.min(BLOCK_BYTES, limit - from) or BLOCK_BYTES
+		local wanted = limit and math.min(PURGE_BLOCK_BYTES, limit - from) or PURGE_BLOCK_BYTES
 		local block = wanted > 0 and job.files.read(from, wanted) or ""
 		if type(block) ~= "string" then return "failed" end
 		local text, at = pass.rest .. block, 0
