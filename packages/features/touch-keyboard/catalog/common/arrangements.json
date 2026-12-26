@@ -1,0 +1,269 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What the user can put around the letters. A row is « key:width » separated by commas; « / » parts the rows of a center and « * » gives a height; « | » is where an open foldable cuts the row.",
+	"actions": [
+		{
+			"id": "space",
+			"name": "Espace"
+		},
+		{
+			"id": "back",
+			"name": "Effacer"
+		},
+		{
+			"id": "word",
+			"name": "Effacer un mot"
+		},
+		{
+			"id": "shift",
+			"name": "Majuscule"
+		},
+		{
+			"id": "alt",
+			"name": "AltGr"
+		},
+		{
+			"id": "page",
+			"name": "Chiffres et signes (?123)"
+		},
+		{
+			"id": "emoji",
+			"name": "Emojis"
+		},
+		{
+			"id": "star",
+			"name": "Touche magique ★"
+		},
+		{
+			"id": "enter",
+			"name": "Entrée"
+		},
+		{
+			"id": "globe",
+			"name": "Changer de clavier"
+		},
+		{
+			"id": "left",
+			"name": "Curseur à gauche"
+		},
+		{
+			"id": "right",
+			"name": "Curseur à droite"
+		},
+		{
+			"id": "hide",
+			"name": "Fermer le clavier"
+		},
+		{
+			"id": "tab",
+			"name": "Tabulation"
+		},
+		{
+			"id": "voice",
+			"name": "Dictée"
+		},
+		{
+			"id": "speak",
+			"name": "Lire à voix haute"
+		},
+		{
+			"id": "clips",
+			"name": "Presse-papiers"
+		},
+		{
+			"id": "settings",
+			"name": "Réglages du clavier"
+		},
+		{
+			"id": "layouts",
+			"name": "Choix de la disposition"
+		},
+		{
+			"id": "undo",
+			"name": "Annuler"
+		},
+		{
+			"id": "all",
+			"name": "Tout sélectionner"
+		},
+		{
+			"id": "copy",
+			"name": "Copier"
+		},
+		{
+			"id": "paste",
+			"name": "Coller"
+		},
+		{
+			"id": "delete",
+			"name": "Supprimer après le curseur"
+		},
+		{
+			"id": "deleteword",
+			"name": "Supprimer le mot suivant"
+		},
+		{
+			"id": "up",
+			"name": "Curseur en haut"
+		},
+		{
+			"id": "down",
+			"name": "Curseur en bas"
+		},
+		{
+			"id": "hands",
+			"name": "Deux mains ou fusionné"
+		},
+		{
+			"id": "caps",
+			"name": "Verrouiller les majuscules"
+		},
+		{
+			"id": "cut",
+			"name": "Couper"
+		},
+		{
+			"id": "redo",
+			"name": "Rétablir"
+		},
+		{
+			"id": "wordleft",
+			"name": "Mot précédent"
+		},
+		{
+			"id": "wordright",
+			"name": "Mot suivant"
+		},
+		{
+			"id": "selectword",
+			"name": "Sélectionner le mot, puis la phrase"
+		},
+		{
+			"id": "updown",
+			"name": "Haut et bas, une demi-touche chacun"
+		},
+		{
+			"id": "|",
+			"name": "Coupure du pliable"
+		},
+		{
+			"id": "text",
+			"name": "Bouton personnalisé"
+		}
+	],
+	"rows": {
+		"hands": "alt,shift,star,space:3,|,space:3,back,word,enter",
+		"handsFree": "alt,shift,star,space:3,|,space:3,emoji,voice,enter",
+		"side": "clips,cut,copy,paste",
+		"wide": "alt,shift,left,right,star,space:3,back,word,delete,deleteword,enter",
+		"compact": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4"
+	},
+	"bottom": [
+		{
+			"name": "A. Sous les pouces",
+			"why": "★ et Effacer touchent Espace, les rares sont aux bords",
+			"keys": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4"
+		},
+		{
+			"name": "B. Majuscule à gauche",
+			"why": "Comme sur les autres claviers de téléphone",
+			"keys": "shift:1.4,alt:1.3,star:1.1,space:3,back:1.5,word:1.1,enter:1.4"
+		},
+		{
+			"name": "C. Une Majuscule par main",
+			"why": "Comme sur un clavier d’ordinateur, sans « effacer un mot »",
+			"keys": "shift:1.4,alt:1.3,star:1.2,space:3.2,back:1.5,enter:1.4,shift:1.4"
+		},
+		{
+			"name": "D. Grand Espace",
+			"why": "Deux touches de chaque côté ; sans AltGr ni « effacer un mot »",
+			"keys": "shift,star,space:4,back,enter"
+		},
+		{
+			"name": "E. Emojis et dictée",
+			"why": "Le modèle A, avec une touche de plus de chaque côté",
+			"keys": "alt,emoji,shift,star,space:3,back,word,voice,enter"
+		},
+		{
+			"name": "F. Tout pour corriger",
+			"why": "Curseur à gauche, suppressions à droite ; pour un grand écran",
+			"keys": "alt,shift,left,right,star,space:3,back,word,delete,deleteword,enter"
+		}
+	],
+	"center": [
+		{
+			"name": "Effacer et se déplacer",
+			"why": "À gauche vers la gauche, à droite vers la droite ; ce qui sert le plus est en bas",
+			"keys": "undo:1,all:1,redo:1/left:1,updown:1,right:1/wordleft:1.5,wordright:1.5/word:1.5,deleteword:1.5/back:1.5,delete:1.5"
+		},
+		{
+			"name": "Flèches et suppressions",
+			"why": "En bas, sous les pouces ; le haut reste libre",
+			"keys": "-/-/-/delete:1.5,deleteword:1.5/left:1,updown:1,right:1"
+		},
+		{
+			"name": "Rien",
+			"why": "La place reste libre",
+			"keys": ""
+		},
+		{
+			"name": "Une colonne",
+			"why": "Effacer et supprimer, une lettre ou un mot",
+			"keys": "back:1.4/word:1.4/delete:1.4/deleteword:1.4"
+		},
+		{
+			"name": "Un grand Effacer",
+			"why": "Une seule grosse touche",
+			"keys": "back:1.6*3"
+		},
+		{
+			"name": "Grandes et petites",
+			"why": "Effacer en grand, les autres dessous",
+			"keys": "back:2/word:1,deleteword:1/enter:1.5/left:1,right:1"
+		},
+		{
+			"name": "Deux colonnes",
+			"why": "À gauche ce qui efface avant, à droite ce qui efface après",
+			"keys": "back:1,delete:1/word:1,deleteword:1/undo:1,paste:1/left:1,right:1"
+		},
+		{
+			"name": "Flèches",
+			"why": "Les quatre flèches et de quoi effacer",
+			"keys": "back:1.5,delete:1.5/word:1.5,deleteword:1.5/left:1,updown:1,right:1"
+		},
+		{
+			"name": "Pavé numérique",
+			"why": "Trois colonnes de chiffres",
+			"keys": "text=7=:1,text=8=:1,text=9=:1/text=4=:1,text=5=:1,text=6=:1/text=1=:1,text=2=:1,text=3=:1/text=0=:1,text=%2C=:1,back:1"
+		}
+	],
+	"zero": [
+		{
+			"keys": "",
+			"name": "Rien, les chiffres s’élargissent"
+		},
+		{
+			"keys": "layout=Minus",
+			"name": "La touche de la disposition à droite du 0, colonnes alignées"
+		},
+		{
+			"keys": "layout=Backquote",
+			"name": "La touche de la disposition à gauche du 1"
+		},
+		{
+			"keys": "selectword",
+			"name": "Sélectionner le mot, puis la phrase"
+		},
+		{
+			"keys": "undo,redo",
+			"name": "Annuler"
+		},
+		{
+			"keys": "clips,paste",
+			"name": "Presse-papiers"
+		},
+		{
+			"keys": "emoji,voice",
+			"name": "Emojis"
+		}
+	]
+}
