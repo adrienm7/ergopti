@@ -102,7 +102,7 @@ _GMNU_Refuse(Name) {
 ; @param DriverFile {String} Path below the Windows driver folder.
 ; @param Body {Array} Script lines: the script itself, then the doubles.
 _GMNU_RunChild(DriverFile, Body) {
-	Directory := A_Temp . "\ergopti-gesture-child-" . A_TickCount . "-" . Random(10000, 99999)
+	Directory := A_Temp . "\gesture-child-" . A_TickCount . "-" . Random(10000, 99999)
 	DirCreate(Directory)
 	Script := Directory . "\probe.ahk", Report := Directory . "\report.txt"
 	Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#Warn All, Off`n"
@@ -146,7 +146,7 @@ _GMNU_RunChild(DriverFile, Body) {
 _GMNU_BeforeAnyReading() {
 	Report := _GMNU_RunChild("gestures\ui\conflicts.ahk", [
 		"global GESTURE_SLOTS := []",
-		'global GESTURE_REG_PATH := "HKEY_CURRENT_USER\Software\ErgoptiPlusTests\None"',
+		'global GESTURE_REG_PATH := "HKEY_CURRENT_USER\Software\GestureWatchTests\None"',
 		'Note("available=" . GestureSystemSlotAvailable("tap_3"))',
 		'Note("reason=" . GestureSystemUnavailableReasonKey("tap_3"))',
 		"global Rebuilds := 0",
@@ -172,7 +172,7 @@ Test("Gestures availability: an unknown slot is never offered", _GMNU_UnknownSlo
 
 ; A registry value that does not exist reads as empty text, "not assigned".
 _GMNU_AbsentValue() {
-	Read := GestureSystemRegistryReader("HKEY_CURRENT_USER\Software\ErgoptiPlusTests\NoSuchPrecisionTouchPad")
+	Read := GestureSystemRegistryReader("HKEY_CURRENT_USER\Software\GestureWatchTests\NoSuchPrecisionTouchPad")
 	AssertEqual("", Read.Call("no_such_value"))
 }
 Test("Gestures availability: an absent registry value reads as empty", _GMNU_AbsentValue)
