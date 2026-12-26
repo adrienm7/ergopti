@@ -61,21 +61,10 @@ killed by tests added since).
 
 ## Product work left
 
-1. Shared rule repaired on `mutation/metrics-linux` (bf34eddde7): merge it and
-   replace the two macOS workarounds in `engine/journal/purge_rewrite.lua` and
-   `purge_entries.lua` (trailing day-rollover markers are never passed to the
-   rule; the batch's file order is passed as `to`).
-2. `Roi.forget(state)` (commit 2076190334, `mutation/metrics-common`
-   0ea28a77d5): call it from `PurgeRows.forget_memory` instead of clearing the
-   fields.
-3. Maintainer decision: "Purge" also rewrites the safety copy kept in the folder
-   the user chose, from the purged file, this device's only; an unreachable
-   folder stays due across restarts and the user is told. Exported files are
-   never touched. The shared part comes from the Linux lot.
-4. Purge limits known: nothing ran on a real Mac; large ledgers are unmeasured
+1. Purge limits known: nothing ran on a real Mac; large ledgers are unmeasured
    and the shared rule runs in one call over all rows; a day rollover interrupted
    mid-write delays the erasure while the metrics stay off.
-5. Test gap: the saved context stays in clear (times and counts only); n-gram
+2. Test gap: the saved context stays in clear (times and counts only); n-gram
    aggregates stay in clear by design.
 
 ## Scores
