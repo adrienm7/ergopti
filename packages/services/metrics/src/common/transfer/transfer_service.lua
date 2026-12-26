@@ -21,7 +21,8 @@ local HOST_PORTS = {
 --- @param host table {
 ---   keyring, tool, run, work_folder, remove_work, write, metrics_dir, log, json = the ports of transfer_job.lua,
 ---   dialogs = the ports of vault_commands.lua without `jobs`, `backup`, `keeper`, `keyring`, `is_sealed`,
----     `is_sealing`, `today` and `log`, with `remind`,
+---     `is_sealing`, `today` and `log`, with `remind` and
+---     warn = function(title, body): tells without waiting for the user, as nobody asked for it now,
 ---   wanted, reload, read_mark, write_mark, now_ms = the ports of vault_keeper.lua,
 ---   config_dir = function() -> string,
 ---   list = function(folder) -> table: the names in a folder, empty when it does not exist,
@@ -40,6 +41,7 @@ function M.new(host)
 	local FileHead = require("core.fs.engine.file_head")
 	local Random = require("core.crypto.engine.random_source")
 	local dialogs = host.dialogs
+	assert(type(dialogs.warn) == "function", "the transfer service needs the dialog warn")
 	local function metrics_dir() return (host.metrics_dir():gsub("/+$", "")) end
 
 	--- Every device folder that holds a ledger, this device's included.
@@ -77,7 +79,7 @@ function M.new(host)
 		devices = devices, hotstrings = hotstrings,
 		tool = host.tool, run = host.run, log = host.log,
 		tell_stale = function()
-			dialogs.refuse(dialogs.text("dialog.metrics.vault_title"), dialogs.text("dialog.metrics.backup_purge_pending"))
+			dialogs.warn(dialogs.text("dialog.metrics.vault_title"), dialogs.text("dialog.metrics.backup_purge_pending"))
 		end,
 	})
 	local jobs = Transfer.new({

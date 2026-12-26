@@ -91,6 +91,8 @@ local function dialogs(changed)
 	local TextPrompt = require("core.ui.ui.text_prompt")
 	local text = require("core.i18n.engine.i18n").get
 	local Transfer = require("metrics.engine.transfer.transfer_file")
+	-- The dialog is a child: it opens beside the daemon and nothing waits for it
+	local function warn(title, body) Dialog.message("warning", title, body) end
 	local function home(name) return Paths.home():gsub("/+$", "") .. "/" .. name end
 	return {
 		text = text,
@@ -116,7 +118,8 @@ local function dialogs(changed)
 		end,
 		ask = function(title, question, on_answer) TextPrompt.ask_async(title, question, "", false, nil, on_answer) end,
 		inform = function(title, body) Dialog.message("info", title, body) end,
-		refuse = function(title, body) Dialog.message("warning", title, body) end,
+		refuse = warn,
+		warn = warn,
 		choose_save = function(title, name, on_answer)
 			Dialog.choose_path(title, { save = true, start = home(name) }, on_answer)
 		end,

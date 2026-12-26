@@ -104,6 +104,26 @@ helpers.describe("statistics transfer host (vault-transfer-linux)", function()
 				helpers.assert_eq(result.copied,
 					{ "metrics/vault.key", "metrics/by_device/" .. DEVICE .. "/data.sql", "hotstrings/perso.toml" })
 				helpers.assert_eq(read(root .. "/cloud/metrics/vault.key"), read(root .. "/old/config/metrics/vault.key"))
+				-- The copy cannot be reached: the warning opens beside the daemon
+				local Dialog = require("core.ui.ui.async_dialog")
+				local message, shown = Dialog.message, {}
+				Dialog.message = function(...) shown[#shown + 1] = { ... } end
+				assert(os.rename(root .. "/cloud", root .. "/away"))
+				local warned, warning = pcall(function()
+					helpers.assert_eq(backup.purged(DEVICE), true)
+					wait(function(done)
+						local timer = uv.new_timer()
+						timer:start(0, 5, function()
+							if #shown > 0 then timer:stop() timer:close() done() end
+						end)
+					end)
+				end)
+				Dialog.message = message
+				if not warned then error(warning, 0) end
+				local text = require("core.i18n.engine.i18n").get
+				helpers.assert_eq(shown, { { "warning", text("dialog.metrics.vault_title"),
+					text("dialog.metrics.backup_purge_pending") } })
+				assert(os.rename(root .. "/away", root .. "/cloud"))
 				helpers.assert_eq(wait(function(done) jobs.export(root .. "/file", done) end)[1], 1)
 				local mode = uv.fs_stat(root .. "/old/state/metrics_backup.json").mode % 512
 				helpers.assert_eq(mode, 384, "the state file is private")
