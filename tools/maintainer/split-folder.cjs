@@ -171,7 +171,7 @@ function main() {
 		? { rows: parseMap(fs.readFileSync(opts.map, 'utf8')), unplaced: [] }
 		: readRange(opts.range, tracked);
 	const { places, moves, gone } = planSplit(rows, tracked);
-	const mapRel = opts.map && posix.relative(ROOT, path.resolve(opts.map).replaceAll('\\', '/'));
+	const mapRel = opts.map && path.relative(ROOT, path.resolve(opts.map)).replaceAll('\\', '/');
 
 	const { rewrites, mentions } = followReferences(tracked, moves, places, mapRel);
 	console.log(opts.apply ? 'Splitting:' : 'Dry run (add --apply to act):');
