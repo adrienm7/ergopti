@@ -1250,6 +1250,8 @@
 		"test:keystats-sql-census": "node ./tools/test/test-keystats-sql-census.cjs",
 		"test:keystats-query-catalogue": "node ./tools/test/test-keystats-query-catalogue.cjs",
 		"test:metrics-maintenance": "node ./tools/test/test-metrics-maintenance.cjs",
+		"test:mutation-metrics-table-cells": "node ./tools/test/test-mutation-metrics-table-cells.cjs",
+		"test:mutation-metrics-controls-state": "node ./tools/test/test-mutation-metrics-controls-state.cjs",
 		"test:mutation-screen-time-state-selection": "node ./tools/test/test-mutation-screen-time-state-selection.cjs",
 		"test:mutation-screen-time-state-rollup": "node ./tools/test/test-mutation-screen-time-state-rollup.cjs",
 		"test:mutation-screen-time-state-publications": "node ./tools/test/test-mutation-screen-time-state-publications.cjs",
