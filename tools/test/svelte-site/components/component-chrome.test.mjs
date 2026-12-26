@@ -322,10 +322,11 @@ async function appPages() {
 		`/(site)/[[lang=language]]/${APP_ROUTE}/keys`
 	);
 	assert.equal(only(out, 'nav').attributes['aria-label'], t('app.subnav.label'));
-	const ids = ['app', 'expansion', 'keys', 'actions', 'ai', 'statistics', 'settings', 'help'];
+	// Pages of the app section, in menu order; written as text because they are routes, no source trees.
+	const pageIds = 'app expansion keys actions ai statistics settings help'.split(' ');
 	assert.deepEqual(
 		elements(out, 'a').map((a) => [a.attributes.href, a.attributes['aria-current'], a.text]),
-		ids.map((id) => [
+		pageIds.map((id) => [
 			navigation.ROUTES[id],
 			id === 'keys' ? 'page' : undefined,
 			t(id === 'app' ? 'products.app' : `${id}.name`)

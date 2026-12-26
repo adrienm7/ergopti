@@ -78,6 +78,8 @@ function files() {
 }
 
 const JSONS = {
+	[`${SHARED}/core/i18n/data/locale_names.json`]: { locales: { en: { name: 'English' } } },
+	[`${SHARED}/core/i18n/data/locale_order.json`]: { order: ['en', 'fr'] },
 	[`${UI}/apps.manifest.json`]: { apps: { beta: { width: 10, height: 20 } } }
 };
 
