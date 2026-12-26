@@ -1574,6 +1574,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
 		Names["unit/shortcuts/engine/test_user_action_values_outcomes.ahk"] := true
+		Names["unit/shortcuts/engine/test_user_command_codepage_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_user_command_report_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_user_command_start_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_user_command_stop_outcomes.ahk"] := true
@@ -3283,6 +3284,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_action_values_outcomes.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_codepage_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_report_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_start_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_stop_outcomes.ahk

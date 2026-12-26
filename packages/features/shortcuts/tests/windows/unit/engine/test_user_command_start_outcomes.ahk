@@ -126,7 +126,8 @@ _A4CmdEnvironmentAndLine(World) {
 	AssertContains(Given[1]["ERGOPTI_USER_COMMAND_ERR"], ".err")
 	AssertEqual("block", World.Spawns[1][3])
 	Shell := A_WinDir . "\System32\cmd.exe"
-	Line := '"' . Shell . '" /d /v:on /s /c "chcp 65001 >nul & >"!ERGOPTI_USER_COMMAND_OUT!" 2>"'
+	CodePage := '"' . A_WinDir . '\System32\chcp.com"'
+	Line := '"' . Shell . '" /d /v:on /s /c "' . CodePage . ' 65001 >nul & >"!ERGOPTI_USER_COMMAND_OUT!" 2>"'
 		. '!ERGOPTI_USER_COMMAND_ERR!" "' . Shell . '" /d /s /c "!ERGOPTI_USER_COMMAND!""'
 	AssertEqual(Line, World.Spawns[1][2], "the text of a command never meets the outer shell's parser")
 	Done := []
