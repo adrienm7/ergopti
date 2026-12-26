@@ -3450,7 +3450,22 @@ var LayoutEditorPage = (function () {
 		// ======= 9/ Inspector =======
 		// ============================
 
+		// The key editor last drawn: the key it edits and what its fields hold.
+		let drawnMapping = null;
+
+		/**
+		 * What was chosen and typed in the key editor but not applied, when it was
+		 * drawn for this key of this document, else null. A redraw (a message,
+		 * another palette block) must not lose it.
+		 */
+		function keptDraft(of) {
+			const same = drawnMapping && drawnMapping.of.every((part, index) => part === of[index]);
+			return same ? drawnMapping.read() : null;
+		}
+
 		function mappingEditor(code) {
+			const of = [doc(), code, state.layer, state.platform];
+			const draft = keptDraft(of);
 			const found = currentMapping(code);
 			const mapping = found ? found.mapping : null;
 			let kind = mapping ? LayoutEditorModel.kindOf(mapping) : 'none';
@@ -3521,6 +3536,17 @@ var LayoutEditorPage = (function () {
 					id
 				])
 			);
+			if (draft) kind = draft.kind;
+			const controls = () => [
+				...Object.values(fields),
+				repeatOwnText,
+				magicTable,
+				magicOwnText,
+				...sendModifiers.map((label) => label.firstChild),
+				// The palette's two fields, drawn with the text field alone.
+				...area.querySelectorAll('#le-codepoint'),
+				...area.querySelectorAll('#le-locate')
+			];
 			function showFields() {
 				area.replaceChildren();
 				if (kind === 'text') area.append(fields.text, palette(fields.text));
@@ -3565,6 +3591,19 @@ var LayoutEditorPage = (function () {
 				}
 			}
 			showFields();
+			if (draft)
+				controls().forEach((control, index) => {
+					const held = draft.values[index];
+					if (typeof held === 'boolean') control.checked = held;
+					else control.value = held;
+				});
+			drawnMapping = {
+				of,
+				read: () => ({
+					kind,
+					values: controls().map((c) => (c.type === 'checkbox' ? c.checked : c.value))
+				})
+			};
 			const kindSelect = select(
 				MAPPING_CHOICES.concat(CONTEXT_KINDS).map((choice) => [choice, tl(`kind.${choice}`)]),
 				kind,
