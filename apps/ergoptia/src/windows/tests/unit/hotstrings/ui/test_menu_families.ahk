@@ -69,7 +69,7 @@ _HMF_Fakes(Closed) {
 		[ManifestFeaturesForSection, (Section) => [Map("path", section . ".On1"), Map("path", section . ".off"), Map("path", section . ".On2"),
 			Map("path", section . ".gone"), Map("path", section . ".foreign")]],
 		[MenuRowFromManifest, (Entry, Category) => InStr(Entry["path"], "gone") ? "" : Map("label", Category . "/" . Entry["path"])],
-		[MenuRenderer_TemplateRows, (Name, Args*) => [Map("label", "--")]]]
+		[MenuRenderer_TemplateRows, (Name, Args*) => [Map("label", "--" . Name)]]]
 }
 
 ; « label=ticked@key » of each row.
@@ -153,9 +153,12 @@ _HMF_Bound() {
 		AssertEqual(0, Read("Hotstrings").total)
 		_HotstringBoundSources := Map("rolls", Source("mine", Map("on1", "mine", "off", "mine")))
 		Bound := Read()
-		AssertEqual("<Rolls> (n3)=1@rolls;--;Rolls/rolls.On1@on1!;Rolls/rolls.off@off!", _HMF_Lines(Bound.rows), "one line between the families and the sections")
-		AssertThrows(() => _HUI_With([[MenuRenderer_TemplateRows, (*) => false]], () => _HUI_With([_HMF_Fakes(Map())[1], _HMF_Fakes(Map())[2], _HMF_Fakes(Map())[3],
-			_HMF_Fakes(Map())[9], _HMF_Fakes(Map())[10]], () => _HS_BoundCategoryRows("mine"))), "a declaration that is gone is an error")
+		AssertEqual("<Rolls> (n3)=1@rolls;--hotstrings_parameter_boundary;Rolls/rolls.On1@on1!;Rolls/rolls.off@off!", _HMF_Lines(Bound.rows), "one line between the families and the sections")
+		Fakes := _HMF_Fakes(Map())
+		Fakes[Fakes.Length] := [MenuRenderer_TemplateRows, (*) => false]
+		AssertExact("Error: The hotstring extension boundary declaration refused.", _EXP_Answer(() => _HUI_With(Fakes, () => _HS_BoundCategoryRows("mine"))), "a declaration that is gone is an error")
+		_HotstringBoundSources := Map("oddone", Source("other", Map("on1", "mine")))
+		AssertEqual("Odd_One/odd.On1@on1!", _HMF_Lines(Read().rows), "a family whose name has two words")
 	}
 	_HMF_WithMenu(Body)
 }
@@ -165,7 +168,7 @@ _HMF_Total() {
 	Body() {
 		global Features, HotstringCategoriesStd, HotstringCategoriesErgopti, _HS_GrandTotalCache, _HS_GrandTotalReadOwner, _TomlCountCache, ScriptInformation
 		HotstringCategoriesStd := ["Rolls"], HotstringCategoriesErgopti := ["Odd_One"]
-		Personal := Map("one", Map("enabled", true), "two", Map("enabled", false), "three", "text", "four", Map())
+		Personal := Map("one", Map("enabled", true), "two", Map("enabled", false), "three", "text", "four", Map(), "gone", Map("enabled", true))
 		Features := Map("hotstrings", Map("dynamic", Map("enabled", true, "date", Map("enabled", true), "phone", Map("enabled", false)), "personal", Personal))
 		Entries := (Count) => Map("entries", StrSplit(Format("{:0" . Count . "}", 0)))
 		Document := Map("sections_order", ["One", "-", "two", "three", "four", "gone", "unknown"],
@@ -306,10 +309,10 @@ _HMF_Tree() {
 Test("hotstring menu families: the user's folders are drawn in order with their counts (hotstring-menu-families)", _HMF_Tree)
 
 _HMF_Scan() {
-	Files := Map("mine\top.toml", "x", "mine\personal_hotstrings.toml", "x", "mine\notes.txt", "x", "mine\a.backup-20260101.toml", "x",
+	Files := Map("mine\top.toml", "x", "mine\other.toml", "x", "mine\personal_hotstrings.toml", "x", "mine\notes.txt", "x", "mine\a.backup-20260101.toml", "x",
 		"mine\Sub\UP.TOML", "x", "mine\Sub\personal_hotstrings.toml", "x", "mine\Sub\deep\d.toml", "x", "mine\closed\never.toml", "x")
 	Body(Folder) {
-		global ScriptInformation, _PersonalExtTree, _HS_PreScanPersonalCacheLoaded, _ExtTotalPersonalCounterGlobal
+		global ScriptInformation, _PersonalExtTree, _HS_PreScanPersonalCacheLoaded, _ExtTotalPersonalCounterGlobal, _HS_ExtensionsCacheLoaded, _HS_SCAN_MAX_DEPTH
 		Asked := []
 		Admit(Path, Depth) {
 			SplitPath(Path, &Name)
@@ -317,7 +320,7 @@ _HMF_Scan() {
 			return Name != "closed"
 		}
 		Fakes := [[_ParseExtTomlSections, (Path) => (SplitPath(Path, &Name), [Map("count", StrLen(Name)), Map("count", 1)])], [HS_PersonalDirectoryAdmitted, Admit],
-			[LoggerError, (*) => Asked.Push("error")]]
+			[LoggerError, (*) => Asked.Push("error")], [LoggerWarn, (Module, Text, Depth, Path) => Asked.Push("deep " . Depth . " " . Path)]]
 		Scan() {
 			_HS_PreScanPersonalCacheLoaded := false
 			_PersonalExtTree := "old", _ExtTotalPersonalCounterGlobal.value := 7
@@ -327,28 +330,39 @@ _HMF_Scan() {
 		Scan()
 		Tree := _PersonalExtTree
 		AssertEqual("3", Tree.Count, "the folder itself, « Sub » and the closed one")
-		AssertEqual("1 top 9", Tree[""]["tomls"].Length . " " . Tree[""]["tomls"][1].stem . " " . Tree[""]["tomls"][1].count, "the main file is not listed twice, nor a copy")
+		Top := Map()
+		for File in Tree[""]["tomls"]
+			Top[File.stem] := File.path . " " . File.count
+		AssertEqual("2 " . Folder . "\mine\top.toml 9", Top.Count . " " . Top["top"], "the main file is not listed twice, nor a copy")
+		AssertEqual(0, Tree[""]["subfolders"].Count)
 		Stems := Map()
 		for File in Tree["Sub"]["tomls"]
 			Stems[File.stem] := File.path
 		AssertEqual("2 " . Folder . "\mine\Sub\UP.TOML", Stems.Count . " " . Stems["UP"], "that name is only special at the top")
 		AssertEqual("d", Tree["Sub"]["subfolders"]["deep"]["tomls"][1].stem)
 		AssertTrue(Tree["closed"]["unavailable"] == true && Tree["closed"]["tomls"].Length == 0)
-		AssertEqual(9 + 8 + 25 + 7, _ExtTotalPersonalCounterGlobal.value)
+		AssertEqual(9 + 11 + 8 + 25 + 7, _ExtTotalPersonalCounterGlobal.value)
 		AssertTrue(_HS_PreScanPersonalCacheLoaded == true)
 		Joined := " " . _HUI_Join(Asked, " ") . " "
 		AssertTrue(InStr(Joined, " Sub2 ") && InStr(Joined, " deep3 ") && InStr(Joined, " closed2 "), "each folder is asked for at its depth")
 		_PersonalExtTree := "kept"
 		_HUI_With(Fakes, _HS_PreScanPersonal)
 		AssertEqual("kept", _PersonalExtTree, "the folders are read once")
+		_HS_ExtensionsCacheLoaded := true
 		_HS_InvalidatePersonalCache()
 		AssertTrue(_HS_PreScanPersonalCacheLoaded == false && _HS_ExtensionsCacheLoaded == false && _ParseExtTomlSectionsCache is Map)
 		for Missing in [Map(), Map("PersonalHotstringsDir", Folder . "\none")] {
 			ScriptInformation := Missing
 			Scan()
-			AssertEqual("0 0", _PersonalExtTree.Count . " " . _ExtTotalPersonalCounterGlobal.value)
+			AssertEqual("0 0 0", _PersonalExtTree.Count . " " . _ExtTotalPersonalCounterGlobal.value . " " . _HS_PreScanPersonalCacheLoaded, "a folder that comes later is found")
 		}
-		Fakes[1] := [_ParseExtTomlSections, _HMF_Fails]
+		; A chain of folders without end is left at the deepest one read.
+		ScriptInformation := Map("PersonalHotstringsDir", Folder . "\mine\"), Limit := _HS_SCAN_MAX_DEPTH, _HS_SCAN_MAX_DEPTH := 2
+		try Scan()
+		finally _HS_SCAN_MAX_DEPTH := Limit
+		AssertEqual("2 0", _PersonalExtTree["Sub"]["tomls"].Length . " " . _PersonalExtTree["Sub"]["subfolders"].Count)
+		AssertEqual("deep 2 " . Folder . "\mine\Sub\deep", Asked.Pop(), "and the log names it")
+		Fakes[1] := [_ParseExtTomlSections, (Path) => InStr(Path, "top") ? [Map("count", 5)] : _HMF_Fails()]
 		ScriptInformation := Map("PersonalHotstringsDir", Folder . "\mine\")
 		Scan()
 		AssertEqual("0 0 error", _PersonalExtTree.Count . " " . _ExtTotalPersonalCounterGlobal.value . " " . Asked.Pop(), "a folder that cannot be read leaves the menu whole")

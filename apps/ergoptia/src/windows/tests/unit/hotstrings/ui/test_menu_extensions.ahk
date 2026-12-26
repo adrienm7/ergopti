@@ -155,8 +155,8 @@ _HMX_Order() {
 	Body() {
 		Owned := [], Rows := []
 		try {
-			AssertTrue(_HS_RenderTree(Map("B", Folder(), "d", Folder(), "a", Folder(Files.Clone()), "C", Folder(), "E", Folder()), Rows, Owned) == true)
-			AssertExact("a B C d E", _HMX_Labels(Rows), "folders by name, whatever their case")
+			AssertTrue(_HS_RenderTree(Map("B", Folder(), "d", Folder(), "a", Folder(Files.Clone()), "C", Folder(), "E", Folder(), "A", Folder()), Rows, Owned) == true)
+			AssertExact("A a B C d E", _HMX_Labels(Rows), "folders by name, whatever their case")
 			AssertExact("a B C d e same SAME", _HUI_Join(Drawn, " "), "files too, two of one name as they were found")
 		} finally _HS_PersonalReleaseMenus(Owned)
 	}
@@ -203,6 +203,14 @@ _HMX_FolderRefusals() {
 			return Answer
 		}
 		Refused := (Answer, Index) => (AssertExact(0, Answer, "refusal " . Index), AssertEqual(Before, _HMP_Live()))
+		Whole := []
+		_HS_RenderTree(Tree, Whole)
+		try AssertExact("`nout (1)`n"
+				. "> in (1)`n"
+				. "> lost — @healthcheck.state.unavailable — @menu.hotstrings.personal_directory_unavailable (grey)`n"
+				. "> --`n"
+				. "> file", _HMR_Text(Whole))
+		finally _HMP_Release(Whole)
 		AssertTrue(Build() == true)
 		At := 0, Count := 0
 		Refuse(Fn) => (Args*) => (++Count == At ? false : _HMR_Real(Fn, Args*))
@@ -218,7 +226,7 @@ _HMX_FolderRefusals() {
 		Refused(_HUI_With([[MenuRenderer_PersonalFolderParentRow, (*) => Map("label", "x")]], Build), "caption")
 		AssertTrue(_HUI_With([[_HS_PersonalUnavailableRow, (*) => 0]], Build) == true, "a folder that cannot be read may stay unnamed")
 	}
-	_HUI_With([[t, _HMP_Say], [_HS_TomlFileRow, (*) => Map("label", "file", "submenu", Menu())], [_HS_NodeTotal, (Node) => 0]], Body)
+	_HUI_With([[t, _HMP_Say], [_HS_TomlFileRow, (*) => Map("label", "file", "submenu", Menu())], [_HS_NodeTotal, (Node) => 1]], Body)
 }
 Test("personal hotstring menu: a folder is drawn whole or not at all (extension-hotstring-menu)", _HMX_FolderRefusals)
 

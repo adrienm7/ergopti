@@ -27,7 +27,7 @@ _HMR_Text(Rows, Margin := "`n") {
 	Text := ""
 	for Row in Rows {
 		Text .= Margin . (Row.Has("separator") ? "--" : (Row.Has("checked") ? (Row["checked"] ? "[x] " : "[ ] ") : "") . Row["label"]
-			. (Row.Has("disabled") && Row["disabled"] ? " (grey)" : ""))
+			. (Row.Has("disabled") && Row["disabled"] ? " (grey" . (Row.Has("disabled_reason_key") ? ": " . Row["disabled_reason_key"] : "") . ")" : ""))
 		if Row.Has("items")
 			Text .= _HMR_Text(Row["items"], Margin . "  ")
 		if Row.Has("submenu") && Row["submenu"] is Menu
@@ -131,6 +131,24 @@ _HMR_Delays() {
 	finally UI_LLM_TIMEOUT_SEC := Saved[1], DYN_HOTSTRINGS_DEFAULT_DELAY := Saved[2], GLOBAL_DEFAULT_DELAY := Saved[3]
 }
 Test("hotstring menu rows: the delays are shown and each opens its own prompt (hotstring-menu-rows)", _HMR_Delays)
+
+; A delay saved but not applied is named in the log.
+_HMR_DelayLog() {
+	Told := []
+	Fails(*) {
+		throw Error("busy")
+	}
+	Body() {
+		for Rebuild in [Fails, (*) => 0]
+			_HS_CommitBaseDelay(0.5, (*) => 1, Rebuild), _HS_CommitDelayOverride("rolls", 0.5, (*) => 1, Rebuild), _HS_ClearDelayOverride("sfb", (*) => 1, Rebuild)
+	}
+	_HUI_With([[LoggerError, (Module, Text, Values*) => Told.Push(StrReplace(Format(Text, Values*), "Delay change of "))]], Body)
+	Raised := " was persisted but live rebuild failed: busy.", Refused := " was persisted but live rebuild was refused."
+	Names := ["the base expansion delay", "the 'rolls' delay override", "the 'sfb' delay override"]
+	loop 6
+		AssertExact(Names[Mod(A_Index - 1, 3) + 1] . (A_Index < 4 ? Raised : Refused), Told[A_Index])
+}
+Test("hotstring menu rows: the log names the delay that was not applied (hotstring-menu-rows)", _HMR_DelayLog)
 
 _HMR_Captions() {
 	Five := Map("default", "a", ConfigLeaf.MAGIC_KEY, "b", "autocorrection", "c", "ai_acceptance", "d", "autocompletion", "e")

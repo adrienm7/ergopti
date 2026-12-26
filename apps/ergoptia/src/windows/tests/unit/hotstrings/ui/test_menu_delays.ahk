@@ -59,7 +59,7 @@ Test("hotstring menu delays: a row shows the delay in use and whether it is the 
 ; What every prompt and store of the delays does, noted in Calls.
 _HMD_Fakes(Calls, Answers) {
 	return [[t, (Key) => Key], [Ui_InputBox, (Args*) => (Calls.Push("ask " . _HUI_Join(Args)), Answers.Answer)], [HotstringsBaseDelay, () => 0.75],
-		[HotstringsResolve, (Name, Section) => Answers.Resolved], [ValueCheckShowRefusal, (Key, Typed, Text) => Calls.Push("refuse " . Key . "|" . Text)],
+		[HotstringsResolve, (Name, Section) => Section == "" ? Answers.Resolved : 0], [ValueCheckShowRefusal, (Key, Typed, Text) => Calls.Push("refuse " . Key . "|" . Text)],
 		[HotstringsSetBaseDelay, _HUI_Note(Calls, "base", Answers.Stored)], [HotstringsSetOverride, _HUI_Note(Calls, "set", Answers.Stored)],
 		[HotstringsClearOverride, _HUI_Note(Calls, "clear", Answers.Stored)], [RebuildHotstringsLive, _HUI_Note(Calls, "rebuild", Answers.Rebuilt)],
 		[LoggerError, (*) => Calls.Push("error")]]
@@ -134,8 +134,8 @@ _HMD_FileField() {
 	Owner.DefineProp("Commit", { Call: (This, Args*) => (Calls.Push(_HUI_Join(Args)), "done") })
 	Ask(Field, Text) {
 		Calls.Length := 0
-		Answer := _HUI_With([[ValueCheckShowRefusal, (Key, Typed, Given) => Calls.Push("refuse " . Key . "|" . Given)],
-				[t, (Key, *) => "[" . Key . "]"], [Ui_MsgBox, (Text, Title, *) => Calls.Push("told " . Text . " " . Title)]],
+		Answer := _HUI_With([[ValueCheckShowRefusal, (Key, Typed, Given) => Calls.Push("refuse " . Key . "|" . Given)], [LoggerWarn, (Module, Text) => Calls.Push("log " . Module . " " . Text)],
+				[t, (Key, *) => "[" . Key . "]"], [Ui_MsgBox, (Text, Title, Icon) => Calls.Push("told " . Text . " " . Title . " " . Icon)]],
 			() => _HS_PersonalFileFieldAnswer(Owner, "s", Field, Text))
 		return _HUI_Join(Calls, ";") . " = " . Answer
 	}
@@ -148,7 +148,7 @@ _HMD_FileField() {
 	AssertEqual("s|color|#12abEF = done", Ask("color", " #12abEF "))
 	AssertEqual("s|color|12abEF = done", Ask("color", "12abEF"))
 	for Text in ["red", "#12345", "#1234567", "x#123456"]
-		AssertEqual("told [dialog.value_check.not_color] [dialog.value_check.title] = 0", Ask("color", Text), "the user is told why")
+		AssertEqual("log Hotstrings Typed color refused for a personal file.;told [dialog.value_check.not_color] [dialog.value_check.title] Iconx = 0", Ask("color", Text), "the user is told why")
 	for Text in ["#123", "1234", "#12345678"]
 		AssertEqual("s|color|" . Text . " = done", Ask("color", Text), "the short and transparent forms the file may hold")
 	AssertEqual("s|color| = done", Ask("color", " "), "a blank answer gives the inherited color back")

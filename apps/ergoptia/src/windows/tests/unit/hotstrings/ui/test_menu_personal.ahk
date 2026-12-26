@@ -49,7 +49,7 @@ _HMP_Document() {
 _HMP_Fakes(Calls, Shared) {
 	Row := (Path, Label, Gate) => InStr(Path, "four") ? "" : Map("label", Label, "checked", InStr(Path, "one") > 0, "action", _HUI_Note(Calls, "section " . Path . " " . Gate))
 	return [[t, _HMP_Say], [IsCategoryGated, (Name) => !Shared.Closed.Has(Name)], [ReadPersonalToml, () => Shared.Document], [FmtCount, (Count) => "n" . Count], [GetCategoryTitle, (Name) => "<" . Name . ">"],
-		[MenuRowWithLabel, Row], [_EditorPrefGet, (Name, Default) => Name == "default_section" ? Shared.Chosen : Default], [_EditorCloseOnAddEnabled, () => 1],
+		[MenuRowWithLabel, Row], [_EditorPrefGet, (Name, Default) => Name == "default_section" && Shared.Chosen !== 0 ? Shared.Chosen : Default], [_EditorCloseOnAddEnabled, () => 1],
 		[_SetPersonalDefaultSection, (Name, *) => Calls.Push("default " . Name)], [_MakeOpenFileFn, (Path) => _HUI_Note(Calls, "open " . Path)],
 		[OpenPersonalEditor, _HUI_Note(Calls, "editor")], [OpenPersonalEditorImport, _HUI_Note(Calls, "import")], [_TogglePersonalCloseOnAdd, (*) => Calls.Push("close")],
 		[HS_TogglePersonalAllSections, (Enabled, Options) => (Calls.Push("all " . Enabled . " " . Options.Count), 1)], [_HS_SelectionNotice, _HUI_Note(Calls, "notice")],
@@ -62,7 +62,7 @@ _HMP_With(Body, Chosen := "Two") {
 	Run() {
 		global Features, ScriptInformation, _PersonalExtTree, _PrevDefaultLabel
 		Saved := IsSet(_PrevDefaultLabel) ? _PrevDefaultLabel : unset
-		Features := Map("hotstrings", Map("personal", Map("one", Map("enabled", true), "two", Map("enabled", true), "three", Map("enabled", false), "four", Map(), "five", "text")))
+		Features := Map("hotstrings", Map("personal", Map("one", Map("enabled", true), "two", Map("enabled", true), "three", Map("enabled", false), "gone", Map("enabled", true), "four", Map(), "five", "text")))
 		ScriptInformation := Map("PersonalTomlPath", A_ScriptFullPath), _PersonalExtTree := Map(), _PrevDefaultLabel := "old"
 		try Body(Calls, Shared)
 		finally _PrevDefaultLabel := IsSet(Saved) ? Saved : unset
@@ -115,6 +115,36 @@ _HMP_Main() {
 		}
 		Shared.Closed := Map(), Features["hotstrings"].Delete("personal")
 		AssertExact("[ ] <Personal> (n0)", First(), "no choice made yet")
+		Shared.Document["sections_order"] := ["one"]
+		AssertExact("`n[ ] <Personal> (n0)`n"
+			. "> @menu.hotstrings.scope_enable_all`n"
+			. "> @menu.hotstrings.scope_disable_all`n"
+			. "> --`n"
+			. "> @menu.hotstrings.open_editor`n"
+			. "> @menu.hotstrings.import`n"
+			. "> @menu.hotstrings.open_file`n"
+			. "> --`n"
+			. "> @menu.hotstrings.default_category_prefixTwo`n"
+			. ">   @menu.hotstrings.default_none`n"
+			. ">   --`n"
+			. ">   Words`n"
+			. "> [x] @menu.hotstrings.close_on_add`n"
+			. "> --`n"
+			. "> [x] Words (n3)", _HMP_Drawn(_HS_PersonalRows), "a line before the only section")
+		AssertExact("`n[ ] <Personal> (n0)`n"
+			. "> @menu.hotstrings.scope_enable_all`n"
+			. "> @menu.hotstrings.scope_disable_all`n"
+			. "> --`n"
+			. "> @menu.hotstrings.open_editor`n"
+			. "> @menu.hotstrings.open_file`n"
+			. "> --`n"
+			. "> @menu.hotstrings.default_category_prefixTwo`n"
+			. ">   @menu.hotstrings.default_none`n"
+			. ">   --`n"
+			. ">   Words`n"
+			. "> [x] @menu.hotstrings.close_on_add`n"
+			. "> --`n"
+			. "> [x] Words (n3)", _HMP_Drawn(() => _HUI_With([[_HS_PersonalImportRow, (*) => 0]], _HS_PersonalRows)), "a row that is refused leaves the other")
 		Shared.Document["sections_order"] := []
 		AssertExact("`n[ ] <Personal> (n0)`n"
 			. "> @menu.hotstrings.scope_enable_all`n"
@@ -149,7 +179,7 @@ _HMP_Default() {
 				Found .= Trim(Line, "> ") . ";"
 		return Found
 	}
-	AssertExact("@menu.hotstrings.default_category_prefix@menu.hotstrings.default_none;[x] @menu.hotstrings.default_none;", Label(""))
+	AssertExact("@menu.hotstrings.default_category_prefix@menu.hotstrings.default_none;[x] @menu.hotstrings.default_none;", Label(0))
 	AssertExact("@menu.hotstrings.default_category_prefixlost;", Label("lost"), "a section that is gone is still named")
 }
 Test("personal hotstring menu: the section new words go to is named (personal-hotstring-menu)", _HMP_Default)
@@ -169,11 +199,23 @@ _HMP_Fill(Change) {
 		Whole := Change == "tree" ? false : Real, Change == "count" ? Added + 1 : Added)
 }
 
+; The options given by the caller reach the switch of the whole file.
+_HMP_Options() {
+	Body(Calls, Shared) {
+		Rows := _HS_PersonalRows(Map("x", 1))
+		try _HMR_Click(Rows[1]["submenu"], "@menu.hotstrings.scope_enable_all")
+		finally _HMP_Release(Rows)
+		AssertExact("all 1 1;notice:@menu.hotstrings.personal_header|1|1", _HUI_Join(Calls, ";"))
+	}
+	_HMP_With(Body)
+}
+Test("personal hotstring menu: the caller's options are kept (personal-hotstring-menu)", _HMP_Options)
+
 _HMP_Refused() {
 	Body(Calls, Shared) {
 		global _PersonalExtTree
 		File := (Stem) => { path: Stem, stem: Stem, sections: [], count: 0 }
-		_PersonalExtTree := Map("", Map("subfolders", Map(), "tomls", [File("top")]))
+		_PersonalExtTree := Map("", Map("subfolders", Map(), "tomls", [File("top"), File("zz")]))
 		Before := _HMP_Live()
 		_HMR_EachRefused([MenuRenderer_TemplateRows, MenuRenderer_CheckRow, MenuRenderer_GroupRow, _HS_TomlFileRow, _HS_RenderTree], _HS_PersonalRows, _HMP_Refusal(Before))
 		for Change in ["tree", "count"]
@@ -218,8 +260,8 @@ Test("personal hotstring menu: a list that cannot be whole is not shown and leav
 _HMP_Owner(Calls, Shared) {
 	Owner := { Base: PersonalFileAdoptedOwner.Prototype, sectionNames: ["a", "b"], counts: Map("a", 3, "b", 4), source: Map("label", "My file") }
 	Owner.DefineProp("Selected", { Call: (This, Section) => Section != "b" })
-	Owner.DefineProp("Resolve", { Call: (This, Section) => { Delay: Section == "a" ? 0.25 : 0.75, Priority: 7, Color: "#123456", ShowTooltip: Section == "a" } })
-	Owner.DefineProp("MetadataAvailable", { Call: (This, Section, Field) => !Shared.Lacks.Has(Section . "." . Field) })
+	Owner.DefineProp("Resolve", { Call: (This, Section) => { Delay: Section == "a" ? 0.75 : Section == "" ? 0.6 : 0.25, Priority: 7, Color: "#123456", ShowTooltip: Section == "a" } })
+	Owner.DefineProp("MetadataAvailable", { Call: (This, Section, Field) => InStr("delay priority color show_tooltip", Field) && Field != "" && !Shared.Lacks.Has(Section . "." . Field) })
 	Owner.DefineProp("ActiveCount", { Call: (This, *) => 3 })
 	Owner.DefineProp("Commit", { Call: (This, Section, Field, Value, Options := 0) => (Calls.Push(Section . "." . Field . "=" . Value . (Options is Map ? " options" : "")), "done") })
 	return Owner
@@ -240,19 +282,19 @@ _HMP_FileRow() {
 			. "> @menu.hotstrings.open_file`n"
 			. "> --`n"
 			. "> [x] @menu.common.enabled`n"
-			. "> @hs_config.label_delay: 750`n"
+			. "> @hs_config.label_delay: 600`n"
 			. "> @hs_config.label_priority: 7`n"
 			. "> @hs_config.label_color: #123456`n"
 			. "> @hs_config.label_tooltip`n"
 			. "> [x] a (n3)`n"
 			. ">   [x] @menu.common.enabled`n"
-			. ">   @hs_config.label_delay: 250`n"
+			. ">   @hs_config.label_delay: 750`n"
 			. ">   @hs_config.label_priority: 7`n"
 			. ">   @hs_config.label_color: #123456`n"
 			. ">   [x] @hs_config.label_tooltip`n"
 			. "> b (n4)`n"
 			. ">   @menu.common.enabled`n"
-			. ">   @hs_config.label_delay: 750`n"
+			. ">   @hs_config.label_delay: 250`n"
 			. ">   @hs_config.label_priority: 7`n"
 			. ">   @hs_config.label_color: #123456`n"
 			. ">   @hs_config.label_tooltip", Draw(File))
@@ -314,7 +356,7 @@ _HMP_FileSettings() {
 	Body(Calls, Shared, Owner) {
 		Rows := _HS_PersonalFileControlRows(Owner, "a", Map("x", 1))
 		AssertExact("`n[x] @menu.common.enabled`n"
-			. "@hs_config.label_delay: 250`n"
+			. "@hs_config.label_delay: 750`n"
 			. "@hs_config.label_priority: 7`n"
 			. "@hs_config.label_color: #123456`n"
 			. "[x] @hs_config.label_tooltip", _HMR_Text(Rows))
@@ -326,7 +368,7 @@ _HMP_FileSettings() {
 		for Field in ["delay", "priority", "color", "show_tooltip"]
 			Shared.Lacks["a." . Field] := true
 		AssertExact("`n[x] @menu.common.enabled`n"
-			. "@hs_config.label_delay: 250 — @menu.hotstrings.personal_metadata_unavailable (grey)`n"
+			. "@hs_config.label_delay: 750 — @menu.hotstrings.personal_metadata_unavailable (grey)`n"
 			. "@hs_config.label_priority: 7 — @menu.hotstrings.personal_metadata_unavailable (grey)`n"
 			. "@hs_config.label_color: #123456 — @menu.hotstrings.personal_metadata_unavailable (grey)`n"
 			. "[x] @hs_config.label_tooltip — @menu.hotstrings.personal_metadata_unavailable (grey)", _HMR_Text(_HS_PersonalFileControlRows(Owner, "a")), "a setting the file cannot hold is greyed and says why")
@@ -344,9 +386,9 @@ _HMP_ClickAll(Rows) {
 
 _HMP_Unavailable() {
 	Read(Args*) => _HUI_With([[t, _HMP_Say]], () => _HS_PersonalUnavailableRow(Args*))
-	AssertExact("`n@healthcheck.state.unavailable (grey)`n"
-			. "@healthcheck.state.unavailable (grey)`n"
-			. "My folder — @healthcheck.state.unavailable (grey)", _HMR_Text([Read("file"), Read("directory"), Read("directory", "My folder")]))
+	AssertExact("`n@healthcheck.state.unavailable (grey: menu.hotstrings.personal_file_unavailable)`n"
+			. "@healthcheck.state.unavailable (grey: menu.hotstrings.personal_directory_unavailable)`n"
+			. "My folder — @healthcheck.state.unavailable (grey: menu.hotstrings.personal_directory_unavailable)", _HMR_Text([Read("file"), Read("directory"), Read("directory", "My folder")]))
 	AssertExact(0, _HUI_With([[MenuRenderer_CommandRow, (*) => 0]], () => _HS_PersonalUnavailableRow("directory", "x")))
 	Seen := []
 	_HUI_With([[MenuRenderer_CommandRow, (Menu, Id, Commands, Getters) => (Seen.Push(Commands[Id].Call()), 0)]], () => _HS_PersonalUnavailableRow("file"))
@@ -363,7 +405,7 @@ _HMP_Prompt() {
 			Result := _HUI_With(Fakes, () => _HS_PromptPersonalFileField(Owner, "a", Field))
 			return _HUI_Join(Calls, ";") . " = " . Result
 		}
-		AssertExact("ask @hs_config.label_delay|My file|w340 h140|250;answer a|delay|typed = kept", Ask("delay"))
+		AssertExact("ask @hs_config.label_delay|My file|w340 h140|750;answer a|delay|typed = kept", Ask("delay"))
 		AssertExact("ask @hs_config.label_priority|My file|w340 h140|7;answer a|priority|typed = kept", Ask("priority"))
 		AssertExact("ask @hs_config.label_color|My file|w340 h140|#123456;answer a|color|typed = kept", Ask("color"))
 		Answer.Result := "Cancel"
