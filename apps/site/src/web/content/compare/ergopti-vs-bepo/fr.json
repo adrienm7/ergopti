@@ -56,7 +56,7 @@
 		"items": {
 			"systems": {
 				"verdict": "Le bépo, et pour longtemps",
-				"text": "L’AFNOR a fait du bépo une norme française en {quoted.norm_year}, et Microsoft l’a ensuite ajouté à Windows 11. Aucune autre disposition ergonomique du français n’a cela, ni {@layout} ni Optimot. Aucune ne l’aura sans doute jamais : la démarche a pris plus de quatre ans. Sous Linux, la variante « bepo_afnor » est celle que nous mesurons ; celle nommée « bepo » est plus ancienne."
+				"text": "L’AFNOR a fait du bépo une norme française en avril {quoted.norm_year}, et Microsoft l’a ensuite ajouté à Windows 11. Aucune autre disposition ergonomique du français n’a cela, ni {@layout} ni Optimot. Aucune ne l’aura sans doute jamais : depuis le premier contact de l’AFNOR, en {quoted.norm_contact}, il a fallu plus de quatre ans. Sous Linux, la variante « bepo_afnor » est celle que nous mesurons ; celle nommée « bepo » est plus ancienne."
 			},
 			"french": {
 				"verdict": "{@layout}",

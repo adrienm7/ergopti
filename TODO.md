@@ -90,9 +90,6 @@ whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 
 ## Requests of 2026-12-24 (comparison pages)
 
-- [ ] **What the « Ergopti or Bépo » page must say:** Bépo's strength is to be a French standard (NF Z71-300, April 2019)
-      and to come with Windows 11. Neither Ergopti nor Optimot has either, and they probably never will: the process is
-      long. The improved AZERTY is in the same standard. Sources: `packages/layout/layouts/competitors.json`.
 - [ ] **Propose Ergopti to xkeyboard-config**, so that Linux includes it, as it does Bépo and Ergo-L. The MIT license
       allows it.
 

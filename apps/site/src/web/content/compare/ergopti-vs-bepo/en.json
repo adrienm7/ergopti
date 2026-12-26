@@ -56,7 +56,7 @@
 		"items": {
 			"systems": {
 				"verdict": "Bépo, and for a long time",
-				"text": "AFNOR made bépo a French standard in {quoted.norm_year}, and Microsoft then added it to Windows 11. No other ergonomic layout for French has that, neither {@layout} nor Optimot, and none probably ever will: the process took more than four years. On Linux, the variant named “bepo_afnor” is the one measured here; the one named “bepo” is older."
+				"text": "AFNOR made bépo a French standard in April {quoted.norm_year}, and Microsoft then added it to Windows 11. No other ergonomic layout for French has that, neither {@layout} nor Optimot, and none probably ever will: from AFNOR’s first contact, in {quoted.norm_contact}, it took more than four years. On Linux, the variant named “bepo_afnor” is the one measured here; the one named “bepo” is older."
 			},
 			"french": {
 				"verdict": "{@layout}",
