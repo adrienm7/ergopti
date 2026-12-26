@@ -528,7 +528,7 @@ ShellRunner_Spawn(Executable, Args, OnDone?, OnChunk?) {
 			else
 				return state["Phase"] = SR_LEGACY_PHASE_READY
 		}
-		return _SR_LegacyTerminateClaim(claim, true)
+		return IsObject(claim) && _SR_LegacyTerminateClaim(claim, true)
 	}
 
 	; Retire callback ownership without touching the live process. A caller which
@@ -617,13 +617,18 @@ _SR_LegacyRegistryOwnsLocked(State) {
 _SR_LegacyBeginStart(State) {
 	local previous_critical := Critical("On")
 	try {
-		if State["Phase"] = SR_LEGACY_PHASE_READY {
+		local phase := State["Phase"]
+		if phase = SR_LEGACY_PHASE_READY {
 			if State["TerminationRequested"]
 				return SR_LEGACY_START_REFUSED
 			State["Phase"] := SR_LEGACY_PHASE_STARTING
 			return SR_LEGACY_START_BEGUN
 		}
-		return SR_LEGACY_START_ALREADY_ACTIVE
+		if phase = SR_LEGACY_PHASE_STARTING
+			|| phase = SR_LEGACY_PHASE_RUNNING
+			|| phase = SR_LEGACY_PHASE_TERMINAL
+			return SR_LEGACY_START_ALREADY_ACTIVE
+		return SR_LEGACY_START_REFUSED
 	} finally {
 		Critical(previous_critical)
 	}
@@ -658,6 +663,9 @@ _SR_LegacyBuildClaimLocked(State, Pid, FireDone, Owner) {
 		"ProcessExited", false,
 		"TreeKillAccepted", false,
 		"DirectKillAccepted", false,
+		"UseDirectFallback", false,
+		"TreeKillFn", 0,
+		"DirectKillFn", 0,
 		"CleanupDiagnostics", Map(),
 		"PhaseProgram", State.Get("PhaseProgram", ""),
 		"PhaseStartedTick", State.Get("PhaseStartedTick", 0))
@@ -745,6 +753,8 @@ _SR_LegacyClaimTerminate(State) {
 			_SR_LegacyDetachCallbackLocked(State)
 			return 0
 		}
+		if phase != SR_LEGACY_PHASE_RUNNING
+			return 0
 		if !_SR_LegacyRegistryOwnsLocked(State)
 			return 0
 		_SR_ActiveTasks.Delete(State["TaskId"])
@@ -811,9 +821,13 @@ _SR_LegacyClaimRequestTerminate(State) {
 	local previous_critical := Critical("On")
 	try {
 		local phase := State["Phase"]
-		if phase = SR_LEGACY_PHASE_READY || phase = SR_LEGACY_PHASE_STARTING {
-			; READY: the later start refuses. STARTING: Run already owns a launch, and
-			; publication hands its PID back to start() for a deferred tree kill.
+		if phase = SR_LEGACY_PHASE_READY {
+			State["TerminationRequested"] := true
+			return 0
+		}
+		if phase = SR_LEGACY_PHASE_STARTING {
+			; Run already owns a launch. Publication will preserve this request and
+			; hand the returned PID back to start() for a deferred tree kill.
 			State["TerminationRequested"] := true
 			return 0
 		}
@@ -857,12 +871,15 @@ _SR_LegacyClaimAsyncTerminate(State) {
 			outcome["Accepted"] := _SR_LegacyDetachCallbackLocked(State)
 			return outcome
 		}
+		if phase != SR_LEGACY_PHASE_RUNNING
+			return outcome
 		if !_SR_LegacyRegistryOwnsLocked(State)
 			return outcome
 		State["TerminationRequested"] := true
 		State["AsyncTerminationRequested"] := true
 		outcome["Accepted"] := _SR_LegacyDetachCallbackLocked(State)
-		outcome["Pid"] := State["Pid"]
+		if outcome["Accepted"]
+			outcome["Pid"] := State["Pid"]
 		return outcome
 	} finally {
 		Critical(previous_critical)
@@ -1179,7 +1196,7 @@ _SR_LegacyCleanupCaptureDirectory(Claim, DeleteFn := 0) {
 
 ; Legacy callers own the root PID, not a kill-on-close job. Reuse the native
 ; stream setup while leaving descendant lifetime to their existing contract.
-_SR_LegacyCreateDirect(Executable, CommandLine, CapturePath, State, ResumeFn := 0, ThreadCloseFn := _SR_TreeCloseLaunchStream) {
+_SR_LegacyCreateDirect(Executable, CommandLine, CapturePath, State, ResumeFn := 0, ThreadCloseFn := 0) {
 	local native := _SR_TreeCreateSuspended(Executable,
 		CommandLine, CapturePath, false)
 	local previous_critical := Critical("On")
@@ -1190,7 +1207,9 @@ _SR_LegacyCreateDirect(Executable, CommandLine, CapturePath, State, ResumeFn := 
 			: DllCall("Kernel32\ResumeThread", "Ptr", native["ThreadHandle"], "UInt")
 		if resumed = 0xFFFFFFFF
 			throw Error("ResumeThread failed (Win32 " . A_LastError . ").")
-		if !ThreadCloseFn.Call(native["ThreadHandle"])
+		local closed := IsObject(ThreadCloseFn) ? ThreadCloseFn.Call(native["ThreadHandle"])
+			: DllCall("Kernel32\CloseHandle", "Ptr", native["ThreadHandle"], "Int")
+		if !closed
 			throw Error("CloseHandle(ThreadHandle) failed (Win32 " . A_LastError . ").")
 		native["ThreadHandle"] := 0
 		return native
@@ -1441,8 +1460,7 @@ ShellRunner_BuildEnvironment(Overrides) {
 	for Name, Value in Overrides {
 		if !(Name is String) or Name == "" or InStr(Name, "=") or !(Value is String)
 			throw TypeError("Environment entries require valid names and string values.")
-		; A Map keeps no NUL in its keys, so only a value can carry one.
-		if _SR_HasNul(Value)
+		if _SR_HasNul(Name) || _SR_HasNul(Value)
 			throw ValueError("Native environment names and values cannot contain NUL.")
 		if StrLower(Name) == "errorlevel"
 			throw ValueError("Environment overrides must not shadow the process exit status.")
@@ -1604,13 +1622,19 @@ _SR_TreeHandleStart(State, CreateSuspendedFn := _SR_TreeCreateSuspendedForState)
 	local validation_error := State["ValidationError"]
 	local bad_arg_index := State["BadArgIndex"]
 	if validation_error != "" {
-		_SR_TreeClaimTask(State, false)
+		local invalid_claim := _SR_TreeClaimTask(State, false)
+		_SR_TreeQuiesceNative(invalid_claim, true)
+		_SR_TreeRecordQuiesced(State, invalid_claim)
+		_SR_TreeFinishClaim(invalid_claim)
 		_SR_TreeLogError(State, "tree-owned spawn() refused for '{1}': {2}",
 			State["Executable"], validation_error)
 		return false
 	}
 	if bad_arg_index {
-		_SR_TreeClaimTask(State, false)
+		local newline_claim := _SR_TreeClaimTask(State, false)
+		_SR_TreeQuiesceNative(newline_claim, true)
+		_SR_TreeRecordQuiesced(State, newline_claim)
+		_SR_TreeFinishClaim(newline_claim)
 		_SR_TreeLogError(State, "tree-owned spawn() refused for '{1}': argument {2} contains a newline. The cmd.exe /c transport truncates at the first newline; stage a multi-line payload to a file and pass its path instead.",
 			State["Executable"], bad_arg_index)
 		return false
@@ -1812,6 +1836,7 @@ _SR_TreeHandleStart(State, CreateSuspendedFn := _SR_TreeCreateSuspendedForState)
 _SR_TreeHandleTerminate(State, FireDone) {
 	local claim := 0
 	local already_quiesced := false
+	local finalization_pending := false
 	local starting_pending := false
 	local previous_critical := Critical("On")
 	try {
@@ -1827,6 +1852,8 @@ _SR_TreeHandleTerminate(State, FireDone) {
 					? State["OnDone"] : 0
 				State["OnDone"] := 0
 			}
+			if !FireDone
+				State["PendingTerminationCallback"] := 0
 			starting_pending := true
 		} else {
 			; A STARTING request above must retain its callback disposition even
@@ -1838,8 +1865,10 @@ _SR_TreeHandleTerminate(State, FireDone) {
 			claim := _SR_TreeClaimTaskLocked(State, FireDone, false)
 			if !IsObject(claim) && State["FinalizationPending"]
 				claim := State["TerminalClaim"]
-			if !IsObject(claim)
+			if !IsObject(claim) {
 				already_quiesced := State["TreeQuiesced"]
+				finalization_pending := State["FinalizationPending"]
+			}
 		}
 	} finally {
 		Critical(previous_critical)
@@ -1855,6 +1884,9 @@ _SR_TreeHandleTerminate(State, FireDone) {
 		_SR_TreeFinishClaim(claim)
 		return claim["TreeQuiesced"]
 	}
+	if finalization_pending
+		_SR_TreeLogError(State, "tree-owned task {1} termination is already being finalized; returning false instead of claiming an unverified empty tree.",
+			State["TaskId"])
 	return already_quiesced
 }
 
@@ -1869,6 +1901,12 @@ _SR_TreeHandleDetach(State) {
 			terminal_claim["CallbackToken"]["Detached"] := true
 			terminal_claim["CallbackToken"]["Callback"] := 0
 		}
+		; Every registry access is inside the same non-yielding window as the
+		; State mutation. Poll completion can therefore win before or after
+		; detach, but can never observe a half-detached task Map.
+		local task_id := State["TaskId"]
+		if _SR_TreeOwnedTasks.Has(task_id)
+			_SR_TreeOwnedTasks[task_id]["OnDone"] := 0
 		return true
 	} finally {
 		Critical(previous_critical)
@@ -2299,7 +2337,7 @@ _SR_TreeQuiesceNative(Claim, TerminateTree, WaitForExit := true) {
 				if !job_empty
 					errors.Push("Natural completion lacked an atomic ActiveProcesses=0 claim; refusing to report completion.")
 			}
-		} else if process_handle {
+		} else if process_handle && TerminateTree {
 			; CreateProcessW succeeded but assignment failed. The suspended root
 			; has no descendants yet, so terminating that exact HANDLE is complete.
 			try {
@@ -2313,10 +2351,19 @@ _SR_TreeQuiesceNative(Claim, TerminateTree, WaitForExit := true) {
 
 		if process_handle && !assigned {
 			local process_diagnostic := ""
-			process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
-				: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
-			if process_diagnostic != ""
-				errors.Push(process_diagnostic)
+			if TerminateTree && !assigned {
+				process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
+					: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
+				if process_diagnostic != ""
+					errors.Push(process_diagnostic)
+			} else {
+				process_exited := _SR_TreeProcessHasExited(process_handle,
+					&process_diagnostic)
+				if process_diagnostic != ""
+					errors.Push(process_diagnostic)
+				else if !process_exited
+					errors.Push("Process HANDLE was not signaled after accounting reached zero.")
+			}
 			if process_exited {
 				local final_observed_code := 0
 				local final_exit_diagnostic := ""
@@ -2653,6 +2700,9 @@ _SR_TreePoll(ApplyTimer := 0) {
 	} finally {
 		Critical(previous_critical)
 	}
+	if !IsObject(snapshot)
+		return
+
 	for task_id, state in snapshot {
 		local claim := 0
 		local poll_diagnostic := ""
@@ -2835,7 +2885,7 @@ _SR_Poll() {
 
 ; Observe and claim under one non-yielding identity fence. Never reopen a PID:
 ; the original process handle remains valid even after Windows collects the PID
-_SR_LegacyObserveCompletion(TaskId, State, ReadFn := _SR_LegacyReadExitCode) {
+_SR_LegacyObserveCompletion(TaskId, State, ReadFn := 0) {
 	local previous_critical := Critical("On")
 	try {
 		if A_IsSuspended || !(State is Map) || State["TaskId"] != TaskId
@@ -2851,7 +2901,8 @@ _SR_LegacyObserveCompletion(TaskId, State, ReadFn := _SR_LegacyReadExitCode) {
 			return 0
 		if wait_result != SR_TREE_WAIT_OBJECT_0
 			throw Error("WaitForSingleObject failed (Win32 " . A_LastError . ").")
-		local code := ReadFn.Call(native["ProcessHandle"])
+		local code := IsObject(ReadFn) ? ReadFn.Call(native["ProcessHandle"])
+			: _SR_LegacyReadExitCode(native["ProcessHandle"])
 		local claim := _SR_LegacyClaimCompletion(TaskId, State)
 		claim["ExitCode"] := code
 		return claim
@@ -2870,7 +2921,7 @@ _SR_LegacyReadExitCode(ProcessHandle) {
 
 ; A refused close retains the exact claim independently of logical completion.
 ; Retry only native release, never output capture or the one-shot callback
-_SR_LegacyReleaseProcess(Claim, CloseFn := _SR_TreeCloseLaunchStream, ArmFn := _SR_EnsurePoller) {
+_SR_LegacyReleaseProcess(Claim, CloseFn := 0, ArmFn := 0) {
 	local diagnostic := "", released := false
 	local previous_critical := Critical("On")
 	try {
@@ -2898,7 +2949,9 @@ _SR_LegacyReleaseProcess(Claim, CloseFn := _SR_TreeCloseLaunchStream, ArmFn := _
 				local native_handle := native.Get(key, 0)
 				if !native_handle
 					continue
-				if !CloseFn.Call(native_handle)
+				local accepted := IsObject(CloseFn) ? CloseFn.Call(native_handle)
+					: DllCall("Kernel32\CloseHandle", "Ptr", native_handle, "Int")
+				if !accepted
 					throw Error("CloseHandle(" . key . ") failed (Win32 " . A_LastError . ").")
 				native[key] := 0
 			}
@@ -2924,10 +2977,13 @@ _SR_LegacyReleaseProcess(Claim, CloseFn := _SR_TreeCloseLaunchStream, ArmFn := _
 	return released
 }
 
-_SR_LegacyArmCleanupRetry(Claim, ArmFn := _SR_EnsurePoller) {
-	try
-		ArmFn.Call()
-	catch as Err {
+_SR_LegacyArmCleanupRetry(Claim, ArmFn := 0) {
+	try {
+		if IsObject(ArmFn)
+			ArmFn.Call()
+		else
+			_SR_EnsurePoller()
+	} catch as Err {
 		; Keep the retry owner reachable without suppressing terminal notification
 		if Claim["ReleaseArmDiagnostic"] != Err.Message {
 			Claim["ReleaseArmDiagnostic"] := Err.Message

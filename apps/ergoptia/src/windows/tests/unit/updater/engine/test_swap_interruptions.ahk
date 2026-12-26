@@ -74,7 +74,7 @@ _TSWI_CancelledStart() {
 		global _UpdaterDownloadInProgress, _UpdaterDownloadArtifacts, _UpdaterSelfUpdateEpoch
 		_UpdaterDownloadInProgress := true
 		_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
-		AssertEqual(false, _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", _UpdaterSelfUpdateEpoch))
+		AssertEqual(false, _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", "v9.9.9", _UpdaterSelfUpdateEpoch))
 		AssertEqual(1, Stand.Ended.Length, "the cancellation has already ended the worker")
 	}
 }

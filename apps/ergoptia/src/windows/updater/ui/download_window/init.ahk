@@ -170,9 +170,10 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 
 	_PresentationAdmission(ExpectedWindowEpoch, ExpectedController, Owner, FailureEpoch) {
 		Work := this.RenderWork
-		; Past its deadline the failure is given up here, so it is not current below.
-		if IsObject(Work) && Work.failure_epoch == FailureEpoch && this._RenderDeadlineRemaining(Work) == 0
+		if IsObject(Work) && Work.failure_epoch == FailureEpoch && this._RenderDeadlineRemaining(Work) == 0 {
 			this._SurfaceNotice(FailureEpoch)
+			return false
+		}
 		; The producer is asked last: reading the document may have retired it.
 		return this._DocumentIsCurrent(ExpectedWindowEpoch, ExpectedController)
 			&& this.Failure.IsCurrent(Owner, FailureEpoch)
@@ -441,6 +442,8 @@ class ManagedNetworkTerminalFailure {
 	static Intents := Map()
 
 	static Current(Scope, Owner) {
+		if this.Owners.Get(Scope, 0) != Owner
+			return false
 		try Admitted := _ManagedNetworkWindows_True(Owner.CurrentFn.Call())
 		catch
 			Admitted := false

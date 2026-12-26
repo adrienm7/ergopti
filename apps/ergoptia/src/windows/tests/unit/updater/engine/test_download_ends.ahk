@@ -86,11 +86,11 @@ _TDEN_OtherFiles() {
 		_TDCO_Started(Install)
 		Epoch := _UpdaterSelfUpdateEpoch, Files := _UpdaterDownloadArtifacts
 		AssertEqual(ObjPtr(Files.StagingRetirement), ObjPtr(_Updater_RetainVerifiedStagingArtifacts(Epoch)))
-		AssertEqual("", _Updater_RetainVerifiedStagingArtifacts(Epoch - 1), "an older download gets none of its files")
+		AssertFalse(_Updater_RetainVerifiedStagingArtifacts(Epoch - 1), "an older download gets none of its files")
 		_Updater_CancelSelfUpdateTransaction("test", false)
 		_UpdaterDownloadInProgress := true, _UpdaterDownloadArtifacts := {}
-		AssertEqual("", _Updater_RetainVerifiedStagingArtifacts(_UpdaterSelfUpdateEpoch), "a download without files has none to give")
-		AssertEqual("", _Updater_AcquireStagingArtifacts(_UpdaterSelfUpdateEpoch - 1))
+		AssertFalse(_Updater_RetainVerifiedStagingArtifacts(_UpdaterSelfUpdateEpoch), "a download without files has none to give")
+		AssertFalse(_Updater_AcquireStagingArtifacts(_UpdaterSelfUpdateEpoch - 1))
 		AssertEqual(0, ObjOwnPropCount(_UpdaterDownloadArtifacts), "and gets none from an older one")
 	}
 }

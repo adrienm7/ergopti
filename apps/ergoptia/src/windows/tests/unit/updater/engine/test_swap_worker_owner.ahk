@@ -136,7 +136,7 @@ _TSWO_FailedStarts() {
 		Begin() {
 			_UpdaterDownloadInProgress := true
 			_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
-			return _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", _UpdaterSelfUpdateEpoch)
+			return _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", "v9.9.9", _UpdaterSelfUpdateEpoch)
 		}
 		Refused(Doubles, Words) {
 			Log := UpdaterLog_Of(() => AssertFalse(UpdaterDoubles_With(Doubles, Begin)))
@@ -163,7 +163,7 @@ _TSWO_FailedStarts() {
 		Refused([[PLC_ResumeThreadHandle, (*) => Raised]], "ResumeThread threw for swap worker transaction ")
 		AssertEqual(2, Stand.Ended.Length)
 		_UpdaterDownloadInProgress := false
-		Log := UpdaterLog_Of(() => AssertFalse(_Updater_StartSwapTransaction("s", "n", "c", _UpdaterSelfUpdateEpoch)))
+		Log := UpdaterLog_Of(() => AssertFalse(_Updater_StartSwapTransaction("s", "n", "c", "v9.9.9", _UpdaterSelfUpdateEpoch)))
 		AssertContains(Log, "[ERROR] [Updater] Could not reserve current-epoch ownership for swap transaction ")
 	}
 }
@@ -245,11 +245,12 @@ Test("updater swap: one transaction owns the swap at a time", _TSWO_Reservations
 _TSWO_CleanupDebt() {
 	SwapStand_With(Check)
 	Check(Install, Stand) {
-		global _UpdaterSwapCleanupDebt
+		global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
 		AssertTrue(_Updater_ReleaseSwapHandle(0), "no handle, nothing to do")
 		Armed := 0
 		UpdaterDoubles_With([[SetTimer, (*) => Armed += 1]], () => AssertTrue(_Updater_RetrySwapCleanupDebt()))
 		AssertEqual(0, Armed, "nothing is kept, nothing is tried again")
+		AssertFalse(HasMethod(_UpdaterSwapCleanupRetryTimer, "Call"))
 		Closed := SwapStand_Event()
 		AssertTrue(_Updater_ReleaseSwapHandle(Closed))
 		AssertFalse(SwapStand_Open(Closed))
@@ -277,7 +278,8 @@ _TSWO_CleanupDebt() {
 		Count := Stand.Ended.Length
 		AssertTrue(_Updater_ReleaseSwapHandle(Late, true))
 		AssertEqual(Count + 1, Stand.Ended.Length)
-		SetTimer(_Updater_RetrySwapCleanupDebt, 0)
+		SetTimer(_UpdaterSwapCleanupRetryTimer ? _UpdaterSwapCleanupRetryTimer : (*) => 0, 0)
+		_UpdaterSwapCleanupRetryTimer := 0
 	}
 }
 Test("updater swap: a handle Windows keeps is retried until it is closed", _TSWO_CleanupDebt)
@@ -286,7 +288,7 @@ Test("updater swap: a handle Windows keeps is retried until it is closed", _TSWO
 _TSWO_CleanupReentry() {
 	SwapStand_With(Check)
 	Check(Install, Stand) {
-		global _UpdaterSwapCleanupDebt
+		global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
 		Worker := SwapStand_Event(), Inner := []
 		Close(Handle) {
 			PLC_CloseNativeHandle.DeleteProp("Call")
@@ -301,9 +303,13 @@ _TSWO_CleanupReentry() {
 			throw Error("no timer left")
 		}
 		Kept := SwapStand_Event()
+		if HasMethod(_UpdaterSwapCleanupRetryTimer, "Call")
+			SetTimer(_UpdaterSwapCleanupRetryTimer, 0)
+		_UpdaterSwapCleanupRetryTimer := 0
 		Log := UpdaterLog_Of(() => UpdaterDoubles_With([[SetTimer, Refuse], [PLC_CloseNativeHandle, (*) => false]],
 			() => AssertFalse(_Updater_ReleaseSwapHandle(Kept))))
 		AssertContains(Log, "[ERROR] [Updater] Could not schedule updater swap cleanup retry: no timer left.`n")
+		AssertEqual(0, _UpdaterSwapCleanupRetryTimer, "a later debt may try the timer again")
 		AssertTrue(_Updater_RetrySwapCleanupDebt())
 	}
 }

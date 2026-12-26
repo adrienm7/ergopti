@@ -207,10 +207,10 @@ _TIPH_CaptureDebt() {
 			AssertEqual(1, Armed.Length)
 			AssertEqual(UPDATER_SWAP_CLEANUP_RETRY_MS, Armed[1][2])
 			AssertEqual(false, Retire())
-			AssertTrue(Armed[2][1] == Armed[1][1], "one timer for all")
+			AssertEqual(1, Armed.Length, "one timer for all")
 			Answer := Error("in use")
 			AssertEqual(false, Armed[1][1].Call())
-			AssertEqual(3, Armed.Length)
+			AssertEqual(2, Armed.Length)
 			Answer := true
 			AssertEqual(true, Armed[2][1].Call())
 			AssertEqual(0, _UpdaterCurlCaptureDebt.Count)

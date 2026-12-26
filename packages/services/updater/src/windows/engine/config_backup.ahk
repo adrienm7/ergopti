@@ -75,7 +75,7 @@ ConfigBackup_Rules(Defaults?) {
 		for _, Dir in Block["exclude_dirs"] {
 			if !_ConfigBackup_IsName(Dir)
 				throw Error("config_backup has an invalid excluded folder")
-			Excluded[Dir] := Dir
+			Excluded[Dir] := true
 		}
 	}
 	; Backing the backups up would copy every earlier backup into each new one.
@@ -201,7 +201,7 @@ _ConfigBackup_NextId(Folder, Base) {
 	if !Highest
 		return Base
 	Next := Highest + 1
-	if Max(Highest, Next) == Highest
+	if Next <= Highest
 		throw Error("Configuration backup collision counter cannot be incremented.")
 	return Base . "-" . Next
 }
@@ -292,6 +292,8 @@ _ConfigBackup_Load(ConfigDir, Id, Rules) {
 		return 0
 	BackupPath := _ConfigBackup_Join(ConfigDir, Rules["folder"] . "/" . Id)
 	ManifestPath := BackupPath . "\" . Rules["manifest"]
+	if !FSExists(ManifestPath)
+		return 0
 	try {
 		Source := FSReadStrict(ManifestPath)
 		Record := JsonParse(Source)
@@ -318,13 +320,13 @@ _ConfigBackup_Load(ConfigDir, Id, Rules) {
 	Files := []
 	Seen := Map()
 	Seen.CaseSense := "Off"
-	for Index, BackupFile in Record["files"] {
+	for _, BackupFile in Record["files"] {
 		if !(BackupFile is Map) || !BackupFile.Has("root") || BackupFile["root"] != "config" || !BackupFile.Has("path")
 				|| !ConfigBackup_IsContained(BackupFile["path"])
 			return 0
 		if Seen.Has(BackupFile["path"])
 			return 0
-		Seen[BackupFile["path"]] := Index
+		Seen[BackupFile["path"]] := true
 		Files.Push(BackupFile["path"])
 	}
 	return Map("id", Id, "path", BackupPath, "kind", Record["kind"],

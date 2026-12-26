@@ -54,7 +54,7 @@ SwapStand_Started(Install) {
 	_UpdaterDownloadInProgress := true
 	_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
 	AssertTrue(_Updater_StartSwapTransaction(Install.Folder . "\swap.ps1", Install.Folder . "\new.exe", Install.Folder . "\App.exe",
-		_UpdaterSelfUpdateEpoch))
+		"v9.9.9", _UpdaterSelfUpdateEpoch))
 	return _UpdaterSwapOwner
 }
 

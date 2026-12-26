@@ -391,6 +391,7 @@ _Updater_ArmBackgroundOwner(Owner, DelayMs) {
 			; Stop may have retired this owner while its scheduler pumped messages.
 			; Disarm only the detached callback; never touch the replacement owner.
 			try Owner.ScheduleFn.Call(TimerFn, 0)
+			Owner.TimerFn := 0
 			Owner.LastArmError := "a channel replacement closed the timer"
 			return false
 		}
@@ -652,6 +653,7 @@ _Updater_ClaimBalloon() {
 _Updater_ReleaseBalloon() {
 	global _UpdaterBalloon
 	_UpdaterBalloon.Owned := false
+	_UpdaterBalloon.ShowPending := false
 }
 
 ; NIN_BALLOONSHOW: the first show after a claim is the updater's own; any
@@ -787,9 +789,10 @@ global UPDATER_SWAP_RESUME_FAILED := 0xFFFFFFFF
 #Include %A_LineFile%\..\..\adapters\curl_capture.ahk
 
 global _UpdaterCurlCaptureDebt := Map()
+global _UpdaterCurlCaptureRetry := 0
 
 _Updater_RetireCurlCapture(Capture) {
-	global _UpdaterCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS
+	global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry, UPDATER_SWAP_CLEANUP_RETRY_MS
 	if !(Capture is _UpdaterCurlCaptureLedger)
 		return true
 	; The debt stands before the retirement: no install may start during it.
@@ -803,16 +806,23 @@ _Updater_RetireCurlCapture(Capture) {
 			_UpdaterCurlCaptureDebt.Delete(ObjPtr(Capture))
 		return true
 	}
-	try Armed := TimerArmOneShotMs(_Updater_RetryCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS)
-	catch
-		Armed := false
-	if !Armed
-		try LoggerWarn("Updater", "Curl capture retirement retry scheduling was refused; ownership debt is retained.")
+	if !HasMethod(_UpdaterCurlCaptureRetry, "Call") {
+		Retry := _Updater_RetryCurlCaptureDebt
+		_UpdaterCurlCaptureRetry := Retry
+		try Armed := TimerArmOneShotMs(Retry, UPDATER_SWAP_CLEANUP_RETRY_MS)
+		catch
+			Armed := false
+		if !Armed {
+			_UpdaterCurlCaptureRetry := 0
+			try LoggerWarn("Updater", "Curl capture retirement retry scheduling was refused; ownership debt is retained.")
+		}
+	}
 	return false
 }
 
 _Updater_RetryCurlCaptureDebt(*) {
-	global _UpdaterCurlCaptureDebt
+	global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry
+	_UpdaterCurlCaptureRetry := 0
 	Pending := []
 	for OwnerKey, Capture in _UpdaterCurlCaptureDebt
 		Pending.Push(Capture)
@@ -838,8 +848,9 @@ _Updater_RetireCurlCaptureArtifacts(Artifacts, DiscardStaging := false) {
 }
 
 
-; The native handles Windows refused to close, by their value.
 global _UpdaterSwapCleanupDebt := Map()
+global _UpdaterSwapCleanupDebtCounter := 0
+global _UpdaterSwapCleanupRetryTimer := 0
 global UPDATER_SWAP_CLEANUP_RETRY_MS := 50
 
 ; Returns the canonical executable encoded by a rollback recovery filename, or
@@ -951,11 +962,13 @@ _Updater_SignalInheritedBootReady() {
 	global _UpdaterInheritedBootReadyName
 	Name := _UpdaterInheritedBootReadyName
 	if (Name == "")
-		return
-	if PLC_SignalNamedEvent(Name)
+		return true
+	if PLC_SignalNamedEvent(Name) {
 		_UpdaterInheritedBootReadyName := ""
-	else
-		try LoggerError("Updater", "Inherited boot-ready event could not be signaled.")
+		return true
+	}
+	try LoggerError("Updater", "Inherited boot-ready event could not be signaled.")
+	return false
 }
 
 _Updater_RecoveryRetryDelay(AttemptCount) {
@@ -980,19 +993,20 @@ _Updater_RepublishRecoveryExecutable(StagePath, TargetPath, ExpectedSize) {
 	; Do not add a fallible post-rename probe here: the stage has been consumed,
 	; so a transient probe failure would make every retry permanently impossible.
 	; The handoff gate validates TargetPath again immediately before launch.
+	return true
 }
 
 _Updater_ArmRecoveryMaintenanceAfterReady() {
-	global _UpdaterRecoveryPublishTarget
+	global _UpdaterRecoveryPublishTarget, _UpdaterRecoveryCleanupPath
 	global UPDATER_RECOVERY_CLEANUP_INITIAL_MS
 	if (_UpdaterRecoveryPublishTarget != "") {
 		TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, 1)
 	} else {
 		_Updater_SignalInheritedBootReady()
 	}
-	; Without a copy to delete, the poll ends at once.
-	TimerArmOneShotMs(_Updater_RecoveryCleanupPoll,
-		UPDATER_RECOVERY_CLEANUP_INITIAL_MS)
+	if (_UpdaterRecoveryCleanupPath != "")
+		TimerArmOneShotMs(_Updater_RecoveryCleanupPoll,
+			UPDATER_RECOVERY_CLEANUP_INITIAL_MS)
 }
 
 ; The recovery process remains a complete, responsive driver while antivirus or
@@ -1033,6 +1047,8 @@ _Updater_RecoveryReadySignalPoll(*) {
 _Updater_RecoveryCleanupPoll(CurrentPath := A_ScriptFullPath, *) {
 	global _UpdaterRecoveryCleanupPath, _UpdaterRecoveryCleanupAttemptCount
 	CandidatePath := _UpdaterRecoveryCleanupPath
+	if (CandidatePath == "")
+		return
 	if (_Updater_RecoveryCleanupPathForCurrent(CurrentPath, CandidatePath) == "") {
 		_UpdaterRecoveryCleanupPath := ""
 		return
@@ -1090,7 +1106,7 @@ _Updater_PrepareRecoverySuspendHandoff() {
 		_UpdaterRecoverySuspendPrepared := false
 		return Cleaned
 	}
-	if !_SuspendHandoffPrepareMarker(Path) {
+	if (Path == "" or !_SuspendHandoffPrepareMarker(Path)) {
 		try LoggerError("Updater", "Recovery handoff refused because suspended state could not be published.")
 		return false
 	}
@@ -1138,7 +1154,8 @@ _Updater_CompleteRecoveryHandoffOnExit() {
 		if (FSSize(TargetPath) != FSSize(A_ScriptFullPath))
 			throw Error("Canonical recovery target changed size before handoff")
 		EnvSet("ERGOPTI_UPDATER_RECOVERY_CLEANUP", A_ScriptFullPath)
-		EnvSet("ERGOPTI_UPDATER_BOOT_READY", _UpdaterInheritedBootReadyName)
+		if (_UpdaterInheritedBootReadyName != "")
+			EnvSet("ERGOPTI_UPDATER_BOOT_READY", _UpdaterInheritedBootReadyName)
 		; The canonical child blocks on this process's driver mutex. Launch it
 		; before publishing pause intent: if the following durable promotion
 		; fails, this callback refuses exit and the child times out without ever
@@ -1150,7 +1167,10 @@ _Updater_CompleteRecoveryHandoffOnExit() {
 				throw Error("Suspended recovery intent could not reach terminal publication")
 			_UpdaterRecoverySuspendPrepared := false
 		}
-		try FSDelete(_UpdaterRecoveryClaimPath)
+		try {
+			if (_UpdaterRecoveryClaimPath != "")
+				FSDelete(_UpdaterRecoveryClaimPath)
+		}
 		try LoggerInfo("Updater", "Recovery handoff launched canonical driver after every shutdown refusal gate.")
 		return true
 	} catch as Err {
@@ -1213,13 +1233,14 @@ Updater_ShowUpdatePrompt(Release, Request) {
 	BtnInstall.OnEvent("Click", (*) => _Updater_InstallPromptRelease(G, Release))
 	BtnOpen.OnEvent("Click",    (*) => _Updater_OpenPromptReleaseUrl(Release))
 	BtnLater.OnEvent("Click",   (*) => _Updater_CloseGui(G))
+	G.WVC := 0
 	G.OnEvent("Close",  (*) => _Updater_CloseGui(G))
 	G.OnEvent("Escape", (*) => _Updater_CloseGui(G))
 	if !_Updater_RequestMayPublish(Request) {
 		_Updater_CloseGui(G)
 		return
 	}
-	G.Show()
+	G.Show("w740 AutoSize")
 	if !_Updater_RequestMayPublish(Request) {
 		_Updater_CloseGui(G)
 		return
@@ -1289,9 +1310,10 @@ _Updater_CloseGui(G) {
 	IsPromptGui := IsSet(_Updater_PromptGui) && (G.Hwnd == _Updater_PromptGui.Hwnd)
 	; Release the notes pane's bridge subscription while its controller is still
 	; alive: freeing it unsubscribes on the controller, which fails once closed.
-	G.WVSub := 0
-	; A window closed before its page exists has none.
-	try G.WVC.Close()
+	if G.HasProp("WVSub")
+		G.WVSub := 0
+	if G.HasProp("WVC") && G.WVC
+		try G.WVC.Close()
 	try G.Destroy()
 	if IsPromptGui
 		_Updater_PromptGui := unset
@@ -1527,17 +1549,20 @@ _Updater_StagingNativeDebtToken(Stdout) {
 		Key := _JsonParseString(&Stdout, &Position, true)
 		if Seen.Has(Key)
 			throw ValueError("Duplicate private staging envelope field")
-		Seen[Key] := Key
+		Seen[Key] := true
 		_JsonSkipWs(&Stdout, &Position)
 		Position += 1
 		_JsonSkipWs(&Stdout, &Position)
 		Start := Position
 		_JsonParseValue(&Stdout, &Position, 1)
-		if Key == "native_cleanup_debt" {
+		if StrCompare(Key, "native_cleanup_debt", true) == 0 {
 			Token := SubStr(Stdout, Start, Position - Start)
-			if !(Token == "true" || Token == "false")
+			if StrCompare(Token, "true", true) == 0
+				NativeDebt := true
+			else if StrCompare(Token, "false", true) == 0
+				NativeDebt := false
+			else
 				throw ValueError("Native cleanup flag is not a JSON boolean")
-			NativeDebt := Token == "true"
 		}
 		_JsonSkipWs(&Stdout, &Position)
 		if SubStr(Stdout, Position, 1) == ","
@@ -1578,7 +1603,7 @@ _Updater_ParseStagingFailure(Stdout) {
 		RawDebt := Envelope["cleanup_debt"]
 		Resources := Map()
 		for Name in ["request", "output", "input", "response", "staged_executable", "swap_worker", "staging_directory"]
-			Resources[Name] := Name
+			Resources[Name] := true
 		if !(RawDebt is Array) || RawDebt.Length > Resources.Count
 			return Unknown
 		for Entry in RawDebt {
@@ -1683,11 +1708,11 @@ _Updater_PublishManagedFailure(Failure, Owner, StagingEpoch, Tag, Observation) {
 		try LoggerWarn("Updater", "Staging reported {1} cleanup refusal(s); its process tree has physically retired.",
 			Failure["cleanup_debt"].Length)
 	if !_Updater_EndDownloadTransaction(StagingEpoch)
-		return
+		return false
 	PreviousCritical := Critical("On")
 	try {
 		if _UpdaterSelfUpdateEpoch != StagingEpoch
-			return
+			return false
 		if Owner is Map {
 			Owner["terminal"] := true
 			Owner["failure"] := Failure
@@ -1698,17 +1723,18 @@ _Updater_PublishManagedFailure(Failure, Owner, StagingEpoch, Tag, Observation) {
 	}
 	if (Owner is Map && !_Updater_ManagedFailureOwnerIsCurrent(Owner))
 		|| !_Updater_InstallObservationCurrent(Observation)
-		return
+		return false
 	Verification := Failure["reason"] == "verify"
 	if _Updater_NotifyInstallPhase("failed", Verification ? "changelog_window.install_error_verify"
 		: "changelog_window.install_error_download", Observation, Failure["receipt"])
-		return
+		return true
 	if !Verification && IsObject(_UpdaterManagedFailurePresenter)
 		try if _UpdaterManagedFailurePresenter.Call(Failure, Owner) == true
-			return
+			return true
 	; The presenter opens a window, which can let another install start.
 	if _Updater_InstallObservationCurrent(Observation)
 		Ui_MsgBox(_Updater_StagingFailureNotice(Failure, Tag), t("updater.window_title"), "Icon!")
+	return true
 }
 
 ; Dispatches the whole staging transaction to a child process. AHK's one
@@ -1720,14 +1746,15 @@ _Updater_TryReserveDownloadTransaction(Request, BoundarySuspended, ExpectedFailu
 	global _UpdaterDownloadInProgress, _UpdaterSelfUpdateEpoch
 	global _UpdaterDownloadRequest, _UpdaterRecoveryPublishTarget
 	global _UpdaterDownloadStartedTick, _UpdaterCurlCaptureDebt, _UpdaterDownloadArtifacts
-	global _UpdaterDownloadRetirement
+	global _UpdaterDownloadRetirement, _UpdaterManagedFailureOwner
 	global UPDATER_REQUEST_POLICY_ALLOW
 	Outcome := {
 		Reserved: false,
 		ShouldDrop: false,
 		RecoveryBusy: false,
 		DuplicateDownload: false,
-		RetryStale: false
+		RetryStale: false,
+		Epoch: 0
 	}
 	PreviousCritical := Critical("On")
 	try {
@@ -1742,7 +1769,7 @@ _Updater_TryReserveDownloadTransaction(Request, BoundarySuspended, ExpectedFailu
 		} else if _UpdaterDownloadInProgress || IsObject(_UpdaterDownloadRetirement) {
 			Outcome.DuplicateDownload := true
 		} else {
-			_Updater_RetireManagedFailure()
+			_Updater_RetireManagedFailure(ExpectedFailureOwner is Map ? ExpectedFailureOwner : _UpdaterManagedFailureOwner)
 			_UpdaterDownloadInProgress := true
 			Outcome.Epoch := ++_UpdaterSelfUpdateEpoch
 			_UpdaterDownloadRequest := Request
@@ -1777,8 +1804,10 @@ _Updater_BeginDownloadTransaction(Request, BoundarySuspended, Tag, AssetUrl, Exp
 		try LoggerWarn("Updater", "Download start cancelled before reservation because request policy changed.")
 	} else if Outcome.RecoveryBusy {
 		try LoggerWarn("Updater", "Update reservation refused while recovery or resource retirement is pending.")
-	} else {
+	} else if Outcome.DuplicateDownload {
 		try LoggerWarn("Updater", "Download reservation lost to a concurrent install request.")
+	} else {
+		try LoggerError("Updater", "Download reservation returned no terminal classification after START.")
 	}
 	return Outcome
 }
@@ -1845,6 +1874,8 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	FeedOnly := Release.HasProp("FeedOnly") && Release.FeedOnly == true
 	Asset := FeedOnly ? {Url: AssetSignature_FeedAssetUrl(AssetName, Release.Tag)}
 		: _Updater_FindAsset(Release.RawJson, AssetName, Release.Tag)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+		return false
 	if !IsObject(Asset) || Asset.Url == "" {
 		try LoggerError("Updater", "No authenticated asset named '{1}' in release '{2}'.", AssetName, Release.Tag)
 		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
@@ -1916,10 +1947,15 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
-	StagingEpoch := Reservation.Epoch
-	; Refused when the update was cancelled meanwhile: it has nothing to end.
-	if !_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath)
+	if !Reservation.Reserved
 		return false
+	StagingEpoch := Reservation.Epoch
+	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+		return false
+	if !_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath) {
+		_Updater_EndDownloadTransaction(StagingEpoch)
+		return false
+	}
 
 	_Updater_StartStagingWorker(Asset.Url, Asset.Digest, NewExe, SwapScriptPath,
 		CurrentExe, Release.Tag, StagingEpoch, Release, Request, InstallObserver, Asset.Size)
@@ -2052,6 +2088,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 	Transport := 0
 	Worker := 0
 	Started := false
+	Published := false
 	StartError := ""
 	Capture := 0
 	try {
@@ -2060,7 +2097,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		Capture := _UpdaterCurlCaptureLedger()
 		PreviousCritical := Critical("On")
 		try {
-			if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+			if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
 				throw Error("Curl capture transaction is no longer current.")
 			_UpdaterDownloadArtifacts.CurlCapture := Capture
 			; The authenticated length is the progress's denominator (UPD-07)
@@ -2068,6 +2105,8 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		} finally Critical(PreviousCritical)
 		SplitPath(NewExe, , &CaptureParent)
 		Capture.Acquire(CaptureParent)
+		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+			throw Error("Curl capture allocation crossed transaction retirement.")
 		Staged := _Updater_AcquireStagingArtifacts(StagingEpoch)
 		if !(Staged is _UpdaterStagedArtifactRetirement)
 			throw Error("Staged artifact exclusive allocation was refused.")
@@ -2083,19 +2122,23 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 			_SharedDir . "\updater\data\defaults.json", AuthenticatedSize)
 		_Updater_BindStagedArtifactTransport(Transport, Staged)
 		_Updater_BindCurlCaptureTransport(Transport, Capture)
-		Worker := ProxyOverride_SpawnWorker(_Updater_PowerShellPath(), Transport.Args, _OnDone, ,
-			ObjBindMethod(Capture, "OnNativeAdopt"))
-		Capture.Attach(Worker)
-		PreviousCritical := Critical("On")
-		try {
-			if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-				_UpdaterDownloadWorker := Worker
-		} finally {
-			Critical(PreviousCritical)
+		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch) {
+			Worker := ProxyOverride_SpawnWorker(_Updater_PowerShellPath(), Transport.Args, _OnDone, ,
+				ObjBindMethod(Capture, "OnNativeAdopt"))
+			Capture.Attach(Worker)
+			PreviousCritical := Critical("On")
+			try {
+				if (_UpdaterDownloadInProgress
+					and _UpdaterSelfUpdateEpoch == StagingEpoch) {
+					_UpdaterDownloadWorker := Worker
+					Published := true
+				}
+			} finally {
+				Critical(PreviousCritical)
+			}
+			if Published
+				Started := Worker.start()
 		}
-		; A cancellation since then has taken the worker back: it never starts.
-		if _UpdaterDownloadWorker == Worker
-			Started := Worker.start()
 	} catch as Err {
 		StartError := Err.Message
 	} finally {
@@ -2104,10 +2147,12 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		_Updater_ClearStagingTransport(Transport)
 	}
 	if !Started {
-		_Updater_RetireCurlCapture(Capture)
+		if IsObject(Capture)
+			_Updater_RetireCurlCapture(Capture)
 		PreviousCritical := Critical("On")
 		try {
-			if _UpdaterDownloadWorker == Worker
+			if (IsObject(Worker) and IsObject(_UpdaterDownloadWorker)
+				and _UpdaterDownloadWorker == Worker)
 				_UpdaterDownloadWorker := 0
 		} finally {
 			Critical(PreviousCritical)
@@ -2138,8 +2183,7 @@ _Updater_MonitorStagingWorker(*) {
 	}
 	if !A_IsSuspended {
 		_Updater_PublishDownloadProgress()
-		_Updater_EnforceDownloadDeadline()
-		return
+		return _Updater_EnforceDownloadDeadline()
 	}
 	_Updater_CancelSelfUpdateForSuspend()
 }
@@ -2193,8 +2237,9 @@ _Updater_PublishDownloadProgress() {
 	Progress := _UpdaterDownloadProgress
 	Artifacts := _UpdaterDownloadArtifacts
 	if !IsObject(Progress) || !Progress.Shown || Progress.Epoch != _UpdaterSelfUpdateEpoch
-		|| !IsObject(Artifacts) || !Artifacts.HasOwnProp("AuthenticatedSize")
+		|| !IsObject(Artifacts) || !Artifacts.HasOwnProp("CurlCapture") || !Artifacts.HasOwnProp("AuthenticatedSize")
 		return false
+	Received := 0
 	try Received := Artifacts.CurlCapture.ObserveBody(_UpdaterDownloadWorker, Artifacts.AuthenticatedSize)
 	catch as Err {
 		try LoggerWarn("Updater", "The update download progress could not be read: {1}.", Err.Message)
@@ -2288,7 +2333,8 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 	global _UpdaterDownloadInProgress, _UpdaterDownloadWorker
 	global _UpdaterDownloadRequest
 	global _UpdaterDownloadArtifacts, _UpdaterDownloadStartedTick
-	global _UpdaterSwapOwner, _UpdaterSelfUpdateEpoch, _UpdaterDownloadRetirement
+	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
+	global _UpdaterSelfUpdateEpoch, _UpdaterDownloadRetirement
 	; While the native owners are being closed, no other install may start: a
 	; successor would reuse their fixed paths.
 	PreviousCritical := Critical("On")
@@ -2308,8 +2354,9 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		_UpdaterDownloadRequest := 0
 		_UpdaterDownloadArtifacts := 0
 		_UpdaterDownloadStartedTick := 0
-		; An exit that owner asked for ends with it (_Updater_IntentOwner).
 		_UpdaterSwapOwner := 0
+		_UpdaterExitIntent := 0
+		_UpdaterExitInvocation := 0
 		_Updater_RetireManagedFailure()
 		_UpdaterDownloadInProgress := false
 		CancelledEpoch := _UpdaterSelfUpdateEpoch
@@ -2318,7 +2365,8 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		Critical(PreviousCritical)
 	}
 	try {
-		try Worker.terminate()
+		if IsObject(Worker)
+			try Worker.terminate()
 		_Updater_FinishDownloadProgress(CancelledEpoch, false)
 		if (Owner is Map)
 			_Updater_CloseSwapOwner(Owner, true)
@@ -2352,6 +2400,8 @@ _Updater_EnforceDownloadDeadline(NowTick := A_TickCount, RebuildMenu := true,
 	global UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
 	PreviousCritical := Critical("On")
 	try {
+		if ExpectedEpoch && _UpdaterSelfUpdateEpoch != ExpectedEpoch
+			return false
 		if !_UpdaterDownloadInProgress || !_UpdaterDownloadStartedTick
 			return false
 		StartedTick := _UpdaterDownloadStartedTick
@@ -2390,23 +2440,28 @@ _Updater_AcquireStagingArtifacts(StagingEpoch) {
 	global _UpdaterDownloadArtifacts
 	PreviousCritical := Critical("On")
 	try {
-		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-			return
+		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
+			return 0
 		if _UpdaterDownloadArtifacts.HasOwnProp("StagingRetirement")
 			throw Error("Staged artifact ownership has already been published.")
 		Owner := _UpdaterStagedArtifactRetirement(_UpdaterDownloadArtifacts)
 		_UpdaterDownloadArtifacts.StagingRetirement := Owner
 	} finally Critical(PreviousCritical)
-	if Owner.AcquireExclusive() && _Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-		return Owner
+	if !Owner.AcquireExclusive() || !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+		return 0
+	return Owner
 }
 
 _Updater_RetainVerifiedStagingArtifacts(StagingEpoch) {
 	global _UpdaterDownloadArtifacts
 	PreviousCritical := Critical("On")
 	try {
-		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch) && _UpdaterDownloadArtifacts.HasOwnProp("StagingRetirement")
-			return _UpdaterDownloadArtifacts.StagingRetirement
+		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
+			return 0
+		Artifacts := _UpdaterDownloadArtifacts
+		if !Artifacts.HasOwnProp("StagingRetirement")
+			return 0
+		return Artifacts.StagingRetirement
 	} finally Critical(PreviousCritical)
 }
 
@@ -2416,8 +2471,10 @@ _Updater_ClearNotifiedTagForStaging(StagingEpoch) {
 	global UPDATER_LAST_NOTIFIED_TAG
 	PreviousCritical := Critical("On")
 	try {
-		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-			UPDATER_LAST_NOTIFIED_TAG := ""
+		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+			return false
+		UPDATER_LAST_NOTIFIED_TAG := ""
+		return true
 	} finally Critical(PreviousCritical)
 }
 
@@ -2426,6 +2483,8 @@ _Updater_ClearNotifiedTagForStaging(StagingEpoch) {
 ; UTF-8 PowerShell swap worker.
 _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch, FailureOwner := 0, CompletionTick := A_TickCount, DeadlineNotifyFn := 0) {
 	global _UpdaterDownloadWorker
+	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+		return
 	; Completion can arrive after the deadline but before the monitor's tick.
 	; Keep the exact worker/monitor until the original parent budget is admitted.
 	if _Updater_EnforceDownloadDeadline(CompletionTick, true, DeadlineNotifyFn,
@@ -2439,7 +2498,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		? FailureOwner["observation"]
 		: _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
 	if !IsObject(Observation) {
-		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", , , StagingEpoch)
+		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", false, false, StagingEpoch)
 		return
 	}
 	if ExitCode == 0 && Stdout == "READY" {
@@ -2471,14 +2530,19 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		return
 	}
 	try LoggerSuccess("Updater", "Update downloaded and verified for '{1}'.", Tag)
+	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+		return
 	_Updater_NotifyInstallPhase("installing", , Observation)
-	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, StagingEpoch) {
+	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag,
+		StagingEpoch) {
 		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 			return
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
+	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+		return
 	_Updater_NotifyInstallPhase("restarting", , Observation)
 	_Updater_ClearNotifiedTagForStaging(StagingEpoch)
 }
@@ -2515,25 +2579,55 @@ _Updater_CreateNamedSwapEvent(Name) {
 }
 
 _Updater_QueueSwapCleanupDebt(Handle, Terminate) {
-	global _UpdaterSwapCleanupDebt
+	global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupDebtCounter
+	if !Handle
+		return 0
 	PreviousCritical := Critical("On")
 	try {
-		if !_UpdaterSwapCleanupDebt.Has(Handle)
-			_UpdaterSwapCleanupDebt[Handle] := Map("terminate", Terminate, "running", false, "warned", false)
-		else if Terminate
-			_UpdaterSwapCleanupDebt[Handle]["terminate"] := true
+		for DebtId, Record in _UpdaterSwapCleanupDebt {
+			if Record["handle"] == Handle {
+				Record["terminate"] := Record["terminate"] || Terminate
+				return DebtId
+			}
+		}
+		_UpdaterSwapCleanupDebtCounter += 1
+		DebtId := _UpdaterSwapCleanupDebtCounter
+		_UpdaterSwapCleanupDebt[DebtId] := Map(
+			"handle", Handle, "terminate", Terminate,
+			"running", false, "warned", false)
+		return DebtId
 	} finally Critical(PreviousCritical)
 }
 
 _Updater_ScheduleSwapCleanupRetry() {
+	global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
 	global UPDATER_SWAP_CLEANUP_RETRY_MS
-	try SetTimer(_Updater_RetrySwapCleanupDebt, -UPDATER_SWAP_CLEANUP_RETRY_MS)
-	catch as Err
+	PreviousCritical := Critical("On")
+	try {
+		if _UpdaterSwapCleanupDebt.Count == 0
+			return true
+		if HasMethod(_UpdaterSwapCleanupRetryTimer, "Call")
+			return true
+		RetryTimer := (*) => _Updater_RetrySwapCleanupDebt()
+		_UpdaterSwapCleanupRetryTimer := RetryTimer
+	} finally Critical(PreviousCritical)
+	try {
+		SetTimer(RetryTimer, -UPDATER_SWAP_CLEANUP_RETRY_MS)
+		return true
+	} catch as Err {
+		PreviousCritical := Critical("On")
+		try {
+			if _UpdaterSwapCleanupRetryTimer == RetryTimer
+				_UpdaterSwapCleanupRetryTimer := 0
+		} finally Critical(PreviousCritical)
 		try LoggerError("Updater",
 			"Could not schedule updater swap cleanup retry: {1}.", Err.Message)
+		return false
+	}
 }
 
-_Updater_TrySwapCleanupRecord(Handle, Record) {
+_Updater_TrySwapCleanupRecord(Record) {
+	Handle := Record["handle"]
 	if Record["terminate"] {
 		Terminated := PLC_TerminateProcessHandle(Handle)
 		if !Terminated && PLC_WaitHandle(Handle, 0) != 0
@@ -2542,57 +2636,66 @@ _Updater_TrySwapCleanupRecord(Handle, Record) {
 	return PLC_CloseNativeHandle(Handle)
 }
 
-_Updater_DrainSwapCleanupRecord(Handle) {
+_Updater_DrainSwapCleanupRecord(DebtId) {
 	global _UpdaterSwapCleanupDebt
 	PreviousCritical := Critical("On")
 	try {
-		if !_UpdaterSwapCleanupDebt.Has(Handle)
+		if !_UpdaterSwapCleanupDebt.Has(DebtId)
 			return true
-		Record := _UpdaterSwapCleanupDebt[Handle]
-		; Its owner alone closes it, and alone writes the outcome below.
+		Record := _UpdaterSwapCleanupDebt[DebtId]
 		if Record["running"]
 			return false
 		Record["running"] := true
 	} finally Critical(PreviousCritical)
-	Complete := _Updater_TrySwapCleanupRecord(Handle, Record)
+	Complete := _Updater_TrySwapCleanupRecord(Record)
+	Warn := false
 	PreviousCritical := Critical("On")
 	try {
-		if Complete {
-			_UpdaterSwapCleanupDebt.Delete(Handle)
-			return true
+		if (_UpdaterSwapCleanupDebt.Has(DebtId)
+				&& ObjPtr(_UpdaterSwapCleanupDebt[DebtId]) == ObjPtr(Record)) {
+			if Complete {
+				_UpdaterSwapCleanupDebt.Delete(DebtId)
+			} else {
+				Record["running"] := false
+				if !Record["warned"] {
+					Record["warned"] := true
+					Warn := true
+				}
+			}
 		}
-		Record["running"] := false
-		FirstRefusal := !Record["warned"]
-		Record["warned"] := true
 	} finally Critical(PreviousCritical)
-	if FirstRefusal
+	if Warn
 		try LoggerWarn("Updater",
 			"Retaining updater swap handle {1} after native cleanup refusal.",
-			Handle)
-	return false
+			Record["handle"])
+	return Complete
 }
 
 _Updater_ReleaseSwapHandle(Handle, Terminate := false) {
 	if !Handle
 		return true
-	_Updater_QueueSwapCleanupDebt(Handle, Terminate)
-	Complete := _Updater_DrainSwapCleanupRecord(Handle)
+	DebtId := _Updater_QueueSwapCleanupDebt(Handle, Terminate)
+	Complete := _Updater_DrainSwapCleanupRecord(DebtId)
 	if !Complete
 		_Updater_ScheduleSwapCleanupRetry()
 	return Complete
 }
 
 _Updater_RetrySwapCleanupDebt() {
-	global _UpdaterSwapCleanupDebt
+	global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
 	PreviousCritical := Critical("On")
-	try Snapshot := _UpdaterSwapCleanupDebt.Clone()
+	try {
+		_UpdaterSwapCleanupRetryTimer := 0
+		Snapshot := _UpdaterSwapCleanupDebt.Clone()
+	} finally Critical(PreviousCritical)
+	for DebtId, _ in Snapshot
+		_Updater_DrainSwapCleanupRecord(DebtId)
+	PreviousCritical := Critical("On")
+	try Pending := _UpdaterSwapCleanupDebt.Count != 0
 	finally Critical(PreviousCritical)
-	for Handle, _ in Snapshot
-		_Updater_DrainSwapCleanupRecord(Handle)
-	if _UpdaterSwapCleanupDebt.Count == 0
-		return true
-	_Updater_ScheduleSwapCleanupRetry()
-	return false
+	if Pending
+		_Updater_ScheduleSwapCleanupRetry()
+	return !Pending
 }
 
 _Updater_CloseNativeSwapHandle(Handle) {
@@ -2639,13 +2742,16 @@ _Updater_TakeSwapProcessHandles(Owner) {
 		}
 		Owner["ProcessHandle"] := 0
 		Owner["ThreadHandle"] := 0
+		Owner["ProcessInfo"] := 0
 	} finally {
 		Critical(PreviousCritical)
 	}
 	return [ProcessHandle, ThreadHandle]
 }
 
-_Updater_CloseSwapOwner(Owner, TerminateChild) {
+_Updater_CloseSwapOwner(Owner, TerminateChild := false) {
+	if !(Owner is Map)
+		return true
 	; Take-and-zero before TerminateProcess. A stale callback may still hold the
 	; same Owner Map; reading first and closing later would let that callback use
 	; a closed HANDLE value after Windows had already recycled it.
@@ -2683,9 +2789,12 @@ _Updater_NewSwapOwner(TransactionId) {
 		"AckHandle", 0,
 		"FinalExitHandle", 0,
 		"ProcessInfo", 0,
+		"ProcessId", 0,
 		"Phase", "Starting",
 		"PhaseStartedTick", A_TickCount,
+		"FinalExitSignaled", false,
 		"ExitRetryCount", 0,
+		"Tag", "",
 		"InstallObservation", _Updater_CaptureInstallObservation())
 }
 
@@ -2720,17 +2829,21 @@ _Updater_ReserveSwapOwner(TransactionId, StagingEpoch := 0) {
 	}
 }
 
-_Updater_CloseUnpublishedSwapHandles(Handles) {
+_Updater_CloseUnpublishedSwapHandles(Handles, TerminateChild) {
 	ProcessInfo := Handles["ProcessInfo"]
 	ProcessHandle := NumGet(ProcessInfo, 0, "Ptr")
 	ThreadHandle := NumGet(ProcessInfo, A_PtrSize, "Ptr")
 	; The swap owner shares this buffer: it must not close the same handles again.
 	NumPut("Ptr", 0, "Ptr", 0, ProcessInfo)
-	_Updater_ReleaseSwapHandle(ProcessHandle, true)
-	_Updater_CloseNativeSwapHandle(ThreadHandle)
+	Complete := _Updater_ReleaseSwapHandle(ProcessHandle, TerminateChild)
+	Released := _Updater_CloseNativeSwapHandle(ThreadHandle)
+	Complete := Released && Complete
 	for Name in ["ParentHandle", "ReadyHandle",
-		"CommitHandle", "AckHandle", "FinalExitHandle"]
-		_Updater_CloseNativeSwapHandle(Handles[Name])
+		"CommitHandle", "AckHandle", "FinalExitHandle"] {
+		Released := _Updater_CloseNativeSwapHandle(Handles[Name])
+		Complete := Released && Complete
+	}
+	return Complete
 }
 
 ; Creates the exact swapper process suspended. ParentProcessHandle is an
@@ -2747,7 +2860,7 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 	Owner := ReservedOwner is Map ? ReservedOwner : _Updater_NewSwapOwner(TransactionId)
 	if (Owner["Id"] != TransactionId)
 		throw ValueError("Reserved swap owner does not match its transaction")
-	ProcessInfo := Buffer(24, 0)
+	ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)
 	LocalHandles := Map(
 		"ProcessInfo", ProcessInfo,
 		"ParentHandle", ParentProcessHandle,
@@ -2778,9 +2891,9 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 		CommandLine := ""
 		for Arg in Args
 			CommandLine .= (CommandLine == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)
-		CommandBuffer := Buffer(StrPut(CommandLine, "UTF-16"))
+		CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)
 		StrPut(CommandLine, CommandBuffer, "UTF-16")
-		StartupInfo := Buffer(104, 0)
+		StartupInfo := Buffer(A_PtrSize == 8 ? 104 : 68, 0)
 		NumPut("UInt", StartupInfo.Size, StartupInfo, 0)
 		PreviousCritical := Critical("On")
 		try {
@@ -2807,10 +2920,14 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			if ReservationLive {
 				Owner["ProcessHandle"] := NumGet(ProcessInfo, 0, "Ptr")
 				Owner["ThreadHandle"] := NumGet(ProcessInfo, A_PtrSize, "Ptr")
+				NumPut("Ptr", 0, "Ptr", 0, ProcessInfo)
 				Owner["ProcessInfo"] := 0
 				for Name in ["ParentHandle", "ReadyHandle",
-					"CommitHandle", "AckHandle", "FinalExitHandle"]
+					"CommitHandle", "AckHandle", "FinalExitHandle"] {
 					Owner[Name] := LocalHandles[Name]
+					LocalHandles[Name] := 0
+				}
+				Owner["ProcessId"] := ProcessId
 				Owner["Phase"] := "AwaitReady"
 				Owner["PhaseStartedTick"] := A_TickCount
 			}
@@ -2821,7 +2938,8 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			throw Error("Swap reservation was canceled while CreateProcessW was in flight")
 		return Owner
 	} catch {
-		_Updater_CloseUnpublishedSwapHandles(LocalHandles)
+		_Updater_CloseUnpublishedSwapHandles(LocalHandles, true)
+		_Updater_CloseSwapOwner(Owner, true)
 		throw
 	}
 }
@@ -2857,12 +2975,15 @@ _Updater_CurrentSwapOwner(TransactionId) {
 }
 
 _Updater_ClaimSwapOwner(TransactionId) {
-	global _UpdaterSwapOwner
+	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
 	PreviousCritical := Critical("On")
 	try {
 		Owner := _Updater_CurrentSwapOwner(TransactionId)
-		if Owner is Map
+		if Owner is Map {
 			_UpdaterSwapOwner := 0
+			_UpdaterExitIntent := 0
+			_UpdaterExitInvocation := 0
+		}
 		return Owner
 	} finally {
 		Critical(PreviousCritical)
@@ -2871,6 +2992,8 @@ _Updater_ClaimSwapOwner(TransactionId) {
 
 _Updater_WaitHandleState(Handle) {
 	global UPDATER_SWAP_WAIT_OBJECT_0, UPDATER_SWAP_WAIT_TIMEOUT
+	if !Handle
+		return -1
 	WaitResult := PLC_WaitHandle(Handle, 0)
 	if (WaitResult == UPDATER_SWAP_WAIT_OBJECT_0)
 		return 1
@@ -2910,7 +3033,7 @@ _Updater_ArmSwapHandshakePoll(TransactionId) {
 		UPDATER_SWAP_HANDSHAKE_POLL_MS)
 }
 
-_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, StagingEpoch) {
+_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch) {
 	global _UpdaterSwapTransactionCounter
 	TransactionId := ++_UpdaterSwapTransactionCounter
 	Owner := _Updater_ReserveSwapOwner(TransactionId, StagingEpoch)
@@ -2920,10 +3043,12 @@ _Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, StagingEpoch) 
 	}
 	try {
 		_Updater_CreateSuspendedSwapOwner(
-			SwapScriptPath, NewExe, CurrentExe, TransactionId, , Owner)
+			SwapScriptPath, NewExe, CurrentExe, TransactionId, 0, Owner)
+		Owner["Tag"] := Tag
 	} catch as Err {
-		; The creation has closed every handle it made.
-		_Updater_ClaimSwapOwner(TransactionId)
+		Claimed := _Updater_ClaimSwapOwner(TransactionId)
+		if (Claimed is Map)
+			_Updater_CloseSwapOwner(Claimed, true)
 		try LoggerError("Updater", "Could not create the suspended swap worker: {1}.", Err.Message)
 		return false
 	}
@@ -3224,17 +3349,18 @@ _Updater_RequestExitForIntent(TransactionId) {
 	; shutdown I/O.
 	PreviousCritical := Critical("On")
 	try {
-		if _Updater_PublishExitInvocation(TransactionId, Owner) {
+		InvocationPublished := _Updater_PublishExitInvocation(TransactionId, Owner)
+		if InvocationPublished {
 			LifecycleNoteExitRequester("the updater's swap")
-			; Ends this thread even when a shutdown gate refuses the exit.
 			ExitApp(0)
 		}
 	} finally {
 		_Updater_ClearExitInvocation(Owner)
 		Critical(PreviousCritical)
 	}
-	_Updater_FailSwapTransaction(TransactionId,
-		"the guarded updater ExitApp invocation could not be published")
+	if !InvocationPublished
+		_Updater_FailSwapTransaction(TransactionId,
+			"the guarded updater ExitApp invocation could not be published")
 }
 
 ; Called only from Ergopti_OnShutdown after every refusal gate has accepted the
@@ -3251,8 +3377,8 @@ _Updater_SignalFinalExitForIntent() {
 	try {
 		if (_Updater_ExitInvocationOwner() == Owner and _Updater_ExitIntentStillAuthorized(Owner)) {
 			Authorized := true
-			; Signalled twice, the event says the same.
-			Signaled := _Updater_SetSwapEvent(Owner["FinalExitHandle"])
+			Signaled := Owner["FinalExitSignaled"] or _Updater_SetSwapEvent(Owner["FinalExitHandle"])
+			Owner["FinalExitSignaled"] := Signaled
 		}
 	} finally {
 		Critical(PreviousCritical)
@@ -3367,7 +3493,8 @@ _Updater_EndDownloadTransaction(StagingEpoch := 0) {
 		Critical(PreviousCritical)
 	}
 	try {
-		_Updater_RetireCurlCaptureArtifacts(Artifacts, true)
+		DiscardStaging := IsObject(Artifacts) && Artifacts.HasOwnProp("StagingRetirement")
+		_Updater_RetireCurlCaptureArtifacts(Artifacts, DiscardStaging)
 		_Updater_RebuildMenuSoon()
 	} finally _UpdaterDownloadRetirement := 0
 	return true

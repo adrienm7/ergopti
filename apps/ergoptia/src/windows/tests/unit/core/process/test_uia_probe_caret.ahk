@@ -92,13 +92,18 @@ _UPC_Budget() {
 Test("UIA probe: a slow caret source does not use up the answer's time", _UPC_Budget)
 
 _UPC_Frame(Hwnd) {
-	AssertEqual("100,100,600,400", _UPC_Box(UIASW_WorkerFrame(Hwnd)))
-	AssertEqual(0, UIASW_WorkerFrame(0x7FFFFFF1), "a window that is gone")
-	WinMove(100, 100, 1, 1, "ahk_id " . Hwnd)
-	AssertEqual("100,100,1,1", _UPC_Box(UIASW_WorkerFrame(Hwnd)))
+	; Where the answer comes from, for a caret of this height at this place.
+	Source(Window, X, Height) {
+		Text := UIASW_WorkerCaretBounds(ScriptedUiaField(), Window, "", (*) => {X: X, Y: 110, W: 0, H: Height})
+		return StrSplit(Text, "`n")[5]
+	}
+	AssertEqual("msaa_caret", Source(Hwnd, 650, 400), "a caret as high as its window")
+	AssertEqual("element", Source(Hwnd, 650, 401))
+	AssertEqual("element", Source(Hwnd, 9000, 20), "a caret outside its window")
+	AssertEqual("msaa_caret", Source(0x7FFFFFF1, 9000, 900), "a window that is gone bounds nothing")
 	for Size in ["w0 h50", "w50 h0"] {
 		WinMove(100, 100, InStr(Size, "w0") ? 0 : 50, InStr(Size, "h0") ? 0 : 50, "ahk_id " . Hwnd)
-		AssertEqual(0, UIASW_WorkerFrame(Hwnd), "a window without a surface holds no caret")
+		AssertEqual("msaa_caret", Source(Hwnd, 9000, 900), "nor does one without a surface")
 	}
 }
 Test("UIA probe: a window's frame, or none", () => _UPC_WithWindow(_UPC_Frame))

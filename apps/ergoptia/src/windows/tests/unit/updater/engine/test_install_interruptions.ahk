@@ -86,8 +86,14 @@ _TIIN_BeforeStart() {
 	UpdaterInstall_With(Check)
 	Check(Install) {
 		global _UpdaterDownloadWorker
-		_TIIN_Between(() => IsObject(_UpdaterDownloadWorker), () => _Updater_CancelSelfUpdateTransaction("test", false),
-			() => AssertEqual("", _TIAD_Try(Install, UpdaterInstall_Release())))
+		; As the real one, a worker already ended refuses its start.
+		Made(Args*) {
+			Worker := UpdaterInstall_Spawn(Install, Args*)
+			Worker.start := (This) => This.Ended == 0 && (This.Started += 1, true)
+			return Worker
+		}
+		UpdaterDoubles_With([[ProxyOverride_SpawnWorker, Made]], () => _TIIN_Between(() => IsObject(_UpdaterDownloadWorker),
+			() => _Updater_CancelSelfUpdateTransaction("test", false), () => AssertEqual("", _TIAD_Try(Install, UpdaterInstall_Release()))))
 		AssertEqual(1, Install.Workers.Length)
 		AssertTrue(Install.Workers[1].Ended > 0)
 		AssertEqual(0, Install.Workers[1].Started, "a worker already ended does not start")

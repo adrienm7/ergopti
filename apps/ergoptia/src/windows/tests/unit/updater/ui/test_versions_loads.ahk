@@ -43,9 +43,9 @@ _UVL_ArmsOnce(State, Browser) {
 		Looks += Period == -Delay
 	AssertEqual(1, Looks, "a silent page is served once, after the shared delay")
 	Page := Browser.Page
-	Asked.Push(_UVL_Periods(() => _CLW_Eval("now"))*)
 	Ready := UpdaterBrowserMessage(Page.Address, _UVW_Message("ready"))
 	Asked.Push(_UVL_Periods(() => Page.OnMessage.Call({Ptr: Page.Ptr}, Ready))*)
+	Asked.Push(_UVL_Periods(() => _CLW_Eval("now"))*)
 	Context := _UVF_Begin()
 	_CLW_FeedStarter := 0
 	Feed := _UVL_Periods(() => _UVF_Poll(_UVF_Answer(500), Context))

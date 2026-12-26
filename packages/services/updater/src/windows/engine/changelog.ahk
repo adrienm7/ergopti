@@ -104,13 +104,13 @@ Updater_OneClickUpdate(*) {
 	; The answer is shown in the update-check window, never in a tray balloon
 	UpdateCheck_Begin(Request, Current)
 	_Updater_FetchLatestJsonAsync(UPDATER_CHANNEL, Request,
-		(Json, CompletedRequest, Terminal?) => _Updater_OneClickUpdateCallback(
-			Json, Current, CompletedRequest, Terminal?))
+		(Json, CompletedRequest, Terminal := 0) => _Updater_OneClickUpdateCallback(
+			Json, Current, CompletedRequest, Terminal))
 }
 
 ; @param CheckOnly {Boolean} The answer comes from the public Atom feed: a release
 ;   it names is announced, never installable.
-_Updater_OneClickUpdateCallback(Json, Current, Request, Terminal?, CheckOnly := false) {
+_Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly := false) {
 	global _UpdaterCheckInProgress
 	_UpdaterCheckInProgress := false
 	; Physical menu state must be reconciled even when the result is discarded
@@ -123,7 +123,7 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal?, CheckOnly := 
 		UpdateCheck_Abandon(Request)
 		return
 	}
-	if IsSet(Terminal) && _Updater_AsyncTerminalIsCancelled(Terminal) {
+	if _Updater_AsyncTerminalIsCancelled(Terminal) {
 		try LoggerDone("Updater", "One-click update check cancelled ({1}).", Terminal.Reason)
 		UpdateCheck_Abandon(Request)
 		return
@@ -136,8 +136,8 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal?, CheckOnly := 
 		_UpdaterCheckInProgress := true
 		_Updater_ScheduleMenuRebuildForRequest(Request)
 		_Updater_FetchFeedJsonAsync(Request.Channel, Request,
-			(FeedJson, CompletedRequest, FeedTerminal?) => _Updater_OneClickUpdateCallback(
-				FeedJson, Current, CompletedRequest, FeedTerminal?, true))
+			(FeedJson, CompletedRequest, FeedTerminal := 0) => _Updater_OneClickUpdateCallback(
+				FeedJson, Current, CompletedRequest, FeedTerminal, true))
 		return
 	}
 	Others := _Updater_RequestOtherChannels(Request)
@@ -393,8 +393,8 @@ _Updater_OnReleaseNotesMessage(ExpectedSource, ExpectedSession, Handler, Args) {
 		return false
 	}
 	if (!(Payload is Map)
-			|| !Payload.Has("session") || Payload["session"] !== ExpectedSession
-			|| !Payload.Has("action") || Payload["action"] !== "open_url") {
+			|| Payload.Get("session", "") !== ExpectedSession
+			|| Payload.Get("action", "") !== "open_url") {
 		try LoggerWarn("Updater", "Release notes pane: rejected a message without the session or with another action.")
 		return false
 	}

@@ -284,6 +284,7 @@ _Updater_AcquireAsyncActionLease(Action, NotifyFn := 0) {
 	if !(Action is String) or Action == ""
 		throw ValueError("Updater action lease requires an action name")
 	Owner := 0
+	Reason := ""
 	PreviousCritical := Critical("On")
 	try {
 		if IsObject(_UpdaterAsyncAdmissionBoundary) {
@@ -402,7 +403,7 @@ _Updater_EndAsyncTerminalRecord(Record) {
 	return Ended
 }
 
-_Updater_InvokeAsyncOnJson(OnJson, Json, Request, Terminal, Context, TerminalRecord := 0) {
+_Updater_InvokeAsyncOnJson(OnJson, Json, Request, Terminal := 0, Context := "async request", TerminalRecord := 0) {
 	UsesRecord := TerminalRecord is Map
 	if UsesRecord
 		_Updater_ClaimAsyncTerminalRecord(TerminalRecord)
@@ -493,6 +494,8 @@ _Updater_AcquireChannelConfigBundle() {
 _Updater_ChannelConfigBundleReceipt(Bundle, Operation := "inspect", RetentionOwner := 0) {
 	static Receipt := 0
 	global ConfigurationFile
+	if !(Bundle is Object) || !(Operation is String)
+		return false
 	if Operation !== "inspect" && Operation !== "retained"
 		&& Operation !== "register" && Operation !== "retain" && Operation !== "release"
 		return false
@@ -511,11 +514,14 @@ _Updater_ChannelConfigBundleReceipt(Bundle, Operation := "inspect", RetentionOwn
 		; identity plus the native selector are both required for registration;
 		; the closed issuer additionally checks its private issued receipt.
 		State := _ConfigWriteLeaseState()
-		if State.terminal != Bundle
+		if !(State.terminal is Object) || State.terminal != Bundle
 			|| !(_ConfigWriteLeaseSelectOwner(Bundle,
 				ConfigurationFile) is Object)
 			return false
-		if !ExactReceipt {
+		if ExactReceipt {
+			if Receipt.Released
+				return false
+		} else {
 			; Genuine current admission retires the old local graph. It does not
 			; manufacture a successful updater release for that predecessor.
 			Receipt := { Bundle: Bundle, Retained: false, Released: false }
@@ -573,16 +579,20 @@ _Updater_FinishChannelRecovery(ActionOwner, RebuildFn := 0, *) {
 	}
 	if !Claimed
 		return false
-	MenuOk := _Updater_RebuildMenu(, RebuildFn)
+	MenuOk := _Updater_RebuildMenu(0, RebuildFn)
 	try {
 		if !MenuOk
 			_Updater_SurfaceFailure("updater.channel_transition_failed",
 				"The updater menu could not be restored after channel transition.")
 		return MenuOk
 	} finally {
-		; The result is there before anyone reads that the recovery is complete.
-		ActionOwner.RecoveryResult := MenuOk
-		ActionOwner.RecoveryCompleted := true
+		PreviousCritical := Critical("On")
+		try {
+			ActionOwner.RecoveryCompleted := true
+			ActionOwner.RecoveryResult := MenuOk
+		} finally {
+			Critical(PreviousCritical)
+		}
 		_Updater_ReleaseAsyncActionLease(ActionOwner)
 		if ActionOwner.HasOwnProp("ConfigBundle")
 			_Updater_ReleaseChannelConfigBundle(ActionOwner.ConfigBundle)
@@ -716,7 +726,7 @@ _Updater_FailDeferredChannelReload(State, FailureMessage, FailureErr := 0) {
 		Critical(PreviousCritical)
 	}
 	if !FirstFailure
-		return
+		return false
 	Detail := IsObject(FailureErr) ? FailureErr.Message : FailureMessage
 	try LoggerError("Updater", "Deferred channel Reload failed: {1}.", Detail)
 	try {
@@ -734,6 +744,7 @@ _Updater_FailDeferredChannelReload(State, FailureMessage, FailureErr := 0) {
 	if !RecoveryOk
 		try LoggerError("Updater", "Deferred channel Reload recovery did not complete successfully.")
 	State.RecoveryOwned := RecoveryOk
+	return RecoveryOk
 }
 
 _Updater_ArmDeferredChannelReload(State) {
@@ -890,15 +901,22 @@ _Updater_RunDeferredChannelReload(State, ArmEpoch := unset, NowTick := unset,
 ; The launched channel Reload was refused, so this instance keeps running on
 ; the channel it had in memory while config.toml holds the new one. The bundle
 ; is owned again here; the ordinary failure path surfaces it and recovers.
-_Updater_OnDeferredChannelReloadRefused(State, Reason) {
+_Updater_OnDeferredChannelReloadRefused(State, Reason := "") {
 	_Updater_FailDeferredChannelReload(State,
 		"Reload was refused after launch: " . Reason)
 }
 
 _Updater_ScheduleDeferredChannelReloadIfReady() {
 	global _UpdaterChannelReloadTransition
-	; Arming refuses a transition that is already scheduled or was replaced.
-	State := _UpdaterChannelReloadTransition
+	State := 0
+	PreviousCritical := Critical("On")
+	try {
+		if (IsObject(_UpdaterChannelReloadTransition)
+			and !_UpdaterChannelReloadTransition.Scheduled)
+			State := _UpdaterChannelReloadTransition
+	} finally {
+		Critical(PreviousCritical)
+	}
 	return IsObject(State) ? _Updater_ArmDeferredChannelReload(State) : false
 }
 
@@ -942,7 +960,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 	global _UpdaterDownloadInProgress
 	global _UpdaterBackgroundOwner
 	global _UpdaterChannelEpoch, _UpdaterFetchCache
-	global UPDATER_LATEST_RELEASE
+	global UPDATER_LATEST_RELEASE, _UpdaterPendingReleaseNotification
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	global UPDATER_CANCEL_REASON_CHANNEL_SWITCH
 	InheritedCritical := A_IsCritical
@@ -1002,7 +1020,8 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 		if !DownloadActive {
 			BoundaryOwner := _Updater_BeginAsyncAdmissionBoundary(
 				UPDATER_CANCEL_REASON_CHANNEL_SWITCH)
-			CadenceWasRunning := IsObject(_UpdaterBackgroundOwner)
+			if IsObject(BoundaryOwner)
+				CadenceWasRunning := IsObject(_UpdaterBackgroundOwner)
 		}
 	} finally {
 		Critical(PreviousCritical)
@@ -1066,6 +1085,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 			UPDATER_CHANNEL := Channel
 			_UpdaterChannelEpoch += 1
 			_UpdaterFetchCache := Map()
+			_UpdaterPendingReleaseNotification := 0
 			UPDATER_LATEST_RELEASE := unset
 		} finally {
 			Critical(PreviousCritical)
@@ -1322,7 +1342,7 @@ Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, Notify
 	; still read as its number; any other string, a fraction (once truncated by
 	; Integer()), NaN, an infinity or a value out of range is refused with a log
 	; line and nothing is written.
-	Candidate := (Seconds is String && RegExMatch(Seconds, "^\d+$")) ? Integer(Seconds) : Seconds
+	Candidate := (Seconds is String && RegExMatch(Seconds, "^\d+$")) ? Seconds + 0 : Seconds
 	Checked := ValueCheckValue(ValueCheckEntryFor(ConfigKey.UPDATER_CHECK_INTERVAL_SECONDS), Candidate)
 	if !Checked["ok"] {
 		try LoggerWarn("Updater", "Ignoring invalid check interval '{1}' ({2}).",
@@ -1521,7 +1541,9 @@ Updater_ResolveBuildIdentity(Version, StartDir, Stamp?) {
 ; reads it on every rebuild.
 ; @returns {Map} { kind, version, commit }
 Updater_BuildIdentity() {
-	static Identity := Updater_ResolveBuildIdentity(Updater_CurrentVersion(), A_ScriptDir)
+	static Identity := 0
+	if !IsObject(Identity)
+		Identity := Updater_ResolveBuildIdentity(Updater_CurrentVersion(), A_ScriptDir)
 	return Identity
 }
 
@@ -1559,8 +1581,9 @@ _Updater_ComparePreId(A, B) {
 	aNumeric := RegExMatch(A, "^\d+$"), bNumeric := RegExMatch(B, "^\d+$")
 	if (aNumeric != bNumeric)
 		return aNumeric ? -1 : 1
-	if aNumeric
+	if (aNumeric and bNumeric) {
 		return _Updater_CompareDecimal(A, B)
+	}
 	Cmp := StrCompare(A, B, true)
 	return (Cmp > 0) ? 1 : (Cmp < 0) ? -1 : 0
 }
@@ -1793,7 +1816,7 @@ _Updater_RefuseInstallWhileSuspended(NotifyFn := 0) {
 _Updater_QueueManualPauseNotice(Request) {
 	global _UpdaterPendingManualPauseNoticeCount, _UpdaterPendingManualPauseNoticeIds
 	if !_Updater_RequestContextValid(Request)
-		return
+		return false
 	; The immutable request owns a shared latch object. Every callback carrying
 	; that request observes the same claim, including callbacks delivered after
 	; the pending-id Map was drained. The latch is garbage-collected with the last
@@ -1802,7 +1825,8 @@ _Updater_QueueManualPauseNotice(Request) {
 	PauseTerminalState := Request.PauseTerminalState
 	PreviousCritical := Critical("On")
 	try {
-		if !PauseTerminalState.Claimed {
+		if (!PauseTerminalState.Claimed
+				and !_UpdaterPendingManualPauseNoticeIds.Has(Request.RequestId)) {
 			_UpdaterPendingManualPauseNoticeIds[Request.RequestId] := Request.Generation
 			_UpdaterPendingManualPauseNoticeCount := _UpdaterPendingManualPauseNoticeIds.Count
 			PauseTerminalState.Claimed := true
@@ -1812,6 +1836,7 @@ _Updater_QueueManualPauseNotice(Request) {
 	finally Critical(PreviousCritical)
 	if Added
 		try LoggerWarn("Updater", "Manual update request {1} from generation {2} cancelled at a later suspend boundary; visible terminal queued.", Request.RequestId, Request.Generation)
+	return Added
 }
 
 ; Shared terminal policy for every updater/changelog async consumer. An install
@@ -1968,6 +1993,8 @@ _Updater_ListCachePath() {
 ;   copy of this list URL (wrong URL, empty ETag, truncated or foreign body).
 _Updater_ParseListCache(Text, Url) {
 	global UPDATER_LIST_CACHE_MAGIC
+	if !(Text is String)
+		return 0
 	Parts := StrSplit(Text, "`n", , 4)
 	if (Parts.Length != 4 || Parts[1] != UPDATER_LIST_CACHE_MAGIC || Parts[2] == "" || Parts[2] != Url || Parts[3] == "")
 		return 0
@@ -2024,7 +2051,7 @@ _Updater_FetchCacheEntry(Channel, Url) {
 ; stage that replaces the previous copy in one rename. A refused save is logged
 ; and this session keeps its in-memory copy; the next start sends a full request.
 ; @returns {Boolean} True when the stored copy now holds this ETag.
-_Updater_PersistListCache(Url, Etag, Json, StageClockFn) {
+_Updater_PersistListCache(Url, Etag, Json, StageClockFn := 0) {
 	global UPDATER_LIST_CACHE_MAGIC, _UpdaterListDiskEntry
 	if (Url != Updater_ReleaseApiUrl() || !_Updater_JsonIsList(Json))
 		return false
@@ -2069,11 +2096,13 @@ Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 	Pending := []
 	PreviousCritical := Critical("On")
 	try {
-		for RequestId, RequestGeneration in _UpdaterPendingManualPauseNoticeIds
-			Pending.Push({ RequestId: RequestId, Generation: RequestGeneration })
-		_UpdaterPendingManualPauseNoticeIds.Clear()
-		_UpdaterPendingManualPauseNoticeCount := 0
-		ResumeGeneration := _UpdaterPauseGeneration
+		if !(IsSuspended ?? A_IsSuspended) {
+			for RequestId, RequestGeneration in _UpdaterPendingManualPauseNoticeIds
+				Pending.Push({ RequestId: RequestId, Generation: RequestGeneration })
+			_UpdaterPendingManualPauseNoticeIds.Clear()
+			_UpdaterPendingManualPauseNoticeCount := 0
+			ResumeGeneration := _UpdaterPauseGeneration
+		}
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -2460,7 +2489,7 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 ; the whole check, so the feed's own failure cannot hide the API's answer.
 ; @param Request {Object|unset} The check's request context, when it has one.
 ; @param Status {Integer} The HTTP status of the answer.
-_Updater_RecordServerUnavailable(Request?, Status?) {
+_Updater_RecordServerUnavailable(Request?, Status := 0) {
 	if !IsSet(Request) || Status < 500 || Status > 599
 		return
 	Request.ServerUnavailable := true
@@ -2619,7 +2648,7 @@ _Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
 ; @param Notes {VarRef} Receives the release's notes, read in the same pass: they
 ;   state the minimum system, which every candidate is asked about next.
 ; @returns {Boolean}
-_Updater_ReleaseNamesAsset(ReleaseJson, AssetName, &Notes?) {
+_Updater_ReleaseNamesAsset(ReleaseJson, AssetName, &Notes := "") {
 	Notes := ""
 	try Members := JsonObjectMembers(ReleaseJson, ["assets", "body"])
 	catch
@@ -2672,7 +2701,7 @@ _Updater_NoChannelReleaseMessage(Channel) {
 ; @param Repo {String} Expected repository name.
 ; @param Reason {VarRef} Why the feed gives no list.
 ; @returns {String} The JSON array text; "" when the feed gives no list.
-_Updater_ParseReleaseFeed(Body, Owner, Repo, &Detail?) {
+_Updater_ParseReleaseFeed(Body, Owner, Repo, &Detail := "") {
 	Detail := ""
 	if !(Body is String) || !RegExMatch(Body, "<feed[\s>]") {
 		Detail := "not an Atom feed"
@@ -2686,8 +2715,10 @@ _Updater_ParseReleaseFeed(Body, Owner, Repo, &Detail?) {
 		Tag := _Updater_FeedEntryTag(Entry[0], Prefix)
 		if (Tag == "")
 			continue
+		Updated := RegExMatch(Entry[0], "<updated[^>]*>\s*([^<]*?)\s*</updated>", &Stamp) ? Stamp[1] : ""
 		; Only an ISO timestamp travels: no feed text reaches the JSON unescaped
-		Updated := RegExMatch(Entry[0], "<updated[^>]*>\s*([0-9T:.Z+-]+)\s*</updated>", &Stamp) ? Stamp[1] : ""
+		if !RegExMatch(Updated, "^[0-9T:.Z+-]+\z")
+			Updated := ""
 		; Rebuilt from the names and versions read, so no other feed text travels
 		Floors := ""
 		for Name, Version in MinimumSystem_Parse(Entry[0])
@@ -3031,7 +3062,8 @@ _Updater_PrepareLatestAsyncTransport(Owner, FactoryFn := 0) {
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS
 	global UPDATER_HTTP_SEND_TIMEOUT_MS, UPDATER_HTTP_RECEIVE_TIMEOUT_MS
 	Record := Owner.Record
-	Record["request"].DeleteProp("NetworkFailureReport")
+	if Record["request"].HasOwnProp("NetworkFailureReport")
+		Record["request"].DeleteProp("NetworkFailureReport")
 	Req := IsObject(FactoryFn)
 		? FactoryFn.Call()
 		: CurlAsyncRequest()
@@ -3085,7 +3117,8 @@ _Updater_PrepareReleasesListAsyncTransport(Owner, FactoryFn := 0, Accept := "app
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS
 	global UPDATER_HTTP_SEND_TIMEOUT_MS, UPDATER_HTTP_RECEIVE_TIMEOUT_MS
 	Record := Owner.Record
-	Record["request"].DeleteProp("NetworkFailureReport")
+	if Record["request"].HasOwnProp("NetworkFailureReport")
+		Record["request"].DeleteProp("NetworkFailureReport")
 	Req := IsObject(FactoryFn)
 		? FactoryFn.Call()
 		: CurlAsyncRequest()
@@ -3152,11 +3185,12 @@ _Updater_SendOwnedAsyncRequest(Owner, PollFn, FailureContext, PrepareFn := 0) {
 	} catch as Err {
 		SendError := Err
 	} finally {
-		_Updater_ReleaseAsyncSendLease(Owner)
+		CancelledDuringLease := _Updater_ReleaseAsyncSendLease(Owner)
 	}
 	; Cancellation owns the terminal and wins over a simultaneous preparation or
-	; Send exception. The lease release already performed Abort + callback, and the
-	; registry no longer holds the request, so nothing below tells it again.
+	; Send exception. The lease release already performed Abort + callback.
+	if CancelledDuringLease
+		return false
 	if IsObject(SendError)
 		return _Updater_FailOwnedAsyncDispatch(
 			Owner, FailureContext . " " . FailurePhase, SendError)
@@ -3187,9 +3221,9 @@ _Updater_SendOwnedAsyncRequest(Owner, PollFn, FailureContext, PrepareFn := 0) {
 ; sluggishness. Two QPC reads; the log line is gated by the profiler floor.
 _Updater_PollAsync(id) {
 	global _UpdaterAsyncRequests, UPDATER_ASYNC_POLL_MS, UPDATER_ASYNC_MAX_POLLS
-	if !_UpdaterAsyncRequests.Has(id)
+	rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0
+	if !IsObject(rec)
 		return false
-	rec := _UpdaterAsyncRequests[id]
 	Owner := { Id: id, Record: rec }
 	_hpUpdaterPoll := HotPath_Now()
 	if !_Updater_AcquireAsyncSendLease(Owner)
@@ -3307,7 +3341,7 @@ _Updater_SwapAsyncRequestsForBoundary(Reason, ReplacementRequests) {
 	return PendingRequests
 }
 
-_Updater_DeliverCancelledAsyncRequests(PendingRequests, Reason) {
+_Updater_DeliverCancelledAsyncRequests(PendingRequests, Reason := "") {
 	for _Id, Record in PendingRequests {
 		Cancellation := _Updater_NewAsyncCancellation(Reason)
 		if _Updater_DeferLeasedAsyncCancellation(Record, Cancellation)
@@ -3385,9 +3419,9 @@ _Updater_FetchReleasesListJsonAsync(Channel, Request, OnJson) {
 ; full — no 304 caching).
 _Updater_PollReleasesListAsync(id) {
 	global _UpdaterAsyncRequests, UPDATER_ASYNC_POLL_MS, UPDATER_ASYNC_MAX_POLLS
-	if !_UpdaterAsyncRequests.Has(id)
+	rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0
+	if !IsObject(rec)
 		return false
-	rec := _UpdaterAsyncRequests[id]
 	Owner := { Id: id, Record: rec }
 	if !_Updater_AcquireAsyncSendLease(Owner)
 		return false
@@ -3620,10 +3654,10 @@ _Updater_ReleaseRecordBody(Record) {
 Updater_ParseTagName(Json) {
 	if !_Updater_JsonIsList(Json)
 		return _Updater_ReleaseMember(Json, "tag_name")
-	Releases := _Updater_DecodeRelease(Json)
-	if !(Releases is Array) || !Releases.Length
-		return ""
-	return _Updater_ReleaseString(Releases[1], "tag_name")
+	Release := _Updater_DecodeRelease(Json)
+	if Release is Array
+		Release := Release.Length ? Release[1] : 0
+	return _Updater_ReleaseString(Release, "tag_name")
 }
 
 ; Extracts the release object's own "body" (release notes markdown), decoded

@@ -28,16 +28,18 @@ class _UpdaterCurlCaptureLedger {
 		try {
 			Parent := RTrim(Parent, "\")
 			DirCreate(Parent)
-			Guid := Buffer(16)
+			Guid := Buffer(16, 0)
 			if DllCall("ole32\CoCreateGuid", "Ptr", Guid, "Int") != 0
 				throw Error("Curl capture identity allocation refused.")
-			loop Guid.Size
+			Nonce := ""
+			loop 16
 				Nonce .= Format("{:02x}", NumGet(Guid, A_Index - 1, "UChar"))
 			Candidate := Parent . "\curl." . Nonce
 			if !DllCall("kernel32\CreateDirectoryW", "Str", Candidate, "Ptr", 0, "Int")
 				throw OSError(A_LastError, "Curl capture directory allocation refused.")
 			this.Path := Candidate
-			this.Directory := Map("path", Candidate, "handle", this.Open(Candidate, 0, 3, true), "directory", true)
+			this.Directory := Map("path", Candidate, "handle", 0, "directory", true)
+			this.Directory["handle"] := this.Open(Candidate, 0, 3, true)
 			if !this.Directory["handle"]
 				throw OSError(A_LastError, "Curl capture directory identity refused.")
 			for Name in ["artifact.bin", "headers.bin"] {
@@ -121,6 +123,7 @@ class _UpdaterCurlCaptureLedger {
 		if !(State is Map) || State.Get("TerminalClaimed", true) || State.Get("TreeQuiesced", true)
 			|| !State.Get("ProcessHandle", 0) || !State.Get("JobHandle", 0)
 			return 0
+		ErrorText := ""
 		if _SR_TreeProcessHasExited(State["ProcessHandle"], &ErrorText) || ErrorText != ""
 			|| _SR_TreeActiveProcessCount(State["JobHandle"], &ErrorText) <= 0 || ErrorText != ""
 			return 0
@@ -173,8 +176,9 @@ class _UpdaterCurlCaptureLedger {
 						return false
 					; Remove the exact admitted directory through the still-held
 					; DELETE-capable lease; never release and re-resolve its name.
+					Disposition := Buffer(1, 1)
 					if !DllCall("kernel32\SetFileInformationByHandle", "Ptr", Lease,
-						"Int", 4, "Char*", true, "UInt", 1, "Int")
+						"Int", 4, "Ptr", Disposition, "UInt", 1, "Int")
 						return false
 					if !DllCall("kernel32\CloseHandle", "Ptr", this.Directory["handle"], "Int")
 						return false
@@ -196,11 +200,11 @@ class _UpdaterCurlCaptureLedger {
 		return Handle == -1 ? 0 : Handle
 	}
 	Snapshot(Handle) {
-		Info := Buffer(52)
+		Info := Buffer(52, 0)
 		if !Handle || !DllCall("kernel32\GetFileInformationByHandle", "Ptr", Handle, "Ptr", Info, "Int")
 			return Map("ok", false)
-		Standard := Buffer(24)
-		if !DllCall("kernel32\GetFileInformationByHandleEx", "Ptr", Handle, "Int", 1, "Ptr", Standard, "UInt", Standard.Size, "Int")
+		Standard := Buffer(24, 0)
+		if !DllCall("kernel32\GetFileInformationByHandleEx", "Ptr", Handle, "Int", 1, "Ptr", Standard, "UInt", 24, "Int")
 			return Map("ok", false)
 		Attributes := NumGet(Info, 0, "UInt")
 		if Attributes & 0x400
@@ -231,6 +235,8 @@ class _UpdaterCurlCaptureLedger {
 	RetireEntry(Entry) {
 		if Entry.Has("retired")
 			return true
+		if !Entry["handle"]
+			return false
 		Original := this.Snapshot(Entry["handle"])
 		if !Original["ok"] || Original["directory"] != Entry["directory"]
 			|| (!Original["directory"] && Original["links"] != 1)
@@ -244,8 +250,9 @@ class _UpdaterCurlCaptureLedger {
 			try {
 				if !this.Same(Original, this.Snapshot(Probe))
 					return false
+				Disposition := Buffer(1, 1)
 				if !DllCall("kernel32\SetFileInformationByHandle", "Ptr", Probe,
-					"Int", 4, "Char*", true, "UInt", 1, "Int")
+					"Int", 4, "Ptr", Disposition, "UInt", 1, "Int")
 					return false
 			} finally this.CloseProbe(Probe)
 			if this.ProbeCloseDebt.Length
@@ -297,8 +304,7 @@ class _UpdaterStagedArtifactRetirement extends _UpdaterCurlCaptureLedger {
 		return Format("{:08x}:{:08x}{:08x}", Native["volume"], Native["index_high"], Native["index_low"])
 	}
 	Validate() {
-		; The paths are refused too once retired, while allocated and with a debt.
-		if !this.ExclusiveAllocated
+		if this.Retired || this.Acquiring || !this.ExclusiveAllocated || this.ProbeCloseDebt.Length
 			return false
 		try return this.ValidatePaths()
 		catch {
@@ -321,10 +327,14 @@ class _UpdaterStagedArtifactRetirement extends _UpdaterCurlCaptureLedger {
 				return false
 			Parent := Directory
 		}
-		Handle := this.Open(Parent, 0, 3, true)
-		if !Handle
+		if Parent == ""
 			return false
-		this.Directory := Map("path", Parent, "handle", Handle, "directory", true)
+		if !(this.Directory is Map) {
+			Handle := this.Open(Parent, 0, 3, true)
+			if !Handle
+				return false
+			this.Directory := Map("path", Parent, "handle", Handle, "directory", true)
+		}
 		Lease := this.AcquireDirectoryLease()
 		if !Lease
 			return false
@@ -355,6 +365,8 @@ class _UpdaterStagedArtifactRetirement extends _UpdaterCurlCaptureLedger {
 					return false
 			}
 			if this.Capture is _UpdaterCurlCaptureLedger && !this.Capture.Retire()
+				return false
+			if this.ProbeCloseDebt.Length
 				return false
 			if this.Directory is Map {
 				Lease := this.AcquireDirectoryLease()

@@ -267,21 +267,30 @@ Test("UIA caret feed: a caret that moved is sent once", _UPF_Flush)
 ; ============================
 
 ; Reads one push while window 11 and control 22 have the focus.
-; @param Change {Object} What differs: Windows, Controls, Gui, Msaa, Frame.
+; @param Change {Object} What differs: Windows, Controls, Gui, Msaa, Gone.
 _UPF_Push(Change := {}) {
 	Take(Name, Usual) => Change.HasOwnProp(Name) ? Change.%Name% : Usual
+	; Window 11 is a real one of 800 by 600, as its frame is read from Windows.
+	Real := Gui("-Caption +ToolWindow -DPIScale")
+	Real.Show("x0 y0 w800 h600 NoActivate")
+	Eleven := Take("Gone", false) ? 0x7FFFFFF1 : Real.Hwnd
 	Windows := Take("Windows", [11, 11]), Controls := Take("Controls", [22, 22])
 	Msaa(Hwnd) {
-		AssertEqual(11, Hwnd)
+		AssertEqual(Eleven, Hwnd)
 		if !Change.HasOwnProp("Msaa")
 			throw Error("no caret object")
 		return Change.Msaa
 	}
-	Text := NativeCalls_With([["User32\GetForegroundWindow", (*) => Windows.RemoveAt(1)]], () => UpdaterDoubles_With(
+	Front(*) {
+		Number := Windows.RemoveAt(1)
+		return Number == 11 ? Eleven : Number
+	}
+	try Text := NativeCalls_With([["User32\GetForegroundWindow", Front]], () => UpdaterDoubles_With(
 		[[WIGetFocusedControlToken, () => Controls.RemoveAt(1)], [UIASW_WorkerGuiCaret, () => Take("Gui", 0)],
-			[UIASW_WorkerMsaaCaret, Msaa], [UIASW_WorkerFrame, (Hwnd) => Take("Frame", {X: 0, Y: 0, W: 800, H: 600})]],
+			[UIASW_WorkerMsaaCaret, Msaa]],
 		() => UIASW_WorkerCaretPush(3)))
-	return StrReplace(Text, "`n", ",")
+	finally Real.Destroy()
+	return StrReplace(StrReplace(Text, "`n", ","), "," . Eleven . ",", ",11,")
 }
 
 _UPF_Payload() {
@@ -291,7 +300,7 @@ _UPF_Payload() {
 	AssertEqual("1,3,11,22,", _UPF_Push(), "a field without a caret says so")
 	AssertEqual("1,3,11,22,", _UPF_Push({Gui: {X: 9000, Y: 50, W: 0, H: 18}}), "an impossible place is no caret")
 	AssertEqual("1,3,11,22,", _UPF_Push({Gui: {X: 40, Y: 50, W: 0, H: 601}}))
-	AssertEqual("1,3,11,22,", _UPF_Push({Gui: Caret, Frame: 0}), "a window that is gone")
+	AssertEqual("1,3,11,22,", _UPF_Push({Gui: Caret, Gone: true}), "a window that is gone")
 	for Focus in [{Windows: [0, 0]}, {Controls: [0, 0]}, {Windows: [11, 12]}, {Controls: [22, 23]}] {
 		Focus.Gui := Caret
 		AssertEqual("", _UPF_Push(Focus), "the focus moved: its own event brings the next place")

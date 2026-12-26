@@ -36,7 +36,6 @@ _TSWH_CloseBut(Names, KeptName) {
 		AssertEqual(Name == KeptName, SwapStand_Open(Handles[Name]), Name . " when " . KeptName . " is kept")
 	AssertTrue(_Updater_RetrySwapCleanupDebt(), "it is closed at the next try")
 	AssertFalse(SwapStand_Open(Kept))
-	SetTimer(_Updater_RetrySwapCleanupDebt, 0)
 }
 
 ; An exit may come right after Windows has created the worker: its handles are
@@ -99,14 +98,13 @@ _TSWH_Retries() {
 		Body() {
 			for Handle in [First, Second]
 				AssertEqual(false, _Updater_ReleaseSwapHandle(Handle))
-			AssertEqual(2, Armed.Length)
-			AssertTrue(Armed[1][1] == Armed[2][1], "one timer for all")
+			AssertEqual(1, Armed.Length, "one timer for all")
 			AssertEqual(-50, Armed[1][2], "once, a moment later")
 			AssertEqual(false, Armed[1][1].Call())
-			AssertEqual(3, Armed.Length, "still refused, asked again")
+			AssertEqual(2, Armed.Length, "still refused, asked again")
 			Refuse := false
-			AssertEqual(true, Armed[1][1].Call())
-			AssertEqual(3, Armed.Length, "all closed, nothing to ask")
+			AssertEqual(true, Armed[2][1].Call())
+			AssertEqual(2, Armed.Length, "all closed, nothing to ask")
 		}
 		AssertEqual(0, Stand.Ended.Length, "an event has nothing to end")
 	}
