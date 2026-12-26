@@ -3157,6 +3157,13 @@
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"original": "!Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
@@ -3166,6 +3173,13 @@
 			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
 			"original": "!Original[\"found\"] || !(Original[\"value\"] is Array)",
 			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"original": "||",
+			"replacement": "&&",
 			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
 		},
 		{
@@ -3296,6 +3310,20 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The canonical TOML candidate changed a foreign table array\")",
+			"original": "\"The canonical TOML candidate changed a foreign table array\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The canonical TOML candidate differs outside its retained table arrays\")",
+			"original": "\"The canonical TOML candidate differs outside its retained table arrays\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "throw ValueError(\"The physical TOML candidate differs from the requested model\")",
 			"original": "\"The physical TOML candidate differs from the requested model\"",
 			"replacement": "\"\"",
@@ -3307,6 +3335,13 @@
 			"original": "<=",
 			"replacement": "<",
 			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the line feed the next line looks for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "while InlinePosition <= StrLen(RecordText) && InStr(\" \" . Chr(9), SubStr(RecordText, InlinePosition, 1))",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the brace the next line requires."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
