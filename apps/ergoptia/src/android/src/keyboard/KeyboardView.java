@@ -289,10 +289,30 @@ final class KeyboardView extends View {
 		return true;
 	}
 
+	/** The keys, then the bar: suggestions that come and go leave each key its number, by which a screen reader holds it. */
 	private List<Spoken.Part> parts() {
-		List<Spoken.Part> l = new ArrayList<Spoken.Part>();
-		if (board == null) return l;
+		List<Spoken.Part> all = new ArrayList<Spoken.Part>(),
+			l = new ArrayList<Spoken.Part>();
+		if (board == null) return all;
 		RectF r = new RectF();
+		for (final Board.Key k : board.keys) {
+			box(k, r);
+			all.add(
+				part(
+					said(k),
+					r,
+					new Runnable() {
+						public void run() {
+							if (still) {
+								if (k.kind == Board.CHAR) host.edit(k.code);
+								return;
+							}
+							press(k);
+						}
+					}
+				)
+			);
+		}
 		if (!nameBox.isEmpty()) l.add(
 			part(
 				"Disposition : " + layout.name,
@@ -304,8 +324,8 @@ final class KeyboardView extends View {
 				}
 			)
 		);
-		for (int i = 0; i < tipBoxes.size() && i < tips.size(); i++) {
-			final Tip t = tips.get(i);
+		for (int i = 0; i < tipBoxes.size(); i++) {
+			final Tip t = drawn.get(i);
 			l.add(part(spoken(t), tipBoxes.get(i), t));
 		}
 		for (int i = 0; i < toolBoxes.size(); i++) {
@@ -367,25 +387,8 @@ final class KeyboardView extends View {
 				}
 			)
 		);
-		for (final Board.Key k : board.keys) {
-			box(k, r);
-			l.add(
-				part(
-					said(k),
-					r,
-					new Runnable() {
-						public void run() {
-							if (still) {
-								if (k.kind == Board.CHAR) host.edit(k.code);
-								return;
-							}
-							press(k);
-						}
-					}
-				)
-			);
-		}
-		return l;
+		all.addAll(l);
+		return all;
 	}
 
 	private static Spoken.Part part(String name, RectF r, Runnable press) {
@@ -900,6 +903,7 @@ final class KeyboardView extends View {
 		if (board == null) return;
 		if (still) drawBar(c);
 		else bar().draw(c);
+		spoken.told();
 		RectF r = new RectF();
 		int lv = level();
 		Picture[] drawn = still ? null : keys();
