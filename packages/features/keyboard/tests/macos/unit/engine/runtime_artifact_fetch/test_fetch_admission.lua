@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_NAME = require("core.text.engine.identifiers").app.name
 local Harness = require("tests.support.keyboard.runtime_ports_harness")
 local AppDirs = require("core.fs.engine.app_dirs")
 
@@ -226,7 +227,7 @@ helpers.describe("owned runtime artifact fetch: the kept payload", function()
 			end, function(matches) answers[#answers + 1] = tostring(matches) end)
 			helpers.assert_eq(answers, { "nil" })
 			helpers.assert_eq(lines, { "warn " .. TAG
-				.. ": The installed Ergoptia-Remap-Core could not be compared with the pinned runtime (cmp status 2)." })
+				.. ": The installed " .. APP_NAME .. "-Remap-Core could not be compared with the pinned runtime (cmp status 2)." })
 		end)
 	end)
 end)

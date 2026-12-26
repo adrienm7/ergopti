@@ -63,7 +63,7 @@ end)
 -- What the administrator prompt runs for the package /p/it's.pkg.
 local ROOT_SCRIPT = table.concat({
 	[[set -eu]],
-	[[work=$(/usr/bin/mktemp -d /private/tmp/ergoptiplus-vhid.XXXXXX)]],
+	[[work=$(/usr/bin/mktemp -d /private/tmp/own-folder.XXXXXX)]],
 	[[trap '/bin/rm -rf "$work"' EXIT]],
 	[[/bin/cp -X '/p/it'\''s.pkg' "$work/driver.pkg"]],
 	[[digest=$(/usr/bin/shasum -a 256 "$work/driver.pkg" | /usr/bin/cut -d' ' -f1)]],
@@ -76,12 +76,19 @@ local ROOT_SCRIPT = table.concat({
 	[[/usr/sbin/installer -pkg "$work/driver.pkg" -target /]],
 }, "; ")
 
+--- The command with the name of its own temporary folder, which only has to be one, made neutral.
+local function with_own_folder(command)
+	return (command:gsub("(/private/tmp/)[%w%-]+(%.XXXXXX)", "%1own-folder%2"))
+end
+
 helpers.describe("VirtualHIDDevice driver update: the privileged shell", function()
 	helpers.it("checks its own copy's digest, signature and team before the installer", function()
 		Harness.with_module(MODULE, function(Update)
-			helpers.assert_eq(Update.root_script("/p/it's.pkg", pin()), ROOT_SCRIPT)
+			helpers.assert_eq(with_own_folder(Update.root_script("/p/it's.pkg", pin())), ROOT_SCRIPT)
 			local quoted = ROOT_SCRIPT:gsub("\\", "\\\\"):gsub('"', '\\"')
-			helpers.assert_eq(Update.install_args("/p/it's.pkg", pin()),
+			local args = Update.install_args("/p/it's.pkg", pin())
+			args[2] = with_own_folder(args[2])
+			helpers.assert_eq(args,
 				{ "-e", 'do shell script "' .. quoted .. '" with administrator privileges' })
 		end)
 	end)
