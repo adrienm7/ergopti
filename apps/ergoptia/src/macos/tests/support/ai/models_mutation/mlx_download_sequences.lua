@@ -87,6 +87,7 @@ function OPS.sig1(w) w.on[SIGNAL] = W.exits(1) end
 function OPS.stops(w) W.stops(w, "tail"); W.stops(w, "launcher") end
 function OPS.inactive(w) w.window_active = false end
 function OPS.session(w) w.session = w.session + 1 end
+function OPS.forget(w) w.deps.active_tasks.download_tail = nil end
 
 --- Names what a case does at one occurrence of one effect.
 local function fault_at(faults, text, occurrence)
