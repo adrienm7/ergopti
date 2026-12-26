@@ -13,6 +13,8 @@ import org.robolectric.shadows.*;
 @Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 public class AccessTest extends Options {
 
+	/** The side of what a finger presses, in dp (WCAG 2.2 and Android). */
+	static final float TARGET = 48;
 
 	final Set<String> faults = new TreeSet<>();
 
@@ -31,11 +33,15 @@ public class AccessTest extends Options {
 		if (w.getVisibility() != View.VISIBLE || w instanceof KeyboardView) return;
 		boolean pressed = w.isClickable() && (w.hasOnClickListeners() || w instanceof SeekBar || w instanceof EditText || w instanceof Button);
 		if (pressed && !inside && w.getWidth() > 0) {
+			float dp = w.getResources().getDisplayMetrics().density;
 			AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain();
 			w.onInitializeAccessibilityNodeInfo(n);
 			if (w.getAccessibilityDelegate() != null) w.getAccessibilityDelegate().onInitializeAccessibilityNodeInfo(w, n);
 			String who = where + " « " + name(w) + " »";
 			if (name(w).isEmpty() && !(w instanceof EditText)) faults.add(who + " has no name");
+			if (w.getWidth() < TARGET * dp - 1 || w.getHeight() < TARGET * dp - 1) faults.add(
+				who + " is " + Math.round(w.getWidth() / dp) + " x " + Math.round(w.getHeight() / dp) + " dp"
+			);
 			if (!w.isFocusable()) faults.add(who + " is out of reach of a switch");
 			String role = "" + n.getClassName();
 			if (role.endsWith("LinearLayout") || role.endsWith("FrameLayout") || role.endsWith("TextView") || role.endsWith(".View")) faults.add(
