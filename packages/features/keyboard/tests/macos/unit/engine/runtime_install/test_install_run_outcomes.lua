@@ -115,6 +115,10 @@ helpers.describe("owned runtime install: a run that succeeds", function()
 		with_installer({ 0, INSTALLED }, function(world)
 			helpers.assert_eq(run(world, "install"), { true })
 		end, { silent = true })
+		with_installer({ 0, INSTALLED }, function(world)
+			helpers.assert_eq(run(world, "install"), { true })
+		end, { silent = true, ports = { exists = function(path) return path == MANAGER end,
+			fetch_driver = function(callback) callback(true) end } })
 		for _, answer in ipairs({ { 1, "OWNED_RUNTIME_INSTALL_REQUEST|1|cancelled\n" }, { 0, "" } }) do
 			with_installer(answer, function(world) helpers.assert_eq(run(world, "install")[1], false) end, { silent = true })
 		end
@@ -267,6 +271,7 @@ helpers.describe("owned runtime install and repair: their callers", function()
 				world.installer[side[1]](function() end)
 				helpers.assert_eq(run(world, side[2]), { false, "install_refused", side[3] })
 				local logged = #world.lines
+				helpers.assert_eq(logged, 1, "a refused caller that answers normally logs nothing")
 				world.installer[side[2]](function() error("broken caller", 0) end)
 				helpers.assert_eq({ world.lines[logged + 1], #world.lines }, { "error " .. TAG .. ": Owned runtime "
 					.. side[4] .. " callback failed: broken caller.", logged + 1 })
