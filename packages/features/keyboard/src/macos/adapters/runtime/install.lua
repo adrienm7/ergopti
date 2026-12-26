@@ -232,7 +232,8 @@ local function parse_role(role, code, stdout)
 	if line == request .. "cancelled" then return false, REASON.CANCELLED, nil end
 	local refused = line:match("^" .. request .. "refused|([%w_%-]+)$")
 	if refused then
-		local family = refused:match("^([%l_]+)")
+		-- Empty for a token that begins otherwise: raising here would leave every waiter unanswered.
+		local family = refused:match("^[%l_]*")
 		if family:sub(1, 9) == "launcher_" then
 			-- The launcher and this port ship together: a token outside the table is a contract break, not a
 			-- refusal to soften into « the engine failed its checks ».
