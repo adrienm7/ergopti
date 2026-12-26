@@ -3361,24 +3361,23 @@ end
 --- @param prefix string Exact generator-owned prefix.
 --- @param action_by_label table Validated label-to-candidate buckets.
 --- @return table|nil pair Resolved tap and hold actions.
---- @return string|nil error_message Parse failure.
 local function parse_legacy_action_pair(description, prefix, action_by_label)
 	local suffix = " (hold)"
 	local delimiter = " (tap) / "
 	if not starts_with(description, prefix) or not ends_with(description, suffix) then
-		return nil, "legacy action-pair description has an invalid envelope"
+		return nil
 	end
 	local body = description:sub(#prefix + 1, #description - #suffix)
 	local split_at = body:find(delimiter, 1, true)
 	if not split_at or body:find(delimiter, split_at + #delimiter, true) then
-		return nil, "legacy action-pair description is ambiguous"
+		return nil
 	end
 	local tap_label = body:sub(1, split_at - 1)
 	local hold_label = body:sub(split_at + #delimiter)
 	local tap_action = resolve_legacy_action_label(action_by_label, tap_label)
 	local hold_action = resolve_legacy_action_label(action_by_label, hold_label)
 	if not tap_action or not hold_action then
-		return nil, "legacy action-pair description names an unknown or ambiguous action"
+		return nil
 	end
 	return { tap = tap_action, hold = hold_action }
 end
@@ -3388,30 +3387,29 @@ end
 --- @param key_def table Tap/hold catalogue entry at this fixed position.
 --- @param action_by_label table Validated label-to-candidate buckets.
 --- @return table|nil config Reconstructed tap, hold, and optional timeout.
---- @return string|nil error_message Parse failure.
 local function parse_legacy_tap_hold_rule(rule, key_def, action_by_label)
 	if type(rule) ~= "table" or type(rule.description) ~= "string"
 		or not is_dense_array(rule.manipulators) or #rule.manipulators == 0 then
-		return nil, "legacy tap/hold rule is malformed"
+		return nil
 	end
 	local passthrough = key_def.label .. ": passthrough (variable tracked)"
 	if rule.description == passthrough then
 		return { tap = "none", hold = "none" }
 	end
-	local pair, pair_err = parse_legacy_action_pair(
+	local pair = parse_legacy_action_pair(
 		rule.description,
 		key_def.label .. ": ",
 		action_by_label
 	)
-	if not pair then return nil, pair_err end
+	if not pair then return nil end
 
 	local main = rule.manipulators[#rule.manipulators]
 	local timeout_ms = nil
 	if main.parameters ~= nil then
-		if type(main.parameters) ~= "table" then return nil, "legacy tap/hold parameters are malformed" end
+		if type(main.parameters) ~= "table" then return nil end
 		timeout_ms = main.parameters[LEGACY_PARAMETER_TAP]
 		if type(timeout_ms) ~= "number" or timeout_ms <= 0 then
-			return nil, "legacy per-key timeout is invalid"
+			return nil
 		end
 	end
 	return { tap = pair.tap.id, hold = pair.hold.id, timeout_ms = timeout_ms }
@@ -3423,10 +3421,9 @@ end
 --- @param rule table Historical combo rule candidate.
 --- @param prepared table Validated migration context.
 --- @return table|nil parsed Combo index, id, kind, and action ids.
---- @return string|nil error_message Parse failure.
 local function parse_legacy_combo_rule(rule, prepared)
 	if type(rule) ~= "table" or type(rule.description) ~= "string" then
-		return nil, "legacy combo rule is malformed"
+		return nil
 	end
 	local description = rule.description
 	local matches = {}
@@ -3478,27 +3475,25 @@ local function parse_legacy_combo_rule(rule, prepared)
 			end
 		end
 	end
-	if #matches ~= 1 then return nil, "legacy combo description is unknown or ambiguous" end
+	if #matches ~= 1 then return nil end
 	return matches[1]
 end
 
 --- Reconstructs the old state encoded by one candidate normal-rule block.
 --- @param rules table Candidate rules beginning with the CapsWord anchor.
 --- @param script_index integer Relative index of the first script-control rule.
---- @param parameters table Exact historical timing table.
 --- @param prepared table Validated migration context.
---- @return table|nil state Reconstructed generator state.
---- @return string|nil error_message Parse failure.
-local function reconstruct_legacy_state(rules, script_index, parameters, prepared)
+--- @return table|nil state Settings a release's builder reads, nil when a rule is not the generator's.
+local function reconstruct_legacy_state(rules, script_index, prepared)
 	local tap_hold_config = {}
 	local tap_start = script_index + #prepared.script_control_slots + 2
 	for key_index, key_def in ipairs(prepared.tap_hold_keys) do
-		local config, config_err = parse_legacy_tap_hold_rule(
+		local config = parse_legacy_tap_hold_rule(
 			rules[tap_start + key_index - 1],
 			key_def,
 			prepared.action_by_label
 		)
-		if not config then return nil, config_err end
+		if not config then return nil end
 		tap_hold_config[key_def.id] = config
 	end
 
@@ -3506,12 +3501,12 @@ local function reconstruct_legacy_state(rules, script_index, parameters, prepare
 	local last_combo_index = 0
 	local last_kind = nil
 	for rule_index = 2, script_index - 1 do
-		local parsed, parsed_err = parse_legacy_combo_rule(rules[rule_index], prepared)
-		if not parsed then return nil, parsed_err end
+		local parsed = parse_legacy_combo_rule(rules[rule_index], prepared)
+		if not parsed then return nil end
 		if parsed.combo_index < last_combo_index
 			or (parsed.combo_index == last_combo_index
 				and (last_kind ~= "chord" or parsed.kind ~= "tap_hold")) then
-			return nil, "legacy combo rules violate generator order"
+			return nil
 		end
 		local config = mod_combos_config[parsed.combo_id]
 		if not config then
@@ -3519,11 +3514,11 @@ local function reconstruct_legacy_state(rules, script_index, parameters, prepare
 			mod_combos_config[parsed.combo_id] = config
 		end
 		if parsed.kind == "chord" then
-			if config.combo ~= "none" then return nil, "legacy combo chord is duplicated" end
+			if config.combo ~= "none" then return nil end
 			config.combo = parsed.combo
 		else
 			if config.tap ~= "none" or config.hold ~= "none" then
-				return nil, "legacy combo tap/hold rule is duplicated"
+				return nil
 			end
 			config.tap = parsed.tap
 			config.hold = parsed.hold
@@ -3532,27 +3527,18 @@ local function reconstruct_legacy_state(rules, script_index, parameters, prepare
 		last_kind = parsed.kind
 	end
 
-	return {
-		enabled = true,
-		tap_hold_config = tap_hold_config,
-		mod_combos_config = mod_combos_config,
-		tap_hold_timeout_ms = parameters[LEGACY_PARAMETER_TAP],
-		sticky_timeout_ms = 1,
-		simultaneous_threshold_ms = parameters[LEGACY_PARAMETER_SIMULTANEOUS],
-		combo_symmetric = false,
-	}
+	return { tap_hold_config = tap_hold_config, mod_combos_config = mod_combos_config }
 end
 
 --- Verifies one candidate normal block against every immutable release schema
 --- and both historical symmetry modes. This never calls the current generator.
 --- @param rules table Candidate block.
 --- @param script_index integer Relative first script-control index.
---- @param parameters table Exact historical timing table.
 --- @param prepared table Validated migration context.
 --- @param release_ids table Release schemas sharing the observed sentinel graph.
 --- @return boolean proven Whether the entire block is a generator output.
-local function proves_legacy_normal_block(rules, script_index, parameters, prepared, release_ids)
-	local state = reconstruct_legacy_state(rules, script_index, parameters, prepared)
+local function proves_legacy_normal_block(rules, script_index, prepared, release_ids)
+	local state = reconstruct_legacy_state(rules, script_index, prepared)
 	if not state then return false end
 	for _, release_id in ipairs(release_ids) do
 		for _, combo_symmetric in ipairs({ false, true }) do
@@ -3618,7 +3604,6 @@ local function find_proven_legacy_block(rules, complex, prepared)
 								if proves_legacy_normal_block(
 									candidate,
 									relative_script_index,
-									complex.parameters,
 									prepared,
 									script_set.release_ids
 								) then
