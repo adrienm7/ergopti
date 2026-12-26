@@ -180,6 +180,7 @@ _MI_TopLevelBuilders() {
 ; @param IncludeFn {Func} Optional projection filter for manifest rows.
 ; @returns {Integer} How many rows were dispatched.
 _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
+	global _TrayMenuStage
 	Dispatched := 0
 	SeparatorPending := false
 	for _, Entry in TopLevel {
@@ -198,7 +199,8 @@ _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
 			try LoggerError("Menu", "No builder for top-level row '{1}' — the entry is missing.", Id)
 			continue
 		}
-		if SeparatorPending {
+		Separated := SeparatorPending
+		if Separated {
 			TrayMenuStage_Add()
 			SeparatorPending := false
 		}
@@ -218,6 +220,11 @@ _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
 		; report) is no row: the separator that follows it must not open the root.
 		if Before < 0 || TrayMenuStage_Length() > Before
 			Dispatched += 1
+		else if Separated {
+			; Taken back: the next staged row gets it, and the menu never ends on it.
+			_TrayMenuStage.Pop()
+			SeparatorPending := true
+		}
 	}
 	return Dispatched
 }

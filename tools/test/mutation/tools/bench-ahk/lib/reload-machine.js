@@ -16,11 +16,11 @@ import path from 'node:path';
 import loader from '../../lib/load.cjs';
 import identifiers from '../../../../../lib/identifiers.cjs';
 import AppDirs from '../../../../lib/app-dirs.cjs';
-import startup from '../../../../../dev/bench-ahk-startup.cjs';
-import keystroke from '../../../../../dev/bench-ahk-keystroke.cjs';
+import startup from '../../../../../dev/ahk/bench-ahk-startup.cjs';
+import keystroke from '../../../../../dev/ahk/bench-ahk-keystroke.cjs';
 
 const { load, fakeProcess } = loader;
-const SCRIPT = 'dev/bench-ahk-reload.cjs';
+const SCRIPT = 'dev/ahk/bench-ahk-reload.cjs';
 const APP = identifiers.app.ahk;
 const FILES = AppDirs.data.logs.files;
 const DIALOG = 'diagnostics/ui/error_dialog.ahk';
@@ -207,7 +207,7 @@ function fakeFixture(seen, { entry, dialog, module }) {
 function machineStubs(seen, options) {
 	const { config, unsorted, tracing } = options;
 	const stubs = {
-		'../test/lib/ahk-startup-fixture.cjs': fakeFixture(seen, options),
+		'../../test/lib/ahk-startup-fixture.cjs': fakeFixture(seen, options),
 		'node:child_process': {
 			spawnSync: fakeCompiler(seen, options),
 			spawn: fakeSpawn(seen, options)

@@ -700,6 +700,7 @@ function checkUnfoldedDisclosures() {
 	const folded = repoPaths.rel('site.lib', 'components', 'site', 'FoldedList.svelte');
 	const sources = {
 		'/download/windows': problems,
+		'/download/android': problems,
 		'/download/linux': [
 			problems,
 			repoPaths.rel('site.lib', 'components', 'site', 'LinuxChooser.svelte')

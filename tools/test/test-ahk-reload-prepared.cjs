@@ -21,7 +21,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { runReloads } = require('../dev/bench-ahk-reload.cjs');
+const { runReloads } = require('../dev/ahk/bench-ahk-reload.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
 

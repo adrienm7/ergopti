@@ -18,7 +18,7 @@ import loader from '../lib/load.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { load, fakeProcess, until } = loader;
-const SCRIPT = 'dev/bench-ahk-compare.cjs';
+const SCRIPT = 'dev/ahk/bench-ahk-compare.cjs';
 const { parseArgs, median, readFigures, comparisonLines } = load(SCRIPT).exports;
 
 test('the command line takes one baseline and a positive number of rounds', () => {
@@ -109,9 +109,11 @@ test('each figure is compared with the baseline, with its sign and count', () =>
 function harness(args, answer) {
 	const calls = [];
 	const configs = [];
+	const placed = [];
 	const proc = fakeProcess({ argv: ['node', 'x', ...args] });
 	const stubs = {
-		'./lib/ahk-used-config.cjs': { writeUsedConfiguration: (...all) => configs.push(all) },
+		'../lib/ahk-used-config.cjs': { writeUsedConfiguration: (...all) => configs.push(all) },
+		'./place-baseline-scripts.cjs': { placeScripts: (checkout) => placed.push(checkout) },
 		'node:child_process': {
 			spawnSync: (command, argv, options) => {
 				const call = { command, argv, options };
@@ -131,6 +133,7 @@ function harness(args, answer) {
 	return {
 		calls,
 		configs,
+		placed,
 		proc,
 		loaded: (isMain) => load(SCRIPT, { stubs, process: proc, isMain })
 	};
@@ -148,6 +151,7 @@ test('both sides run in turn, their order swapped, on one folder per side', () =
 	assert.ok(path.basename(scratch).startsWith('ergopti-compare-benchmark-'));
 	assert.equal(path.dirname(scratch), os.tmpdir());
 	assert.equal(fs.existsSync(scratch), false, 'the scratch folder is removed');
+	assert.deepEqual(run.placed, [base], 'the baseline gets its bench scripts at their place');
 	assert.deepEqual(run.configs, [
 		[path.join(scratch, 'before'), path.join(base, windows)],
 		[path.join(scratch, 'after'), path.join(root, windows)]
@@ -156,7 +160,7 @@ test('both sides run in turn, their order swapped, on one folder per side', () =
 		run.calls.map((call) => call.options.cwd),
 		[base, base, root, root, root, root, base, base, base, base, root, root]
 	);
-	const tools = repoPaths.rel('tools', 'dev');
+	const tools = `${repoPaths.rel('tools', 'dev')}/ahk`;
 	assert.equal(run.calls[0].command, '/fake/node');
 	assert.deepEqual(run.calls[0].argv, [`${tools}/bench-ahk-keystroke.cjs`, '--rounds=2']);
 	assert.deepEqual(run.calls[1].argv, [
@@ -185,7 +189,7 @@ test('a failed child is named with its reason, and the scratch folder is removed
 	]) {
 		const run = harness(['base'], () => result);
 		const { main } = run.loaded(false);
-		const tools = repoPaths.rel('tools', 'dev');
+		const tools = `${repoPaths.rel('tools', 'dev')}/ahk`;
 		assert.throws(main, {
 			message: `${tools}/bench-ahk-keystroke.cjs failed in ${path.resolve('base')}: ${reason}`
 		});

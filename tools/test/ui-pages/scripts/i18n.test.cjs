@@ -39,6 +39,7 @@ function element(attributes, extra = {}) {
 const text = (key, extra) => element({ 'data-i18n': key }, extra);
 const titled = (key) => element({ 'data-i18n-title': key });
 const holder = (key) => element({ 'data-i18n-placeholder': key });
+const spoken = (key) => element({ 'data-i18n-aria-label': key });
 /** A <select> whose options follow prefix.value. */
 function select(prefix, values) {
 	const options = values.map((value) => ({ value }));
@@ -74,6 +75,7 @@ async function boot(config = {}) {
 		'[data-i18n]': 'data-i18n',
 		'[data-i18n-title]': 'data-i18n-title',
 		'[data-i18n-placeholder]': 'data-i18n-placeholder',
+		'[data-i18n-aria-label]': 'data-i18n-aria-label',
 		'select[data-i18n-option-prefix]': 'data-i18n-option-prefix'
 	};
 	const document = {
@@ -159,6 +161,17 @@ async function dom() {
 	assert.deepEqual(page.warnings, [
 		['[i18n] 4 key(s) unresolved after fr → en: lost, lost, lost, opt.y']
 	]);
+}
+
+/** A name read by a screen reader only is asked for and applied as the others. */
+async function spokenNames() {
+	const named = spoken('n');
+	const page = await boot({
+		elements: [named, spoken('absent')],
+		files: { [url('fr')]: { n: 'Name' } }
+	});
+	assert.equal(named['aria-label'], 'Name');
+	assert.deepEqual(page.warnings, [['[i18n] 1 key(s) unresolved after fr → en: absent']]);
 }
 
 /** Earlier locales win, each step fills only what is missing, and it stops when done. */
@@ -387,7 +400,18 @@ async function products() {
 }
 
 (async () => {
-	for (const scenario of [dom, cascade, failures, warnings, urls, timing, host, apply, products])
+	for (const scenario of [
+		dom,
+		spokenNames,
+		cascade,
+		failures,
+		warnings,
+		urls,
+		timing,
+		host,
+		apply,
+		products
+	])
 		await scenario();
 	process.exitCode = 0;
 	console.log('[OK] i18n: cascade, host strings, DOM effects and product names.');

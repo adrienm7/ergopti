@@ -24,6 +24,7 @@ const {
 } = require('../lib/linux-menu-parts.cjs');
 const { splitQuit, quitWiringCases, verifyQuitSplit } = require('./lib/linux-menu-split.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const SP = path.join(__dirname, '..', '..', 'apps', 'ergoptia', 'src');
 const shape = (source) =>
@@ -173,17 +174,9 @@ assert.ok(
 	'the pre-split root file is gone'
 );
 const oldRootReaders = [];
-(function walk(dir) {
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) walk(full);
-		else if (
-			entry.name.endsWith('.lua') &&
-			/ui[./]menu[./]menu_builder\b/.test(fs.readFileSync(full, 'utf8'))
-		)
-			oldRootReaders.push(path.relative(SP, full));
-	}
-})(appPath('linux'));
+for (const full of filesUnder(appPath('linux')))
+	if (full.endsWith('.lua') && /ui[./]menu[./]menu_builder\b/.test(fs.readFileSync(full, 'utf8')))
+		oldRootReaders.push(path.relative(SP, full));
 assert.deepEqual(oldRootReaders, [], 'no Linux source loads the pre-split root name');
 controls += 1;
 

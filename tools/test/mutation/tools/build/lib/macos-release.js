@@ -32,6 +32,9 @@ export const TOKEN = name('app', 'cask');
 /** The names the last product rename replaced. */
 export const FORMER = manifest.products.app.former[0];
 
+/** The cask of every former name, oldest first. */
+export const FORMER_CASKS = manifest.products.app.former.flatMap(({ cask }) => cask ?? []);
+
 /** The launcher's bundle identifier. */
 export const BUNDLE_ID = `${manifest.reverse_dns.current}.${name('app', 'slug')}`;
 

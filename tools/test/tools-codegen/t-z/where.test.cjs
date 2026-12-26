@@ -12,7 +12,6 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -69,7 +68,7 @@ test('the map lists tasks then one section per module, linked from the docs fold
 		[
 			'## Tasks',
 			'',
-			`- Fix the driver: [\`${repoPath('{ergoptia.windows}')}/core file.ahk\`](../apps/${productName('app', 'slug')}/src/windows/core%20file.ahk)`,
+			`- Fix the driver: [\`${repoPath('{ergoptia.windows}')}/core file.ahk\`](../${repoPath('{ergoptia.windows}')}/core%20file.ahk)`,
 			`- Read the docs: [\`${repoPath('{docs}')}/guide.md\`](guide.md)`,
 			'',
 			'## Modules',

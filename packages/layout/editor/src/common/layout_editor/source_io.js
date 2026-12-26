@@ -371,7 +371,11 @@ var LayoutSourceIO = (function () {
 		return { filename: `${root}.zip`, mime: 'application/zip', bytes: LayoutZipWriter.pack(files) };
 	}
 
-	/** Base64 of bytes, for the host message that carries the DLL images. */
+	/**
+	 * Base64 of bytes, for the host messages that carry DLL images and downloads.
+	 * @param {Uint8Array} bytes
+	 * @returns {string}
+	 */
 	function base64(bytes) {
 		const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 		let out = '';
@@ -1084,6 +1088,7 @@ var LayoutSourceIO = (function () {
 		emulationTable,
 		withNavLayer,
 		navLayerFile,
+		base64,
 		fnv1a32,
 		NAV_FILE_SOURCE,
 		NAV_FILE_HASH
