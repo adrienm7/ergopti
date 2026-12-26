@@ -777,6 +777,42 @@
 			"reason": "an absent file differs from the rendered text under either placeholder"
 		},
 		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 90,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (at === -1) return false;",
+			"replacement": "false",
+			"reason": "an index of -1 makes the first comparison fail and answer false as well"
+		},
+		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 92,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (line === '') {",
+			"replacement": "false",
+			"reason": "for an empty line both branches compare the header line with the empty string"
+		},
+		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 92,
+			"column": 16,
+			"mutator": "StringLiteral",
+			"source": "if (line === '') {",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "for an empty line both branches compare the header line with the empty string"
+		},
+		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 104,
+			"column": 51,
+			"mutator": "StringLiteral",
+			"source": "const pin = JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
 			"file": "build/build-menu-manifest.js",
 			"line": 216,
 			"column": 3,
@@ -2964,6 +3000,15 @@
 			"reason": "joining the buffers turns each into the same UTF-8 text"
 		},
 		{
+			"file": "dev/ahk/bench-ahk-compare.cjs",
+			"line": 158,
+			"column": 48,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(scratch, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "The scratch folder is created before the try, so it exists when removed and force changes nothing."
+		},
+		{
 			"file": "dev/ahk/bench-ahk-keystroke.cjs",
 			"line": 130,
 			"column": 42,
@@ -3250,6 +3295,24 @@
 			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
 			"replacement": "\"Stryker was here!\"",
 			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "dev/coordinator/backport-mount-edits.cjs",
+			"line": 76,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "git(root, [...args, '-z', '--', ...dirs])",
+			"replacement": "git(root, [...args, '-z', '--', ...dirs]).toString().split('\\0')",
+			"reason": "the empty path belongs to no mount and is skipped"
+		},
+		{
+			"file": "dev/coordinator/backport-mount-edits.cjs",
+			"line": 139,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (homes.length > 1) break;",
+			"replacement": "homes.length >= 1",
+			"reason": "exactly one home has already returned, so only zero reaches this line"
 		},
 		{
 			"file": "dev/coordinator/renumber-suite-ordinals.cjs",
