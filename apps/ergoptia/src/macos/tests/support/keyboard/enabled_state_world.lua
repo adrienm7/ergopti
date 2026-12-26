@@ -56,7 +56,7 @@ end
 --- @param world table World under construction.
 local function add_publication(world)
 	world.inverse = { attempts = 0, restores = false }
-	package.loaded[INVERSE] = { restore = function(file)
+	package.loaded[INVERSE] = { settle_publication = function() return true end, restore = function(file)
 		world.inverse.attempts = world.inverse.attempts + 1
 		world.inverse.file = file
 		return world.inverse.restores

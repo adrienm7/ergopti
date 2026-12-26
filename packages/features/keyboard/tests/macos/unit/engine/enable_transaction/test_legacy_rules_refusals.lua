@@ -78,6 +78,18 @@ helpers.describe("the offer to remove legacy Karabiner rules", function()
 			end
 			helpers.assert_eq(#offers(world), #sets)
 			helpers.assert_eq(world.shown, #sets)
+			helpers.assert_eq(world.logged("error", "cleanup dialog raised"), 0)
+		end)
+	end)
+
+	helpers.it("is dropped when the rules pending by then were already offered", function()
+		with_refusals({}, function(world, refuse)
+			refuse(CAPS_WORD)
+			offers(world)[1].callback()
+			refuse(refused_by({ { 1, 1, "Layer" } }))
+			refuse(CAPS_WORD)
+			offers(world)[2].callback()
+			helpers.assert_eq(world.shown, 1)
 		end)
 	end)
 
@@ -136,7 +148,11 @@ helpers.describe("the offer to remove legacy rules, with no dialog to show it", 
 		for index, outcome in ipairs({ false, "nil", "throw" }) do
 			local options = { first_run_timer_after_results = { true, outcome, true } }
 			with_refusals(options, function(world, refuse)
+				local scheduler, cancelled = package.loaded["core.events.timer_scheduler"], {}
+				local cancel = scheduler.cancel
+				scheduler.cancel = function(timer) cancelled[#cancelled + 1] = timer or "nothing"; return cancel(timer) end
 				refuse(CAPS_WORD)
+				helpers.assert_eq(#cancelled, outcome == "throw" and 0 or 1, "only a timer handed over is released")
 				local reason = outcome == "throw" and "synthetic first-run timer acquisition failure"
 					or "timer-not-committed"
 				helpers.assert_eq(world.logged("error", "could not be scheduled"), 1, "case " .. index)
@@ -199,7 +215,12 @@ helpers.describe("removing the legacy rules", function()
 	end
 
 	helpers.it("is refused before the bridge starts, with none pending, and after a stop", function()
-		with_refusals({ skip_init = true }, function(world) assert_not_removed(world, "not-initialized") end)
+		with_refusals({ skip_init = true }, function(world)
+			assert_not_removed(world, "not-initialized")
+			helpers.assert_eq(world.logged("error", "'remove_legacy_rules' called before M.init()"), 1)
+			world.remap.remove_legacy_rules(function() error("broken menu row") end)
+			helpers.assert_eq(world.logged("error", "remove legacy rules callback failed"), 1)
+		end)
 		with_refusals({}, function(world, refuse)
 			assert_not_removed(world, "no-legacy-rules-pending")
 			helpers.assert_eq(world.logged("warn", "No legacy Karabiner rule is pending"), 1)

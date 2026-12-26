@@ -167,27 +167,27 @@ helpers.describe("a quit during an enable that wrote the settings file", functio
 	end)
 end)
 
+--- An in-memory settings file behind the shared classified writer.
+local function with_disk(world, content)
+	local files = require("core.fs.adapters.file_system")
+	local disk = { content = content, accepts = true }
+	files.read_with_status = function() return disk.content, disk.content and "ok" or "absent" end
+	files.write_if_unchanged = function(_, bytes, expected)
+		disk.writes = (disk.writes or 0) + 1
+		if not disk.accepts or disk.content ~= expected.content then return false, "refused", disk.cleanup end
+		disk.content = bytes
+		return true
+	end
+	world.disk = disk
+	return disk
+end
+
+--- The receipt of the second save, which writes OFF over ON.
+local function compensation()
+	return { path = "/remap/tap_hold.toml", candidate = "OFF", source = { status = "ok", content = "ON" } }
+end
+
 helpers.describe("a failed enable whose first save kept no receipt", function()
-	--- An in-memory settings file behind the shared classified writer.
-	local function with_disk(world, content)
-		local files = require("core.fs.adapters.file_system")
-		local disk = { content = content, accepts = true }
-		files.read_with_status = function() return disk.content, disk.content and "ok" or "absent" end
-		files.write_if_unchanged = function(_, bytes, expected)
-			disk.writes = (disk.writes or 0) + 1
-			if not disk.accepts or disk.content ~= expected.content then return false, "refused" end
-			disk.content = bytes
-			return true
-		end
-		world.disk = disk
-		return disk
-	end
-
-	--- The receipt of the second save, which writes OFF over ON.
-	local function compensation()
-		return { path = "/remap/tap_hold.toml", candidate = "OFF", source = { status = "ok", content = "ON" } }
-	end
-
 	helpers.it("verifies the switch it wrote off, and never writes ON back", function()
 		with_saved_enable({ { true }, { true, compensation() } }, function(world, answers)
 			local disk = with_disk(world, "SOMETHING ELSE")
@@ -242,5 +242,98 @@ helpers.describe("a failed enable whose first save kept no receipt", function()
 				helpers.assert_eq(answers, { { false, "resume-lost" } })
 			end)
 		end
+	end)
+end)
+
+helpers.describe("the switch written off by the bridge itself", function()
+	helpers.it("is not written twice when the file reads otherwise at first", function()
+		with_saved_enable({ { true }, { false, compensation() } }, function(world, answers)
+			local disk = with_disk(world, "ON")
+			world.calls.resume_callback(false, "resume-lost")
+			local files = require("core.fs.adapters.file_system")
+			local read = files.read_with_status
+			files.read_with_status = function()
+				if disk.writes then return nil, "error" end
+				return read()
+			end
+			world.calls.stop_callback(true, "stopped")
+			helpers.assert_eq(disk.writes, 1)
+			assert_owed(world, answers, "the write could not be verified")
+			files.read_with_status = read
+			helpers.assert_eq(world.remap.retry_settings_recovery(), true)
+			helpers.assert_eq(disk.writes, 1)
+			helpers.assert_eq(answers, { { false, "resume-lost" } })
+		end)
+	end)
+
+	helpers.it("settles what a refused write left behind before it writes again", function()
+		with_saved_enable({ { true }, { false, compensation() } }, function(world, answers)
+			local disk = with_disk(world, "ON")
+			local settled = false
+			disk.accepts = false
+			disk.cleanup = function() return settled, nil, false end
+			world.calls.resume_callback(false, "resume-lost")
+			world.calls.stop_callback(true, "stopped")
+			disk.accepts = true
+			helpers.assert_eq(world.remap.retry_settings_recovery(), false)
+			helpers.assert_eq(disk.content, "ON")
+			assert_owed(world, answers)
+			settled = true
+			helpers.assert_eq(world.remap.retry_settings_recovery(), true)
+			helpers.assert_eq(disk.content, "OFF")
+		end)
+	end)
+end)
+
+helpers.describe("a quit while the rules of an enable restart for a new layout", function()
+	--- Enables the bridge, then changes the layout so that its rules start again.
+	local function with_restarting_enable(body)
+		with_saved_enable({ { true, receipt() } }, function(world, answers)
+			local calls = world.calls
+			calls.lease_phase = "resuming"
+			world.change_layout()
+			calls.resume_callback(true, "resumed")
+			calls.finish_stop(true)
+			calls.timers[#calls.timers].callback()
+			helpers.assert_eq(calls.start_paused, 2, "the reproduction must restart the rules")
+			body(world, answers, calls)
+		end)
+	end
+
+	helpers.it("never saves the switch on again from the restart it cut short", function()
+		for _, settles_at_once in ipairs({ false, true }) do
+			with_restarting_enable(function(world, answers, calls)
+				local bridge = package.loaded["metrics.adapters.kc_bridge"]
+				local refresh = bridge.refresh_managed_set
+				if settles_at_once then
+					world.inverse.restores = true
+					world.lease.stop = function(_, on_done) on_done(true, "stopped"); return true end
+				end
+				bridge.refresh_managed_set = function(...)
+					world.remap.revoke("quit")
+					return refresh(...)
+				end
+				local resumes = calls.resume_prepared
+				calls.deliver_ready()
+				helpers.assert_eq(world.saved, { true })
+				helpers.assert_eq(world.remap.get_enabled(), false)
+				helpers.assert_eq(calls.resume_prepared, resumes, "the rules do not start")
+				helpers.assert_eq(world.logged("error", "pre-RESUME commit failed: stale-enable-transaction"), 1)
+				helpers.assert_eq(#answers, settles_at_once and 1 or 0)
+			end)
+		end
+	end)
+
+	helpers.it("lets a late start of those rules do nothing", function()
+		with_restarting_enable(function(world, answers, calls)
+			helpers.assert_eq(world.remap.revoke("quit"), false)
+			world.inverse.restores = true
+			calls.finish_stop(true)
+			helpers.assert_eq(answers, { { false, "lease-revocation-requested" } })
+			local starts = calls.lease_bound_starts
+			calls.start_paused_callback(true, "ready-paused")
+			helpers.assert_eq(calls.lease_bound_starts, starts)
+			helpers.assert_eq(#answers, 1)
+		end)
 	end)
 end)
