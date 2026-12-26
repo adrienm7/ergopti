@@ -10,8 +10,8 @@
 		"7 draw.bytes": 5712,
 		"8 layer change with its draw.bytes": 8880,
 		"9 onFinishInputView.bytes": 1952,
-		"memory: dictionaries": 14593080,
-		"memory: hotstrings": 1339944,
+		"memory: dictionaries": 5412560,
+		"memory: hotstrings": 1297752,
 		"APK: whole file": 3894986
 	}
 }

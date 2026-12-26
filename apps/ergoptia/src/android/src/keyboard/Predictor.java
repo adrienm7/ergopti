@@ -2,13 +2,19 @@ package keyboard;
 
 import android.content.Context;
 import android.os.Handler;
+import android.util.Log;
 import ergopti.dictionary.KeyNeighbours;
 import ergopti.dictionary.Letters;
 import ergopti.dictionary.Rules;
 import ergopti.dictionary.UserWords;
 import ergopti.dictionary.Vocabulary;
 import ergopti.dictionary.WordEngine;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -89,11 +95,7 @@ final class Predictor {
 		List<String> cut = new ArrayList<String>();
 		for (String[] g : LANGUAGES) {
 			// A language that is off still says which words exist, so that none of them is called a mistake.
-			Vocabulary v = new Vocabulary(
-				Store.bytes(c, "words/" + g[0] + ".txt"),
-				Store.bytes(c, "words/" + g[0] + "-context.txt"),
-				l
-			);
+			Vocabulary v = vocabulary(g[0], l);
 			every.add(v);
 			if (!uses(c, g[0])) continue;
 			offered.add(v);
@@ -107,6 +109,58 @@ final class Predictor {
 			elisions = cut;
 			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, every, keys, u);
+		}
+	}
+
+	/**
+	 * The words of a language, from the file prepared at the first start: it opens in a moment, and its pages are the
+	 * system's to take back. Android empties this folder with each update of the app, so it never outlives its source.
+	 */
+	private Vocabulary vocabulary(String language, Letters l) throws IOException {
+		File prepared = new File(c.getCodeCacheDir(), "words-" + language + ".bin");
+		if (prepared.isFile()) try {
+			return new Vocabulary(map(prepared), l);
+		} catch (RuntimeException e) {
+			Log.w("Clavier", "prepared words of " + language + ", made again", e);
+		}
+		Vocabulary read = new Vocabulary(
+			Store.bytes(c, "words/" + language + ".txt"),
+			Store.bytes(c, "words/" + language + "-context.txt"),
+			l
+		);
+		try {
+			prepare(read, prepared);
+		} catch (IOException e) {
+			// A full phone: the words serve from memory, and the next start tries again.
+			Log.w("Clavier", "words of " + language + " not prepared", e);
+			return read;
+		}
+		return new Vocabulary(map(prepared), l);
+	}
+
+	private static ByteBuffer map(File f) throws IOException {
+		FileInputStream in = new FileInputStream(f);
+		try {
+			return in.getChannel().map(FileChannel.MapMode.READ_ONLY, 0, f.length());
+		} finally {
+			in.close();
+		}
+	}
+
+	/** Writes the file whole under another name first: what bears its name is never cut short. */
+	private static void prepare(Vocabulary words, File to) throws IOException {
+		File part = File.createTempFile("words", ".part", to.getParentFile());
+		try {
+			FileOutputStream out = new FileOutputStream(part);
+			try {
+				words.write(out);
+				out.getFD().sync();
+			} finally {
+				out.close();
+			}
+			if (!part.renameTo(to)) throw new IOException(to + " not written");
+		} finally {
+			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
 		}
 	}
 

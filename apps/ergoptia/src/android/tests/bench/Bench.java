@@ -345,6 +345,7 @@ public class Bench {
 		memory();
 		print();
 		followsTheApplication();
+		preparesAgain();
 	}
 
 	/** The bar answers the text of the application, even when the application changed it by itself. */
@@ -365,6 +366,20 @@ public class Bench {
 		service.text.text.replace(0, service.text.text.length(), "bo");
 		service.value("n");
 		if (!labels().contains("bon")) throw new AssertionError("offered after « bon »: " + labels());
+	}
+
+	/** A prepared file of another version, or cut short, is made again instead of stopping the words. */
+	private void preparesAgain() throws Exception {
+		for (String wrong : new String[] { "", "not the words" }) {
+			java.io.File f = new java.io.File(service.getCodeCacheDir(), "words-fr.bin");
+			long whole = f.length();
+			// Another file: cutting short one that is mapped would stop the process.
+			if (!f.delete()) throw new AssertionError(f + " stayed");
+			Store.write(f, wrong);
+			create();
+			words();
+			if (f.length() != whole) throw new AssertionError("« " + wrong + " » stayed: " + f.length() + " bytes");
+		}
 	}
 
 	private String labels() {
