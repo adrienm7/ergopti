@@ -2,6 +2,53 @@
 
 Keys, combinations, layers, Caps Word, wrapping symbols. Branch `mutation/keyboard-windows`, which carries the three Windows lots measured together (keyboard, gestures, shortcuts). Tests: windows. Rules: [README.md](README.md).
 
+<!-- progress -->
+
+## Progress
+
+Branch `mutation/keyboard-windows-tests`. Files measured with the new tests alone or with the older tests that reach them (`--quick --mutant-budget=60`); « open » counts survived, unreached and not judged mutants, among them the 99 proposed as equivalents and not yet in the configuration. A file missing here has no new measure. The table below this section is the first measure, before these tests.
+
+| File                                         | Killed | Open |
+| -------------------------------------------- | -----: | ---: |
+| `adapters/home_row_keys.ahk`                 |     22 |    0 |
+| `engine/capsword_state.ahk`                  |     65 |    4 |
+| `engine/keys/altgr.ahk`                      |     31 |    0 |
+| `engine/keys/altgr_criteria.ahk`             |     51 |    1 |
+| `engine/keys/backspace.ahk`                  |     36 |    0 |
+| `engine/keys/capslock.ahk`                   |     73 |    2 |
+| `engine/keys/combination_keys.ahk`           |      4 |    0 |
+| `engine/keys/context_menu.ahk`               |     33 |    0 |
+| `engine/keys/copilot/copilot.ahk`            |     41 |    0 |
+| `engine/keys/copilot/copilot_chord.ahk`      |     99 |    7 |
+| `engine/keys/delete.ahk`                     |     36 |    0 |
+| `engine/keys/enter.ahk`                      |     42 |    0 |
+| `engine/keys/escape.ahk`                     |     36 |    0 |
+| `engine/keys/rctrl.ahk`                      |    176 |    0 |
+| `engine/keys/rshift.ahk`                     |     49 |    0 |
+| `engine/keys/space.ahk`                      |    104 |    7 |
+| `engine/keys/win.ahk`                        |     30 |    0 |
+| `engine/layers/chord.ahk`                    |    199 |   13 |
+| `engine/layers/loader.ahk`                   |   1100 |   10 |
+| `engine/layers/nav_layer_helpers.ahk`        |    263 |   31 |
+| `engine/layers/sticky_modifiers.ahk`         |    129 |    5 |
+| `engine/multi_tap.ahk`                       |    100 |    1 |
+| `engine/script_altgr_hotkeys.ahk`            |     51 |    1 |
+| `engine/slot_roles.ahk`                      |    145 |    3 |
+| `engine/star_slot.ahk`                       |   1014 |   41 |
+| `engine/suppressive_inputhook_ownership.ahk` |    426 |   29 |
+| `engine/wrap_pair.ahk`                       |     76 |    2 |
+| `shared/layers/script_chord_hint.ahk`        |     30 |    1 |
+| `shortcuts/capsword.ahk`                     |      3 |    0 |
+| `shortcuts/capsword_touch.ahk`               |     86 |    9 |
+
+To resume a file, write a configuration that names it with its tests, then run `node tools/mutation/run.cjs <file>.mutation.json --quick --mutant-budget=60 --report=<outside the checkout>`. The files of `engine/keys/` and the other static hotkeys are pressed in a child script by `KeyFileExpect` (`unit/engine/keys/key_file_support.ahk`).
+
+Bug fixed: a custom wrap pair whose closing symbol is the capital of its opening one wrapped by the opening letter only (Windows; macOS and Linux were right).
+
+Red before this lot too: `test_duration_transaction.ahk`, « real one-leaf publication preserves Boolean and future physical namespaces », under Wine.
+
+<!-- /progress -->
+
 ## Work to do
 
 Measured by coverage and mutation under Wine with every unit test file that names something of the three lots (269 files). The meta tests are not part of the lane: a file that only a meta test reads counts as reached by none.
