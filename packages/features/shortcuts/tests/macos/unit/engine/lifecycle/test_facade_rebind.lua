@@ -34,6 +34,8 @@ helpers.describe("Shortcuts facade: layout rebind", function()
 			desk.bindings_started = true
 			helpers.assert_eq(facade.rebind_for_layout(), true)
 			helpers.assert_eq(Desk.take(desk), REBIND)
+			desk.answers["bindings.has_pause_debt"] = false
+			helpers.assert_eq(facade.has_bindings_pause_debt(), false, "no recovery is owed")
 		end)
 	end)
 
