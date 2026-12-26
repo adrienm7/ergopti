@@ -32,10 +32,12 @@ const assert = require('node:assert/strict');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
+const { SHARED_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');
 const RUN_ALL = path.join(TESTS_DIR, 'run_all.ahk');
+const WINDOWS_TREE = `${path.relative(ROOT, path.dirname(TESTS_DIR)).replaceAll('\\', '/')}/`;
 
 /**
  * Extracts the resolvable #Include targets from a source blob, skipping the
@@ -104,7 +106,7 @@ function includeClosure(rootFile) {
  * receipt lists these in Git, so a file included from elsewhere would be
  * refused there as untracked, on Windows only; main() refuses it on every OS.
  */
-const RUNNER_TREES = ['apps/ergoptia/src/windows/', 'apps/ergoptia/src/_shared/', 'packages/'];
+const RUNNER_TREES = [WINDOWS_TREE, `${SHARED_REL}/`, 'packages/'];
 
 // e2e/ has its own runner (run_e2e.ahk) and is deliberately outside this
 // closure; fixtures/ and stubs/ hold no tests.
@@ -235,9 +237,8 @@ function main() {
 	const closure = includeClosure(RUN_ALL);
 	// Compare case-insensitively (Windows paths) to avoid drive-letter false orphans.
 	const closureLower = new Set([...closure].map((p) => p.toLowerCase()));
-	const root = path.resolve(__dirname, '../..');
 	const outside = [...closure]
-		.map((file) => path.relative(root, file).replaceAll('\\', '/'))
+		.map((file) => path.relative(ROOT, file).replaceAll('\\', '/'))
 		.filter((file) => !RUNNER_TREES.some((tree) => file.startsWith(tree)));
 	if (outside.length > 0) {
 		console.error(
