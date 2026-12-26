@@ -183,6 +183,12 @@ local function owner_cases(helpers, Driver)
 			helpers.assert_eq(seen.owner.session(), seen.sessions[2], "a new start is not suspended")
 		end)
 
+	end)
+end
+
+--- What the owner refuses, and what it hands the editor.
+local function owner_refusal_cases(helpers, Driver)
+	helpers.describe("shortcut sequence driver: its owner's refusals", function()
 		helpers.it("(sequence-driver) a start that fails leaves nothing started", function()
 			local seen = owner_world(helpers, Driver)
 			seen.fail = true
@@ -245,4 +251,5 @@ return function(helpers, modules)
 	session_cases(helpers, modules.Driver, modules.Display)
 	taken_cases(helpers, modules.Driver)
 	owner_cases(helpers, modules.Driver)
+	owner_refusal_cases(helpers, modules.Driver)
 end
