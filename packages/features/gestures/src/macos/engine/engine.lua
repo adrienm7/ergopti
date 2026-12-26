@@ -411,14 +411,6 @@ local function noteSwallowedScroll(event, properties)
 	end
 end
 
---- Computes continuous signed distance (absolute trackpad coordinates).
---- @param pos table Current position coordinates.
---- @return number Adjusted delta.
-local function signedDist(pos)
-	if not gs.startPos then return 0 end
-	return pos.x - gs.startPos.x
-end
-
 --- The direction a diagonal slot names (swipe_3_right_up gives right_up).
 --- @param slot string Resolved swipe slot.
 --- @return string name
