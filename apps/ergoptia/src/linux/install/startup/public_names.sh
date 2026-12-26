@@ -110,7 +110,8 @@ if [ -n "$tool_getent" ] && account="$("$tool_getent" passwd "$("$tool_id" -u)")
 fi
 renamed_unit() {
 	local line
-	while IFS= read -r line || [ -n "$line" ]; do
+	# A read that fails on an error keeps the last value: cleared, the loop ends.
+	while line=; IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in ExecStart=*) line="$new_exec" ;; esac
 		printf '%s\n' "$line"
 	done < "$FORMER_UNIT"
@@ -166,7 +167,7 @@ renew_record() {
 	local former="$1" name="$2" file="$3" row
 	row="$(digest_of "$file")"$'\t'"$name"
 	{
-		while IFS= read -r line || [ -n "$line" ]; do
+		while line=; IFS= read -r line || [ -n "$line" ]; do
 			case "${line#*$'\t'}" in "$former"|"$name") ;; *) printf '%s\n' "$line" ;; esac
 		done < "$MANIFEST"
 		printf '%s\n' "$row"
@@ -205,7 +206,7 @@ if "$move_entry"; then
 	if ! present "$ENTRY"; then
 		entry_exec="$(ergopti_desktop_exec "$COMMAND")"
 		main=false
-		while IFS= read -r line || [ -n "$line" ]; do
+		while line=; IFS= read -r line || [ -n "$line" ]; do
 			case "$line" in
 				'[Desktop Entry]'*) main=true ;;
 				\[*) main=false ;;

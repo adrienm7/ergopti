@@ -61,7 +61,8 @@ _ergopti_messages_load() {
 		printf 'ergopti: message catalogue missing: %s\n' "$file" >&2
 		return 2
 	fi
-	while IFS= read -r line || [ -n "$line" ]; do
+	# A read that fails on an error keeps the last value: cleared, the loop ends.
+	while line=; IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in "" | "#"*) continue ;; esac
 		_ERGOPTI_MESSAGES["${line%%=*}"]="${line#*=}"
 	done < "$file"

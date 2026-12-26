@@ -531,6 +531,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-launcher-permissions.cjs"],
 			"repro": "npm run test:linux-launcher-permissions"
+		},
+		{
+			"id": "linux-read-failures",
+			"ordinal": 1154,
+			"name": "Linux shell read loops end when a read fails on an error",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-read-failures.cjs"],
+			"repro": "npm run test:linux-read-failures"
 		}
 	]
 }

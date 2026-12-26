@@ -896,6 +896,7 @@
 		"test:linux-metrics-webview-lifecycle": "node ./tools/test/test-linux-metrics-webview-lifecycle.cjs",
 		"test:linux-canonical-pack-upgrade": "node ./tools/test/test-linux-canonical-pack-upgrade.cjs",
 		"test:linux-install-layout-registry": "node ./tools/test/test-linux-install-layout-registry.cjs",
+		"test:linux-read-failures": "node ./tools/test/test-linux-read-failures.cjs",
 		"test:linux-launcher-permissions": "node ./tools/test/test-linux-launcher-permissions.cjs",
 		"test:linux-launcher-start": "node ./tools/test/test-linux-launcher-start.cjs",
 		"test:linux-setup-permissions": "node ./tools/test/test-linux-setup-permissions.cjs",

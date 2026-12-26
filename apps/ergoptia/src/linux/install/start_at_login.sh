@@ -116,7 +116,8 @@ startup_unit_compatible() {
 	local unit_path="$1" expected line count=0
 	[ -f "$unit_path" ] && [ ! -L "$unit_path" ] || return 1
 	expected="$(ergopti_systemd_exec "$LAUNCHER")" || return 1
-	while IFS= read -r line || [ -n "$line" ]; do
+	# A read that fails on an error keeps the last value: cleared, the loop ends.
+	while line=; IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in
 			ExecStart=*)
 				count=$((count + 1))

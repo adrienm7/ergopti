@@ -622,6 +622,41 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "The status of a process substitution is read by nothing; kept for a caller that would read it."
+		},
+		{
+			"file": "{ergoptia.linux}/install/messages.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
 		}
 	]
 }

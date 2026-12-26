@@ -91,6 +91,11 @@ function units() {
 	});
 	foreignUnit('a dangling unit link is foreign', (unit) => fs.symlinkSync('nowhere', unit));
 	foreignUnit('a folder where the unit belongs is foreign', (unit) => fs.mkdirSync(unit));
+	check('a folder where the unit belongs is never opened', () => {
+		const at = installation();
+		fs.mkdirSync(path.join(at.config, 'systemd', 'user', `${APP}.service`), { recursive: true });
+		assert.equal(at.state(), 'other');
+	});
 	foreignUnit('a unit without a command is foreign', (unit) => plant(unit, '[Service]\n'));
 }
 
