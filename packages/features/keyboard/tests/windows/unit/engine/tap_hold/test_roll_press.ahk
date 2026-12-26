@@ -143,7 +143,7 @@ _THRO_CutPress(Step, Cut) {
 	AssertFalse(TapHoldRollUndecided(), Step)
 }
 for _THRO_Step in ["start", "tick", "claim"] {
-	Test("tap-hold roll: a pause at the " . _THRO_Step . " of a press cancels it", _THRO_CutPress.Bind(_THRO_Step, () => Suspend(true)))
+	Test("tap-hold roll: a pause at the " . _THRO_Step . " of a press cancels it", _THRO_CutPress.Bind(_THRO_Step, Suspend.Bind(true)))
 	Test("tap-hold roll: a press dropped at its " . _THRO_Step . " does nothing", _THRO_CutPress.Bind(_THRO_Step, _THRO_LetGo))
 }
 
