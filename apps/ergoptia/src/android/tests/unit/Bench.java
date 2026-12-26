@@ -114,6 +114,44 @@ public abstract class Bench {
 	@org.junit.Before
 	public void french() {
 		org.robolectric.RuntimeEnvironment.setQualifiers("+fr");
+		words(org.robolectric.RuntimeEnvironment.getApplication(), "fr", "en");
+	}
+
+	/** The words of these languages as if they had been downloaded. */
+	static void words(Context c, String... codes) {
+		for (String code : codes) try {
+			java.nio.file.Files.copy(
+				published(code).toPath(),
+				new java.io.File(c.getFilesDir(), "words-" + code + "-test.gz").toPath(),
+				java.nio.file.StandardCopyOption.REPLACE_EXISTING
+			);
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	/** A release to download French from, for a test that chooses it again. */
+	static void release() throws Exception {
+		final byte[] all = java.nio.file.Files.readAllBytes(published("fr").toPath());
+		StringBuilder hex = new StringBuilder();
+		for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(all)) hex.append(String.format("%02x", b));
+		Languages.list = "https://example.org/\nfr\tfr.gz\t" + all.length + "\t" + hex;
+		Web.net = (address, most) -> all;
+	}
+
+	private final Web.Net usual = Web.net;
+
+	@org.junit.After
+	public void noRelease() {
+		Web.net = usual;
+		Languages.list = null;
+	}
+
+	/** The file a release publishes for a language. */
+	static java.io.File published(String code) {
+		for (java.io.File f : new java.io.File(System.getProperty("ergopti.words")).listFiles())
+			if (f.getName().endsWith("-words-" + code + ".gz")) return f;
+		throw new IllegalStateException("no words for " + code);
 	}
 
 	void start(int w) {

@@ -167,6 +167,7 @@ function testKey() {
 /** The signing key of the published app. */
 function releaseKey() {
 	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key');
+	required('ANDROID_RELEASE_TAG', 'the release that holds the languages the app downloads');
 	return path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
 }
 

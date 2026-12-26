@@ -31,7 +31,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
 const { OUT, TEST_APK, run } = require('./build-apk.cjs');
-const { CLASSES, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
+const { CLASSES, WORDS, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const BENCH = path.join(OUT, 'bench-classes');
@@ -56,7 +56,7 @@ function measure() {
 		// Without this the compiler leaves out some objects, or not, as the load of the machine lets it: no count would hold.
 		'-XX:-DoEscapeAnalysis',
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
-		...[`-Dbench.out=${RESULT}`, '-cp', classpath(BENCH, CLASSES, needed, api)],
+		...[WORDS, `-Dbench.out=${RESULT}`, '-cp', classpath(BENCH, CLASSES, needed, api)],
 		...['org.junit.runner.JUnitCore', 'keyboard.Bench']
 	]);
 	return fs

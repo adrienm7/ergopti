@@ -7,8 +7,10 @@
   <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-  <!-- Android grants it without a question. Only Web.java uses it, for the search of GIFs, off until the user turns it on. -->
+  <!-- Android grants it without a question. Only Web.java uses it: the search of GIFs, off until the user turns it on, and the words of the languages the user chose. -->
   <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- Without a question too: to wait for Wi-Fi when the data saver is on, and to try again when the network is back. -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <queries>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>

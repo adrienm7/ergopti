@@ -50,8 +50,9 @@ public class TouchCostTest {
 		android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
 		Letters letters = new Letters(Store.asset(c, "words/charset.txt"));
 		Rules rules = new Rules(Store.asset(c, "words/context.toml"));
+		byte[][] words = Languages.read(Bench.published("en"));
 		List<Vocabulary> english = Collections.singletonList(
-			new Vocabulary(Store.bytes(c, "words/en.txt"), Store.bytes(c, "words/en-context.txt"), letters)
+			new Vocabulary(words[0], words[1], letters)
 		);
 		WordEngine.Correction k = new WordEngine(
 			letters,

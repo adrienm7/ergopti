@@ -278,6 +278,7 @@ jobs:
         uses: ./.github/actions/build-android
         with:
           release: 'true'
+          tag: ${{ needs.plan.outputs.tag }}
           keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
 

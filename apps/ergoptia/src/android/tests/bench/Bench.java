@@ -210,7 +210,14 @@ public class Bench {
 	/** A user of long standing: as many learned words and pairs as the keyboard keeps. */
 	private void experienced() throws Exception {
 		android.content.Context app = org.robolectric.RuntimeEnvironment.getApplication();
-		String all = Store.asset(app, "words/fr-context.txt");
+		for (java.io.File f : new java.io.File(System.getProperty("ergopti.words")).listFiles()) {
+			java.util.regex.Matcher m = java.util.regex.Pattern.compile(".*-words-(fr|en)\\.gz").matcher(f.getName());
+			if (m.matches()) java.nio.file.Files.copy(
+				f.toPath(),
+				new java.io.File(app.getFilesDir(), "words-" + m.group(1) + "-bench.gz").toPath()
+			);
+		}
+		String all = new String(Languages.read(Languages.stored(app, "fr"))[1], "UTF-8");
 		String[] listed = all.substring(all.indexOf("\n@words\n") + 8, all.indexOf("\n@pairs\n")).split("[\\n: ]");
 		org.json.JSONObject words = new org.json.JSONObject(),
 			pairs = new org.json.JSONObject();
@@ -400,7 +407,7 @@ public class Bench {
 	/** A prepared file of another version, or cut short, is made again instead of stopping the words. */
 	private void preparesAgain() throws Exception {
 		for (String wrong : new String[] { "", "not the words" }) {
-			java.io.File f = new java.io.File(service.getCodeCacheDir(), "words-fr.bin");
+			java.io.File f = Languages.prepared(service, Languages.stored(service, "fr"));
 			long whole = f.length();
 			// Another file: cutting short one that is mapped would stop the process.
 			if (!f.delete()) throw new AssertionError(f + " stayed");

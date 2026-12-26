@@ -87,6 +87,11 @@ public class Clavier
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
 		words = new Predictor(this);
+		Languages.arrived = new Runnable() {
+			public void run() {
+				words();
+			}
+		};
 		words();
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
 		Web.clear(this);
@@ -94,6 +99,7 @@ public class Clavier
 
 	@Override
 	public void onDestroy() {
+		Languages.arrived = null;
 		hand.removeCallbacks(again);
 		captures.close();
 		clips.stop();
@@ -1459,6 +1465,7 @@ public class Clavier
 
 	/** Reads the dictionaries again, for the languages the user chose. */
 	private void words() {
+		Languages.sync(this);
 		words.load(
 			learnedWords,
 			new Runnable() {

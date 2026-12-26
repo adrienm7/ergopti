@@ -34,11 +34,7 @@ final class Predictor {
 	static final String BOLD = "wordsBold";
 	static final String[] BOLDS = { "quiet", "normal", "eager" },
 		BOLD_NAMES = { "Prudent : seulement les évidences", "Normal", "Audacieux : corrige et propose plus" };
-	/** The languages with a dictionary: code, folder, name. */
-	static final String[][] LANGUAGES = {
-		{ "fr", "french", "Français" },
-		{ "en", "english", "Anglais" },
-	};
+	/** Followed by the code of a language: whether the user writes it. */
 	static final String LANGUAGE = "words_";
 
 	/** Whether a language is used until the user chooses: those of the phone, and English, which everyone types. */
@@ -57,6 +53,8 @@ final class Predictor {
 
 	private final Context c;
 	private volatile WordEngine engine;
+	/** How many times the words were asked for: only the last reading counts. */
+	private int turns;
 	private Letters letters;
 	private boolean french;
 	private Rules rules;
@@ -73,11 +71,15 @@ final class Predictor {
 
 	/** Reads the dictionaries of the languages the user writes, then tells `then` on the main thread. */
 	void load(final Future<Learned> learned, final Runnable then) {
+		final int turn;
+		synchronized (this) {
+			turn = ++turns;
+		}
 		new Thread("words") {
 			@Override
 			public void run() {
 				try {
-					read(Store.waited(learned).memory());
+					read(Store.waited(learned).memory(), turn);
 				} catch (IOException e) {
 					throw new IllegalStateException("words", e);
 				}
@@ -86,53 +88,54 @@ final class Predictor {
 		}.start();
 	}
 
-	private void read(String known) throws IOException {
+	private void read(String known, int turn) throws IOException {
 		Letters l = Store.letters(c);
 		Rules r = new Rules(Store.asset(c, "words/context.toml"));
 		UserWords u = new UserWords(l, r);
-		List<Vocabulary> offered = new ArrayList<Vocabulary>(),
-			every = new ArrayList<Vocabulary>();
+		List<Vocabulary> offered = new ArrayList<Vocabulary>();
 		List<String> cut = new ArrayList<String>();
-		for (String[] g : LANGUAGES) {
-			// A language that is off still says which words exist, so that none of them is called a mistake.
-			Vocabulary v = vocabulary(g[0], l);
-			every.add(v);
-			if (!uses(c, g[0])) continue;
-			offered.add(v);
-			Collections.addAll(cut, r.elisions(g[0]));
+		for (String[] g : Languages.ALL) {
+			File words = Languages.stored(c, g[0]);
+			if (words == null || !uses(c, g[0])) continue;
+			try {
+				offered.add(vocabulary(words, l));
+				Collections.addAll(cut, r.elisions(g[0]));
+			} catch (IOException | RuntimeException e) {
+				// Written for another version of the engine: its own words are on their way.
+				Log.w("Clavier", "words of " + g[0], e);
+			}
 		}
 		u.load(known);
 		synchronized (this) {
+			// The languages changed since: a later reading, which may have ended before, knows them.
+			if (turn != turns) return;
 			letters = l;
 			rules = r;
 			user = u;
 			elisions = cut;
 			french = uses(c, "fr");
-			engine = new WordEngine(l, r, offered, every, keys, u);
+			engine = new WordEngine(l, r, offered, offered, keys, u);
 		}
 	}
 
 	/**
-	 * The words of a language, from the file prepared at the first start: it opens in a moment, and its pages are the
-	 * system's to take back. Android empties this folder with each update of the app, so it never outlives its source.
+	 * The words of a language, from the file prepared the first time they are read: it opens in a moment, and its pages are
+	 * the system's to take back. Android empties this folder with each update of the app.
 	 */
-	private Vocabulary vocabulary(String language, Letters l) throws IOException {
-		File prepared = new File(c.getCodeCacheDir(), "words-" + language + ".bin");
+	private Vocabulary vocabulary(File words, Letters l) throws IOException {
+		File prepared = Languages.prepared(c, words);
 		if (prepared.isFile()) try {
 			return new Vocabulary(map(prepared), l);
 		} catch (RuntimeException e) {
-			Log.w("Clavier", "prepared words of " + language + ", made again", e);
+			Log.w("Clavier", prepared.getName() + ", made again", e);
 		}
-		Vocabulary read = new Vocabulary(
-			Store.bytes(c, "words/" + language + ".txt"),
-			Store.bytes(c, "words/" + language + "-context.txt"),
-			l
-		);
+		byte[][] from = Languages.read(words);
+		Vocabulary read = new Vocabulary(from[0], from[1], l);
 		try {
 			prepare(read, prepared);
 		} catch (IOException e) {
 			// A full phone: the words serve from memory, and the next start tries again.
-			Log.w("Clavier", "words of " + language + " not prepared", e);
+			Log.w("Clavier", words.getName() + " not prepared", e);
 			return read;
 		}
 		return new Vocabulary(map(prepared), l);

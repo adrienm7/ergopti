@@ -216,7 +216,9 @@ function checkAction() {
 	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
 	assert.deepEqual(upload.with.path.trim().split('\n'), [
 		`\${{ runner.temp }}/android-apk/*${suffix}`,
-		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`
+		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`,
+		// The languages the app downloads: the publication attaches every file it receives.
+		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`
 	]);
 }
 
@@ -238,13 +240,18 @@ function checkCallers() {
 	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
 	assert.equal(tests.step['continue-on-error'], undefined);
 	assert.deepEqual(tests.step.with, { release: 'false' });
-	for (const [file, job, publisher] of [
-		['ci-release.yml', 'android-apk', 'release'],
-		['prerelease-fast.yml', 'android', 'publish']
+	for (const [file, job, publisher, plan] of [
+		['ci-release.yml', 'android-apk', 'release', 'publication-plan'],
+		['prerelease-fast.yml', 'android', 'publish', 'plan']
 	]) {
 		const { step } = call(file, job);
 		assert.equal(step['continue-on-error'], true, `${file}: the release goes on`);
 		assert.equal(step.with.release, 'true');
+		assert.equal(
+			step.with.tag,
+			`\${{ needs.${plan}.outputs.tag }}`,
+			'The app downloads from there'
+		);
 		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
 		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
 	}

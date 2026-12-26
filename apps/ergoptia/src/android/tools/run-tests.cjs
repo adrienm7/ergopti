@@ -41,6 +41,8 @@ const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
+/** Tells a test where the build wrote the files of the languages. */
+const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -300,7 +302,7 @@ async function runSuites(agent, engine, screens) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[`-Dergopti.dictionary=${DICTIONARY}`, 'keyboard.Suites', queue, ...names]
+				...[`-Dergopti.dictionary=${DICTIONARY}`, WORDS, 'keyboard.Suites', queue, ...names]
 			])
 	);
 	const engineRun = beside('EngineCheck', [
@@ -358,6 +360,7 @@ if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
 	CLASSES,
+	WORDS,
 	asJar,
 	byClass,
 	classpath,

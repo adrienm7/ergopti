@@ -259,12 +259,20 @@ public class WindowsTest extends Options {
 	/** Languages turned on and off quickly end as the user left them. */
 	@Test
 	public void languagesInOrder() throws Exception {
+		release();
 		open(1170);
 		quiet();
 		loaded();
 		for (int i = 0; i < 3; i++) {
 			p.edit().putBoolean("words_fr", true).commit();
 			settle(a);
+			if (i == 0) {
+				idle();
+				loaded();
+				k.f.e.clear();
+				write("bonj");
+				Assert.assertTrue("Chosen, French comes back: " + bar(), bar().contains(":bonjour;"));
+			}
 			p.edit().putBoolean("words_fr", false).commit();
 			settle(a);
 			loaded();
@@ -277,6 +285,7 @@ public class WindowsTest extends Options {
 	/** « Tout remettre d’origine »: the open keyboard goes back too, its languages and its copies included. */
 	@Test
 	public void reset() throws Exception {
+		release();
 		open(1170);
 		Clips c = (Clips) f(k, "clips");
 		p.edit().putInt("clipDays", 0).commit();
@@ -298,6 +307,7 @@ public class WindowsTest extends Options {
 		answer(YES);
 		Assert.assertEquals("{}", p.getAll().toString());
 		Assert.assertEquals("s", ((Layout) g("layout")).at("KeyJ", 0));
+		idle();
 		loaded();
 		k.onStartInputView(k.i, false);
 		write("bonj");

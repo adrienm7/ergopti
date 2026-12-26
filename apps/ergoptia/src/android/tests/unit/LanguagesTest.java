@@ -1,0 +1,311 @@
+package keyboard;
+
+import android.content.*;
+import android.net.ConnectivityManager;
+import android.view.*;
+import java.io.*;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.util.*;
+import java.util.zip.GZIPOutputStream;
+import org.junit.*;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+/** The words of the chosen languages, which come by themselves. */
+@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+public class LanguagesTest extends Bench {
+
+	private static final String PLACE = "https://example.org/v1/";
+	private final Context c = RuntimeEnvironment.getApplication();
+	private final List<String> asked = Collections.synchronizedList(new ArrayList<String>());
+	private byte[] file;
+	/** What the site does instead of answering. */
+	private IOException refusal;
+
+	@After
+	public void putBack() {
+		Languages.changed = Languages.arrived = null;
+	}
+
+	/** German as a release publishes it, from the words of the dictionary module. */
+	private void published() throws Exception {
+		Path german = Paths.get(System.getProperty("ergopti.dictionary"), "catalog", "languages", "german");
+		byte[] words = Files.readAllBytes(german.resolve("words.txt"));
+		offer(packed((words.length + "\n").getBytes("UTF-8"), words, Files.readAllBytes(german.resolve("context.txt"))));
+	}
+
+	private static byte[] packed(byte[]... parts) throws IOException {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		OutputStream zip = new GZIPOutputStream(out);
+		for (byte[] part : parts) zip.write(part);
+		zip.close();
+		return out.toByteArray();
+	}
+
+	private void offer(byte[] f) throws Exception {
+		file = f;
+		StringBuilder hex = new StringBuilder();
+		for (byte b : MessageDigest.getInstance("SHA-256").digest(f)) hex.append(String.format("%02x", b));
+		Languages.list = PLACE + "\nde\tgerman.gz\t" + f.length + "\t" + hex + "\n";
+		Web.net = new Web.Net() {
+			public byte[] read(String address, int most) throws IOException {
+				return read(address, most, null);
+			}
+
+			public byte[] read(String address, int most, Web.Progress told) throws IOException {
+				asked.add(address);
+				if (refusal != null) throw refusal;
+				told.read(file.length / 2);
+				told.read(file.length);
+				return file;
+			}
+		};
+		network(ConnectivityManager.TYPE_WIFI);
+	}
+
+	@SuppressWarnings("deprecation")
+	private void network(int type) {
+		android.net.NetworkInfo.State on = android.net.NetworkInfo.State.CONNECTED;
+		Shadows.shadowOf((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).setActiveNetworkInfo(
+			ShadowNetworkInfo.newInstance(android.net.NetworkInfo.DetailedState.CONNECTED, type, 0, true, on)
+		);
+	}
+
+	private Reglages opened() {
+		Reglages a = page();
+		a.show(Reglages.SUGGESTIONS);
+		return a;
+	}
+
+	private static View all(Reglages a) {
+		return a.findViewById(android.R.id.content);
+	}
+
+	private static android.widget.Switch row(Reglages a, String name) {
+		return (android.widget.Switch) find(all(a), name);
+	}
+
+	private static View find(View v, String name) {
+		if (v instanceof android.widget.Switch && name.contentEquals("" + v.getContentDescription())) return v;
+		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+			View f = find(((ViewGroup) v).getChildAt(i), name);
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	private static String size(byte[] f) {
+		return String.format(Locale.FRANCE, "%.1f Mo", f.length / 1000000f);
+	}
+
+	private void later(int minutes) throws Exception {
+		ShadowLooper.idleMainLooper(minutes, java.util.concurrent.TimeUnit.MINUTES);
+		idle();
+	}
+
+	/** Choosing a language is enough: its words come, serve, and leave with it. */
+	@Test
+	public void chosen() throws Exception {
+		published();
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		ready();
+		idle();
+		Assert.assertEquals("natürlcih ", after("natürlcih "));
+		Assert.assertTrue("Only what is chosen comes", asked.isEmpty());
+		Reglages a = opened();
+		row(a, "Allemand").setChecked(true);
+		idle();
+		Assert.assertEquals("[" + PLACE + "german.gz]", asked.toString());
+		Assert.assertEquals("", Languages.status(c, "de"));
+		shot(all(a), "languages");
+		Assert.assertEquals("natürlich ", after("natürlcih "));
+		row(a, "Allemand").setChecked(false);
+		idle();
+		Assert.assertNull(Languages.stored(c, "de"));
+		Assert.assertEquals("natürlcih ", after("natürlcih "));
+	}
+
+	/** The languages of the phone come at the first opening of the keyboard, without a page of settings. */
+	@Test
+	public void firstOpening() throws Exception {
+		RuntimeEnvironment.setQualifiers("+de");
+		published();
+		start(1170);
+		Assert.assertEquals("natürlcih ", after("natürlcih "));
+		idle();
+		Assert.assertNotNull(Languages.stored(c, "de"));
+		Assert.assertEquals("natürlich ", after("natürlcih "));
+	}
+
+	/** The words of an earlier version serve until those of this one are there, then leave. */
+	@Test
+	public void updated() throws Exception {
+		published();
+		words(c, "de");
+		Store.prefs(c).edit().putBoolean(Predictor.LANGUAGE + "de", true).putBoolean("caps", false).commit();
+		refusal = new IOException("no network");
+		start(1170);
+		ready();
+		idle();
+		Assert.assertEquals("natürlich ", after("natürlcih "));
+		File former = Languages.stored(c, "de");
+		refusal = null;
+		later(1);
+		Assert.assertEquals(2, asked.size());
+		Assert.assertFalse(former.exists());
+		Assert.assertNotNull(Languages.stored(c, "de"));
+		Assert.assertEquals("natürlich ", after("natürlcih "));
+	}
+
+	/** How far it is shows under the name, and nothing is asked twice. */
+	@Test
+	public void progress() throws Exception {
+		published();
+		final java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+		final Web.Net quick = Web.net;
+		Web.net = new Web.Net() {
+			public byte[] read(String address, int most) throws IOException {
+				return quick.read(address, most);
+			}
+
+			public byte[] read(String address, int most, Web.Progress told) throws IOException {
+				told.read(most / 2 + 1);
+				try {
+					go.await();
+				} catch (InterruptedException e) {
+					throw new IOException(e);
+				}
+				return quick.read(address, most, told);
+			}
+		};
+		Reglages a = opened();
+		row(a, "Allemand").setChecked(true);
+		Languages.sync(c);
+		idle();
+		Assert.assertNotNull(says(all(a), size(file) + ", 50 %"));
+		a.show(Reglages.SUGGESTIONS);
+		Assert.assertNotNull(says(all(a), size(file) + ", 50 %"));
+		// Not wanted any more while it comes: it leaves as soon as it is there.
+		row(a, "Allemand").setChecked(false);
+		go.countDown();
+		idle();
+		Assert.assertEquals(1, asked.size());
+		Assert.assertNull(Languages.stored(c, "de"));
+		Assert.assertEquals("", Languages.status(c, "de"));
+	}
+
+	/** Each failure keeps nothing, says why in one line, and is tried again by itself. */
+	@Test
+	public void failures() throws Exception {
+		published();
+		byte[] good = file;
+		String blocked = "Ce réseau bloque le téléchargement des mots : nouvel essai bientôt";
+		Object[][] all = {
+			{ new java.net.UnknownHostException("github.com"), "Mots en attente du réseau" },
+			{ new Web.Refused(407), blocked },
+			{ new javax.net.ssl.SSLHandshakeException("unknown issuer"), blocked },
+		};
+		refusal = (IOException) all[0][0];
+		Reglages a = opened();
+		row(a, "Allemand").setChecked(true);
+		idle();
+		for (Object[] g : all) {
+			refusal = (IOException) g[0];
+			later(30);
+			Assert.assertNotNull((String) g[1], says(all(a), (String) g[1]));
+			Assert.assertNull(Languages.stored(c, "de"));
+		}
+		refusal = null;
+		file = good.clone();
+		file[good.length / 2]++;
+		later(30);
+		Assert.assertNotNull(says(all(a), "Mots reçus abîmés : nouvel essai bientôt"));
+		Assert.assertNull(Languages.stored(c, "de"));
+		file = good;
+		// The network that comes back does not wait for the next try.
+		for (ConnectivityManager.NetworkCallback n : Shadows.shadowOf(
+			(ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)
+		).getNetworkCallbacks()) n.onAvailable(null);
+		idle();
+		Assert.assertNotNull(Languages.stored(c, "de"));
+		Assert.assertEquals("", Languages.status(c, "de"));
+	}
+
+	/** Android spares the network paid by the megabyte when the user asked for it: the words wait for another. */
+	@Test
+	public void dataSaver() throws Exception {
+		published();
+		network(ConnectivityManager.TYPE_MOBILE);
+		ShadowConnectivityManager m = Shadows.shadowOf(
+			(ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)
+		);
+		m.setRestrictBackgroundStatus(ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED);
+		Reglages a = opened();
+		row(a, "Allemand").setChecked(true);
+		idle();
+		Assert.assertTrue(asked.isEmpty());
+		String wait = size(file) + " : en attente du Wi-Fi, car l’économiseur de données est activé";
+		Assert.assertNotNull(says(all(a), wait));
+		m.setRestrictBackgroundStatus(ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED);
+		Languages.sync(c);
+		idle();
+		Assert.assertEquals("Without the saver, a phone plan is good enough", 1, asked.size());
+	}
+
+	/** Words another engine wrote, or cut short, leave the other languages at work. */
+	@Test
+	public void unreadable() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).putBoolean(Predictor.LANGUAGE + "de", true).commit();
+		for (String w : new String[] { "", "x\n", "3\nab", "-4\nabc", "3\nabcdef" }) {
+			offer(packed(w.getBytes("UTF-8")));
+			Languages.sync(c);
+			idle();
+			Assert.assertNotNull(w, Languages.stored(c, "de"));
+			ready();
+			Assert.assertEquals(w, "see you tomorrow ", after("see you tomorow "));
+		}
+	}
+
+	/** A phone without place says so, keeps nothing, and the words come once there is some. */
+	@Test
+	public void full() throws Exception {
+		published();
+		File taken = new File(c.getFilesDir(), "words.part/taken");
+		Assert.assertTrue(taken.mkdirs());
+		Reglages a = opened();
+		row(a, "Allemand").setChecked(true);
+		idle();
+		Assert.assertNotNull(says(all(a), "Plus de place pour les mots : nouvel essai bientôt"));
+		Assert.assertNull(Languages.stored(c, "de"));
+		Assert.assertTrue(taken.delete() && taken.getParentFile().delete());
+		later(1);
+		Assert.assertNotNull(Languages.stored(c, "de"));
+	}
+
+	/** Asked before any word is read, the predictions answer nothing and stop nothing. */
+	@Test
+	public void beforeTheWords() {
+		Predictor p = new Predictor(c);
+		Assert.assertFalse(p.ready() || p.knows("bonjour"));
+		Assert.assertNull(p.correct("bonjuor"));
+		Assert.assertTrue(p.suggest("bonj").isEmpty() && p.alternatives("bonj", 2).isEmpty() && p.next("bonj").isEmpty());
+		p.keep("zorblax");
+		p.forget("zorblax");
+		Assert.assertFalse(p.ready());
+	}
+
+	/** Without any words, typing goes on, and a build that no release publishes says why. */
+	@Test
+	public void none() throws Exception {
+		for (String code : new String[] { "fr", "en" }) Assert.assertTrue(Languages.stored(c, code).delete());
+		start(1170);
+		ready();
+		Assert.assertEquals("bonjuor ", after("bonjuor "));
+		Assert.assertTrue(Languages.offers(c).isEmpty());
+		Assert.assertNotNull(says(all(opened()), "Cette version d’essai n’a pas ces mots"));
+	}
+}

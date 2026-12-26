@@ -316,6 +316,13 @@ final class Ui {
 		);
 	}
 
+	/** A line under the name of a switch, for what changes while the page is open. */
+	TextView under(Switch w) {
+		TextView t = text("", 13.5f, dim, false);
+		((LinearLayout) ((LinearLayout) w.getParent()).getChildAt(0)).addView(t);
+		return t;
+	}
+
 	void toggle(String name, String help, String key, boolean def) {
 		toggle(name, help, key, def, null);
 	}

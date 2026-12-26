@@ -372,6 +372,7 @@ public final class Reglages
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
+		Languages.changed = null;
 		ui.begin(body);
 		title.setText(PAGES[i]);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
@@ -567,7 +568,7 @@ public final class Reglages
 		entry(GIFS, Web.on(prefs) ? "Activés, recherche par Internet" : "Désactivés");
 		entry(VOICE, "Écrire en parlant, lire à voix haute");
 		entry(BACKUP, "Exporter, importer, remettre d’origine");
-		entry(PRIVACY, Web.on(prefs) ? "Internet : recherche de GIF seulement" : "Internet n’est jamais utilisé");
+		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
 		ui.menu("Android");
 		ui.link(
 			"Claviers d’Android",
@@ -1595,11 +1596,7 @@ public final class Reglages
 	}
 
 	private void suggestions() {
-		ui.card(
-			"Langues que j’écris",
-			"La langue de la phrase est reconnue pendant la frappe : les mots proposés et les corrections la suivent."
-		);
-		for (String[] g : Predictor.LANGUAGES) ui.toggle(g[2], "", Predictor.LANGUAGE + g[0], Predictor.usual(this, g[0]));
+		new LanguageRows(this, ui);
 		ui.card("Mots et hotstrings");
 		ui.numbers(
 			"Nombre de suggestions",
@@ -2349,7 +2346,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet ne sert qu’à la recherche de GIF, désactivée tant que tu ne l’actives pas : elle envoie alors les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce que tu écris. La recherche de GIF, désactivée tant que tu ne l’actives pas, envoie les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
@@ -2480,6 +2477,7 @@ public final class Reglages
 	protected void onResume() {
 		super.onResume();
 		prefs.registerOnSharedPreferenceChangeListener(this);
+		Languages.sync(this);
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);
