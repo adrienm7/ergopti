@@ -1729,16 +1729,13 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 				HSE_LongerRecord := SavedLongerRecord, HSE_LongerWin := SavedLongerWin, HSE_LongerWaiting := SavedLongerWaiting
 				Critical(PreviousCritical)
 		}
-		if !IsObject(Match)
-				return
-
 		try Decision := _HSE_PrepareDispatchDecision(
 				Match, SimulatedBuffer, SimulatedEndChar, SimulatedTypoNbsp)
 		catch as Err {
 				try LoggerError("HSEPreview", "Preparing the canonical decision failed: {1}.", Err.Message)
 				return
 		}
-		; An entry whose own code types has none.
+		; No entry has none, nor has one whose own code types.
 		if !IsObject(Decision)
 				return
 

@@ -89,8 +89,6 @@ _HSE_EndCharBeats(Cand, Best, BestIsEndChar) {
 _HSE_CaseConformAllows(Buf, Spec) {
 		if !Spec.HasOwnProp("CaseConform") or !Spec.CaseConform
 				return true
-		if StrLen(Buf) < Spec.Length
-				return false
 		_HSE_ConformReplacement("", SubStr(Buf, -Spec.Length), Spec.Trigger,
 				Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar, &DoFire)
 		return DoFire
