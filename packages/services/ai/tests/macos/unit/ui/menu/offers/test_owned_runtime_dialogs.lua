@@ -274,7 +274,7 @@ helpers.describe("Owned runtime offer: the attempt journal", function()
 			helpers.assert_eq(world.take_logs(TAG), {
 				"info: Owned runtime install confirmed by the user.",
 				"error: The owned runtime install attempt 1 (running) could not be journaled.",
-				"error: The owned runtime install attempt 1 (canceled) could not be journaled.",
+				("error: The owned runtime install attempt 1 (%s) could not be journaled."):format("cancelled"),
 			})
 		end)
 	end)

@@ -90,7 +90,7 @@ _TCT_NoList() {
 	Box.Start.Call()
 	Box.Calls := [], Box.Same := false
 	Box.Choose.Call(1)
-	AssertExact("back:field / warn:HsTemplate|A template hotstring was cancelled: the input or the focus changed before its output.", Box.Text.Call())
+	AssertExact("back:field / warn:HsTemplate|A template hotstring was canceled: the input or the focus changed before its output.", Box.Text.Call())
 	Box := _TCT_Bench(Compiled, , Map("held", " "), false)
 	Box.Start.Call()
 	AssertExact("capture / same:field / secure / open:list / warn:HsTemplate|A template hotstring was not expanded: its list could not open. / back:field / capture / retype: ", Box.Text.Call())

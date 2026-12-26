@@ -357,7 +357,7 @@ function M.new(deps)
 			elseif reason == "failed" then
 				Logger.error(LOG, "A template hotstring stopped at operation %d of %d: %s.", state.index, #ops, detail)
 			else
-				Logger.warn(LOG, "A template hotstring was cancelled after %d of %d operation(s): %s.",
+				Logger.warn(LOG, "A template hotstring was canceled after %d of %d operation(s): %s.",
 					math.max(state.index - 1, 0), #ops, reason)
 			end
 			hooks.finished(completed, reason)

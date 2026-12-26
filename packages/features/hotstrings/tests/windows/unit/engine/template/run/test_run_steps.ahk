@@ -134,7 +134,7 @@ _TRN_SecureField() {
 Test("template run: a secure field is asked until the time is out (template-run-steps)", _TRN_SecureField)
 
 _TRN_Cancelled() {
-	Cancelled := "warn:HsTemplate|A template hotstring was cancelled: the input or the focus changed before its output."
+	Cancelled := "warn:HsTemplate|A template hotstring was canceled: the input or the focus changed before its output."
 	; The place where something changes: at the gate, at the render, at the output.
 	for Row in [[1, "capture"], [2, "capture / same / secure"], [3, "capture / same / secure / same / inline:4"]] {
 		Asked := [0], Limit := Row[1]

@@ -65,6 +65,7 @@ const INPUTS = Object.freeze(
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',
 		'{packages}/features/dictionary/catalog/common/',
+		'{packages}/features/dictionary/src/android/engine/',
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/'

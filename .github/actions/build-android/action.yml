@@ -64,7 +64,7 @@ runs:
       run: |
         set -euo pipefail
         read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
 
     - name: Keep the libraries between runs
       uses: actions/cache@v4
