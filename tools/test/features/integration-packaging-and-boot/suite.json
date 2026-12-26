@@ -451,6 +451,30 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-native-luv-build.cjs"],
 			"repro": "npm run test:linux-native-luv-build"
+		},
+		{
+			"id": "linux-xkb-helpers",
+			"ordinal": 1144,
+			"name": "Linux XKB helpers are staged whole and any failed step is reported",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-xkb-helpers.cjs"],
+			"repro": "npm run test:linux-xkb-helpers"
+		},
+		{
+			"id": "linux-canonical-pack-refusals",
+			"ordinal": 1145,
+			"name": "Linux canonical pack migration refuses on doubt and records only what it finished",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-canonical-pack-refusals.cjs"],
+			"repro": "npm run test:linux-canonical-pack-refusals"
+		},
+		{
+			"id": "linux-ownership-refusals",
+			"ordinal": 1146,
+			"name": "Linux ownership receipt refuses a doubtful payload and leaves nothing behind",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-ownership-refusals.cjs"],
+			"repro": "npm run test:linux-ownership-refusals"
 		}
 	]
 }

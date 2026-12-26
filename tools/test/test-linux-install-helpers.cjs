@@ -107,11 +107,14 @@ function configHome() {
 	const resolve = (env) =>
 		bash(script, [bashPath(path.join(INSTALL, 'config_home.sh'))], env).stdout;
 	check('an absolute XDG base is taken without its trailing slashes', () => {
-		assert.equal(resolve({ XDG_CONFIG_HOME: '/base//', HOME: '/home/a' }), '/base');
-		assert.equal(resolve({ XDG_CONFIG_HOME: '/', HOME: '/home/a' }), '/');
+		assert.equal(resolve({ XDG_CONFIG_HOME: '/base//', HOME: '/accounts/a' }), '/base');
+		assert.equal(resolve({ XDG_CONFIG_HOME: '/', HOME: '/accounts/a' }), '/');
 	});
 	check('a relative XDG base falls back to the account folder', () => {
-		assert.equal(resolve({ XDG_CONFIG_HOME: 'base', HOME: '/home/a///' }), '/home/a/.config');
+		assert.equal(
+			resolve({ XDG_CONFIG_HOME: 'base', HOME: '/accounts/a///' }),
+			'/accounts/a/.config'
+		);
 		assert.equal(resolve({ HOME: '/' }), '/.config');
 	});
 	check('without an absolute HOME the temporary folder holds the base', () => {
@@ -204,7 +207,7 @@ function removal(sessions, programs = {}) {
 	);
 	const tools = stubs({
 		id: 'echo 0',
-		getent: 'echo "user$2:x:$2:$2::/home/user$2:/bin/bash"',
+		getent: 'echo "user$2:x:$2:$2::/accounts/user$2:/bin/bash"',
 		runuser: 'export ACCOUNT="$2"\nwhile [ "$1" != systemctl ]; do shift; done\nexec "$@"',
 		systemctl: '[ "$2" != show ] || echo "/usr/lib/systemd/user/${@: -4:1}"',
 		...programs
@@ -243,7 +246,7 @@ function sessionStop() {
 		assert.deepEqual(hook.calls(), []);
 	});
 	check('an account the directory names differently stops the removal', () => {
-		for (const getent of ['echo "other:x:4:4::/home/other:/bin/bash"', 'echo ":x:$2:$2::/:"']) {
+		for (const getent of ['echo "other:x:4:4::/accounts/other:/bin/bash"', 'echo ":x:$2:$2::/:"']) {
 			const hook = removal(['1000'], { getent });
 			const run = hook.run();
 			assert.equal(run.status, 1, getent);

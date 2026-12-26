@@ -48,6 +48,69 @@
 			"original": " || exit 1",
 			"replacement": "",
 			"reason": "errexit already ends the script with status 1 on the failed test; the guard spells that out."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "before=\"$(stat -c '%d:%i:%f:%s:%y:%z' -- \"$marker\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The first observation stays empty, so it cannot equal the second and the marker is refused all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "after=\"$(stat -c '%d:%i:%f:%s:%y:%z' -- \"$marker\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The second observation stays empty, so it cannot equal the first and the marker is refused all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "expected=\"$(printf '2\\n' | sha256sum)\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "A failed digest leaves an expected value that no read digest equals."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "[ -e \"${source_pack}\" ] || continue",
+			"original": "[ -e \"${source_pack}\" ]",
+			"replacement": "true",
+			"reason": "An unmatched glob names no user file, which the next test skips."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "[ -e \"${source_pack}\" ] || continue",
+			"original": "[ -e \"${source_pack}\" ] || continue",
+			"replacement": ":",
+			"reason": "An unmatched glob names no user file, which the next test skips."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "rm -f -- \"${marker_tmp}\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The function returns 1 on the next line whether or not the removal succeeds."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "rm -f -- \"${marker_tmp}\" || return 1",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The function returns 1 on both branches."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned or counted before it is read, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "No pipeline outside a process substitution is read for its status."
 		}
 	]
 }

@@ -30,12 +30,8 @@ ownership_refuse() {
 valid_owned_relative() {
 	local relative="$1"
 	case "$relative" in ''|*$'\n'*|*$'\r'*|*$'\t'*|*\\*) return 1 ;; esac
+	# The trees themselves are admitted where each prefix is chosen.
 	case "/$relative/" in */../*|*/./*|*//*) return 1 ;; esac
-	[[ "$relative" != */ ]] || return 1
-	case "$relative" in
-		"$OWNERSHIP_DRIVER_TREE"/*|"$OWNERSHIP_SHARED_TREE"/*|"$OWNERSHIP_LAUNCHER") return 0 ;;
-	esac
-	return 1
 }
 
 # Refuses a file without a usable checksum, naming it: the path's native bytes
