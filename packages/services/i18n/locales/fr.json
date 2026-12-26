@@ -8247,7 +8247,7 @@
 	"dialog.metrics.import_failed": "Les statistiques n’ont pas pu être importées. Rien n’a été remplacé. Les logs en donnent la raison.",
 	"dialog.metrics.backup_done": "Les statistiques et les hotstrings personnels sont copiés dans :\n{1}\n\nUne nouvelle copie y est faite chaque jour.",
 	"dialog.metrics.backup_failed": "La copie n’a pas pu être faite. Les logs en donnent la raison.",
-	"dialog.metrics.backup_purge_pending": "La copie de sécurité de vos statistiques contient encore l’historique que vous avez purgé. Elle sera mise à jour dès que son dossier sera accessible en écriture.",
+	"dialog.metrics.backup_purge_pending": "La copie de sécurité des statistiques contient encore l’historique purgé. Elle sera mise à jour dès que son dossier sera accessible en écriture.",
 	"keyboard_map.window_title": "Mon clavier",
 	"keyboard_map.view.label": "Que montrer",
 	"keyboard_map.view.all": "Tout",
