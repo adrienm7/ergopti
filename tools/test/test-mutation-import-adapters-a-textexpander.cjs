@@ -14,17 +14,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { read, score, outcomes } = require('./support/mutation-import-adapters-a.cjs');
+const { read, score, outcomes, plist } = require('./support/mutation-import-adapters-a.cjs');
 
-const escaped = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const value = (content) => {
-	if (typeof content === 'number') return `<integer>${content}</integer>`;
-	if (typeof content === 'string') return `<string>${escaped(content)}</string>`;
-	if (Array.isArray(content)) return `<array>${content.map(value).join('')}</array>`;
-	const entries = Object.entries(content).map(([key, child]) => `<key>${key}</key>${value(child)}`);
-	return `<dict>${entries.join('')}</dict>`;
-};
-const plist = (content) => `<?xml version="1.0"?><plist version="1.0">${value(content)}</plist>`;
 const group = (document, name = 'Work.textexpander') =>
 	read('textexpander', name, { [name]: plist(document) });
 

@@ -40,11 +40,12 @@ const keyboardOf = (labels) => ({
 	getLayoutMap: () => Promise.resolve(new Map(labels))
 });
 
-(async () => {
-	// ======================================
-	// ===== 1) Which key inserts what =====
-	// ======================================
+// ======================================
+// ===== 1) Which key inserts what =====
+// ======================================
 
+/** Which key inserts which row. */
+function checkKeys() {
 	for (let digit = 1; digit <= 9; digit += 1) {
 		const it = opened();
 		assert.equal(it.pageKey({ key: String(digit), ctrlKey: true }), true, 'the key is taken');
@@ -72,11 +73,14 @@ const keyboardOf = (labels) => ({
 		assert.equal(early.body.classList.contains('modifier-held'), false, 'no results yet');
 		assert.deepEqual(early.sent(), ['ready']);
 	}
+}
 
-	// ====================================
-	// ===== 2) The lit keycaps =====
-	// ====================================
+// ====================================
+// ===== 2) The lit keycaps =====
+// ====================================
 
+/** The keycaps lit while the modifier is held. */
+function checkKeycaps() {
 	{
 		const it = opened();
 		it.pageKey({ key: 'Control', ctrlKey: true });
@@ -94,11 +98,14 @@ const keyboardOf = (labels) => ({
 		early.fireWindow('blur');
 		assert.deepEqual(early.sent(), ['ready'], 'nothing to close before the first state');
 	}
+}
 
-	// ================================
-	// ===== 3) Keycap labels =====
-	// ================================
+// ================================
+// ===== 3) Keycap labels =====
+// ================================
 
+/** What the keycaps read. */
+async function checkLabels() {
 	assert.deepEqual(caps(opened()), PLAIN, 'digits without any layout, on nine rows only');
 	const hosted = ['&', 'é', '"', "'", '(', '-', 'è', '_', 'ç'];
 	const keys = (digits) => ({ modifier: 'ctrl', modifier_label: '', digits });
@@ -128,7 +135,12 @@ const keyboardOf = (labels) => ({
 		assert.deepEqual(caps(it), PLAIN, 'a refused map leaves the digits');
 	}
 	assert.deepEqual(caps(opened(undefined, { keyboard: {} })), PLAIN, 'an engine without a map');
+}
 
+(async () => {
+	checkKeys();
+	checkKeycaps();
+	await checkLabels();
 	console.log('PASS hotstring palette digit keys (modifier, keys, keycaps, layouts)');
 })().catch((error) => {
 	console.error(error);

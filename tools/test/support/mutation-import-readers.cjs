@@ -8,7 +8,7 @@
  * readers publish on, so a test calls one reader with its own input.
  *
  * FEATURES & RATIONALE:
- * 1. Same scripts, same order as tools/lib/hotstrings/hotstring-import.cjs.
+ * 1. Same scripts, same order as the Node loader of the import library.
  * 2. Answers come from another realm: plain() makes them comparable.
  * ==============================================================================
  */

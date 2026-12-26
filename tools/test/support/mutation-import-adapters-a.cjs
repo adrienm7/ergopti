@@ -47,4 +47,21 @@ function outcomes(result) {
 	return out;
 }
 
-module.exports = { Import, read, score, outcomes };
+/** A value written as property list XML, as the exporting tools write it. */
+function plistValue(content) {
+	if (typeof content === 'boolean') return content ? '<true/>' : '<false/>';
+	if (typeof content === 'number') return `<integer>${content}</integer>`;
+	if (typeof content === 'string')
+		return `<string>${content.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</string>`;
+	if (Array.isArray(content)) return `<array>${content.map(plistValue).join('')}</array>`;
+	const entries = Object.entries(content).map(
+		([key, child]) => `<key>${key}</key>${plistValue(child)}`
+	);
+	return `<dict>${entries.join('')}</dict>`;
+}
+
+/** A whole property list document holding one value. */
+const plist = (content) =>
+	`<?xml version="1.0"?><plist version="1.0">${plistValue(content)}</plist>`;
+
+module.exports = { Import, read, score, outcomes, plist };

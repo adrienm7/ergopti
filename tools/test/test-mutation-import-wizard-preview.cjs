@@ -14,7 +14,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadPage, file, text } = require('./support/mutation-import-wizard-page.cjs');
+const { loadPage, file, text, run } = require('./support/mutation-import-wizard-page.cjs');
+
+const APP = require('../lib/product/products.cjs').name('app', 'display');
 
 const DATA = {
 	sections: [
@@ -159,7 +161,7 @@ async function checkGroup() {
 	const options = lines.filter((line) => line.startsWith('      option'));
 	assert.equal(options.length, formats.length + 1);
 	assert.equal(options[0], `      option value | ${text('import.format_unknown')}`);
-	assert.ok(options.includes('      option value="own_export" selected | Ergoptia'));
+	assert.ok(options.includes('      option value="own_export" selected | ' + APP));
 	assert.equal(options.filter((line) => line.includes(' selected')).length, 1);
 	const table = lines.findIndex((line) => line.includes('import-table-wrap'));
 	const head = lines.slice(0, table).filter((line) => !line.startsWith('      option'));
@@ -214,10 +216,10 @@ async function checkWithinImport() {
 		file('m.yml', 'matches:\n  - trigger: ":zz"\n    replace: "zed"\n    propagate_case: true\n')
 	);
 	const checks = page.all('ul').filter((list) => list.className === 'import-checks');
-	assert.deepEqual(
-		checks.map((list) => list.textContent),
-		[text('import.lookalike.case_propagation')]
-	);
+	assert.deepEqual(checks.flatMap(page.outline), [
+		'ul class="import-checks"',
+		`  li | ${text('import.lookalike.case_propagation')}`
+	]);
 }
 
 /** An unrecognized file shows its structure without its contents, to copy. */
@@ -265,15 +267,11 @@ async function checkFormatChange() {
 	assert.deepEqual(page.record.saves, []);
 }
 
-(async () => {
+run('ok - import wizard preview: 6 checks', async () => {
 	await checkRows();
 	await checkGroup();
 	await checkNotesOnly();
 	await checkWithinImport();
 	await checkDiagnostic();
 	await checkFormatChange();
-	console.log('ok - import wizard preview: 6 checks');
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
 });

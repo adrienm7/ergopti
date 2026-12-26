@@ -13,18 +13,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { read, score, outcomes } = require('./support/mutation-import-adapters-a.cjs');
+const { read, score, outcomes, plist } = require('./support/mutation-import-adapters-a.cjs');
 
-const value = (content) => {
-	if (typeof content === 'boolean') return content ? '<true/>' : '<false/>';
-	if (typeof content === 'number') return `<integer>${content}</integer>`;
-	if (typeof content === 'string')
-		return `<string>${content.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</string>`;
-	if (Array.isArray(content)) return `<array>${content.map(value).join('')}</array>`;
-	const entries = Object.entries(content).map(([key, child]) => `<key>${key}</key>${value(child)}`);
-	return `<dict>${entries.join('')}</dict>`;
-};
-const plist = (content) => `<?xml version="1.0"?><plist version="1.0">${value(content)}</plist>`;
 const parse = (content, name = 'Work.rtfolder') =>
 	read('rockettypist', name, { [name]: plist(content) });
 
