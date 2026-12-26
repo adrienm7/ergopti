@@ -3079,6 +3079,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/test_crash_worker_launch.ahk
 #Include unit/diagnostics/engine/test_diag_snapshot_identity.ahk
 #Include unit/diagnostics/engine/test_diag_snapshot_line.ahk
+#Include unit/diagnostics/engine/test_diag_snapshot_resident.ahk
 #Include unit/diagnostics/engine/test_error_net_lines.ahk
 #Include unit/diagnostics/ui/test_log_openers_commands.ahk
 #Include unit/diagnostics/ui/test_report_shortcut_window.ahk
