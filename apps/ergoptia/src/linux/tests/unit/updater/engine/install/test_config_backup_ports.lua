@@ -241,3 +241,64 @@ helpers.describe("configuration backup refusals (Linux)", function()
 		end, { ["ai.engine.settings.api_entries"] = { path = function() return at.path end } })
 	end)
 end)
+
+helpers.describe("configuration backup failure words (Linux)", function()
+	--- A writer that answers one classified result for every read.
+	local function writer(...)
+		local answer = { ... }
+		local real = require("core.text.engine.toml_codec.writer")
+		return { read_classified = function(path)
+				if path:find("defaults.json", 1, true) then return real.read_classified(path) end
+				return answer[1], answer[2], answer[3]
+			end,
+			publish_if_unchanged = real.publish_if_unchanged }
+	end
+
+	helpers.it("(backup-ports) says absent for an absent file, and the writer's detail for another failure", function()
+		for _, case in ipairs({
+			{ { nil, "absent", "no such file" }, "absent" },
+			{ { nil, "error", "disk gone" }, "disk gone" },
+			{ { nil, "error" }, "error" },
+		}) do
+			with_backup(function(t)
+				local port = t.ports().io
+				helpers.assert_eq({ port.read(t.dir .. "/any") }, { nil, case[2] })
+			end, { ["core.text.engine.toml_codec.writer"] = writer(unpack(case[1], 1, 3)) })
+		end
+	end)
+
+	helpers.it("(backup-ports) replaces nothing it could not read, saying the writer's detail", function()
+		with_backup(function(t)
+			local port = t.ports().io
+			helpers.assert_eq({ port.replace(t.dir .. "/any", "new") }, { nil, "disk gone" })
+			helpers.assert_eq({ t.Backup._plaintext_api_keys(t.dir .. "/any") }, { nil, "disk gone" })
+		end, { ["core.text.engine.toml_codec.writer"] = writer(nil, "error", "disk gone") })
+		with_backup(function(t)
+			helpers.assert_eq({ t.Backup._plaintext_api_keys(t.dir .. "/any") }, { nil, "ok" })
+		end, { ["core.text.engine.toml_codec.writer"] = writer(nil, "ok") })
+	end)
+
+	helpers.it("(backup-list) reports the system's sentence, not only its code", function()
+		local function directory(change)
+			local real = require("core.fs.engine.native_directory")
+			return setmetatable(change, { __index = real })
+		end
+		with_backup(function(t)
+			helpers.assert_eq({ t.Backup._list(t.dir) }, { nil, "cannot list" })
+		end, { ["core.fs.engine.native_directory"] = directory({ entries = function() return nil end }) })
+		with_backup(function(t)
+			helpers.assert_eq({ t.Backup._list(t.dir) }, { nil, "EACCES: permission denied" })
+		end, { ["core.fs.engine.native_directory"] = directory({
+			target_kind = function() return nil, "EACCES: permission denied", "EACCES" end }) })
+		with_backup(function(t)
+			local entries, reason = t.Backup._list(t.dir)
+			helpers.assert_nil(entries)
+			helpers.assert_eq(reason, "cannot classify " .. t.dir .. "/link: EIO: input/output error")
+		end, { ["core.fs.engine.native_directory"] = directory({
+			entries = function() return { { name = "link", kind = "link" } } end,
+			target_kind = function(path)
+				if path:sub(-5) == "/link" then return nil, "EIO: input/output error", "EIO" end
+				return "directory"
+			end }) })
+	end)
+end)
