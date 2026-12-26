@@ -183,9 +183,23 @@ local M = Service.owner(build, keyring)
 --- The programs, for the test that checks their paths.
 M.PROGRAMS = PROGRAMS
 
+--- Removes the work folders a killed process left: each may hold a copy of the
+--- ledger and the password file. Only one instance runs, so none is in use when
+--- the engine first attaches.
+local function remove_left_work()
+	local folder = Paths.cache_dir()
+	if FileSystem.directory_status(folder) ~= "present" then return end
+	for _, name in ipairs(require("core.fs.engine.dir").entries(folder)) do
+		if name:sub(1, 9) == "transfer-" then remove_work(Paths.cache_dir() .. "/" .. name) end
+	end
+end
+
 --- Names what the metrics engine answers for.
 --- @param engine_ports table { vault_opened = function(), is_enabled = function() -> boolean }
-function M.attach(engine_ports) _engine = engine_ports end
+function M.attach(engine_ports)
+	if not _engine then remove_left_work() end
+	_engine = engine_ports
+end
 
 --- What the maintenance timer asks: the vault everyone with statistics on has, and
 --- the day's copy when it is due.

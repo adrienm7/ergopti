@@ -789,6 +789,21 @@ local function deliver_work(generation, webview, work, ok, result)
 	end
 end
 
+--- Queues a job again when a purge followed its read, so the page is never
+--- answered with rows the user just deleted.
+--- @param work table The finished work.
+--- @return boolean requeued
+local function requeue_if_purged(work)
+	if work.generation == PrivateCopies.generation() then return false end
+	if work.kind == "full" or work.kind == "live" then
+		_pending_work[work.kind] = true
+	elseif not _pending_work[work.kind] then
+		-- A later request of the same kind supersedes this one
+		_pending_work[work.kind] = work
+	end
+	return true
+end
+
 --- Starts the next queued job when none is running.
 --- @param generation integer Dashboard generation.
 --- @param webview table Exact webview owner.
@@ -837,7 +852,7 @@ local function run_next_work(generation, webview)
 		on_done = function(ok, result)
 			if M._job ~= job then return end
 			local settled = settle_job()
-			deliver_work(generation, webview, work, ok, result)
+			if not (ok and requeue_if_purged(work)) then deliver_work(generation, webview, work, ok, result) end
 			if settled then run_next_work(generation, webview) end
 		end,
 	})

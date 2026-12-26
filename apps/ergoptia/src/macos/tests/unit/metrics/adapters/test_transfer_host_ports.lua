@@ -65,6 +65,24 @@ local function with_host(body)
 	end)
 end
 
+helpers.describe("work folders a killed process left", function()
+	helpers.it("are removed at the first attach, and nothing else is", function()
+		with_host(function(_, world, Host)
+			world.status = "present"
+			package.loaded["core.fs.engine.dir"].entries = function(folder)
+				helpers.assert_eq(folder, "/cache")
+				return { "transfer-00ff", "db.sqlite", "not-transfer-1" }
+			end
+			Host.attach({})
+			helpers.assert_eq(#world.commands, 1)
+			helpers.assert_true(world.commands[1]:find("/bin/rm -rf", 1, true) ~= nil)
+			helpers.assert_true(world.commands[1]:find("/cache/transfer-00ff", 1, true) ~= nil)
+			Host.attach({})
+			helpers.assert_eq(#world.commands, 1, "a folder made since then may be in use")
+		end)
+	end)
+end)
+
 helpers.describe("transfer host programs", function()
 	helpers.it("answers each step's success and names a failure's own words", function()
 		with_host(function(ports, world)

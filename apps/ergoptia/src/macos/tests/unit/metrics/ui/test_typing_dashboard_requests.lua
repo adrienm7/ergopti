@@ -12,6 +12,28 @@ local Page = require("tests.support.metrics.ui.typing_page")
 
 local BIG = 2 ^ 53
 
+helpers.describe("typing dashboard requests: a purge during a read", function()
+	helpers.it("answers a usage request with a read made after the purge", function()
+		Page.run(function(desk)
+			local reads = 0
+			desk.reader.read_hotstring_usage = function()
+				reads = reads + 1
+				if reads == 1 then
+					require("metrics.engine.save_admission").note_purge()
+					return { rows = { "deleted" } }
+				end
+				return { rows = {} }
+			end
+			desk.post({ action = "hotstring_usage", request_id = 1, start_date = "2026-01-01" })
+			desk.settle()
+			local answers = Page.scripts(desk, "receive_hotstring_usage")
+			helpers.assert_eq(#answers, 1)
+			helpers.assert_eq(reads, 2)
+			helpers.assert_true(answers[1]:find("deleted", 1, true) == nil, answers[1])
+		end)
+	end)
+end)
+
 helpers.describe("typing dashboard requests: ranges and usage", function()
 	for label, request_id in pairs({ ["the first request"] = 1, ["a later request"] = 12 }) do
 		helpers.it("answers " .. label .. " under its own number", function()
