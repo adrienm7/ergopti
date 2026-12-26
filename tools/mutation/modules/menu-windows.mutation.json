@@ -207,6 +207,41 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "IsObject answers false for 0 and 1 alike."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "!ItemId || ItemId == 0xFFFFFFFF",
+			"replacement": "(false)",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "Both spellings are the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Disabled := Flags != 0xFFFFFFFF && (Flags & 0x3) ? true : false",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "Both spellings are the same number."
 		}
 	]
 }

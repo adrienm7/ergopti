@@ -65,3 +65,11 @@ _TMCB_EntryOfUntrackedLeaf() {
 	}
 }
 Test("menu counts: an entry belongs only to a row the tray holds (menu-row-entries)", _TMCB_EntryOfUntrackedLeaf)
+
+; A default-section child that is no longer published refuses the choice before
+; anything else is read, here a section with no label.
+_TMCB_WithdrawnDefaultChild() {
+	Toml := Map("sections", Map("unlabelled", Map()), "sections_order", [])
+	AssertFalse(_SetPersonalDefaultSection("unlabelled", Menu(), Toml, 0, Map()))
+}
+Test("menu counts: a withdrawn default-section child refuses the choice", _TMCB_WithdrawnDefaultChild)
