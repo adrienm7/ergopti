@@ -531,6 +531,15 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+      # On a copy: the sitemaps and share images it writes are no part of the sealed site.
+      - name: Check the search engine rules of the production site — ${{ matrix.lot }}
+        run: |
+          set -euo pipefail
+          copy="$RUNNER_TEMP/site-seo"
+          cp -r "$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET/site" "$copy"
+          node tools/site-seo/cli.js generate "$copy" --base="$BASE_PATH"
+          node tools/site-seo/cli.js gate "$copy" --base="$BASE_PATH"
+
   # The accessibility scan of the received site, split into shards
   # (planShards in site-accessibility.playwright.cjs): the
   # text replacements page, scanned with its tables unfolded, takes minutes per
