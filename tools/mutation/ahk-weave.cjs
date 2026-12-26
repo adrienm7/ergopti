@@ -271,7 +271,20 @@ function weave(source, mutants, include, probe = false) {
 			owners[owned] = [...(owners[owned] || []), ...slot.variants.map(({ number }) => number - 1)];
 		at = slot.end;
 	}
-	const told = `static __New() {\n\t\tif ${TOLD}.Log != ""\n\t\t\tFileAppend("x", ${TOLD}.Log)\n\t}`;
+	const told = [
+		'static __New() {',
+		`\t\tif ${TOLD}.Log == ""`,
+		'\t\t\treturn',
+		// A fixture may answer these itself, and would then hide that it loads the source.
+		'\t\tAppend := FileAppend, Open := FileOpen',
+		'\t\tif Append.IsBuiltIn',
+		`\t\t\tAppend("x", ${TOLD}.Log)`,
+		'\t\telse if Open.IsBuiltIn',
+		`\t\t\tOpen(${TOLD}.Log, "a").Write("x")`,
+		'\t\telse',
+		'\t\t\tthrow Error("A fixture that replaces both FileAppend and FileOpen hides what it loads.")',
+		'\t}'
+	].join('\n');
 	const own = `${include}\nclass ${SWITCH} {\n\tstatic On := ${TOLD}.Mutant, Met := Map()\n\t${told}\n}\n`;
 	return { text: `${pieces.join('')}${source.slice(at)}\n${own}`, ...placed, owners };
 }
