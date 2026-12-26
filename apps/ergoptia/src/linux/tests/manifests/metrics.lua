@@ -39,6 +39,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_metrics_off_writes_nothing",
 	"tests.unit.metrics.engine.privacy.test_purge_imported",
 	"tests.unit.metrics.engine.privacy.test_purge_remains",
+	"tests.unit.metrics.engine.privacy.test_purge_rewrite_rule",
 	"tests.unit.metrics.engine.privacy.test_purge_unwritten",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_exchange",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_host",
