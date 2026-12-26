@@ -126,6 +126,11 @@ helpers.describe("the layout's level on Caps Lock", function()
 		})
 	end)
 
+	helpers.it("leaves it to macOS for one game as for several", function()
+		helpers.assert_contains(table.concat(built({ caps_lock_level = true, game_apps = { "com.a" }, no_keys = true }), "\n"),
+			'(relayed as keypad =)\n  caps_lock [any?] if {bundle_identifiers={"^com\\\\.a$"}')
+	end)
+
 	helpers.it("comes last when no Caps Lock rule is there", function()
 		local names = {}
 		for _, line in ipairs(built({ caps_lock_level = true, no_keys = true })) do names[#names + 1] = line:gsub("\n.*", "") end

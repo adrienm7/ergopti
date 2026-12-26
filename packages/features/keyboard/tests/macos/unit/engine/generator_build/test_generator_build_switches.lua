@@ -142,6 +142,14 @@ helpers.describe("the switches that leave rules out", function()
 end)
 
 helpers.describe("the pairs of keys that are native again", function()
+	helpers.it("track a native first key only for the pairs that read it", function()
+		for _, case in ipairs({ { { tap = "escape" }, 1 }, { { hold = "escape" }, 1 }, { { combo = "escape" }, 0 } }) do
+			local asked = options({ tap_holds_enabled = false })
+			asked.pairs, asked.state.mod_combos_config = { PAIRS[2] }, { Two = case[1] }
+			helpers.assert_eq(#World.rules_named(asked, "Tab key: passthrough"), case[2])
+		end
+	end)
+
 	helpers.it("rebuild a symmetric pair in both orders for native keys", function()
 		local asked = options({ tap_holds_enabled = false, combo_symmetric = true })
 		asked.pairs = { PAIRS[2] }

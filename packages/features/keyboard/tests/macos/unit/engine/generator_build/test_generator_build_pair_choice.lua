@@ -114,6 +114,31 @@ helpers.describe("the pairs that deploy only some of their rules", function()
 		end
 	end)
 
+	helpers.it("name the empty action of the catalogue for one that is gone", function()
+		World.expect((pair_built({ tap = "escape", hold = "gone" })),
+			{ "Pair (a→b): Escape (tap) / Nothing (hold) [var-based]" })
+	end)
+
+	helpers.it("say nothing of a chord while the chords are off", function()
+		local names, logs = pair_built({ combo = "tab" }, function(options) options.state.mod_combos_enabled = false end)
+		World.expect(names, {})
+		World.expect(logs, {})
+	end)
+
+	helpers.it("answer the first key held first when two of them share the second", function()
+		World.expect(World.rules_named({ pairs = { World.pair("Pair", "a", "c"), World.pair("Pair 2", "b", "c") },
+			keys = { World.key("a", "Pair key") },
+			state = World.state({ mod_combos_config = { Pair = { tap = "escape" }, ["Pair 2"] = { tap = "tab" } } }) }, "Pair"),
+			{
+				"Pair (a→c): Escape (tap) / Nothing (hold) [var-based]",
+				"  c [any?] if @a=1 & not BARE ke_before_b_a=1 -> escape",
+				"Pair 2 (b→c): Tab (tap) / Nothing (hold) [var-based]",
+				"  c [any?] if @b=1 & not BARE ke_before_a_b=1 -> tab",
+				"Pair key: passthrough (variable tracked)",
+				"  a [any?] -> @a=1, BARE ke_before_b_a=0, BARE ke_before_b_a=1 if @b=1, a | up: @a=0, BARE ke_before_b_a=0, BARE ke_before_a_b=0",
+			})
+	end)
+
 	helpers.it("still build a catalogue without its empty action", function()
 		local names = pair_built({ tap = "escape" }, function(options)
 			options.actions = { { id = "escape", label = "Escape", karabiner_to = { { key_code = "escape" } } } }

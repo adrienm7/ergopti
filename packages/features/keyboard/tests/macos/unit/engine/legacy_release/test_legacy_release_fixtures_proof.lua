@@ -120,6 +120,12 @@ helpers.describe("the script-control rules of the releases", function()
 		})
 	end)
 
+	helpers.it("are a set from a single rule on", function()
+		local one = { script_control_slots = { SLOTS.script_control_slots[1] } }
+		helpers.assert_eq(#Releases.paused_rule_sets(one), 4)
+		helpers.assert_eq(#Releases.paused_rule_sets({ script_control_slots = {} }), 0)
+	end)
+
 	helpers.it("are recognized one by one, and nothing near them", function()
 		for _, reader in ipairs({ "script_control_rule_sets", "paused_rule_sets" }) do
 			for _, set in ipairs(Releases[reader](SLOTS)) do
@@ -229,6 +235,7 @@ end
 helpers.describe("a graph compared with a release's", function()
 	helpers.it("may have each letter on the key the layout gives it", function()
 		helpers.assert_true(Releases.graph_equal(deployed("o", "slash"), letters("c", "é")))
+		helpers.assert_true(Releases.graph_equal(deployed("o", "slash"), letters("c", "x")))
 		helpers.assert_true(Releases.graph_equal(deployed("o", "o"), letters("c", "c")))
 	end)
 

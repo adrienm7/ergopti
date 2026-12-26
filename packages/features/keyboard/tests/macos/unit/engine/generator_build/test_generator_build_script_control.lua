@@ -81,6 +81,22 @@ helpers.describe("the script chords while paused", function()
 		end)
 	end)
 
+	helpers.it("add their paused rules behind all the others", function()
+		World.with(function(world)
+			local plan = { normal = {}, paused = { script_altgr_enter = true, script_altgr_escape = true } }
+			local names = {}
+			for _, line in ipairs(World.lines(world.build({ state = World.state({ script_chords = plan }) }).rules)) do
+				names[#names + 1] = line:gsub("\n.*", "")
+			end
+			World.expect(names, {
+				"CapsWord",
+				"Remaps",
+				"paused / Paused script control: option + return_or_enter → f13",
+				"paused / Paused script control: option + escape → f15",
+			})
+		end)
+	end)
+
 	helpers.it("are refused while paused with a reason, not dropped", function()
 		World.with(function(world)
 			local rules, err = world.Generator.build_paused_script_control_rules("no", RETURN_PAUSED)

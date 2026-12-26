@@ -179,6 +179,17 @@ helpers.describe("the delays of keys on several keyboards", function()
 		asked.state.keyboards_apart["046d_c31c"].definitions = { World.key("pad_1", "Pad 1") }
 		helpers.assert_nil(reported(asked).pad_1)
 	end)
+
+	helpers.it("run a shortcut once a press on a key of their own", function()
+		local asked = options({}, { pad_1 = { tap = "copy" } })
+		local pad = World.key("pad_1", "Pad 1")
+		pad.typing = true
+		asked.state.keyboards_apart["046d_c31c"].definitions = { pad }
+		World.expect(World.rules_named(asked, "Pad 1"), {
+			"Pad 1: Copy (tap) / Nothing (hold) [046d_c31c]",
+			'  pad_1 [any?] if {identifiers={{is_keyboard=true,product_id=49948,vendor_id=1133}},type="device_if"} -> @pad_1=1, log(pad_1), left_command+c {repeat=false} | up: @pad_1=0, log(U:pad_1)',
+		})
+	end)
 end)
 
 helpers.describe("a key with several taps", function()
@@ -202,6 +213,32 @@ helpers.describe("a key with several taps", function()
 			"Caps: Tab (tap) / Layer (hold)",
 			"Tab key: Escape (tap) / Cmd (hold)",
 			"Right Option: passthrough (variable tracked)",
+		})
+	end)
+end)
+
+helpers.describe("a key counting its taps on one keyboard", function()
+	helpers.it("comes before that keyboard's other keys, its count apart from everyone's", function()
+		local dance = { tap = "escape", hold = "layer", [SECOND] = "tab" }
+		local asked = options({ tab = dance }, { caps_lock = { tap = "tab", hold = "cmd" }, tab = dance })
+		World.expect(order(asked), {
+			"Pair: Tab [chord]",
+			"Pair (tab→caps_lock): Escape (tap) / Nothing (hold) [var-based]",
+			"CapsWord",
+			"Remaps",
+			"Tab key: Escape (tap) / Layer (hold) ×2 [046d_c31c]",
+			"Tab key: Escape (tap) / Layer (hold) ×2",
+			"Caps: Tab (tap) / Cmd (hold) [046d_c31c]",
+			"Caps: passthrough (variable tracked)",
+			"Right Option: passthrough (variable tracked)",
+		})
+		World.expect(World.rules_named(asked, "Tab key"), {
+			"Tab key: Escape (tap) / Layer (hold) ×2 [046d_c31c]",
+			'  tab [any?] if {identifiers={{is_keyboard=true,product_id=49948,vendor_id=1133}},type="device_if"} & @tab_k1_dance=1 & {expression="system.now.milliseconds <= ergopti_ke_held_tab_k1_dance_gap_end_0123456789abcdef0123456789abcdef",type="expression_if"} -> @tab_k1_dance=0, @tab_k1_dance_pending=0, @tab=1, log(tab), tab | up: @tab=0, log(U:tab)',
+			'  tab [any?] if {identifiers={{is_keyboard=true,product_id=49948,vendor_id=1133}},type="device_if"} & not layer_active=1 -> @tab_k1_dance=1, @tab_k1_dance_pending=1, @tab=1, log(tab), @tab_rollover_hold=0 | up: @tab=0, log(U:tab), layer_active=0 if @tab_rollover_hold=1, @tab_rollover_hold=0, @tab_k1_dance_gap_end=nil {expression="system.now.milliseconds + 200"} if @tab_k1_dance=1 & not @tab_k1_dance_pending=0, @tab_k1_dance=0 if @tab_k1_dance=1 & @tab_k1_dance_pending=0 | later: escape if @tab_k1_dance=1 & @tab_k1_dance_pending=1, @tab_k1_dance=0 if @tab_k1_dance=1, @tab_k1_dance_pending=0 if @tab_k1_dance=1 | interrupted: escape if @tab_k1_dance=1 & @tab_k1_dance_pending=1, @tab_k1_dance=0 if @tab_k1_dance=1, @tab_k1_dance_pending=0 if @tab_k1_dance=1 | held: @tab_k1_dance=0, @tab_k1_dance_pending=0, @tab_rollover_hold=1, layer_active=1 | delay=400 | hold=200',
+			"Tab key: Escape (tap) / Layer (hold) ×2",
+			'  tab [any?] if {identifiers={{is_keyboard=true,product_id=49948,vendor_id=1133}},type="device_unless"} & @tab_dance=1 & {expression="system.now.milliseconds <= ergopti_ke_held_tab_dance_gap_end_0123456789abcdef0123456789abcdef",type="expression_if"} -> @tab_dance=0, @tab_dance_pending=0, @tab=1, log(tab), tab | up: @tab=0, log(U:tab)',
+			'  tab [any?] if {identifiers={{is_keyboard=true,product_id=49948,vendor_id=1133}},type="device_unless"} & not layer_active=1 -> @tab_dance=1, @tab_dance_pending=1, @tab=1, log(tab), @tab_rollover_hold=0 | up: @tab=0, log(U:tab), layer_active=0 if @tab_rollover_hold=1, @tab_rollover_hold=0, @tab_dance_gap_end=nil {expression="system.now.milliseconds + 200"} if @tab_dance=1 & not @tab_dance_pending=0, @tab_dance=0 if @tab_dance=1 & @tab_dance_pending=0 | later: escape if @tab_dance=1 & @tab_dance_pending=1, @tab_dance=0 if @tab_dance=1, @tab_dance_pending=0 if @tab_dance=1 | interrupted: escape if @tab_dance=1 & @tab_dance_pending=1, @tab_dance=0 if @tab_dance=1, @tab_dance_pending=0 if @tab_dance=1 | held: @tab_dance=0, @tab_dance_pending=0, @tab_rollover_hold=1, layer_active=1 | delay=400 | hold=200',
 		})
 	end)
 end)
@@ -230,6 +267,18 @@ helpers.describe("the home row", function()
 					"Right Option: passthrough (variable tracked)",
 					"Home row: typing",
 				})
+	end)
+
+	helpers.it("arms its one-shot modifiers on the layer", function()
+		local asked = options({}, nil, { tap_holds_enabled = true, nav_layer = {
+			bindings = { KeyH = { kind = "repeat_count", count = 3 } },
+			registry = { keys = { KeyH = { kind = "key", karabiner = { key_code = "h" } } } } } })
+		asked.state.home_row = require("tap_hold.engine.home_row_keys").read(
+			{ home_row = { enabled = true, layer_one_shots = true } }, nil, "tap_hold.toml")
+		local on_layer = World.rules_named(asked, "Home row: one-shot modifiers on the layer")
+		helpers.assert_eq(#on_layer, 1)
+		helpers.assert_contains(on_layer[1], " if layer_active=1")
+		helpers.assert_eq(#World.rules_named(asked, "Home row: modifiers"), 1)
 	end)
 
 	helpers.it("follows the Tap-Holds switch and stands down in a game", function()

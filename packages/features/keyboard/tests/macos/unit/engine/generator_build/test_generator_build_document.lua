@@ -131,11 +131,24 @@ helpers.describe("the navigation layer", function()
 	end)
 end)
 
+helpers.describe("CapsWord", function()
+	helpers.it("tells a listening driver that Caps Lock ends it, but starts only by a pair", function()
+		World.with(function(world)
+			World.expect({ World.lines(world.build({ state = World.state({ control_signals_heard = true }) }).rules)[1] },
+				{
+					"CapsWord",
+					"  caps_lock if capsword=1 -> left_control+left_option+left_command+f20 {repeat=false}, capsword=0",
+				})
+		end)
+	end)
+end)
+
 helpers.describe("the graph an older release deployed", function()
 	helpers.it("has none of the later timers, signals and gates", function()
 		World.with(function(world) World.expect(World.lines(world.build(options()).legacy, true), {
 			"CapsWord",
 			"  caps_lock if BARE capsword=1 -> BARE capsword=0",
+			"  caps_lock [right_option!] -> BARE capsword=1",
 			"Pair (tab→caps_lock): Escape (tap) / Open (hold) [var-based]",
 			"  caps_lock [left_command! any?] if BARE @tab=1 -> run(open) | alone: escape | up: run(close)",
 			"  caps_lock [any?] if BARE @tab=1 -> run(open) | alone: escape | up: run(close)",

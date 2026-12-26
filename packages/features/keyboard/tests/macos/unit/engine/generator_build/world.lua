@@ -56,6 +56,8 @@ function M.actions()
 		{ id = "fn", label = "Fn", karabiner_to = { { key_code = "fn" } } },
 		{ id = "cmd_shift", label = "Cmd Shift",
 			karabiner_to = { { key_code = "left_command", modifiers = { "left_shift" } } } },
+		{ id = "cmd_locked", label = "Cmd Locked",
+			karabiner_to = { { key_code = "left_command", modifiers = { "caps_lock" } } } },
 		{ id = "altgr", label = "AltGr", karabiner_to = { { key_code = "right_option" } } },
 		{ id = "copy", label = "Copy", karabiner_to = { { key_code = "c", modifiers = { "left_command" } } } },
 		{ id = "open", label = "Open", karabiner_to = { { shell_command = "open" } },
@@ -100,7 +102,9 @@ function M.files()
 		["capsword.json"] = { description = "CapsWord", manipulators = { { type = "basic",
 			from = { key_code = "caps_lock" },
 			conditions = { { type = "variable_if", name = "capsword", value = 1 } },
-			to = { { set_variable = { name = "capsword", value = 0 } } } } } },
+			to = { { set_variable = { name = "capsword", value = 0 } } } }, { type = "basic",
+			from = { key_code = "caps_lock", modifiers = { mandatory = { "right_option" } } },
+			to = { { set_variable = { name = "capsword", value = 1 } } } } } },
 		["combos.json"] = { description = "Remaps", manipulators = { { type = "basic",
 			from = { key_code = "z", modifiers = { mandatory = { "left_option" } } },
 			to = { { key_code = "o" } } } } },
@@ -212,8 +216,9 @@ local function event_line(event)
 		text = path == LEDGER and "log(" .. key .. ")" or "run(" .. event.shell_command .. ")"
 		taken.shell_command = true
 	elseif event.key_code then
-		text = table.concat(event.modifiers or {}, "+") .. (event.modifiers and "+" or "") .. event.key_code
-		taken.key_code, taken.modifiers = true, true
+		local held = type(event.modifiers) == "table" and event.modifiers or nil
+		text = (held and table.concat(held, "+") .. "+" or "") .. event.key_code
+		taken.key_code, taken.modifiers = true, held ~= nil
 	end
 	return text .. rest(event, taken) .. conditions_line(event.conditions)
 end

@@ -58,6 +58,8 @@ helpers.describe("the delay of a tap-hold key", function()
 			{ tap = "escape", hold = "cmd", timeout_ms = 700 }, 500, 700 },
 		{ "a delay of its own shorter than the window gives way", "caps_lock",
 			{ tap = "escape", hold = "cmd", timeout_ms = 100 }, 500, 500 },
+		{ "a window as long as the global delay replaces a shorter one of its own", "caps_lock",
+			{ tap = "escape", hold = "cmd", timeout_ms = 100 }, 200, 200 },
 		{ "a window shorter than the global delay changes nothing", "caps_lock", { tap = "escape", hold = "cmd" }, 150, 200 },
 		{ "a window of nothing keeps the global delay", "caps_lock", { tap = "escape", hold = "cmd" }, 0, 200 },
 		{ "a key that holds no modifier ignores the window", "caps_lock", { tap = "escape", hold = "layer" }, 500, 200 },
@@ -112,6 +114,14 @@ helpers.describe("the delays of the last build", function()
 end)
 
 helpers.describe("a key bound to an action that is gone", function()
+	helpers.it("is the only one the log warns of", function()
+		World.with(function(world)
+			world.build({ keys = { World.key("tab", "Tab key"), World.key("caps_lock", "Caps") },
+				state = World.state({ tap_hold_config = { tab = { tap = "escape", hold = "cmd" } } }) })
+			helpers.assert_nil(table.concat(world.logs, "\n"):find("warn ", 1, true))
+		end)
+	end)
+
 	helpers.it("falls back to nothing and says which slot", function()
 		World.with(function(world)
 			local built = world.build({ keys = { World.key("tab", "Tab key") },

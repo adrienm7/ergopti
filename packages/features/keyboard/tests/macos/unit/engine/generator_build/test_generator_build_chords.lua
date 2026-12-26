@@ -177,7 +177,8 @@ helpers.describe("two keys pressed together", function()
 		local pairs_without = { { id = "None", label = "None" }, { id = "Empty", label = "Empty", from = {} },
 			{ id = "One", label = "One", from = { simultaneous = { { key_code = "a" } } } },
 			{ id = "Bare", label = "Bare", from = { simultaneous = { {}, { key_code = "a" } } } },
-			{ id = "Hollow", label = "Hollow", from = { simultaneous = {} } } }
+			{ id = "Hollow", label = "Hollow", from = { simultaneous = {} } },
+			{ id = "Second", label = "Second", from = { simultaneous = { [2] = { key_code = "a" } } } } }
 		local slots = {}
 		for _, pair in ipairs(pairs_without) do slots[pair.id] = { tap = "escape", combo = "tab" } end
 		World.expect(World.built({ pairs = pairs_without, state = World.state({ mod_combos_config = slots }) }), {})

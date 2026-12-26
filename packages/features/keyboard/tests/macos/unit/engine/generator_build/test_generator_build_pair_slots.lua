@@ -74,6 +74,12 @@ local CASES = {
 			"  tab [left_command! left_shift! any?] if @left_command=1 -> escape",
 			"  tab [any?] if @left_command=1 -> escape",
 		} },
+	{ "a Caps Lock flag its hold carries is not lifted, which would toggle it",
+		{ tap = "escape" }, { hold = "cmd_locked" }, {
+			"Pair (left_command→tab): Escape (tap) / Nothing (hold) [var-based]",
+			"  tab [left_command! any?] if @left_command=1 -> escape",
+			"  tab [any?] if @left_command=1 -> escape",
+		} },
 	{ "a first key without a rule of its own is held as itself",
 		{ tap = "escape" }, nil, {
 			"Pair (left_command→tab): Escape (tap) / Nothing (hold) [var-based]",

@@ -23,7 +23,8 @@ local KEYS = { World.key("left_command", "Command"), World.key("tab", "Tab key")
 local function context(fields)
 	local files = World.files()
 	local actions = World.actions()
-	actions[#actions + 1] = { id = "typed", label = "Typed", karabiner_to = {}, logical_char = "é" }
+	actions[#actions + 1] = { id = "typed", label = "Typed", karabiner_to = {}, logical_char = "é",
+		karabiner_modifiers = {} }
 	actions[#actions + 1] = { id = "typed_cmd", label = "Typed Cmd", karabiner_to = {}, logical_char = "c",
 		karabiner_modifiers = { "left_command" } }
 	actions[#actions + 1] = { id = "untyped", label = "Untyped", karabiner_to = { { key_code = "u" } }, logical_char = "" }
@@ -71,6 +72,7 @@ helpers.describe("the whole graph of an older release", function()
 		World.expect(World.lines(rules(FIRST, BOUND, SLOTS), true), {
 			"CapsWord",
 			"  caps_lock if BARE capsword=1 -> BARE capsword=0",
+			"  caps_lock [right_option!] -> BARE capsword=1",
 			"Pair: Open [chord]",
 			"  left_command+tab strict after:  -> run(open) | up: run(close)",
 			"Pair (left_command→tab): Escape (tap) / Open (hold) [var-based]",
@@ -96,6 +98,7 @@ helpers.describe("the whole graph of an older release", function()
 		World.expect(World.lines(rules(LAST, BOUND, SLOTS), true), {
 			"CapsWord",
 			"  caps_lock if BARE capsword=1 -> BARE capsword=0",
+			"  caps_lock [right_option!] -> BARE capsword=1",
 			"Pair: Open [chord]",
 			"  left_command+tab [left_command! any?] strict after:  -> run(open) | up: run(close)",
 			"Pair (left_command→tab): Escape (tap) / Open (hold) [var-based]",
@@ -183,6 +186,10 @@ helpers.describe("a tap-hold key of an older release", function()
 			"Space: Untyped (tap) / Shift (hold)",
 			"  spacebar [any?] -> BARE @spacebar=1, log(spacebar), left_shift | alone: u | up: BARE @spacebar=0, log(U:spacebar)",
 		} },
+		{ "names the empty action for one that is gone", { tap = "escape", hold = "gone" }, {
+			"Space: Escape (tap) / Nothing (hold)",
+			"  spacebar [any?] -> BARE @spacebar=1, log(spacebar), spacebar | alone: escape | up: BARE @spacebar=0, log(U:spacebar)",
+		} },
 		{ "does nothing for an action that is gone", { tap = "gone", hold = "gone" }, {
 			"Space: passthrough (variable tracked)",
 			"  spacebar [any?] -> BARE @spacebar=1, spacebar | up: BARE @spacebar=0",
@@ -249,13 +256,20 @@ helpers.describe("a pair of an older release", function()
 		end)
 	end
 
+	helpers.it("had a name for nothing in a catalogue without it", function()
+		local built = rules(LAST, {}, { tap = "escape" },
+			{ available_actions = { { id = "escape", label = "Escape", karabiner_to = { { key_code = "escape" } } } } })
+		helpers.assert_contains(named(built, "Pair (")[1], "Escape (tap) / none (hold)")
+	end)
+
 	helpers.it("was left to Hammerspoon when hidden, and needs two keys", function()
 		local hidden = World.pair("Pair", "left_command", "tab")
 		hidden.menu_hidden = true
 		for _, pair in ipairs({ hidden, { id = "Pair", label = "Pair" }, { id = "Pair", label = "Pair", from = {} },
 			{ id = "Pair", label = "Pair", from = { simultaneous = {} } },
 			{ id = "Pair", label = "Pair", from = { simultaneous = { {}, { key_code = "a" } } } },
-			{ id = "Pair", label = "Pair", from = { simultaneous = { { key_code = "a" } } } } }) do
+			{ id = "Pair", label = "Pair", from = { simultaneous = { { key_code = "a" } } } },
+			{ id = "Pair", label = "Pair", from = { simultaneous = { [2] = { key_code = "a" } } } } }) do
 			World.expect(named(rules(LAST, {}, SLOTS, { mod_combos = { pair } }), "Pair"), {})
 		end
 	end)

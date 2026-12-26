@@ -95,6 +95,47 @@ helpers.describe("a Karabiner configuration that cannot be built", function()
 	end)
 end)
 
+helpers.describe("a Karabiner configuration built from a broken part", function()
+	helpers.it("is refused for a catalogue that is no list", function()
+		World.with(function(world)
+			local built = world.build({ actions = "none" })
+			helpers.assert_nil(built.config)
+			helpers.assert_eq(built.err, "action catalogue must be a dense array")
+		end)
+	end)
+
+	helpers.it("is refused for a paused rule the lease cannot gate", function()
+		World.with(function(world)
+			require("keyboard.engine.layers.script_chord_rules").paused = function()
+				return { { description = "", manipulators = {} } }
+			end
+			local built = world.build({})
+			helpers.assert_nil(built.config)
+			helpers.assert_eq(built.err, "managed rule 1 must have a non-empty description")
+			helpers.assert_eq(world.logs[#world.logs],
+				"error karabiner: Cannot gate paused script-control rules: " .. built.err .. ".")
+		end)
+	end)
+
+	helpers.it("is refused for a rule file whose equal parts are one table", function()
+		-- hs.json.decode shares equal values, and a shared manipulator would be gated twice.
+		World.with(function(world)
+			local codec = require("core.fs.adapters.json_codec")
+			local decode = codec.decode
+			codec.decode = function(text)
+				local decoded = decode(text)
+				table.insert(decoded.manipulators, decoded.manipulators[1])
+				return decoded
+			end
+			local ok, built = pcall(world.build, {})
+			codec.decode = decode
+			helpers.assert_eq(ok, true)
+			helpers.assert_nil(built.config)
+			helpers.assert_eq(built.err, "managed rule 1 manipulator 2 shares a table with an earlier manipulator")
+		end)
+	end)
+end)
+
 -- The switches read one by one, by the function that reads them.
 local SWITCHES = { key_combinations_enabled = "key_combinations_enabled", chords_enabled = "mod_combos_enabled" }
 
@@ -113,6 +154,10 @@ helpers.describe("the switch of the pairs and the one of their chords", function
 				local ok, err = pcall(function() return (world.Generator[reader]({ [field] = "on" })) end)
 				helpers.assert_eq(ok, false)
 				helpers.assert_contains(err, field .. " must be a boolean or absent, got string")
+				-- A build names whoever handed it the settings.
+				ok, err = pcall(world.build, { state = World.state({ [field] = "on" }) })
+				helpers.assert_eq(ok, false)
+				helpers.assert_contains(err, "world.lua")
 				ok, err = pcall(function() return (world.Generator[reader](nil)) end)
 				helpers.assert_eq(ok, false)
 				helpers.assert_contains(err, reader .. " needs a remap state")
