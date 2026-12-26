@@ -738,13 +738,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
-			"source": "table.sort(closing, function(a, b) return a.seq < b.seq end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Sequence numbers are unique, so the two comparisons order them alike."
-		},
-		{
-			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
 			"source": "recompute_oldest_streak()",
 			"original": "recompute_oldest_streak()",
 			"replacement": "do end",
@@ -2275,6 +2268,69 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The substitution below changes nothing when there is no placeholder, so the shortcut only saves work."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "error = \"body\",",
+			"original": "\"body\"",
+			"replacement": "\"\"",
+			"reason": "Any key other than 'template' selects the body."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "local _repeat = { enabled = false, streaks = {}, size = 0, date = nil, oldest = nil, seq = 0, use = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The size is set when collapsing is armed, and the two counters are only compared for order."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_dedup.time    = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The time is compared only when the line matches, and the line was just cleared."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.streaks = {}",
+			"original": "_repeat.streaks = {}",
+			"replacement": "do end",
+			"reason": "Disarming and the initial state already leave this value, and nothing reads it in between."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.size    = 0",
+			"original": "_repeat.size    = 0",
+			"replacement": "do end",
+			"reason": "Disarming and the initial state already leave this value, and nothing reads it in between."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.date    = nil",
+			"original": "_repeat.date    = nil",
+			"replacement": "do end",
+			"reason": "Disarming and the initial state already leave this value, and nothing reads it in between."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.oldest  = nil",
+			"original": "_repeat.oldest  = nil",
+			"replacement": "do end",
+			"reason": "Disarming and the initial state already leave this value, and nothing reads it in between."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _repeat.size == 0 then",
+			"original": "_repeat.size == 0",
+			"replacement": "false",
+			"reason": "With no streak the later branches close nothing and record the same date."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.size    = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Arming resets the size before anything reads it again."
 		}
 	]
 }
