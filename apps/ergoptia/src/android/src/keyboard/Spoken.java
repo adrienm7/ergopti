@@ -1,11 +1,16 @@
 package keyboard;
 
+import android.content.Context;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeProvider;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /** Tells a screen reader about the keys, which are drawn and not views: each one is a button with its own name. */
@@ -46,7 +51,7 @@ final class Spoken extends AccessibilityNodeProvider {
 		if (id == HOST_VIEW_ID) {
 			AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain(view);
 			view.onInitializeAccessibilityNodeInfo(n);
-			for (int i = 0; i < all.size(); i++) n.addChild(view, i);
+			for (int i : order(all)) n.addChild(view, i);
 			return n;
 		}
 		if (id < 0 || id >= all.size()) return null;
@@ -73,6 +78,32 @@ final class Spoken extends AccessibilityNodeProvider {
 				: AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS
 		);
 		return n;
+	}
+
+	/** The numbers of the parts as they are read: row after row, each from the left. */
+	private static List<Integer> order(final List<Part> all) {
+		List<Integer> l = new ArrayList<Integer>();
+		for (int i = 0; i < all.size(); i++) l.add(i);
+		Collections.sort(
+			l,
+			new Comparator<Integer>() {
+				public int compare(Integer a, Integer b) {
+					return all.get(a).place.top - all.get(b).place.top;
+				}
+			}
+		);
+		Comparator<Integer> left = new Comparator<Integer>() {
+			public int compare(Integer a, Integer b) {
+				return all.get(a).place.left - all.get(b).place.left;
+			}
+		};
+		// Keys whose middle is beside the first of a row belong to it, though their columns are shifted.
+		for (int from = 0, to; from < l.size(); from = to) {
+			int end = all.get(l.get(from)).place.bottom;
+			for (to = from + 1; to < l.size() && all.get(l.get(to)).place.centerY() < end; ) to++;
+			Collections.sort(l.subList(from, to), left);
+		}
+		return l;
 	}
 
 	@Override
@@ -111,6 +142,28 @@ final class Spoken extends AccessibilityNodeProvider {
 		if (under != NOTHING) send(under, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT);
 		under = now;
 		if (now != NOTHING) send(now, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER);
+	}
+
+	/** What was last there for a screen reader, or null when none listens. */
+	private String said;
+
+	/** Tells a screen reader that the keys or the suggestions are others: it keeps what it read until then. */
+	void told() {
+		AccessibilityManager m = (AccessibilityManager) view.getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+		if (!m.isEnabled() || view.getParent() == null) {
+			said = null;
+			return;
+		}
+		StringBuilder b = new StringBuilder();
+		for (Part p : source.parts()) b.append(p.name).append('\n').append(p.place.flattenToString()).append('\n');
+		String now = b.toString();
+		if (now.equals(said)) return;
+		said = now;
+		AccessibilityEvent e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+		e.setPackageName(view.getContext().getPackageName());
+		e.setContentChangeTypes(AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE);
+		e.setSource(view);
+		view.getParent().requestSendAccessibilityEvent(view, e);
 	}
 
 	private void send(int id, int type) {
