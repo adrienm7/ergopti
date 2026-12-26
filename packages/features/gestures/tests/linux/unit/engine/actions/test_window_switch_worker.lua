@@ -36,6 +36,7 @@ helpers.describe("Window switch worker: the snapshot stage", function()
 		helpers.assert_eq(rig.ran("digest"), 0)
 		helpers.assert_eq(rig.ran("activate"), 0)
 		helpers.assert_eq(rig.initialised, { "production dependencies" })
+		helpers.assert_eq(rig.utf8_installs, 1, "LuaJIT has no utf8 of its own")
 		helpers.assert_eq(rig.fs.held(), 0)
 	end)
 
@@ -123,6 +124,76 @@ helpers.describe("Window switch worker: the snapshot stage", function()
 	end)
 end)
 
+helpers.describe("Window switch worker: the programs it runs", function()
+	local Shell = require("core.process.adapters.shell_runner")
+	local Commands = require("core.process.engine.system_commands")
+	local Policy = require("core.ui.engine.cursor_window_policy")
+
+	--- Stand-in X11 programs: window 101 active, window 102 under the pointer.
+	local PROGRAMS = {
+		xwininfo = [==[case "$*" in
+"-root -int") echo 'xwininfo: Window id: 100 (the root window)';;
+*) echo '  Parent window id: 100 (the root window)';;
+esac]==],
+		xdotool = [==[case "$1" in
+getmouselocation) printf 'X=1500\nY=200\nSCREEN=0\nWINDOW=101\n';;
+getactivewindow|getwindowfocus) echo 101;;
+get_desktop|get_desktop_for_window) echo 0;;
+getwindowgeometry)
+	x=100; [ "$3" != 0x66 ] || x=1100
+	printf 'WINDOW=%d\nX=%s\nY=100\nWIDTH=500\nHEIGHT=400\nSCREEN=0\n' "$3" "$x";;
+getwindowname) echo title;;
+esac]==],
+		xrandr = [==[printf 'Monitors: 2\n 0: +*L 1000/300x800/240+0+0 L\n 1: +R 1000/300x800/240+1000+0 R\n']==],
+		xprop = [==[case "$1" in
+-root) echo '_NET_CLIENT_LIST_STACKING(WINDOW): window id # 0x65, 0x66';;
+*) echo 'window state: Normal';;
+esac]==],
+	}
+
+	local function write_file(path, text)
+		local file = assert(io.open(path, "w"))
+		assert(file:write(text))
+		assert(file:close())
+	end
+
+	--- Runs the snapshot stage with its real command texts over those programs.
+	local function real(config_text, body)
+		local root = os.tmpname()
+		os.remove(root)
+		assert(Shell.run("/bin/mkdir -p " .. Shell.quote(root)) == true)
+		local ok, failure = pcall(function()
+			for name, script in pairs(PROGRAMS) do
+				write_file(root .. "/" .. name, "#!/bin/sh\n" .. script .. "\n")
+				assert(Shell.run("/bin/chmod 700 " .. Shell.quote(root .. "/" .. name)) == true)
+			end
+			write_file(root .. "/config file", config_text)
+			local rig = Rig.new("snapshot")
+			rig.args[8] = root .. "/config file"
+			rig.program_path = function(name)
+				return PROGRAMS[name] and root .. "/" .. name or Commands.path(name)
+			end
+			rig.execute = function(command) return Shell.exec_checked(command) end
+			body(rig, rig.run())
+		end)
+		Shell.run("/bin/rm -rf " .. Shell.quote(root))
+		if not ok then error(failure, 0) end
+	end
+
+	helpers.it("turns what the X11 programs answer into a snapshot and hashes the configuration", function()
+		-- The SHA-256 of the three bytes "abc".
+		local abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+		real("abc", function(rig, status)
+			helpers.assert_eq(status, 0)
+			helpers.assert_eq(rig.text("digest"), abc .. "\n")
+			local snapshot = Policy.parse_snapshot(rig.text("initial"))
+			helpers.assert_eq(snapshot.active, 101)
+			helpers.assert_eq(snapshot.root, 100)
+			helpers.assert_eq(Policy.candidate(snapshot), 102)
+		end)
+	end)
+end)
+
 helpers.describe("Window switch worker: the focus stage", function()
 	helpers.it("waits for both permits, activates the window under the pointer and records it", function()
 		local seen = {}
@@ -165,6 +236,7 @@ helpers.describe("Window switch worker: the focus stage", function()
 		local rig, status = focus(function(rig) rig.parent = function() return "REVOKED\n" end end)
 		helpers.assert_eq(status, 1)
 		helpers.assert_eq(#rig.sleeps, 1)
+		helpers.assert_eq(rig.ran("query"), 1, "a revoked permit ends the worker there")
 		helpers.assert_eq(rig.ran("activate"), 0)
 	end)
 

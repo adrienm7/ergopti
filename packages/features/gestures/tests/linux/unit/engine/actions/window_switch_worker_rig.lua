@@ -61,6 +61,7 @@ function M.new(stage)
 	local shell = {
 		quote = Shell.quote,
 		exec_checked = function(command)
+			if rig.execute then return rig.execute(command) end
 			local kind = classify(command)
 			rig.commands[#rig.commands + 1] = { kind = kind, text = command }
 			if kind == "digest" then return rig.digest_answer() end
@@ -96,11 +97,14 @@ function M.new(stage)
 	function rig.run()
 		local fakes = {
 			["luv"] = native,
+			["core.lifecycle.engine.compat.utf8"] = {
+				install = function() rig.utf8_installs = (rig.utf8_installs or 0) + 1 end,
+			},
 			["core.process.adapters.shell_runner"] = shell,
 			["core.process.engine.system_commands"] = {
 				init = function(deps) rig.initialised[#rig.initialised + 1] = deps end,
 				production_deps = function() return "production dependencies" end,
-				path = function(name) return "/trusted/" .. name end,
+				path = rig.program_path or function(name) return "/trusted/" .. name end,
 			},
 		}
 		local status = nil

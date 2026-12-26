@@ -52,7 +52,6 @@ helpers.describe("Window switch worker: which files it trusts", function()
 		{ "text after an identity", function(rig) records(rig, function(list) list[3] = list[3] .. "x" end) end },
 		{ "no receipt", function(rig) rig.args[9] = nil end },
 		{ "no folder", function(rig) rig.args[10] = nil end },
-		{ "an empty folder", function(rig) rig.args[10] = "" end },
 		{ "another display", function(rig) rig.args[4] = ":112.0" end },
 		{ "a reference outside the folder", function(rig) rig.args[3] = "/tmp/initial" end },
 		{ "a request outside the folder", function(rig) rig.args[5] = "/tmp/request" end },
@@ -64,9 +63,10 @@ helpers.describe("Window switch worker: which files it trusts", function()
 		helpers.it("refuses " .. case[1], function() refused("snapshot", case[2]) end)
 	end
 
-	helpers.it("refuses a folder holding a NUL byte even when its files answer", function()
+	for _, case in ipairs({ { "an empty folder name", "" }, { "a folder holding a NUL byte", Rig.DIRECTORY .. "\0" } }) do
+	helpers.it("refuses " .. case[1] .. " even when its files answer", function()
 		refused("snapshot", function(rig)
-			local folder = Rig.DIRECTORY .. "\0"
+			local folder = case[2]
 			rig.fs.nodes[folder] = rig.fs.nodes[Rig.DIRECTORY]
 			for _, name in ipairs(Rig.NAMES) do
 				rig.fs.nodes[folder .. "/" .. name] = rig.fs.nodes[rig.path(name)]
@@ -78,6 +78,7 @@ helpers.describe("Window switch worker: which files it trusts", function()
 			end
 		end)
 	end)
+	end
 
 	helpers.it("refuses the initial record as the output of the focus stage", function()
 		local rig = refused("focus", function(rig) rig.args[2] = rig.path("initial") end)
@@ -238,8 +239,14 @@ helpers.describe("Window switch worker: how it opens them", function()
 	end
 
 	for _, case in ipairs({
-		{ "larger than 64 KiB", function(rig) rig.fs.nodes[rig.path("initial")].size = 65537 end, 1 },
-		{ "of a negative size", function(rig) rig.fs.nodes[rig.path("initial")].size = -1 end, 1 },
+		{ "larger than 64 KiB", function(rig) rig.put_text("initial", Packets.sized(65537)) end, 1 },
+		{ "of a negative size", function(rig)
+			rig.fs.nodes[rig.path("initial")].size = -1
+			rig.fs.hooks.fs_read = function() error("a negative size is not read") end
+		end, 1 },
+		{ "shorter than its stated size", function(rig)
+			rig.fs.nodes[rig.path("initial")].size = #Packets.INITIAL + 1
+		end, 1 },
 		{ "read short", function(rig)
 			rig.fs.hooks.fs_read = function(call, fd, size, offset) return call(fd, size, offset):sub(1, -2) end
 		end, 1 },
@@ -306,7 +313,9 @@ helpers.describe("Window switch worker: started from a literal driver root", fun
 	helpers.it("refuses to start without the literal shared root", function()
 		local rig = Rig.new("snapshot")
 		rig.env.ERGOPTI_LITERAL_DRIVER_ROOT = "/lit/driver"
-		helpers.assert_eq((pcall(rig.run)), false)
+		local ok, failure = pcall(rig.run)
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(tostring(failure):find("literal shared root", 1, true) ~= nil, tostring(failure))
 		helpers.assert_eq(#rig.commands, 0)
 	end)
 
