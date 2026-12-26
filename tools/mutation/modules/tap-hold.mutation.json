@@ -336,6 +336,20 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "With one tap a last of 2 asks what supersedes it from a slot with no tap, which nothing does."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"source": "if count > 1 and shape.taps[count] then return count, 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At a count of 1 both branches answer the slot 1 once."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"source": "counter = MultiTap.new({ window_ms = math.max(1, shape.term_ms), max_count = shape.max_count }),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "down() ends a gap older than the term before it asks the counter, so a window one millisecond wider joins nothing more."
 		}
 	]
 }
