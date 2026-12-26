@@ -11,6 +11,7 @@ return {
 	"tests.unit.core.ui.editors.test_action_picker_declared_title",
 	"tests.unit.core.ui.editors.test_action_picker_payload",
 	"tests.unit.core.ui.editors.test_action_picker_sessions",
+	"tests.unit.core.ui.editors.test_action_picker_text_messages",
 	"tests.unit.core.ui.editors.test_action_value_prompts",
 	"tests.unit.core.ui.editors.test_my_keyboard_window",
 	"tests.unit.core.ui.editors.test_sequences_editor_refusals",
