@@ -20,6 +20,7 @@ return {
 	"tests.unit.metrics.engine.keystats.test_keystats_holds_media_sessions",
 	"tests.unit.metrics.engine.keystats.test_keystats_machine_and_start",
 	"tests.unit.metrics.engine.keystats.test_keystats_once_only",
+	"tests.unit.metrics.engine.keystats.test_keystats_open_record",
 	"tests.unit.metrics.engine.keystats.test_keystats_open_sessions",
 	"tests.unit.metrics.engine.keystats.test_keystats_recording_edges",
 	"tests.unit.metrics.engine.keystats.test_keystats_says",
