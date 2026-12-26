@@ -71,6 +71,11 @@ Case_Prepared() {
 	Same("[1] 1 0", "[" . Token["entries"][1]["all_predictions"].Length . "] " . Token["entries"][1]["chosen_index"] . " "
 		. Token["entries"][1]["deletes"], "what is no number is not used")
 	Same(0, KL_PrepareLlmOutputJournal(Descriptor("deletes", -4))["entries"][1]["deletes"])
+	Bare := Descriptor(), Bare.Delete("prediction")
+	Same("", KL_PrepareLlmOutputJournal(Bare)["entries"][1]["prediction"], "a suggestion without a text has none")
+	MetricsFocusCache.state.hwnd := 1
+	Same(1, KL_PrepareLlmOutputJournal(Descriptor("source_hwnd", 1))["entries"].Length, "the smallest window number")
+	MetricsFocusCache.state.hwnd := 7
 	Shared := ["a"]
 	Token := KL_PrepareLlmOutputJournal(Descriptor("all_predictions", Shared))
 	Shared.Push("b")
@@ -111,6 +116,17 @@ Case_AfterTheTyped() {
 	Same("", Shown(KL_PrepareLlmOutputJournal(Descriptor(), Later.Bind(() => (MetricsFilters.disabled_apps := Map("editor.exe", true))))),
 		"it became private")
 	MetricsFilters.disabled_apps := Map(), Type_()
+	; Another ordinary window, then a sign-in dialog, told by its class alone
+	Other := () => (Focus("editor.exe", "Another letter"), MetricsFocusCache.state.hwnd := 8)
+	SignIn := () => (MetricsFilters.system_auth := true, MetricsFocusCache.state.class := "Credential Dialog Xaml Host")
+	for Change in [Other, SignIn] {
+		_Child_Open("AfterTheTyped"), Type_()
+		Same("", Shown(KL_PrepareLlmOutputJournal(Descriptor(), Later.Bind(Change))), "it came meanwhile " . A_Index)
+		_Child_Open("AfterTheTyped"), Type_(), Change.Call()
+		Same("", Shown(KL_PrepareLlmOutputJournal(Descriptor())), "it was there " . A_Index)
+		Same("a 0", Keystats.buffer_text . " " . Keystats._pending_entries.Length, "and nothing was written for it")
+	}
+	_Child_Open("AfterTheTyped"), Type_()
 	Broken := Later.Bind(() => (MetricsFocusCache.state := {valid: true, hwnd: 7, process_name: [], title: ""}))
 	Same(1, InStr(Failure(() => KL_PrepareLlmOutputJournal(Descriptor(), Broken)), "Error LLM output privacy reclassification failed: "))
 }
@@ -160,6 +176,13 @@ Case_NotWritten() {
 		Same(false, Commit(Part), Key)
 	}
 	Same(true, Commit(Token))
+	; One is a number a journal and a password check can have, not the sign of a missing one
+	Keystats.lifecycle_generation := 1, KLPasswordCache.generation := 1
+	Token := KL_PrepareLlmOutputJournal(Descriptor())
+	Part := Token.Clone(), Part.Delete("lifecycle_generation")
+	Same(false, Commit(Part))
+	Token["privacy"].Delete("password_generation")
+	Same(false, Commit(Token))
 }
 
 
