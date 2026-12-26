@@ -211,7 +211,9 @@ local function running_cases()
 		helpers.assert_true(ok, tostring(err))
 		helpers.assert_eq(told, { { "a", "b" }, {} })
 	end)
+end
 
+local function binding_cases()
 	helpers.it("answers the tap of a general key, of one set apart, and of nothing else", function()
 		local engine = { keyboards = {}, by_code = { [58] = { tap = "copy" }, [1000] = { tap = "cut", binding = "tap_hold__one__KeyA" } } }
 		helpers.assert_eq(Apart.tap_of(engine, "caps_lock"), "copy")
@@ -235,3 +237,4 @@ end
 
 helpers.describe("keyboards set apart: reading (keyboards-apart-reading)", reading_cases)
 helpers.describe("keyboards set apart: running (keyboards-apart-reading)", running_cases)
+helpers.describe("keyboards set apart: bindings (keyboards-apart-reading)", binding_cases)
