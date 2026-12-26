@@ -27,12 +27,7 @@
 
 'use strict';
 
-// The collector and this test each read the date: away from midnight they read the same
-// one, however long the run. Windows takes its zone from the system alone.
-if (process.platform !== 'win32') {
-	const behind = new Date().getUTCHours() - 12;
-	process.env.TZ = `Etc/GMT${behind < 0 ? '' : '+'}${behind}`;
-}
+const { today } = require('./lib/away-from-midnight.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -134,16 +129,6 @@ function git(cwd, ...args) {
 /** Writes one executable shim. */
 function shim(bin, name, body) {
 	fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
-}
-
-/** Today in the collector's date format. */
-function today() {
-	const now = new Date();
-	return [
-		now.getFullYear(),
-		String(now.getMonth() + 1).padStart(2, '0'),
-		String(now.getDate()).padStart(2, '0')
-	].join('-');
 }
 
 /**
