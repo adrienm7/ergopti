@@ -121,6 +121,7 @@ class FakeSession {
 
 	type(lines) {
 		this.note(`type${show(lines)}`);
+		this.lines = lines;
 		this.script.type?.(lines, this);
 	}
 
@@ -195,7 +196,7 @@ function makeWorld(options = {}) {
 	};
 	const stubs = {
 		child_process: childProcess,
-		os: { ...os, homedir: () => home, tmpdir: () => scratch },
+		os: { ...os, homedir: () => (options.homeIsScratch ? scratch : home), tmpdir: () => scratch },
 		'./windows-live-checks-session.cjs': live
 	};
 	const globals = { Date: { now: () => world.clock.t } };

@@ -1,0 +1,11 @@
+# Sent to the driver by keycombo-pair-saved
+pairsave: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+pairsave: start
+pairsave: run rows ["^Escape \\+ Tab: ","Escape"]
+pairsave: run pair_assign ["escape","tab","tap","caps_word"] {"followReload":true}
+pairsave: quiesce 100
+pairsave: run rows ["^Escape \\+ Tab: ","Escape"]
+pairsave: run pair_assign ["escape","tab","hold"] {"followReload":true}
+pairsave: quiesce 100
+pairsave: restart
+pairsave: run rows ["^Escape \\+ Tab: ","Escape"]
