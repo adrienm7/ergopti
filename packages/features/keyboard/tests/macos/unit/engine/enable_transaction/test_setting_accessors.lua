@@ -116,6 +116,20 @@ helpers.describe("a remap setting outside its domain", function()
 		end)
 	end)
 
+	helpers.it("is admitted up to its declared bounds and no further", function()
+		with_settings({}, function(_, remap)
+			local bounds = {
+				{ function(value) return remap.set_simultaneous_threshold(value) end, 1, 1000 },
+				{ function(value) return remap.set_tap_hold_timeout(value) end, 1, 10000 },
+				{ function(value) return remap.set_tap_timeout(KEY, value) end, 1, 10000 },
+			}
+			for index, bound in ipairs(bounds) do
+				helpers.assert_eq({ bound[1](bound[2]), bound[1](bound[3]), bound[1](bound[3] + 1) },
+					{ true, true, false }, "bound " .. index)
+			end
+		end)
+	end)
+
 	helpers.it("a tap-dance slot no file declares is refused", function()
 		with_settings({}, function(world, remap, calls)
 			helpers.assert_eq(remap.set_dance_slot(KEY, "sextuple_tap", "copy"), false)
@@ -195,6 +209,59 @@ helpers.describe("the slots of one key or combination", function()
 			helpers.assert_eq(remap.get_hold_action(KEY), "none")
 			helpers.assert_eq(world.logged("error", "Key hold refused"), 2)
 			helpers.assert_eq(world.logged("error", "Combination hold refused"), 1)
+		end)
+	end)
+end)
+
+helpers.describe("an edit of the tables other windows own", function()
+	local RELAYED = "keyboard.engine.runtime.relayed_actions"
+
+	--- Loads a bridge whose saves hand the edited document over as the file does.
+	--- @param body function Receives the world, the document and `built`, the state
+	---   the next build of the rules reads.
+	local function with_document(body)
+		helpers.with_stub_scope({ RELAYED }, function() with_settings({}, function(world, remap, calls)
+			-- The keys relayed through Hammerspoon need its own native timers.
+			package.loaded[RELAYED] = { provide = function() end, wanted = function() return false end,
+				sync = function() return true end, stop = function() return true end }
+			local document = {}
+			local save = world.config.save_user_config
+			world.config.save_user_config = function(state, ...)
+				if state.edit_document then state.edit_document(document) end
+				return save(state, ...)
+			end
+			calls.lease_phase = "prepared"
+			body(world, document, function()
+				local state
+				package.loaded["keyboard.engine.runtime.generator"].build_karabiner_json = function(given)
+					state = given
+					return nil, "read only"
+				end
+				remap.regenerate()
+				return assert(state, "the build must run")
+			end)
+		end) end)
+	end
+
+	helpers.it("is held for the next build of the rules once it is saved", function()
+		with_document(function(world, document, built)
+			helpers.assert_nil(built().home_row)
+			helpers.assert_eq(world.remap.edit_document(function(edited)
+				edited.keyboards = { built_in = { keys = { ShiftLeft = { tap_action = "copy" } } } }
+				edited.home_row = { enabled = true }
+			end), true)
+			helpers.assert_eq(document.home_row, { enabled = true }, "the file's own document is edited")
+			helpers.assert_eq(built().home_row.enabled, true)
+			helpers.assert_eq(built().keyboards_apart.built_in.keys.left_shift.tap, "copy")
+		end)
+	end)
+
+	helpers.it("is dropped when the save is refused", function()
+		with_document(function(world, _, built)
+			world.calls.set_save_succeeds(false)
+			helpers.assert_eq(world.remap.edit_document(function(edited) edited.home_row = { enabled = true } end), false)
+			helpers.assert_nil(built().home_row)
+			helpers.assert_nil(built().keyboards_apart)
 		end)
 	end)
 end)
