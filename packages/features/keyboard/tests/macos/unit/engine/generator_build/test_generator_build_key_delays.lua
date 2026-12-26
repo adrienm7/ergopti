@@ -76,6 +76,31 @@ helpers.describe("the delay of a tap-hold key", function()
 	end)
 end)
 
+helpers.describe("the timers of a key's rule", function()
+	--- The rule of one key.
+	--- @param key_code string
+	--- @param binding table
+	--- @param window number The lone modifier window.
+	--- @return string line
+	local function rule_of(key_code, binding, window)
+		return World.rules_named({ keys = { World.key(key_code, "Key") },
+			state = World.state({ tap_hold_config = { [key_code] = binding }, lone_modifier_tap_max_ms = window }) }, "Key: ")[1]
+	end
+
+	helpers.it("are none for a tap that is the hold, unless the window is longer", function()
+		local same = { tap = "cmd", hold = "cmd" }
+		helpers.assert_nil(rule_of("caps_lock", same, 150):find("tap=", 1, true))
+		helpers.assert_contains(rule_of("caps_lock", same, 500), "| tap=500")
+	end)
+
+	helpers.it("leave the last of several taps without a least duration", function()
+		local second = require("keyboard.engine.runtime.defaults").tap_dance_fields.taps[2]
+		local line = rule_of("fn", { [second] = "tab" }, 0)
+		helpers.assert_contains(line, "| alone: tab | up:")
+		helpers.assert_nil(line:find("tap_min", 1, true))
+	end)
+end)
+
 helpers.describe("the delays of the last build", function()
 	helpers.it("are none before any build, and a copy after it", function()
 		World.with(function(world)
