@@ -7,7 +7,7 @@ The typing trainer's page: drills, live measures and the layout's keyboard, for 
 ## Purpose
 
 Ergotype, the typing trainer (its name lives in `manifest/products.json`):
-practise typing with any layout the Lab knows, installed or not. The site
+practice typing with any layout the Lab knows, installed or not. The site
 frames it beside the Lab's tabs (`/lab/ergotype`); the app opens the same
 page. It owns only the page: the engine is `@ergopti/ergotype-engine`, the
 keyboard `@ergopti/keyviz`, the words per minute the metrics engine's, the
@@ -121,11 +121,11 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[Tap'Touche](https://taptouche.com/fr/)**, compared with web, no version on 2026-12-21 (web; proprietary, paid subscription).
   - [Bépo wiki learning page](https://bepo.fr/wiki/Apprentissage): AZERTY only, no custom layouts
   - Deliberate difference: It is a commercial French and English trainer tied to AZERTY.
-- **[Ratatype](https://www.ratatype.com)**, compared with web, no version on 2026-12-21 (web; licence not stated, Freemium: free with limits; paid unlimited access (Ratatype Plus) and paid ad removal).
+- **[Ratatype](https://www.ratatype.com)**, compared with web, no version on 2026-12-21 (web; license not stated, Freemium: free with limits; paid unlimited access (Ratatype Plus) and paid ad removal).
   - A simple guided course for beginners.
   - Does better: Beginner-friendly course with certificates and classroom integration.
   - Deliberate difference: Ergotype supports alternative French layouts, not only AZERTY.
-- **[TypeRacer](https://play.typeracer.com)**, compared with web, no version on 2026-12-21 (web; licence not stated, Freemium: free; Core $12/year (turns off ads); Premium $19/year).
+- **[TypeRacer](https://play.typeracer.com)**, compared with web, no version on 2026-12-21 (web; license not stated, Freemium: free; Core $12/year (turns off ads); Premium $19/year).
   - The reference multiplayer typing race.
   - Does better: Live races with friends and a long-running community.
   - Deliberate difference: Ergotype is a learning tool rather than a racing game.
@@ -145,7 +145,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - The KDE desktop tutor.
   - Does better: Course and layout editors, and a Bépo course included.
   - Deliberate difference: Ergotype runs in any browser on any system.
-- **[Ngram Type](https://ranelpadon.github.io/ngram-type/)**, compared with web, no version on 2026-12-21 (web; licence not stated, Free).
+- **[Ngram Type](https://ranelpadon.github.io/ngram-type/)**, compared with web, no version on 2026-12-21 (web; license not stated, Free).
   - Focused n-gram drills.
   - Does better: Simple, effective drills on frequent bigrams and trigrams with speed and accuracy gates.
   - Deliberate difference: Ergotype builds its drills from the project's corpora for the chosen layout.

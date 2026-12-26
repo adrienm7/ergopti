@@ -31,6 +31,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 // Every driver path comes from the manifest ids, so a moved folder needs no edit.
 const SHARED_REL = repoPaths.rel('ergoptia.shared');
@@ -169,21 +170,14 @@ for (const template of ['{ergoptia.macos}', '{ergoptia.linux}']) {
 // guard's Lua wrapper and fails every run, as native-fixture-sqlite-exit did.
 const directNative = /debug\.getinfo\(\s*(io\.popen|os\.execute)\s*,/;
 const directReads = [];
-const walk = (folder) => {
-	for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-		const file = path.join(folder, entry.name);
-		if (entry.isDirectory()) walk(file);
-		else if (entry.name.endsWith('.lua'))
-			fs.readFileSync(file, 'utf8')
-				.split('\n')
-				.forEach((line, index) => {
-					if (directNative.test(line))
-						directReads.push(`${path.relative(repoPaths.REPO_ROOT, file)}:${index + 1}`);
-				});
-	}
-};
 for (const id of ['ergoptia.macos', 'ergoptia.linux', 'ergoptia.shared'])
-	walk(repoPaths.abs(id, 'tests'));
+	for (const file of filesUnder(repoPaths.abs(id, 'tests')).filter((name) => name.endsWith('.lua')))
+		fs.readFileSync(file, 'utf8')
+			.split('\n')
+			.forEach((line, index) => {
+				if (directNative.test(line))
+					directReads.push(`${path.relative(repoPaths.REPO_ROOT, file)}:${index + 1}`);
+			});
 assert.deepEqual(
 	directReads,
 	[],

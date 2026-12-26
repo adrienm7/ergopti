@@ -5,7 +5,7 @@
  * ==============================================================================
  * MODULE: Field Log Scrubber Tests
  * DESCRIPTION:
- * A field report is pushed to a public repository, so tools/dev/field-log-scrub.py
+ * A field report is pushed to a public repository, so tools/dev/field-report/field-log-scrub.py
  * must remove the user's typed text from every driver's log. The lines below are
  * built from the log templates of the driver sources, read here: a template that
  * changes fails this gate, because the scrubber matches its spelling. No line comes
@@ -26,7 +26,7 @@ const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRUB = path.join(ROOT, 'tools/dev/field-log-scrub.py');
+const SCRUB = path.join(ROOT, 'tools/dev/field-report/field-log-scrub.py');
 const BUNDLED = path.join(ROOT, 'apps/ergoptia/src/_shared/hotstrings/data/catalogue');
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux');
@@ -297,7 +297,7 @@ check('a log with CRLF and a BOM is scrubbed and stored as LF', () => {
 
 check('the collectors copy logs through the scrubber only', () => {
 	const windows = fs.readFileSync(
-		path.join(ROOT, 'tools/dev/collect-windows-field-report.ps1'),
+		path.join(ROOT, 'tools/dev/field-report/collect-windows-field-report.ps1'),
 		'utf8'
 	);
 	assert.doesNotMatch(windows, /Copy-Item -LiteralPath \$Source/, 'a raw copy of a log');
@@ -309,7 +309,10 @@ check('the collectors copy logs through the scrubber only', () => {
 		/\$Rerun \+= @\('-ConfigDir', \$ConfigDir\)/,
 		'the updated collector keeps the folder'
 	);
-	const linux = fs.readFileSync(path.join(ROOT, 'tools/dev/collect-linux-field-report.sh'), 'utf8');
+	const linux = fs.readFileSync(
+		path.join(ROOT, 'tools/dev/field-report/collect-linux-field-report.sh'),
+		'utf8'
+	);
 	assert.doesNotMatch(linux, /\bcp "\$\{f\}"/, 'a raw copy of a log');
 	assert.match(linux, /scrub_log "\$\{f\}"/);
 	assert.match(linux, /day_logs\+=\("\$\{out\}\//, 'the digests read the scrubbed copy');

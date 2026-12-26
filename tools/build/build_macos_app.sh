@@ -184,7 +184,7 @@ require_cmd() {
 
 # The Go that compiles the proxy sign-in relay. A release takes the pin CI puts
 # on PATH and requires it. A developer app runs on a Mac nobody installs Go on,
-# so it asks tools/dev/macos_dev_go.py for the pinned private copy. The relay
+# so it asks tools/dev/run-app/macos_dev_go.py for the pinned private copy. The relay
 # only serves a proxy that demands NTLM or Negotiate and the driver already
 # reports its absence (not_installed), so a developer app without a reachable
 # download says so and is built without it.
@@ -195,7 +195,7 @@ resolve_relay_go() {
 		require_cmd go
 		return
 	fi
-	if RELAY_GO="$(python3 "$REPO_ROOT/tools/dev/macos_dev_go.py")"; then
+	if RELAY_GO="$(python3 "$REPO_ROOT/tools/dev/run-app/macos_dev_go.py")"; then
 		log "Proxy sign-in relay compiler: $RELAY_GO"
 		return
 	fi
@@ -449,7 +449,7 @@ assemble_native_runtime() {
 	cp "$launcher_bin" "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	chmod +x "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	# The read-only helper ships in both full bundles and the source-run runtime.
-	local switcher_source="$REPO_ROOT/apps/ergoptia/src/macos/shortcuts/native/SystemSwitcherState.swift"
+	local switcher_source="$REPO_ROOT/apps/ergoptia/src/macos/platform/script_native/SystemSwitcherState.swift"
 	local switcher_build="$BUILD_DIR/system-switcher-state"
 	mkdir -p "$switcher_build"
 	local arch

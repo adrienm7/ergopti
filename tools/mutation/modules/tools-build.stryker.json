@@ -2073,7 +2073,7 @@
 			"reason": "staging an empty list runs no git command"
 		},
 		{
-			"file": "dev/bench-ahk-compare.cjs",
+			"file": "dev/ahk/bench-ahk-compare.cjs",
 			"line": 156,
 			"column": 48,
 			"mutator": "BooleanLiteral",
@@ -2082,7 +2082,7 @@
 			"reason": "the scratch folder exists when it is removed, so force changes nothing"
 		},
 		{
-			"file": "dev/bench-ahk-keystroke.cjs",
+			"file": "dev/ahk/bench-ahk-keystroke.cjs",
 			"line": 130,
 			"column": 42,
 			"mutator": "Regex",
@@ -2091,7 +2091,7 @@
 			"reason": "the AutoHotkey body keeps its BOM (encoding gate), and the first match is that BOM either way"
 		},
 		{
-			"file": "dev/bench-ahk-parse.cjs",
+			"file": "dev/ahk/bench-ahk-parse.cjs",
 			"line": 51,
 			"column": 3,
 			"mutator": "StringLiteral",
@@ -2100,7 +2100,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 65,
 			"column": 71,
 			"mutator": "StringLiteral",
@@ -2109,7 +2109,7 @@
 			"reason": "every system but linux has the same folder name"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 66,
 			"column": 66,
 			"mutator": "StringLiteral",
@@ -2118,7 +2118,7 @@
 			"reason": "every system but linux has the same folder name"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 204,
 			"column": 9,
 			"mutator": "ConditionalExpression",
@@ -2127,7 +2127,7 @@
 			"reason": "the variant folder is written again before the next boot that wants it"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 223,
 			"column": 20,
 			"mutator": "EqualityOperator",
@@ -2136,7 +2136,7 @@
 			"reason": "the pairs step by two over an even count"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 247,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2145,7 +2145,7 @@
 			"reason": "the copy that holds the wrapper is deleted next"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 247,
 			"column": 53,
 			"mutator": "ObjectLiteral",
@@ -2154,7 +2154,7 @@
 			"reason": "the copy that holds the wrapper is deleted next"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 247,
 			"column": 62,
 			"mutator": "BooleanLiteral",
@@ -2163,7 +2163,7 @@
 			"reason": "the copy that holds the wrapper is deleted next"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 321,
 			"column": 12,
 			"mutator": "ConditionalExpression",
@@ -2172,7 +2172,7 @@
 			"reason": "the record of the preparation boot is never used"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 321,
 			"column": 23,
 			"mutator": "StringLiteral",
@@ -2199,7 +2199,7 @@
 			"reason": "exactly one home has already returned, so only zero reaches this line"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 37,
 			"column": 16,
 			"mutator": "Regex",
@@ -2208,7 +2208,7 @@
 			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 37,
 			"column": 16,
 			"mutator": "Regex",
@@ -2217,7 +2217,7 @@
 			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 37,
 			"column": 16,
 			"mutator": "Regex",
@@ -2226,7 +2226,7 @@
 			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 37,
 			"column": 16,
 			"mutator": "Regex",
@@ -2235,7 +2235,7 @@
 			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 86,
 			"column": 67,
 			"mutator": "MethodExpression",
@@ -2244,7 +2244,7 @@
 			"reason": "postcss already trims each selector"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 96,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2253,7 +2253,7 @@
 			"reason": "writing back the same text keeps the source bytes"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 102,
 			"column": 34,
 			"mutator": "Regex",
@@ -2262,7 +2262,7 @@
 			"reason": "only media and container rules reach this line"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 102,
 			"column": 34,
 			"mutator": "Regex",
@@ -2271,7 +2271,7 @@
 			"reason": "only media and container rules reach this line"
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 103,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2298,7 +2298,7 @@
 			"reason": "exec(null) reads the word \"null\", which holds no version number"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 71,
 			"column": 3,
 			"mutator": "StringLiteral",
@@ -2307,7 +2307,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 80,
 			"column": 79,
 			"mutator": "StringLiteral",
@@ -2316,7 +2316,7 @@
 			"reason": "the fallback of an option given on the command line is never used"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 82,
 			"column": 90,
 			"mutator": "StringLiteral",
@@ -2325,7 +2325,7 @@
 			"reason": "the fallback of an option given on the command line is never used"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 635,
 			"column": 3,
 			"mutator": "StringLiteral",
@@ -2334,7 +2334,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 843,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2343,7 +2343,7 @@
 			"reason": "two applications have a weekday and one a weekend presence of one, so no day is empty"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 925,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2352,7 +2352,7 @@
 			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 925,
 			"column": 7,
 			"mutator": "EqualityOperator",
@@ -2361,7 +2361,7 @@
 			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 930,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2370,7 +2370,7 @@
 			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 930,
 			"column": 7,
 			"mutator": "EqualityOperator",
@@ -2379,7 +2379,7 @@
 			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1162,
 			"column": 41,
 			"mutator": "ArithmeticOperator",
@@ -2388,7 +2388,7 @@
 			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1174,
 			"column": 42,
 			"mutator": "ArithmeticOperator",
@@ -2397,7 +2397,7 @@
 			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1219,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2406,7 +2406,7 @@
 			"reason": "every count passed here comes from a table that holds it above zero"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1219,
 			"column": 7,
 			"mutator": "EqualityOperator",
@@ -2415,7 +2415,7 @@
 			"reason": "every count passed here comes from a table that holds it above zero"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1221,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2424,7 +2424,7 @@
 			"reason": "each keycode is added once: the characters and the special keys map to different codes"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1231,
 			"column": 69,
 			"mutator": "ObjectLiteral",
@@ -2433,7 +2433,7 @@
 			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1236,
 			"column": 44,
 			"mutator": "ObjectLiteral",
@@ -2442,7 +2442,7 @@
 			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1237,
 			"column": 40,
 			"mutator": "ObjectLiteral",
@@ -2451,7 +2451,7 @@
 			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1238,
 			"column": 42,
 			"mutator": "ObjectLiteral",
@@ -2460,7 +2460,7 @@
 			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1239,
 			"column": 36,
 			"mutator": "ObjectLiteral",
@@ -2469,7 +2469,7 @@
 			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1240,
 			"column": 40,
 			"mutator": "ObjectLiteral",
@@ -2478,7 +2478,7 @@
 			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1537,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -2487,7 +2487,7 @@
 			"reason": "the last day of the window is always present and marked today"
 		},
 		{
-			"file": "dev/gen-demo-metrics.cjs",
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 1537,
 			"column": 6,
 			"mutator": "LogicalOperator",
@@ -2496,7 +2496,7 @@
 			"reason": "the last day of the window is always present and marked today"
 		},
 		{
-			"file": "dev/install-ahk-watcher.js",
+			"file": "dev/ahk/install-ahk-watcher.js",
 			"line": 78,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -2505,7 +2505,7 @@
 			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
 		},
 		{
-			"file": "dev/install-ahk-watcher.js",
+			"file": "dev/ahk/install-ahk-watcher.js",
 			"line": 78,
 			"column": 18,
 			"mutator": "StringLiteral",
@@ -2523,7 +2523,7 @@
 			"reason": "without a match the method and name stay undefined with either fallback"
 		},
 		{
-			"file": "dev/measure-issue-url-limits.cjs",
+			"file": "dev/measure/measure-issue-url-limits.cjs",
 			"line": 37,
 			"column": 86,
 			"mutator": "StringLiteral",
@@ -2532,7 +2532,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 103,
 			"column": 53,
 			"mutator": "StringLiteral",
@@ -2541,7 +2541,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 154,
 			"column": 9,
 			"mutator": "EqualityOperator",
@@ -2550,7 +2550,7 @@
 			"reason": "a zero move has already returned"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 161,
 			"column": 17,
 			"mutator": "MethodExpression",
@@ -2559,7 +2559,7 @@
 			"reason": "the other reader of the list only sums over it"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 200,
 			"column": 35,
 			"mutator": "EqualityOperator",
@@ -2568,7 +2568,7 @@
 			"reason": "two entries never share a name"
 		},
 		{
-			"file": "dev/remove_ahk_personal_configuration.js",
+			"file": "dev/ahk/remove_ahk_personal_configuration.js",
 			"line": 37,
 			"column": 10,
 			"mutator": "Regex",
@@ -2577,7 +2577,7 @@
 			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
 		},
 		{
-			"file": "dev/remove_ahk_personal_configuration.js",
+			"file": "dev/ahk/remove_ahk_personal_configuration.js",
 			"line": 37,
 			"column": 10,
 			"mutator": "Regex",
@@ -2586,7 +2586,7 @@
 			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
+			"file": "dev/ahk/sync-private-ahk.js",
 			"line": 67,
 			"column": 48,
 			"mutator": "StringLiteral",
@@ -2595,7 +2595,7 @@
 			"reason": "the block is only compared, and both sides get the same placeholder"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
+			"file": "dev/ahk/sync-private-ahk.js",
 			"line": 82,
 			"column": 24,
 			"mutator": "StringLiteral",
@@ -2604,7 +2604,7 @@
 			"reason": "both are read only after the public file has filled them"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
+			"file": "dev/ahk/sync-private-ahk.js",
 			"line": 83,
 			"column": 21,
 			"mutator": "StringLiteral",
@@ -2613,7 +2613,7 @@
 			"reason": "both are read only after the public file has filled them"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
+			"file": "dev/ahk/sync-private-ahk.js",
 			"line": 113,
 			"column": 47,
 			"mutator": "Regex",
@@ -2622,7 +2622,7 @@
 			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
+			"file": "dev/ahk/sync-private-ahk.js",
 			"line": 113,
 			"column": 58,
 			"mutator": "StringLiteral",
@@ -2631,7 +2631,7 @@
 			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
+			"file": "dev/ahk/sync-private-ahk.js",
 			"line": 113,
 			"column": 64,
 			"mutator": "StringLiteral",

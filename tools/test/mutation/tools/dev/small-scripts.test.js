@@ -31,7 +31,7 @@ const PM2 = path.join(REPO, 'node_modules', '.bin', 'pm2');
 function uninstall(failing) {
 	const calls = [];
 	const console_ = fakeConsole();
-	load(tool('dev', 'uninstall-ahk-watcher.js'), {
+	load(tool('dev', 'ahk/uninstall-ahk-watcher.js'), {
 		console: console_,
 		fakes: {
 			child_process: {
@@ -65,7 +65,7 @@ test('the branch writer writes the context in the assets folder and at the root'
 	const git = [];
 	const console_ = fakeConsole();
 	const process_ = fakeProcess({ env: { MARK: '1' } });
-	load(tool('dev', 'write-branch.js'), {
+	load(tool('dev', 'site/write-branch.js'), {
 		console: console_,
 		process: process_,
 		fakes: {
@@ -152,7 +152,7 @@ test('no letter starts more sequences than it was typed', () => {
 });
 
 const SHA = 'a'.repeat(40);
-const context = () => load(tool('dev', 'site-context.cjs')).exports;
+const context = () => load(tool('dev', 'site/site-context.cjs')).exports;
 const refusal = (message) => ({ message: `Site build context refused: ${message}` });
 
 test('the site lots map each human name to its target and base path', () => {

@@ -17,8 +17,8 @@ import path from 'node:path';
 import test from 'node:test';
 import loader from '../lib/load.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import scripts from '../../../../dev/ahk-reload-scripts.cjs';
-import keystroke from '../../../../dev/bench-ahk-keystroke.cjs';
+import scripts from '../../../../dev/ahk/ahk-reload-scripts.cjs';
+import keystroke from '../../../../dev/ahk/bench-ahk-keystroke.cjs';
 import {
 	SCRIPT,
 	APP,

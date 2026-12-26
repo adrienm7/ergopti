@@ -641,9 +641,24 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		return Array.isArray(saved && saved.imported) ? saved.imported : [];
 	}
 
+	/**
+	 * The stored layouts the engine reads; one it cannot read is left out.
+	 * @param {object[]} stored - Layouts in the shape layoutFromRows reads.
+	 * @returns {Layout[]}
+	 */
+	function readableLayouts(stored) {
+		return stored.flatMap((value) => {
+			try {
+				return [LAYOUT_ANALYSIS.layoutFromRows(value)];
+			} catch {
+				return [];
+			}
+		});
+	}
 	return {
 		SETTINGS_KEY,
 		ownLayouts,
+		readableLayouts,
 		TEXT_DEBOUNCE_MS,
 		TEXT_MODES,
 		plainTables,

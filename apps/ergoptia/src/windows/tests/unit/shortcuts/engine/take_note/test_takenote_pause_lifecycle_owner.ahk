@@ -29,16 +29,9 @@ _TNLC_Source() {
  Owner := _DriverProductionFileForSymbol("TakeNoteRequest", _DriverDir)
  AssertTrue(Owner != "")
  Source .= "#Include " . Owner . "`n"
- ; Resolve this shared test fixture by its unique basename, independently of
- ; its current suite directory. Production owners still resolve by symbol.
- FixturePaths := []
- Loop Files, _DriverDir . "\tests\*.ahk", "FR" {
-  SplitPath(A_LoopFileFullPath, &FixtureName)
-  if FixtureName == "test_async_job.ahk"
-   FixturePaths.Push(A_LoopFileFullPath)
- }
- AssertEqual(1, FixturePaths.Length, "The shared deterministic note fixture must have one owner")
- Fake := FileRead(FixturePaths[1], "UTF-8")
+ ; The shared fixture is this test's neighbor, wherever the two are kept.
+ SplitPath(A_LineFile, , &FixtureDir)
+ Fake := FileRead(FixtureDir . "\test_async_job.ahk", "UTF-8")
  AssertTrue(RegExMatch(Fake, "ms)^class _TakeNoteFakeOps \{.*?^\}", &FixtureClass) > 0)
  Source .= FixtureClass[0] . "`n"
  return Source . "#Include " . _DriverDir . "\tests\fixtures\takenote_pause_lifecycle_owner_body.ahk`n"

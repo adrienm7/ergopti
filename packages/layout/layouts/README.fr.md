@@ -8,7 +8,7 @@ Pour taper avec les dispositions de clavier Ergopti, bépo et Ergo-L dans une pa
 
 ## Licences
 
-<!-- translates: 7935e246a7d7 -->
+<!-- translates: 1567ea8e9bff -->
 
 Le code et les quatre dispositions Ergopti sont sous licence MIT. Deux dispositions sont l’œuvre d’autres
 personnes : leurs fichiers `.keylayout` sont repris tels quels, et chacune est accompagnée de sa licence dans le
@@ -21,7 +21,7 @@ paquet. Les `sources/` du bépo le décrivent dans le format propre à Ergopti, 
 
 ## Rôle
 
-<!-- translates: 6b744b3b3d7a -->
+<!-- translates: 6f19cc842da3 -->
 
 Ce paquet contient les données des dispositions et leur adaptateur web. Les applications Windows, macOS et
 Linux téléchargent leur catalogue de dispositions depuis `catalog/common/`, et le site sert les exports KLA de
@@ -34,7 +34,7 @@ le format source d’Ergopti est le travail de `@ergopti/format` ; transformer u
 
 ## API publique
 
-<!-- translates: fe5c81f0b555 -->
+<!-- translates: a37ea79fe45f -->
 
 Le point d’entrée du code est `src/web/index.js` (`@ergopti/layouts`), de simples modules ES qui n’accèdent ni au
 DOM ni à l’horloge :
@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: b4c212ef5f57 -->
+<!-- translates: c8d16f8d377f -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti
@@ -161,7 +161,7 @@ Le site continue de servir ces trois dossiers à leurs anciennes URL, `/ergopti/
 
 ## Tests
 
-<!-- translates: 0436abdd5abc -->
+<!-- translates: 85522961508a -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -181,7 +181,7 @@ plateforme.
 
 ## Comment ajouter…
 
-<!-- translates: 0cba582292db -->
+<!-- translates: 086b605cef2e -->
 
 - Pour ajouter une disposition : créer `catalog/common/<id>/` avec `<id>.keylayout`, `meta.toml` et `manifest.toml`
   (en copiant `ergol/`), puis lancer `npm run build:layouts-index`.

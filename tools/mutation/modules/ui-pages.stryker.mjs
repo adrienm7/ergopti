@@ -41,10 +41,7 @@ export const GROUPS = {
 		[ui('download_window/script.js'), ui('download_window/network_failure.js')],
 		/^download-window-/
 	],
-	user_workflows: [
-		[ui('user_workflows/script.js'), ui('user_workflows/editor_controls.js')],
-		/^(user-workflows|workflows)-/
-	],
+	user_workflows: [[ui('user_workflows/script.js')], /^(user-workflows|workflows)-/],
 	step_value: [[ui('user_workflows/step_value.js')], /^user-workflows-step-value/],
 	workflow_model: [[ui('workflow_model.js')], /^(workflow-model|user-workflows)-/],
 	layout_manager: [[ui('layout_manager/script.js')], /^(layout-manager-|escape-input-composition)/],
@@ -80,6 +77,10 @@ export const GROUPS = {
 	key_names: [[ui('key_names.js')], /^(key-names|key-names-inherited-ids)\./],
 	minimum_system: [[ui('minimum_system.js')], /^minimum-system\./],
 	repository_links: [[ui('repository_links.js')], /^repository-links\./],
+	keyboards_editor: [
+		[ui('keyboards_editor/script.js'), ui('keyboards_editor/keys.js')],
+		/^keyboards-editor-/
+	],
 	i18n: [[`${repoPaths.rel('i18n.package')}/src/web/i18n.js`], /^i18n\./]
 };
 

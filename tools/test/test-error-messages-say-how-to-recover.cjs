@@ -197,6 +197,11 @@ const RECOVERY = [
 		{ key: 'layout_editor.start.title' }
 	],
 	[
+		'layout_editor.error.saved_layout_unreadable',
+		' Reopen « Start from » to try again.',
+		{ key: 'layout_editor.start.title' }
+	],
+	[
 		'layout_editor.error.studio_invalid_layout',
 		' Reload the page, or reopen the window, to try again.'
 	],

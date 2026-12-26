@@ -399,7 +399,7 @@ check(
 
 // 6. The presentation film reads the same canonical registry.
 const FILM_LOADER = fs.readFileSync(
-	repoPaths.abs('video', 'src', 'common', 'scripts', 'driver-facts.mjs'),
+	repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'),
 	'utf8'
 );
 check(

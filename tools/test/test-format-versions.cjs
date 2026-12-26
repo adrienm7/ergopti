@@ -112,6 +112,18 @@ assert.match(run({ ...file(v1), 'b/two.json': {} }, {}, recorded(v1)), /b\/two\.
 	);
 	assert.match(Formats.check({ schema: 2 }, tree, {}).problems.join(), /schema 1/);
 }
+// A strict reader refuses a field it does not know.
+const wider = { ...v1, note: '' };
+assert.match(run(file(wider), { strict: true }, recorded(v1)), /breaks \(note is new/);
+assert.equal(run(file(v1), { strict: true }, recorded(v1)), '');
+assert.deepEqual(
+	Formats.readTables(
+		'CREATE TABLE IF NOT EXISTS raw_a (\n\tid INTEGER NOT NULL, -- TEXT\n\tword TEXT,\n\tPRIMARY KEY (id)\n);\n' +
+			'CREATE TABLE IF NOT EXISTS sum_b (\n\tid INTEGER\n);\n',
+		'raw_'
+	),
+	{ raw_a: { id: 0, word: '' } }
+);
 // A table keyed by data gains entries without changing shape, and stays so.
 const words = (count) => ({
 	words: Object.fromEntries(Array.from({ length: count }, (_, i) => [`w${i}`, i]))
@@ -132,7 +144,7 @@ const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--'
 	.split('\n')
 	.filter(
 		(name) =>
-			/\/catalog\/.*\.(?:json|toml)$/.test(name) &&
+			/\/catalog\/.*(?:\.(?:json|toml)|\/schema\.sql)$/.test(name) &&
 			!/\/catalog\/(?:module|package|competitors(?:\.\w+)?)\.json$/.test(name) &&
 			fs.existsSync(path.join(ROOT, name))
 	);
@@ -141,6 +153,8 @@ const register = JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
 const record = fs.existsSync(RECORD) ? JSON.parse(fs.readFileSync(RECORD, 'utf8')).formats : {};
 const read = (name) => {
 	const text = fs.readFileSync(path.join(ROOT, name), 'utf8');
+	// The metrics journal holds the raw rows; every other table is computed from them.
+	if (name.endsWith('.sql')) return Formats.readTables(text, 'events_');
 	return name.endsWith('.toml') ? toml.parse(text) : JSON.parse(text);
 };
 let result = Formats.check(register, { files, match, read }, record);
@@ -166,6 +180,16 @@ assert.ok(known, 'the layout source model declares the version it reads');
 if (Number(known[1]) !== source.version)
 	result.problems.push(
 		`format « layout-source »: its model reads version ${known[1]}, the register says ${source.version}`
+	);
+
+// So does the metrics journal: each ledger states the version of the catalog.
+const journal = register.formats.find((format) => format.id === 'metrics-journal');
+const stated = read(
+	repoPaths.rel('metrics', 'catalog', 'common', 'ledger_rows.json')
+).ledger_version;
+if (stated !== journal.version)
+	result.problems.push(
+		`format « metrics-journal »: a ledger states version ${stated}, the register says ${journal.version}`
 	);
 
 if (result.problems.length > 0) {

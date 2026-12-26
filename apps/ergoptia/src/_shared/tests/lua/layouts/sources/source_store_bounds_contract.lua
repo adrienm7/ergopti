@@ -31,7 +31,7 @@ local function settings_cases(helpers, Store)
 			export_extensions = { zip = true, klc = true },
 			pick_extension_list = { "toml", "keylayout", "kbe", "xkb_symbols" },
 			pick_extensions = { toml = true, keylayout = true, kbe = true, xkb_symbols = true },
-			failures = { invalid = "bad_file", write = "not_written" },
+			failures = { invalid = "bad_file", write = "not_written", saved = "not_read" },
 		})
 		for _, value in ipairs({ "text", 5, {}, { source = 4 } }) do
 			local refused, detail = Store.settings(value)
@@ -61,12 +61,13 @@ local function settings_cases(helpers, Store)
 		end
 	end)
 
-	helpers.it("accepts a bound of one and requires both failure codes", function()
+	helpers.it("accepts a bound of one and requires every failure code", function()
 		local ones = { max_file_bytes = 1, max_name_length = 1, max_export_suffix = 1, compiled_version = 1 }
 		helpers.assert_eq(Fixture.settings(Store, ones).max_file_bytes, 1)
 		for code, failures in pairs({
 			invalid = { false, { write = "w" }, { invalid = "Bad code", write = "w" }, { invalid = 5, write = "w" } },
 			write = { { invalid = "i" }, { invalid = "i", write = "" }, { invalid = "i", write = 5 } },
+			saved = { { invalid = "i", write = "w" }, { invalid = "i", write = "w", saved = "Bad code" } },
 		}) do
 			for _, value in ipairs(failures) do
 				local settings, detail = Store.settings({ source = Fixture.source({ failures = value }) })

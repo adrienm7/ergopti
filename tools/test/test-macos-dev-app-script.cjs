@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Developer App Runner Tests
  * DESCRIPTION:
- * Runs the real tools/dev/run-macos-dev-app.sh from a fixture clone whose
+ * Runs the real tools/dev/run-app/run-macos-dev-app.sh from a fixture clone whose
  * build script, uname, pgrep, plutil, open, osascript, launchctl, ps and sleep
  * are recording shims. Proves it builds in developer source mode, opens only a
  * developer app recorded for this clone, stops a running ErgoptiPlus first
@@ -28,11 +28,11 @@ const { escapeRegExp } = require('../lib/text-escape.cjs');
 const GUARDIAN_LABEL = require('../lib/identifiers.cjs').service_labels.macos_remap_guardian;
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/run-macos-dev-app.sh';
+const SCRIPT = 'tools/dev/run-app/run-macos-dev-app.sh';
 const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
 // The runner names the launcher log through the field report's folder reader.
 const FIELD_PATHS = [
-	'tools/dev/field-report-paths.py',
+	'tools/dev/field-report/field-report-paths.py',
 	'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml',
 	// The folder name is the products manifest's (2026-12-16).
 	'manifest/products.json'
@@ -74,7 +74,7 @@ printf '%s' "$(cd "$(dirname "$0")/../.." && pwd)" > "$app/Contents/Info.plist"\
 	);
 	// The catalogue stager records its call and answers the fixture's exit code.
 	fs.writeFileSync(
-		path.join(clone, 'tools/dev/stage-macos-dev-ollama-catalogue.py'),
+		path.join(clone, 'tools/dev/run-app/stage-macos-dev-ollama-catalogue.py'),
 		`import os, sys\nopen(${JSON.stringify(log)}, "a").write("catalogue\\n")\nsys.exit(int(os.environ.get("FIXTURE_CATALOGUE_EXIT", "0")))\n`
 	);
 	fs.mkdirSync(home, { recursive: true });

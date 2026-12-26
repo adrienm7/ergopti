@@ -216,7 +216,7 @@ end
 --- Names the real cause of a missing catalogue in a developer app.
 --- A built app seals its catalogue, so there a missing one stays a refused
 --- pinned runtime. A developer app (core/lifecycle/engine/dev_source.lua) builds it from the
---- clone's pinned sources (tools/dev/stage-macos-dev-ollama-catalogue.py): a
+--- clone's pinned sources (tools/dev/run-app/stage-macos-dev-ollama-catalogue.py): a
 --- missing one means that build has not succeeded, not a failed integrity check.
 --- @param exit_code integer Installer exit status.
 --- @param lines table Last output lines, oldest first.
