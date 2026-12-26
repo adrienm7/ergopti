@@ -179,14 +179,15 @@ _THWR_ImportBackup(Target) {
 	SplitPath(Backup, &Name)
 	Assert(RegExMatch(Name, "^tap_hold\.backup-\d{8}-\d{6}-\d+\.toml$"), "the copy is dated beside the file: " . Name)
 	Assert(FSUtf8ExactMatches(Backup, Source), "byte for byte")
-	Failed := "The tap-hold file '" . Target . "' could not be backed up."
 	Copy(Answer, Self, Args*) {
 		_THWR_Real(Self, Args*)
 		return Answer
 	}
 	for Create in [_THWR_Say.Bind(0), _THWR_Say.Bind(1), Copy.Bind(2), Copy.Bind("1")] {
-		Sleep(20) ; a new tick, so a new backup name
-		_THWR_Throws("backup case " . A_Index, Failed, TapHoldImportBackup.Bind(Target, Image), [[FSWriteCreateDurable, Create]])
+		; A file of its own for each case, so no copy meets an earlier one.
+		Path := Target . "." . A_Index . ".toml"
+		_THWR_Throws("backup case " . A_Index, "The tap-hold file '" . Path . "' could not be backed up.",
+			TapHoldImportBackup.Bind(Path, Image), [[FSWriteCreateDurable, Create]])
 	}
 }
 Test("tap-hold import: a file is replaced only after a verified copy of it",
