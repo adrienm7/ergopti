@@ -12,28 +12,9 @@
 local M = {}
 
 local Matcher = require("shortcuts.engine.keep_awake.auto_click_matcher")
-
---- A picture whose pixel is value(x, y), both 0-based.
-local function picture(width, height, value)
-	local pixels = {}
-	for y = 0, height - 1 do
-		for x = 0, width - 1 do pixels[y * width + x + 1] = value(x, y) end
-	end
-	return { width = width, height = height, pixels = pixels }
-end
-
-local function texture(x, y) return (x * 37 + y * 59 + x * x * 11 + y * y * 7 + x * y * 5) % 251 end
-
-local function flat() return 90 end
-
-local function paste(image, stamp, x, y)
-	for row = 0, stamp.height - 1 do
-		for col = 0, stamp.width - 1 do
-			image.pixels[(y + row) * image.width + x + col + 1] = stamp.pixels[row * stamp.width + col + 1]
-		end
-	end
-	return image
-end
+local Pictures = require("tests.lua.shortcuts.keep_awake_pictures")
+local picture, texture, flat = Pictures.picture, Pictures.texture, Pictures.flat
+local paste, options = Pictures.paste, Pictures.options
 
 --- A copy of a picture with each pixel passed through change(value, x, y).
 local function mapped(source, change)
@@ -49,12 +30,6 @@ local function decoy(template)
 		local other = x % 2 == 0 and x + 1 or x - 1
 		return template.pixels[y * template.width + other + 1]
 	end)
-end
-
-local function options(extra)
-	local out = { threshold = 0.99, scales = { 1 }, coarse_min_px = 6, coarse_margin = 0.15, coarse_candidates = 8 }
-	for key, value in pairs(extra or {}) do out[key] = value end
-	return out
 end
 
 local function place(match) return match and (match.x .. "," .. match.y) or "none" end
@@ -182,12 +157,17 @@ local function neighborhood(helpers)
 	end)
 end
 
+-- Sums one thousandth under a half, and exactly on a gray level.
+local GRAY_EDGES = {
+	{ 101, 102, 109, 102 }, { 101, 109, 187, 116 },
+}
+
 local function answers(helpers)
 	helpers.it("matcher: gray weighs red, green and blue and rounds to the nearest", function()
 		helpers.assert_eq(Matcher.gray(0, 0, 0), 0, "black")
 		helpers.assert_eq(Matcher.gray(255, 255, 255), 255, "white")
 		helpers.assert_eq(Matcher.gray(0, 255, 0), 150, "green alone")
-		for _, case in ipairs(M.GRAY_EDGES) do
+		for _, case in ipairs(GRAY_EDGES) do
 			helpers.assert_eq(Matcher.gray(case[1], case[2], case[3]), case[4],
 				"rounding edge " .. case[1] .. "," .. case[2] .. "," .. case[3])
 		end
@@ -234,11 +214,6 @@ local function answers(helpers)
 		end
 	end)
 end
-
--- Sums one thousandth under a half, and exactly on a gray level.
-M.GRAY_EDGES = {
-	{ 101, 102, 109, 102 }, { 101, 109, 187, 116 },
-}
 
 --- Registers the contract.
 --- @param helpers table The suite's test helpers.
