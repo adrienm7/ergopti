@@ -1094,6 +1094,9 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
+		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
+		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
+		Names["unit/keyboard/engine/test_keyboard_map_window.ahk"] := true
 		Names["unit/keyboard/test_caps_word_auto_off_submenu.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_canonical_form.ahk"] := true
@@ -2826,6 +2829,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_user_held.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_window.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/test_caps_word_auto_off_submenu.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_altgr_characterization.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_form.ahk
