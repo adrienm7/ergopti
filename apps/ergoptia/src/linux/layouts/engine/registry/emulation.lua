@@ -346,7 +346,7 @@ local function perform(actions, evdev_code)
 		else
 			Emulation.reset(_session)
 			if _deps.emit_key(action.key, action.modifiers) ~= true then
-				Logger.error(LOG, "The emulated key %s could not be pressed.", tostring(action.key))
+				Logger.error(LOG, "An emulated key could not be pressed.")
 				return false
 			end
 		end

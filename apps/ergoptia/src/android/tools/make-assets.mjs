@@ -12,7 +12,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { parse } from 'smol-toml';
 import repoPaths from '#paths';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
@@ -154,31 +153,21 @@ function cases(list, options) {
 	fs.writeFileSync(path.join(OUT, 'cases.tsv'), lines.join('\n'));
 }
 
-/** The dictionary of a language: its frequent words with their frequency, the most frequent first, then all of them. */
-function words(language) {
-	const file = feature('dictionary/catalog/common/dictionaries', `${language}.txt`);
-	const lines = read(file).split('\n');
-	const from = lines.indexOf('@frequent') + 1;
-	const to = lines.indexOf('@lexicon');
-	const end = lines.indexOf('@completions');
-	const alphabet = lines.find((l) => l.startsWith('@alphabet '));
-	if (from < 1 || to < from || end < to || !alphabet)
-		throw new Error(`${file}: a section is missing`);
-	fs.writeFileSync(path.join(ASSETS, 'words', `${language}.txt`), lines.slice(from, to).join('\n'));
-	fs.writeFileSync(
-		path.join(ASSETS, 'words', `${language}-all.txt`),
-		[alphabet, ...lines.slice(to, end)].join('\n')
-	);
+/** The dictionary of a language, and the words it expects after others. */
+function words(language, folder) {
+	const from = (...file) => feature('dictionary/catalog', ...file);
+	const to = (name) => path.join(ASSETS, 'words', name);
+	fs.copyFileSync(from('common/dictionaries', `${language}.txt`), to(`${language}.txt`));
+	fs.copyFileSync(from('languages', folder, 'context.txt'), to(`${language}-context.txt`));
 }
 
-/** The rules of the shared correction: its costs and the letters it knows. */
-function correction() {
-	const from = (name) => read(feature('dictionary/catalog/common', name));
-	fs.writeFileSync(
-		path.join(ASSETS, 'words', 'correction.json'),
-		JSON.stringify(parse(from('constants.toml')).correction)
-	);
-	fs.writeFileSync(path.join(ASSETS, 'words', 'charset.txt'), from('charset.txt'));
+/** The letters a word may hold, and the numbers the engine decides with. */
+function rules() {
+	for (const file of ['common/charset.txt', 'languages/context.toml'])
+		fs.copyFileSync(
+			feature('dictionary/catalog', file),
+			path.join(ASSETS, 'words', path.basename(file))
+		);
 }
 
 /** The corpora the layouts are measured on, by language. */
@@ -204,8 +193,9 @@ function scores() {
 fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
-for (const language of ['fr', 'en']) words(language);
-correction();
+words('fr', 'french');
+words('en', 'english');
+rules();
 scores();
 for (const file of ['emoji.txt', 'families.json'])
 	fs.copyFileSync(path.join(ANDROID, 'data', file), path.join(ASSETS, file));
