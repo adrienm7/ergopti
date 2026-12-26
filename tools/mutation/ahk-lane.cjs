@@ -187,14 +187,22 @@ class AhkLane {
 
 	/**
 	 * The runs of a mutant judged alone, and how many tests they leave out. A quick
-	 * look runs the likeliest tests only once a batch gave it every test that enters
-	 * its code, and leaves out those that only load beside it.
+	 * look keeps, once the batches gave it every test they can, to its likeliest tests
+	 * and to those no batch could ask, and leaves out those that only load beside it.
 	 */
 	stages(mutant) {
 		const [near, beside] = this.reaching(mutant);
 		if (!this.quick) return { stages: [near, beside].flatMap(stagesOf), left: 0 };
-		const stages = this.batches.met.has(mutant) ? [this.batches.likeliest(mutant)] : stagesOf(near);
-		return { stages, left: beside.length };
+		if (!this.batches.met.has(mutant)) return { stages: stagesOf(near), left: beside.length };
+		const doubts = this.batches.doubts(mutant);
+		this.batches.fitness.count(mutant, doubts);
+		// A test that fails alone without any mutant is not asked again.
+		const useful = doubts.filter((test) => !this.told.has(test));
+		const stages = [this.batches.likeliest(mutant), ...stagesOf(useful)];
+		return {
+			stages: stages.filter((stage) => stage.length > 0),
+			left: beside.length + doubts.length - useful.length
+		};
 	}
 
 	/**
@@ -248,6 +256,7 @@ class AhkLane {
 	}
 
 	dispose() {
+		this.batches.fitness.summary().forEach((line) => console.log(line));
 		this.session.dispose();
 	}
 }
