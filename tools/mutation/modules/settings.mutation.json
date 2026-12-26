@@ -1440,6 +1440,188 @@
 			"original": "Logger.error(LOG, \"Onboarding refused candidate cleanup; exact owners retained: %s.\",\n\t\t\t\t\ttostring(delete_err))",
 			"replacement": "do end",
 			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "if type(target) ~= \"string\" or target == \"\" or target:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "records[record] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The records table is only walked with pairs and next on its keys and cleared with nil, so storing false instead of true changes nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "for _, path in ipairs({ executable or false, worker or false }) do",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A missing path becomes false or true, both non-strings that fail the same assert with the same fixed message."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The surviving occurrence is the NUL search start index, and position 1 is already known to be a slash, so starting at 2 finds the same NUL bytes."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "record.active = false",
+			"original": "record.active = false",
+			"replacement": "do end",
+			"reason": "shutdown sets stopping before this line and current() then answers false without reading record.active, which cancel() also clears just after."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "record.active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "shutdown sets stopping before this line and current() then answers false without reading record.active, which cancel() also clears just after."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
+			"source": "or argv[1]:find(\"\\0\", 1, true) or type(argv[2]) ~= \"string\" or not argv[2]:match(\"^[1-9]%d*$\") then return 64 end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
+			"source": "if not timeout or timeout == math.huge or timeout % 1 ~= 0 then return 64 end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "argv[2] already matches a positive integer pattern so tonumber is never nil, and the only refused value, infinity, makes both remaining clauses true (inf % 1 is NaN)."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index > 2 then return 64 end",
+			"original": "2",
+			"replacement": "3",
+			"reason": "#argv == 2 has already been required, which is impossible when argv[3] is non-nil, so index 3 can never reach this loop."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/cloner.lua",
+			"source": "local folder = require(\"core.fs.engine.native_path\").dirname(real) or \"/\"",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "dirname only returns nil for a resolved program of / or a bare name, where the fallback changes test -e from //marker to /marker, the same file on Linux."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/cloner.lua",
+			"source": "if item == \"\" then return nil, nil, item end",
+			"original": "nil, nil, item",
+			"replacement": "nil",
+			"reason": "An empty item becomes nil instead of the empty string, and both the summary line and cloner_core.plan treat nil and empty identically."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/cloner.lua",
+			"source": "if item:find(\"://\", 1, true) or item:match(\"^msteams:/l/\") or item:match(\"^msteams:/calendar\") then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The :// needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/cloner_core.lua",
+			"source": "line = line:gsub(\"\\r$\", \"\")",
+			"original": "line = line:gsub(\"\\r$\", \"\")",
+			"replacement": "do end",
+			"reason": "Every header and key pattern ends with %s*$, which already discards a trailing carriage return, and the comment test only looks at the start of the line."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/cloner_core.lua",
+			"source": "line = line:gsub(\"\\r$\", \"\")",
+			"original": "\"\\r$\"",
+			"replacement": "\"\"",
+			"reason": "Every header and key pattern ends with %s*$, which already discards a trailing carriage return, and the comment test only looks at the start of the line."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/cloner_core.lua",
+			"source": "for _, word in ipairs({ program, words[1] or \"\" }) do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The placeholder for a missing first argument only gets compared with the application's own names, and neither the empty string nor mutated matches any."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/cloner_core.lua",
+			"source": "local name = (NativePath.basename(word) or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback name for a word without a basename only gets compared with the application's own names, and neither the empty string nor mutated matches any."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/dialogs.lua",
+			"source": "local output = pipe:read(\"*a\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty string nor mutated contains the status receipt, so a failed pipe read yields the same nil status and the same dialog error."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/dialogs.lua",
+			"source": "return body or \"\", tonumber(status)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The body is only missing when the status is also nil, and the caller then raises on the status without ever reading the output."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/strings.lua",
+			"source": "if value == nil then return \"{\" .. index .. \"}\" end",
+			"original": "\"{\" .. index .. \"}\"",
+			"replacement": "nil",
+			"reason": "A gsub callback returning nil keeps the matched text, which is exactly the brace placeholder the original returns."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/ui/chooser.lua",
+			"source": "local called, resolved, status = false, nil, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "If the resolver is not a function, called becomes true but status stays nil, so the selection is refused with the same notice and message."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/ui/desktop_application_resolution_worker.lua",
+			"source": "if not root then os.exit(69) end",
+			"original": "not root",
+			"replacement": "false",
+			"reason": "Without a root, concatenating nil inside the following pcall fails and the worker still exits 69 with no other effect."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/ui/desktop_application_resolution_worker.lua",
+			"source": "if not root then os.exit(69) end",
+			"original": "os.exit(69)",
+			"replacement": "do end",
+			"reason": "Without a root, concatenating nil inside the following pcall fails and the worker still exits 69 with no other effect."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/ui/desktop_application_resolution_worker.lua",
+			"source": "if type(id) ~= \"string\" or id == \"\" or id:find(\"\\0\", 1, true) then os.exit(2) end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/ui/desktop_application_resolution_worker.lua",
+			"source": "if not ok then os.exit(69) end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "When require fails, ffi is the error string whose cdef field is nil, so the protected cdef call fails and the worker still exits 69."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/ui/desktop_application_resolution_worker.lua",
+			"source": "if not ok then os.exit(69) end",
+			"original": "os.exit(69)",
+			"replacement": "do end",
+			"reason": "When require fails, ffi is the error string whose cdef field is nil, so the protected cdef call fails and the worker still exits 69."
 		}
 	]
 }
