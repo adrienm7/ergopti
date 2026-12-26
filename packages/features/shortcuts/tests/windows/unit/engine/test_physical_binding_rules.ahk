@@ -125,13 +125,18 @@ Test("physical binding: nothing follows while delivery is unqualified", () => _P
 _PBR_Live(State) {
 	global KeyboardShortcutAssignments
 	Saved := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
+	static Code := 0x190
+	Scan := Format("SC{:03X}", ++Code)
 	Slot := "physical_ctrl_alt_shift_super_KeyQ"
+	Model := PhysicalSlots(Map("schema_version", 1, "forms", [], "keys",
+		Map("KeyQ", Map("kind", "key", "ahk", Scan))))
 	try {
 		KeyboardShortcutAssignments := unset
-		AssertEqual(0, PhysicalShortcutDelivery.BindAll(Map("available", () => true)), "nothing is loaded yet")
+		AssertEqual(0, PhysicalShortcutDelivery.BindAll(Map("available", () => true, "model", Model)),
+			"nothing is loaded yet")
 		KeyboardShortcutAssignments := Map(Slot, "copy")
-		AssertEqual(1, PhysicalShortcutDelivery.BindAll(Map("available", () => true)))
-		Spec := "^!+#SC010"
+		AssertEqual(1, PhysicalShortcutDelivery.BindAll(Map("available", () => true, "model", Model)))
+		Spec := "^!+#" . Scan
 		AssertTrue(PhysicalShortcutDelivery.Handles.Has(Spec))
 		AssertTrue(HotkeyRegistrarUnbind(PhysicalShortcutDelivery.Handles[Spec]))
 	} finally KeyboardShortcutAssignments := IsSet(Saved) ? Saved : unset

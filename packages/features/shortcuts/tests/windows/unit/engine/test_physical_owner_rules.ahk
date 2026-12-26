@@ -124,16 +124,34 @@ _POR_Probe(Lines) {
 }
 Test("physical owner: every AutoHotkey variant of the key is probed", () => _POR_Run(_POR_Probe))
 
+; A scan code bound by no other test nor by an earlier run of this one: a native
+; variant outlives its hotkey.
+_POR_SpareScan() {
+	static Code := 0x170
+	return Format("SC{:03X}", ++Code)
+}
+
+; A registry holding Q on the given scan code.
+_POR_Model(Scan) {
+	return PhysicalSlots(Map("schema_version", 1, "forms", [], "keys",
+		Map("KeyQ", Map("kind", "key", "ahk", Scan))))
+}
+
 ; Without ports the owner reads the live assignments, tap keys and native hotkeys.
 _POR_Live(*) {
 	global KeyboardShortcutAssignments, TapKeyAssignments, TAP_KEY_ORDER
 	SavedKeyboard := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
 	SavedTaps := TapKeyAssignments
-	Name := "^!+#SC071"
+	Scan := _POR_SpareScan()
+	Name := "^!+#" . Scan
 	try {
 		KeyboardShortcutAssignments := unset
 		AssertEqual(true, PhysicalShortcutCollisions(Map("registrar", () => [], "probe", (*) => false))
 			.Call([_POR_Row("physical_ctrl_KeyQ")]), "no assignment is loaded yet")
+		Probed := []
+		PhysicalShortcutCollisions(Map("probe", (Variant) => (Probed.Push(Variant), false)))
+			.Call([_POR_Row("physical_ctrl_KeyQ")])
+		AssertEqual("^SC010", Probed[1], "the shared registry by default")
 		KeyboardShortcutAssignments := Map("physical_ctrl_Nope", "copy")
 		AssertEqual("source_changed", PhysicalShortcutCollisions().Call([_POR_Row("physical_ctrl_KeyQ")]),
 			"the live keyboard assignments are read")
@@ -144,10 +162,7 @@ _POR_Live(*) {
 		AssertEqual("collision", Owner.Call([_POR_Row("physical_none_" . Code)]), "the live tap key")
 		TapKeyAssignments := Map(TAP_KEY_ORDER[1], "none")
 		AssertEqual(true, Owner.Call([_POR_Row("physical_none_" . Code)]), "an unassigned tap key is free")
-		; A scan code no other test binds, so only this case decides.
-		Spare := PhysicalSlots(Map("schema_version", 1, "forms", [], "keys",
-			Map("KeyQ", Map("kind", "key", "ahk", "SC071"))))
-		Live := PhysicalShortcutCollisions(Map("model", Spare))
+		Live := PhysicalShortcutCollisions(Map("model", _POR_Model(Scan)))
 		Rows := [_POR_Row("physical_ctrl_alt_shift_super_KeyQ")]
 		AssertEqual(true, Live.Call(Rows), "nothing live holds it")
 		Hotkey(Name, (*) => 0, "On")
