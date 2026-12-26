@@ -545,6 +545,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-android-app.cjs"],
 			"repro": "npm run test:android-app"
+		},
+		{
+			"id": "finished-branches",
+			"ordinal": 1134,
+			"name": "a remote branch is removed only when dev holds its work and a day has passed",
+			"cmd": "node",
+			"args": ["tools/test/test-finished-branches.cjs"],
+			"repro": "node tools/test/test-finished-branches.cjs"
 		}
 	]
 }

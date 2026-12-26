@@ -1807,7 +1807,7 @@
 		},
 		{
 			"id": "menu-parent-source-candidates",
-			"ordinal": 1134,
+			"ordinal": 1135,
 			"name": "Menu parent gate: the altered texts it hands its readers, and the refusals it accepts",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-parent-source-candidates.cjs"],
@@ -1815,7 +1815,7 @@
 		},
 		{
 			"id": "menu-declaration-edges",
-			"ordinal": 1135,
+			"ordinal": 1136,
 			"name": "Menu declarations: values that only just break a rule",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-declaration-edges.cjs"],
@@ -1823,7 +1823,7 @@
 		},
 		{
 			"id": "menu-construction-reader-edges",
-			"ordinal": 1136,
+			"ordinal": 1137,
 			"name": "Windows construction reader: moved, hidden and imitated definitions",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-construction-reader-edges.cjs"],
@@ -1831,7 +1831,7 @@
 		},
 		{
 			"id": "menu-delegation-edges",
-			"ordinal": 1137,
+			"ordinal": 1138,
 			"name": "Shared menu delegation: what only looks like a binding, a call or a wiring",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-delegation-edges.cjs"],
@@ -1839,7 +1839,7 @@
 		},
 		{
 			"id": "menu-selected-group",
-			"ordinal": 1138,
+			"ordinal": 1139,
 			"name": "Selected group proof: built, handed on and consumed once, in order",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-selected-group.cjs"],
@@ -1847,7 +1847,7 @@
 		},
 		{
 			"id": "menu-reader-memory",
-			"ordinal": 1139,
+			"ordinal": 1140,
 			"name": "Menu publication readers remember 64 MiB of source and no more",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-reader-memory.cjs"],
@@ -1855,7 +1855,7 @@
 		},
 		{
 			"id": "tools-ci-repository-labels",
-			"ordinal": 1140,
+			"ordinal": 1141,
 			"name": "the Labels workflow command creates, corrects and puts the labels it says, and refuses the rest",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-repository-labels.cjs"],
@@ -1863,7 +1863,7 @@
 		},
 		{
 			"id": "tools-ci-common-lot-scope",
-			"ordinal": 1141,
+			"ordinal": 1142,
 			"name": "each Common lot runs what its changed files call for, and a lot job refuses a foreign scope",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-common-lot-scope.cjs"],
@@ -1871,7 +1871,7 @@
 		},
 		{
 			"id": "tools-ci-ci-bounded-readers",
-			"ordinal": 1143,
+			"ordinal": 1144,
 			"name": "the pipeline reads a small file whole or not at all, and names the macOS Unit cells from well formed groups",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-bounded-readers.cjs"],
@@ -1879,7 +1879,7 @@
 		},
 		{
 			"id": "tools-ci-ci-manual-lanes",
-			"ordinal": 1145,
+			"ordinal": 1146,
 			"name": "a manual CI run selects its operating systems and its verdict refuses any gap",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-manual-lanes.cjs"],
@@ -1887,7 +1887,7 @@
 		},
 		{
 			"id": "tools-ci-ci-job-ledger",
-			"ordinal": 1147,
+			"ordinal": 1148,
 			"name": "a part of a narrowed run is proved or condemned only by the past run that did it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-job-ledger.cjs"],
@@ -1895,7 +1895,7 @@
 		},
 		{
 			"id": "tools-ci-ci-part-decisions",
-			"ordinal": 1149,
+			"ordinal": 1150,
 			"name": "each part of a narrowed run is left out only on its own proof and the changes since",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-part-decisions.cjs"],
@@ -1903,7 +1903,7 @@
 		},
 		{
 			"id": "tools-ci-ci-linux-install-matrix",
-			"ordinal": 1151,
+			"ordinal": 1152,
 			"name": "the Linux install map chooses its lots and containers and refuses a malformed map",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-linux-install-matrix.cjs"],
@@ -1911,7 +1911,7 @@
 		},
 		{
 			"id": "tools-ci-github-api-limits",
-			"ordinal": 1153,
+			"ordinal": 1154,
 			"name": "the CI GitHub reader keeps its pauses, its request and its size limit",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-github-api-read-limits.cjs"],
@@ -1919,7 +1919,7 @@
 		},
 		{
 			"id": "tools-ci-ci-unit-admission",
-			"ordinal": 1155,
+			"ordinal": 1156,
 			"name": "the Common verdict counts each lot only as its one successful job and writer step",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-unit-admission.cjs"],
@@ -1927,7 +1927,7 @@
 		},
 		{
 			"id": "tools-ci-ci-unit-admission-command",
-			"ordinal": 1157,
+			"ordinal": 1158,
 			"name": "the Common verdict command prints what it received and fails with its reason",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-unit-admission-command.cjs"],
@@ -1935,7 +1935,7 @@
 		},
 		{
 			"id": "tools-ci-ci-feature-matrix-command",
-			"ordinal": 1159,
+			"ordinal": 1160,
 			"name": "the Common plan and each lot job receive exactly what they run",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-feature-matrix-command.cjs"],
@@ -1943,7 +1943,7 @@
 		},
 		{
 			"id": "tools-ci-ci-stable-signing-publication",
-			"ordinal": 1161,
+			"ordinal": 1162,
 			"name": "an unsigned stable exe is published only with its receipt, and every other case is refused",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-stable-signing-publication.cjs"],
@@ -1951,7 +1951,7 @@
 		},
 		{
 			"id": "tools-ci-ci-advisories",
-			"ordinal": 1163,
+			"ordinal": 1164,
 			"name": "the daily advisory check reads every pin and fails on an answer it cannot trust",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-advisories.cjs"],
@@ -1959,7 +1959,7 @@
 		},
 		{
 			"id": "tools-ci-ci-rerun-limits",
-			"ordinal": 1165,
+			"ordinal": 1166,
 			"name": "the wait for never started jobs keeps its limits, says why and asks GitHub for the re-run",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-rerun-limits.cjs"],
@@ -1967,7 +1967,7 @@
 		},
 		{
 			"id": "tools-ci-ci-changesets-command",
-			"ordinal": 1167,
+			"ordinal": 1168,
 			"name": "the changeset command reads the repository and refuses a change no changeset tells",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-changesets-command.cjs"],
@@ -1975,7 +1975,7 @@
 		},
 		{
 			"id": "tools-ci-ci-av-surface-limits",
-			"ordinal": 1169,
+			"ordinal": 1170,
 			"name": "the antivirus surface gate knows each executable header, refuses a malformed policy and reads the Linux bundle",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-av-surface-limits.cjs"],
@@ -1983,7 +1983,7 @@
 		},
 		{
 			"id": "tools-ci-ci-playwright-command",
-			"ordinal": 1170,
+			"ordinal": 1171,
 			"name": "the browser preparation command runs what it says, waits what it says and refuses before any process",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-playwright-command.cjs"],
@@ -1991,7 +1991,7 @@
 		},
 		{
 			"id": "tools-ci-ci-download-policy",
-			"ordinal": 1171,
+			"ordinal": 1172,
 			"name": "the download gate refuses a malformed policy, names each violation and fails its command on them",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-download-policy.cjs"],
@@ -1999,7 +1999,7 @@
 		},
 		{
 			"id": "tools-ci-ci-pack-package",
-			"ordinal": 1172,
+			"ordinal": 1173,
 			"name": "packing gives an installer exactly what its users load and refuses what it cannot pack",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-pack-package.cjs"],
@@ -2007,7 +2007,7 @@
 		},
 		{
 			"id": "tools-ci-ci-ollama-reuse-command",
-			"ordinal": 1173,
+			"ordinal": 1174,
 			"name": "the macOS build installs, writes and says exactly which managed Ollama inputs it uses",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-ollama-reuse-command.cjs"],
@@ -2015,7 +2015,7 @@
 		},
 		{
 			"id": "tools-ci-ci-ollama-handoff-command",
-			"ordinal": 1174,
+			"ordinal": 1175,
 			"name": "the managed Ollama handoff commands download, admit and refuse exactly what they say",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-ollama-handoff-command.cjs"],
@@ -2023,7 +2023,7 @@
 		},
 		{
 			"id": "tools-ci-ci-macos-stage-command",
-			"ordinal": 1175,
+			"ordinal": 1176,
 			"name": "each macOS stage command writes exactly what the next job reads",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-macos-stage-command.cjs"],
@@ -2031,7 +2031,7 @@
 		},
 		{
 			"id": "tools-ci-ci-macos-stage-refusals",
-			"ordinal": 1176,
+			"ordinal": 1177,
 			"name": "every foreign or altered input of the macOS stage receipts is refused with its reason",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-macos-stage-refusals.cjs"],
@@ -2039,7 +2039,7 @@
 		},
 		{
 			"id": "tools-ci-ci-exe-av-limits",
-			"ordinal": 1177,
+			"ordinal": 1178,
 			"name": "Executable surface refusals and command",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-exe-av-limits.cjs"],
@@ -2047,7 +2047,7 @@
 		},
 		{
 			"id": "tools-ci-ci-rename-drill-command",
-			"ordinal": 1178,
+			"ordinal": 1179,
 			"name": "Rename drill command chain",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-rename-drill-command.cjs"],
@@ -2055,7 +2055,7 @@
 		},
 		{
 			"id": "tools-ci-ci-run-timing",
-			"ordinal": 1179,
+			"ordinal": 1180,
 			"name": "CI run timing report and command",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-run-timing.cjs"],
@@ -2063,7 +2063,7 @@
 		},
 		{
 			"id": "tools-ci-ci-windows-test-replay",
-			"ordinal": 1180,
+			"ordinal": 1181,
 			"name": "Windows test replay selection, receipts and whole replay",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-windows-test-replay.cjs"],
@@ -2071,7 +2071,7 @@
 		},
 		{
 			"id": "tools-ci-ci-windows-test-replay-refusals",
-			"ordinal": 1181,
+			"ordinal": 1182,
 			"name": "Windows test replay refusals and written receipts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-windows-test-replay-refusals.cjs"],
@@ -2079,7 +2079,7 @@
 		},
 		{
 			"id": "tools-ci-ci-change-impact-limits",
-			"ordinal": 1182,
+			"ordinal": 1183,
 			"name": "Change impact boundaries of folders, named tools and site reads",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-change-impact-limits.cjs"],
@@ -2087,7 +2087,7 @@
 		},
 		{
 			"id": "tools-ci-ci-clock-evidence-command",
-			"ordinal": 1183,
+			"ordinal": 1184,
 			"name": "CI clock evidence command",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-clock-evidence-command.cjs"],
@@ -2095,7 +2095,7 @@
 		},
 		{
 			"id": "tools-ci-ci-clock-evidence-source",
-			"ordinal": 1184,
+			"ordinal": 1185,
 			"name": "CI clock evidence source receipt",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-clock-evidence-source.cjs"],
@@ -2103,7 +2103,7 @@
 		},
 		{
 			"id": "tools-ci-ci-clock-evidence-payload",
-			"ordinal": 1185,
+			"ordinal": 1186,
 			"name": "CI clock evidence payload",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-clock-evidence-payload.cjs"],
@@ -2111,7 +2111,7 @@
 		},
 		{
 			"id": "tools-ci-ci-clock-evidence-facts",
-			"ordinal": 1186,
+			"ordinal": 1187,
 			"name": "CI clock evidence observations",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-clock-evidence-facts.cjs"],
@@ -2119,7 +2119,7 @@
 		},
 		{
 			"id": "tools-ci-ci-clock-evidence-bytes",
-			"ordinal": 1187,
+			"ordinal": 1188,
 			"name": "CI clock evidence byte receiving",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-clock-evidence-bytes.cjs"],
@@ -2127,7 +2127,7 @@
 		},
 		{
 			"id": "tools-ci-ci-change-impact-reading",
-			"ordinal": 1188,
+			"ordinal": 1189,
 			"name": "CI change impact checkout edges",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-change-impact-reading.cjs"],
@@ -2135,7 +2135,7 @@
 		},
 		{
 			"id": "tools-ci-ci-change-impact-outputs",
-			"ordinal": 1189,
+			"ordinal": 1190,
 			"name": "CI change impact rule edges and run messages",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-change-impact-outputs.cjs"],
@@ -2143,7 +2143,7 @@
 		},
 		{
 			"id": "literal-inventory-scan",
-			"ordinal": 1190,
+			"ordinal": 1191,
 			"name": "the shared literal inventory lists each hand-typed value and Lua twin, and writes its appendices",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-literal-inventory-scan.cjs"],
@@ -2151,7 +2151,7 @@
 		},
 		{
 			"id": "literal-inventory-report",
-			"ordinal": 1191,
+			"ordinal": 1192,
 			"name": "the shared literal inventory prints its counts, writes its appendices and lists the gates",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-literal-inventory-report.cjs"],
@@ -2159,7 +2159,7 @@
 		},
 		{
 			"id": "keystats-sql-extraction",
-			"ordinal": 1192,
+			"ordinal": 1193,
 			"name": "the keystats SQL census reads each statement out of Lua and AutoHotkey sources",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keystats-sql-extraction.cjs"],
@@ -2167,7 +2167,7 @@
 		},
 		{
 			"id": "keystats-sql-report",
-			"ordinal": 1193,
+			"ordinal": 1194,
 			"name": "the keystats SQL census lists planted driver trees and prints its report",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keystats-sql-report.cjs"],
@@ -2175,7 +2175,7 @@
 		},
 		{
 			"id": "product-name-rules",
-			"ordinal": 1194,
+			"ordinal": 1195,
 			"name": "the product name inventory reads its rules and classifies an occurrence",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-product-name-rules.cjs"],
@@ -2183,7 +2183,7 @@
 		},
 		{
 			"id": "product-name-command",
-			"ordinal": 1195,
+			"ordinal": 1196,
 			"name": "the product name inventory answers each command line on a planted checkout",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-product-name-command.cjs"],
@@ -2191,7 +2191,7 @@
 		},
 		{
 			"id": "audit-workflow-reports",
-			"ordinal": 1196,
+			"ordinal": 1197,
 			"name": "the audit workflow accepts only a well-formed command line and report",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-audit-workflow-reports.cjs"],
@@ -2199,7 +2199,7 @@
 		},
 		{
 			"id": "audit-workflow-worktrees",
-			"ordinal": 1197,
+			"ordinal": 1198,
 			"name": "the audit workflow judges the fix worktree, its commits and their status",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-audit-workflow-worktrees.cjs"],
@@ -2207,7 +2207,7 @@
 		},
 		{
 			"id": "accent-gap-census",
-			"ordinal": 1198,
+			"ordinal": 1199,
 			"name": "the accent gap census proposes the frequent words no rule corrects and says why it skips the others",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-accent-gap-census.cjs"],
@@ -2215,7 +2215,7 @@
 		},
 		{
 			"id": "log-vocabulary-census",
-			"ordinal": 1199,
+			"ordinal": 1200,
 			"name": "the log vocabulary census counts each hand-typed value per driver and refuses what it cannot place",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-log-vocabulary-census.cjs"],
@@ -2223,7 +2223,7 @@
 		},
 		{
 			"id": "parity-census",
-			"ordinal": 1200,
+			"ordinal": 1201,
 			"name": "the parity census says which campaigns cover each area and how far it drifted since",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-parity-census.cjs"],
@@ -2231,7 +2231,7 @@
 		},
 		{
 			"id": "mutation-shell",
-			"ordinal": 1201,
+			"ordinal": 1202,
 			"name": "the shell mutation lane keeps a mutated installer off the machine and counts only the checks that run it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-mutation-shell.cjs"],
