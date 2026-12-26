@@ -10,4 +10,5 @@ return {
 	"tests.unit.gestures.engine.actions.test_session_media_commands",
 	"tests.unit.gestures.engine.actions.test_brightness_receipts",
 	"tests.unit.gestures.engine.actions.test_pointer_and_zone_actions",
+	"tests.unit.gestures.engine.actions.test_desktop_state_answers",
 }
