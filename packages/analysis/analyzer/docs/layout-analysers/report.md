@@ -355,7 +355,7 @@ a recommendation in section 10.
 The Studio shows each analyser's own score beside Ergopti's
 (packages/analysis/analyzer/docs/analyser-scores.md, `analyser_scores.js`). Each was checked
 against the real tool, run locally on our texts (`node
-tools/dev/verify-analyser-scores.cjs`, maintainer tool; the texts are the
+tools/dev/measure/verify-analyser-scores.cjs`, maintainer tool; the texts are the
 shippable ones of `static/corpus`: _Alice_, _Sherlock Holmes_, 20 English
 Wikipedia articles, the Python source of rich, _Germinal_; no third-party
 corpus is stored). A gap is ours minus the tool's, in the tool's own unit;

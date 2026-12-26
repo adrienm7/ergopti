@@ -34,6 +34,7 @@ const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
 function validate(catalog) {
 	for (const name of [
 		'format_version',
+		'ledger_version',
 		'idle_cut_ms',
 		'max_events',
 		'max_events_json_bytes_per_keystroke'
@@ -72,7 +73,8 @@ function lua() {
 	return (
 		`--- _shared/metrics/engine/journal/row_format_data.lua\n\n--- ${NOTICE}\n` +
 		`--- Source: _shared/metrics/data/ledger_rows.json.\n` +
-		`return {\n\tformat_version = ${data.format_version},\n\tidle_cut_ms = ${data.idle_cut_ms},\n` +
+		`return {\n\tformat_version = ${data.format_version},\n\tledger_version = ${data.ledger_version},\n` +
+		`\tidle_cut_ms = ${data.idle_cut_ms},\n` +
 		`\tmax_events = ${data.max_events},\n` +
 		`\tmax_events_json_bytes_per_keystroke = ${data.max_events_json_bytes_per_keystroke},\n` +
 		`\tboundary_markers = {\n${markers}\n\t},\n\tcontrol_tokens = {\n${controls}\n\t},\n` +
@@ -89,6 +91,7 @@ function ahk() {
 		`\uFEFF; windows/_generated/ledger_rows.ahk\n\n; ${NOTICE}\n` +
 		`; Source: _shared/metrics/data/ledger_rows.json.\n\n` +
 		`global LEDGER_ROW_FORMAT_VERSION := ${data.format_version}\n` +
+		`global LEDGER_VERSION := ${data.ledger_version}\n` +
 		`global LEDGER_ROW_IDLE_CUT_MS := ${data.idle_cut_ms}\n` +
 		`global LEDGER_ROW_MAX_EVENTS := ${data.max_events}\n` +
 		`global LEDGER_ROW_MAX_EVENTS_JSON_BYTES := ${data.max_events_json_bytes_per_keystroke}\n\n` +

@@ -95,7 +95,7 @@ const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-nam
 /** The package's code folder, written {src} in move.json. */
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
-const MOUNT_BASELINE = 'hex-literal-baseline.json';
+const MOUNT_BASELINE = 'baselines/hex-literal-baseline.json';
 /** The issue form a contributor names a module in. */
 const CONTRIBUTOR_FORM = Object.freeze(['ISSUE_TEMPLATE', 'contributor_task.yml']);
 /** The register of versioned formats, the shapes recorded for it and its gate. */

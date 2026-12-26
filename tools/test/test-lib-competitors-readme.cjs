@@ -89,7 +89,7 @@ assert.deepEqual(english.slice(facts), [
 	'  - Taken: Its menu (branch menu:two)',
 	'  - Deliberate difference: Opens on a key.',
 	'  - Read in English.',
-	`- **[Bare](${URL_OF})**, compared with Bare 1 on 2026-12-21 (web; licence not stated).`
+	`- **[Bare](${URL_OF})**, compared with Bare 1 on 2026-12-21 (web; license not stated).`
 ]);
 
 const other = lines({

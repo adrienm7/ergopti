@@ -6,7 +6,7 @@ The launch diagnostics seed and inspect the folders the packaged application
 writes: the logs folder, the configuration folder and the paths.toml beside
 them. Spelling those paths here would drift the day a folder moves, so each
 one comes from _shared/core/fs/data/paths/app_dirs.toml, like the drivers'
-generated files and tools/dev/field-report-paths.py.
+generated files and tools/dev/field-report/field-report-paths.py.
 """
 
 import json

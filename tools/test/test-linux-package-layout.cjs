@@ -375,7 +375,7 @@ let desktopEntriesFound = 0;
 for (const rel of EXPLICIT_TRAY_DESKTOP_SOURCES) {
 	const src = read(rel);
 	for (const match of src.matchAll(
-		/(?:^Exec=|desktop-entry --exec |exec: ')(?<command>"?ergopti[^"'\n]*)/gm
+		new RegExp(`(?:^Exec=|desktop-entry --exec |exec: ')(?<command>"?${COMMAND}[^"'\\n]*)`, 'gm')
 	)) {
 		desktopEntriesFound++;
 		if (!/\s--tray(?:\s|$)/.test(match.groups.command)) {

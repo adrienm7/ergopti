@@ -11,11 +11,11 @@ driver's field run, gathers the logs and pushes one report. The report
 decides the open « To confirm » lines of `TODO-tests-<os>.md`, each tagged
 `<!-- field-point: <id> -->`.
 
-| OS      | Collector                                                         | Coverage map                                                          |
-| ------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Windows | `tools/dev/collect-windows-field-report.ps1`                      | `apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json` |
-| macOS   | `bash tools/dev/collect-macos-field-report.sh --installed --push` | `apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json`   |
-| Linux   | `tools/dev/collect-linux-field-report.sh`                         | `apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json`   |
+| OS      | Collector                                                                      | Coverage map                                                          |
+| ------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Windows | `tools/dev/field-report/collect-windows-field-report.ps1`                      | `apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json` |
+| macOS   | `bash tools/dev/field-report/collect-macos-field-report.sh --installed --push` | `apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json`   |
+| Linux   | `tools/dev/field-report/collect-linux-field-report.sh`                         | `apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json`   |
 
 Per-OS detail: `docs/tooling/windows-field-report-coverage.md`,
 `docs/tooling/macos-field-report-coverage.md` (with the verdict legend) and
@@ -49,7 +49,7 @@ docs/field-reports/ there (the folder exists only on field branches). Fetch that
 
 - Date every event from the line's own timestamp: a log file's name records
   when the driver started, not when the entry was written.
-- The report is already scrubbed (`tools/dev/field-report-redact.py`); never
+- The report is already scrubbed (`tools/dev/field-report/field-report-redact.py`); never
   copy a personal path, name or address out of it anyway.
 - Absence is a claim too: say where you looked before saying a line is not
   there (skill `adversarial-audit`, "The evidence rule").

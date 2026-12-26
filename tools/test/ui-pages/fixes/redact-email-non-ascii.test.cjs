@@ -27,7 +27,7 @@ const FIELD_REDACTOR = path.resolve(
 	__dirname,
 	'../../../..',
 	repoPaths.rel('tools'),
-	'dev/field-report-redact.py'
+	'dev/field-report/field-report-redact.py'
 );
 const ADDRESSES = ['josé', 'zoé.durand', 'élodie', 'jos\u0065\u0301', '李雷', '😀'].map(
 	(local) => `${local}@example.com`

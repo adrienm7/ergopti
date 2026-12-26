@@ -1,0 +1,15 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"{ergoptia.windows}/menu/**/*.ahk",
+				"{ergoptia.windows}/tray/**/*.ahk",
+				"{clipboard.package}/src/windows/**/*.ahk"
+			],
+			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+		}
+	],
+	"equivalents": []
+}

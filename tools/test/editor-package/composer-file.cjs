@@ -131,10 +131,10 @@ const SELECTORS = [
 	['alt', 'anyOption command anyShift? caps?']
 ];
 
-// The composer still signs its files with the application's last former name.
-const FORMER_APP = products.manifest.products.app.former
-	.filter((entry) => !entry.folder_only)
-	.at(-1).file_stem;
+// The composer signs its files with the application's first name, whatever it is now.
+const FORMER_APP = products.manifest.products.app.former.find(
+	(entry) => !entry.folder_only
+).file_stem;
 
 {
 	const empty = Object.fromEntries(SELECTORS.map(([id]) => [id, null]));

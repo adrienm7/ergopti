@@ -1514,7 +1514,7 @@ function M.install(ctx)
 			Logger.error(LOG, "%s — last %d line(s) from MLX server stdout (full trace in %s):",
 					prefix, #server_log_buffer, unified_log_file)
 				for _, line in ipairs(server_log_buffer) do
-					if line:match("%S") then Logger.warn(LOG, "  | %s", line) end
+					if line:match("%S") then Logger.warn(LOG, "MLX server: | %s", line) end
 				end
 			end
 

@@ -2,7 +2,7 @@
 type: post
 slug: how-ergopti-scores-a-layout
 locale: fr
-translates: '0c7e46a71fe5'
+translates: 'd6190dfb9e86'
 title: Comment Ergopti note une disposition de clavier
 summary: Ergopti réunit de nombreuses mesures dans un seul score. Chacune ajoute ou retire des points, selon un poids réglable, et certains coûts augmentent avec la pénibilité du mouvement. Une disposition incapable de taper toutes les lettres est classée dernière. Le score devient ensuite une note, où QWERTY vaut 100.
 description: 'Le score des dispositions dans Ergopti : contributions pondérées, barèmes, poids d’accès, dispositions incomplètes et note où QWERTY vaut 100.'

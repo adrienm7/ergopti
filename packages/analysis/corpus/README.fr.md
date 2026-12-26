@@ -8,7 +8,7 @@ Le corpus que compte l’analyse des dispositions : des textes, des listes de fr
 
 ## Rôle
 
-<!-- translates: 8238c7f0b1bf -->
+<!-- translates: f0c099851c68 -->
 
 Toute analyse de disposition compte les données de ce corpus. Le Comparateur, le Studio et
 l’Optimiseur du Lab y puisent, tout comme les bancs d’essai du site et le Lab de l’application.
@@ -27,7 +27,7 @@ la table des chemins publics de `manifest/paths.json`.
 
 ## API publique
 
-<!-- translates: 703a576b78bb -->
+<!-- translates: e7a9d689ef20 -->
 
 Le point d’entrée public est `src/common/index.js`. Il exporte l’emplacement des données, pour que
 personne n’ait à écrire l’arborescence en dur. Ses exports sont `CATALOG_DIR`, `COMMON_DIR`,
@@ -44,7 +44,7 @@ téléchargement : il réécrit un dossier de textes avec les raccourcis d’Erg
 
 ## Données
 
-<!-- translates: b3096cb3278d -->
+<!-- translates: 44470f203045 -->
 
 - `catalog/languages/<language>/original/` : les textes d’une langue (`french`,
   `english`, `german`, `spanish`, `italian`).
@@ -81,7 +81,7 @@ dispositions (`npm run gen`).
 
 ## Comment ajouter…
 
-<!-- translates: c446204430f7 -->
+<!-- translates: c052cabf0283 -->
 
 - Un texte : le placer dans `catalog/languages/<language>/original/` (ou dans
   `catalog/common/code/` pour du code), puis ajouter son entrée à `catalog/common/register.json`

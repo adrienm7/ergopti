@@ -161,7 +161,7 @@ jobs:
         run: |
           $options = @('--reloads=50', '--every=120', '--slow-keys', '--trace', '--no-loss')
           if ('${{ matrix.prepared }}' -eq 'on') { $options += '--prepared' }
-          node tools/dev/bench-ahk-reload.cjs @options
+          node tools/dev/ahk/bench-ahk-reload.cjs @options
 
   windows-live:
     name: 'Windows live checks'

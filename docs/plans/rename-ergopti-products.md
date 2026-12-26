@@ -107,7 +107,7 @@ all are the folder path), `Ergopti+` 26,893 / 3,294, `ErgoptiPlus` 7,608 /
 | TODO files                         |     4 |     65 |                                                                                                                                      |
 | layout registry                    |     9 |     39 | `index.json` (generated), `ergopti_plus*/meta.toml`                                                                                  |
 | agent skills (`.agents`, mirror)   |    20 |     32 | `windows-toolchain/SKILL.md`                                                                                                         |
-| `packages/features/hotstrings-web` |     7 |     12 |                                                                                                                                      |
+| `packages/features/hotstrings/web` |     7 |     12 |                                                                                                                                      |
 | SignPath                           |     1 |      3 | `.signpath/artifact-configuration.xml`                                                                                               |
 
 Distinct technical identifiers (excluding `docs/`): 15 `com.ergoptiplus.*`
@@ -156,7 +156,7 @@ Partial sources already exist and phase 0 builds on them, not beside them:
 - `apps/site/src/web/lib/js/siteNavigation.js` `PRODUCTS` (site names, routes, legacy
   redirects through `LegacyRedirect.svelte`).
 - Ratchets: `tools/test/test-repo-url-single-source.cjs` with
-  `tools/lint/identifier-literal-baseline.json` (18 files, 56 typed copies
+  `tools/lint/baselines/identifier-literal-baseline.json` (18 files, 56 typed copies
   left: AHK, PowerShell, C++, Objective-C, SwiftPM have no generated copy) and
   `tools/test/test-legacy-folder-names.cjs` (old folder spellings).
 

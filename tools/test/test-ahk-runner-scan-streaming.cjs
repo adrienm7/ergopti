@@ -25,17 +25,6 @@ function run(runners, files, { tracked = Object.keys(files), streaming = false }
 	let code = 0;
 	const relative = (file) => path.relative(root, file).replace(/\\/g, '/');
 	const fakeFs = {
-		readdirSync(dir) {
-			const parent = relative(dir) + '/';
-			const entries = new Map();
-			for (const runner of runners) {
-				if (!runner.startsWith(parent)) continue;
-				const tail = runner.slice(parent.length);
-				const name = tail.split('/')[0];
-				entries.set(name, { name, isDirectory: () => tail.includes('/') });
-			}
-			return [...entries.values()];
-		},
 		existsSync(file) {
 			return Object.hasOwn(files, relative(file));
 		},
@@ -67,6 +56,8 @@ function run(runners, files, { tracked = Object.keys(files), streaming = false }
 				require(name) {
 					if (name === 'fs') return fakeFs;
 					if (name === 'path') return path;
+					if (name === '../lib/driver-files.cjs')
+						return { filesUnder: () => runners.map((file) => path.join(root, file)) };
 					if (name === '../lib/git-paths.cjs')
 						return {
 							gitPaths(cwd, args) {
