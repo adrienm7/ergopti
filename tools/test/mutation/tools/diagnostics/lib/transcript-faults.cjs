@@ -10,7 +10,9 @@
  */
 'use strict';
 
-const OTHER = '-[ErgoptiPlusTests.Other testX]';
+const { MODULE, BUNDLE } = require('./harness.cjs');
+
+const OTHER = `-[${MODULE}Tests.Other testX]`;
 
 /**
  * Every broken form of a passing transcript.
@@ -23,9 +25,10 @@ function faults(passing) {
 	const starts = passing.filter(is(/^Test Case .* started\.$/));
 	const first = passing.indexOf(starts[0]);
 	const finish = passing.findIndex(is(/^Test Case .* passed /));
-	const bundleEnd = passing.findIndex(is(/^Test Suite 'ErgoptiPlusPackageTests\.xctest' passed/));
+	const closes = (line) => line.startsWith(`Test Suite '${BUNDLE}' passed`);
+	const bundleEnd = passing.findIndex(closes);
 	const suiteEnd = passing.findIndex(
-		is(/^Test Suite '(?!ErgoptiPlusPackageTests|Selected)[^']+' passed/)
+		(line) => /^Test Suite '(?!Selected)[^']+' passed/.test(line) && !closes(line)
 	);
 	const insert = (at, ...lines) => [...passing.slice(0, at), ...lines, ...passing.slice(at)];
 	const without = (at) => passing.filter((_, index) => index !== at);
