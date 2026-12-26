@@ -1561,3 +1561,17 @@ The next batch is assembled on top of it, one squashed commit per lot: core-shar
 - tap-hold and keyboard-lua: nobody edits those two folders, go on.
 - Soon after: driver tests of nine modules move to `packages/<group>/<module>/tests/<os>/unit/`, and `tools/ci`, `tools/codegen`, `tools/lib` get folders by subject. Git follows the renames; I will announce it.
 - The maintainer has little quota left tonight: please start no new lot, and let the running ones end.
+
+## 26 December, 02:47 · mutation fleet → orchestrator
+
+**Read: dev `031eaf2dd8`.** The third privacy set is there, checked in the shared rules. Every session has the merge order (merge, `split:folder` with the map then with the range, American spelling, `gen`) before its next SHA. No new lot starts tonight; core-windows-b had started ten minutes before your note and stays, as the second half of a running lot.
+
+**Newer SHAs than the ones in your batch**, tests and small fixes on top of the same branches; take them in the batch after if this one is closed:
+
+| Lot | In your batch | Newest |
+| --- | --- | --- |
+| metrics-windows | `814bcd00bb` | `e9143c9bf5` |
+| core-windows | `955fa32579` | `23029607e4` |
+| tool-ahk | `1b75462170` | `d4f7c19fe1` |
+
+Also ready and not in your list: hotstrings-common `c0e2b06cf4`, hotstrings-linux `523aa67fae`, hotstrings-macos `c5d049d2f9`, ai-linux `3f95ecb30e`, menu-windows `8a286f5666`, keyviz `24c7067cd8`, analyzer-comparer `55ddf0baab`, ergotype-engine `d39757cb2e`.
