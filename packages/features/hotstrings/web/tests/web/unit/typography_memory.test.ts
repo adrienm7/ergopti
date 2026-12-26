@@ -320,6 +320,29 @@ describe('a Backspace and the text the engine keeps', () => {
 		expect(engine.typed('"', long, false)?.insert.startsWith('«')).toBe(true);
 	});
 
+	it('keeps the quotation when another character is erased', () => {
+		const { engine } = opened();
+		engine.erased('x');
+		// Still open: the next quote is an inner one.
+		expect(engine.typed('"', long, false)?.insert.startsWith('«')).toBe(false);
+	});
+
+	// Hebrew writes one mark at both ends: erasing or typing it says nothing of
+	// which end it was.
+	it('keeps a quotation whose two marks are the same when one is erased', () => {
+		const engine = new TypographyEngine(DATA, { ...DEFAULTS, language: 'he' });
+		engine.typed('"', '', true);
+		engine.erased('”');
+		expect(engine.typed('"', long.trimEnd(), false)?.insert).toBe('”');
+	});
+
+	it('keeps it when that mark is typed by hand', () => {
+		const engine = new TypographyEngine(DATA, { ...DEFAULTS, language: 'he' });
+		engine.typed('"', '', true);
+		engine.typed('”', long, false);
+		expect(engine.typed('"', long.trimEnd(), false)?.insert).toBe('”');
+	});
+
 	it('does nothing when there is nothing left to erase', () => {
 		const engine = french();
 		engine.erased(null);

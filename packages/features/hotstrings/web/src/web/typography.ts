@@ -187,6 +187,7 @@ export class TypographyEngine {
 			this.state.provisional = null;
 			return null;
 		}
+		// Stryker disable next-line ConditionalExpression: no other edit leaves a provisional quote, and a closing mark it inserts was already noted as typed.
 		if (edit.kind === 'quotes') this.noteQuote(edit.insert);
 		return edit;
 	}
