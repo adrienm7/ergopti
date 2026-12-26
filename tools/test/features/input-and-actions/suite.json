@@ -1187,7 +1187,7 @@
 		{
 			"id": "hotstring-import-hostile-files",
 			"ordinal": 1133,
-			"name": "the shared hotstring import takes nothing hidden from a hostile YAML file",
+			"name": "the shared hotstring import takes nothing hidden from a hostile YAML file and refuses a malformed ZIP",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-hostile-files.cjs"],
 			"repro": "npm run test:hotstring-import-hostile-files"

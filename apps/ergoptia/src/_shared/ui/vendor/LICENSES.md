@@ -17,8 +17,8 @@ Unicode License v3, last. Copyright notices are retained below.
 - js-yaml 4.3.2 (`js-yaml.min.js`, the unmodified `dist/js-yaml.min.js`, the
   YAML reader of the hotstring import): Copyright (C) 2011-2015 by Vitaly
   Puzrin.
-- fflate 0.8.2 (`fflate.umd.js`, the unmodified `umd/index.js`, the ZIP reader
-  of the hotstring import): Copyright (c) 2023 Arjun Barrett.
+- fflate 0.8.3 (`fflate.umd.js`, the unmodified `umd/index.js`, the ZIP reader
+  of the hotstring import): Copyright (c) 2026 Arjun Barrett.
 - Lua 5.3, which fengari implements and whose notice it embeds: Copyright © 1994–2017
   Lua.org, PUC-Rio.
 
