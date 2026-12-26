@@ -11,6 +11,7 @@
  * ==============================================================================
  */
 
+import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -158,4 +159,22 @@ function snapshot(root) {
 	return found;
 }
 
-export { json, manifestOf, put, repository };
+/**
+ * Runs a command that must be refused and proves that nothing changed.
+ * @param {object} repo A repository of this module.
+ * @param {string} script The mover.
+ * @param {string[]} args Its arguments.
+ * @param {RegExp|string} message What stderr says.
+ */
+function assertRefused(repo, script, args, message) {
+	const before = repo.snapshot();
+	const status = repo.status();
+	const run = repo.run(script, args);
+	assert.equal(run.status, 1, run.stdout);
+	if (typeof message === 'string') assert.equal(run.stderr, message);
+	else assert.match(run.stderr, message);
+	assert.deepEqual(repo.snapshot(), before);
+	assert.deepEqual(repo.status(), status);
+}
+
+export { assertRefused, json, manifestOf, put, repository };

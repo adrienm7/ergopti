@@ -62,11 +62,10 @@ const identifiers = require('../lib/product/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/product/products.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
 const { allOutputs } = require('../build/generators.cjs');
+const { applyChanges, refuseStaleChanges } = require('../lib/modules/package-changes.cjs');
 const { npmCli } = require('../ci/publishing/pack-package.cjs');
 const {
 	assignFiles,
-	declareInternal,
-	editText,
 	mountsOf,
 	takenBy,
 	ignoreMounts,
@@ -77,7 +76,6 @@ const {
 	refuseIgnored,
 	refuseStrangers,
 	refuseWritten,
-	offerModule,
 	registerFormats,
 	withoutMounted
 } = require('../lib/modules/package-move.cjs');
@@ -97,8 +95,6 @@ const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-nam
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
 const MOUNT_BASELINE = 'baselines/hex-literal-baseline.json';
-/** The issue form a contributor names a module in. */
-const CONTRIBUTOR_FORM = Object.freeze(['ISSUE_TEMPLATE', 'contributor_task.yml']);
 /** The register of versioned formats, the shapes recorded for it and its gate. */
 const FORMATS_REL = 'manifest/formats.json';
 const SHAPES_REL = 'manifest/format-shapes.json';
@@ -299,68 +295,6 @@ function followReferences(move, files, tracked) {
 	}
 	const pages = inStep.map((file) => path.posix.dirname(file));
 	return [...written, ...pages.filter(tieFrenchPage).map((dir) => `${dir}/${FRENCH_README}`)];
-}
-
-/**
- * The changes a prepared move makes to the files that stay: its edits, and the
- * lists a new module or an internal one is entered in.
- * @param {object} move The move.
- * @returns {{file: string, change: (text: string) => string}[]} In order.
- */
-function changesOf(move) {
-	const spelled = (text) => text.replace(/@\{([\w.]+)\}/g, (_, id) => repoPaths.rel(id));
-	const changes = [];
-	if (move.internal)
-		changes.push({
-			file: repoPaths.rel('tools.lib', 'site/competitors/competitors.cjs'),
-			change: (text) => declareInternal(text, path.posix.basename(move.dir), move.internal)
-		});
-	if (move.module)
-		changes.push({
-			file: repoPaths.rel('github', ...CONTRIBUTOR_FORM),
-			change: (text) => offerModule(text, path.posix.basename(move.dir))
-		});
-	for (const { file, replace } of move.edits ?? []) {
-		const target = repoPaths.expand(file);
-		// @{id} is the place of a path id, where the text spells it whole.
-		const texts = replace.map(([old, next]) => [spelled(old), next]);
-		changes.push({ file: target, change: (text) => editText(text, texts, target) });
-	}
-	return changes;
-}
-
-/**
- * Refuses, while nothing is written yet, a change that would fail once the files
- * have moved: a text a branch removed since the preparation. A file the move
- * writes or rewrites first can only be checked when it is.
- * @param {object} move The move.
- * @param {{from: string, to: string}[]} files The planned file moves.
- * @returns {void}
- */
-function refuseStaleChanges(move, files) {
-	const sources = new Map(files.map(({ from, to }) => [to, from]));
-	const lint = `${repoPaths.rel('tools.lint')}/`;
-	const texts = new Map();
-	for (const { file, change } of changesOf(move)) {
-		if (file.endsWith('.md') || file === PRODUCTS_REL || file.startsWith(lint)) continue;
-		const at = path.join(ROOT, sources.get(file) ?? file);
-		if (!texts.has(file) && !fs.existsSync(at)) continue;
-		texts.set(file, change(texts.get(file) ?? fs.readFileSync(at, 'utf8')));
-	}
-}
-
-/**
- * Applies the prepared edits of the files that stay, and the reason of a module
- * that has no comparison file.
- * @param {object} move The move.
- * @returns {string[]} The files edited.
- */
-function applyChanges(move) {
-	return changesOf(move).map(({ file, change }) => {
-		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-		fs.writeFileSync(path.join(ROOT, file), change(text));
-		return file;
-	});
 }
 
 /**

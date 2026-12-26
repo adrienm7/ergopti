@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { json, manifestOf, repository } from './lib/repo.js';
+import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
 
 const SCRIPT = 'move-folder.cjs';
 const UP = '..';
@@ -183,17 +183,11 @@ test('an output list that cannot be read stages nothing generated', (t) => {
 	assert.ok(repo.status().includes('?? gen/'));
 });
 
-/** Runs a move that must be refused and proves that nothing changed. */
+/** Refuses a move of one test's repository. */
 function refused(t, args, message, { prepare = () => {}, ...options } = {}) {
 	const repo = world(t, options);
 	prepare(repo);
-	const before = repo.snapshot();
-	const status = repo.status();
-	const run = repo.run(SCRIPT, [...args, '--apply']);
-	assert.equal(run.status, 1, run.stdout);
-	assert.match(run.stderr, message);
-	assert.deepEqual(repo.snapshot(), before);
-	assert.deepEqual(repo.status(), status);
+	assertRefused(repo, SCRIPT, [...args, '--apply'], message);
 }
 
 test('a dirty source refuses the move', (t) => {

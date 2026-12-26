@@ -15,7 +15,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { fakeConsole, fakeProcess, load } from '../lib/load-source.js';
-import { manifestOf, repository } from './lib/repo.js';
+import { assertRefused, manifestOf, repository } from './lib/repo.js';
 
 const SCRIPT = 'split-folder.cjs';
 const UP = '..';
@@ -88,17 +88,11 @@ test('a split stages the renames and leaves the rewrites to a second commit', (t
 	assert.equal(repo.read('late.sh'), 'cat kit/one/a.cjs\n');
 });
 
-/** Runs a split that must be refused and proves that nothing changed. */
+/** Refuses a split in one test's repository. */
 function refused(t, args, message, prepare = () => {}) {
 	const repo = world(t);
 	prepare(repo);
-	const before = repo.snapshot();
-	const status = repo.status();
-	const run = repo.run(SCRIPT, args);
-	assert.equal(run.status, 1, run.stdout);
-	assert.equal(run.stderr, message);
-	assert.deepEqual(repo.snapshot(), before);
-	assert.deepEqual(repo.status(), status);
+	assertRefused(repo, SCRIPT, args, message);
 }
 
 test('a dirty source refuses the split', (t) => {

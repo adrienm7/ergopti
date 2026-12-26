@@ -37,12 +37,8 @@ test('a dry run prints the plan and writes nothing', (t) => {
 	assert.deepEqual(repo.status(), []);
 });
 
-test('an applied move leaves a package and follows every reference', (t) => {
-	const repo = world(t);
-	const run = repo.run(SCRIPT, [PREPARED, '--apply']);
-	assert.equal(run.status, 0, run.stderr + run.stdout);
-	assert.match(run.stdout, /Staged the move; run the gates, then commit it as one commit\.\n$/);
-
+/** The moved files, byte for byte. */
+function assertMoved(repo) {
 	// The moved files, byte for byte.
 	assert.equal(repo.read(`${PKG}/catalog/common/a.json`), '{ "schema_version": 2 }\n');
 	assert.equal(repo.read(`${PKG}/src/windows/engine/x.ahk`), '; engine\n');
@@ -50,7 +46,10 @@ test('an applied move leaves a package and follows every reference', (t) => {
 	// A generated file stays where the generators read it until its mount is written.
 	assert.equal(repo.read(`${PKG}/_generated/list_data.lua`), 'return {}\n');
 	assert.equal(repo.read(`${SHARED}/feature/gen/list_data.lua`), 'return {}\n');
+}
 
+/** The new module. */
+function assertModule(repo) {
 	// The new module.
 	assert.deepEqual(repo.json(`${PKG}/module.json`), {
 		schema: 1,
@@ -74,7 +73,10 @@ test('an applied move leaves a package and follows every reference', (t) => {
 		assert.equal(repo.read(`${PKG}/${file}`), '{}\n');
 	assert.match(repo.read(`${PKG}/README.md`), /Why\.\n\n## .+\n\n<!-- .*\n<!-- .*\n$/);
 	assert.doesNotMatch(repo.read(`${PKG}/README.fr.md`), /translates: 0 /);
+}
 
+/** The manifest. */
+function assertManifest(repo) {
 	// The manifest.
 	const manifest = repo.json('manifest/paths.json');
 	assert.equal(manifest.anchors.feature, PKG);
@@ -87,7 +89,10 @@ test('an applied move leaves a package and follows every reference', (t) => {
 			generated: true
 		}
 	]);
+}
 
+/** What named a moved file. */
+function assertReferences(repo) {
 	// What named a moved file.
 	assert.equal(repo.read('docs/guide.md'), `Read ${PKG}/src/windows/engine/x.ahk now.\n`);
 	for (const kept of [
@@ -135,7 +140,10 @@ test('an applied move leaves a package and follows every reference', (t) => {
 		repo.json('manifest/formats.json').formats.map((f) => [f.id, f.version]),
 		[['feature-a', 2]]
 	);
+}
 
+/** What ran, in order. */
+function assertRun(repo) {
 	// What ran, in order.
 	assert.equal(
 		repo.read('calls.tmp'),
@@ -155,4 +163,17 @@ test('an applied move leaves a package and follows every reference', (t) => {
 		assert.ok(status.includes(line), `${line}\n${status.join('\n')}`);
 	assert.equal(repo.git('rev-list', '--count', 'HEAD').trim(), '1', 'nothing is committed');
 	assert.ok(repo.has(`${APP}/src/_shared/other.md`));
+}
+
+test('an applied move leaves a package and follows every reference', (t) => {
+	const repo = world(t);
+	const run = repo.run(SCRIPT, [PREPARED, '--apply']);
+	assert.equal(run.status, 0, run.stderr + run.stdout);
+	assert.match(run.stdout, /Staged the move; run the gates, then commit it as one commit\.\n$/);
+
+	assertMoved(repo);
+	assertModule(repo);
+	assertManifest(repo);
+	assertReferences(repo);
+	assertRun(repo);
 });

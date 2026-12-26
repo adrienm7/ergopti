@@ -17,22 +17,16 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 
-import { json } from './lib/repo.js';
+import { assertRefused, json } from './lib/repo.js';
 import { ENGINE, PKG, PREPARED, SHARED, move, world } from './lib/package-world.js';
 
 const SCRIPT = 'move-to-package.cjs';
 
-/** Runs a move that must be refused and proves that nothing changed. */
+/** Refuses a move of one test's repository. */
 function refused(t, message, { args = [PREPARED, '--apply'], prepare, ...options } = {}) {
 	const repo = world(t, options);
 	prepare?.(repo);
-	const before = repo.snapshot();
-	const status = repo.status();
-	const run = repo.run(SCRIPT, args);
-	assert.equal(run.status, 1, run.stdout);
-	assert.match(run.stderr, message);
-	assert.deepEqual(repo.snapshot(), before);
-	assert.deepEqual(repo.status(), status);
+	assertRefused(repo, SCRIPT, args, message);
 }
 
 const exactly = (text) =>
