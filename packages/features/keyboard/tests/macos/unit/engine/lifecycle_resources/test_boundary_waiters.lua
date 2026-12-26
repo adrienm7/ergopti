@@ -128,6 +128,17 @@ helpers.describe("a bridge that ended", function()
 		end
 	end)
 
+	helpers.it("before its boot can still boot", function()
+		for _, boundary in ipairs(BOUNDARIES) do
+			fixture.with_bridge(nil, function(engine, world)
+				boundary.cross(engine)
+				helpers.assert_eq(engine.is_running(), false, boundary.name)
+				helpers.assert_eq(world.boot(), true, boundary.name)
+				helpers.assert_eq(engine.is_running(), true, boundary.name)
+			end)
+		end
+	end)
+
 	helpers.it("still runs after a stop or a pause", function()
 		for _, boundary in ipairs(BOUNDARIES) do
 			if not boundary.ends then

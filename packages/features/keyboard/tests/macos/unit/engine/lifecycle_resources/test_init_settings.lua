@@ -168,7 +168,7 @@ helpers.describe("the settings a boot applies", function()
 	end)
 
 	helpers.it("counts the combinations that do something, whatever a damaged entry holds", function()
-		local names = { "off", "tap", "hold", "chord", "damaged" }
+		local names = { "off", "off too", "tap", "hold", "chord", "damaged" }
 		fixture.with_running(function(world)
 			local combos, config = {}, {}
 			for index, name in ipairs(names) do combos[index] = { id = name } end
