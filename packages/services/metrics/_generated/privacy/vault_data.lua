@@ -44,6 +44,7 @@ return {
 		state_file = "metrics_backup.json",
 		interval_seconds = 86400,
 		retry_seconds = 3600,
+		purge_retry_seconds = 60,
 		no_folder = "no-backup-folder",
 		vault_locked = "vault-locked",
 		copy_failed = "copy-failed:",

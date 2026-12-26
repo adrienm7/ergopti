@@ -349,12 +349,14 @@ end
 ---   metrics_dir string, identity table, store { query_rows, get_meta, exec_sql },
 ---   fs { read_with_status, write, write_new, append, mkdir, size, rename, sync, read_range },
 ---   digest_stream fun():table|nil,
----   now_ts fun():string, logger table }
+---   now_ts fun():string, logger table,
+---   after_purge fun():boolean, called once data.sql no longer holds what a purge erased }
 --- @return table ledger
 function M.new(opts)
 	assert(type(opts) == "table" and type(opts.identity) == "table", "the ledger needs an identity")
 	local identity = opts.identity
 	assert(M.is_device_id(identity.device_id), "the ledger needs a safe device id")
+	assert(type(opts.after_purge) == "function", "the ledger needs after_purge")
 	local store, fs, logger = opts.store, opts.fs, opts.logger
 	local folder = opts.metrics_dir .. "/by_device/" .. identity.device_id
 	local self = {
@@ -475,6 +477,12 @@ function M.new(opts)
 		end
 	end
 
+	--- Whether the file just replaced is the first without what a purge erased.
+	local function covers_new_purge()
+		local recorded = M.decode_meta(store.query_rows(M.meta_query()))
+		return (tonumber(recorded.purge_rows) or 0) > (tonumber(recorded.purges) or 0)
+	end
+
 	--- Takes the finished regeneration one step towards data.sql's place. No row
 	--- is added to it any more: the ones committed meanwhile are appended after.
 	--- @return string status "more" or "failed"
@@ -489,6 +497,11 @@ function M.new(opts)
 			return "failed", failed
 		end
 		rebuilding = nil
+		-- Told before the purge is recorded as covered: a stop in between tells again
+		if covers_new_purge() and opts.after_purge() ~= true then
+			failed = "the safety copy's refresh could not be recorded"
+			return "failed", failed
+		end
 		if not persist(done.cursor, done.date, done.size, true) then
 			failed = "the ledger cursor could not be committed"
 			return "failed", failed

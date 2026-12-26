@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "无法导入统计数据。没有替换任何内容。原因见日志。",
 	"dialog.metrics.backup_done": "统计数据和个人热字串已复制到：\n{1}\n\n每天都会在那里创建新的副本。",
 	"dialog.metrics.backup_failed": "无法创建副本。原因见日志。",
+	"dialog.metrics.backup_purge_pending": "统计数据的安全副本中仍保留着您已清除的历史记录。一旦可以写入其文件夹，副本就会更新。",
 	"keyboard_map.window_title": "我的键盘",
 	"keyboard_map.view.label": "显示内容",
 	"keyboard_map.view.all": "全部",

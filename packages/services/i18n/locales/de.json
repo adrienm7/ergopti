@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "Die Statistiken konnten nicht importiert werden. Es wurde nichts ersetzt. Der Grund steht in den Protokollen.",
 	"dialog.metrics.backup_done": "Die Statistiken und die persönlichen Hotstrings wurden kopiert nach:\n{1}\n\nDort wird jeden Tag eine neue Kopie erstellt.",
 	"dialog.metrics.backup_failed": "Die Kopie konnte nicht erstellt werden. Der Grund steht in den Protokollen.",
+	"dialog.metrics.backup_purge_pending": "Die Sicherheitskopie Ihrer Statistiken enthält noch den Verlauf, den Sie gelöscht haben. Sie wird aktualisiert, sobald in ihren Ordner geschrieben werden kann.",
 	"keyboard_map.window_title": "Meine Tastatur",
 	"keyboard_map.view.label": "Was anzeigen",
 	"keyboard_map.view.all": "Alles",

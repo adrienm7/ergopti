@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "통계를 가져올 수 없습니다. 아무것도 바뀌지 않았습니다. 이유는 로그에 있습니다.",
 	"dialog.metrics.backup_done": "통계와 개인 핫스트링을 복사한 위치:\n{1}\n\n매일 새 사본이 만들어집니다.",
 	"dialog.metrics.backup_failed": "사본을 만들 수 없습니다. 이유는 로그에 있습니다.",
+	"dialog.metrics.backup_purge_pending": "통계의 안전 복사본에는 삭제한 기록이 아직 남아 있습니다. 해당 폴더에 쓸 수 있게 되면 바로 업데이트됩니다.",
 	"keyboard_map.window_title": "내 키보드",
 	"keyboard_map.view.label": "표시할 내용",
 	"keyboard_map.view.all": "모두",

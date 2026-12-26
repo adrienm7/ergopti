@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "Statistiky se nepodařilo importovat. Nic nebylo nahrazeno. Důvod je v protokolech.",
 	"dialog.metrics.backup_done": "Statistiky a osobní hotstringy byly zkopírovány do:\n{1}\n\nKaždý den se tam vytvoří nová kopie.",
 	"dialog.metrics.backup_failed": "Kopii se nepodařilo vytvořit. Důvod je v protokolech.",
+	"dialog.metrics.backup_purge_pending": "Bezpečnostní kopie vašich statistik stále obsahuje historii, kterou jste vymazali. Aktualizuje se, jakmile bude možné zapisovat do její složky.",
 	"keyboard_map.window_title": "Moje klávesnice",
 	"keyboard_map.view.label": "Co zobrazit",
 	"keyboard_map.view.all": "Vše",

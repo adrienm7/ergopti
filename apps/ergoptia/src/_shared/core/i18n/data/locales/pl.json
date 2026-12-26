@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "Nie udało się zaimportować statystyk. Niczego nie zastąpiono. Przyczyna jest w dziennikach.",
 	"dialog.metrics.backup_done": "Statystyki i osobiste hotstringi skopiowano do:\n{1}\n\nCodziennie powstaje tam nowa kopia.",
 	"dialog.metrics.backup_failed": "Nie udało się utworzyć kopii. Przyczyna jest w dziennikach.",
+	"dialog.metrics.backup_purge_pending": "Kopia bezpieczeństwa statystyk nadal zawiera usuniętą historię. Zostanie zaktualizowana, gdy tylko będzie można zapisywać w jej folderze.",
 	"keyboard_map.window_title": "Moja klawiatura",
 	"keyboard_map.view.label": "Co pokazać",
 	"keyboard_map.view.all": "Wszystko",

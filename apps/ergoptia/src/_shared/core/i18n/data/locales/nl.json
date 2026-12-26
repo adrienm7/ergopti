@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "De statistieken konden niet worden geïmporteerd. Er is niets vervangen. De reden staat in de logboeken.",
 	"dialog.metrics.backup_done": "De statistieken en de persoonlijke hotstrings zijn gekopieerd naar:\n{1}\n\nDaar wordt elke dag een nieuwe kopie gemaakt.",
 	"dialog.metrics.backup_failed": "De kopie kon niet worden gemaakt. De reden staat in de logboeken.",
+	"dialog.metrics.backup_purge_pending": "De veiligheidskopie van uw statistieken bevat nog de geschiedenis die u hebt gewist. Ze wordt bijgewerkt zodra er in de map geschreven kan worden.",
 	"keyboard_map.window_title": "Mijn toetsenbord",
 	"keyboard_map.view.label": "Wat tonen",
 	"keyboard_map.view.all": "Alles",

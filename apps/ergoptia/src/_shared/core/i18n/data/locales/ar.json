@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "تعذّر استيراد الإحصاءات. لم يُستبدل أي شيء. السبب مذكور في السجلات.",
 	"dialog.metrics.backup_done": "نُسخت الإحصاءات والاختصارات النصية الشخصية إلى:\n{1}\n\nتُنشأ هناك نسخة جديدة كل يوم.",
 	"dialog.metrics.backup_failed": "تعذّر إنشاء النسخة. السبب مذكور في السجلات.",
+	"dialog.metrics.backup_purge_pending": "لا تزال نسخة الأمان لإحصاءاتك تحتوي على السجل الذي مسحته. ستُحدَّث بمجرد أن تصبح الكتابة في مجلدها ممكنة.",
 	"keyboard_map.window_title": "لوحة مفاتيحي",
 	"keyboard_map.view.label": "ما يُعرض",
 	"keyboard_map.view.all": "الكل",

@@ -158,6 +158,8 @@ function M.start(identity, metrics_dir)
 		fs = Ledger.native_ports(), digest_stream = require("core.network.engine.openssl_digest").stream,
 		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
 		logger = Logger,
+		-- The safety copy still holds what was erased until it gets this file
+		after_purge = function() return TransferHost.service().backup.purged(identity.device_id) end,
 	})
 	local prepared, reason = ledger:prepare()
 	if not prepared then

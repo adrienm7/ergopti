@@ -112,6 +112,54 @@ helpers.describe("data.sql after a purge", function()
 	end)
 end)
 
+helpers.describe("data.sql a purge replaced, told to the safety copy", function()
+	--- An exporter that records what the safety copy would be given.
+	local function watched(world)
+		local seen = { told = 0, answer = true }
+		seen.ledger = Store.make_ledger(world.dir, world.store, nil, nil, function()
+			seen.told = seen.told + 1
+			seen.purged_text = Store.read(seen.ledger.path):find(MARKER, 1, true) ~= nil
+			return seen.answer
+		end)
+		assert(seen.ledger:prepare())
+		world.ledger = seen.ledger
+		return seen
+	end
+
+	helpers.it("is told once the file holds none of it, and for nothing else", function()
+		local world = exported()
+		local seen = watched(world)
+		type_after(world)
+		seen.ledger:request_rebuild()
+		Store.run_to_idle(seen.ledger)
+		helpers.assert_eq(seen.told, 0, "a rewrite without a purge")
+		purge(world)
+		Store.run_to_idle(seen.ledger)
+		helpers.assert_eq({ seen.told, seen.purged_text }, { 1, false })
+		seen.ledger:request_rebuild()
+		Store.run_to_idle(seen.ledger)
+		helpers.assert_eq(seen.told, 1, "the same purge is told once")
+	end)
+
+	helpers.it("answers that the replacement is unfinished while the copy cannot record it", function()
+		local world = exported()
+		local seen = watched(world)
+		seen.answer = false
+		purge(world)
+		local status
+		for _ = 1, 20 do
+			status = seen.ledger:step()
+			if status ~= "more" then break end
+			require("luv").run("once")
+		end
+		helpers.assert_eq(status, "failed")
+		seen.answer = true
+		seen.ledger:retry()
+		Store.run_to_idle(seen.ledger)
+		helpers.assert_eq(seen.told, 2, "told again until it is recorded")
+	end)
+end)
+
 helpers.describe("data.sql a purge could not replace at once", function()
 	helpers.it("finishes at the next start whatever step the daemon stopped after", function()
 		for cut = 0, 5 do

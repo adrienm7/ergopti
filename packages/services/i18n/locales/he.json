@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "לא ניתן היה לייבא את הסטטיסטיקות. דבר לא הוחלף. הסיבה מופיעה ביומנים.",
 	"dialog.metrics.backup_done": "הסטטיסטיקות והקיצורים האישיים הועתקו אל:\n{1}\n\nעותק חדש נוצר שם בכל יום.",
 	"dialog.metrics.backup_failed": "לא ניתן היה ליצור את העותק. הסיבה מופיעה ביומנים.",
+	"dialog.metrics.backup_purge_pending": "עותק הגיבוי של הנתונים הסטטיסטיים עדיין מכיל את ההיסטוריה שמחקת. הוא יעודכן ברגע שיהיה אפשר לכתוב לתיקייה שלו.",
 	"keyboard_map.window_title": "המקלדת שלי",
 	"keyboard_map.view.label": "מה להציג",
 	"keyboard_map.view.all": "הכול",

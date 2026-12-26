@@ -8247,6 +8247,7 @@
 	"dialog.metrics.import_failed": "The statistics could not be imported. Nothing was replaced. The logs give the reason.",
 	"dialog.metrics.backup_done": "The statistics and the personal hotstrings were copied into:\n{1}\n\nA new copy is made there every day.",
 	"dialog.metrics.backup_failed": "The copy could not be made. The logs give the reason.",
+	"dialog.metrics.backup_purge_pending": "Your statistics safety copy still holds the history you purged. It will be updated as soon as its folder can be written to.",
 	"keyboard_map.window_title": "My keyboard",
 	"keyboard_map.view.label": "What to show",
 	"keyboard_map.view.all": "Everything",
