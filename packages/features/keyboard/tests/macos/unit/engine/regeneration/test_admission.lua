@@ -61,6 +61,16 @@ helpers.describe("a regeneration request without a valid capability", function()
 		end)
 	end)
 
+	helpers.it("logs a caller that raises on its refusal", function()
+		with_remap(nil, function(remap, calls)
+			local function raise() error("closed window") end
+			helpers.assert_eq(remap.regenerate(raise, nil, nil, {}), false)
+			helpers.assert_eq(calls.log_count("error", "regenerate callback failed"), 1)
+			helpers.assert_eq(remap.regenerate(raise, nil, 7), false)
+			helpers.assert_eq(calls.log_count("error", "regenerate callback failed"), 2)
+		end)
+	end)
+
 	helpers.it("is refused for any capability no transaction owns", function()
 		with_remap(nil, function(remap, calls)
 			local foreign = { {}, { kind = "enabling" }, { capability = {} }, "resume", 7 }

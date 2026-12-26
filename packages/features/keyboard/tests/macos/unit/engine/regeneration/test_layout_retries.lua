@@ -168,17 +168,19 @@ helpers.describe("a layout timer macOS refuses", function()
 	end)
 
 	helpers.it("is stopped when it fired before it was returned", function()
-		with_native_handle(function(handle) handle:setvbuf("full"); error("already gone") end, function(native)
+		local stopped = { count = 0 }
+		local function stop() stopped.count = stopped.count + 1; error("already gone") end
+		with_native_handle(stop, function(native)
 			for label, build in pairs({
-				["a table"] = function(stopped) return { stop = function() stopped.count = stopped.count + 1 end } end,
-				["a native handle"] = function(stopped) stopped.count = 1; return native end,
+				["a table"] = function() return { stop = stop } end,
+				["a native handle"] = function() return native end,
 			}) do
 				with_remap(nil, function(_, calls)
-					local stopped = { count = 0 }
+					stopped.count = 0
 					replace_timers(function(attempt, callback, create)
 						if attempt > 1 then return create() end
 						callback()
-						return build(stopped)
+						return build()
 					end)
 					calls.change_layout("layout-b")
 					helpers.assert_eq(calls.resolve_count, 0, label .. ": an unowned callback does nothing")
@@ -189,7 +191,9 @@ helpers.describe("a layout timer macOS refuses", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("the delay before a refused timer is asked for again", function()
 	helpers.it("waits at least as long as macOS needs to publish the key map", function()
 		with_remap(nil, function(_, calls)
 			package.loaded["core.timing.engine.timings"] = { sec = function() return 5 end }
@@ -205,6 +209,23 @@ helpers.describe("a layout timer macOS refuses", function()
 			calls.change_layout("layout-c")
 			layout_timers(calls)[1]:fire()
 			helpers.assert_eq(delays, { 5, 5, 5, 1.0 }, "the settle delay is paid: only the retry's own remains")
+		end)
+	end)
+
+	helpers.it("does not pay the settle delay twice for a replay that could not be armed", function()
+		with_remap(nil, function(_, calls)
+			package.loaded["core.timing.engine.timings"] = { sec = function() return 5 end }
+			package.loaded["keyboard.engine"] = nil
+			local slow = require("keyboard.engine")
+			helpers.assert_true(slow.init({ expand_path = function(path) return path end, read = function() end }))
+			local delays = replace_timers(function(attempt, _, create)
+				if attempt ~= 2 then return create() end
+			end)
+			calls.phase = "stopping"
+			calls.change_layout("layout-b")
+			layout_timers(calls)[1]:fire()
+			calls.phase_listener("idle", nil)
+			helpers.assert_eq(delays, { 5, 0, 1.0 })
 		end)
 	end)
 end)

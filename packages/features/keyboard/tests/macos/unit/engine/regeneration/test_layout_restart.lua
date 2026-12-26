@@ -179,6 +179,32 @@ helpers.describe("a kept regeneration that can no longer run", function()
 			end)
 		end
 	end)
+end)
+
+helpers.describe("what a kept regeneration leaves behind", function()
+	helpers.it("leaves the way free for the next one", function()
+		with_remap(nil, function(remap, calls, ports)
+			local state, on_ready = nil, nil
+			local build, start = ports.generator.build_karabiner_json, ports.lease.start_paused
+			ports.generator.build_karabiner_json = function(live, ...) state = live; return build(live, ...) end
+			ports.lease.start_paused = function(callback) on_ready = callback; return true end
+			local on_done, answers = recorder()
+			remap.regenerate(on_done)
+			calls.change_layout("layout-b")
+			state.enabled = false
+			on_ready(false, "worker-lost")
+			assert_answered(answers, false, "worker-lost")
+
+			state.enabled = true
+			ports.lease.start_paused = start
+			local on_next, next_answers = recorder()
+			helpers.assert_eq(remap.regenerate(on_next), true)
+			layout_timers(calls)[1]:fire()
+			acknowledge(calls)
+			assert_answered(next_answers, true, "resumed")
+			helpers.assert_eq(calls.builds[2].layout, "layout-b")
+		end)
+	end)
 
 	helpers.it("answers its own refusal once, and the event still runs", function()
 		with_kept_request(nil, function(_, calls, _, answers)
