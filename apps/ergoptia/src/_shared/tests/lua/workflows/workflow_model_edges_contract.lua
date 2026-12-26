@@ -96,7 +96,7 @@ local function register_texts(helpers, fixture)
 			for _, text in ipairs({ "\128", "\191", "\192\128", "\193\191", "\224\159\191", "\240\143\191\191",
 				"\244\144\128\128", "\237\160\128", "\237\191\191", "\245\128\128\128", "\255", "\194",
 				"\224\160", "\240\144\128", "a\194", "\194\032", "\194\127", "\194\192", "\224\160\192",
-				"\224\192\128", "ok\128" }) do
+				"\224\192\128", "ok\128", "\128\144\128\128", "\248\144\128\128", "\001a" }) do
 				helpers.assert_eq(check(text), "bad_text /steps/0/text",
 					(text:gsub(".", function(c) return c:byte() .. "," end)))
 			end
@@ -116,6 +116,7 @@ local function register_texts(helpers, fixture)
 		helpers.it("workflows: a text holds its limit and not one byte more", function()
 			helpers.assert_eq(check("abcd", { text_bytes = 4 }), "ok")
 			helpers.assert_eq(check("abcde", { text_bytes = 4 }), "too_long /steps/0/text")
+			helpers.assert_eq(check("\000abcd", { text_bytes = 4 }), "too_long /steps/0/text", "size before controls")
 		end)
 
 		helpers.it("workflows: an empty text is refused unless the field allows it", function()
@@ -268,6 +269,9 @@ local function register_shapes(helpers, fixture)
 			local tree = { loop({ loop({ notify("a") }), notify("b") }), loop({ notify("c") }) }
 			helpers.assert_eq(steps(tree, { depth_max = 3 }), "ok")
 			helpers.assert_eq(steps(tree, { depth_max = 2 }), "too_deep /steps/0/steps/0/steps/0")
+			local branches = { { kind = "if", condition = { type = "app_front", app = "x" },
+				["else"] = Json.array({ notify("a") }), ["then"] = Json.array({ notify("b") }) } }
+			helpers.assert_eq(steps(branches, { depth_max = 2 }), "ok", "one branch does not deepen the other")
 		end)
 
 		helpers.it("workflows: a condition and a target declare their type and fields", function()
@@ -380,6 +384,9 @@ local function register_files(helpers, fixture)
 				["then"] = Json.array({ notify("x") }), ["else"] = Json.array({ call("b") }) }
 			helpers.assert_eq(pair({ branch }, { { kind = "repeat", count = 1, steps = Json.array({ call("a") }) } }),
 				"workflow_loop /workflows/0/steps/0/else/0/parameter")
+			local taken = { kind = "if", condition = { type = "app_front", app = "x" },
+				["then"] = Json.array({ call("a") }) }
+			helpers.assert_eq(pair({ taken }, {}), "workflow_loop /workflows/0/steps/0/then/0/parameter")
 			helpers.assert_eq(pair({ { kind = "run_action", action = "open_url", parameter = "a" } }, {}), "ok",
 				"only the run-a-workflow action calls one")
 			helpers.assert_eq(pair({ { kind = "run_action", action = "run_workflow" } }, {}), "ok")
@@ -410,34 +417,56 @@ local function register_misuse(helpers, fixture)
 		return tostring(err)
 	end
 
+	--- The error holds this text, and says where the model raised it.
 	local function says(err, text)
 		helpers.assert_true(err:find(text, 1, true) ~= nil, err)
+	end
+	local function located(err, text)
+		says(err, text)
+		helpers.assert_true(err:match("model%.lua:%d+: workflows%.model") ~= nil, err)
 	end
 
 	helpers.describe("workflows: model misuse", function()
 		helpers.it("workflows: a check needs the decoded catalogue", function()
 			for _, broken in ipairs({ 1, { limits = {} }, { kinds = {} } }) do
-				says(failure(broken, context), "workflows.model: the catalogue is not the decoded steps.json")
+				located(failure(broken, context), "workflows.model: the catalogue is not the decoded steps.json")
 			end
 			for _, name in ipairs({ "identifier_pattern", "workflow_id_pattern" }) do
-				says(failure(fixture.limited(nil, { [name] = "^x$" }), context),
+				located(failure(fixture.limited(nil, { [name] = "^x$" }), context),
 					"workflows.model: steps.json changed " .. name .. "; port the new pattern")
 			end
 		end)
 
 		helpers.it("workflows: a check needs the vocabulary and the timings", function()
 			for _, broken in ipairs({ false, { timings = {} }, { vocabulary = {} } }) do
-				says(failure(catalogue, broken), "a check needs the send_keys vocabulary and the timings")
+				-- A broken context is the caller's mistake: the error names the caller's line.
+				local ok, err = pcall(function()
+					local result = Model.validate_workflow(fixture.workflow(), catalogue, broken)
+					return result
+				end)
+				helpers.assert_eq(ok, false)
+				says(tostring(err), "a check needs the send_keys vocabulary and the timings")
+				says(tostring(err), "workflow_model_edges_contract.lua:")
 			end
 		end)
 
 		helpers.it("workflows: a reason, a bound or a field type the catalogue lacks is an error", function()
-			says(failure(fixture.limited(nil, { reasons = {} }), context, 1), "undeclared reason not_object")
+			located(failure(fixture.limited(nil, { reasons = {} }), context, 1), "undeclared reason not_object")
 			local wait = fixture.workflow({ { kind = "wait", duration_ms = 1 } })
 			says(failure(catalogue, { vocabulary = context.vocabulary, timings = {} }, wait), "no bound named wait_max_ms")
 			local kinds = { odd = { fields = { value = { type = "color" } } } }
 			local odd = fixture.workflow({ { kind = "odd", value = "x" } })
 			says(failure(fixture.limited(nil, { kinds = kinds }), context, odd), "no field type color")
+		end)
+
+		helpers.it("workflows: a failure that is no refusal reaches the caller unchanged", function()
+			for _, raised in ipairs({ "the catalogue broke", { "its own error" } }) do
+				local kinds = setmetatable({}, { __index = function() error(raised, 0) end })
+				local ok, err = pcall(Model.validate_workflow, fixture.workflow({ { kind = "any" } }),
+					fixture.limited(nil, { kinds = kinds }), context)
+				helpers.assert_eq(ok, false)
+				helpers.assert_true(err == raised, tostring(err))
+			end
 		end)
 	end)
 end
