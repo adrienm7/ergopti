@@ -22,17 +22,18 @@ _KSE_Write(Text) {
 
 _KSE_RoundTrip(Home) {
 	AssertFalse(KL_LoadState(), "no state yet")
-	KLW.ctx := Map("éditeur.exe", Map("word", "été"))
+	; A reader at work in this process walks the whole history here
+	KLW.ctx := Map("editor.exe", Map("word", "secret"))
 	Keystats.next_event_id := 42, Keystats.today_log_offset := 9, Keystats.today_log_date := "2030-01-02"
 	AssertTrue(KL_SaveState())
+	AssertFalse(InStr(FileRead(Keystats.state_json_path, "UTF-8"), "secret"), "nothing typed is written")
 	Saved := KL_JsonDecode(FileRead(Keystats.state_json_path, "UTF-8"))
 	AssertFalse(Saved.Has("data_sql_receipt"), "an unknown receipt is not written")
 	AssertFalse(Saved.Has("rollover_pending"))
-	Keystats.next_event_id := 1, Keystats.today_log_offset := 0, Keystats.today_log_date := "", KLW.ctx := Map()
+	Keystats.next_event_id := 1, Keystats.today_log_offset := 0, Keystats.today_log_date := ""
 	Keystats.data_sql_receipt := Map("volume", 1), Keystats.rollover_pending := "stale"
 	AssertTrue(KL_LoadState())
 	AssertEqual("42 9 2030-01-02", Keystats.next_event_id . " " . Keystats.today_log_offset . " " . Keystats.today_log_date)
-	AssertEqual("été", KLW.ctx["éditeur.exe"]["word"])
 	AssertEqual(0, Keystats.data_sql_receipt)
 	AssertEqual(0, Keystats.rollover_pending)
 	Receipt := Map("volume", 1, "index_high", 2, "index_low", 3, "end", 4)
@@ -44,6 +45,12 @@ _KSE_RoundTrip(Home) {
 	_KSE_Write('{"next_event_id":7}')
 	AssertTrue(KL_LoadState(), "a state of a former version holds less")
 	AssertEqual("7 9", Keystats.next_event_id . " " . Keystats.today_log_offset)
+	; A former version kept the last characters typed in each application, in clear
+	KLW.ctx := Map()
+	_KSE_Write('{"next_event_id":7,"ngram_ctx":{"key_format":1,"contexts":{"editor.exe":{"prev_word":"secret"}}}}')
+	AssertTrue(KL_LoadState())
+	AssertTrue(KL_SaveState())
+	AssertFalse(InStr(FileRead(Keystats.state_json_path, "UTF-8"), "secret"), "they leave with the first save")
 }
 Test("Journal state: what is saved comes back whole (journal-state-edges)", JournalHome_Run.Bind(_KSE_RoundTrip))
 

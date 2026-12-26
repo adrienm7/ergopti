@@ -15,9 +15,7 @@
 ; 2. KLW_BuildBatchSql: drains KLW.batch into one SQL string (all tables in one
 ;    pass) and returns it to the caller so it can be appended to data.sql in
 ;    the same write as the raw event INSERTs — a single fsync.
-; 3. KLW_SerializeCtx / KLW_RestoreCtx / KLW_DayRolloverReset: context
-;    lifecycle helpers called by the log manager at startup, on successful
-;    flush, and at day rollover respectively.
+; 3. KLW_DayRolloverReset: forgets the walking context at day rollover.
 ; ==============================================================================
 
 
@@ -260,22 +258,11 @@ KLW_BuildBatchSql(DeviceId := "", TrimTitles := true) {
 
 
 
-; ======================================
-; ======================================
-; ======= 3/ Context persistence =======
-; ======================================
-; ======================================
-
-; Version only derived context keys; journal offsets and event identities stay unchanged.
-; Legacy context maps are discarded because their control-bearing keys were ambiguous.
-KLW_SerializeCtx() {
-		return Map("key_format", 1, "contexts", KLW.ctx)
-}
-
-KLW_RestoreCtx(loaded) {
-		KeyFormat := KLW_GetMap(loaded, "key_format"), Contexts := KLW_GetMap(loaded, "contexts")
-		KLW.ctx := (KeyFormat is Integer) && KeyFormat = 1 && (Contexts is Map) ? Contexts : Map()
-}
+; ===============================
+; ===============================
+; ======= 3/ Day rollover =======
+; ===============================
+; ===============================
 
 KLW_DayRolloverReset() {
 		KLW.ctx := Map()

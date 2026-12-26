@@ -132,7 +132,7 @@ global KLW_VK_FINGER := Map(
 
 class KLW {
 		; Per-app n-gram + burst + session walking context. Map(app => Map(...)).
-		; Persisted in state.json under "ngram_ctx" key.
+		; In memory only: it holds the last characters typed.
 		static ctx := Map()
 
 		; Per-tick batch dicts. Reset after KLW_BuildBatchSql() emits SQL.
