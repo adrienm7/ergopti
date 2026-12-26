@@ -220,8 +220,8 @@ class Files(Window):
             calls.append(len(data))
             if len(calls) == 1:
                 return real(descriptor, data[:2])
-            real(descriptor, data)
-            return len(data) + 1
+            written = real(descriptor, data)
+            return written + 1 if len(calls) == 2 else written
 
         with patch.object(SUBJECT.os, "write", claim):
             self.refused("consumer_failed", self.prepare)

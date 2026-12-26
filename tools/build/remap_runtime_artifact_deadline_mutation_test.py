@@ -69,7 +69,8 @@ class Deadlines(Clocked):
         )
 
     def nested(self):
-        write(self.core / "Contents/nested.so", b"x", 0o644)
+        # Sorted first, so nothing else is read between the listing and its refusal.
+        write(self.core / "Contents/A.so", b"x", 0o644)
 
     def test_expiry_while_a_directory_is_listed_wins_over_the_quota(self):
         self.scandir(before=lambda path: self.expire())
@@ -116,6 +117,15 @@ class Deadlines(Clocked):
                 ),
             )
         self.assertEqual(list(self.root().iterdir()), [])
+
+    def test_expiry_after_the_roster_check_is_not_reported_as_a_bad_owner(self):
+        snapshots = self.snapshots()
+        looks = [self.now]
+        SUBJECT.time.monotonic = lambda: looks.pop() if looks else self.deadline + 1
+        self.refused(
+            "deadline",
+            lambda: SUBJECT.prepare_unsigned(object(), snapshots, self.deadline, SUBJECT._OneUse()),
+        )
 
 
 class Capture(Clocked):
