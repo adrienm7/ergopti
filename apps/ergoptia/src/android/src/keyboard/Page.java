@@ -214,8 +214,8 @@ abstract class Page extends LinearLayout {
 
 	/** What floats over the page, with an edge that parts it from what it covers. */
 	static GradientDrawable floating(Palette colors, float dp) {
-		GradientDrawable g = Ui.shape(colors.key, 12 * dp);
-		g.setStroke((int) (1.5f * dp), Palette.readable(colors.dim, colors.key, Palette.SIGN));
+		GradientDrawable g = Ui.shape(colors.special, 12 * dp);
+		g.setStroke((int) (1.5f * dp), Palette.readable(colors.dim, colors.special, Palette.SIGN));
 		return g;
 	}
 

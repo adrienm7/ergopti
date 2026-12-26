@@ -22,7 +22,7 @@ final class ClipMenu extends Floating {
 	}
 
 	ClipMenu add(final String icon, String name, boolean on, final Runnable then) {
-		final int fill = on ? colors.accent : colors.key,
+		final int fill = on ? colors.accent : colors.special,
 			ink = Palette.readable(on ? colors.accentInk : colors.ink, fill, Palette.TEXT);
 		TextView t = new TextView(getContext()) {
 			@Override
