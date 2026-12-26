@@ -1,0 +1,20 @@
+# Sent to the driver by hotstring-delays-recommended-cleared
+delays: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+delays: start
+delays: run rows ["^Enable hotstrings"]
+delays: run click_confirming [".","re:Hotstrings \\(","re:Restore recommended"] {"followReload":true}
+delays: quiesce 100
+delays: run hotstring_delay ["autocorrection","brands_consumer"]
+delays: run hotstring_delay ["autocorrection","acronyms_tech"]
+delays: run hotstring_delay ["autocorrection","data_science"]
+delays: run click_confirming [".","re:Hotstrings \\(","re:Clear all"] {"followReload":true}
+delays: quiesce 100
+delays: run hotstring_delay ["autocorrection","brands_consumer"]
+delays: run hotstring_delay ["autocorrection","acronyms_tech"]
+delays: run hotstring_delay ["autocorrection","data_science"]
+delays: run rows ["^Enable hotstrings"]
+delays: run rows ["Autocorrection delay","Delays and colors…"]
+delays: restart
+delays: run hotstring_delay ["autocorrection","brands_consumer"]
+delays: run hotstring_delay ["autocorrection","acronyms_tech"]
+delays: run hotstring_delay ["autocorrection","data_science"]
