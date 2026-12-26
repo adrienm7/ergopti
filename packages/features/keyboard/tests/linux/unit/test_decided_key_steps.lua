@@ -110,6 +110,15 @@ local function order_cases()
 		end, { options = { chords = { space_then_tab = "copy" } } })
 	end)
 
+	helpers.it("types the key that came up before its partner", function()
+		with(function(desk)
+			desk.key(SPACE, 1, 0)
+			local early = desk.key(SPACE, 0, 40)
+			assert_eq({ early.text, early.frame.replay, early.frame.ack(true) }, { "", true, true })
+			assert_eq(deliver(desk.key(SPACE, 0, 40).frame), { "57:1 57:0 of 57", "done" })
+		end, { options = { chords = { space_then_tab = "copy" } } })
+	end)
+
 	helpers.it("asks the caller to give it the key that decided a waiting one", function()
 		with(function(desk)
 			desk.key(SPACE, 1, 0)
@@ -166,7 +175,10 @@ local function step_more_cases()
 		end
 		action_step(function(step)
 			local runs = 0
-			local function run() runs = runs + 1 end
+			local function run()
+				runs = runs + 1
+				assert_eq(step.finish(Desk.receipt()), false, "not over while it runs")
+			end
 			assert_eq({ step.tap, step.binding }, { "run_program", "tap_hold__win" })
 			assert_eq({ step.run(run, Desk.receipt()), runs }, { false, 0 }, "its rows are not out")
 			assert_eq({ step.ack(true), step.finish(Desk.receipt()) }, { true, false }, "it has not run")

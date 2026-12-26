@@ -241,6 +241,12 @@ local function refusal_more_cases()
 		end
 	end)
 
+	helpers.it("types a key at once while another key of a pair is held", function()
+		Desk.with({}, function(desk)
+			assert_eq({ desk.key(TAB, 1, 0).text, desk.key(CAPS, 1, 10).text }, { "pass", "29:1" })
+		end)
+	end)
+
 	helpers.it("starts no pair while one is still held", function()
 		Desk.with({ options = { chords = { caps_lock_then_tab = "copy", left_shift_then_space = "paste" } } }, function(desk)
 			assert_eq(strike(desk).frame.ack(true), true)

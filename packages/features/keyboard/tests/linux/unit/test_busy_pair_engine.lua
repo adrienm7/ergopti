@@ -99,7 +99,7 @@ local function key_more_cases()
 		}) do
 			Desk.with({}, function(desk)
 				desk.options.capture = function() return function() change(desk) return true end end
-				desk.key(CAPS, 1, 0)
+				assert_eq(desk.key(CAPS, 1, 0).text, "29:1", name)
 				assert_eq(desk.key(TAB, 1, 40).action, nil, name)
 			end)
 		end
@@ -235,6 +235,13 @@ local function ai_cases()
 	helpers.it("judges a pair by the AI switch as it was at the first key", function()
 		with_ai(AI, function(desk, switch)
 			assert_eq(together(desk, 0, function() switch.on = false end), "llm_generate_prediction")
+		end)
+	end)
+
+	helpers.it("gives an AI pair to no one while the AI is off", function()
+		with_ai(AI, function(desk, switch)
+			switch.on = false
+			assert_eq(together(desk, 0), nil)
 		end)
 	end)
 

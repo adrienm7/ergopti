@@ -130,7 +130,7 @@ local function alter(desk)
 		replaying = true
 		local rows, tap, binding, journal = Engine.process(engine, ...)
 		replaying = false
-		if desk.journal then journal = desk.journal(journal) end
+		if desk.journal then journal = desk.journal(journal, rows) end
 		return rows, tap, binding, journal
 	end
 	function base.set_roll_origin_capture(engine, capture, current)

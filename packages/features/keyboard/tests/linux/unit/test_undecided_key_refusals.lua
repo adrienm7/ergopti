@@ -54,6 +54,8 @@ local function capture_cases()
 			["the manager fails"] = { function(desk) desk.on_manager = function() error("gone") end end,
 				function(desk) desk.on_manager = nil end, 0 },
 			["the hook does not keep it"] = { function(desk) desk.no_token = SPACE end, function(desk) desk.no_token = nil end, 1 },
+			["the key is already up"] = { function(desk) desk.on_capture = function(code) desk.up[code] = true end end,
+				function(desk) desk.on_capture = nil end, 1 },
 			["the hook fails"] = { function(desk) desk.on_capture = function() error("gone") end end,
 				function(desk) desk.on_capture = nil end, 1 },
 		}) do
@@ -83,8 +85,11 @@ local function capture_cases()
 			with(function(desk)
 				local original = desk.rolls[name]
 				local function replacement() return true end
+				local asked = 0
+				desk.on_manager = function() asked = asked + 1 end
 				desk.rolls[name] = replacement
 				assert_eq({ desk.key(SPACE, 1, 0).text, desk.key(SPACE, 0, 10).text }, { "pass", "pass" }, name)
+				assert_eq(asked, 0, "it is not even asked")
 				desk.rolls[name] = original
 				desk.on_manager = function() desk.rolls[name] = replacement end
 				assert_eq({ desk.key(SPACE, 1, 20).text, desk.key(SPACE, 0, 30).text }, { "pass", "pass" }, name .. " during")

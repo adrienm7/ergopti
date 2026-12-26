@@ -28,6 +28,7 @@ return {
 	"tests.unit.keyboard.test_pair_editor_sessions",
 	"tests.unit.keyboard.test_pair_engine_lifecycle",
 	"tests.unit.keyboard.test_pair_engine_options",
+	"tests.unit.keyboard.test_pair_engine_ports",
 	"tests.unit.keyboard.test_pair_holds",
 	"tests.unit.keyboard.test_pair_input_authority",
 	"tests.unit.keyboard.test_pair_projection",

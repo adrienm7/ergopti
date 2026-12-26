@@ -120,7 +120,6 @@ function M.with_folder(options, body)
 end
 
 M.REGISTRY, M.VOCABULARY, M.BRIGHTNESS = REGISTRY, VOCABULARY, BRIGHTNESS
-M.VOCABULARY_TEXT = VOCABULARY_TEXT
 
 --- A copy of one module with some functions replaced: another port, not the driver's.
 --- @param name string Module name.

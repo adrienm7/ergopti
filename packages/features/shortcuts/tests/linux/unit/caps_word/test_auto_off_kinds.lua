@@ -134,8 +134,8 @@ helpers.describe("CapsWord session told what the hook cannot see", function()
 			["a manager with values there"] = { caps_word_observe_action = true, caps_word_observe_control = true } }) do
 			Config.with(nil, function(case)
 				package.loaded[Config.MANAGER] = manager
-				helpers.assert_eq(pcall(case.auto_off.tell_action, "copy"), true, label)
-				helpers.assert_eq(pcall(case.auto_off.tell_chord, { "ctrl" }), true, label)
+				helpers.assert_eq({ case.auto_off.tell_action("copy") }, {}, label)
+				helpers.assert_eq({ case.auto_off.tell_chord({ "ctrl" }) }, {}, label)
 			end)
 		end
 	end)
