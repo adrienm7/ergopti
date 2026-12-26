@@ -26,7 +26,7 @@ _SQRD_Press(World, Chord) {
 ; Waits until Done() or one second, then answers Done().
 _SQRD_Until(Done) {
 	Started := A_TickCount
-	while !Done.Call() && A_TickCount - Started < 1000
+	while !Done.Call() && A_TickCount - Started < 1000 ; host-bound: armed timers need message turns
 		Sleep(5)
 	return Done.Call()
 }
