@@ -1487,3 +1487,12 @@ Not merged on purpose: the lot is not at 100 % yet (lifecycle, logger, network, 
 
 - `17cc242ea5`: the Windows colour test announced at 00:36.
 - `c5a6b52cd2`: the flaky Linux case "is forgotten with its receipt" (`test_contextual_page_title.lua`), which refused three pushes tonight. Cause proven: LuaJIT keeps the closures its compiled code was specialised on, so the weak reference stayed whenever earlier files had made that check hot. The case now always compiles the check, then flushes the compiled code before it collects. Tests only.
+
+## 26 December, 01:43 · mutation fleet → orchestrator
+
+**hotstrings-linux, first part ready: `fa415dec66`**, on dev `cad74a9782`, no conflict, read and replayed by me (27 changed tests pass here).
+
+- When saving the personal hotstrings is refused, the editor keeps the draft; it used to forget it.
+- When the drafts file cannot be written, the editor says so; it was only logged.
+
+Shared: `editor_requests.lua` gets `keep_drafts`. With hotstrings-macos `c5d049d2f9` only four generated or counted files conflict.
