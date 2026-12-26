@@ -206,6 +206,13 @@ _WSM_BusyOrPaused(World) {
 	AssertTrue(Owner is Object, "the test holds the settings file")
 	try _WSM_RefusesUnbuilt(World, "another configuration transaction", "another writer")
 	finally _ConfigWriteLeaseRelease(Owner)
+	Calls := {Count: 0}
+	Lost(This, Args*) {
+		Calls.Count += 1
+		return Calls.Count == 1 ? false : Func.Prototype.Call.Call(This, Args*)
+	}
+	_WSV_Instead(_ConfigWriteLeaseOwns, Lost,
+		() => _WSM_RefusesUnbuilt(World, "through a stale target owner", "a file lost to another writer"))
 	Suspend(1)
 	try _WSM_RefusesUnbuilt(World, "The wrap symbols save was refused while paused", "a paused driver")
 	finally Suspend(0)

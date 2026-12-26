@@ -41,11 +41,11 @@ _KFS_Unhook(Source) {
 				Count += 1, Criterion := "_KFS_Criterion" . Count
 				Out .= Criterion . "(ThisHotkey) {`nreturn " . Condition[1] . "`n}`n"
 			}
-		} else if RegExMatch(Line, "^(" . Name . ")::\s*(.*)$", &Hotkey) {
-			Body := RegExReplace(Hotkey[2], "\s+;.*$")
+		} else if RegExMatch(Line, "^(" . Name . ")::\s*(.*)$", &Declared) {
+			Body := RegExReplace(Declared[2], "\s+;.*$")
 			Remap := RegExMatch(Body, "^[A-Za-z]+$") && Body != "return"
 			; AutoHotkey turns a remap into a wildcard pair: a bare hotkey outranks it.
-			Pending.Push([(Remap ? "*" : "") . Hotkey[1], Criterion])
+			Pending.Push([(Remap ? "*" : "") . Declared[1], Criterion])
 			if (Body == "" || SubStr(Body, 1, 1) == ";")
 				continue
 			Handler := _KFS_Handler(Pending, &Adds)

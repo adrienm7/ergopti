@@ -44,8 +44,8 @@ KeyFilePlay(File) {
 	Loop Parse, RTrim(FileRead(File, "UTF-8"), "`n"), "`n" {
 		Fields := StrSplit(A_LoopField, "`t")
 		KeyWorldReset(Fields[1])
-		for Hotkey in StrSplit(Fields[2], ",") {
-			try KeyPress(Hotkey)
+		for Pressed in StrSplit(Fields[2], ",") {
+			try KeyPress(Pressed)
 			catch Error as Err
 				KeyTrace("error:" . Err.Message)
 		}
@@ -108,9 +108,9 @@ KeyNote(Call) {
 
 ; Fires the variant AutoHotkey fires: an exact chord before a wildcard, then the
 ; earliest created whose criterion holds.
-KeyPress(Hotkey) {
-	Bare := RegExReplace(Hotkey, "^[\^!+#]+")
-	for Wanted in [Hotkey, "*" . Bare]
+KeyPress(Pressed) {
+	Bare := RegExReplace(Pressed, "^[\^!+#]+")
+	for Wanted in [Pressed, "*" . Bare]
 		for Variant in KeyFileVariants {
 			if (StrReplace(StrReplace(Variant.Name, "~"), "$") != Wanted || !Variant.Criterion.Call(Variant.Name))
 				continue

@@ -16,6 +16,13 @@
 
 
 
+; What a driver that has not started yet knows of its settings file.
+global _WSW_AT_LOAD := [_WS_Config_Path, _WS_LoadFailed]
+
+
+
+
+
 ; ============================
 ; ============================
 ; ======= 1/ The world =======
@@ -215,6 +222,20 @@ _WSC2_ActivePairs(World) {
 }
 Test("wrap symbols: the live map holds each side of every pair that wraps",
 	_WSW_Run.Bind(_WSC2_ActivePairs, '[[custom]]`nleft = "c"`nright = "d"`n'))
+
+_WSC2_BeforeTheStart() {
+	AssertEqual("", _WSW_AT_LOAD[1], "no settings file is known, so none can be written")
+	AssertEqual(0, _WSW_AT_LOAD[2], "and none was found unreadable")
+}
+Test("wrap symbols: a driver not started yet owns no settings file", _WSC2_BeforeTheStart)
+
+_WSC2_TitleStopsAtEight() {
+	Pairs := []
+	for Symbol in StrSplit("123456789")
+		Pairs.Push(Map("left", Symbol, "right", Symbol))
+	AssertEqual("Digits  1 2 3 4 5 6 7 8", WrapSymbols_GroupLabel("Digits", Pairs))
+}
+Test("wrap symbols: a group title shows eight symbols at most", _WSC2_TitleStopsAtEight)
 
 _WSC2_CustomPairFor(World) {
 	global _WS_Custom
