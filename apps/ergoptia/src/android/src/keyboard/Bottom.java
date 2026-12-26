@@ -7,131 +7,35 @@ import java.util.List;
 final class Bottom {
 
 	/** Two hands: each thumb finds Space, and Enter ends the right hand. */
-	static final String HANDS = "alt,shift,star,space:3,|,space:3,back,word,enter";
+	static final String HANDS = Shared.Arrangements.ROWS_HANDS;
 	/** The same while the keys between the hands already erase: what they leave free goes to emojis and dictation. */
-	static final String HANDS_FREE = "alt,shift,star,space:3,|,space:3,emoji,voice,enter";
+	static final String HANDS_FREE = Shared.Arrangements.ROWS_HANDS_FREE;
 	/** The column at the left edge of a wide keyboard, from top to bottom. */
-	static final String SIDE = "clips,cut,copy,paste";
+	static final String SIDE = Shared.Arrangements.ROWS_SIDE;
 	/** One keyboard across a wide screen: what removes after the cursor on the right, the arrows on the left. */
-	static final String WIDE = "alt,shift,left,right,star,space:3,back,word,delete,deleteword,enter";
-	static final String COMPACT = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4";
+	static final String WIDE = Shared.Arrangements.ROWS_WIDE;
+	static final String COMPACT = Shared.Arrangements.ROWS_COMPACT;
 	/** Put before a row, it gives its keys one width, Space aside. */
 	static final String EVEN = "even,";
 	/** Ready-made rows: name, why, row. */
-	static final String[][] MODELS = {
-		{ "A. Sous les pouces", "★ et Effacer touchent Espace, les rares sont aux bords", COMPACT },
-		{
-			"B. Majuscule à gauche",
-			"Comme sur les autres claviers de téléphone",
-			"shift:1.4,alt:1.3,star:1.1,space:3,back:1.5,word:1.1,enter:1.4",
-		},
-		{
-			"C. Une Majuscule par main",
-			"Comme sur un clavier d’ordinateur, sans « effacer un mot »",
-			"shift:1.4,alt:1.3,star:1.2,space:3.2,back:1.5,enter:1.4,shift:1.4",
-		},
-		{
-			"D. Grand Espace",
-			"Deux touches de chaque côté ; sans AltGr ni « effacer un mot »",
-			"shift,star,space:4,back,enter",
-		},
-		{
-			"E. Emojis et dictée",
-			"Le modèle A, avec une touche de plus de chaque côté",
-			"alt,emoji,shift,star,space:3,back,word,voice,enter",
-		},
-		{ "F. Tout pour corriger", "Curseur à gauche, suppressions à droite ; pour un grand écran", WIDE },
-	};
+	static final String[][] MODELS = models(
+		Shared.Arrangements.BOTTOM_NAME,
+		Shared.Arrangements.BOTTOM_WHY,
+		Shared.Arrangements.BOTTOM_KEYS
+	);
+
+	static String[][] models(String[] names, String[] whys, String[] keys) {
+		String[][] l = new String[names.length][];
+		for (int i = 0; i < l.length; i++) l[i] = new String[] { names[i], whys[i], keys[i] };
+		return l;
+	}
+
 	/** A key of the user's own: « text=what it types=its label », both URL encoded. */
 	static final String TEXT = "text";
 	/** Two arrows in the height of one key. */
 	static final String UP_DOWN = "updown";
-	static final String[] IDS = {
-		"space",
-		"back",
-		"word",
-		"shift",
-		"alt",
-		"page",
-		"emoji",
-		"star",
-		"enter",
-		"globe",
-		"left",
-		"right",
-		"hide",
-		"tab",
-		"voice",
-		"speak",
-		"clips",
-		"settings",
-		"layouts",
-		"undo",
-		"all",
-		"copy",
-		"paste",
-		"delete",
-		"deleteword",
-		"up",
-		"down",
-		"hands",
-		"caps",
-		"cut",
-		"redo",
-		"wordleft",
-		"wordright",
-		"selectword",
-		"stand",
-		"ctrl",
-		"altkey",
-		"escape",
-		UP_DOWN,
-		"|",
-		TEXT,
-	};
-	static final String[] NAMES = {
-		"Espace",
-		"Effacer",
-		"Effacer un mot",
-		"Majuscule",
-		"AltGr",
-		"Chiffres et signes (?123)",
-		"Emojis",
-		"Touche magique ★",
-		"Entrée",
-		"Changer de clavier",
-		"Curseur à gauche",
-		"Curseur à droite",
-		"Fermer le clavier",
-		"Tabulation",
-		"Dictée",
-		"Lire à voix haute",
-		"Presse-papiers",
-		"Réglages du clavier",
-		"Choix de la disposition",
-		"Annuler",
-		"Tout sélectionner",
-		"Copier",
-		"Coller",
-		"Supprimer après le curseur",
-		"Supprimer le mot suivant",
-		"Curseur en haut",
-		"Curseur en bas",
-		"Deux mains ou fusionné",
-		"Verrouiller les majuscules",
-		"Couper",
-		"Rétablir",
-		"Mot précédent",
-		"Mot suivant",
-		"Sélectionner le mot, puis la phrase",
-		"À une main ou flottant",
-		"Ctrl pour la touche suivante",
-		"Alt pour la touche suivante",
-		"Échap",
-		"Haut et bas, une demi-touche chacun",
-		"Coupure du pliable",
-		"Bouton personnalisé",
-	};
+	static final String[] IDS = Shared.Arrangements.ACTIONS_ID;
+	static final String[] NAMES = Shared.Arrangements.ACTIONS_NAME;
 	private static final int[] KINDS = {
 		Board.SPACE,
 		Board.BACK,

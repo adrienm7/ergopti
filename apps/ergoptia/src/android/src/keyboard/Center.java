@@ -12,41 +12,11 @@ import java.util.List;
 final class Center {
 
 	/** Ready-made centers: name, why, rows. */
-	static final String[][] MODELS = {
-		{
-			"Effacer et se déplacer",
-			"À gauche vers la gauche, à droite vers la droite ; ce qui sert le plus est en bas",
-			"undo:1,all:1,redo:1/left:1,updown:1,right:1/wordleft:1.5,wordright:1.5/word:1.5,deleteword:1.5/back:1.5,delete:1.5",
-		},
-		{
-			"Flèches et suppressions",
-			"En bas, sous les pouces ; le haut reste libre",
-			"-/-/-/delete:1.5,deleteword:1.5/left:1,updown:1,right:1",
-		},
-		{ "Rien", "La place reste libre", "" },
-		{ "Une colonne", "Effacer et supprimer, une lettre ou un mot", "back:1.4/word:1.4/delete:1.4/deleteword:1.4" },
-		{ "Un grand Effacer", "Une seule grosse touche", "back:1.6*3" },
-		{
-			"Grandes et petites",
-			"Effacer en grand, les autres dessous",
-			"back:2/word:1,deleteword:1/enter:1.5/left:1,right:1",
-		},
-		{
-			"Deux colonnes",
-			"À gauche ce qui efface avant, à droite ce qui efface après",
-			"back:1,delete:1/word:1,deleteword:1/undo:1,paste:1/left:1,right:1",
-		},
-		{
-			"Flèches",
-			"Les quatre flèches et de quoi effacer",
-			"back:1.5,delete:1.5/word:1.5,deleteword:1.5/left:1,updown:1,right:1",
-		},
-		{
-			"Pavé numérique",
-			"Trois colonnes de chiffres",
-			"text=7=:1,text=8=:1,text=9=:1/text=4=:1,text=5=:1,text=6=:1/text=1=:1,text=2=:1,text=3=:1/text=0=:1,text=%2C=:1,back:1",
-		},
-	};
+	static final String[][] MODELS = Bottom.models(
+		Shared.Arrangements.CENTER_NAME,
+		Shared.Arrangements.CENTER_WHY,
+		Shared.Arrangements.CENTER_KEYS
+	);
 	/** A row left free. */
 	private static final String NOTHING = "-";
 	/** Free space around the keys, and the least width worth drawing, in key units. */
