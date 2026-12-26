@@ -1,0 +1,140 @@
+// packages/features/dictionary/tests/android/unit/ReplayContextCases.java
+package ergopti.dictionary;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Answers the shared cases (context.cases.json) with the
+ * Java engine. The check that starts it (test-word-context.cjs) turns each
+ * case into one line and compares the answers, so this needs no JSON reader:
+ * « operation TAB arguments », answered by one line each.
+ */
+public final class ReplayContextCases {
+	private final Letters letters;
+	private final Rules rules;
+	private final Map<String, Vocabulary> languages = new HashMap<>();
+	private final Map<String, KeyNeighbours> keyboards = new HashMap<>();
+	private UserWords user;
+
+	private ReplayContextCases(Path catalog, String[] sources) throws IOException {
+		letters = new Letters(read(catalog.resolve("common/charset.txt")));
+		rules = new Rules(read(catalog.resolve("languages/context.toml")));
+		user = new UserWords(letters, rules);
+		for (String source : sources) {
+			String[] sides = source.split("=");
+			languages.put(sides[0], new Vocabulary(Files.readAllBytes(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
+				Files.readAllBytes(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters));
+		}
+	}
+
+	private static String read(Path path) throws IOException {
+		return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+	}
+
+	/** Reads « letter,left,top,width,height;… ». */
+	private static KeyNeighbours keyboard(String text) {
+		List<KeyNeighbours.Key> keys = new ArrayList<>();
+		for (String key : text.split(";")) {
+			String[] f = key.split(",");
+			keys.add(new KeyNeighbours.Key(f[0], Float.parseFloat(f[1]), Float.parseFloat(f[2]),
+				Float.parseFloat(f[3]), Float.parseFloat(f[4])));
+		}
+		return new KeyNeighbours(keys);
+	}
+
+	private List<Vocabulary> named(String list) {
+		List<Vocabulary> out = new ArrayList<>();
+		for (String name : list.split(",")) if (!name.isEmpty()) out.add(languages.get(name));
+		return out;
+	}
+
+	/** The touches of a question, « x,y,x,y », or null when it has none. */
+	private static float[] touches(String[] f) {
+		if (f.length < 7 || f[6].isEmpty()) return null;
+		String[] numbers = f[6].split(",");
+		float[] out = new float[numbers.length];
+		for (int i = 0; i < out.length; i++) out[i] = Float.parseFloat(numbers[i]);
+		return out;
+	}
+
+	/** The letters expected at least one time in twenty, most likely first. */
+	private static String likeliest(Map<Character, Float> shares) {
+		List<Character> order = new ArrayList<>(shares.keySet());
+		order.sort((a, b) -> shares.get(a).equals(shares.get(b)) ? a - b : Float.compare(shares.get(b), shares.get(a)));
+		StringBuilder out = new StringBuilder();
+		for (char letter : order) if (shares.get(letter) >= 0.05f) out.append(letter);
+		return out.toString();
+	}
+
+	private String answer(String[] f) {
+		switch (f[0]) {
+			case "keyboard":
+				keyboards.put(f[1], keyboard(f[2]));
+				return "";
+			case "forget-all":
+				user = new UserWords(letters, rules);
+				return "";
+			case "learn":
+				user.learn(Context.of(f[2], rules.elisions(f[1]), letters), f[3]);
+				return "";
+			case "keep":
+				user.keep(f[1]);
+				return "";
+			case "forget":
+				user.forget(f[1]);
+				return "";
+			case "reload":
+				String saved = user.save();
+				user = new UserWords(letters, rules);
+				user.load(saved);
+				return "";
+			case "words":
+				return String.join("|", user.words());
+			case "context":
+				Context read = Context.of(f[2], rules.elisions(f[1]), letters);
+				return read.first + "|" + read.second + "|" + read.typed;
+			case "min-times":
+				user.setMinTimes(Integer.parseInt(f[1]));
+				return "";
+			case "suggest":
+			case "correct":
+			case "next-letters":
+				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
+				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
+				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase());
+				if (f[0].equals("correct")) {
+					WordEngine.Correction made = engine.correct(context, strength, touches(f));
+					return made == null ? "" : made.kind.toString().toLowerCase() + "|" + made.text;
+				}
+				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
+				List<String> texts = new ArrayList<>();
+				for (WordEngine.Suggestion offer : engine.suggest(context, strength)) texts.add(offer.text);
+				return String.join("|", texts);
+			default:
+				throw new IllegalArgumentException("unknown operation " + f[0]);
+		}
+	}
+
+	/** @param arguments The catalog folder, then « fr=french » for each language. */
+	public static void main(String[] arguments) throws IOException {
+		String[] sources = java.util.Arrays.copyOfRange(arguments, 1, arguments.length);
+		ReplayContextCases replay = new ReplayContextCases(Paths.get(arguments[0]), sources);
+		BufferedReader lines = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+		PrintStream out = new PrintStream(System.out, false, "UTF-8");
+		for (String line = lines.readLine(); line != null; line = lines.readLine()) {
+			out.println(replay.answer(line.split("\t", -1)));
+		}
+		out.flush();
+	}
+}

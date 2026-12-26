@@ -22,12 +22,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const {
-	releasesUrl,
-	parseClosedJson,
-	environmentContext
-} = require('./dev-release-qualification.cjs');
-const { app } = require('../lib/identifiers.cjs');
+const { parseClosedJson } = require('../lib/closed-json.cjs');
+const { app, hosts } = require('../lib/identifiers.cjs');
+const { shared } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const POLICY_PATH = path.join(ROOT, '.github/ci/stable_windows_signing_exception.json');
 const RECEIPT = 'windows-signing-qualification.json';
@@ -167,6 +164,30 @@ function validateReceipt(
 	const expected = receipt(context, source, checkout, observedHash, now, policy);
 	for (const key of Object.keys(expected)) if (value[key] !== expected[key]) refuse();
 }
+/**
+ * The release pages of the repository the updater follows.
+ * @returns {string} The releases URL, without a trailing slash.
+ */
+function releasesUrl() {
+	const { github } = JSON.parse(
+		fs.readFileSync(shared('updater', 'data', 'defaults.json'), 'utf8')
+	);
+	return `https://${hosts.github}/${github.owner}/${github.repo}/releases`;
+}
+/** The release a job belongs to, read from the environment of its workflow. */
+function environmentContext(env = process.env) {
+	return {
+		github_actions: env.GITHUB_ACTIONS || '',
+		repository: env.GITHUB_REPOSITORY || '',
+		event_name: env.GITHUB_EVENT_NAME || '',
+		ref: env.GITHUB_REF || '',
+		release: env.ERGOPTI_DEV_RELEASE_RELEASE === 'true',
+		prerelease: env.ERGOPTI_DEV_RELEASE_PRERELEASE || '',
+		channel: env.ERGOPTI_DEV_RELEASE_CHANNEL || '',
+		tag: env.ERGOPTI_DEV_RELEASE_TAG || '',
+		version: env.ERGOPTI_DEV_RELEASE_VERSION || ''
+	};
+}
 function notice(source, tag) {
 	if (
 		!/^[0-9a-f]{40}$/.test(source) ||
@@ -249,6 +270,7 @@ function main(args, env = process.env, policy = POLICY) {
 	refuse();
 }
 module.exports = {
+	environmentContext,
 	validatePolicy,
 	loadPolicy,
 	main,

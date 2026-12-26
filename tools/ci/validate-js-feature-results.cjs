@@ -230,26 +230,20 @@ async function receiveUnit(inventory, env, readApi, readJournals, pause = WRITER
 			await pause(WRITER_LAG_INTERVAL_MS);
 		}
 	}
-	let result = null;
-	if (readJournals) {
-		result = validateFeatureJournals(inventory, readJournals(), {
-			platform: 'linux',
-			source: env.GITHUB_SHA,
-			run_id: env.GITHUB_RUN_ID,
-			run_attempt: env.GITHUB_RUN_ATTEMPT,
-			selected: Object.fromEntries(
-				inventory.features.map((feature) => [
-					feature,
-					CommonScope.decisionOf(scope, feature).checks
-				])
-			)
-		});
-		for (const feature of result.features)
-			if (feature.producer_run_attempt !== selected[feature.feature].run_attempt)
-				throw new Error(
-					'Common feature evidence differs from its highest actual Unit writer attempt'
-				);
-	}
+	const result = validateFeatureJournals(inventory, readJournals(), {
+		platform: 'linux',
+		source: env.GITHUB_SHA,
+		run_id: env.GITHUB_RUN_ID,
+		run_attempt: env.GITHUB_RUN_ATTEMPT,
+		selected: Object.fromEntries(
+			inventory.features.map((feature) => [feature, CommonScope.decisionOf(scope, feature).checks])
+		)
+	});
+	for (const feature of result.features)
+		if (feature.producer_run_attempt !== selected[feature.feature].run_attempt)
+			throw new Error(
+				'Common feature evidence differs from its highest actual Unit writer attempt'
+			);
 	if (JSON.stringify(await readCurrentRun(env, readApi)) !== JSON.stringify(first))
 		throw new Error('Common Unit run identity changed while receiving evidence');
 	return { selected, result };
@@ -258,7 +252,7 @@ async function receiveUnit(inventory, env, readApi, readJournals, pause = WRITER
 async function main() {
 	if (process.argv.length !== 3)
 		throw new Error(
-			'Usage: node tools/ci/validate-js-feature-results.cjs <downloaded-artifacts-directory>|--admit-jobs'
+			'Usage: node tools/ci/validate-js-feature-results.cjs <downloaded-artifacts-directory>'
 		);
 	const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
 	const inventory = loadInventory(path.resolve(__dirname, '..', '..'));
@@ -266,12 +260,10 @@ async function main() {
 		inventory,
 		process.env,
 		(endpoint) => require('./github-api-read.cjs').readGitHubApi(endpoint),
-		process.argv[2] === '--admit-jobs' ? null : () => collectJournals(process.argv[2])
+		() => collectJournals(process.argv[2])
 	);
 	console.log(JSON.stringify(received, null, 2));
-	if (received.result)
-		console.log(`Common feature union: ${received.result.checks} checks passed exactly once.`);
-	else console.log('Common Unit jobs received; deferred JavaScript remains unqualified.');
+	console.log(`Common feature union: ${received.result.checks} checks passed exactly once.`);
 }
 
 if (require.main === module)

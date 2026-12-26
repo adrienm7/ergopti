@@ -1282,8 +1282,8 @@ function M.drain(handler, slot)
 		count = count + 1
 		local ok, err = pcall(handler, ev)
 		if not ok then
-			Logger.error(LOG, "drain(): handler failed on type=%d code=%d value=%d — %s.",
-				ev.type, ev.code, ev.value, tostring(err))
+			Logger.error(LOG, "drain(): handler failed on type=%d value=%d — %s.",
+				ev.type, ev.value, tostring(err))
 		end
 	end
 	return count, "bounded", nil

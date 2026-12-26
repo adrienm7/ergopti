@@ -52,6 +52,21 @@ helpers.describe("webview factory: an owner that ends", function()
 		end)
 	end
 
+	helpers.it("is asked twice once the window is shown, and one refusal deletes it", function()
+		for refused = 1, 2 do
+			Factory.with_factory(function(Builder, record)
+				local shown = nil
+				record.on = function(event) if event == "show" then shown = 0 end end
+				local view = Builder.show_webview(Factory.options({ focus = false, is_current = function()
+					if shown then shown = shown + 1 end
+					return shown ~= refused
+				end }))
+				helpers.assert_nil(view, "refusal " .. refused)
+				helpers.assert_eq({ shown, record.events[#record.events] }, { refused, "delete" })
+			end)
+		end
+	end)
+
 	helpers.it("times a window by the monotonic clock's own unit", function()
 		Factory.with_factory(function(Builder, record)
 			record.now = 0

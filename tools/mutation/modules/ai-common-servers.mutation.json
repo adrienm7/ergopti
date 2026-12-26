@@ -1,0 +1,1645 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
+			],
+			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
+			],
+			"tests": ["{ergoptia.macos}/tests/unit/**/*.lua"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ai.package}/src/common/engine/api/base_url.lua",
+			"source": "if authority:find(\"@\", 1, true) then return nil, \"base URL must not contain userinfo\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'@' has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/entry_names.lua",
+			"source": "return (rest:match(\"^[^/?#]*\") or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The anchored pattern accepts an empty match, so match always returns a string and the fallback is never taken."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local source = debug.getinfo(1, \"S\").source",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The function is only called from its own file, so the caller's source is the same file as its own."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local min_w = tonumber(opts.min_words) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing minimum only raises a positive maximum below it, and no whole maximum above zero is below one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if max_w > 0 and max_w < min_w then max_w = min_w end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Raising the maximum to a minimum it already equals leaves it unchanged."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local is_rewrite = block:find(\"REWRITE:\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if tc == \"\" and nw ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With both texts empty the fallback fills the correction with the typed tail, which types nothing and is refused further down."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if not full_length or not corrected_length then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both lengths are of texts whose UTF-8 was validated on entry, so neither is ever missing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One operation that only inserts a blank cannot be returned: the correction and the next words are trimmed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "while p_len < #c1 and p_len < #c2 and c1[p_len+1] == c2[p_len+1] do",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past the end of one word the next character is missing, which differs from any character of the longer one and ends equal words together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if op.type ~= \"ins\" then true_deletes = true_deletes + utils.utf8_len(op.t1) end",
+			"original": "op.type ~= \"ins\"",
+			"replacement": "true",
+			"reason": "An insertion has no typed text and the length of a missing text is zero."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if op.type ~= \"ins\" then true_deletes = true_deletes + utils.utf8_len(op.t1) end",
+			"original": "\"ins\"",
+			"replacement": "\"\"",
+			"reason": "An insertion has no typed text and the length of a missing text is zero."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "return token:match(\"[%w’']\") or token:byte() >= 128",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A token starts with a lead byte or an ASCII byte; 128 is a continuation byte, which no token starts with."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "return token:match(\"[%w’']\") or token:byte() >= 128",
+			"original": "128",
+			"replacement": "129",
+			"reason": "A token starts with a lead byte or an ASCII byte; 128 and 129 are continuation bytes, which no token starts with."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local nw_start_idx = #visual_ops + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The start is only read when no break moves it, and any start past the last operation selects nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "elseif found_word and not (visual_ops[j].t2 or \"\"):match(\"[%w’']\") then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only insertions and blanks follow the anchor, so the text the test reads holds a word character in the same cases."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "elseif found_word and not (visual_ops[j].t2 or \"\"):match(\"[%w’']\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An erased blank follows the anchor only when no word insertion follows it, so both answers select the same next words."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if is_rewrite then nw_start_idx = #visual_ops + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any start past the last operation selects no next words."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "display_nw = display_nw .. (visual_ops[k].t2 or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every operation after the anchor holds corrected text: no input aligns an erased blank there."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "elseif op.type == \"del\" then",
+			"original": "op.type == \"del\"",
+			"replacement": "true",
+			"reason": "Deletion is the only operation left when the earlier branches did not match."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local max = math.min(#s, #tag - 1)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The longer slice is the whole tag, which a text without that tag never ends with."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local s, e = self._pending:find(THINK_CLOSE, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The tag holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local s, e = self._pending:find(THINK_OPEN, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The tag holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "self._pending = self._pending:sub(e + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The two extra characters kept are the end of the opening tag: the closing tag starts with '<' and cannot begin in them, so they are dropped."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while p_len < #c1 and p_len < #c2 and c1[p_len+1] == c2[p_len+1] do",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past the end of one word the next character is missing, which differs from any character of the longer one and ends equal words together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while tail_start > 0 and tail_tokens > 0 do",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A missing token before the first one is no spacing, and a start below zero prices the same tokens as zero."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while last_text > 0 and is_spacing_only(tokens[last_text]) do last_text = last_text - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A missing token before the first one is not spacing only, so the loop stops at zero in both."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "local unit, starts, places = len1 + 1, {}, {}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The unit only has to exceed the number of tokens that can be kept."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "for i = 0, len1 do starts[i], places[i] = 0, true end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every start of a rewrite is the same number, so adding one to all of them changes no choice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "or (char:byte() or 0) >= 128",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A character handled here is never empty, so its first byte always exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "or (char:byte() or 0) >= 128",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A character starts with a lead byte or an ASCII byte; 128 is a continuation byte."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "or (char:byte() or 0) >= 128",
+			"original": "128",
+			"replacement": "129",
+			"reason": "A character starts with a lead byte or an ASCII byte; 128 and 129 are continuation bytes."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "local first = #chars + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any first index past the last character joins nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while last > 0 and is_spacing_character(chars[last]) do last = last - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A missing character before the first one is no spacing, so the loop stops at zero in both."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while first <= last and is_padding(chars[first]) do first = first + 1 end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A single padding character the first loop leaves is removed by the second loop."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while last >= first and is_padding(chars[last]) do last = last - 1 end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The two ends can only meet on a character the first loop refused as padding."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "local tokens, current, current_type = {}, {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Nothing is collected before the first character, so flushing then does nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "current_type = 0",
+			"original": "current_type = 0",
+			"replacement": "do end",
+			"reason": "Punctuation is flushed as soon as it is read, so nothing is collected when the next class differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "current_type = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Punctuation is flushed as soon as it is read, so nothing is collected when the next class differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "return (is_spacing_only(token) and 2) or (token:match(\"[%w’']\") and 1) or 3",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The classes become 2, 3 and nil: still three distinct values, and they are only compared for equality."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "return (is_spacing_only(token) and 2) or (token:match(\"[%w’']\") and 1) or 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The classes are only compared for equality, and 4 is as distinct as 3."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while prefix < #c1 and prefix < #c2 and c1[prefix + 1] == c2[prefix + 1] do prefix = prefix + 1 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past the end of one word the next character is missing, which differs from any character of the longer one and ends equal words together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "for j = 0, #c2 do matrix[0][j] = j end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first cell of the row already holds zero from the loop above."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/remote_formats.lua",
+			"source": "if spec.temperature ~= nil then body.temperature = spec.temperature end",
+			"original": "spec.temperature ~= nil",
+			"replacement": "true",
+			"reason": "Assigning a missing temperature leaves the field absent from the body."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "local decoded = key:match(\"^%s*{\") and Json.decode(key) or nil",
+			"original": "\"^%s*{\"",
+			"replacement": "\"\"",
+			"reason": "Text that does not open an object decodes to nothing, a scalar or an array, and none of them holds a named field."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing placeholder makes the whole form refused, so the replacement text is never read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_phase.lua",
+			"source": "if type(callback) == \"function\" then pcall(callback, operation.result) end",
+			"original": "type(callback) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function inside pcall only returns false, which is discarded."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "and not value:find(\"/\", 1, true) and not value:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path was just required to start with '/', so its first byte is never the searched one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_policy.lua",
+			"source": "or path:find(\"//\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/install_errors.lua",
+			"source": "if not class then return nil, nil, nil end",
+			"original": "not class",
+			"replacement": "false",
+			"reason": "Both presentation tables hold no entry under a missing class, so the same three absences are returned."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(asset) ~= \"table\" or type(asset.url) ~= \"string\" or type(asset.version) ~= \"string\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The asset is always the installer's own table, so the first test is false either way and a wrong address still fails the comparison below."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(fn) == \"function\" then pcall(fn, ...) end",
+			"original": "type(fn) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function inside pcall only returns false, which is discarded."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if settled or not terminal or dispatching or active then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A dispatch is only in flight while its receipt is active, so the active test already refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "artifact_finishing = true",
+			"original": "artifact_finishing = true",
+			"replacement": "do end",
+			"reason": "Artifact finishing only starts from the pump, which refuses reentry, so this guard is never reached twice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "artifact_finishing = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Artifact finishing only starts from the pump, which refuses reentry, so this guard is never reached twice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "local registered, ack = pcall(artifact_finish.on_settled, artifact_finish, function() if pump then pump() end end)",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before any step can register this listener."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "listeners = {}",
+			"original": "listeners = {}",
+			"replacement": "do end",
+			"reason": "A settled operation tells a later listener at once and retires only once, so the old list is never read again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if retiring then return end",
+			"original": "retiring",
+			"replacement": "false",
+			"reason": "Every path that retires outside the pump ran it already or keeps an active receipt, so retirement is never reentered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "retiring = true",
+			"original": "retiring = true",
+			"replacement": "do end",
+			"reason": "Every path that retires outside the pump ran it already or keeps an active receipt, so retirement is never reentered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "retiring = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every path that retires outside the pump ran it already or keeps an active receipt, so retirement is never reentered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not terminal then finish(\"cancelled\") end",
+			"original": "not terminal",
+			"replacement": "true",
+			"reason": "Finishing a terminal transaction returns at once."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if pump then pump() else retire() end",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before the operation is returned, so a caller can only cancel once it exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if pump then pump() else retire() end",
+			"original": "retire()",
+			"replacement": "do end",
+			"reason": "The pump is assigned before the operation is returned, so a caller can only cancel once it exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(create) ~= \"function\" or type(master) ~= \"table\" or type(master.deadline_ms) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A factory that is no function fails the protected call below with the same reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(brand) ~= \"table\" then artifact_unknown = true; error(\"unknown retained archive allocation\") end",
+			"original": "artifact_unknown = true",
+			"replacement": "do end",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(brand) ~= \"table\" then artifact_unknown = true; error(\"unknown retained archive allocation\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not subscribed or ack ~= true then artifact_unknown = true; error(\"unknown artifact settlement subscription\") end",
+			"original": "artifact_unknown = true",
+			"replacement": "do end",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not subscribed or ack ~= true then artifact_unknown = true; error(\"unknown artifact settlement subscription\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(brand) ~= \"table\" then artifact_unknown = true; error(\"unknown retained archive allocation\") end",
+			"original": "\"unknown retained archive allocation\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded by the protected call that launched the step."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not subscribed or ack ~= true then artifact_unknown = true; error(\"unknown artifact settlement subscription\") end",
+			"original": "\"unknown artifact settlement subscription\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded by the protected call that launched the step."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "error(\"unknown retained extraction capability\")",
+			"original": "\"unknown retained extraction capability\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded by the protected call that launched the step."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "local subscribed, ack = pcall(artifact.on_artifact_settled, brand, function() if pump then pump() end end)",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before any step can register this listener."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "active.native_dispatch = true",
+			"original": "active.native_dispatch = true",
+			"replacement": "do end",
+			"reason": "The feed either answers nothing, which clears the flag, or raises, which keeps the debt whatever the flag says."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "active.native_dispatch = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The feed either answers nothing, which clears the flag, or raises, which keeps the debt whatever the flag says."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "dispatching = true",
+			"original": "dispatching = true",
+			"replacement": "do end",
+			"reason": "Dispatch only runs inside the pump with an active receipt, so both the pump and retirement are already refused without this flag."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "dispatching = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Dispatch only runs inside the pump with an active receipt, so both the pump and retirement are already refused without this flag."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not dispatching then pump() end",
+			"original": "not dispatching",
+			"replacement": "true",
+			"reason": "A pump during a dispatch returns at once."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if pumping or dispatching or settled then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A dispatch is only in flight while the pump runs, so the pumping test already refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not terminal then",
+			"original": "not terminal",
+			"replacement": "true",
+			"reason": "A terminal transaction is not current, and finishing it again does nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if terminal then retire() break end",
+			"original": "terminal",
+			"replacement": "false",
+			"reason": "A terminal transaction is not current, so the next test retires and leaves the loop the same way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local status = tonumber(response.status) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The status is only compared with 401, 403 and, raw, with 0."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if response.ok ~= true then return M.STATUS_DOWN, nil end",
+			"original": "response.ok ~= true",
+			"replacement": "false",
+			"reason": "The models receipt refuses a response that is not ok, with the same result."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local key = identity.group[1] .. \"\\n\" .. tostring(verdict.base_url)",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A normalised address starts with its scheme, so the name and the address stay separable."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local key = identity.group[1] .. \"\\n\" .. tostring(verdict.base_url)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every member of a group holds a copy of the same group, so its second name keys it as well as its first."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local results, checked_at, generation, active, waiters = {}, nil, 0, false, {}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation, active, checked_at, results, held, paused_age = generation + 1, false, nil, kept, true, nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation, active, checked_at, results = generation + 1, false, nil, {}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation, active, waiters = generation + 1, false, {}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if on_done then waiters[#waiters + 1] = on_done end",
+			"original": "on_done",
+			"replacement": "true",
+			"reason": "Appending no caller leaves the list unchanged."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if own_generation ~= generation then return end",
+			"original": "own_generation ~= generation",
+			"replacement": "false",
+			"reason": "A sweep only finishes from its own current dispatch or from a settlement that just checked its generation."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if held then checked_at = nil end",
+			"original": "held",
+			"replacement": "true",
+			"reason": "A resume recomputes the check time from the frozen age and the held flag, so its value while paused is never used."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if held then checked_at = nil end",
+			"original": "held",
+			"replacement": "false",
+			"reason": "A resume recomputes the check time from the frozen age and the held flag, so its value while paused is never used."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if held then checked_at = nil end",
+			"original": "checked_at = nil",
+			"replacement": "do end",
+			"reason": "A resume recomputes the check time from the frozen age and the held flag, so its value while paused is never used."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/fingerprint.lua",
+			"source": "if reason then errors[#errors + 1] = reason end",
+			"original": "reason",
+			"replacement": "true",
+			"reason": "Appending no reason leaves the list unchanged."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/fingerprint.lua",
+			"source": "if not first or other < first then first = other end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only the same name compares equal, and assigning it again changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/fingerprint.lua",
+			"source": "repeated[id], repeated[first] = true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are read, and a key holding false is still a key."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/menu.lua",
+			"source": "if type(is_paused) ~= \"function\" then return nil end",
+			"original": "type(is_paused) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Calling a value that is no function fails inside pcall, which returns the same nil."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if repo then return repo end",
+			"original": "repo",
+			"replacement": "true",
+			"reason": "Without a match the captured value is nil, which the next line returns anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if type(is_installed) == \"function\" then",
+			"original": "type(is_installed) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function fails inside pcall, which leaves the model not installed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "is_moe = active_parameters > 0 and active_parameters < total,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The active count is replaced by the total when it is not positive, so zero is never smaller than the total."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "and (model.urls.hf or model.urls[backend]) or \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A row is only built for a model with a string source for this backend, so the fallback is never taken."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if segment == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty segment has no first character, so the next test refuses it too."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if segment == \"\" then return false end",
+			"original": "segment == \"\"",
+			"replacement": "false",
+			"reason": "An empty segment has no first character, so the next test refuses it too."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "local at = text:find(separator, start, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if type(name) ~= \"string\" or name == \"\" or #name > M.MAX_LENGTH then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty name splits into one empty segment, which is refused."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if type(repo) ~= \"string\" or repo == \"\" or #repo > M.MAX_LENGTH then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty name splits into one empty segment, which is refused."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "for line in tostring(text or \"\"):gmatch(\"[^\\r\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The substitute text holds nothing a line of this format matches."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "local host, port = split_address(columns[4] or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The substitute text holds nothing a line of this format matches."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "if not host or not port or port < 1 or port > 65535 then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The callers unpack two values, and the missing second one is nil either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The callers unpack two values, and the missing second one is nil either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "if not host or not port or port < 1 or port > 65535 then return nil, nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The pattern captures the host and the port together and the port is digits, so both are present or both absent."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "from = first + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A name holds no separator, so a match starting one byte later is never preceded by one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if type(raw) ~= \"string\" or raw:find(\"[%c%s]\") or raw:find(\"\\\\\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A byte found only at the start fails the address pattern or the loopback host comparison anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if type(raw) ~= \"string\" or raw:find(\"[%c%s]\") or raw:find(\"\\\\\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not scheme or authority:find(\"@\", 1, true) or path:find(\"[?#]\") then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A byte found only at the start fails the address pattern or the loopback host comparison anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not scheme or authority:find(\"@\", 1, true) or path:find(\"[?#]\") then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not host and not authority:find(\":\", 1, true) then host = authority end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A host holding a colon or a stray first byte is not a loopback name, so the address is refused either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not host and not authority:find(\":\", 1, true) then host = authority end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A host holding a colon or a stray first byte is not a loopback name, so the address is refused either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not host and not authority:find(\":\", 1, true) then host = authority end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "return scheme .. \":\" .. tostring(number) .. (path:gsub(\"/+$\", \"\"))",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "The value is only compared with another of its kind, and no scheme ends in a digit."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "if fields == nil then fields = key_fields(key) end",
+			"original": "fields == nil",
+			"replacement": "true",
+			"reason": "Reading the same key again gives the same fields."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "local called, armed = pcall(schedule, function() if active then tick() end end)",
+			"original": "active",
+			"replacement": "true",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "active = false",
+			"original": "active = false",
+			"replacement": "do end",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "for index = 1, 5 do",
+			"original": "5",
+			"replacement": "6",
+			"reason": "There is no sixth candidate, and a missing one is skipped."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "return type(url) == \"string\" and url:find(\"{\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "local rest = template:gsub(PLACEHOLDER, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The substitute text holds no brace, so the same templates are refused."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "return type(value) == \"string\" and #value > 0 and #value <= M.MAX_VALUE_LENGTH",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The pattern below needs a first character, so an empty value is refused anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "if not M.valid_value(value) or value:find(\"..\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A valid value starts with a letter or a digit, so two dots never start it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "if #value <= #suffix or value:sub(-#suffix):lower() ~= suffix:lower() then return nil end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A value as long as the suffix starts with a letter or digit and the suffix with a dot, so they differ."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "if retire then retire() end",
+			"original": "retire",
+			"replacement": "true",
+			"reason": "The revocation can only run once the retirement function exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "return value ~= nil and value > 0 and not cancelled and not complete and deadline or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A remainder of zero revokes the budget, which the next test refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "return value ~= nil and value > 0 and not cancelled and not complete",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A remainder of zero revokes the budget, which the next test refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "elseif not complete then cancel_listeners[#cancel_listeners + 1] = callback end",
+			"original": "not complete",
+			"replacement": "true",
+			"reason": "A completed budget is never revoked, so a listener kept after it is never called."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "if retiring then retire() end",
+			"original": "retiring",
+			"replacement": "true",
+			"reason": "Retiring refuses on its own when no retirement was asked."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if port then host = '[::1]' end",
+			"original": "port",
+			"replacement": "true",
+			"reason": "Without an IPv6 match the port is absent, so the address is refused whatever the host says."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return nil, 'runtime_port_exception'",
+			"original": "'runtime_port_exception'",
+			"replacement": "\"\"",
+			"reason": "No caller reads the second value of a failed port call."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return nil, 'runtime_port_exception'",
+			"original": "nil, 'runtime_port_exception'",
+			"replacement": "nil",
+			"reason": "No caller reads the second value of a failed port call."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if app ~= record or record.stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller has already refused a stopping or replaced application, or checks it again on the answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only settled, acquired operations reach a different outcome, and both answers of this helper are ignored by its callers."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown then return false end",
+			"original": "not held or held.acquiring or held.unknown",
+			"replacement": "false",
+			"reason": "Only settled, acquired operations reach a different outcome, and both answers of this helper are ignored by its callers."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only settled, acquired operations reach a different outcome, and both answers of this helper are ignored by its callers."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if op_settled(held) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Callers ignore the answer of this helper."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return op_settled(held)",
+			"original": "op_settled(held)",
+			"replacement": "nil",
+			"reason": "Callers ignore the answer of this helper."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "app == nil",
+			"replacement": "nil",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "record==nil or app ~= record",
+			"replacement": "false",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not app then return true end",
+			"original": "not app",
+			"replacement": "false",
+			"reason": "Retiring no application answers true on its own."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if app~=record then return app and 'retiring' or 'absent' end",
+			"original": "app~=record",
+			"replacement": "false",
+			"reason": "A replaced record is never admitted, and retiring it does nothing, which reaches the same answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown or type(held.is_current)~='function'",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A promoted service is acquired, known and typed, so these terms are all false and can be joined either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "or type(held.running)~='function' or not app_current(record) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A promoted service is typed, so these terms are all false and can be joined either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not yes(held.is_current,held.operation) or app~=record or record.stopping then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An application is only replaced by stopping it, so the stopping flag is set whenever the record differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not yes(held.running,held.operation) or app~=record or record.stopping then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An application is only replaced by stopping it, so the stopping flag is set whenever the record differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return app==record and record.service==held",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every term is true once the two observers above have passed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "and responses[receipt]==witness and witness.sequence==sequence and not record.stopping",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every term is true once the two observers above have passed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local entry = {request=request, snapshot=snapshot, resources={}, stage='admission',",
+			"original": "'admission'",
+			"replacement": "\"\"",
+			"reason": "A pump during admission finds no stage to act on, and a failed currency check gives the reason the next admission check gives."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local candidate_app, pumping, again, failing = nil, false, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first pass of the pump clears this flag before reading it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if active ~= entry or entry.cancelled or entry.settled or type(snapshot)~='table'",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every ended or replaced request has also lost its budget, which the next test refuses, and the snapshot is always a table here."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if candidate_app.stopping then return false end",
+			"original": "candidate_app.stopping",
+			"replacement": "false",
+			"reason": "The application check below refuses a stopping candidate with the same answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if active == entry then active = nil end",
+			"original": "active == entry",
+			"replacement": "true",
+			"reason": "A request completes once, while it is still the active one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local listeners=entry.listeners; entry.listeners={}",
+			"original": "entry.listeners={}",
+			"replacement": "do end",
+			"reason": "A settled request tells a later listener at once and never reads the list again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if held ~= service or not entry.promoted then stop_held(held) end",
+			"original": "held ~= service or not entry.promoted",
+			"replacement": "true",
+			"reason": "A promoted request is never cleaned again, so both tests stop every resource."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if held ~= service or not entry.promoted then stop_held(held) end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "A promoted request is never cleaned again, so both tests stop every resource."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if budget_owner then budget_owner:cancel(request.result and request.result.error or 'runtime_cancelled') end",
+			"original": "'runtime_cancelled'",
+			"replacement": "\"\"",
+			"reason": "The budget's listeners find the request already failing, so the cause is not read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local pending=entry.result_listeners;entry.result_listeners={}",
+			"original": "entry.result_listeners={}",
+			"replacement": "do end",
+			"reason": "A request with a result tells a later observer at once and never reads the list again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.promoted then return end",
+			"original": "entry.promoted",
+			"replacement": "false",
+			"reason": "A promoted request has finished its budget and no other path fails it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "failing=true; request.result={ok=false,error=reason or 'runtime_refused',install_failure=install_failure,",
+			"original": "'runtime_refused'",
+			"replacement": "\"\"",
+			"reason": "Every caller gives a reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='cleanup'; clean()",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "The budget is cancelled by the cleanup on the same line, so a later pump reaches the cleanup again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.promoted or entry.settled then return true end",
+			"original": "entry.promoted or entry.settled",
+			"replacement": "false",
+			"reason": "Failing an already settled request changes nothing and answers the same."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.promoted or entry.settled then return true end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Failing an already settled request changes nothing and answers the same."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean() elseif pump then pump() end",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "The pump of a failed request reaches the same cleanup."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean() elseif pump then pump() end",
+			"original": "entry.stage=='cleanup'",
+			"replacement": "false",
+			"reason": "The pump of a failed request reaches the same cleanup."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean() elseif pump then pump() end",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump of a failed request reaches the same cleanup."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if kind=='service' then held.is_current=operation.is_current;held.running=operation.is_running end",
+			"original": "kind=='service'",
+			"replacement": "true",
+			"reason": "Only the service's two observers are ever read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if candidate_app then retire_app(candidate_app) end",
+			"original": "candidate_app",
+			"replacement": "true",
+			"reason": "A promoted request always has a candidate."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage~='cleanup' then fail('runtime_service_unavailable')",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "A second failure of a failing request only cleans again, which the pump would do."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage~='cleanup' then fail('runtime_service_unavailable')",
+			"original": "entry.stage~='cleanup'",
+			"replacement": "true",
+			"reason": "A second failure of a failing request only cleans again, which the pump would do."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif pump then pump() end",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before any operation can register this listener."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "else held.acquiring=false; held.unknown=true end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An unknown operation is never settled, whether or not it still counts as acquiring."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "else held.acquiring=false; held.unknown=true end",
+			"original": "held.acquiring=false",
+			"replacement": "do end",
+			"reason": "An unknown operation is never settled, whether or not it still counts as acquiring."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='writing'",
+			"original": "'writing'",
+			"replacement": "\"\"",
+			"reason": "The writer runs inside the pump, which refuses reentry until the stage has moved on."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='writing'",
+			"original": "entry.stage='writing'",
+			"replacement": "do end",
+			"reason": "The writer runs inside the pump, which refuses reentry until the stage has moved on."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if acknowledged or accepting or entry.cancelled or active~=entry or not budget.current() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancelled or replaced request has also lost its budget, which the next term refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if source==nil or source==false or active~=entry or entry.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancelled or replaced request has also lost its budget, which the next term refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if written~=true or not acknowledged or active~=entry or entry.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancelled or replaced request has also lost its budget, which the next term refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='done'; complete(); announce_result()",
+			"original": "'done'",
+			"replacement": "\"\"",
+			"reason": "A done request fails no more, so the pump's currency check changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='done'; complete(); announce_result()",
+			"original": "entry.stage='done'",
+			"replacement": "do end",
+			"reason": "A done request fails no more, so the pump's currency check changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.retry=nil",
+			"original": "entry.retry=nil",
+			"replacement": "do end",
+			"reason": "The listener of a settled operation pumps while the pump is running, which only asks for another pass after the assignment."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.retry=acquire('retry', function(done)",
+			"original": "'retry'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return P.after(delay_ms, function() done(true) end)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The retry reads only that the timer delivered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.probe=nil",
+			"original": "entry.probe=nil",
+			"replacement": "do end",
+			"reason": "The listener of a settled operation pumps while the pump is running, which only asks for another pass after the assignment."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.probe=acquire('probe', function(done)",
+			"original": "'probe'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='service'",
+			"original": "'service'",
+			"replacement": "\"\"",
+			"reason": "The probe stage is set on the same turn, before the pump can run again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='service'",
+			"original": "entry.stage='service'",
+			"replacement": "do end",
+			"reason": "The probe stage is set on the same turn, before the pump can run again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.network=acquire('network', function(done)",
+			"original": "'network'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.verify=acquire('verify', function(done)",
+			"original": "'verify'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if type(executable)~='string' or executable:sub(1,1)~='/' or executable:find('\\0',1,true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The searched byte is not a pattern character, and the first byte was just required to be a slash."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if type(executable)~='string' or executable:sub(1,1)~='/' or executable:find('\\0',1,true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched byte is not a pattern character, and the first byte was just required to be a slash."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean()",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "A failed request is not current, so the next branch fails it again and cleans it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean()",
+			"original": "entry.stage=='cleanup'",
+			"replacement": "false",
+			"reason": "A failed request is not current, so the next branch fails it again and cleans it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "'admission'",
+			"replacement": "\"\"",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "'done'",
+			"replacement": "\"\"",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "'writing'",
+			"replacement": "\"\"",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission'",
+			"replacement": "false",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not remaining or remaining<=0 then fail('runtime_timeout')",
+			"original": "'runtime_timeout'",
+			"replacement": "\"\"",
+			"reason": "Reading a spent remainder already failed the request with the budget's own reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not remaining or remaining<=0 then fail('runtime_timeout')",
+			"original": "fail('runtime_timeout')",
+			"replacement": "do end",
+			"reason": "Reading a spent remainder already failed the request with the budget's own reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='retire_budget' then",
+			"original": "entry.stage=='retire_budget'",
+			"replacement": "true",
+			"reason": "Every other stage is handled above or has moved on before the pump runs again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if budget_owner:retire() then publish() end",
+			"original": "budget_owner:retire()",
+			"replacement": "true",
+			"reason": "Publishing retires the budget first and waits again when it cannot."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "budget_owner:on_settled(function() if pump then pump() end end)",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before the budget can settle."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.install=acquire('install', function(done)",
+			"original": "'install'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/local_model_policy.lua",
+			"source": "if not lowered:match(\"[^/]*$\"):find(\":\", 1, true) then lowered = lowered .. \":latest\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/local_model_policy.lua",
+			"source": "return body:lower():find(LOAD_FAILURE_MARKER, 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/runtime_uninstall.lua",
+			"source": "answered = true",
+			"original": "answered = true",
+			"replacement": "do end",
+			"reason": "A raising port already told the refusal, and a finished uninstall ignores every later answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/runtime_uninstall.lua",
+			"source": "answered = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A raising port already told the refusal, and a finished uninstall ignores every later answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "local value = token == flag and tokens[index + 1] or (token:sub(1, #flag + 1) == flag .. \"=\" and token:sub(#flag + 2))",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Starting the attached address earlier only lengthens the text whose ending holds the port."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "Logger.info(LOG, \"Local server ports: %s.\", #summary > 0 and table.concat(summary, \", \") or \"no server\")",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A scan without an entry is refused by the process lookup before it can report."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "if type(cancel) == \"function\" then pcall(cancel) end",
+			"original": "type(cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function inside pcall only returns false, which is discarded."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "on_ready = nil",
+			"original": "on_ready = nil",
+			"replacement": "do end",
+			"reason": "Every path that settles a start first leaves the starting state, so the callback is never reached twice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "if exited then return end",
+			"original": "exited",
+			"replacement": "false",
+			"reason": "Every state reached after a first exit ignores another one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "elseif state == M.STATE_IDLE or exited or handle == nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A process that exited or never got a handle reaches the same stopped state through the branch below."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "cancel_timers()",
+			"original": "cancel_timers()",
+			"replacement": "do end",
+			"reason": "An idle, exited or unspawned server has no pending timer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "state = M.STATE_STOPPED",
+			"original": "state = M.STATE_STOPPED",
+			"replacement": "do end",
+			"reason": "An exit reported inside the callback above has already stopped the server and told its waiters."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "settle_stop()",
+			"original": "settle_stop()",
+			"replacement": "do end",
+			"reason": "An exit reported inside the callback above has already stopped the server and told its waiters."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "if exited or state ~= M.STATE_STOPPING then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A server leaves the stopping state only when its process exits, so both conditions hold together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if not upper:find(\"B\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if upper:find(\"M\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "elseif upper:find(\"K\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		}
+	]
+}

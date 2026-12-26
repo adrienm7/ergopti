@@ -595,7 +595,7 @@ _MenuCommandAlreadyApplied(Registration) {
 }
 
 _TrackedDispatch(TrackedObj, Args*) {
-		global _MenuDispatchLastFire, _MenuDispatcherEpoch, _MenuDispatchTokens
+		global _MenuDispatchLastFire, _MenuDispatchTokens
 		; Fenced on ItemId + TOKEN. The registration-time epoch used to be part of
 		; this test and had to come out, because it contradicted the intent
 		; TrayMenuStage_Publish states in its own comment: "retain dispatcher entries
@@ -620,8 +620,7 @@ _TrackedDispatch(TrackedObj, Args*) {
 		; TrackedObj can never match. The epoch remains meaningful in
 		; _DispatchIfMissed, where it is captured at CLICK time rather than at
 		; registration time and correctly voids a retry that spans a rebuild.
-		if (TrackedObj.ItemId
-				and _MenuDispatchTokens.Has(TrackedObj.ItemId)
+		if (_MenuDispatchTokens.Has(TrackedObj.ItemId)
 				and _MenuDispatchTokens[TrackedObj.ItemId] = TrackedObj.Token) {
 				if MenuDispatchClickAlreadyBypassed(TrackedObj.ItemId) {
 						try LoggerInfo("MenuDispatcher",
@@ -890,8 +889,6 @@ _MenuItemIdAtPosition(MenuObj, Index) {
 _MenuItemCount(MenuObj) {
 		try {
 				HMENU := MenuObj.Handle
-				if (!HMENU)
-						return -1
 				return DllCall("GetMenuItemCount", "ptr", HMENU, "int")
 		}
 		return -1

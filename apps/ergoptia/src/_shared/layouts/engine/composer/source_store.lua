@@ -65,7 +65,7 @@ local EXPORT_NAME = "^[A-Za-z0-9][A-Za-z0-9_.-]*%.([a-z]+)$"
 ---   compiled_format, compiled_version, max_file_bytes, max_name_length,
 ---   export_extensions = { [extension] = true }, pick_extension_list,
 ---   pick_extensions = { [extension] = true }, max_export_suffix,
----   failures = { invalid, write } }
+---   failures = { invalid, write, saved } }
 --- @return string|nil error
 function M.settings(layout_defaults)
 	local source = type(layout_defaults) == "table" and layout_defaults.source or nil
@@ -109,7 +109,7 @@ function M.settings(layout_defaults)
 		pick_set[extension] = true
 	end
 	local failures = source.failures
-	for _, code in ipairs({ "invalid", "write" }) do
+	for _, code in ipairs({ "invalid", "write", "saved" }) do
 		if type(failures) ~= "table" or type(failures[code]) ~= "string" or not failures[code]:match(CODE) then
 			return nil, "the source failures name no " .. code .. " code"
 		end
@@ -130,7 +130,7 @@ function M.settings(layout_defaults)
 		pick_extension_list = pick_list,
 		pick_extensions = pick_set,
 		max_export_suffix = source.max_export_suffix,
-		failures = { invalid = failures.invalid, write = failures.write },
+		failures = { invalid = failures.invalid, write = failures.write, saved = failures.saved },
 	}, nil
 end
 
@@ -151,7 +151,7 @@ function M.is_utf8(text)
 	local i, n = 1, #text
 	while i <= n do
 		local c = text:byte(i)
-		local length, low, high = 1, nil, nil
+		local length, low, high
 		if c < 0x80 then length = 1
 		elseif c >= 0xC2 and c <= 0xDF then length = 2
 		elseif c == 0xE0 then length, low = 3, 0xA0
@@ -229,7 +229,7 @@ function M.check_export(settings, payload)
 	if type(payload) ~= "table" then return nil, "the download request is not a table" end
 	local name, data = payload.filename, payload.data
 	local extension = type(name) == "string" and #name <= settings.max_name_length and name:match(EXPORT_NAME)
-	if not extension or name:find("..", 1, true) then return nil, "the download name is not a plain file name" end
+	if not extension or name:find("%.%.") then return nil, "the download name is not a plain file name" end
 	if not settings.export_extensions[extension] then return nil, "the download type is not one the editor writes" end
 	-- Bounded before decoding: base64 carries three bytes in four characters.
 	if type(data) ~= "string" or data == "" or #data > math.ceil(settings.max_file_bytes / 3) * 4 then
@@ -319,7 +319,7 @@ end
 ---   decode_toml(text) and list_names(folder) -> names|nil, err (nil, nil when
 ---   the folder does not exist).
 --- @param env table
---- @return table { open, save, export, saved, saved_payload, folder }
+--- @return table { open, save, export, saved, saved_text, saved_payload, folder }
 function M.new(env)
 	local settings = env.settings
 	if type(env.read_bounded) ~= "function" then error("source_store.new: env.read_bounded is required", 2) end
@@ -329,6 +329,8 @@ function M.new(env)
 		return env.config_dir .. settings.folder .. "/"
 	end
 	operations.folder = folder
+	-- The code the page words when a saved source, or their folder, cannot be read.
+	operations.saved_failure = settings.failures.saved
 
 	--- Sends the page the last saved source, or none.
 	--- @param on_done function on_done({ text, filename, folder })
@@ -345,7 +347,7 @@ function M.new(env)
 				data.text, data.filename = text, name
 			else
 				env.log("error", "The last layout source named by %s is unreadable (%s).", pointer,
-					type(text) == "string" and status == "ok" and "not UTF-8 text" or tostring(status))
+					status == "ok" and "not UTF-8 text" or tostring(status))
 			end
 		end
 		on_done(data)
@@ -449,7 +451,7 @@ function M.new(env)
 	--- @return string|nil detail Why a present file is unusable.
 	local function read_compiled(name)
 		local path = folder() .. M.compiled_name(settings, name)
-		if not env.exists(path) then return nil, nil end
+		if not env.exists(path) then return nil end
 		-- The two compiled texts, each within the file bound, and their JSON escapes.
 		local text, status = env.read_bounded(path, settings.max_file_bytes * 4)
 		if type(text) ~= "string" or status ~= "ok" then return nil, "unreadable (" .. tostring(status) .. ")" end
@@ -485,7 +487,7 @@ function M.new(env)
 			if M.is_source(settings, name) and M.check(settings, { filename = name, text = "x" }) then
 				local entry = { file = name, name = name, emulable = false, composed = false }
 				local text, status = env.read_bounded(folder() .. name, settings.max_file_bytes)
-				local decoded_ok, document = false, nil
+				local decoded_ok, document
 				if type(text) == "string" and status == "ok" then decoded_ok, document = pcall(env.decode_toml, text) end
 				local layout = decoded_ok and type(document) == "table" and document.layout or nil
 				if type(layout) ~= "table" or type(layout.name) ~= "string" or not layout.name:match("%S") then
@@ -510,11 +512,11 @@ function M.new(env)
 		return entries
 	end
 
-	--- What the composer's store needs to emulate one saved source.
+	--- The text of one saved source, for the editor to open again.
 	--- @param name string The source's file name, as saved() lists it.
-	--- @return table|nil payload { source, keylayout [, emulation] }
-	--- @return string|nil detail Why it cannot be emulated.
-	function operations.saved_payload(name)
+	--- @return string|nil text
+	--- @return string|nil detail Why it cannot be read.
+	function operations.saved_text(name)
 		if type(name) ~= "string" or not M.check(settings, { filename = name, text = "x" })
 			or not M.is_source(settings, name) then
 			return nil, "not a saved layout source name"
@@ -523,6 +525,16 @@ function M.new(env)
 		if type(text) ~= "string" or status ~= "ok" or not M.is_utf8(text) then
 			return nil, "the saved layout source " .. name .. " is unreadable (" .. tostring(status) .. ")"
 		end
+		return text, nil
+	end
+
+	--- What the composer's store needs to emulate one saved source.
+	--- @param name string The source's file name, as saved() lists it.
+	--- @return table|nil payload { source, keylayout [, emulation] }
+	--- @return string|nil detail Why it cannot be emulated.
+	function operations.saved_payload(name)
+		local text, unreadable = operations.saved_text(name)
+		if text == nil then return nil, unreadable end
 		local compiled, detail = read_compiled(name)
 		if compiled == nil then return nil, detail or ("the saved layout source " .. name .. " has no compiled form") end
 		if compiled.refused == true then return nil, "this driver cannot emulate " .. name end

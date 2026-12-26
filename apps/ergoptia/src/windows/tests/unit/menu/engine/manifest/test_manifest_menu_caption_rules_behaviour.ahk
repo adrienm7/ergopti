@@ -268,3 +268,35 @@ _MMCP_Counts(Root) {
 }
 Test("manifest captions: a count is shown, grouped and bounded by its policy",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMCP_Counts))
+
+
+; A surrogate pair is one character; a half of one, or a control, is none.
+_MMCR_Unicode() {
+	Pair := Chr(0x1F600)
+	AssertTrue(_MR_PlainUnicodeCaption(""))
+	AssertTrue(_MR_PlainUnicodeCaption("a" . Pair), "a pair ending the caption")
+	AssertTrue(_MR_PlainUnicodeCaption(Pair . "a"), "a pair before a letter")
+	AssertTrue(_MR_PlainUnicodeCaption(Chr(0x20) . Chr(0x7E) . Chr(0x80) . Chr(0xD7FF) . Chr(0xE000)))
+	High := Chr(0xD83D), Low := Chr(0xDE00)
+	for Bad in [High, "a" . High, High . "a", High . High, Low, "a" . Low, Low . High, "a`n", Chr(0x1F), Chr(0x7F), 5]
+		AssertFalse(_MR_PlainUnicodeCaption(Bad), "refused unit " . A_Index)
+}
+Test("manifest captions: a caption holds whole characters and no control", _MMCR_Unicode)
+
+_MMCR_Prefix() {
+	Item := Map("type", "command", "id", "c", "i18n", "k.a", "label_prefix", "> ")
+	AssertTrue(_MR_CommandLiteralPrefix(Item, &Prefix))
+	AssertEqual("> ", Prefix)
+	AssertTrue(_MR_CommandLiteralPrefix(Map("type", "label"), &Prefix))
+	AssertEqual("", Prefix, "a row without a prefix")
+	AssertFalse(_MR_CommandLiteralPrefix("row", &Prefix))
+	for Field, Value in Map("type", "check", "id", "", "i18n", "", "label_prefix", "a`tb") {
+		Bad := Item.Clone(), Bad[Field] := Value
+		AssertFalse(_MR_CommandLiteralPrefix(Bad, &Prefix), Field)
+	}
+	for Field in ["id", "i18n", "label_prefix"] {
+		Bad := Item.Clone(), Bad[Field] := 5
+		AssertFalse(_MR_CommandLiteralPrefix(Bad, &Prefix), Field . " is not text")
+	}
+}
+Test("manifest captions: only a complete command row takes a literal prefix", _MMCR_Prefix)

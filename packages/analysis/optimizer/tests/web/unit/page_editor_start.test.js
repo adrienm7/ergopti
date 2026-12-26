@@ -16,7 +16,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { keyOf, pressedOn } = require('./support/boards.js');
-const { change, openPage, plain } = require('./support/optimizer_page.js');
+const { change, openPage, plain, said } = require('./support/optimizer_page.js');
 const { storedKeys } = require('./support/stored_keys.js');
 
 const PINS = 'lo-pin-board';
@@ -118,4 +118,67 @@ test('the board and the score follow the layout as the editor changes and closes
 	publish(page, []);
 	assert.equal(page.$('lo-start').value, 'azerty');
 	assert.equal(shown(page, 'KeyQ'), 'a');
+});
+
+test('the zones of a listed start go when it has no such character', () => {
+	const zones = { e: ['KeyD'], ø: ['KeyF'] };
+	const page = visit({ start: 'editor_mine', zones }, [mine()]);
+	assert.deepEqual(kept(page).zones, { e: ['KeyD'] });
+});
+
+test('a saved start the editor closes then opens again is chosen again, a run between or not', async () => {
+	for (const searched of [false, true]) {
+		const page = openPage({
+			local: {
+				[keys.choices]: JSON.stringify({ start: 'editor_mine' }),
+				[keys.editorLayouts]: JSON.stringify([mine()])
+			},
+			workers: true
+		});
+		if (searched) {
+			page.$('lo-run').click();
+			await page.clock.advance(0);
+			assert.equal(page.workers[0].sent[0].request.start.id, 'editor_mine');
+		}
+		publish(page, []);
+		assert.equal(page.$('lo-start').value, 'azerty');
+		publish(page, [mine()]);
+		assert.equal(page.$('lo-start').value, 'editor_mine', `searched: ${searched}`);
+	}
+});
+
+test('the starts have a group of the editor only while it holds a layout', () => {
+	const groups = (page) =>
+		page
+			.$('lo-start')
+			.querySelectorAll('optgroup')
+			.map((group) => group.label);
+	const library = said('layout_optimizer.start.library_group');
+	const page = visit({});
+	assert.deepEqual(groups(page), [library]);
+	publish(page, [mine()]);
+	assert.deepEqual(groups(page), [said('layout_optimizer.start.editor_group'), library]);
+	publish(page, []);
+	assert.deepEqual(groups(page), [library]);
+});
+
+test('opening on a layout of the editor draws the board once', () => {
+	const drawn = [];
+	openPage({
+		local: {
+			[keys.choices]: JSON.stringify({ start: 'editor_mine' }),
+			[keys.editorLayouts]: JSON.stringify([mine()])
+		},
+		before(window) {
+			const { draw } = window.LAYOUT_KEYVIZ;
+			window.LAYOUT_KEYVIZ = {
+				...window.LAYOUT_KEYVIZ,
+				draw(box, ...rest) {
+					drawn.push(box.id);
+					return draw(box, ...rest);
+				}
+			};
+		}
+	});
+	assert.deepEqual(drawn, [PINS]);
 });

@@ -28,7 +28,7 @@ test('the largest moves name an unmoved layout without a signed zero', () => {
 	const values = { LAYOUT_ANALYSIS: E, LAYOUT_ANALYSIS_DATA: { weights: {} } };
 	const vm = { createContext: () => {}, runInContext: (code) => values[code] ?? {} };
 	const proc = fakeProcess({ argv: ['node', 'rank', '--corpora=one'] });
-	load(tool('dev', 'rank-graded-costs.cjs'), {
+	load(tool('dev', 'measure/rank-graded-costs.cjs'), {
 		process: proc,
 		console: fakeConsole(),
 		fakes: { fs: files, vm }

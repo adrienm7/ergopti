@@ -140,7 +140,9 @@ local function early_refusal_cases()
 		Build._reset()
 		helpers.assert_eq(replace(deps)[1], true, "a reset forgets the one in flight")
 	end)
+end
 
+local function log_cases()
 	helpers.it("logs each build and each retirement at the level of its outcome", function()
 		Scope.run("layouts.engine.registry.rows_build", {}, function(Fresh, lines)
 			local options = {}
@@ -154,8 +156,11 @@ local function early_refusal_cases()
 			replace(deps, SYMBOLS, SOURCE, Fresh)
 			helpers.assert_eq({ Scope.count(lines, "error"), Scope.count(lines, "warn"), mac.selected }, { 1, 1, "Ergo-L" },
 				"neither the new build nor the previous one can be selected")
-			options.undeletable = true
+			options.unselectable, options.undeletable = nil, true
+			local kept = Scope.count(lines, "warn")
 			replace(deps, SYMBOLS, SOURCE, Fresh)
+			replace(deps, SYMBOLS, SOURCE, Fresh)
+			helpers.assert_true(Scope.count(lines, "warn") > kept, "a file that stays is a warning")
 			local disable = deps.disable_source
 			deps.disable_source = function(_, _, done) done(false, "", "not listed") end
 			local before = Scope.count(lines, "warn")
@@ -217,4 +222,5 @@ end
 
 helpers.describe("layout rows build: a step macOS refuses", refusal_cases)
 helpers.describe("layout rows build: refused before any input source", early_refusal_cases)
+helpers.describe("rows build: what a build leaves in the log", log_cases)
 helpers.describe("layout rows build: what a build answers", success_cases)

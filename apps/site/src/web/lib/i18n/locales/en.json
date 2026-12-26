@@ -4,9 +4,11 @@
 		"skip": "Skip to content",
 		"home": "{@layout} home",
 		"menu": "Menu",
+		"close_menu": "Close the menu",
+		"language": "Language:",
 		"footer": {
 			"title": "Site map",
-			"licence": "Free software under the MIT licence.",
+			"licence": "Free software under the MIT license.",
 			"privacy": "This site sets no cookie and shows no ads.",
 			"counted": "It counts visits with GoatCounter, and follows nobody.",
 			"theme": "Theme",
@@ -74,13 +76,13 @@
 			},
 			"frequency": {
 				"name": "The keys you use most",
-				"caption": "The stronger its colour, the more a key is used. First come {first}, {second} and {third}: their share of one million French Wikipedia sentences, spaces aside."
+				"caption": "The stronger its color, the more a key is used. First come {first}, {second} and {third}: their share of one million French Wikipedia sentences, spaces aside."
 			}
 		},
 		"dead_caption": "Dead key “{name}”: what each key gives after it, alone at the bottom and with Shift at the top. An outlined key starts it. A dashed key gives nothing.",
 		"roll_caption": {
-			"pair": "{letters}: two neighbouring fingers of one hand, in one movement. That is {share} of the letter pairs of French.",
-			"triple": "{letters}: three neighbouring fingers of one hand, in one movement. That is {share} of the letter triples of French."
+			"pair": "{letters}: two neighboring fingers of one hand, in one movement. That is {share} of the letter pairs of French.",
+			"triple": "{letters}: three neighboring fingers of one hand, in one movement. That is {share} of the letter triples of French."
 		},
 		"dead": {
 			"circumflex": "Circumflex",
@@ -137,7 +139,7 @@
 		"measure": "Shorter lines",
 		"align": "Align all text to the start",
 		"contrast": "Higher contrast",
-		"colors": "Keyboard colours for colour blindness",
+		"colors": "Keyboard colors for color blindness",
 		"motion": "No animation",
 		"close": "Done",
 		"reset": "Reset",
@@ -153,7 +155,8 @@
 	"platforms": {
 		"windows": "Windows",
 		"macos": "macOS",
-		"linux": "Linux"
+		"linux": "Linux",
+		"android": "Android"
 	},
 	"nav": {
 		"label": "Main",
@@ -167,7 +170,7 @@
 		"accessibility": "Accessibility",
 		"notice": "Legal notice",
 		"privacy": "Privacy",
-		"licences": "Licences",
+		"licences": "Licenses",
 		"changelog": "Changelog",
 		"download": "Download",
 		"search": "Search",
@@ -208,7 +211,7 @@
 			"trainer": {
 				"kind": "The trainer",
 				"text": "Learn any layout, installed or not, with drills drawn from real text.",
-				"link": "Practise with {@trainer}"
+				"link": "Practice with {@trainer}"
 			},
 			"kicker": "The project"
 		},
@@ -247,12 +250,12 @@
 			"title": "What does not exist.",
 			"items": {
 				"phone": {
-					"title": "No phone version",
-					"text": "{@app} runs on Windows, macOS and Linux only."
+					"title": "No iPhone version",
+					"text": "{@app} runs on Windows, macOS, Linux and Android. It has no version for iPhones and iPads."
 				},
 				"cloud": {
 					"title": "No account, no cloud",
-					"text": "Nothing is synchronised for you. Your abbreviations are text files that you copy yourself."
+					"text": "Nothing is synchronized for you. Your abbreviations are text files that you copy yourself."
 				},
 				"signature": {
 					"title": "No signed Windows program yet",
@@ -354,7 +357,7 @@
 			"link": "What the app and this site do with your data"
 		},
 		"download": {
-			"title": "Windows, macOS, Linux.",
+			"title": "Windows, macOS, Linux, Android.",
 			"lead": "No administrator rights needed.",
 			"windows": {
 				"detail": "One program, no installer.",
@@ -372,6 +375,14 @@
 				"detail": "A .deb, an .rpm, an AppImage…: the right one for your distribution.",
 				"action": "Choose your distribution",
 				"note": "For Intel and AMD processors, on X11 and Wayland."
+			},
+			"android": {
+				"detail": "A touch keyboard, in an APK file.",
+				"action": "Download for Android{stage}",
+				"missing": "No APK published yet",
+				"unknown": "See the published files",
+				"note": "For Android 8 and later. It is not on Google Play, so Android asks you to allow the source.",
+				"steps": "Step by step"
 			},
 			"gaps": {
 				"one": "{count} difference with the other systems",
@@ -691,7 +702,7 @@
 			"lead": "Measured on one million French Wikipedia sentences, next to AZERTY.",
 			"home_row": "of keystrokes on the home row",
 			"sfb": "of letter pairs typed by a single finger",
-			"distance": "travelled per character",
+			"distance": "traveled per character",
 			"redirect": "of three-key sequences zigzag on one hand",
 			"against": "AZERTY: {value}",
 			"kicker": "Measured"
@@ -763,7 +774,7 @@
 		"next": {
 			"kicker": "Side by side",
 			"title": "See it next to the others.",
-			"text": "Same text, same analyser, same weights. QWERTY is 100, higher is better.",
+			"text": "Same text, same analyzer, same weights. QWERTY is 100, higher is better.",
 			"link": "All measures, layout by layout"
 		},
 		"punctuation": {
@@ -806,14 +817,14 @@
 		},
 		"layouts": {
 			"title": "Keyboard layouts compared: Bépo, Colemak, Dvorak, AZERTY",
-			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyser on the same French and English text.",
+			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyzer on the same French and English text.",
 			"heading": "Layouts, on the same text.",
-			"lead": "Every number is computed from the layout files, by our own analyser.",
+			"lead": "Every number is computed from the layout files, by our own analyzer.",
 			"caption": "{corpus}, {language}",
 			"score": "Score (QWERTY = 100)",
 			"layout": "Layout",
 			"best": "best",
-			"method": "Text: {title}, licence {licence}.",
+			"method": "Text: {title}, license {licence}.",
 			"how": "How we score a layout",
 			"facts": "What each one does better.",
 			"first": "First released {year}",
@@ -1141,9 +1152,9 @@
 	},
 	"developers": {
 		"title": "Developers: keyboard and text-expansion packages",
-		"description": "Packages to draw keyboards, analyse layouts, optimise them and expand text, each documented from its own source code.",
+		"description": "Packages to draw keyboards, analyze layouts, optimize them and expand text, each documented from its own source code.",
 		"heading": "Parts you can reuse.",
-		"lead": "{count} packages from the {@layout} repository, documented from their own code. They are under the MIT licence.",
+		"lead": "{count} packages from the {@layout} repository, documented from their own code. They are under the MIT license.",
 		"groups": {
 			"layout": {
 				"kicker": "Layouts",
@@ -1151,7 +1162,7 @@
 			},
 			"analysis": {
 				"kicker": "Analysis",
-				"title": "Measure and optimise."
+				"title": "Measure and optimize."
 			},
 			"features": {
 				"kicker": "Features",
@@ -1247,7 +1258,7 @@
 	},
 	"download": {
 		"title": "Download {@app} and the {@layout} layout",
-		"description": "Download {@app} for Windows, macOS and Linux, or install the {@layout} keyboard layout on its own, step by step for each system.",
+		"description": "Download {@app} for Windows, macOS, Linux and Android, or install the {@layout} keyboard layout on its own, step by step for each system.",
 		"heading": "Get it, free.",
 		"lead": "{@app} installs the layout for you. You can also take the layout alone.",
 		"app": {
@@ -1258,6 +1269,7 @@
 			"lead": "Step by step on each system. Skip this if you install {@app}."
 		},
 		"release": "{@app} {version}, {date}",
+		"status": "This version is in {status}: expect bugs, and changes from one version to the next.",
 		"steps": {
 			"windows": [
 				"Download the installer and open it.",
@@ -1283,10 +1295,11 @@
 			"macos": "Download for macOS",
 			"linux": "Download for Linux",
 			"arm": "See {@app} for Linux",
+			"android": "See {@app} for Android{stage}",
 			"phone": "See {@app} for computers",
 			"send": "Email myself the link"
 		},
-		"phone": "{@app} runs on Windows, macOS and Linux computers, not on phones or tablets.",
+		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. It has no version for iPhones and iPads.",
 		"systems": {
 			"others": "Other systems",
 			"layout": "Only the {@layout} layout",
@@ -1361,6 +1374,69 @@
 					"remove": {
 						"title": "Removing it",
 						"text": "Uninstall it from its menu, or with your software manager. Your settings stay unless you erase them."
+					}
+				}
+			},
+			"android": {
+				"title": "Download {@app} for Android",
+				"description": "A free touch keyboard for Android: hundreds of layouts, abbreviations, a split keyboard for foldable phones, and no Internet access. How to install it.",
+				"heading": "{@app} for Android.",
+				"lead": "A touch keyboard with your layout and your abbreviations.",
+				"steps": [
+					"Download the APK file on your phone, then open it.",
+					"Android asks whether your browser may install apps: allow it, then choose Install.",
+					"Open {@app} and press its two buttons, in order. The first turns the keyboard on, the second chooses it."
+				],
+				"features": {
+					"kicker": "What it does",
+					"title": "Your keyboard, on a touch screen.",
+					"items": {
+						"layouts": {
+							"title": "Your layout",
+							"text": "More than {count} layouts to choose from, {@layout} included."
+						},
+						"hotstrings": {
+							"title": "Your abbreviations",
+							"text": "A few letters become a word or a sentence, as on a computer."
+						},
+						"split": {
+							"title": "Split in two",
+							"text": "On a wide screen, such as a foldable phone or a tablet, each hand gets its half of the keyboard."
+						},
+						"shapes": {
+							"title": "Eight shapes",
+							"text": "Eight ways to arrange the keys, to suit your hands."
+						},
+						"themes": {
+							"title": "Themes",
+							"text": "Several looks to choose from."
+						},
+						"copied": {
+							"title": "Copied texts",
+							"text": "What you copied stays at hand, ready to be pasted again."
+						},
+						"dictation": {
+							"title": "Dictation",
+							"text": "Speak instead of typing, with the speech engine of your phone."
+						},
+						"private": {
+							"title": "No Internet permission",
+							"text": "The app does not ask Android for access to the Internet, so it cannot send what you type. It has no AI."
+						}
+					}
+				},
+				"after": {
+					"first": {
+						"title": "The first start",
+						"text": "Its texts are only in French for now. To go back to your former keyboard, choose it in the keyboard list of Android."
+					},
+					"update": {
+						"title": "Updates",
+						"text": "Without Internet access it cannot tell you that a version is out: come back here and install the new file over the old one."
+					},
+					"remove": {
+						"title": "Removing it",
+						"text": "Choose another keyboard, then uninstall it like any other app."
 					}
 				}
 			}
@@ -1485,6 +1561,18 @@
 				"uninstall": {
 					"question": "How do I remove the layout?",
 					"answer": "Run this command. It finds what it installed and removes only that. It asks for your administrator password."
+				},
+				"source_android": {
+					"question": "Android refuses to install the file",
+					"answer": "Android only installs files from the apps you allow. In Settings, Apps, Special access, Install unknown apps, allow the browser you used. You can take that right away afterwards."
+				},
+				"warning_android": {
+					"question": "Android warns that the keyboard may collect what I type",
+					"answer": "Android says so for every keyboard you add. {@app} does not ask for access to the Internet, and its source code is public."
+				},
+				"missing_android": {
+					"question": "The keyboard does not appear",
+					"answer": "Open {@app} and press its two buttons again, in order: turning it on is not enough, you also have to choose it."
 				}
 			}
 		},
@@ -1512,9 +1600,9 @@
 			"title": "What this site does",
 			"text": [
 				"The pages work without JavaScript, without images and with the keyboard alone.",
-				"They follow your system's theme, reduced motion and forced colours, and keep their layout with text at 200%.",
+				"They follow your system's theme, reduced motion and forced colors, and keep their layout with text at 200%.",
 				"Each page starts with a link that skips to its content.",
-				"The reading settings, in the header, change the font, the text size, the spacing, the contrast and the colours of the keyboards. They need JavaScript."
+				"The reading settings, in the header, change the font, the text size, the spacing, the contrast and the colors of the keyboards. They need JavaScript."
 			]
 		},
 		"checks": {
@@ -1529,7 +1617,7 @@
 				"Keyboard drawings in {@lab} do not name all their keys for screen readers yet.",
 				"The charts of {@lab} do not all have their figures as a table yet.",
 				"The windows of {@app} have not been checked with the screen readers of Windows, macOS and Linux yet.",
-				"On a narrow screen, the keys of the optimiser are smaller than 44 pixels."
+				"On a narrow screen, the keys of the optimizer are smaller than 44 pixels."
 			]
 		}
 	},
@@ -1850,7 +1938,7 @@
 				"lead": "In a text, a comma is followed by a space. Followed by a letter, it becomes a way to type J, K, Z and the pairs one finger would type twice."
 			},
 			"qu": {
-				"kicker": "Q",
+				"kicker": "The Q",
 				"title": "The U comes by itself.",
 				"lead": "Q is almost always followed by U. {@app} adds it when a vowel comes after Q."
 			},
@@ -2148,7 +2236,7 @@
 			},
 			"systems": {
 				"question": "Which systems does it run on?",
-				"answer": "Windows, macOS and Linux. Most features are on all three. The download page lists the differences."
+				"answer": "Windows, macOS and Linux, with most features on all three, and Android, where it is a touch keyboard. The download page lists the differences."
 			},
 			"price": {
 				"question": "What does it cost?",

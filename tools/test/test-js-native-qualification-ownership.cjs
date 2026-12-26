@@ -13,7 +13,7 @@ const acorn = require('acorn');
 const FILES = {
 	item36: 'tools/test/test-item36-native-qualification.cjs',
 	pac: 'tools/test/test-macos-native-pac-qualification.cjs',
-	deferral: 'tools/test/test-macos-dev-qualification-deferral.cjs',
+	deferral: 'tools/test/test-macos-native-selectors.cjs',
 	inputSource: 'tools/test/fixtures/native-input-source-qualification.cjs',
 	pipeline: 'tools/test/test-ci-pipeline-wiring.cjs',
 	runner: 'tools/test/run-js-suite.cjs'
@@ -65,8 +65,7 @@ function census(sources) {
 	assert.equal(item36, 69);
 	for (const [name, variable, expected] of [
 		['pac', 'passed', 82],
-		['deferral', 'passed', 77],
-		['deferral', 'publicReceiptChecks', 2],
+		['deferral', 'passed', 47],
 		['deferral', 'numberRowSelectorChecks', 30]
 	]) {
 		const matches = [];
@@ -83,7 +82,7 @@ function census(sources) {
 		});
 		assert.equal(matches.length, 1, `${name} original ${variable} census remains exact`);
 	}
-	return { item36, pac: 82, deferral: 109 };
+	return { item36, pac: 82, deferral: 77 };
 }
 function admitRunBoundary(run) {
 	// Recording routing must not invent completion after a return in the real owner.
@@ -136,10 +135,9 @@ function trace(sources, entry) {
 	const main = modules[entry];
 	const values = {
 		workflow: 'PROJECTED_WORKFLOW',
-		rawWorkflow: 'RAW_WORKFLOW',
 		admitItem36Selector: () => {},
 		admitNativeSdkSelector: () => {},
-		admitRawNativePacSelector: () => {},
+		admitNativePacSelector: () => {},
 		ITEM36_FILTER: 'ITEM36_FILTER',
 		PAC_FILTER: 'PAC_FILTER',
 		// This routing-only sentinel never evaluates the source guard or its native body.
@@ -259,9 +257,7 @@ function trace(sources, entry) {
 			const calls = parse(sources.pipeline).body.filter(
 				(node) =>
 					node.type === 'ExpressionStatement' &&
-					source(sources.pipeline, node).includes(
-						"require('./test-macos-dev-qualification-deferral.cjs')"
-					)
+					source(sources.pipeline, node).includes("require('./test-macos-native-selectors.cjs')")
 			);
 			assert.equal(calls.length, 1, 'pipeline has one narrowly exported source-control owner');
 			evaluate(source(sources.pipeline, calls[0]), module);

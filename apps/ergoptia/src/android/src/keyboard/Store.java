@@ -1,0 +1,308 @@
+package keyboard;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** The settings and the files of the app. */
+final class Store {
+
+	static final class Item {
+
+		String id, name, lang, source;
+		/** What the order of a list measures, or nothing. */
+		String note = "";
+
+		public String toString() {
+			return name;
+		}
+	}
+
+	static final class Family {
+
+		String id, name, hint;
+
+		Family(String i, String n, String h) {
+			id = i;
+			name = n;
+			hint = h;
+		}
+	}
+
+	static final Family[] FAMILIES = {
+		new Family("french_autocorrection", "Accents français", "etait → était"),
+		new Family("french_magickey", "Abréviations françaises avec ★", "bjr★ → bonjour"),
+		new Family("autocorrection", "Marques et sigles", "youtube → YouTube"),
+		new Family("magic_key", "Symboles et émojis avec ★", "Flèches, exposants, git"),
+		new Family("english_autocorrection", "Corrections anglaises", "recieve → receive"),
+		new Family("rolls", "Rolls", "Pensés pour Ergopti"),
+		new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
+		new Family("distances_reduction", "Moins de distance", "Pensé pour Ergopti"),
+		new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti"),
+	};
+	private static JSONObject families;
+
+	static final String LAYOUT = "ergopti";
+	/** From this width in dp the screen counts as open. */
+	static final int WIDE = 580;
+	static final String[] SHAPES = {
+		"iso",
+		"ansi",
+		"compact",
+		"planck",
+		"corne",
+		"ergodox",
+		"moonlander",
+		"kinesis_advantage",
+	};
+	static final String[] SHAPE_NAMES = {
+		"ISO, comme un clavier d’ordinateur",
+		"ANSI, comme un clavier américain",
+		"Compact, lettres en colonnes",
+		"Orthogonal, Planck 4 × 12",
+		"Colonnes décalées, Corne",
+		"ErgoDox",
+		"Moonlander",
+		"Kinesis Advantage",
+	};
+	private static JSONObject boards;
+
+	/** The keys of a column keyboard: code, x, y, row. */
+	static String[][] board(Context c, String id) {
+		try {
+			if (boards == null) boards = new JSONObject(asset(c, "boards.json"));
+			JSONArray a = boards.getJSONArray(id);
+			String[][] r = new String[a.length()][];
+			for (int i = 0; i < r.length; i++) r[i] = a.getString(i).split(" ");
+			return r;
+		} catch (IOException e) {
+			throw new IllegalStateException("board " + id, e);
+		} catch (JSONException e) {
+			throw new IllegalStateException("board " + id, e);
+		}
+	}
+
+	static SharedPreferences prefs(Context c) {
+		return c.getSharedPreferences("clavier", Context.MODE_PRIVATE);
+	}
+
+	/** Whether a hotstring family is on: the user's choice, or that of data/families.json. */
+	static boolean family(Context c, String id) {
+		try {
+			if (families == null) families = new JSONObject(asset(c, "families.json"));
+			return prefs(c).getBoolean("family_" + id, families.getBoolean(id));
+		} catch (IOException e) {
+			throw new IllegalStateException("families", e);
+		} catch (JSONException e) {
+			throw new IllegalStateException("family " + id, e);
+		}
+	}
+
+	static String asset(Context c, String path) throws IOException {
+		return new String(bytes(c, path), "UTF-8");
+	}
+
+	static byte[] bytes(Context c, String path) throws IOException {
+		InputStream in = c.getAssets().open(path);
+		try {
+			ByteArrayOutputStream o = new ByteArrayOutputStream();
+			byte[] b = new byte[16384];
+			int n;
+			while ((n = in.read(b)) > 0) o.write(b, 0, n);
+			return o.toByteArray();
+		} finally {
+			in.close();
+		}
+	}
+
+	static String text(java.io.File f) throws IOException {
+		InputStream in = new java.io.FileInputStream(f);
+		try {
+			ByteArrayOutputStream o = new ByteArrayOutputStream();
+			byte[] b = new byte[16384];
+			int n;
+			while ((n = in.read(b)) > 0) o.write(b, 0, n);
+			return o.toString("UTF-8");
+		} finally {
+			in.close();
+		}
+	}
+
+	static void write(java.io.File f, String s) throws IOException {
+		java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+		try {
+			o.write(s.getBytes("UTF-8"));
+		} finally {
+			o.close();
+		}
+	}
+
+	/** The layouts the user imported, one file each. */
+	static java.io.File imported(Context c) {
+		java.io.File d = new java.io.File(c.getFilesDir(), "layouts");
+		if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException("layouts folder");
+		return d;
+	}
+
+	static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {
+		String s = new String(file, "UTF-8");
+		JSONObject o = s.trim().startsWith("{") ? new JSONObject(s) : Keylayout.read(file);
+		String id = "own-" + Words.fold(o.getString("name")).replaceAll("[^a-z0-9]+", "-");
+		Layout.parse(id, o.toString());
+		write(new java.io.File(imported(c), id + ".json"), o.toString());
+		return id;
+	}
+
+	static Layout layout(Context c) {
+		String id = prefs(c).getString("layout", LAYOUT);
+		try {
+			Layout l = Layout.parse(
+				id,
+				id.startsWith("own-") ? text(new java.io.File(imported(c), id + ".json")) : asset(c, "layouts/" + id + ".json")
+			);
+			JSONObject own = own(c, id);
+			for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
+				String k = i.next();
+				JSONArray a = own.getJSONArray(k);
+				String[] v = new String[4];
+				for (int j = 0; j < 4; j++) v[j] = a.isNull(j) ? null : a.getString(j);
+				l.rows.put(k, v);
+				if (v[2] != null) l.altgr = true;
+			}
+			return l;
+		} catch (IOException e) {
+			throw new IllegalStateException("layout " + id, e);
+		} catch (JSONException e) {
+			throw new IllegalStateException("layout " + id, e);
+		}
+	}
+
+	/** The keys the user changed in a layout: code → four levels. */
+	static JSONObject own(Context c, String id) {
+		try {
+			return new JSONObject(prefs(c).getString("own_" + id, "{}"));
+		} catch (JSONException e) {
+			throw new IllegalStateException("own keys of " + id, e);
+		}
+	}
+
+	/** Every layout: the last ones used first, then French, then the others, by name. */
+	static List<Item> items(Context c) {
+		final List<String> last = Arrays.asList(prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","));
+		List<Item> r = new ArrayList<Item>();
+		try {
+			JSONArray a = new JSONArray(asset(c, "index.json"));
+			for (int i = 0; i < a.length(); i++) {
+				JSONArray x = a.getJSONArray(i);
+				Item t = new Item();
+				t.id = x.getString(0);
+				t.name = x.getString(1);
+				t.lang = x.getString(2);
+				t.source = x.getString(3);
+				r.add(t);
+			}
+			for (java.io.File f : imported(c).listFiles()) {
+				Item t = new Item();
+				t.id = f.getName().replace(".json", "");
+				t.name = new JSONObject(text(f)).getString("name");
+				t.lang = "fr";
+				t.source = "Importée";
+				r.add(t);
+			}
+		} catch (IOException e) {
+			throw new IllegalStateException("index", e);
+		} catch (JSONException e) {
+			throw new IllegalStateException("index", e);
+		}
+		Collections.sort(
+			r,
+			new Comparator<Item>() {
+				private int rank(Item t) {
+					int i = last.indexOf(t.id);
+					return i >= 0 ? i : t.lang.equals("fr") ? 100 : 200;
+				}
+
+				public int compare(Item a, Item b) {
+					int d = rank(a) - rank(b);
+					return d != 0 ? d : a.name.compareToIgnoreCase(b.name);
+				}
+			}
+		);
+		return r;
+	}
+
+	/** Whether the layout in use writes a language whose words are all known here. */
+	static boolean known(Context c) {
+		String id = prefs(c).getString("layout", LAYOUT);
+		for (Item t : items(c)) if (t.id.equals(id)) return t.lang.equals("fr") || t.lang.equals("en");
+		return false;
+	}
+
+	static void choose(Context c, String id) {
+		StringBuilder l = new StringBuilder(id);
+		int n = 1;
+		for (String s : prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","))
+			if (!s.equals(id) && n++ < 10) l.append(',').append(s);
+		prefs(c).edit().putString("layout", id).putString("last", l.toString()).apply();
+	}
+
+	/** The user's own hotstrings, one « abréviation = texte » per line. */
+	static String mine(Context c) {
+		return prefs(c).getString("mine", "mel = Je te rappelle dans cinq minutes.\n");
+	}
+
+	static Hotstrings hotstrings(Context c) {
+		Hotstrings h = new Hotstrings();
+		try {
+			for (Family f : FAMILIES) if (family(c, f.id)) read(h, asset(c, "hotstrings/" + f.id + ".tsv"));
+		} catch (IOException e) {
+			throw new IllegalStateException("hotstrings", e);
+		}
+		for (String s : mine(c).split("\n")) {
+			int i = s.indexOf('=');
+			if (
+				i > 0 &&
+				!s.substring(0, i).trim().isEmpty() &&
+				!s
+					.substring(i + 1)
+					.trim()
+					.isEmpty()
+			) {
+				String t = s.substring(0, i).trim();
+				h.add(
+					t,
+					s
+						.substring(i + 1)
+						.trim()
+						.replace("\\n", "\n"),
+					Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0),
+					50
+				);
+			}
+		}
+		return h;
+	}
+
+	static void read(Hotstrings h, String tsv) {
+		for (String s : tsv.split("\n")) {
+			if (s.isEmpty()) continue;
+			String[] f = s.split("\t", -1);
+			h.add(
+				f[0].replace("\\n", "\n").replace("\\t", "\t"),
+				f[1].replace("\\n", "\n").replace("\\t", "\t"),
+				Integer.parseInt(f[2]),
+				Integer.parseInt(f[3])
+			);
+		}
+	}
+}

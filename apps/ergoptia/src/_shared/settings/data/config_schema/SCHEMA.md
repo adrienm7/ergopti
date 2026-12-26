@@ -117,7 +117,7 @@ the sections the manifest gives it. Validation of `examples/*.toml` is not
 automated, apart from the neutral `[layout]` values of the Windows example
 (`tools/test/test-neutral-installation.cjs`).
 
-A companion `tools/lint/audit-banner-alignment.js` enforces the banner-comment alignment of the convention lint in every `*.toml`. Run it manually with `--fix` to auto-correct, or in pre-commit without it to detect regressions.
+`tools/lint/lint-conventions.js` enforces the banner-comment alignment in every `*.toml`. Run it with `--fix-banners` to auto-correct.
 
 ## Codegen pipeline
 

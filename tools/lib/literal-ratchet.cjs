@@ -37,10 +37,10 @@ const repoPaths = require('./repo-paths.cjs');
  * counts by path, so no ratchet may count another's keys as literals.
  */
 const BASELINES = [
-	repoPaths.rel('tools.lint', 'repo-path-literal-baseline.json'),
-	repoPaths.rel('tools.lint', 'product-name-literal-baseline.json'),
-	repoPaths.rel('tools.lint', 'css-quality-baseline.json'),
-	repoPaths.rel('tools.lint', 'code-quality-baseline.json')
+	repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json'),
+	repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json'),
+	repoPaths.rel('tools.lint', 'baselines/css-quality-baseline.json'),
+	repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json')
 ];
 
 /** Extensions never scanned: binary or opaque payloads. */

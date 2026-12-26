@@ -116,6 +116,7 @@ helpers.describe("due holds: an owned frame", function()
 	local function owned(log, fields, tap)
 		return function(token)
 			local frame = Engines.step(token, log, fields)
+			frame.tap, frame.binding = tap, "pair"
 			return { { owned_rows = { CTRL_DOWN }, frame = frame, tap = tap, binding = "pair" } }
 		end
 	end
@@ -124,7 +125,7 @@ helpers.describe("due holds: an owned frame", function()
 		local log = {}
 		local seen = due({ owned(log, { fresh = false }, "copy") })
 		assert_eq(log, { "ack true", "admit " .. Dispatch.KEYBOARD, "run " .. Dispatch.KEYBOARD })
-		assert_eq({ seen.wire, seen.running }, { { "29:1" }, true })
+		assert_eq({ seen.wire, seen.running, seen.taps }, { { "29:1" }, true, { "copy/pair" } })
 	end)
 
 	helpers.it("only writes and acknowledges a frame that buffered no press", function()
@@ -163,6 +164,14 @@ helpers.describe("due holds: an owned frame", function()
 			before = function(s) s.refuse = function(code) return code == CTRL end end,
 			after = function(s, seen) seen.replaced = s.hook.set_remapper(nil) end })
 		assert_eq({ seen.running, seen.replaced, acknowledged }, { false, true, { true } })
+	end)
+
+	helpers.it("lets the engine go on a live output after a plain refusal", function()
+		local acknowledged = {}
+		local seen = due({ owned({}, { ack = function() return false end }) }, {
+			answers = Engines.holding({ CTRL_UP }, acknowledged),
+			after = function(s, seen) seen.replaced = s.hook.set_remapper(nil) end })
+		assert_eq({ seen.running, seen.replaced, acknowledged }, { true, true, { true } })
 	end)
 end)
 

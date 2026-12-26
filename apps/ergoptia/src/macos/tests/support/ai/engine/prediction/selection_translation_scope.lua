@@ -88,7 +88,6 @@ local OWNED = {
 	"core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.reader",
 	"core.text.engine.toml_codec.record_scanner",
-	"core.text.engine.toml_codec.line_breaks",
 	-- The real TOML reader opens its source through this shared owner.
 	"core.text.engine.toml_codec.source_open",
 	"keyboard.engine.wrap_pair",

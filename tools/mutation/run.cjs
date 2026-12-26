@@ -17,12 +17,14 @@
  * 2. A mutant several lanes run (shared Lua) is killed by any one of them.
  * 3. A sample, a shard, a file or a budget never counts as the module's score:
  *    the summary says how many mutants were left out, and the run fails.
+ * 4. A mutant some test that could kill it never judged is no survivor: it is
+ *    « not judged », named with the number of those tests, and the run fails.
  *
  * USAGE:
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
- *       [--quick] (AutoHotkey lane: judge with the likeliest tests only, and once)
+ *       [--quick] (AutoHotkey lane: leave out the tests that only load beside a mutant)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -35,6 +37,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
@@ -45,7 +48,8 @@ const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
 const PROGRESS_MS = 30000;
 const ALIVE = ['survived', 'uncovered'];
-const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement', 'unrun'];
+const UNJUDGED = 'not judged';
+const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement', 'unrun', 'left'];
 const REPORTED_TESTS = 10;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -68,27 +72,6 @@ function parseArguments(argv) {
 	}
 	if (!options.config) throw new Error('name a <name>.mutation.json file');
 	return options;
-}
-
-/** The verdicts of earlier runs: one append-only file per configuration. */
-function openCache(name) {
-	fs.mkdirSync(CACHE_DIR, { recursive: true });
-	const file = path.join(CACHE_DIR, `${digest(name).slice(0, 16)}.jsonl`);
-	const entries = new Map();
-	if (fs.existsSync(file))
-		for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-			// A killed run can leave its last line unfinished.
-			if (!line.endsWith('}')) continue;
-			const { key, value } = JSON.parse(line);
-			entries.set(key, value);
-		}
-	return {
-		get: (key) => entries.get(key),
-		set(key, value) {
-			entries.set(key, value);
-			fs.appendFileSync(file, `${JSON.stringify({ key, value })}\n`);
-		}
-	};
 }
 
 /** Runs a job per item over the workers. */
@@ -161,20 +144,25 @@ async function judge(lane, { mutant, tests }, worker, root) {
 
 /**
  * Judges what the lane can judge many at a time, and returns the mutants left.
- * A survivor is judged again alone, unless the run is a quick one: such a
- * verdict can only be too severe, so it is reported but never kept.
+ * A survivor is judged again alone: what a process computes once, such as a
+ * table, was computed before the batch turned the mutant on. A quick run keeps
+ * to its likeliest tests there: such a verdict is reported but never kept.
  */
-async function settle(name, lane, todo, { cache, deadline, quick }) {
+async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
 	const record = (job, state) => {
 		const { mutant, id, tests } = job;
-		if (state === 'survived' && !quick) return;
+		if (state === 'survived') return;
 		settled.add(job);
 		Object.assign(mutant, { state, tests });
 		if (state === 'killed')
-			cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+			cache.judged(
+				id,
+				state,
+				tests.map((file) => [file, lane.hashOf(file)])
+			);
 		if (Date.now() - told > PROGRESS_MS) {
 			told = Date.now();
 			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
@@ -200,11 +188,15 @@ async function runLane(name, lane, mutants, context) {
 		if (deadline && Date.now() > deadline) mutant.state = mutant.state || 'not run';
 		else if (!job.loads) mutant.state = 'invalid';
 		else {
-			const { state, tests } = await judge(lane, job, worker, roots[worker]);
-			Object.assign(mutant, { state, tests });
+			const { state, tests, left } = await judge(lane, job, worker, roots[worker]);
+			Object.assign(mutant, { state, tests, left });
 			// The other tests can still kill what a quick look let live.
-			if (!quick || state !== 'survived')
-				cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+			if (state !== UNJUDGED && (!quick || state !== 'survived'))
+				cache.judged(
+					id,
+					state,
+					tests.map((file) => [file, lane.hashOf(file)])
+				);
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -218,7 +210,7 @@ async function runLane(name, lane, mutants, context) {
 function acceptEquivalents(mutants, equivalents) {
 	const used = new Set();
 	for (const mutant of mutants) {
-		if (!ALIVE.includes(mutant.state)) continue;
+		if (![...ALIVE, UNJUDGED].includes(mutant.state)) continue;
 		const index = equivalents.findIndex(
 			(entry) =>
 				entry.file === mutant.file &&
@@ -254,14 +246,16 @@ function printSurvivors(alive) {
 		console.log(
 			`${mutant.state.toUpperCase().padEnd(9)} ${mutant.file}:${mutant.line} ${mutant.operator}: ` +
 				`${short(mutant.original)} -> ${short(mutant.replacement) || '(removed)'}` +
-				(mutant.unrun?.length ? ` [${mutant.unrun.length} checks not run]` : '')
+				(mutant.unrun?.length ? ` [${mutant.unrun.length} checks not run]` : '') +
+				(mutant.left ? ` [${mutant.left} tests not run]` : '')
 		);
 }
 
 /** Prints the survivors and the score of each file, and writes the JSON report. */
 function report(mutants, total, stale, options) {
 	const alive = mutants.filter(({ state }) => ALIVE.includes(state));
-	printSurvivors(alive);
+	const unjudged = mutants.filter(({ state }) => state === UNJUDGED);
+	printSurvivors([...alive, ...unjudged]);
 	const percent = (value) => (value === null ? 'n/a' : `${value.toFixed(2)} %`);
 	const files = {};
 	for (const file of new Set(mutants.map((mutant) => mutant.file)))
@@ -272,7 +266,7 @@ function report(mutants, total, stale, options) {
 	for (const entry of stale)
 		console.log(`STALE equivalent: ${entry.file}: ${entry.original} -> ${entry.replacement}`);
 	const states = countStates(mutants);
-	const left = total - mutants.length + (states['not run'] || 0);
+	const left = total - mutants.length + (states['not run'] || 0) + unjudged.length;
 	const value = score(states);
 	console.log(
 		`\nMutation score ${percent(value)} over ${mutants.length} of ${total} mutants ` +
@@ -284,12 +278,13 @@ function report(mutants, total, stale, options) {
 		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
 	}
 	if (options.report) {
-		const survivors = alive.map(({ text, tests, ...mutant }) => ({
+		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
 			source: text,
 			tests: (tests || []).slice(0, REPORTED_TESTS)
-		}));
-		const content = { score: value, total, left, states, files, survivors };
+		});
+		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named) };
+		const content = { score: value, total, left, states, files, ...lists };
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
 	return alive.length === 0 && left === 0 && stale.length === 0 && value !== null ? 0 : 1;
@@ -310,7 +305,7 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 		mutated: [...new Set(chosen.map(({ file }) => file))],
 		ceiling: options['check-ceiling'],
 		// What a check executes is the same whichever configuration asks.
-		coverage: name === 'node' ? openCache('node-coverage') : undefined
+		coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined
 	};
 }
 
@@ -329,7 +324,7 @@ async function main() {
 		process.exit(130);
 	};
 	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, interrupt);
-	const cache = openCache(config.file);
+	const cache = openCache(CACHE_DIR, config.file);
 	const each = pool(options.workers);
 	const context = {
 		cache,

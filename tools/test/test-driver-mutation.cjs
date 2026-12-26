@@ -35,6 +35,8 @@ const { holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
 const { checkKillOrder } = require('./lib/kill-order-cases.cjs');
+const { checkMutationCache } = require('./lib/mutation-cache-cases.cjs');
+const { instrument } = require('../mutation/ahk-coverage.cjs');
 const { checkLuaCoverage } = require('./lib/lua-coverage-cases.cjs');
 
 /** The mutated sources of one text, as « original -> replacement ». */
@@ -252,6 +254,13 @@ for (const [known, tests, expected] of [
 		holds(known, tests, (file) => states[file]),
 		expected
 	);
+
+checkMutationCache();
+
+// A child script may answer the native calls itself: its report must not make one.
+const reporting = instrument('F() {\n}', [{ body: 5, end: 7, arrow: false }], [1]);
+assert.match(reporting, /MutationChild1\.Reach\(1\)/);
+assert.doesNotMatch(reporting, /DllCall/);
 
 const configs = gitPaths(REPO_ROOT, ['ls-files', '-z']).filter((file) =>
 	file.endsWith(CONFIG_SUFFIX)

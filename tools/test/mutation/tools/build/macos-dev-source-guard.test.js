@@ -161,6 +161,6 @@ test('the command line fails on a developer build and on a wrong argument count'
 	for (const args of [[], [app, app]]) {
 		const result = cli(t, 'macos-dev-source-guard.cjs', args);
 		assert.notEqual(result.status, 0);
-		assert.match(result.stderr, /Expected the application bundle path\./);
+		assert.match(result.stderr, /^Error: Expected the application bundle path\./m);
 	}
 });

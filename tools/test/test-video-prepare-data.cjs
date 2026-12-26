@@ -24,7 +24,7 @@ const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 
-const script = repoPaths.abs('video', 'src', 'common', 'scripts', 'prepare.mjs');
+const script = repoPaths.abs('video', 'src', 'node', 'scripts', 'prepare.mjs');
 const output = repoPaths.abs('video', '_generated', 'driver-data.json');
 
 // A file the public mirror would hard-link: the gate must leave its link count

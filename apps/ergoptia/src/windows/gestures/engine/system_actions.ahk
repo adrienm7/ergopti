@@ -787,7 +787,7 @@ GestureSysCreateTextFile(Folder, BaseName, Sys, Transition := unset) {
 			return ""
 		}
 	}
-	LoggerError("gestures", "'{1}' already holds {2} new text files — none created.", Folder, GESTURE_SYS_NEW_FILE_ATTEMPTS)
+	LoggerError("gestures", "All {1} new text files are taken in '{2}' — none created.", GESTURE_SYS_NEW_FILE_ATTEMPTS, Folder)
 	return ""
 }
 

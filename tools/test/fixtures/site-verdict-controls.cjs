@@ -11,7 +11,7 @@ const crypto = require('node:crypto');
 const subject = require('../../ci/site-verdict.cjs');
 const admission = require('../../ci/site-deploy-admission.cjs');
 const { fixture, reader } = require('./site-deploy-admission-controls.cjs');
-const { siteLots } = require('../../dev/site-context.cjs');
+const { siteLots } = require('../../dev/site/site-context.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 function digest(bytes) {
@@ -540,4 +540,4 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	};
 }
 
-module.exports = { run };
+module.exports = { run, setup };

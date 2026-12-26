@@ -184,3 +184,10 @@ test('the command needs a checkout holding data/layouts', () => {
 		assert.deepEqual(memory.written, []);
 	}
 });
+
+test('a checkout with data/ but no layouts in it is the wrong one', () => {
+	const memory = memoryFs({ [path.join(DIR, 'data', 'readme')]: 'x' });
+	assert.throws(() => loadTool(TOOL, { stubs: { 'node:fs': memory }, argv: [DIR], main: true }), {
+		message: /^usage: node /
+	});
+});

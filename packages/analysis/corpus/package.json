@@ -2,7 +2,7 @@
 	"name": "@ergopti/corpus",
 	"version": "0.1.0",
 	"private": true,
-	"description": "How often each word, letter, letter pair and triple comes in English, French, German, Spanish, Italian, Portuguese and Dutch, with the licence and credit of each table.",
+	"description": "How often each word, letter, letter pair and triple comes in English, French, German, Spanish, Italian, Portuguese and Dutch, with the license and credit of each table.",
 	"keywords": [
 		"word-frequency",
 		"letter-frequency",

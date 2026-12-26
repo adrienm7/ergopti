@@ -165,7 +165,7 @@ async function walkTarget(reader, page, target) {
 
 	const headings = await walkMoves(() => reader.nextHeading(), maxMoves('headings'));
 	spoken += headings.spoken;
-	problems.headings = phrases.headingProblems(headings.phrases, outline.headings);
+	problems.headings = phrases.headingProblems(headings.phrases, outline.headings, reader.name);
 	heard.headings = headings.phrases;
 	heard.ends = { headings: headings.end };
 
@@ -287,7 +287,9 @@ const CALIBRATION_TEXTS = {
  * polite status and an alert are filled on a page of their own. A reader
  * whose transcript is known to miss them (liveUnheard, VoiceOver's last
  * phrase) is told apart from a page that does not announce: its live states
- * are then reported as not measured, never as rows. Any other reader that
+ * are then reported as not measured, never as rows. It is measured only once
+ * it told both texts: VoiceOver's last phrase held the alert once and none of
+ * the polite texts the windows write (run 51802845256). Any other reader that
  * hears neither fails the run, as a deaf reader would.
  * @returns {Promise<{measurable: boolean, said: string[]}>}
  */
@@ -297,6 +299,7 @@ async function liveCalibration(reader, browser, origin) {
 	const url = origin + '/__screen-reader-live-calibration__.html';
 	let said = [];
 	let failure = null;
+	const mostMissed = reader.liveUnheard ? 0 : Object.keys(CALIBRATION_TEXTS).length - 1;
 	for (let attempt = 0; attempt < HARNESS_ATTEMPTS; attempt++) {
 		const context = await browser.newContext({
 			viewport: { ...VIEWPORT },
@@ -324,8 +327,8 @@ async function liveCalibration(reader, browser, origin) {
 		} finally {
 			await context.close();
 		}
-		const heard = phrases.liveRegionProblems(said.join(' '), Object.values(CALIBRATION_TEXTS));
-		if (heard.length < Object.keys(CALIBRATION_TEXTS).length) return { measurable: true, said };
+		const missed = phrases.liveRegionProblems(said.join(' '), Object.values(CALIBRATION_TEXTS));
+		if (missed.length <= mostMissed) return { measurable: true, said };
 	}
 	if (failure) throw failure;
 	if (!reader.liveUnheard)

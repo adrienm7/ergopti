@@ -15,8 +15,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { judging, openMutants, readSteps, refusedLine } = require('../../mutation/ahk-batch.cjs');
 const {
+	childFile,
+	childInclude,
+	forgetChildren,
+	tellChildren
+} = require('../../mutation/ahk-child.cjs');
+const {
+	Coverage,
 	instrument,
 	isEmpty,
 	isOf,
@@ -26,12 +32,13 @@ const {
 	recording,
 	share
 } = require('../../mutation/ahk-coverage.cjs');
-const { stagesOf } = require('../../mutation/ahk-lane.cjs');
+const { withoutTestList } = require('../../mutation/ahk-lane.cjs');
 const { openRunner } = require('../../mutation/ahk-runner.cjs');
 const { functionAt, listFunctions } = require('../../mutation/ahk-syntax.cjs');
 const { TreeGuard } = require('../../mutation/ahk-tree.cjs');
 const { listSlots, weave } = require('../../mutation/ahk-weave.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
+const { checkVerdicts } = require('./ahk-judging-cases.cjs');
 
 const functions = [
 	'\uFEFFglobal A := 1',
@@ -120,8 +127,56 @@ function checkCoverage() {
 		},
 		'the coverage kept of a source names its own functions only'
 	);
+	checkFailing();
 	checkKeptCoverage();
 	checkLogs();
+	checkChildren();
+}
+
+/**
+ * What a child script is told never passes by a call its fixture can answer itself:
+ * one that answered EnvGet ran without any mutant, and seemed to enter nothing.
+ */
+function checkChildren() {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-child-'));
+	try {
+		const include = childInclude(root);
+		const source = 'F() {\n\treturn 1\n}\n';
+		const reporting = instrument(source, listFunctions(source), [1], include);
+		const woven = weave(source, listMutants(source, 'ahk'), include);
+		assert.ok(woven.woven.length > 0);
+		for (const text of [reporting, woven.text]) {
+			assert.ok(text.includes(`\n${include}\n`));
+			assert.doesNotMatch(text, /EnvGet|ProcessExist/);
+		}
+		assert.match(reporting, /if Append\.IsBuiltIn/, 'a replaced writer is not called');
+		tellChildren(root, 'Z:\\logs\\a`b.txt');
+		assert.equal(
+			fs.readFileSync(childFile(root), 'utf8'),
+			'class MutationTold {\n\tstatic Mutant := 0, Log := "Z:\\logs\\a``b.txt"\n}\n'
+		);
+		forgetChildren(root);
+		assert.ok(!fs.existsSync(childFile(root)), 'the source no longer includes it');
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+}
+
+/** A test that already fails without any mutant is named: what it could kill, nothing does. */
+function checkFailing() {
+	const coverage = new Coverage({ suite: 'tests' });
+	const ended = ['pass', 'fail', 'skip'].map((status) => ({
+		file: 'unit/a.ahk',
+		test: status,
+		status,
+		ms: 1
+	}));
+	const passed = coverage.settle(ended, { tests: new Map(), files: new Map() });
+	assert.deepEqual(
+		passed.map(({ test }) => test),
+		['pass']
+	);
+	assert.deepEqual([...coverage.failing.get('tests/unit/a.ahk')], ['fail']);
 }
 
 /** Coverage kept from an earlier run counts only for the very tests it was measured with. */
@@ -130,22 +185,29 @@ function checkKeptCoverage() {
 		{ test: 'a', ms: 1 },
 		{ test: 'b', ms: 2 }
 	];
+	const suite = (...tests) =>
+		['#Include ../code.ahk', ...tests.map((test) => `#Include unit/${test}`), 'RunTests()\n'].join(
+			'\n'
+		);
+	assert.equal(withoutTestList(suite('a.ahk', 'b.ahk')), withoutTestList(suite('a.ahk')));
+	assert.equal(withoutTestList(suite('a.ahk')), '#Include ../code.ahk\nRunTests()\n');
 	assert.ok(isEmpty(['a.ahk'], '1..0'), 'a file can only include the tests of others');
 	assert.ok(
 		!isEmpty(['a.ahk'], 'a.ahk (3) : ==> Missing operand.'),
 		'one that does not load is no such file'
 	);
 	assert.ok(!isEmpty(['a.ahk', 'b.ahk'], '1..0'));
-	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests) };
-	assert.ok(
-		isOf(kept, [
-			{ test: 'a', ms: 5 },
-			{ test: 'b', ms: 9 }
-		]),
-		'the time is no matter'
-	);
-	assert.ok(!isOf(kept, tests.slice(0, 1)), 'fewer tests: the numbers name other ones');
-	assert.ok(!isOf(undefined, tests));
+	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests), hash: 'h' };
+	const later = [
+		{ test: 'a', ms: 5 },
+		{ test: 'b', ms: 9 }
+	];
+	assert.ok(isOf(kept, later, 'h'), 'the time is no matter');
+	assert.ok(!isOf(kept, tests.slice(0, 1), 'h'), 'fewer tests: the numbers name other ones');
+	assert.ok(!isOf(kept, tests, 'changed'), 'a changed source they enter');
+	assert.ok(isOf({ ...kept, reached: [] }, tests, 'changed'), 'one they never entered');
+	assert.ok(isOf({ ...kept, reached: [], loading: [2] }, tests, 'changed'), 'one entered at load');
+	assert.ok(!isOf(undefined, tests, 'h'));
 }
 
 /** What the runner and the child scripts of its tests wrote is read together. */
@@ -244,6 +306,7 @@ function checkWeaving() {
 			'if (MutationSwitch.On = 6) {\nG(C,\n\t\t\t8)\n}\nelse {\nG(C,\n\t\t\t7)\n}'
 		)
 	);
+	checkOpenings(cloth.text);
 	// AutoHotkey reads a line starting with « ( » as a continuation section.
 	assert.doesNotMatch(cloth.text.replace(body, ''), /^\s*\(/m);
 	cloth.text.split('\n').forEach((line, index) => {
@@ -257,57 +320,24 @@ function checkWeaving() {
 	assert.deepEqual(weave(spread, [{ ...cut, ...star }]).apart, [0], 'a spread is no product');
 }
 
-/** Which verdicts of a batch are kept, and how long one mutant may take. */
-function checkBatches() {
-	assert.deepEqual(
-		readSteps('ready\nunusable\t2\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'),
-		{
-			states: new Map([
-				[4, 'killed'],
-				[5, 'survived']
-			]),
-			stopped: 6,
-			absent: false
-		}
+/**
+ * A block alone on its line after a call « Fn(A, B) » turns the call into the
+ * definition of a function, which nobody runs: the tests then fail without any
+ * mutant. The variants of a statement stand in a block no line can take for its own.
+ */
+function checkOpenings(woven) {
+	assert.doesNotMatch(woven, /\n\{\n/);
+	assert.equal(
+		woven.match(/\nswitch 1 \{\ncase 1:\nif \(MutationSwitch\.On = /g).length,
+		woven.match(/^else \{$/gm).length
 	);
-	assert.equal(readSteps('7\tstarted\n7\tdamaged\n').stopped, 7, 'damaged memory settles nothing');
-	assert.equal(refusedLine('Z:\\a.ahk (41) : ==> Missing operand.'), 41);
-	assert.equal(refusedLine('ready'), null);
-	const after = (result) =>
-		openMutants(
-			{ woven: [0, 1, 2, 3, 5], owners: [undefined, [1, 2, 3]] },
-			{ states: new Map(), stopped: null, refusedLine: null, output: '', ...result }
-		);
-	assert.deepEqual(
-		after({ states: new Map([[1, 'killed']]), stopped: 3 }),
-		[[1, 3, 5]],
-		'the mutant that ended the process is left out'
+	const calls = 'F(A, B) {\n\tG(A, B)\n\tH(A, 1)\n}\n';
+	const [change] = listMutants(calls, 'ahk').filter(({ original }) => original === '1');
+	assert.ok(
+		weave(calls, [change]).text.includes(
+			'\tG(A, B)\n\t\nswitch 1 {\ncase 1:\nif (MutationSwitch.On = 1) {\nH(A, 2)\n}\nelse {\nH(A, 1)\n}\n}\n'
+		)
 	);
-	assert.deepEqual(after(readSteps('absent\n')), [], 'a file only a child script loads');
-	assert.deepEqual(
-		after({ refusedLine: 2 }),
-		[[0, 5], [1, 2], [3]],
-		'the refused line is searched'
-	);
-	assert.deepEqual(
-		after({ refusedLine: 1 }),
-		[[], [0, 1, 2], [3, 5]],
-		'a refused line no mutant is known for condemns none of them'
-	);
-	assert.deepEqual(openMutants({ woven: [4], owners: [] }, { refusedLine: 1 }), [[]]);
-	assert.match(judging('A()\nRunTests()\n'), /^A\(\)\nMutationJudge\(\)\n/);
-	assert.throws(() => judging('A()'), /RunTests/);
-
-	const shape = (tests) => stagesOf(tests).map((stage) => stage.map(({ test }) => test).join());
-	const timed = (...times) => times.map((ms, index) => ({ test: `t${index}`, ms }));
-	assert.deepEqual(shape(timed(900, 5, 400)), ['t1,t2', 't0'], 'the quickest tests judge first');
-	assert.deepEqual(shape(timed(5000)), ['t0'], 'a slow test alone still judges');
-	assert.deepEqual(
-		shape(timed(10, 29000, 20000)),
-		['t0', 't2'],
-		'the time of one mutant is bounded'
-	);
-	assert.deepEqual(shape([]), []);
 }
 
 /** The trimmed runner keeps what the wanted tests need. */
@@ -322,6 +352,8 @@ function checkRunner() {
 				'#Include unit/test_helper.ahk',
 				'#Include unit/test_setup.ahk',
 				'#Include unit/test_stub.ahk',
+				'#Include unit/other_name.ahk',
+				'#Include unit/helpers.ahk',
 				'; Watchdog: kill the process if RunTests() never returns',
 				'RunTests()'
 			],
@@ -338,6 +370,8 @@ function checkRunner() {
 			],
 			'unit/test_setup.ahk': ['SPEED := 4'],
 			'unit/test_stub.ahk': ['OnlyInTests() {', '}'],
+			'unit/other_name.ahk': ['Test("e", 0)'],
+			'unit/helpers.ahk': ['; Test("in a comment", 0)', 'Help() => A.Test(1)'],
 			'unit/test_new.ahk': ['Test("d", 0)']
 		};
 		fs.mkdirSync(path.join(suite, 'tests', 'unit'), { recursive: true });
@@ -361,6 +395,13 @@ function checkRunner() {
 			kept('unit/test_new.ahk'),
 			['../code.ahk', 'late.ahk', ...always, 'unit/test_new.ahk'],
 			'a test file run_all.ahk does not include yet runs'
+		);
+		assert.deepEqual(
+			[...runner.registering],
+			['wanted', 'dropped', 'helper']
+				.map((name) => `unit/test_${name}.ahk`)
+				.concat('unit/other_name.ahk'),
+			'a listed file that registers tests is one of them, whatever its name'
 		);
 	} finally {
 		fs.rmSync(suite, { recursive: true, force: true });
@@ -397,11 +438,11 @@ function checkTree() {
 }
 
 /** Runs every case. */
-function checkAhkLane() {
+async function checkAhkLane() {
 	checkFunctions();
 	checkCoverage();
 	checkWeaving();
-	checkBatches();
+	await checkVerdicts();
 	checkRunner();
 	checkTree();
 }
