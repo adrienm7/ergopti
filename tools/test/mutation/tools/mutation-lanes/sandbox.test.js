@@ -12,6 +12,7 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -184,4 +185,46 @@ test('a source and its mount are twins, the source first', () => {
 		dispose();
 		fs.rmSync(path.join(ROOT, folder), { recursive: true, force: true });
 	}
+});
+
+test(
+	'a removal refused for another reason is told, the tree left as it is',
+	{ skip: posix },
+	() => {
+		inFolder((base) => {
+			const closed = path.join(base, 'tree', 'closed');
+			fs.mkdirSync(closed, { recursive: true });
+			fs.chmodSync(closed, 0);
+			assert.throws(() => removeTree(path.join(base, 'tree'), { maxRetries: -1 }), {
+				code: 'ERR_OUT_OF_RANGE'
+			});
+			assert.equal(mode(closed), 0);
+		});
+	}
+);
+
+test('a checkout without packages gives copies without any link to them', () => {
+	inFolder((base) => {
+		const tree = path.join(base, 'tree');
+		const files = {
+			'tools/mutation/sandbox.cjs': fs.readFileSync(path.join(ROOT, SELF), 'utf8'),
+			'tools/lib/host/git-bash.cjs': "exports.bashExecutable = () => 'bash';\n",
+			'tools/lib/host/git-paths.cjs': 'exports.gitPaths = () => [];\n',
+			'tools/lib/repo-paths.cjs':
+				"exports.REPO_ROOT = require('node:path').resolve(__dirname, '../..');\n",
+			'a.txt': 'a'
+		};
+		for (const [file, text] of Object.entries(files)) {
+			fs.mkdirSync(path.dirname(path.join(tree, file)), { recursive: true });
+			fs.writeFileSync(path.join(tree, file), text);
+		}
+		const copy = createRequire(import.meta.url)(path.join(tree, SELF));
+		const { roots, dispose } = copy.openSandboxes(1, ['a.txt']);
+		try {
+			const link = fs.lstatSync(path.join(roots[0], 'node_modules'), { throwIfNoEntry: false });
+			assert.equal(link, undefined);
+		} finally {
+			dispose();
+		}
+	});
 });
