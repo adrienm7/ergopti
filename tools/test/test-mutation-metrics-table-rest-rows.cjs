@@ -42,6 +42,18 @@ assert.match(page.rows()[0].wpm, /^17,1 /);
 draw('w', { a: entry(4, { time: 501 }) });
 assert.equal(page.rows()[0].avg, '125,3 ms');
 
+// A sequence typed once by hand has its delay.
+draw('w', { a: entry(1, { time: 700 }) });
+assert.equal(page.rows()[0].avg, '700 ms');
+
+// A combination written between brackets is a shortcut, not a character.
+page.setData({ c: { a: entry(1) }, sc: { '[ctrl+a]': entry(5) } });
+page.show('c');
+assert.deepEqual(
+	page.rows().map((row) => row.key),
+	['a']
+);
+
 // Past a kilometer the distance keeps two decimals.
 draw('kc', { 12: entry(50000) });
 assert.match(page.rows()[0].km, /^1,\d\d km$/);
