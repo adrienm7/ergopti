@@ -100,7 +100,6 @@
 				"{tools.test}/macos_managed_ollama_cleanup_test.py",
 				"{tools.test}/macos_managed_ollama_pull_caller_test.py",
 				"{tools.test}/managed_ollama_go_evidence_test.py",
-				"{tools.test}/test-apple-shortcuts-cold-cli-probe.cjs",
 				"{tools.test}/test-apple-shortcuts-installed-target.cjs",
 				"{tools.test}/test-automation-query-ci-publisher.cjs",
 				"{tools.test}/test-ci-full-default.cjs",

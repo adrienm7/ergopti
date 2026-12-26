@@ -4477,12 +4477,6 @@
 		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
 			"app": 1
 		},
-		"tools/diagnostics/apple_shortcuts_probe/chosen_id_backend.py": {
-			"app": 1
-		},
-		"tools/diagnostics/apple_shortcuts_probe/run_chosen_id_probe.py": {
-			"app": 2
-		},
 		"tools/diagnostics/apple_shortcuts_probe/test_chosen_id.cjs": {
 			"app": 1
 		},
@@ -4777,12 +4771,6 @@
 			"app": 3
 		},
 		"tools/diagnostics/test_number_row_source_composition.py": {
-			"app": 4
-		},
-		"tools/diagnostics/vhd_daemon_report_xctest_receiver.py": {
-			"app": 5
-		},
-		"tools/diagnostics/vhd_daemon_report_xctest_receiver_test.py": {
 			"app": 4
 		},
 		"tools/diagnostics/windows_group7_trace.cjs": {

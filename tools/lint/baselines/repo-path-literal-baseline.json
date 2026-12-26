@@ -3414,31 +3414,16 @@
 		"tools/diagnostics/ahk-line-sampler.ahk": {
 			"slash": 1
 		},
-		"tools/diagnostics/apple_shortcuts_cold_cli_probe.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/apple_shortcuts_cold_cli_probe_test.py": {
-			"hop": 1
-		},
 		"tools/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py": {
 			"slash": 4
 		},
 		"tools/diagnostics/apple_shortcuts_installed_target/test_collector_source_binding.py": {
 			"slash": 1
 		},
-		"tools/diagnostics/apple_shortcuts_probe/chosen_id_backend.py": {
-			"slash": 2
-		},
-		"tools/diagnostics/apple_shortcuts_probe/run_chosen_id_probe.py": {
-			"slash": 3
-		},
 		"tools/diagnostics/apple_shortcuts_probe/run_probe.py": {
 			"slash": 2
 		},
 		"tools/diagnostics/apple_shortcuts_probe/test_chosen_id.cjs": {
-			"hop": 1
-		},
-		"tools/diagnostics/apple_shortcuts_probe/test_chosen_id_backend.py": {
 			"hop": 1
 		},
 		"tools/diagnostics/apple_shortcuts_probe/test_probe.py": {
@@ -3763,14 +3748,6 @@
 		},
 		"tools/diagnostics/test_number_row_source_composition.py": {
 			"slash": 2
-		},
-		"tools/diagnostics/vhd_daemon_report_xctest_receiver.py": {
-			"hop": 1,
-			"slash": 6
-		},
-		"tools/diagnostics/vhd_daemon_report_xctest_receiver_test.py": {
-			"hop": 1,
-			"slash": 5
 		},
 		"tools/diagnostics/windows_group7_trace.cjs": {
 			"hop": 1
@@ -4810,9 +4787,6 @@
 		},
 		"tools/test/test-app-windows-semantic-markup.cjs": {
 			"hop": 1,
-			"slash": 2
-		},
-		"tools/test/test-apple-shortcuts-cold-cli-probe.cjs": {
 			"slash": 2
 		},
 		"tools/test/test-apple-shortcuts-installed-target.cjs": {

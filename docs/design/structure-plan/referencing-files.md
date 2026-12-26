@@ -175,8 +175,6 @@ Workflows, packaging manifests, build scripts, tools and repository tests that s
 - `tools/dev/run-windows-dev.ps1` — S01
 - `tools/dev/stage-macos-dev-ollama-catalogue.py` — S01
 - `tools/dev/watch-ahk.js` — S01
-- `tools/diagnostics/apple_shortcuts_probe/chosen_id_backend.py` — S33
-- `tools/diagnostics/apple_shortcuts_probe/run_chosen_id_probe.py` — S33
 - `tools/diagnostics/apple_shortcuts_probe/test_chosen_id.cjs` — S33
 - `tools/diagnostics/hs274-context.lua` — S01
 - `tools/diagnostics/hs274-hammerspoon.lua` — S01, S04, S09, S30

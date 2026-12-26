@@ -269,7 +269,7 @@
 		},
 		{
 			"id": "linux-menu-parts",
-			"ordinal": 541,
+			"ordinal": 540,
 			"name": "the Linux tray root is read with its split section modules, and every other wiring is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-menu-parts.cjs"],
@@ -277,7 +277,7 @@
 		},
 		{
 			"id": "menu-shown-rows-have-own-label",
-			"ordinal": 570,
+			"ordinal": 569,
 			"name": "every manifest row a driver shows has its own key in all 21 locales, and every key the menus name exists",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-shown-rows-have-own-label.cjs"],
@@ -285,7 +285,7 @@
 		},
 		{
 			"id": "french-punctuation",
-			"ordinal": 571,
+			"ordinal": 570,
 			"name": "no French string glues high punctuation to a word, and every label joins its value through common.label_value",
 			"cmd": "node",
 			"args": ["tools/test/test-french-punctuation.cjs"],
@@ -293,7 +293,7 @@
 		},
 		{
 			"id": "menu-category-off-rule",
-			"ordinal": 572,
+			"ordinal": 571,
 			"name": "a category off greys its submenu but the enable row and the rows declared readable_when_off",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-category-off-rule.cjs"],
@@ -301,7 +301,7 @@
 		},
 		{
 			"id": "menu-no-duplicate-actions",
-			"ordinal": 698,
+			"ordinal": 697,
 			"name": "every tray action has one place, and Ergopti Studio precedes the layout menu (menu-no-duplicate-actions)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-no-duplicate-actions.cjs"],
@@ -309,7 +309,7 @@
 		},
 		{
 			"id": "menu-settings-help-review",
-			"ordinal": 725,
+			"ordinal": 724,
 			"name": "every tray setting row is reviewed for help text, self-explained or needing help with its reason (WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-settings-help-review.cjs"],
@@ -317,7 +317,7 @@
 		},
 		{
 			"id": "gesture-row-reason-length",
-			"ordinal": 759,
+			"ordinal": 758,
 			"name": "greyed gesture rows show a short reason head in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-gesture-row-reason-length.cjs"],
@@ -325,7 +325,7 @@
 		},
 		{
 			"id": "menu-capability-gating",
-			"ordinal": 832,
+			"ordinal": 831,
 			"name": "every feature driving the remap engine declares the capability, and each driver probes it (menu-capability-gating)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-capability-gating.cjs"],
@@ -333,7 +333,7 @@
 		},
 		{
 			"id": "wrap-symbol-i18n",
-			"ordinal": 833,
+			"ordinal": 832,
 			"name": "every wrap catalogue group is translated and French wrap text uses the typographic apostrophe",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-i18n.cjs"],
@@ -341,7 +341,7 @@
 		},
 		{
 			"id": "wrap-symbol-input",
-			"ordinal": 835,
+			"ordinal": 834,
 			"name": "the macOS wrap-symbol dialog enables OK for exactly one user-perceived character, as the Lua rule does",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-input.cjs"],
@@ -349,7 +349,7 @@
 		},
 		{
 			"id": "hotstrings-restore-recommended-ticks",
-			"ordinal": 839,
+			"ordinal": 838,
 			"name": "a hotstrings restore turns every recommended row and category gate on, and only all-off categories read unticked",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-restore-recommended-ticks.cjs"],
