@@ -5360,6 +5360,43 @@
 				"zero[].name": ["string"]
 			}
 		},
+		"touch-keyboard-look": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"accent": ["string"],
+				"accents": ["list"],
+				"accents[]": ["table"],
+				"accents[].color": ["string"],
+				"accents[].name": ["string"],
+				"contrast": ["table"],
+				"contrast.sign": ["number"],
+				"contrast.text": ["number"],
+				"gold": ["string"],
+				"hues": ["list"],
+				"hues[]": ["list"],
+				"hues[][]": ["number"],
+				"neutral": ["string"],
+				"orange": ["string"],
+				"sets": ["list"],
+				"sets[]": ["table"],
+				"sets[].accent": ["string"],
+				"sets[].back": ["string"],
+				"sets[].key": ["string"],
+				"stars": ["list"],
+				"stars[]": ["table"],
+				"stars[].id": ["string"],
+				"stars[].name": ["string"],
+				"styles": ["list"],
+				"styles[]": ["table"],
+				"styles[].id": ["string"],
+				"styles[].name": ["string"],
+				"themes": ["list"],
+				"themes[]": ["table"],
+				"themes[].id": ["string"],
+				"themes[].name": ["string"]
+			}
+		},
 		"touch-keyboard-shapes": {
 			"version": 1,
 			"shape": {

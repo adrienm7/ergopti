@@ -1,0 +1,234 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. Colors, themes and styles. Every other color is derived from an accent and a neutral, and moved until its contrast is reached. hues holds, for the first themes, the hue of the keys then that of the accent, in degrees.",
+	"accent": "#6cb6ff",
+	"orange": "#ff7a59",
+	"neutral": "#14171a",
+	"contrast": {
+		"text": 7,
+		"sign": 4.5
+	},
+	"accents": [
+		{
+			"color": "#6cb6ff",
+			"name": "Bleu"
+		},
+		{
+			"color": "#ff7a59",
+			"name": "Orange"
+		},
+		{
+			"color": "#ffab91",
+			"name": "Pêche"
+		},
+		{
+			"color": "#e8a87c",
+			"name": "Abricot"
+		},
+		{
+			"color": "#e5b567",
+			"name": "Or"
+		},
+		{
+			"color": "#8fbf9f",
+			"name": "Sauge"
+		},
+		{
+			"color": "#7fb7be",
+			"name": "Bleu-vert"
+		},
+		{
+			"color": "#b9a7f0",
+			"name": "Lavande"
+		},
+		{
+			"color": "#e6a0b4",
+			"name": "Rose"
+		}
+	],
+	"themes": [
+		{
+			"id": "petrol",
+			"name": "Pétrole"
+		},
+		{
+			"id": "blue",
+			"name": "Bleu nuit"
+		},
+		{
+			"id": "violet",
+			"name": "Violet"
+		},
+		{
+			"id": "rose",
+			"name": "Rose"
+		},
+		{
+			"id": "red",
+			"name": "Rouge"
+		},
+		{
+			"id": "amber",
+			"name": "Ambre"
+		},
+		{
+			"id": "green",
+			"name": "Vert"
+		},
+		{
+			"id": "light",
+			"name": "Clair"
+		},
+		{
+			"id": "dark",
+			"name": "Sombre"
+		},
+		{
+			"id": "system",
+			"name": "Système"
+		},
+		{
+			"id": "custom",
+			"name": "Les miennes"
+		},
+		{
+			"id": "dynamic",
+			"name": "Fond d’écran"
+		}
+	],
+	"hues": [
+		[187, 208],
+		[218, 208],
+		[265, 265],
+		[325, 325],
+		[355, 355],
+		[32, 38],
+		[150, 150]
+	],
+	"sets": [
+		{
+			"back": "#0d3338",
+			"key": "#1f4d53",
+			"accent": "#ff7a59"
+		},
+		{
+			"back": "#000000",
+			"key": "#1c1c1e",
+			"accent": "#8ab4f8"
+		},
+		{
+			"back": "#f7f3ea",
+			"key": "#ffffff",
+			"accent": "#b8451f"
+		},
+		{
+			"back": "#2b1b3d",
+			"key": "#47305f",
+			"accent": "#ffc857"
+		},
+		{
+			"back": "#dcefe3",
+			"key": "#ffffff",
+			"accent": "#1b7f4b"
+		},
+		{
+			"back": "#3a0d18",
+			"key": "#61202f",
+			"accent": "#ffa3b1"
+		},
+		{
+			"back": "#10233f",
+			"key": "#20406b",
+			"accent": "#7fd8ff"
+		},
+		{
+			"back": "#ffe3ec",
+			"key": "#ffffff",
+			"accent": "#c2185b"
+		},
+		{
+			"back": "#1a1a1a",
+			"key": "#2d2d2d",
+			"accent": "#ffd400"
+		},
+		{
+			"back": "#282a36",
+			"key": "#44475a",
+			"accent": "#bd93f9"
+		},
+		{
+			"back": "#2e3440",
+			"key": "#4c566a",
+			"accent": "#88c0d0"
+		},
+		{
+			"back": "#fdf6e3",
+			"key": "#eee8d5",
+			"accent": "#268bd2"
+		}
+	],
+	"styles": [
+		{
+			"id": "glow",
+			"name": "Lueur : ★ pâle, Entrée en couleur, le reste teinté"
+		},
+		{
+			"id": "quiet",
+			"name": "Discret : icônes en couleur, fond des lettres"
+		},
+		{
+			"id": "gradient",
+			"name": "Dégradé : l’accent monte vers la droite"
+		},
+		{
+			"id": "floating",
+			"name": "Flottant : icônes sans touche, pastilles rondes"
+		},
+		{
+			"id": "plain",
+			"name": "Sobre : touches grises, ★ en accent"
+		}
+	],
+	"stars": [
+		{
+			"id": "shift",
+			"name": "Étoile bleue, lueur qui va du bleu au rouge"
+		},
+		{
+			"id": "shift_edge",
+			"name": "La même, avec le contour"
+		},
+		{
+			"id": "glow",
+			"name": "Étoile bleue, lueur bleue fixe"
+		},
+		{
+			"id": "blue",
+			"name": "Étoile bleue, sans lueur"
+		},
+		{
+			"id": "plain",
+			"name": "Comme Effacer"
+		},
+		{
+			"id": "night",
+			"name": "Fond bleu nuit"
+		},
+		{
+			"id": "outline",
+			"name": "Contour bleu"
+		},
+		{
+			"id": "gold",
+			"name": "Étoile dorée"
+		},
+		{
+			"id": "gradient",
+			"name": "Étoile en dégradé bleu et rouge"
+		},
+		{
+			"id": "style",
+			"name": "Selon le style des touches"
+		}
+	],
+	"gold": "#ffd166"
+}
