@@ -272,8 +272,11 @@ _THWR_RequestedTapIsLogged(Target) {
 			. "Persisting tap-hold config to '" . Target . "' (keys=1, inherit_defaults=true).`n"
 			. "tap_hold.toml rewritten (1 key(s)).", _THWR_Lines(Heard.debugs))
 	}
+	Layer := Map("kind", "layer", "id", "nav")
+	Heard := _THWR_Listen(WriteTapHoldHold.Bind("caps_lock", Layer, _THWR_Ports({}, Target)*))
+	AssertEqual("WriteTapHoldHold requested: key='caps_lock', kind='layer', id='nav'.", Heard.debugs[1])
 }
-Test("tap-hold writer: a tap change leaves its request, its target and its result in the log",
+Test("tap-hold writer: a tap or hold change leaves its request, its target and its result in the log",
 	() => _THWR_In(_THWR_RequestedTapIsLogged))
 
 
