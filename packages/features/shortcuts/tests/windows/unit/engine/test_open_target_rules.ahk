@@ -73,7 +73,9 @@ _OTRL_CheckEmpty(Value) {
 Test("copy_selected_path: a blank selection names nothing, whatever space it is made of", _OTRL_NothingSelected)
 
 _OTRL_SeveralLinesAreSearched() {
-	_OTRL_Searched(["C:\a`nb", "C:\a`rb", "https://a.org`nhttps://b.org"])
+	for _, Text in ["C:\a`nb", "C:\a`rb", "https://a.org`nhttps://b.org"]
+		AssertEqual("search", OpenTarget_Classify(Text, _OTRL_Env)["kind"], Text)
+	_OTRL_Searched(["C:\a`nb"])
 }
 Test("copy_selected_path: a selection of several lines is searched, never opened", _OTRL_SeveralLinesAreSearched)
 
