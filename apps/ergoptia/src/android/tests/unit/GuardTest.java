@@ -704,4 +704,30 @@ public class GuardTest {
 		t.k.enter();
 		t.eq("06");
 	}
+
+	// ----- The manifest -----
+
+	private static String manifest() throws IOException {
+		return Store.text(new File("out/AndroidManifest.xml"));
+	}
+
+	/** No file follows to a cloud or to another phone, by either of the two ways Android has. */
+	@Test
+	public void nothingFollowsToAnotherPhone() throws Exception {
+		Assert.assertTrue(manifest().contains("android:dataExtractionRules=\"@xml/transfer\""));
+		android.content.res.XmlResourceParser x = t.k.getResources().getXml(R.xml.transfer);
+		Map<String, Set<String>> left = new HashMap<String, Set<String>>();
+		String way = "";
+		for (int e = x.next(); e != android.content.res.XmlResourceParser.END_DOCUMENT; e = x.next()) {
+			if (e != android.content.res.XmlResourceParser.START_TAG) continue;
+			if (x.getName().equals("exclude")) {
+				Assert.assertEquals(".", x.getAttributeValue(null, "path"));
+				left.get(way).add(x.getAttributeValue(null, "domain"));
+			} else left.put((way = x.getName()), new HashSet<String>());
+		}
+		for (String w : new String[] { "cloud-backup", "device-transfer" }) Assert.assertEquals(
+			new HashSet<String>(Arrays.asList("root", "file", "database", "sharedpref", "external")),
+			left.get(w)
+		);
+	}
 }
