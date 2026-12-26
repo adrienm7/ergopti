@@ -80,6 +80,12 @@ helpers.describe("pair editor commands", function()
 		helpers.assert_eq(world.pairs.chords, { [World.PAIR] = "none", [World.REVERSE] = "none" })
 		helpers.assert_eq(world.parameters, { tap_key__tab__open_url = "https://foreign.example" })
 	end)
+end)
+
+
+
+
+helpers.describe("pair editor commands at their limits", function()
 	helpers.it("clears nothing when the pairs cannot be listed", function()
 		local world = World.new()
 		world.combinations.configuration_entries = nil
