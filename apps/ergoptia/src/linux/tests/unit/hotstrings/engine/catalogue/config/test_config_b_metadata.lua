@@ -73,6 +73,9 @@ helpers.describe("a metadata edit", function()
 		booted(function(w) refused(w, World.OTHER, "hc", "color", "#333333") end)
 	end)
 
+end)
+
+helpers.describe("a metadata edit, continued", function()
 	helpers.it("is refused once the file changed on disk", function()
 		booted(function(w)
 			World.write(w.source, World.SOURCE .. "\n# edited\n")

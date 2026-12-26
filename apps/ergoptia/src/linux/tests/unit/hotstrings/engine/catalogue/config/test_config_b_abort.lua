@@ -150,6 +150,9 @@ helpers.describe("an edit broken between its two writes", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("an edit broken between its two writes, continued", function()
 	helpers.it("leaves the source alone once the overrides were replaced under it", function()
 		booted(function(w, config)
 			local before, writes = World.read(w.source), 0
