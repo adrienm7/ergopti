@@ -380,4 +380,29 @@ public class GuardTest {
 		d.onError(12);
 		Assert.assertFalse(d.on());
 	}
+
+	private File screenshot() throws Exception {
+		File f = Partage.fresh(t.k, "png");
+		try (FileOutputStream o = new FileOutputStream(f)) {
+			o.write(png());
+		}
+		return f;
+	}
+
+	/** What was removed, or is past its time, leaves the disk when the keyboard closes. */
+	@Test
+	public void removedCopiesLeaveTheDisk() throws Exception {
+		field(TEXT, 0);
+		clips().add(screenshot(), "image/png");
+		clips().add("vieux");
+		Assert.assertEquals(2, Clips.pictures(t.k).list().length);
+		clips().all.get(0).at -= 40 * 86400000L;
+		clips().remove(new ArrayList<Clips.Clip>(clips().all.subList(1, 2)));
+		clips().add("vieux");
+		clips().all.get(0).at -= 40 * 86400000L;
+		t.k.onFinishInputView(true);
+		Assert.assertEquals(0, Clips.pictures(t.k).list().length);
+		Assert.assertTrue(clips().all.isEmpty());
+		Assert.assertTrue(new Clips(t.k, t.k).all.isEmpty());
+	}
 }

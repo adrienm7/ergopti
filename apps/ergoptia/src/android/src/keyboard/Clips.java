@@ -158,8 +158,21 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 	/** A number received to prove who one is serves once: it leaves long before the other texts. */
 	private static final long CODE_MS = 10 * 60 * 1000;
 
-	/** Forgets what is older than the user's limit, pinned texts aside. */
-	void trim() {
+	/** Forgets what is past its time and deletes the screenshots of what was removed; the page is closed by then. */
+	void tidy() {
+		if (trim()) save();
+		if (!littered) return;
+		littered = false;
+		sweep();
+	}
+
+	/** Whether a line went since the folder of the screenshots was last looked at. */
+	private boolean littered;
+
+	/** Forgets what is older than the user's limit, pinned texts aside; tells whether something went. */
+	boolean trim() {
+		if (all.isEmpty()) return false;
+		int before = all.size();
 		int d = days(c);
 		long now = System.currentTimeMillis();
 		for (int i = all.size() - 1; i >= 0; i--) {
@@ -169,6 +182,8 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 				d < 0 || (!k.pinned && ((d > 0 && age > d * DAY) || (age > CODE_MS && k.kind() == ClipKind.CODE)))
 			) all.remove(i);
 		}
+		littered |= all.size() < before;
+		return all.size() < before;
 	}
 
 	void save() {
@@ -214,6 +229,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 
 	void remove(List<Clip> l) {
 		all.removeAll(l);
+		littered = true;
 		used();
 		save();
 	}
