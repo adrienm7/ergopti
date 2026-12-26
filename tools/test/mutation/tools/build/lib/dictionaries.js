@@ -39,6 +39,10 @@ const LAYOUT = repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.
 const PHYSICAL = path.join(SHARED, 'layouts/data/keycodes/physical_keys.json');
 
 const AV = repoPaths.abs('tools.ci', 'security/windows-exe-av-surface.json');
+const typedAsIs = (language) =>
+	repoPaths.abs('dictionary.package', `catalog/languages/${language}/typed_as_is.txt`);
+const FR_TYPED = typedAsIs('french');
+const EN_TYPED = typedAsIs('english');
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
@@ -218,6 +222,8 @@ function tree(dictionaries, extra = {}) {
 		[EN_WORDS]: WORDS,
 		[EN_COUNTS]: COUNTS,
 		'/lex': LEXIQUE,
+		[FR_TYPED]: '# none\n',
+		[EN_TYPED]: '# none\n',
 		...extra
 	};
 }
@@ -259,6 +265,7 @@ export {
 	neighbourLines,
 	LEXIQUE,
 	EN_TXT,
+	EN_TYPED,
 	FR_TXT,
 	WORDS,
 	COUNTS,

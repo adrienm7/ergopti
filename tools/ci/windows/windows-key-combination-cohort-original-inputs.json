@@ -240,7 +240,7 @@
 		"apps/ergoptia/src/windows/_generated/features_manifest.ahk": "0586bfb2902cf51b8d4cbd9809cef41617f639efb89dfdbd3ae0267aacfe499a",
 		"apps/ergoptia/src/windows/_generated/gesture_emit_actions.ahk": "66da7ba9ce2e78486ae64826bd8d562e67f931dd9cbd594db9db33ed7ba19de1",
 		"apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk": "81a7d2502d1bf6138defff243b8ec267fc40d47134fb862742f6b56eb1134ddd",
-		"apps/ergoptia/src/windows/_generated/locale_table.ahk": "bad997cff6ace2fb8172b72644544eb027f30c05eda6282b638a13298b2678f2",
+		"apps/ergoptia/src/windows/_generated/locale_table.ahk": "63b96bf306dede1801d533b13ea5ad5f3037334e0589c4995e8b3aab945cbde8",
 		"apps/ergoptia/src/windows/_generated/logger_sub_files.ahk": "bedc5229ca397e4c0f06a8990a00a4158157b52f5579acf3574a1eb9c1c9fa87",
 		"apps/ergoptia/src/windows/_generated/personal_file_descriptors.ahk": "d9342e980de218880f5b954fad41fbd8a9d77fa8e4a110fc243f388680d6bf59",
 		"apps/ergoptia/src/windows/_generated/prompt_builder.ahk": "6ac865c081ac0d80b1174603408a227af420050829c3dd515227a971713aafce",

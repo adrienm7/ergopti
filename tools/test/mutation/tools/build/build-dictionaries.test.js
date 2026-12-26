@@ -22,6 +22,7 @@ import {
 	iso,
 	neighbourLines,
 	EN_TXT,
+	EN_TYPED,
 	tree,
 	english
 } from './lib/dictionaries.js';
@@ -153,6 +154,24 @@ test('a word matching any forbidden pattern is dropped', () => {
 	const tool = builder(tree([english()], { [AV]: av }));
 	tool.internals.main([]);
 	assert.deepEqual(section(tool.fs.store.get(EN_TXT), 'lexicon'), ['ab\tab']);
+});
+
+test('words typed on purpose are known without a frequency', () => {
+	const tool = builder(tree([english()], { [EN_TYPED]: '# why\n\ncaca\nab\n' }));
+	tool.internals.main([]);
+	const text = tool.fs.store.get(EN_TXT);
+	assert.ok(section(text, 'lexicon').some((line) => line.endsWith('caca')));
+	assert.equal(section(text, 'frequent').join(' ').includes('caca'), false);
+	assert.ok(section(text, 'frequent').join(' ').includes('ab'));
+});
+
+test('a word typed on purpose that is no word in lower case is refused', () => {
+	for (const word of ['Ab', 'a1']) {
+		const tool = builder(tree([english()], { [EN_TYPED]: `${word}\n` }));
+		assert.throws(() => tool.internals.main([]), {
+			message: `${EN_TYPED}: « ${word} » is not a word in lower case`
+		});
+	}
 });
 
 test('a Lexique table without either column is refused', () => {

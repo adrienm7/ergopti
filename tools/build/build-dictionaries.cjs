@@ -48,6 +48,7 @@ const OUT_DIR = path.join(DATA, 'dictionaries');
 const SOURCES = path.join(OUT_DIR, 'sources.json');
 const CHARSET = path.join(DATA, 'charset.txt');
 const CONSTANTS = path.join(DATA, 'constants.toml');
+const LANGUAGES = repoPaths.abs('dictionary.package', 'catalog/languages');
 const NEIGHBOURS = path.join(DATA, 'keyboard_neighbours.txt');
 const LAYOUT = repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.toml');
 const PHYSICAL_KEYS = path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical_keys.json');
@@ -191,6 +192,27 @@ function englishWords(wordsPath, countsPath, charset) {
 		const count = counts.get(word) || 0;
 		const z = zipf10((count / total) * 1e6);
 		if (!words.has(word) || words.get(word) < z) words.set(word, z);
+	}
+	return words;
+}
+
+/** Where the words of a language typed on purpose are listed. */
+const LANGUAGE_FOLDER = { fr: 'french', en: 'english' };
+
+/**
+ * The words people write on purpose in messages though no dictionary has them.
+ * @param {string} language Language code.
+ * @param {Map} charset Letters.
+ * @returns {string[]} The words.
+ */
+function typedAsIs(language, charset) {
+	const file = path.join(LANGUAGES, LANGUAGE_FOLDER[language], 'typed_as_is.txt');
+	const lines = fs.readFileSync(file, 'utf8').split('\n');
+	const words = lines.filter((line) => line && !line.startsWith('#'));
+	for (const word of words) {
+		if (normalise(word, charset) !== word) {
+			throw new Error(`${file}: « ${word} » is not a word in lower case`);
+		}
 	}
 	return words;
 }
@@ -430,6 +452,9 @@ function main(argv) {
 			continue;
 		}
 		if (words) {
+			// Known, so never corrected; without a frequency, so not offered from here.
+			for (const word of typedAsIs(source.language, charset))
+				if (!words.has(word)) words.set(word, 0);
 			for (const word of [...words.keys()])
 				if (forbidden.some((re) => re.test(word))) words.delete(word);
 			const text = renderDictionary(source.language, words, source, charset, constants);
