@@ -754,9 +754,11 @@ local function acquire_hold(side, parent, binding)
 		end
 	end
 	if click_key_watcher and click_key_watcher_committed ~= true then
+		-- The watcher is shared: a sibling's parent here would leave it out of the
+		-- retry below, and the new hold would rely on a watcher no key reaches
 		tap_cleanup_debt[click_key_watcher] = {
 			label = "Click-hold key watcher",
-			parent = click_key_watcher_parent or scope_id,
+			parent = scope_id,
 		}
 		if retry_tap_cleanup(scope_id) ~= true then
 			return reject_hold_acquisition(side, "stale key watcher cleanup refused", attempt)
