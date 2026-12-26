@@ -155,7 +155,7 @@ function versionShape(trigger, output) {
 	const stamp = (i) => new Date(Date.UTC(2000, 0, 1) + i * DAY_MS).toISOString();
 	// Written out of date order, so that only the dates can decide.
 	for (let i = 0; i < 499; i++) {
-		const n = (i * 7) % 499;
+		const n = (i * 7 + 3) % 499;
 		versions['t' + n] = [{ at: stamp(n), entry: {} }];
 	}
 	const page = openEditor(library(), content(versions));
