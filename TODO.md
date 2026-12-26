@@ -11,6 +11,33 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Resume here: state of 2026-12-26
+
+Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (after 2.0). In this order:
+
+- [ ] **Publish the first 2.0.0 prerelease.** The complete CI run of `94b0bf23eb` publishes `v2.0.0-dev.1` when green.
+      A red is fixed on `dev`; a job that ran and failed is never run again.
+- [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
+      keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
+- [ ] **Land the phone keyboard 0.18.0**, then the emoji picker and the clipboard manager of `android-alpha`: emoji of the
+      latest Unicode by category, most used first, searched in every language with synonyms; copied texts with several
+      styles, pins, and a search by date, hour and app.
+- [ ] **More languages in the word engine:** German first, then Spanish, Italian, Portuguese and Dutch. Afterwards, one
+      learning core shared by the phone and the computers.
+- [ ] **Land `v2-reorg-tools-7`** (it holds ranges 5 and 7) after a complete CI run on the three systems, then split
+      `tools/test` by area.
+- [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
+- [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
+      code, packages, tests and tools remain.
+- [ ] **Take the newer commits of the mutation fleet**, except its `updater-windows` and `hotstrings-windows` branches.
+- [ ] **Regression test for the retry on the prior release's log** in `run-compiled-save-upgrade.ps1`.
+- [ ] **`MenuRenderer_AppendFrameData` has no caller:** use it or remove it.
+- [ ] **Find why the Windows reload loses a key** in the stress job « prepared off ». It does not block a release.
+
+Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
+xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
+whether the computer learns words by default, and say when 2.0.0 goes to `main`.
+
 ## Blocks every release: updates from the published versions (2026-12-23)
 
 - [ ] **[macOS] What the update keeps beyond the app itself: permissions and login item, from the published v1.2.0, on the
@@ -71,7 +98,7 @@ method, RFC 1928) is dismissed as a false positive with its reason. CodeQL Go (d
 The 2026-12-16 release broke three times on lanes only `main` runs: every other ref now runs a « Mutation rehearsal »
 lot (`tools/ci/drills/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
 
-## Resume here
+## Resume here: earlier list
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
 maintainer in French with Paris times, ask questions as multiple choice with the recommended option first, and record
