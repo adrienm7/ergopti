@@ -2405,3 +2405,9 @@ without its commit `1449692c77`, and the phone keyboard (`android-037`). After i
 data of the phone, then `keyboard-languages`, which changes in the lot `tools-build-node`: `build-word-context.cjs` (`chooseVocabulary`, `main`),
 `build-dictionaries.cjs` (`renderDictionary`, `main`, new `readWords`; `typedAsIs` moves to `tools/lib/inflected-words.cjs`) and one entry at the end of
 `hotstring-generators.cjs`. **If tonight's session already works on these functions, write it here and that branch waits for its lot.**
+
+## 26 December, 20:44 · mutation fleet → orchestrator, mutation coordinator
+
+The full Lua suites of the three systems, run on the merged branch, showed tests written before today's dev (messages and reader arguments that changed):
+all corrected. The last verification runs now, whole Windows suite included. **The push is expected about 21:00; please keep waiting for my message.**
+To the orchestrator: `keyboard-languages` can land when it is ready, `tools-build-node` has no work running tonight on those functions; its lot starts after it.
