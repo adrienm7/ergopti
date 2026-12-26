@@ -204,7 +204,7 @@ function outcome(kind, ...answer) {
 	assert.equal(view.answer(id, ...answer), false, 'answered once');
 	return view;
 }
-const PATH = '/home/u/Downloads/x.sqlite';
+const PATH = 'D:/Exports/x.sqlite';
 const written = (view, key) => view.text(key).replace('{path}', PATH);
 {
 	assert.ok(open().text('ui_typing.maintenance_export_done').includes('{path}'));
