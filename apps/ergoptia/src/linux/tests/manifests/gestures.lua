@@ -53,4 +53,6 @@ return {
 	"tests.unit.gestures.engine.engine.test_running_screenshots",
 	"tests.unit.gestures.engine.engine.test_tap_detector_edges",
 	"tests.unit.gestures.engine.engine.test_tap_detector_keys",
+	"tests.unit.gestures.engine.config.test_manager_master_clicks",
+	"tests.unit.gestures.engine.engine.test_running_retirement",
 }
