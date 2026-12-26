@@ -10,6 +10,6 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Metrics submenu: each row reaches its own command (metrics-menu)", ChildCases_Run.Bind("metrics_menu_body.ahk", 9))

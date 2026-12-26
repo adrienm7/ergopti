@@ -8,8 +8,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../../_shared/hotstrings/data/magic_key.ahk
-#Include ../../../../../hotstrings/engine/magic_key_rules.ahk
+#Include %A_ScriptDir%/../../_shared/hotstrings/data/magic_key.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/magic_key_rules.ahk
 
 
 

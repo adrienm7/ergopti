@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/dynamic/user_code.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/dynamic/user_code.ahk
 
 
 

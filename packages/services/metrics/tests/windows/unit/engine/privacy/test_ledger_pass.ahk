@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/ledger_home.ahk
+#Include %A_ScriptDir%/support/metrics/ledger_home.ahk
 
 
 

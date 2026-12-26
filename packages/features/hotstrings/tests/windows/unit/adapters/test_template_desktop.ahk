@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../hotstrings/adapters/template_desktop.ahk
+#Include %A_ScriptDir%/../hotstrings/adapters/template_desktop.ahk
 
 
 

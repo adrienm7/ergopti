@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Widget display: samples, colors, show and hide (widget-display)", ChildCases_Run.Bind("widget\widget_display_body.ahk", 14))
 Test("Widget display: what a tick paints and hides (widget-tick)", ChildCases_Run.Bind("widget\widget_tick_body.ahk", 9))

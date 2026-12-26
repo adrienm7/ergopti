@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Filter edges: the limits of what is hidden (filter-edges-limits)",
 	ChildCases_Run.Bind("private\filters_edges_body.ahk", 5))

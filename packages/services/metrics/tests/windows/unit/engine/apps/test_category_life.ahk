@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/category_home.ahk
+#Include %A_ScriptDir%/support/metrics/category_home.ahk
 
 _KCL_Text(Home) => FileRead(Home.Path, "UTF-8")
 

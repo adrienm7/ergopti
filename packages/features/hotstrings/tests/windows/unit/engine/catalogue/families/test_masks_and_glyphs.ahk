@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../../hotstrings/engine/catalogue/personal_info_mask.ahk
-#Include ../../../../../../hotstrings/engine/catalogue/category_glyph.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/catalogue/personal_info_mask.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/catalogue/category_glyph.ahk
 
 
 

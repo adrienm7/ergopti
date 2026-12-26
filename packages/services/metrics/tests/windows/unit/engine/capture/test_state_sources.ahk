@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Mouse capture: buttons, wheel, way and rests (sources-mouse)", ChildCases_Run.Bind("capture\mouse_capture_body.ahk", 18))
 Test("Sound, capture and load: what is noted of the computer (sources-computer)", ChildCases_Run.Bind("capture\av_sensors_body.ahk", 12))

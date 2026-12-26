@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/prefetch_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/prefetch_home.ahk
 
 _PFS_Snapshot() => Map("ok", true, "volume", 1, "index_high", 0, "index_low", 7, "size", 90, "write_high", 3, "write_low", 4)
 

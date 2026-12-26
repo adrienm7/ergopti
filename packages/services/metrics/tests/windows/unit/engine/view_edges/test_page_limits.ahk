@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 ; A read whose receipt, up to the end of its line, is this many characters.
 _VPL_Receipt(Home, Length) {

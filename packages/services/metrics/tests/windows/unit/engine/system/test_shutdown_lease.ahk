@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
 _KSL_Lease(Home) {
 	Generation := Keystats.lifecycle_generation

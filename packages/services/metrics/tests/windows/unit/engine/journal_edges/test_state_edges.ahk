@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
-#Include ../../../../support/metrics/journal_home.ahk
-#Include ../../../../support/metrics/refusal.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 Test("Journal ingestion: each step of a pass, and a file that fails between two (journal-state-edges)",
 	ChildCases_Run.Bind("journal\ingest_steps_body.ahk", 15))

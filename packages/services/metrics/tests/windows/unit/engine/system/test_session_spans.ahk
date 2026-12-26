@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
 ; Runs Body over a user who has not typed yet; Log records and answers.
 _KSS_Run(Body, Home) {

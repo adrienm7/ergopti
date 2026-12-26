@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/filesystem_write_lock.ahk
+#Include %A_ScriptDir%/support/filesystem_write_lock.ahk
 
 _KLTG_Run() {
 	Report := _FSWL_Path()

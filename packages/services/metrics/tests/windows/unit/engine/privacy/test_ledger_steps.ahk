@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/ledger_home.ahk
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/ledger_home.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Ledger steps: a sealed text that opens to another one is refused (ledger-steps)",
 	ChildCases_Run.Bind("private/ledger_proof_body.ahk", 1))

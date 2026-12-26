@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/perf_home.ahk
+#Include %A_ScriptDir%/support/metrics/perf_home.ahk
 
 ; A store over a clock the test moves, writing its lines into an Array.
 _PST_Store() {

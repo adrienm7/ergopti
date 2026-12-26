@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/perf_home.ahk
+#Include %A_ScriptDir%/support/metrics/perf_home.ahk
 
 ; A tracker over milliseconds; Said() answers its reports since the last call,
 ; "segment<parent own/total detail@time".

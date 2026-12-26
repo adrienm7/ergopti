@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/filesystem_write_lock.ahk
+#Include %A_ScriptDir%/support/filesystem_write_lock.ahk
 
 ; Runs a body over a configuration file of its own, the choice off.
 _MCN_Run(Body) {

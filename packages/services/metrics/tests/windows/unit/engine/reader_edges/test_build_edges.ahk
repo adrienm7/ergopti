@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/reader_ledger.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/reader_ledger.ahk
 
 _RXW_Batch(Id, Day) => ReaderLedger_Batch(Day, ReaderLedger_Typing(Id, Day, "a.exe", "ab"))
 

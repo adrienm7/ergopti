@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/filesystem_write_lock.ahk
-#Include ../../../../support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/filesystem_write_lock.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
 
 ; What the scope holds before any read of this process.
 global _RXF_FIRST_SCOPE := KLRPartialRead.active . " " . KLRPartialRead.refused.Length

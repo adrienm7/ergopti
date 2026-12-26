@@ -10,6 +10,6 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Prefetch worker: every read ends with its own code and line (worker-entry)", ChildCases_Run.Bind("prefetch_worker_body.ahk", 8))

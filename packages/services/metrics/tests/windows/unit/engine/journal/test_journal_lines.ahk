@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
-#Include ../../../../support/metrics/open_vault.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/open_vault.ahk
 
 _KJL_Write(Text, Encoding := "UTF-8-RAW") {
 	if FileExist(Keystats.today_log_path)

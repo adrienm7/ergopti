@@ -11,8 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
-#Include ../../../../support/metrics/privacy_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/privacy_home.ahk
 
 global _KMBT_Buttons := Map("left", ["lbtn", KL_Mouse_OnLDown, KL_Mouse_OnLUp],
 	"right", ["rbtn", KL_Mouse_OnRDown, KL_Mouse_OnRUp], "middle", ["mbtn", KL_Mouse_OnMDown, KL_Mouse_OnMUp])

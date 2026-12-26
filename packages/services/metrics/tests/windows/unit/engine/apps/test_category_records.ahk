@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/category_home.ahk
+#Include %A_ScriptDir%/support/metrics/category_home.ahk
 
 _KCR_Store(Apps, Head := '"schema":"ergopti.app_categories","version":1') => '{' . Head . ',"apps":' . Apps . '}'
 

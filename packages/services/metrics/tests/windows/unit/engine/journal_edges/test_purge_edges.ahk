@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/prefetch_home.ahk
+#Include %A_ScriptDir%/support/metrics/prefetch_home.ahk
 
 _PGE_Build(Home, which) => KLPF_RequestBuild(which, Home.Root, "full", 0, Home.Listen)
 

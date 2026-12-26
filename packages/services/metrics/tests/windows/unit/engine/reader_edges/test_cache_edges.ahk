@@ -10,9 +10,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/reader_store.ahk
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/reader_store.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Reader image edges: a refused copy, table or guard is no image (cache-edge-refusals)",
 	ChildCases_Run.Bind("reader\cache_failure_body.ahk", 8))

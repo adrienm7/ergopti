@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 ; The dashboards of each registry, "windows/hidden/opening/closing/retiring".
 _DWL_State() {

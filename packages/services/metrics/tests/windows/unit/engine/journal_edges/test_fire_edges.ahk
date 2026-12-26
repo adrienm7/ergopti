@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
 ; Runs Body with a journal that keeps the rows it is given.
 _FED_Run(Body, Home) {

@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
 _KRC_Reset() {
 	Keystats.buffer_events := [], Keystats.buffer_text := "", Keystats.rich_chunks := []

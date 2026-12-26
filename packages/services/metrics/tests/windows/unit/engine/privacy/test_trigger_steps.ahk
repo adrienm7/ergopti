@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Trigger steps: a trigger is unused after thirty days, not before (trigger-steps)",
 	ChildCases_Run.Bind("private/trigger_steps_body.ahk", 4))

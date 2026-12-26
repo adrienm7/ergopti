@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
-#Include ../../../../support/metrics/open_vault.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/open_vault.ahk
 
 _KSA_Kept(Path) {
 	return FileExist(Path . ".sealed") ? FileRead(Path . ".sealed", "UTF-8") : "none"

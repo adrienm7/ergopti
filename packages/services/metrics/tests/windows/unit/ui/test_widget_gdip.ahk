@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../support/metrics/widget_home.ahk
-#Include ../../../support/metrics/native_recorder.ahk
+#Include %A_ScriptDir%/support/metrics/widget_home.ahk
+#Include %A_ScriptDir%/support/metrics/native_recorder.ahk
 
 
 

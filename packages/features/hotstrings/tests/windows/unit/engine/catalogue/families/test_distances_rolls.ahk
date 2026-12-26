@@ -10,8 +10,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../../hotstrings/engine/catalogue/helpers.ahk
-#Include ../../../../../../hotstrings/engine/catalogue/distances.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/catalogue/helpers.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/catalogue/distances.ahk
 
 ; A delay no section has by itself, so a rule reading another section shows.
 global _DRT_USER_DELAY := 1.25

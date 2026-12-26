@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
 ; The counts of one typing entry, from a batch and a context of its own.
 _KCC_Count(Events) {

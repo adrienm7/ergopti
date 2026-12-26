@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../../hotstrings/engine/catalogue/common_autocorrection_migration.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/catalogue/common_autocorrection_migration.ahk
 
 
 

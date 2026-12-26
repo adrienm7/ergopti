@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/reader_ledger.ahk
-#Include ../../../../support/metrics/open_vault.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/reader_ledger.ahk
+#Include %A_ScriptDir%/support/metrics/open_vault.ahk
 
 ; One counted row, "family trigger uses saved".
 _PFU_Rows(Usage) {

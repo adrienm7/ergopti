@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/reader_store.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/reader_store.ahk
 
 ; What a worker's projection holds before any parent gave it a snapshot.
 global _RXM_FIRST_SNAPSHOT := KLRForegroundProjection.worker_snapshot

@@ -9,6 +9,6 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Worker edges: the reads, their files and their end in order (worker-edges)", ChildCases_Run.Bind("journal\worker_edges_body.ahk", 5))

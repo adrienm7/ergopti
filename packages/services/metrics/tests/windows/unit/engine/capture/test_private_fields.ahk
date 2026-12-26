@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 ; Answers "secure conclusive" for the field, asked as a keystroke asks it.
 _KLPX_Ask(Hwnd) {

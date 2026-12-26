@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
-#Include ../../../../../metrics/engine/ergonomics.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/../metrics/engine/ergonomics.ahk
 
 ; Runs Body over a user who has not typed yet, with the recording journal.
 _KTS_Run(Body, Home) {

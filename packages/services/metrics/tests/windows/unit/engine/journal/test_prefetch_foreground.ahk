@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/prefetch_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/prefetch_home.ahk
 
 ; The fields that decide, by the object that holds them.
 _PFF_Fields() => [[Keystats, "initialized metrics_dir data_sql_path today_log_offset"], [KLHook, "capture_stopping context_transition context_stop context_observation_head context_observations prev_app prev_title app_entered_at last_tick capture_generation"],

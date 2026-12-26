@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 ; Sends a page's message to the driver.
 _DPM_Send(Entry, Text, Source := "") {

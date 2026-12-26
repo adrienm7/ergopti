@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 ; A sealed value without a readable content is empty; it is no failure of the system.
 _KLCQ_Empty(Home) {

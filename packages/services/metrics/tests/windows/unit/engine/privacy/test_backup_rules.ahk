@@ -8,7 +8,7 @@
 ; copy is not blocked.
 ; ==============================================================================
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 
 

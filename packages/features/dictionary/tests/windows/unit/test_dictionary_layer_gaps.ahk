@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\support\long_temp.ahk
+#Include %A_ScriptDir%/support/long_temp.ahk
 
 ; The French words of the fixture; the English file holds one word of its own.
 _DCL_WriteData(Dir) {

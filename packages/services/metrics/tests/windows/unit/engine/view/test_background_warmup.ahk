@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 _DWW_Left(Home) => PrefetchHome_Jobs() . "/" . Dashboard_Timers(Home)
 _DWW_Budget(Entry) => (Entry.Has("full_build_retry_owner") ? Entry["full_build_retry_owner"]["revision"] . ":" . Entry["full_build_retry_owner"]["attempt"] : "none") . (Entry.Get("full_build_retry_exhausted", false) ? "!" : "")

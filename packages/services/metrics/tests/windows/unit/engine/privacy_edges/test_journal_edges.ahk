@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Journal edges: the limits of a row, of a file and of an exit (journal-edges-limits)",
 	ChildCases_Run.Bind("journal\keystats_edges_body.ahk", 23))

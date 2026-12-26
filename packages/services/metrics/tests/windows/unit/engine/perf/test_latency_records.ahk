@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/perf_home.ahk
+#Include %A_ScriptDir%/support/metrics/perf_home.ahk
 
 ; What is kept of a segment: "count slow ge1 ge5 ge10 ge50 min max", to 0.1 ms.
 _PHB_Sample(Home, Label) {

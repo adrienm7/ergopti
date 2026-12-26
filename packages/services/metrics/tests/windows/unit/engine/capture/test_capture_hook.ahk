@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Capture hook: each key is recorded once, whole and in its window (capture-hook-keys)",
 	ChildCases_Run.Bind("journal\capture_hook_body.ahk", 21))

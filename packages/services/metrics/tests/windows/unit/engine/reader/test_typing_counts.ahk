@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/open_vault.ahk
-#Include ../../../../support/metrics/reader_ledger.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/open_vault.ahk
+#Include %A_ScriptDir%/support/metrics/reader_ledger.ahk
 
 ; The counts kept, "id:chars pauses time threshold", and the texts kept, as ids.
 _KTY_Counts(Db) => ReaderLedger_Read(Db, "SELECT event_id||':'||chars||' '||COALESCE(pauses,'-')||' '||COALESCE(think_time_ms,'-')||' '||COALESCE(think_pause_ms,'-')"

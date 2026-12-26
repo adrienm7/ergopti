@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
 
 
 

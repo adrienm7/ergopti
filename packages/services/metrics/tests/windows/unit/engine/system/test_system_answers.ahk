@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
-#Include ../../../../../metrics/engine/capture/sensors.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/../metrics/engine/capture/sensors.ahk
 
 Test("System answers: a session's keys, clicks, looks and locks (system-answers-session)",
 	ChildCases_Run.Bind("system\session_answers_body.ahk", 18))

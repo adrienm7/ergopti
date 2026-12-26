@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
 ; One refused ingestion: its reason, and nothing consumed.
 _KIO_Refused(Reason, Result) {

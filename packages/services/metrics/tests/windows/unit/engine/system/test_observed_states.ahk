@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
 ; Runs Body with the recording journal and the state of Owner put back afterwards.
 _KOS_Run(Owner, Names, Body) {

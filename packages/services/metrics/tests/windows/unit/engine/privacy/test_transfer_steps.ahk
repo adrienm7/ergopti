@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Transfer steps: what leaves one computer comes back whole on another (transfer-steps)",
 	ChildCases_Run.Bind("transfer/transfer_body.ahk", 8))

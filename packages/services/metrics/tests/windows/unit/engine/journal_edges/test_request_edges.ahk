@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/open_interval.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/open_interval.ahk
 
 _PXR_Said(Home) => PrefetchHome_Heard(Home) . " " . KLPF_LastCancelReason()
 

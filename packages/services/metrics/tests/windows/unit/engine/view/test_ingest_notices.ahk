@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 ; A painted apps page with its whole history.
 _DWI_Painted(Home, Extra*) => Dashboard_Window(Home, "apps", 1, "first_paint_done", true, "full_build_done", true, Extra*)

@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 _DWB_Put(Path, Text) => (FSDelete(Path), FileAppend(Text, Path, "UTF-8-RAW"))
 _DWB_Bar(Text) => '{"type":"rebuild_progress","progress":' . Text . '}'

@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Dashboard opening: the window is placed, wired and unwound step by step (opening-window)", ChildCases_Run.Bind("dashboard_open_body.ahk", 8))
 Test("Dashboard opening: without WebView2 the page opens in a browser of its own (opening-browser)", ChildCases_Run.Bind("dashboard_edge_body.ahk", 10))

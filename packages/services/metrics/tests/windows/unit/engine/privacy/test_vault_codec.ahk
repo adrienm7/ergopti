@@ -8,7 +8,7 @@
 ; refusal carries the reason the menu and the log show.
 ; ==============================================================================
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 
 

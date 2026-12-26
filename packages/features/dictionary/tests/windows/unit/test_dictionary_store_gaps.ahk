@@ -11,7 +11,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\support\long_temp.ahk
+#Include %A_ScriptDir%/support/long_temp.ahk
 
 ; Writes Text as a fresh temporary file, hands its path to Body and removes it.
 _DCS_WithFile(Text, Body) {

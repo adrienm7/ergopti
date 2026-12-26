@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/filesystem_write_lock.ahk
-#Include ../../../../support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/filesystem_write_lock.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
 
 ; Indexes Content read by Chunk bytes; the body receives what it answered.
 _KLF_Index(Content, Chunk, Cursor := unset) {

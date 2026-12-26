@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/vault_home.ahk
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Vault steps: a device key Windows does not protect is never written (vault-steps)",
 	ChildCases_Run.Bind("private/vault_store_body.ahk", 1))

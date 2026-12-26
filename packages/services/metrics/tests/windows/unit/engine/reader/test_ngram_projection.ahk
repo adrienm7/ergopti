@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/reader_store.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/reader_store.ahk
 
 global _KNP_TABLES := Map("c", "ngram_chars", "bg", "ngram_bigrams", "tg", "ngram_trigrams", "qg", "ngram_quadgrams", "pg", "ngram_pentagrams",
 	"hx", "ngram_hexagrams", "hp", "ngram_heptagrams", "w", "ngram_words", "w_bg", "ngram_word_bigrams")

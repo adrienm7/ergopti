@@ -7,7 +7,7 @@
 ; refused step changes no file and no key, and says why.
 ; ==============================================================================
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 
 

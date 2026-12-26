@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
-#Include ../../../../support/filesystem_write_lock.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/filesystem_write_lock.ahk
 
 Test("Capture receipts: a window's time has one owner until it is written (capture-receipts-window)",
 	ChildCases_Run.Bind("journal\context_receipts_body.ahk", 18))

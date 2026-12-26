@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/prefetch_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/prefetch_home.ahk
 
 _PFR_Info(Changes*) {
 	Info := Map("final", false, "total_bytes", 10000000, "done_bytes", 4000000, "run_bytes", 2000000, "elapsed_ms", 4000, "oldest_complete", "")

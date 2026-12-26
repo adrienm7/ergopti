@@ -8,7 +8,7 @@
 ; computer as it was. No archive is made here.
 ; ==============================================================================
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 
 

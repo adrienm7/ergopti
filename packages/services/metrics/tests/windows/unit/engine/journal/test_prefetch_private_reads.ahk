@@ -10,8 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/prefetch_home.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/prefetch_home.ahk
 
 global _PFP_QUERY := Map("start_date", "2026-03-01", "end_date", "2026-03-04", "apps", ["a.exe", "é"])
 

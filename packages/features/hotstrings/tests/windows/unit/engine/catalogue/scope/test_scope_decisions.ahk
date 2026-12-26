@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
-#Include ../../../../../../../_shared/hotstrings/data/catalogue/personal_scope.ahk
+#Include %A_ScriptDir%/../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
+#Include %A_ScriptDir%/../../_shared/hotstrings/data/catalogue/personal_scope.ahk
 
 
 

@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
-#Include ../../../../support/metrics/open_vault.ahk
-#Include ../../../../support/metrics/refusal.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/open_vault.ahk
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 _KUE_Row(Device, Id, Trigger, Day := "2026-01-01") {
 	return "INSERT INTO events_hotstring(device_id,id,ts,date,app,kind,trigger,replacement,h_type,net_saved_chars) VALUES('"

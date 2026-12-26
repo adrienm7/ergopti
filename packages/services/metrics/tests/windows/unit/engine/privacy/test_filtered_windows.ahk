@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/privacy_home.ahk
+#Include %A_ScriptDir%/support/metrics/privacy_home.ahk
 
 ; Both questions, on the focused window and on one that has already lost the focus.
 _KFW_Both(Expected, Process, Title, Message) {

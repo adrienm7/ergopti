@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../../hotstrings/engine/catalogue/scope.ahk
+#Include %A_ScriptDir%/../hotstrings/engine/catalogue/scope.ahk
 
 
 

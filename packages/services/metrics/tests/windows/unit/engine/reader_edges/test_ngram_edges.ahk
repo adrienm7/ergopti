@@ -10,9 +10,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/reader_store.ahk
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/reader_store.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("N-gram edges: a contract names its saved read, once (ngram-edge-saved-name)", ChildCases_Run.Bind("reader\studio_format_body.ahk", 1))
 

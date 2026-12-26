@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Menu steps: statistics leave and arrive through the vault rows (menu-steps)",
 	ChildCases_Run.Bind("private\vault_rows_body.ahk", 6))

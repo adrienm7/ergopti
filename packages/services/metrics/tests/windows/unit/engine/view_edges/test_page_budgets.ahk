@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/walker_batch.ahk
-#Include ../../../../support/metrics/dashboard_home.ahk
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/walker_batch.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Page budgets: an opening can be read from the log (page-budget-opening)", ChildCases_Run.Bind("view\open_notes_body.ahk", 2))
 

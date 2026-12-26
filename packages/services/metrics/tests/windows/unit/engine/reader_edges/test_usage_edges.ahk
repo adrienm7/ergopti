@@ -9,7 +9,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Usage edges: a hotstring that cannot be sealed is not handed over (usage-edge-seal)",
 	ChildCases_Run.Bind("reader\usage_seal_body.ahk", 2))

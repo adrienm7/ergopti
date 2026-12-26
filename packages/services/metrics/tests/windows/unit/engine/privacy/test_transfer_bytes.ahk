@@ -8,7 +8,7 @@
 ; whole one, and a failure leaves no file held.
 ; ==============================================================================
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 
 

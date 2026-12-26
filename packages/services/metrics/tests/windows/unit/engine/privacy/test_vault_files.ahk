@@ -8,7 +8,7 @@
 ; reads back, and a key that cannot be stored is not used.
 ; ==============================================================================
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 
 

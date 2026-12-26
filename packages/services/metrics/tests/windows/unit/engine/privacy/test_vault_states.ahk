@@ -8,7 +8,7 @@
 ; overwritten by a file that lacks it, and each refusal says why.
 ; ==============================================================================
 
-#Include ../../../../support/metrics/vault_home.ahk
+#Include %A_ScriptDir%/support/metrics/vault_home.ahk
 
 
 

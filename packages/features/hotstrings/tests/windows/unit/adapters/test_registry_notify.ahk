@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../hotstrings/adapters/registry_notify.ahk
-#Include ../../../../hotstrings/adapters/user_hotstrings_native.ahk
+#Include %A_ScriptDir%/../hotstrings/adapters/registry_notify.ahk
+#Include %A_ScriptDir%/../hotstrings/adapters/user_hotstrings_native.ahk
 
 ; HKEY_CURRENT_USER, sign-extended as the watch passes it.
 global _RNA_CURRENT_USER := -2147483647

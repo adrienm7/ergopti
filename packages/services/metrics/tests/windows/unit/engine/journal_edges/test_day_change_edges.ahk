@@ -9,8 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
-#Include ../../../../support/metrics/journal_home.ahk
-#Include ../../../../support/metrics/refusal.ahk
+#Include %A_ScriptDir%/support/metrics/journal_home.ahk
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 _KDE_Receipt(Size := 7) {
 	return Map("version", 1, "date", "2030-01-02", "snapshot", Map("present", 1, "volume", 1, "index_high", 2,
