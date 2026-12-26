@@ -2284,7 +2284,18 @@
 				"ledger.accept_label_key": ["string"],
 				"ledger.category": ["string"],
 				"ledger.completion_section": ["string"],
-				"ledger.correction_section": ["string"]
+				"ledger.correction_section": ["string"],
+				"personal": ["table"],
+				"personal.candidates": ["number"],
+				"personal.days": ["number"],
+				"personal.longest": ["number"],
+				"personal.min_times": ["number"],
+				"personal.most_words": ["number"],
+				"personal.prior_words": ["number"],
+				"personal.quiet_ms": ["number"],
+				"personal.refresh_s": ["number"],
+				"personal.rows_a_turn": ["number"],
+				"personal.turn_s": ["number"]
 			}
 		},
 		"dictionary-context-rules": {
