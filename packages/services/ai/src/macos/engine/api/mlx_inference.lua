@@ -200,7 +200,14 @@ end
 -- Stop sequences from inference.json (single source — unified keys shared
 -- with all backends; rationale in the JSON comment).
 local STOP_BASE_MLX = ApiCommon.get_stop_sequences("batch")
-local STOP_LINE_MLX = ApiCommon.get_stop_sequences("line")
+
+-- An MLX line completion takes the shared line list without its single line
+-- breaks: the raw model here may open its answer with one and would then answer
+-- nothing. The parser keeps the first non-empty line, so a blank line stops it.
+local STOP_LINE_MLX = {}
+for _, sequence in ipairs(ApiCommon.get_stop_sequences("line")) do
+	if sequence ~= "\n" and sequence ~= "\r" then STOP_LINE_MLX[#STOP_LINE_MLX + 1] = sequence end
+end
 
 local function build_options(temperature, num_predict_tokens, is_batch, line_mode)
     local opts = {
@@ -300,7 +307,7 @@ function M.post_and_parse(model_name, system_prompt, full_text, tail_text,
             temperature = opts.temperature,
             -- No literal: unset cap resolves to the one shared DEFAULT_MAX_TOKENS
             max_tokens  = tonumber(opts.max_tokens) or SharedPromptBuilder.DEFAULT_MAX_TOKENS,
-            stop        = { "\n\n", "</", "\"", "- " }
+            stop        = opts.stop
         }
     else
         payload = {
@@ -560,7 +567,7 @@ function M.post_and_parse_streaming(model_name, system_prompt, full_text, tail_t
 			temperature = opts.temperature,
 			-- No literal: unset cap resolves to the one shared DEFAULT_MAX_TOKENS
 			max_tokens  = tonumber(opts.max_tokens) or SharedPromptBuilder.DEFAULT_MAX_TOKENS,
-			stop        = { "\n\n", "</", "\"", "- " },
+			stop        = opts.stop,
 		}
 	else
 		-- Disable reasoning / "thinking" mode globally. Qwen3, DeepSeek-R1,

@@ -118,6 +118,11 @@ _LAOV_Timer() {
 	Runs := 0
 	_LAOV_With([[AiOffVariant_Refresh, () => Runs += 1]], Armed[1][1])
 	AssertEqual(1, Runs, "the timer refreshes the selection")
+	_LAOV_With([[AiOffVariant_Refresh, () => Runs += 1], [ConfigMutationBusy, () => true],
+		[TimerArmOneShotMs, (Callback, Delay) => Armed.Push([Callback, Delay])]], Armed[1][1])
+	AssertEqual(1, Runs, "a configuration write in progress is not read as a read-only configuration")
+	AssertEqual(2, Armed.Length, "the refresh is asked again")
+	AssertEqual(Armed[1][1], Armed[2][1])
 	Lines := []
 	_LAOV_WithLog(Lines, () => _LAOV_With([[AiOffVariant_Refresh, _LAOV_Fail]], Armed[1][1]))
 	AssertEqual(1, Lines.Length, "a failure is reported, not thrown")

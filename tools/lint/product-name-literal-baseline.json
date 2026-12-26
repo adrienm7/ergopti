@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2315,
-		"total": 13402,
-		"app": 12829,
+		"files": 2307,
+		"total": 13310,
+		"app": 12737,
 		"reverse_dns": 224,
 		"lab": 349
 	},
@@ -23,23 +23,11 @@
 		".github/actions/build-windows/action.yml": {
 			"app": 72
 		},
-		".github/ci/dev_release_qualification_exceptions.json": {
-			"app": 2
-		},
-		".github/ci/stable_release_qualification_exception.json": {
-			"app": 3
-		},
-		".github/ci/stable_v102_macos_native_qualification_exception.json": {
-			"app": 3
-		},
-		".github/ci/stable_v103_macos_native_qualification_exception.json": {
-			"app": 3
-		},
 		".github/workflows/accessibility.yml": {
 			"app": 2
 		},
 		".github/workflows/ci-macos.yml": {
-			"app": 73,
+			"app": 71,
 			"reverse_dns": 1
 		},
 		".github/workflows/ci.yml": {
@@ -165,7 +153,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"app": 8
+			"app": 4
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
 			"app": 7
@@ -4268,9 +4256,6 @@
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
 		},
-		"tools/ci/dev-release-qualification.cjs": {
-			"app": 5
-		},
 		"tools/ci/download-sites.json": {
 			"app": 65,
 			"lab": 1
@@ -4662,7 +4647,7 @@
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_launch_gate_test.py": {
-			"app": 54,
+			"app": 53,
 			"reverse_dns": 2
 		},
 		"tools/diagnostics/macos_launch_reset.py": {
@@ -4841,7 +4826,7 @@
 			"app": 7
 		},
 		"tools/diagnostics/swift_xctest_evidence.cjs": {
-			"app": 10
+			"app": 2
 		},
 		"tools/diagnostics/test_number_row_current_network_companion.py": {
 			"app": 10
@@ -5064,9 +5049,6 @@
 		"tools/test/fixtures/badge-root-predecessor/macos_menu_ui_init.lua.txt": {
 			"app": 1
 		},
-		"tools/test/fixtures/ci-scoped-full-branches.json": {
-			"app": 3
-		},
 		"tools/test/fixtures/diagnostic-checks-controls.cjs": {
 			"app": 1
 		},
@@ -5117,9 +5099,6 @@
 		},
 		"tools/test/fixtures/native-menu-census-legacy.json": {
 			"app": 1
-		},
-		"tools/test/fixtures/native_http_clock_profile_workflow.yml": {
-			"app": 3
 		},
 		"tools/test/fixtures/native_http_clock_workflow.yml": {
 			"app": 2
@@ -5618,7 +5597,7 @@
 			"app": 1
 		},
 		"tools/test/test-ci-full-default.cjs": {
-			"app": 9
+			"app": 2
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"app": 42
@@ -5667,9 +5646,6 @@
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
 			"app": 25
-		},
-		"tools/test/test-dev-release-qualification.cjs": {
-			"app": 5
 		},
 		"tools/test/test-dev-tool-paths.cjs": {
 			"app": 12
@@ -5822,7 +5798,7 @@
 			"lab": 1
 		},
 		"tools/test/test-homebrew-cask.cjs": {
-			"app": 17
+			"app": 13
 		},
 		"tools/test/test-host-context-menu.cjs": {
 			"app": 1
@@ -6258,9 +6234,6 @@
 		"tools/test/test-macos-dev-native-receiver.cjs": {
 			"app": 8
 		},
-		"tools/test/test-macos-dev-qualification-deferral.cjs": {
-			"app": 50
-		},
 		"tools/test/test-macos-dev-source-build.cjs": {
 			"app": 4
 		},
@@ -6288,7 +6261,10 @@
 			"app": 2
 		},
 		"tools/test/test-macos-native-pac-qualification.cjs": {
-			"app": 18
+			"app": 13
+		},
+		"tools/test/test-macos-native-selectors.cjs": {
+			"app": 44
 		},
 		"tools/test/test-macos-opaque-network-admission.cjs": {
 			"app": 33
@@ -6638,7 +6614,7 @@
 			"app": 1
 		},
 		"tools/test/test-release-body-sections.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-release-install-contract.cjs": {
 			"app": 1
@@ -6842,7 +6818,7 @@
 			"lab": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
-			"app": 50
+			"app": 23
 		},
 		"tools/test/test-tap-hold-namespace-correspondence.cjs": {
 			"app": 1

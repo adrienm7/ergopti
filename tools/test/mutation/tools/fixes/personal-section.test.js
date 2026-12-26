@@ -30,3 +30,20 @@ test('adjacent banners come out as they went in, run after run', () => {
 	});
 	assert.equal(fs.files.get(file), content);
 });
+
+test('a banner line that ends a code line opens no section', () => {
+	const folder = repoPaths.rel('ergoptia.windows');
+	const file = `${folder}/a.ahk`;
+	const titles = ['2/ PERSONAL SHORTCUTS', '3/ LAYOUT MODIFICATION'];
+	const content = titles
+		.map((title) => `x := 1 ${BAR}\n${BAR}\n; === ${title} ===\n${BAR}\n${BAR}\n`)
+		.join('');
+	const fs = fakeFs({ [file]: content });
+	fs.readdirSync = () => ['a.ahk'];
+	const console = fakeConsole();
+	load(tool('dev', 'remove_ahk_personal_configuration.js'), {
+		console,
+		fakes: { fs, path }
+	});
+	assert.equal(fs.files.get(file), content);
+});

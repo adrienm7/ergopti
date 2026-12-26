@@ -1613,7 +1613,7 @@
 		},
 		{
 			"id": "pinned-read-fixer",
-			"ordinal": 1099,
+			"ordinal": 1098,
 			"name": "what the pinned source-read fixer rewrites, refuses and prints on a planted driver",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-pinned-read-fixer.cjs"],
@@ -1621,7 +1621,7 @@
 		},
 		{
 			"id": "gui-title-command",
-			"ordinal": 1101,
+			"ordinal": 1099,
 			"name": "the window title audit command on a planted checkout: what it reads, prints and refuses",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-gui-title-command.cjs"],
@@ -1629,7 +1629,7 @@
 		},
 		{
 			"id": "convention-lint",
-			"ordinal": 1103,
+			"ordinal": 1100,
 			"name": "what the convention lint refuses, rewrites and prints on a planted checkout",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-convention-lint.cjs"],
@@ -1637,15 +1637,127 @@
 		},
 		{
 			"id": "convention-lint-fixers",
-			"ordinal": 1105,
+			"ordinal": 1101,
 			"name": "what the convention lint fixers write on a planted checkout",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-convention-lint-fixers.cjs"],
 			"repro": "npm run test:convention-lint-fixers"
 		},
 		{
-			"id": "literal-inventory-scan",
+			"id": "tools-ci-site-verdict",
+			"ordinal": 1109,
+			"name": "The site Verdict refuses every change made while it reads the two proof bundles",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-verdict.cjs"],
+			"repro": "npm run test:site-verdict"
+		},
+		{
+			"id": "tools-ci-publication-plan-refusals",
+			"ordinal": 1110,
+			"name": "Every check of the persisted publication plan refuses a plan that is wrong in that way only",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-publication-plan-refusals.cjs"],
+			"repro": "npm run test:publication-plan-refusals"
+		},
+		{
+			"id": "tools-ci-unit-scope-command",
+			"ordinal": 1111,
+			"name": "A lane's Unit job gets the answer of the scope it received, and a malformed scope is refused",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-unit-scope-command.cjs"],
+			"repro": "npm run test:unit-scope-command"
+		},
+		{
+			"id": "tools-ci-impact-classes",
 			"ordinal": 1112,
+			"name": "Each change impact class gives its paths the lanes and reason it declares, and leaves near misses alone",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-impact-classes.cjs"],
+			"repro": "npm run test:impact-classes"
+		},
+		{
+			"id": "tools-ci-change-impact-classify",
+			"ordinal": 1113,
+			"name": "Each change impact rule runs the lanes and the site chain its file needs, and says why",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-classify.cjs"],
+			"repro": "npm run test:change-impact-classify"
+		},
+		{
+			"id": "tools-ci-change-impact-run",
+			"ordinal": 1114,
+			"name": "The change impact planner writes every output a CI run reads, complete or narrowed",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-run.cjs"],
+			"repro": "npm run test:change-impact-run"
+		},
+		{
+			"id": "tools-ci-site-admission-refusals",
+			"ordinal": 1115,
+			"name": "Site deployment admission refuses each wrong API answer, identity, job and producer by the check that owns it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-admission-refusals.cjs"],
+			"repro": "npm run test:site-admission-refusals"
+		},
+		{
+			"id": "tools-ci-site-admission-command",
+			"ordinal": 1116,
+			"name": "The site admission receipt and its three commands refuse wrong arguments, files and a moved branch",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-admission-command.cjs"],
+			"repro": "npm run test:site-admission-command"
+		},
+		{
+			"id": "tools-ci-site-artifact-limits",
+			"ordinal": 1117,
+			"name": "The site artifact refuses one foreign field, one byte or one member past each limit, and closes what it reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-artifact-limits.cjs"],
+			"repro": "npm run test:site-artifact-limits"
+		},
+		{
+			"id": "tools-ci-package-api-release",
+			"ordinal": 1118,
+			"name": "The package API release check refuses a breaking change no major version announces, on planted releases",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-package-api-release.cjs"],
+			"repro": "npm run test:package-api-release"
+		},
+		{
+			"id": "tools-ci-ci-environment-lines",
+			"ordinal": 1119,
+			"name": "Workflow steps read the environment lines and the site matrix the two scripts write",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-environment-lines.cjs"],
+			"repro": "npm run test:ci-environment-lines"
+		},
+		{
+			"id": "tools-ci-plan-summary",
+			"ordinal": 1120,
+			"name": "The change impact run summary shows every part, its reason and what only a complete run checks",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-plan-summary.cjs"],
+			"repro": "npm run test:plan-summary"
+		},
+		{
+			"id": "tools-ci-change-impact-repository",
+			"ordinal": 1121,
+			"name": "The change impact planner reads a planted checkout's tools, quoting sources and history",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-repository.cjs"],
+			"repro": "npm run test:change-impact-repository"
+		},
+		{
+			"id": "tools-ci-change-impact-command",
+			"ordinal": 1122,
+			"name": "The change impact command plans a planted checkout and writes what CI reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-command.cjs"],
+			"repro": "npm run test:change-impact-command"
+		},
+		{
+			"id": "literal-inventory-scan",
+			"ordinal": 1123,
 			"name": "the shared literal inventory lists each hand-typed value and Lua twin, and writes its appendices",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-literal-inventory-scan.cjs"],
@@ -1653,7 +1765,7 @@
 		},
 		{
 			"id": "literal-inventory-report",
-			"ordinal": 1113,
+			"ordinal": 1124,
 			"name": "the shared literal inventory prints its counts, writes its appendices and lists the gates",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-literal-inventory-report.cjs"],
@@ -1661,7 +1773,7 @@
 		},
 		{
 			"id": "keystats-sql-extraction",
-			"ordinal": 1114,
+			"ordinal": 1125,
 			"name": "the keystats SQL census reads each statement out of Lua and AutoHotkey sources",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keystats-sql-extraction.cjs"],
@@ -1669,7 +1781,7 @@
 		},
 		{
 			"id": "keystats-sql-report",
-			"ordinal": 1115,
+			"ordinal": 1126,
 			"name": "the keystats SQL census lists planted driver trees and prints its report",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keystats-sql-report.cjs"],
@@ -1677,7 +1789,7 @@
 		},
 		{
 			"id": "product-name-rules",
-			"ordinal": 1116,
+			"ordinal": 1127,
 			"name": "the product name inventory reads its rules and classifies an occurrence",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-product-name-rules.cjs"],
@@ -1685,7 +1797,7 @@
 		},
 		{
 			"id": "product-name-command",
-			"ordinal": 1117,
+			"ordinal": 1128,
 			"name": "the product name inventory answers each command line on a planted checkout",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-product-name-command.cjs"],
@@ -1693,7 +1805,7 @@
 		},
 		{
 			"id": "audit-workflow-reports",
-			"ordinal": 1118,
+			"ordinal": 1129,
 			"name": "the audit workflow accepts only a well-formed command line and report",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-audit-workflow-reports.cjs"],
@@ -1701,7 +1813,7 @@
 		},
 		{
 			"id": "audit-workflow-worktrees",
-			"ordinal": 1119,
+			"ordinal": 1130,
 			"name": "the audit workflow judges the fix worktree, its commits and their status",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-audit-workflow-worktrees.cjs"],
@@ -1709,7 +1821,7 @@
 		},
 		{
 			"id": "accent-gap-census",
-			"ordinal": 1120,
+			"ordinal": 1131,
 			"name": "the accent gap census proposes the frequent words no rule corrects and says why it skips the others",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-accent-gap-census.cjs"],
@@ -1717,7 +1829,7 @@
 		},
 		{
 			"id": "log-vocabulary-census",
-			"ordinal": 1121,
+			"ordinal": 1132,
 			"name": "the log vocabulary census counts each hand-typed value per driver and refuses what it cannot place",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-log-vocabulary-census.cjs"],
@@ -1725,7 +1837,7 @@
 		},
 		{
 			"id": "parity-census",
-			"ordinal": 1122,
+			"ordinal": 1133,
 			"name": "the parity census says which campaigns cover each area and how far it drifted since",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-parity-census.cjs"],

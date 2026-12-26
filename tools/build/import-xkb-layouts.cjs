@@ -270,7 +270,6 @@ function symbolSections(text) {
 function keyLevels(body) {
 	for (const bracket of body.matchAll(/\[([^\]]*)\]/g)) {
 		const before = body.slice(0, bracket.index);
-		if (/\w\s*$/.test(before)) continue;
 		const statement = before.slice(before.lastIndexOf(',') + 1);
 		if (/^\s*\{?\s*$/.test(statement) || /^\s*symbols\s*\[\s*group1\s*\]\s*=\s*$/i.test(statement))
 			return bracket[1].split(',').map((sym) => sym.trim());

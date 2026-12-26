@@ -995,7 +995,7 @@ check(
 	'the installed-app judge scenario must come from the complete adjacent Build metadata'
 );
 const JUDGE_RUN =
-	/^ {12}python3 tools\/diagnostics\/macos_launch_gate\.py \/Applications\/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG" \\\n/m;
+	/^ {12}python3 tools\/diagnostics\/macos_launch_gate\.py \/Applications\/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG"\n/m;
 const LOT_SCENARIOS = /^ {10}read -r -a scenarios <<< "\$\{MACOS_STAGE_SCENARIO\/\/__\/ \}"$/m;
 check(
 	JUDGE_RUN.test(judge) && LOT_SCENARIOS.test(judge),
@@ -1199,7 +1199,7 @@ check(
 			workerRelative,
 			`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 			`${repoPaths.rel('tools.test')}/test-macos-swift-launcher-ci.cjs`,
-			`${repoPaths.rel('tools.test')}/test-macos-dev-qualification-deferral.cjs`,
+			`${repoPaths.rel('tools.test')}/test-macos-native-selectors.cjs`,
 			`${repoPaths.rel('tools')}/diagnostics/sdk_permission_xctest_evidence.cjs`,
 			...[
 				'ReleaseArchiveStagingTests',

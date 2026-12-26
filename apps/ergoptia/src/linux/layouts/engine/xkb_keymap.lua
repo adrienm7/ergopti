@@ -100,7 +100,7 @@ M.MAX_LEVEL = 4
 --- Finds the byte after a quoted string without interpreting its contents.
 --- @param text string
 --- @param start integer Opening quote position.
---- @return integer|nil Position after the closing quote, or nil when unfinished.
+--- @return integer Position after the closing quote, past the text when unfinished.
 local function skip_quoted_string(text, start)
 	local i = start + 1
 	while i <= #text do
@@ -110,6 +110,32 @@ local function skip_quoted_string(text, start)
 		elseif c == '"' then
 			return i + 1
 		else
+			i = i + 1
+		end
+	end
+	return i
+end
+
+--- Reads the first brace-balanced body of a text, from a position on.
+--- @param text string
+--- @param from integer
+--- @return string|nil body Without its outer braces.
+--- @return integer|nil close Position of the closing brace.
+local function braced(text, from)
+	local open
+	local depth, i = 0, from
+	while i <= #text do
+		local c = text:sub(i, i)
+		if c == '"' then
+			i = skip_quoted_string(text, i)
+		else
+			if c == "{" then
+				open = open or i
+				depth = depth + 1
+			elseif open and c == "}" then
+				depth = depth - 1
+				if depth == 0 then return text:sub(open + 1, i - 1), i end
+			end
 			i = i + 1
 		end
 	end
@@ -127,24 +153,12 @@ end
 --- @return string|nil The block body without its outer braces.
 function M.block(text, name)
 	if type(text) ~= "string" then return nil end
-	local start, open
-	local depth, i = 0, 1
+	local i = 1
 	while i <= #text do
-		local c = text:sub(i, i)
-		if c == '"' then
+		if text:sub(i, i) == '"' then
 			i = skip_quoted_string(text, i)
-			if not i then return nil end
-		elseif not start and text:sub(i, i + #name - 1) == name then
-			start = true
-			i = i + #name
-		elseif start and c == "{" then
-			open = open or i
-			depth = depth + 1
-			i = i + 1
-		elseif open and c == "}" then
-			depth = depth - 1
-			if depth == 0 then return text:sub(open + 1, i - 1) end
-			i = i + 1
+		elseif text:sub(i, i + #name - 1) == name then
+			return (braced(text, i))
 		else
 			i = i + 1
 		end
@@ -180,9 +194,10 @@ function M.parse_keycodes(text)
 	local aliases = {}
 	for alias, target in body:gmatch("alias%s+<([^<>%s]+)>%s*=%s*<([^<>%s]+)>%s*;") do aliases[alias] = target end
 	for alias in pairs(aliases) do
-		local target, hops = aliases[alias], 0
-		while codes[target] == nil and aliases[target] ~= nil and hops < 8 do
-			target, hops = aliases[target], hops + 1
+		local target, seen = aliases[alias], {}
+		while codes[target] == nil and aliases[target] ~= nil and not seen[target] do
+			seen[target] = true
+			target = aliases[target]
 		end
 		if codes[alias] == nil and codes[target] ~= nil then codes[alias] = codes[target] end
 	end
@@ -195,15 +210,14 @@ end
 local count_pairs = TableUtil.count
 
 --- Splits text at the commas outside quotes, brackets, braces and parentheses.
---- @param text string
---- @return table|nil Array of trimmed items; nil when a quote is unfinished.
+--- @param text string A part of a block, whose quotes are finished.
+--- @return table Array of trimmed items.
 local function split_items(text)
 	local items, depth, start, i = {}, 0, 1, 1
 	while i <= #text do
 		local c = text:sub(i, i)
 		if c == '"' then
 			i = skip_quoted_string(text, i)
-			if not i then return nil end
 		else
 			if c == "[" or c == "{" or c == "(" then depth = depth + 1
 			elseif c == "]" or c == "}" or c == ")" then depth = depth - 1
@@ -224,7 +238,7 @@ end
 ---   several keysyms (`{ a, b }`) become false.
 local function split_levels(list)
 	local levels = {}
-	for index, entry in ipairs(split_items(list) or {}) do
+	for index, entry in ipairs(split_items(list)) do
 		-- libxkbcommon 1.13 writes keysyms by number (`0x61`); the readers of
 		-- this table compare names, so a numeric keysym takes its canonical name
 		-- and stays numeric only where no name is known.
@@ -248,27 +262,25 @@ end
 local function key_definitions(body)
 	local i = 1
 	return function()
-		while i <= #body do
+		while true do
 			local c = body:sub(i, i)
+			if c == "" then return nil end
 			if c == '"' then
 				i = skip_quoted_string(body, i)
-				if not i then return nil end
 			else
 				local name, open
 				if c == "k" and (i == 1 or not body:sub(i - 1, i - 1):match("[%w_]")) then
-					name, open = body:match("^key%s+<([%w_+%-]+)>%s*()", i)
+					name, open = body:match("^key%s+<([%w_+%-]+)>%s*(){", i)
 				end
-				if name and body:sub(open, open) == "{" then
-					local inner = M.block(body:sub(i), "key")
-					if not inner then return nil end
-					local close = open + #inner + 1
-					i = close + 1
+				if name then
+					-- A block's braces are balanced, so each key's are.
+					local _, close = braced(body, open)
+					i = close
 					return name, body:sub(open, close)
 				end
 				i = i + 1
 			end
 		end
-		return nil
 	end
 end
 
@@ -276,9 +288,8 @@ end
 --- @param definition string `{ … }` of one key, braces included.
 --- @return table group index → array of levels.
 local function group_lists(definition)
-	local inner = definition:match("^{(.*)}$") or ""
 	local groups, implicit = {}, 0
-	for _, item in ipairs(split_items(inner) or {}) do
+	for _, item in ipairs(split_items(definition:sub(2, -2))) do
 		local bare = item:match("^%[(.*)%]$")
 		if bare then
 			implicit = implicit + 1
@@ -319,10 +330,8 @@ end
 --- @param group integer 1-based active group.
 --- @return table|nil levels
 local function levels_in(groups, group)
-	if groups[group] then return groups[group] end
-	local count = 0
-	for index in pairs(groups) do if index > count then count = index end end
-	if count == 0 then return nil end
+	local count = 1
+	for index in pairs(groups) do count = math.max(count, index) end
 	return groups[((group - 1) % count) + 1]
 end
 

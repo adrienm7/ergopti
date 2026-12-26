@@ -289,13 +289,15 @@ end)
 
 --- Resolves the daemon's collaborators over a stubbed defaults file.
 --- @param raw string|nil File content.
+--- @param step string|nil Function name of the module, activate when absent.
 --- @return boolean ok
---- @return any result The error, or the ids the registry was asked to select.
-local function resolve_over(raw)
+--- @return any result The error, or the ids the registry was asked to act on.
+local function resolve_over(raw, step)
 	local selected = {}
+	local function act(id) selected[#selected + 1] = id; return true end
 	local stubs = {
-		["layouts.engine.registry.registry"] = { snapshot = function() return {} end,
-			select = function(id) selected[#selected + 1] = id; return true end },
+		["layouts.engine.registry.registry"] = { select = act, install = act, uninstall = act,
+			snapshot = function() return { installed = { from_defaults = {} } } end },
 		["core.fs.adapters.file_system"] = { read = function() return raw end },
 		["core.ui.ui.webview_manager"] = { get_daemon_state = function() return {} end },
 		["core.i18n.engine.i18n"] = { get = function(key) return key end },
@@ -308,15 +310,25 @@ local function resolve_over(raw)
 	for name, stub in pairs(stubs) do saved[name], package.loaded[name] = package.loaded[name], stub end
 	local Actions = helpers.load_module(MODULE)
 	Actions._set_deps_for_test(nil)
-	local ok, err = pcall(Actions.activate)
+	local ok, err = pcall(Actions[step or "activate"])
 	for name in pairs(stubs) do package.loaded[name] = saved[name] end
-	return ok, ok and selected or err
+	return ok, ok and selected or err, err
 end
 
 helpers.describe("window-less layout collaborators", function()
 	helpers.it("acts on the layout the shared defaults name", function()
 		local ok, selected = resolve_over('{"registry":{"ergopti_layout_id":"from_defaults"}}')
 		helpers.assert_eq({ ok, selected }, { true, { "from_defaults" } })
+	end)
+
+	helpers.it("resolves them for every step and for the state", function()
+		local raw = '{"registry":{"ergopti_layout_id":"from_defaults"}}'
+		for _, step in ipairs({ "install_and_activate", "uninstall" }) do
+			local ok, asked, dispatched = resolve_over(raw, step)
+			helpers.assert_eq({ ok, asked, dispatched }, { true, { "from_defaults" }, true }, step)
+		end
+		local ok, asked, state = resolve_over(raw, "state")
+		helpers.assert_eq({ ok, asked, state }, { true, {}, "installed" })
 	end)
 
 	helpers.it("refuses a defaults file that names no layout", function()
