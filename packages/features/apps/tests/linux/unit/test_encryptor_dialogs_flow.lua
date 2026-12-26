@@ -54,7 +54,7 @@ local ENC, DEC = "apps.encryptor.title_encrypt", "apps.encryptor.title_decrypt"
 
 local function hidden(ok) return { hidden = true, ok = ok, cancel = "button.cancel" } end
 
-local function question_cases()
+helpers.describe("Linux Encryptor dialog flow (encryptor-dialogs)", function()
 	helpers.it("names a missing file and asks nothing", function()
 		local outcome, log, conversions = flow("/d/gone", { is_file = function() return false end })
 		helpers.assert_eq(outcome, "failed")
@@ -92,9 +92,7 @@ local function question_cases()
 		helpers.assert_eq(outcome, "cancelled")
 		helpers.assert_eq(#log, 1)
 	end)
-end
 
-local function password_cases()
 	helpers.it("warns about an empty password and asks again", function()
 		for _, path in ipairs({ "/d/a", "/d/a.enc" }) do
 			local outcome, log, conversions = flow(path, { entries = { "" } })
@@ -134,9 +132,7 @@ local function password_cases()
 		helpers.assert_eq(log[3], { "warning", ENC, "apps.encryptor.err_password_mismatch" })
 		helpers.assert_eq(conversions[1][4], "pw")
 	end)
-end
 
-local function outcome_cases()
 	helpers.it("names the reason of each failure", function()
 		local write = "\n\napps.encryptor.reason_cannot_write"
 		for _, case in ipairs({
@@ -207,10 +203,4 @@ local function outcome_cases()
 		helpers.assert_eq(log, { "apps.encryptor.err_file_missing\n\n" .. dir .. "/folder",
 			"apps.encryptor.warn_overwrite\n\n" .. dir .. "/a.enc", "password" })
 	end)
-end
-
-helpers.describe("Linux Encryptor dialog flow (encryptor-dialogs)", function()
-	question_cases()
-	password_cases()
-	outcome_cases()
 end)
