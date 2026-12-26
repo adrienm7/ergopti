@@ -20,6 +20,20 @@ local function refused(helpers, call, message, note)
 	helpers.assert_true(not ok and tostring(err):find(message, 1, true) ~= nil, tostring(note) .. " " .. tostring(err))
 end
 
+--- A refusal of the picker's own calls, which names the line that asked.
+local function refused_here(helpers, call, message, note)
+	local ok, err = pcall(call)
+	helpers.assert_true(not ok and tostring(err):match("tap_hold_options_catalog_contract%.lua:%d+: ") ~= nil
+		and tostring(err):find(message, 1, true) ~= nil, tostring(note) .. " " .. tostring(err))
+end
+
+--- A refusal of a data defect, whose message carries no place in the code.
+local function refused_bare(helpers, call, message, note)
+	local ok, err = pcall(call)
+	helpers.assert_true(not ok and tostring(err):match("%.lua:%d+: ") == nil
+		and tostring(err):find(message, 1, true) ~= nil, tostring(note) .. " " .. tostring(err))
+end
+
 local function ids(options)
 	local out = {}
 	for _, option in ipairs(options) do out[#out + 1] = option.kind .. ":" .. option.id .. ":" .. option.i18n end
@@ -101,18 +115,18 @@ local function label_cases(helpers)
 
 	helpers.it("refuses a choice it cannot show", function()
 		local none = { id = "", kind = "none", i18n = "k" }
-		refused(helpers, function() Options.label(3, translate, "linux") end, "a hold option must be a table")
-		refused(helpers, function() Options.label(none, 3, "linux") end, "a hold option label needs a translate function")
+		refused_here(helpers, function() Options.label(3, translate, "linux") end, "a hold option must be a table")
+		refused_here(helpers, function() Options.label(none, 3, "linux") end, "a hold option label needs a translate function")
 		for _, i18n in ipairs({ "", false }) do
-			refused(helpers, function() Options.label({ id = "nav", kind = "layer", i18n = i18n }, translate, "linux") end,
+			refused_here(helpers, function() Options.label({ id = "nav", kind = "layer", i18n = i18n }, translate, "linux") end,
 				"hold option 'nav' has no label key")
 		end
-		refused(helpers, function() Options.picker_id(3) end, "a hold option must be a table")
-		refused(helpers, function() Options.picker_items(3, translate, "linux") end, "hold picker items need the hold options")
-		refused(helpers, function() Options.picker_items({ none, none }, translate, "linux") end,
+		refused_here(helpers, function() Options.picker_id(3) end, "a hold option must be a table")
+		refused_here(helpers, function() Options.picker_items(3, translate, "linux") end, "hold picker items need the hold options")
+		refused_here(helpers, function() Options.picker_items({ none, none }, translate, "linux") end,
 			"hold option id 'none' is offered twice")
 		for _, options in ipairs({ {}, { { id = "none", kind = "layer", i18n = "k" } } }) do
-			refused(helpers, function() Options.picker_items(options, translate, "linux") end,
+			refused_here(helpers, function() Options.picker_items(options, translate, "linux") end,
 				"hold picker items need the no-hold sentinel")
 		end
 	end)
@@ -124,6 +138,7 @@ local function label_cases(helpers)
 		helpers.assert_eq(Options.holds_mac_modifier(spec, "fn", { modifier_aliases = {} }), true)
 		helpers.assert_eq(Options.holds_mac_modifier(spec, "ctrl", 3), false)
 		helpers.assert_eq(Options.holds_mac_modifier(spec, "zz", PICKER), false)
+		helpers.assert_eq(Options.holds_mac_modifier(spec, "x", { modifier_aliases = { x = "cmd" } }), true)
 		helpers.assert_eq(Options.holds_mac_modifier(spec, "Cle", { left_modifier_aliases = { CLE = "cmd" } }), true)
 	end)
 end
@@ -157,7 +172,9 @@ local function catalog_cases(helpers)
 		helpers.assert_eq(Catalog.retired_delays_for_platform(defaults(), "linux"), { caps_lock = 0.35, alt_gr = 0.2 })
 		helpers.assert_eq(Catalog.retired_delays_for_platform(defaults(), "hs"), { caps_lock = 0.35 })
 		helpers.assert_eq(Catalog.retired_delays(defaults()), { caps_lock = 0.35, alt_gr = 0.2 })
-		refused(helpers, function() Catalog.for_platform(defaults(), "bsd") end, "unknown tap-hold platform 'bsd'")
+		helpers.assert_eq(Catalog.combination_keys(keys), { keys[1] })
+		local ok, err = pcall(function() Catalog.for_platform(defaults(), "bsd") end)
+		helpers.assert_true(not ok and tostring(err):match("contract%.lua:%d+: unknown tap%-hold platform 'bsd'") ~= nil, tostring(err))
 	end)
 end
 
@@ -182,36 +199,48 @@ local function catalog_refusals(helpers)
 	}
 	helpers.it("refuses a catalogue with a defect, saying which", function()
 		for index, case in ipairs(cases) do
-			refused(helpers, function() Catalog.for_platform(defaults(case[1]), case[3] or "linux") end, case[2], index)
+			refused_bare(helpers, function() Catalog.for_platform(defaults(case[1]), case[3] or "linux") end, case[2], index)
 		end
-		refused(helpers, function() Catalog.for_platform(3, "linux") end, "declare no [tap_hold.catalog] keys")
+		refused_bare(helpers, function() Catalog.for_platform(3, "linux") end, "declare no [tap_hold.catalog] keys")
 	end)
 
 	helpers.it("refuses a rollover list that is not dense, known and once each", function()
 		for index, keys in ipairs({ {}, 3 }) do
-			refused(helpers, function() Catalog.rollover_for_platform(defaults(function(t) t.rollover.keys = keys end), "linux") end,
+			refused_bare(helpers, function() Catalog.rollover_for_platform(defaults(function(t) t.rollover.keys = keys end), "linux") end,
 				"[tap_hold.rollover] declares no keys", index)
 		end
-		refused(helpers, function() Catalog.rollover_for_platform(defaults(function(t) t.rollover = 3 end), "linux") end,
+		refused_bare(helpers, function() Catalog.rollover_for_platform(defaults(function(t) t.rollover = 3 end), "linux") end,
 			"[tap_hold.rollover] declares no keys")
-		for index, keys in ipairs({ { "nope" }, { 3 }, { "caps_lock", "caps_lock" }, { "caps_lock", x = "alt_gr" },
-			{ "caps_lock", [0] = "alt_gr" }, { "caps_lock", [1.5] = "alt_gr" }, { "caps_lock", [3] = "alt_gr" } }) do
-			refused(helpers, function() Catalog.rollover_for_platform(defaults(function(t) t.rollover.keys = keys end), "linux") end,
-				"[tap_hold.rollover]", index)
+		local invalid = "[tap_hold.rollover] contains an invalid or repeated key: "
+		for index, case in ipairs({ { { "nope" }, "nope" }, { { 3 }, "3" }, { { "caps_lock", "caps_lock" }, "caps_lock" },
+			{ { "caps_lock", x = "alt_gr" }, "alt_gr" }, { { "caps_lock", [0] = "alt_gr" }, "alt_gr" },
+			{ { "caps_lock", [1.5] = "alt_gr" }, "alt_gr" }, { { "caps_lock", [3] = "alt_gr" }, "alt_gr" } }) do
+			refused_bare(helpers, function() Catalog.rollover_for_platform(defaults(function(t) t.rollover.keys = case[1] end), "linux") end,
+				invalid .. case[2], index)
 		end
+		-- Where the length operator finds the end of a holed list is the
+		-- interpreter's choice: either refusal names the section.
+		local holed = { "caps_lock", "caps_lock", "alt_gr" }
+		holed[2] = nil
+		refused_bare(helpers, function()
+			Catalog.rollover_for_platform(defaults(function(t) t.rollover.keys = holed end), "linux")
+		end, "[tap_hold.rollover] ")
 	end)
 
 	helpers.it("refuses retired delays that name no key or no time", function()
 		local function retired(value) return defaults(function(t) t.retired_delays = value end) end
-		refused(helpers, function() Catalog.retired_delays(retired(3)) end, "declare no [tap_hold.retired_delays]")
-		refused(helpers, function() Catalog.retired_delays(retired({ nope = 1 })) end,
+		refused_bare(helpers, function()
+			Catalog.retired_delays(defaults(function(_, k) k[1].hand = "up" end))
+		end, "hand must be")
+		refused_bare(helpers, function() Catalog.retired_delays(retired(3)) end, "declare no [tap_hold.retired_delays]")
+		refused_bare(helpers, function() Catalog.retired_delays(retired({ nope = 1 })) end,
 			"[tap_hold.retired_delays] nope is not in [tap_hold.catalog]")
 		for _, value in ipairs({ 0, -1, "1" }) do
-			refused(helpers, function() Catalog.retired_delays(retired({ caps_lock = value })) end,
+			refused_bare(helpers, function() Catalog.retired_delays(retired({ caps_lock = value })) end,
 				"[tap_hold.retired_delays] caps_lock must be a number of seconds above zero, got " .. tostring(value))
 		end
 		for _, data in ipairs({ 3, {}, { tap_hold = 3 }, { tap_hold = { catalog = 3 } }, { tap_hold = { catalog = {} } } }) do
-			refused(helpers, function() Catalog.retired_delays(data) end, "declare no [tap_hold.catalog] keys")
+			refused_bare(helpers, function() Catalog.retired_delays(data) end, "declare no [tap_hold.catalog] keys")
 		end
 	end)
 
@@ -223,9 +252,9 @@ local function catalog_refusals(helpers)
 		helpers.assert_eq(Catalog.load_rollover("x", "linux", read), { caps_lock = true })
 		helpers.assert_eq(Catalog.load_retired_delays("x", "linux", read), { caps_lock = 0.3 })
 		helpers.assert_true(Catalog.read_toml("x", read).tap_hold ~= nil)
-		refused(helpers, function() Catalog.read_toml("gone", function() return 3 end) end,
+		refused_bare(helpers, function() Catalog.read_toml("gone", function() return 3 end) end,
 			"cannot read the shared tap-hold data: gone")
-		refused(helpers, function() Catalog.read_toml("bad", function() return "[[[" end) end,
+		refused_bare(helpers, function() Catalog.read_toml("bad", function() return "[[[" end) end,
 			"the shared tap-hold data does not parse: bad")
 		refused(helpers, function() Catalog.read_toml("x", nil) end, "the shared tap-hold data needs the driver's file reader")
 	end)

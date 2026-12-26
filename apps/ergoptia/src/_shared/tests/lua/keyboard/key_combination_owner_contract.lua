@@ -172,6 +172,112 @@ local function choice_cases(helpers)
 	end)
 end
 
+local function says(helpers, call, message, note)
+	local ok, err = pcall(call)
+	helpers.assert_true(not ok and tostring(err):find(message, 1, true) ~= nil, tostring(note) .. " " .. tostring(err))
+end
+
+local function message_cases(helpers)
+	helpers.it("says what it was built without", function()
+		says(helpers, function() Combos.pair("a", "a") end, "pair requires distinct catalogued keys")
+		says(helpers, function() Combos.new({ keys = 3 }) end, "assertion failed")
+		says(helpers, function() Combos.new(options_of({ keys = { "a", "a" } })) end, "catalogue key must be unique")
+		says(helpers, function() Combos.new(options_of({ thresholds = false })) end, "native key thresholds required")
+		says(helpers, function() Combos.new(options_of({ tap_min_ms = false })) end,
+			"tap minimum (tap_hold.tap_min_duration_ms) required")
+		says(helpers, function() Combos.new(options_of({ holds = { a_then_b = 3 } })) end, "slots must already be validated")
+		says(helpers, function() Combos.new(options_of({ revision = false })) end, "configuration lease revision required")
+		says(helpers, function() Combos.new(options_of({ generation = false })) end, "physical source generation required")
+	end)
+
+	helpers.it("takes no pair that sets nothing, and consumes no refused event", function()
+		local r = rig()
+		r.send("b", 1, 0)
+		helpers.assert_eq(r.send("a", 1, 5), "passed", "b then a sets nothing")
+		local answer = r.owner.process(3)
+		helpers.assert_eq({ answer.consumed, answer.refused, answer.effects }, { false, true, {} })
+	end)
+end
+
+local CHORD_PAIRS = { { id = "a_b", first = "a", second = "b" }, { id = "b_a", first = "b", second = "a" } }
+
+local function chord_of(over)
+	local options = { pairs = CHORD_PAIRS, chords = { a_b = "copy" },
+		settings = { simultaneous_threshold_ms = 50, combo_symmetric = false } }
+	for name, value in pairs(over or {}) do options[name] = value end
+	return options
+end
+
+local function chord_cases(helpers)
+	helpers.it("refuses a chord catalogue it cannot choose from", function()
+		says(helpers, function() Combos.chord_settings(3) end, "declared chord settings required")
+		says(helpers, function() Combos.chord_settings({ simultaneous_threshold_ms = 50, combo_symmetric = 1 }) end,
+			"chord symmetry must be an exact boolean")
+		for _, options in ipairs({ 3, { pairs = 3 } }) do
+			says(helpers, function() Combos.chord_policy(options) end, "declared chord catalogue required")
+		end
+		local good = { id = "x", first = "a", second = "b" }
+		for index, over in ipairs({ { id = "" }, { id = "a\0b" }, { id = 3 }, { first = "A" }, { second = "A" }, { second = "a" } }) do
+			local entry = { id = good.id, first = good.first, second = good.second }
+			for name, value in pairs(over) do entry[name] = value end
+			says(helpers, function() Combos.chord_policy(chord_of({ pairs = { entry }, chords = {} })) end,
+				"distinct chord pair required", index)
+		end
+		says(helpers, function() Combos.chord_policy(chord_of({ pairs = { 3 } })) end, "distinct chord pair required")
+		says(helpers, function() Combos.chord_policy(chord_of({ pairs = { good, { id = "x", first = "b", second = "c" } } })) end,
+			"distinct chord pair required")
+		says(helpers, function() Combos.chord_policy(chord_of({ pairs = { good, { id = "y", first = "a", second = "b" } } })) end,
+			"duplicate chord direction")
+		says(helpers, function() Combos.chord_policy(chord_of({ chords = { a_b = "Bad" } })) end,
+			"chord action must already be validated")
+	end)
+
+	helpers.it("chooses from no time up to its delay, and nothing for no key", function()
+		local policy = Combos.chord_policy(chord_of({ chords = { a_b = "copy" } }))
+		helpers.assert_eq(policy.choose("a", "b", 0).action, "copy")
+		helpers.assert_eq(policy.choose("a", "b", 50).action, "copy")
+		helpers.assert_eq(policy.choose("a", "b", 51), nil)
+		helpers.assert_eq(policy.choose("a", "b", -1), nil)
+		helpers.assert_eq(policy.choose("b", "a", 0), nil, "no action that way round")
+		helpers.assert_eq(policy.choose(nil, "b", 0), nil)
+		helpers.assert_eq(policy.choose("a", nil, 0), nil)
+		local silent = Combos.chord_policy(chord_of({ chords = false }))
+		helpers.assert_eq(silent.choose("a", "b", 0), nil)
+	end)
+end
+
+local function copy_of(source, over)
+	local options = { entries = { { id = "a_b" } }, settings = { simultaneous_threshold_ms = 50, combo_symmetric = false },
+		is_action = function(action) return action == "copy" or action == "ctrl" end }
+	for name, value in pairs(over or {}) do options[name] = value end
+	return Combos.plan_chord_copy(source, options)
+end
+
+local function copy_cases(helpers)
+	helpers.it("refuses a copy it cannot plan, saying why", function()
+		says(helpers, function() copy_of(3) end, "exact source and declared copy catalogue required")
+		says(helpers, function() Combos.plan_chord_copy("", 3) end, "exact source and declared copy catalogue required")
+		says(helpers, function() copy_of("", { entries = 3 }) end, "exact source and declared copy catalogue required")
+		says(helpers, function() copy_of("", { is_action = 3 }) end, "native action admission required")
+		says(helpers, function() copy_of("", { is_chord_action = 3 }) end, "native chord admission must be a function")
+		says(helpers, function() copy_of("", { tap_section = "other" }) end, "copy source section must be explicitly declared")
+		says(helpers, function() copy_of("mod_combos = 3\n") end, "chord source has an occupied namespace")
+		says(helpers, function() copy_of("[mod_combos]\nenabled = 1\n") end, "chord source gate must be an exact boolean")
+		for _, entries in ipairs({ { 3 }, { { id = "" } }, { { id = "a_b" }, { id = "a_b" } } }) do
+			says(helpers, function() copy_of("", { entries = entries }) end, "unique copy pair required")
+		end
+		says(helpers, function() copy_of('[mod_combos.config.a_b]\ntap = "zz"\n') end,
+			"chord source contains an unadmitted action")
+	end)
+
+	helpers.it("copies the taps Linux keeps in their own section, with no hold", function()
+		local plan = copy_of('[shortcuts.key_combination_taps]\na_b = "copy"\n[mod_combos.config.a_b]\nhold = "ctrl"\n',
+			{ tap_section = Combos.TAP_SECTION })
+		helpers.assert_eq(plan.mod_combos_config.a_b, { tap = "copy", hold = "none", combo = "copy" })
+		helpers.assert_eq(plan.rows[1].value, "copy")
+	end)
+end
+
 --- @param helpers table The driver's test helpers.
 --- @param driver string "linux" or "macos".
 function M.register(helpers, driver)
@@ -179,6 +285,9 @@ function M.register(helpers, driver)
 		admission_cases(helpers)
 		pair_cases(helpers)
 		choice_cases(helpers)
+		message_cases(helpers)
+		chord_cases(helpers)
+		copy_cases(helpers)
 	end)
 end
 

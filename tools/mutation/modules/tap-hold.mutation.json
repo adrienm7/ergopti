@@ -441,6 +441,76 @@
 			"original": "keys[code] = nil",
 			"replacement": "do end",
 			"reason": "The table is new and each key of the user's is met once, so there is nothing to remove."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/migrate.lua",
+			"source": "return type(value) == \"string\" and value:match(\"^[%w_%-]+[%w_%-%.]*$\") ~= nil and not value:find(\"..\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern lets no path start with a dot, so a search for two dots from the second character finds the same ones."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/migrate.lua",
+			"source": "table.sort(steps, function(left, right) return left.from < right.from end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Each step's name holds its number, so two steps never compare equal."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_catalog.lua",
+			"source": "columns = columns + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The count of columns is only compared with zero."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_catalog.lua",
+			"source": "columns = columns + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count of columns is only compared with zero."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_catalog.lua",
+			"source": "if declared[entry.key] ~= nil then result[entry.id] = declared[entry.key] end",
+			"original": "declared[entry.key] ~= nil",
+			"replacement": "true",
+			"reason": "Assigning the missing delay assigns nil, which adds no entry."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"source": "local press_sequence = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Press numbers are only compared with one another, so where they start changes nothing."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"source": "and (chosen_sequence == nil or first_down.sequence < chosen_sequence) then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Every press has a number of its own, so two never compare equal."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"source": "press_sequence = press_sequence + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Press numbers are only compared with one another, so their step changes nothing."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"source": "elseif chosen.tap ~= M.NONE then effects[#effects + 1] = effect(\"tap\", state) end",
+			"original": "chosen.tap ~= M.NONE",
+			"replacement": "true",
+			"reason": "A pair is only listed with a tap or a hold, so one with no hold always has its tap."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"source": "down, taken, enabled, retirement, press_sequence = {}, {}, false, nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Press numbers are only compared with one another, so where they start again changes nothing."
 		}
 	]
 }
