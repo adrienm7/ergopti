@@ -1633,6 +1633,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-firmware.cjs"],
 			"repro": "npm run test:mutation-remap-firmware"
+		},
+		{
+			"id": "mutation-import-readers-bytes",
+			"ordinal": 1246,
+			"name": "UTF-8, UTF-16, Windows-1252 and archived exports are read as their tool wrote them.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-readers-bytes.cjs"],
+			"repro": "npm run test:mutation-import-readers-bytes"
 		}
 	]
 }
