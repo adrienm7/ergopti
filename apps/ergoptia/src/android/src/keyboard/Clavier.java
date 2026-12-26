@@ -345,6 +345,7 @@ public class Clavier
 		if (autofills != null) autofills.clear();
 		remember();
 		if (learnedWords.isDone()) learned().save();
+		clips.tidy();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
 		view.listening = false;
@@ -1438,6 +1439,7 @@ public class Clavier
 		}
 		view.stop();
 		closeList();
+		clips.tidy();
 		list = new ClipPage(this, clips, this, view.colors, view.getWidth());
 		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
 	}
