@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/utils_contract.lua
+--- _shared/tests/lua/metrics/typing/utils_contract.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Utilities Contract

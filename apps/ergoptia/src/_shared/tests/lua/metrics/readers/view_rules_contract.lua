@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/view_rules_contract.lua
+--- _shared/tests/lua/metrics/readers/view_rules_contract.lua
 
 --- ==============================================================================
 --- MODULE: Statistics View Rules Contract

@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/walker_world.lua
+--- _shared/tests/lua/metrics/typing/walker_world.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Walker Test World

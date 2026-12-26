@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/perf_rules_contract.lua
+--- _shared/tests/lua/metrics/readers/perf_rules_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hot-path Profiler Rules Contract

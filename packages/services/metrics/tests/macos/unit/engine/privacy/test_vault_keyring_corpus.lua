@@ -14,5 +14,5 @@ require("tests.lua.metrics.transfer.vault_file_edge_contract").register(helpers)
 require("tests.lua.metrics.transfer.vault_keeper_contract").register(helpers)
 require("tests.lua.metrics.transfer.vault_keyring_edge_contract").register(helpers)
 
-require("tests.lua.metrics.vault_transfer_contract").register(helpers,
+require("tests.lua.metrics.transfer.vault_transfer_contract").register(helpers,
 	{ aes = require("core.crypto.aes_cbc"), random = require("core.crypto.engine.random_source").bytes })

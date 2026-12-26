@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/finger_map_contract.lua
+--- _shared/tests/lua/metrics/typing/finger_map_contract.lua
 
 --- ==============================================================================
 --- MODULE: Finger Map Contract

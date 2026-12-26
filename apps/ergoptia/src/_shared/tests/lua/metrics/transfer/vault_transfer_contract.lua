@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/vault_transfer_contract.lua
+--- _shared/tests/lua/metrics/transfer/vault_transfer_contract.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Transfer Failures Contract

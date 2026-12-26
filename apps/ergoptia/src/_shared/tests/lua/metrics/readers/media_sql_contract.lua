@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/media_sql_contract.lua
+--- _shared/tests/lua/metrics/readers/media_sql_contract.lua
 
 --- ==============================================================================
 --- MODULE: Media Store SQL Contract

@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/transfer_ports_contract.lua
+--- _shared/tests/lua/metrics/transfer/transfer_ports_contract.lua
 
 --- ==============================================================================
 --- MODULE: Statistics Transfer Refusals Contract
@@ -61,14 +61,8 @@ local function ports_of(replies)
 end
 
 --- What a job answers, which it does once.
-local function outcome(start, ...)
-	local called, result, reason = 0, nil, nil
-	local args = { ... }
-	args[#args + 1] = function(value, why) called, result, reason = called + 1, value, why end
-	start((table.unpack or unpack)(args))
-	helpers.assert_eq(called, 1, "a job answers once")
-	return result, reason
-end
+local answer = require("tests.lua.metrics.transfer.outcome")
+local function outcome(start, ...) return answer(helpers, start, ...) end
 
 local function packed() return { true, DIGEST .. " 7\n" } end
 
@@ -142,7 +136,7 @@ local function opened_of(ports, seen)
 	return job, assert(job.open("in", "code"))
 end
 
---- The children of an import that goes well, the device unpacked as it travelled.
+--- The children of an import that goes well, the device unpacked as it traveled.
 local function imported(seen, device_text, names)
 	seen.written[DEVICE_JSON] = device_text
 	return { packed(), { true, names or (DEVICE .. "\n") }, { true, "added\n" } }

@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/system_events_contract.lua
+--- _shared/tests/lua/metrics/readers/system_events_contract.lua
 
 --- ==============================================================================
 --- MODULE: System Events Contract

@@ -97,7 +97,7 @@ function M.validate(canon)
 			end
 			-- Every string the canon holds is a colour.
 			if kind == "string" and not value:match("^#%x%x%x%x%x%x$") then
-				return nil, string.format("[%s].%s is not a #RRGGBB colour", section, key)
+				return nil, string.format("[%s].%s is not a #RRGGBB color", section, key)
 			end
 		end
 	end
@@ -108,7 +108,7 @@ function M.validate(canon)
 		return nil, "[edit].min_scale must be positive and no greater than [edit].max_scale"
 	end
 	if edit.simulation_period_s <= 0 or edit.simulation_swing_wpm > edit.simulation_center_wpm then
-		return nil, "[edit] simulation needs a positive period and a swing no wider than its centre"
+		return nil, "[edit] simulation needs a positive period and a swing no wider than its center"
 	end
 	local dock = canon.dock
 	if dock.gap_margin < 0 or dock.min_width <= 0 or dock.max_gap_fraction <= 0 or dock.max_gap_fraction > 1 then

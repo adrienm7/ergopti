@@ -1,7 +1,7 @@
---- _shared/tests/lua/metrics/studio_rules_contract.lua
+--- _shared/tests/lua/metrics/readers/studio_rules_contract.lua
 
 --- ==============================================================================
---- MODULE: Ergopti Studio Read Rules Contract
+--- MODULE: Saved N-gram Read Rules Contract
 --- DESCRIPTION:
 --- The refusals of the Studio's n-gram read: a malformed contract, counts no
 --- store can hold, a saved read out of its format, and when the store is read
@@ -58,7 +58,7 @@ local function contract_cases()
 		for index, contract in ipairs(broken) do
 			local ok, failure = load_over(contract)
 			helpers.assert_eq(ok, false, tostring(index))
-			helpers.assert_true(tostring(failure):find("the Ergopti Studio n-gram contract is malformed", 1, true) ~= nil,
+			helpers.assert_true(tostring(failure):find("n-gram contract is malformed", 1, true) ~= nil,
 				index .. " " .. tostring(failure))
 		end
 	end)
@@ -93,16 +93,16 @@ local function format_cases()
 	helpers.it("(metrics-studio) writes only one payload of the contract under a stamp", function()
 		local payload = payload_of()
 		for _, stamp in ipairs({ 5, "", "a\nb", "a\rb" }) do
-			fails("A saved Ergopti Studio read needs its store stamp.",
+			fails("read needs its store stamp.",
 				function() Studio.encode_snapshot(stamp, payload) end, true)
 		end
-		fails("A saved Ergopti Studio read is one payload of the contract.",
+		fails("read is one payload of the contract.",
 			function() Studio.encode_snapshot("1", {}) end, true)
 		local Json = require("core.text.engine.json")
 		local encode = Json.encode
 		for _, written in ipairs({ "[]", false }) do
 			Json.encode = function() return written or nil end
-			local ok, failure = pcall(fails, "A saved Ergopti Studio read is one JSON object.",
+			local ok, failure = pcall(fails, "read is one JSON object.",
 				function() Studio.encode_snapshot("1", payload) end, true)
 			Json.encode = encode
 			helpers.assert_true(ok, tostring(failure))
@@ -116,13 +116,13 @@ local function format_cases()
 		local function refused(message, value)
 			fails(message, function() Studio.decode_snapshot(value) end, true)
 		end
-		refused("The saved Ergopti Studio read is no text.", 5)
+		refused("read is no text.", 5)
 		for _, value in ipairs({ "", "\n{}", header, header .. body .. " ", header .. " " .. body, header:sub(1, -2) .. "\r\n" .. body,
 			Studio.SNAPSHOT.header .. "\n" .. body, "other 7\n" .. body }) do
-			refused("The saved Ergopti Studio read is not in its format.", value)
+			refused("read is not in its format.", value)
 		end
-		refused("The saved Ergopti Studio read is corrupt.", header .. "{nope}")
-		refused("The saved Ergopti Studio read is not of this schema or source.", header .. "{\"schema\":0}")
+		refused("read is corrupt.", header .. "{nope}")
+		refused("read is not of this schema or source.", header .. "{\"schema\":0}")
 	end)
 end
 
@@ -211,6 +211,17 @@ local function port_cases()
 	end)
 end
 
+--- The logged lines from « read » on: each opens with the product's name.
+local function unnamed(logged)
+	local lines = {}
+	for index, line in ipairs(logged) do
+		local copy = {}
+		for key, value in pairs(line) do copy[key] = type(value) == "string" and (value:gsub("^[Tt]he .- read ", "read ")) or value end
+		lines[index] = copy
+	end
+	return lines
+end
+
 --- A snapshot port over one file.
 local function file(seen, content, status)
 	return {
@@ -236,15 +247,15 @@ local function saved_cases()
 	helpers.it("(metrics-studio) saves the fresh read, or logs why it could not", function()
 		for name, case in pairs({
 			saved = { function() return true end, nil },
-			refused = { function() return false end, "The Ergopti Studio read could not be saved beside the keystats store." },
-			raised = { function() error("disk", 0) end, "The Ergopti Studio read could not be saved: %s", "disk" },
+			refused = { function() return false end, "read could not be saved beside the keystats store." },
+			raised = { function() error("disk", 0) end, "read could not be saved: %s", "disk" },
 		}) do
 			Studio.reset_cache()
 			local deps, seen, read = host()
 			deps.snapshot = file(seen, nil, "absent")
 			deps.snapshot.write = case[1]
 			helpers.assert_true(read().ok, name)
-			helpers.assert_eq(seen.logged, case[2] and { { "error", case[2], case[3] } } or {}, name)
+			helpers.assert_eq(unnamed(seen.logged), case[2] and { { "error", case[2], case[3] } } or {}, name)
 		end
 	end)
 
@@ -254,8 +265,8 @@ local function saved_cases()
 		deps.snapshot = file(seen, nil, "denied")
 		local answer = read()
 		helpers.assert_eq({ answer.ok, answer.saved }, { true, false })
-		helpers.assert_eq(seen.logged, { { "error", "The saved Ergopti Studio read is ignored: %s",
-			"the saved Ergopti Studio read cannot be read: /x/" .. Studio.SNAPSHOT.file } })
+		helpers.assert_eq(unnamed(seen.logged), { { "error", "read is ignored: %s",
+			"read cannot be read: /x/" .. Studio.SNAPSHOT.file } })
 		helpers.assert_eq(seen.saved[1][1], "/x/" .. Studio.SNAPSHOT.file)
 	end)
 end
@@ -265,7 +276,7 @@ end
 function M.register(test_helpers)
 	helpers = test_helpers
 	Studio = require(MODULE)
-	helpers.describe("Ergopti Studio read rules (metrics-studio)", function()
+	helpers.describe("read rules (metrics-studio)", function()
 		contract_cases()
 		count_cases()
 		format_cases()

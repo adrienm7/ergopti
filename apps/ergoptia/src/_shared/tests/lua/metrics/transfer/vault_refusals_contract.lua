@@ -1,9 +1,9 @@
---- _shared/tests/lua/metrics/vault_refusals_contract.lua
+--- _shared/tests/lua/metrics/transfer/vault_refusals_contract.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Commands Refusals Contract
 --- DESCRIPTION:
---- Every way a vault row of the metrics menu can fail or be cancelled, over a
+--- Every way a vault row of the metrics menu can fail or be canceled, over a
 --- scripted keyring: the sentence shown, the reason logged, and nothing run.
 --- vault_commands_contract.lua plays the flows over a real keyring.
 --- ==============================================================================

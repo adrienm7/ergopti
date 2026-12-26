@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/transfer_service_contract.lua
+--- _shared/tests/lua/metrics/transfer/transfer_service_contract.lua
 
 --- ==============================================================================
 --- MODULE: Statistics Transfer Service Contract

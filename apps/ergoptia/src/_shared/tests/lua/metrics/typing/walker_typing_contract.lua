@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/walker_typing_contract.lua
+--- _shared/tests/lua/metrics/typing/walker_typing_contract.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Walker Typing Contract
@@ -10,7 +10,7 @@
 
 local M = {}
 
-local World = require("tests.lua.metrics.walker_world")
+local World = require("tests.lua.metrics.typing.walker_world")
 
 -- Set by register().
 local helpers

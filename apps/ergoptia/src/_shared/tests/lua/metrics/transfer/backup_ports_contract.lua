@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/backup_ports_contract.lua
+--- _shared/tests/lua/metrics/transfer/backup_ports_contract.lua
 
 --- ==============================================================================
 --- MODULE: Statistics Backup Decisions Contract
