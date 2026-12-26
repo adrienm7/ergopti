@@ -35,6 +35,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/lifecycle_fixture.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
+		Names["unit/keyboard/engine/keys/key_file_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
@@ -1008,6 +1009,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_hold_picker_options.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row_window.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_capslock.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_history.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_loader.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_lone_tap.ahk"] := true
@@ -1693,6 +1695,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_fixture.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/key_file_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
@@ -2666,6 +2669,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_hold_picker_options.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_capslock.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_history.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_lone_tap.ahk
