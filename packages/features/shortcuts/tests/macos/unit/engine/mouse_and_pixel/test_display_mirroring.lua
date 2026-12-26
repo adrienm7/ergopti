@@ -90,7 +90,9 @@ helpers.describe("display mirroring outcomes", function()
 			helpers.assert_eq(fx.subject.has_pending_mouse_action(), false)
 		end)
 	end)
+end)
 
+helpers.describe("display mirroring outcomes, part 2", function()
 	helpers.it("reads an exit that raises when probed as not proven", function()
 		F.with_mouse(function(fx)
 			fx.subject.toggle_display_mirror()
@@ -160,7 +162,9 @@ helpers.describe("display mirroring outcomes", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("display mirroring outcomes, part 3", function()
 	helpers.it("logs a completion that raises instead of losing it", function()
 		F.with_mouse(function(fx)
 			package.loaded["core.logger.engine.logger"].success = function() error("sink down") end
@@ -252,7 +256,9 @@ helpers.describe("display mirroring refusals", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("display mirroring refusals, part 2", function()
 	for _, case in ipairs({
 		{ name = "answers false", value = false, detail = "false" },
 		{ name = "answers a truthy non-boolean", value = 1, detail = "1" },

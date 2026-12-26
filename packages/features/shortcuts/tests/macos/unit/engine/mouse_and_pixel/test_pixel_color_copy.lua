@@ -89,7 +89,9 @@ helpers.describe("pixel color copy", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("pixel color copy, part 2", function()
 	for _, case in ipairs({
 		{ name = "a raising read", position = "throw" },
 		{ name = "no position", position = false },

@@ -42,13 +42,8 @@ local function build_task(label, executable, callback, args)
 	return task
 end
 
-local function load_subject()
-	local fx = {
-		logs = {}, tags = {}, notifications = {}, tasks = {}, offers = {}, settles = {},
-		created = {}, removed = {}, permissions = {}, clipboard = {},
-		python = "/opt/native/python3", permission = true, outcome = "copied",
-		position = { x = 10.7, y = 20.2 }, write_result = true,
-	}
+--- Publishes the logger, notification, translation and file doubles.
+local function install_services(fx)
 	local logger = {}
 	for _, level in ipairs(LOG_LEVELS) do
 		logger[level] = function(tag, format, ...)
@@ -87,6 +82,10 @@ local function load_subject()
 			return { mode = "file" }, "ok"
 		end,
 	}
+end
+
+--- Publishes the task, capture verdict and interpreter doubles.
+local function install_capture_ports(fx)
 	package.loaded["core.process.adapters.task_lifecycle"] = {
 		native = function(label, executable, callback, args)
 			local task = build_task(label, executable, callback, args)
@@ -126,6 +125,10 @@ local function load_subject()
 	package.loaded["ai.ui.python_runtime_offer"] = {
 		offer = function(state) fx.offers[#fx.offers + 1] = state end,
 	}
+end
+
+--- Publishes the native pointer and clipboard surface.
+local function install_native(fx)
 	_G.hs = {
 		mouse = {
 			absolutePosition = function()
@@ -140,8 +143,10 @@ local function load_subject()
 			end,
 		},
 	}
-	fx.subject = require("shortcuts.engine.actions.system_pixel")
+end
 
+--- Adds the log questions the scenarios ask.
+local function add_log_queries(fx)
 	--- Tells whether one line of this level contains every fragment.
 	function fx.logged(level, ...)
 		return fx.count(level, ...) > 0
@@ -161,7 +166,20 @@ local function load_subject()
 		end
 		return total
 	end
+end
 
+local function load_subject()
+	local fx = {
+		logs = {}, tags = {}, notifications = {}, tasks = {}, offers = {}, settles = {},
+		created = {}, removed = {}, permissions = {}, clipboard = {},
+		python = "/opt/native/python3", permission = true, outcome = "copied",
+		position = { x = 10.7, y = 20.2 }, write_result = true,
+	}
+	install_services(fx)
+	install_capture_ports(fx)
+	install_native(fx)
+	fx.subject = require("shortcuts.engine.actions.system_pixel")
+	add_log_queries(fx)
 	return fx
 end
 

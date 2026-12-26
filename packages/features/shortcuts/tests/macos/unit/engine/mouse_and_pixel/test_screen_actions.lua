@@ -55,7 +55,9 @@ helpers.describe("mouse teleport", function()
 			helpers.assert_true(fx.logged("info", "single screen"))
 		end)
 	end)
+end)
 
+helpers.describe("mouse teleport, part 2", function()
 	for _, case in ipairs({
 		{ name = "no current screen", log = { "warn", "could not determine current screen" },
 			setup = function(fx) fx.current = nil end },

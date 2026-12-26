@@ -151,7 +151,9 @@ helpers.describe("spotlight rollback keeps what it could not release", function(
 			end)
 		end)
 	end
+end)
 
+helpers.describe("spotlight rollback keeps what it could not release, part 2", function()
 	for _, case in ipairs({
 		{ name = "a refused delete of a hidden canvas", log = "retained spotlight canvas",
 			setup = function(canvas) canvas.delete_result, canvas.showing = false, false end },
@@ -247,7 +249,9 @@ helpers.describe("spotlight timers", function()
 			helpers.assert_eq(fx.subject.pause_mouse_actions(), true)
 		end)
 	end)
+end)
 
+helpers.describe("spotlight timers, part 2", function()
 	helpers.it("cannot settle a pause taken while a timer is being created", function()
 		F.with_mouse(function(fx)
 			local nested

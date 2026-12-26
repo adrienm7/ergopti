@@ -16,6 +16,11 @@ local function arm(fx)
 	fx.timers[1].callback()
 end
 
+--- Pauses once from inside a native boundary and records the nested verdict.
+local function pauser(fx, seen)
+	return function() seen.pause = fx.subject.pause_mouse_actions() end
+end
+
 helpers.describe("spotlight move watcher", function()
 	for _, case in ipairs({
 		{ name = "cannot be built", answer = function() error("tap refused") end },
@@ -79,7 +84,9 @@ helpers.describe("spotlight move watcher", function()
 			helpers.assert_eq(fx.subject.has_pending_mouse_action(), true)
 		end)
 	end)
+end)
 
+helpers.describe("spotlight move watcher, part 2", function()
 	for _, case in ipairs({
 		{ name = "a stop answering false", log = "retained the exact spotlight eventtap",
 			detail = "eventtap — false.",
@@ -109,11 +116,6 @@ helpers.describe("spotlight move watcher", function()
 end)
 
 helpers.describe("pause landing inside a spotlight native call", function()
-	--- Pauses once from inside a native boundary and records the nested verdict.
-	local function pauser(fx, seen)
-		return function() seen.pause = fx.subject.pause_mouse_actions() end
-	end
-
 	helpers.it("draws nothing when it lands while the cursor is read", function()
 		F.with_mouse(function(fx)
 			local seen = {}
@@ -178,7 +180,9 @@ helpers.describe("pause landing inside a spotlight native call", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("pause landing inside a spotlight native call, part 2", function()
 	for _, case in ipairs({
 		{ name = "a watcher that fails to build", fail = true },
 		{ name = "a built watcher", fail = false },
@@ -246,7 +250,9 @@ helpers.describe("pause landing inside a spotlight native call", function()
 			helpers.assert_eq(fx.subject.has_pending_mouse_action(), false)
 		end)
 	end)
+end)
 
+helpers.describe("pause landing inside a spotlight native call, part 3", function()
 	helpers.it("deletes each canvas once when a pause lands inside a delete", function()
 		F.with_mouse(function(fx)
 			helpers.assert_eq(fx.subject.spotlight_mouse(), true)

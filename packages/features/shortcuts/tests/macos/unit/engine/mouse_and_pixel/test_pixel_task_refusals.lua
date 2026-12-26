@@ -160,7 +160,9 @@ helpers.describe("capture task start refusals", function()
 			end)
 		end
 	end
+end)
 
+helpers.describe("capture task start refusals, part 2", function()
 	helpers.it("rolls back a start a resume crossed", function()
 		F.with_pixel(function(fx)
 			on_first_task(fx, function(task)
@@ -252,7 +254,9 @@ helpers.describe("pause, stop and resume of a running capture", function()
 			helpers.assert_eq(fx.subject.is_pixel_actions_paused(), false)
 		end)
 	end)
+end)
 
+helpers.describe("pause, stop and resume of a running capture, part 2", function()
 	helpers.it("resume succeeds when it can end the capture at once", function()
 		F.with_pixel(function(fx)
 			fx.subject.copy_pixel_color()
@@ -319,7 +323,9 @@ helpers.describe("pause, stop and resume of a running capture", function()
 			helpers.assert_eq(fx.subject.resume_pixel_actions(), true)
 		end)
 	end)
+end)
 
+helpers.describe("pause, stop and resume of a running capture, part 3", function()
 	helpers.it("settles a pause taken while the cursor is read", function()
 		F.with_pixel(function(fx)
 			local nested

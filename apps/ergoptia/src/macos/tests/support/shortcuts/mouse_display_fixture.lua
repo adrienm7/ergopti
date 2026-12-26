@@ -149,20 +149,8 @@ local function build_process(fx, executable, args, callback)
 	return handle
 end
 
---- Publishes the doubles of one scenario and loads the real module over them.
-local function load_subject()
-	local fx = {
-		logs = {}, tags = {}, notifications = {}, spoken = {}, canvases = {}, taps = {}, timers = {},
-		processes = {}, strokes = {}, moves = {}, offers = {}, locks = 0,
-		python = "/opt/native/python3", stroke_result = true, move_result = true,
-		lock_result = nil, cursor = { x = 250.5, y = 320.25 },
-	}
-	fx.screens = {
-		M.screen(7, { x = 0, y = 0, w = 1001, h = 801 }, "Built-in"),
-		M.screen(9, { x = 1001, y = -100, w = 1921, h = 1081 }, "Desk"),
-	}
-	fx.current = fx.screens[1]
-
+--- Publishes the recording doubles of every module the subject requires.
+local function install_ports(fx)
 	package.loaded["core.logger.engine.logger"] = recording_logger(fx.logs, fx.tags)
 	package.loaded["core.ui.engine.notifications"] = {
 		notify = function(message, _, level)
@@ -210,6 +198,10 @@ local function load_subject()
 			return tap
 		end,
 	}
+end
+
+--- Publishes the native screen, pointer, canvas and eventtap surface.
+local function install_native(fx)
 	_G.hs = {
 		mouse = {
 			getCurrentScreen = function()
@@ -243,8 +235,10 @@ local function load_subject()
 		},
 		eventtap = { event = { types = { mouseMoved = 5 } } },
 	}
-	fx.subject = require("shortcuts.engine.actions.system_mouse")
+end
 
+--- Adds the log question the scenarios ask.
+local function add_log_queries(fx)
 	--- Tells whether one line of this level contains every fragment.
 	function fx.logged(level, ...)
 		for _, line in ipairs(fx.logs) do
@@ -258,7 +252,26 @@ local function load_subject()
 		end
 		return false
 	end
+end
 
+--- Publishes the doubles of one scenario and loads the real module over them.
+local function load_subject()
+	local fx = {
+		logs = {}, tags = {}, notifications = {}, spoken = {}, canvases = {}, taps = {}, timers = {},
+		processes = {}, strokes = {}, moves = {}, offers = {}, locks = 0,
+		python = "/opt/native/python3", stroke_result = true, move_result = true,
+		lock_result = nil, cursor = { x = 250.5, y = 320.25 },
+	}
+	fx.screens = {
+		M.screen(7, { x = 0, y = 0, w = 1001, h = 801 }, "Built-in"),
+		M.screen(9, { x = 1001, y = -100, w = 1921, h = 1081 }, "Desk"),
+	}
+	fx.current = fx.screens[1]
+
+	install_ports(fx)
+	install_native(fx)
+	fx.subject = require("shortcuts.engine.actions.system_mouse")
+	add_log_queries(fx)
 	return fx
 end
 
