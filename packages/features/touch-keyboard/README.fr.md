@@ -26,13 +26,17 @@ n’est téléchargé ni modifié sur le téléphone.
 
 ## Données
 
-<!-- translates: dd99ee87d884 -->
+<!-- translates: ec6751e5e34f -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
 - `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les
   autres mots qui le trouvent, sans accents ni majuscules.
 - `emoji/license.txt` : la licence des deux, que chaque application emporte.
+- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).
+  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.
+- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les
+  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
 
 ## Tests
 
@@ -48,7 +52,9 @@ Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
 
 ## Comment ajouter…
 
-<!-- translates: 594366f68d62 -->
+<!-- translates: c8ba229a492a -->
 
 - Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de
   l’application Android, puis le lancer. Il écrit les deux fichiers.
+- Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la
+  construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite.

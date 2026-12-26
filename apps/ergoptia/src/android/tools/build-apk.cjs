@@ -32,6 +32,7 @@ const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
+const { javaClass } = require('./make-data.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -40,6 +41,10 @@ const SOURCES = path.join('src', 'keyboard');
 const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 'engine');
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
+/** What the phone keyboards share, as the constants of one Java class. */
+const DATA = ['shapes'].map((name) =>
+	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', `${name}.json`)
+);
 const PLATFORM =
 	process.env.ANDROID_JAR || path.join(UBUNTU_SDK, 'platforms', 'android-23', 'android.jar');
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
@@ -192,13 +197,14 @@ function main() {
 		// The recent Android, since the packaged platform does not know the attributes added after it.
 		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc']
 	]);
-	const sources = [path.join(ANDROID, SOURCES), ENGINE].flatMap((folder) =>
-		fs.readdirSync(folder).map((file) => path.join(folder, file))
+	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), javaClass(DATA));
+	const sources = [path.join(ANDROID, SOURCES), path.join(OUT, 'gen', 'keyboard'), ENGINE].flatMap(
+		(folder) => fs.readdirSync(folder).map((file) => path.join(folder, file))
 	);
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
-		...['out/gen/keyboard/R.java', ...sources]
+		...sources
 	]);
 	run('dalvik-exchange', [
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']

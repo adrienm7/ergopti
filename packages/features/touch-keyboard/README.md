@@ -24,6 +24,10 @@ downloaded or changed on the phone.
 - `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then
   the other words that find it, without accents nor capitals.
 - `emoji/license.txt`: the license of both, which each application carries.
+- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs
+  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.
+- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows
+  and centers, and what fills the row of digits.
 
 ## Tests
 
@@ -39,3 +43,5 @@ It holds the files to each other and to the catalogs they name.
 
 - The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android
   application, then run it. It writes both files.
+- A choice in a list: add its `id` and its `name` in the JSON file; Android finds both at the next build. An id is
+  stored on the phones, so it never changes afterwards.
