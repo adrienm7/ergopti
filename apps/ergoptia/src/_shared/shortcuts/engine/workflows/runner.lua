@@ -105,6 +105,8 @@ function M.new(ports)
 				end)
 			end
 			if ports.on_step then ports.on_step(state.workflow, effect) end
+			-- The listener may have stopped the run: its step must not be performed.
+			if state.token ~= token or running[state.workflow.id] ~= state then break end
 			ports.perform(effect, function(result)
 				if state.token ~= token or running[state.workflow.id] ~= state then return end
 				state.token = state.token + 1
