@@ -30,14 +30,14 @@
 <PageTitle kicker={t('products.app')} title={t('phone.heading')} lead={t('phone.lead')} />
 <AppPages />
 
-<div class="wrap opening">
+<article class="wrap opening">
 	{#if data.status}<p class="note">{t('download.status', { status: data.status })}</p>{/if}
 	<p class="actions">
 		<a class="button" href="#install">{t('phone.install.kicker')}</a>
 		<a class="more" {...link(ROUTES.phoneHelp)}>{t('phone.help.name')}</a>
 	</p>
 	<PhonePictures pictures={show('star')} />
-</div>
+</article>
 
 <Section
 	id="layouts"
@@ -102,7 +102,7 @@
 	title={t('phone.privacy.title')}
 	lead={t('phone.privacy.lead')}
 >
-	<div class="column">
+	<article class="column">
 		<h3>{t('phone.privacy.kept.title')}</h3>
 		<ul>
 			{#each KEPT as id (id)}<li>{t(`phone.privacy.kept.${id}`)}</li>{/each}
@@ -120,7 +120,7 @@
 				<a class="more" {...link(ROUTES.privacy)}>{t('app.privacy.link')}</a>
 			</p>
 		{/if}
-	</div>
+	</article>
 </Section>
 
 <Section
