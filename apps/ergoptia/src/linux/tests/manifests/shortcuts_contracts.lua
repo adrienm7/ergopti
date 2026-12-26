@@ -25,6 +25,7 @@ return {
 	"tests.unit.shortcuts.keyboard.test_tap_keys_claims",
 	"tests.unit.shortcuts.keyboard.test_tap_keys_custody",
 	"tests.unit.shortcuts.keyboard.test_tap_keys_sources",
+	"tests.unit.shortcuts.lifecycle.test_keep_awake_child_programs",
 	"tests.unit.shortcuts.lifecycle.test_keep_awake_mode",
 	"tests.unit.shortcuts.lifecycle.test_personal_source_refusals",
 	"tests.unit.shortcuts.lifecycle.test_scope_native_refusals",
