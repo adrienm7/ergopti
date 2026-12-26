@@ -23,19 +23,22 @@ local RUNNER = "shortcuts.engine.workflows.runner"
 local SHIM = "core.logger.engine.shim"
 
 --- A runner module whose log lines are recorded.
---- @return table Runner, table lines "level: text"
+--- @return table Runner, table lines "level: text", table tags
 local function load_runner()
-	local lines = {}
+	local lines, tags = {}, {}
 	local logger = {}
 	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error" }) do
-		logger[level] = function(_, format, ...) lines[#lines + 1] = level .. ": " .. format:format(...) end
+		logger[level] = function(tag, format, ...)
+			tags[#tags + 1] = tag
+			lines[#lines + 1] = level .. ": " .. format:format(...)
+		end
 	end
 	local saved_runner, saved_shim = package.loaded[RUNNER], package.loaded[SHIM]
 	package.loaded[RUNNER], package.loaded[SHIM] = nil, logger
 	local ok, Runner = pcall(require, RUNNER)
 	package.loaded[RUNNER], package.loaded[SHIM] = saved_runner, saved_shim
 	assert(ok, Runner)
-	return Runner, lines
+	return Runner, lines, tags
 end
 
 --- Builds a runner over recording ports.
@@ -43,8 +46,9 @@ end
 --- @param overrides table|nil Port replacements; false removes a port.
 --- @return table runner, table world
 local function harness(catalogue, overrides)
-	local Runner, lines = load_runner()
-	local world = { timers = {}, effects = {}, pending = {}, cancelled = {}, ends = {}, lines = lines }
+	local Runner, lines, tags = load_runner()
+	local world = { timers = {}, effects = {}, pending = {}, cancelled = {}, ends = {}, lines = lines,
+		tags = tags }
 	local ports = {
 		catalogue = catalogue,
 		timeouts = { step_timeout_ms = 10, screen_step_timeout_ms = 20, shell_timeout_ms = 30,
@@ -210,6 +214,53 @@ local function register_late(helpers, catalogue)
 	end)
 end
 
+--- Registers the checks of answers given while the runner is still working.
+--- @param helpers table Driver test API.
+--- @param catalogue table
+local function register_reentrant(helpers, catalogue)
+	helpers.it("workflows: a cancel that answers at once never overrides the deadline or the abort", function()
+		for _, stop in ipairs({ { how = "timeout", op = "failed" }, { how = "abort", op = "aborted" } }) do
+			for _, ok in ipairs({ true, false }) do
+				local world, runner
+				runner, world = harness(catalogue, { cancel = function() world.pending[1]({ ok = ok }) end })
+				runner.start(workflow("wf_a", { notify("a"), notify("never") }))
+				if stop.how == "timeout" then world.timers[1].fn() else runner.abort("wf_a") end
+				local row = stop.how .. " " .. tostring(ok)
+				helpers.assert_eq(#world.effects, 1, row)
+				helpers.assert_eq(#world.ends, 1, row)
+				helpers.assert_eq(world.ends[1].outcome.op, stop.op, row)
+				helpers.assert_eq(world.ends[1].outcome.reason, stop.how == "timeout" and "timeout" or "aborted", row)
+			end
+		end
+	end)
+
+	helpers.it("workflows: an adapter that answers one effect twice is heard once", function()
+		local runner, world = harness(catalogue, { perform = function(_, done)
+			done({ ok = true })
+			done({ ok = false })
+		end })
+		runner.start(workflow("wf_a", { notify() }))
+		helpers.assert_eq(#world.ends, 1)
+		helpers.assert_eq(world.ends[1].outcome.op, "done")
+	end)
+
+	helpers.it("workflows: a released deadline is not released again by a step without one", function()
+		local runner, world = harness(catalogue)
+		runner.start(workflow("wf_a", { notify(), { kind = "run_action", action = catalogue.workflow_action,
+			parameter = "wf_b" } }))
+		world.pending[1]({ ok = true })
+		world.pending[2]({ ok = true })
+		helpers.assert_eq(#world.ends, 1)
+		helpers.assert_eq(world.timers[1].cancels, 1)
+	end)
+
+	helpers.it("workflows: the runner logs under the workflows tag", function()
+		local runner, world = harness(catalogue)
+		runner.start(workflow("wf_a", { notify() }))
+		helpers.assert_eq(world.tags, { "workflows" })
+	end)
+end
+
 --- Registers the trampoline, abort and port checks.
 --- @param helpers table Driver test API.
 --- @param catalogue table
@@ -311,6 +362,7 @@ function M.register(helpers, shared_path)
 	helpers.describe("workflows: runner edges", function()
 		register_log(helpers, catalogue)
 		register_late(helpers, catalogue)
+		register_reentrant(helpers, catalogue)
 		register_control(helpers, catalogue)
 		register_ports(helpers, catalogue)
 	end)

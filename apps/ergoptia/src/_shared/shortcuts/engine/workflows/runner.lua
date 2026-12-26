@@ -97,8 +97,9 @@ function M.new(ports)
 				state.cancel_timer = ports.after(effect.deadline_ms, function()
 					if state.token ~= token or running[state.workflow.id] ~= state then return end
 					state.cancel_timer = nil
-					if ports.cancel then ports.cancel(effect) end
+					-- Spent before the cancel: a port that answers while it stops is late.
 					state.token = state.token + 1
+					if ports.cancel then ports.cancel(effect) end
 					state.run.complete({ ok = false, reason = "timeout" })
 					drive(state)
 				end)
