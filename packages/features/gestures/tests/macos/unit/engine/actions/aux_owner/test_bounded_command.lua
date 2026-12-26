@@ -48,6 +48,14 @@ helpers.describe("a bounded command collects its output", function()
 		helpers.assert_eq(world.owner.has_pending(), false)
 	end)
 
+	it("keeps every word, whatever it says", function(world)
+		local process, results = running(world, 100)
+		local words = { "nil", " ", "false", "\0", "mutated", "\n" }
+		for _, word in ipairs(words) do process.call.chunk(nil, word, word) end
+		process.finish(0, "", "")
+		helpers.assert_eq({ results[1][1].stdout, results[1][1].stderr }, { table.concat(words), table.concat(words) })
+	end)
+
 	it("accepts exactly the bound and stops at one byte more", function(world)
 		local process, results = running(world, 6)
 		helpers.assert_eq(process.call.chunk(nil, "123", "456"), true)
