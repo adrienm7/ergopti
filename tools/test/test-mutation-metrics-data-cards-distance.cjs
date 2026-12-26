@@ -1,0 +1,190 @@
+// tools/test/test-mutation-metrics-data-cards-distance.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Typing Metrics Finger Distance Card
+ * DESCRIPTION:
+ * Feeds key counts to the real page and reads the distance the fingers
+ * traveled, the balance of the hands, the finger table and the word count.
+ * The expected distances come from the key positions, in key units of
+ * 19,05 mm, worked out by hand.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { typingPage, item, words } = require('./support/metrics-data-page.cjs');
+
+let passed = 0;
+let failed = 0;
+
+function test(name, callback) {
+	try {
+		callback();
+		passed++;
+		console.log(`ok ${name}`);
+	} catch (error) {
+		failed++;
+		console.error(`FAIL ${name}: ${error.message}`);
+	}
+}
+
+// Left middle finger: e, x and its home d. Right index: u. Its home j.
+const KEYS = { 14: item(100000), 7: item(50000), 2: item(30000), 32: item(60000) };
+const PAIRS = { ex: item(20000), de: item(10000), ea: item(999), exa: item(5000) };
+
+function shown(history = { kc: KEYS, bg: PAIRS }, missing = []) {
+	const page = typingPage();
+	for (const id of missing) page.page.elements.delete(id);
+	page.publish({ '2026-09-02': { a: { chars: 1 } } }, { historical: history, today: {} });
+	return page;
+}
+
+const t = (page, key) => page.context._t(['ui_typing', key].join('.'));
+const rows = (page) => page.rows('dist_fingers_container');
+const fingers = (page) => rows(page).map((row) => row[0]);
+const heads = (page) =>
+	[...page.html('dist_fingers_container').matchAll(/<th ([^>]*)>([\s\S]*?)<\/th>/g)].map(
+		(match) => ({
+			sort: /aria-sort="(\w+)"/.exec(match[1])?.[1],
+			align: /text-align:(\w+)/.exec(match[1])[1],
+			title: words(match[2].replace(/<\/?button[^>]*>/g, '')),
+			click: /onclick="([^"]+)"/.exec(match[2])[1]
+		})
+	);
+const click = (page, column) => page.run(heads(page)[column].click);
+
+test('the distance adds each trip from home and each move between keys of a finger', () => {
+	const page = shown();
+	// e: 90 000 starts and 80 000 ends of 0,762 u; x: 30 000 and 50 000 of 0,877 u;
+	// e to x 20 000 of 1,462 u, d to e 10 000 of 0,762 u: 4,5062 km. u: 1,7423 km.
+	assert.equal(page.text('dist_val'), '6,249 km');
+	assert.ok(page.html('dist_val').includes('<span class="stat-unit">km</span>'));
+	assert.ok(page.html('dist_val').includes(page.run('FINGER_DISTANCE_TOOLTIP_HTML')));
+	assert.equal(page.text('dist_top_finger'), 'Majeur gauche : 4,51 km');
+	assert.equal(page.text('dist_hand_balance'), '75,0 % / 25,0 %');
+	assert.deepEqual(rows(page), [
+		['Majeur', 'G', '75,0 %', '4,5062 km'],
+		['Index', 'D', '25,0 %', '1,7423 km']
+	]);
+	assert.equal(page.element('dist_loading').style.display, 'none');
+	assert.equal(page.element('dist_details').style.display, 'flex');
+});
+
+test('each finger draws a bar against the busiest, in the color of its hand', () => {
+	const html = shown().html('dist_fingers_container');
+	const bars = [...html.matchAll(/<div style="width:(\d+)%;background:([^"]+)">/g)];
+	assert.deepEqual(
+		bars.map((bar) => [bar[1], bar[2]]),
+		[
+			['100', 'var(--subject-mark)'],
+			['33', 'var(--subject-second)']
+		]
+	);
+	assert.match(
+		html,
+		/<div class="bar-line"><div class="bar-track"><div [^>]*><\/div><\/div><span style="">75,0\s%<\/span><\/div>/
+	);
+});
+
+test('more pairs than keystrokes never make a trip from home negative', () => {
+	const page = shown({ kc: { 14: item(1000), 7: item(1000) }, bg: { ex: item(500000) } });
+	// 500 000 moves of 1,462 u, then one start at e and one end at x, 1 000 each.
+	assert.equal(page.text('dist_val'), '13,952 km');
+});
+
+test('keys without a finger or a count and pairs without a key change nothing', () => {
+	const kc = { ...KEYS, 999: item(7000), 8: {}, 3: item(0) };
+	const bg = { ...PAIRS, 'e€': item(5000), '€e': item(5000), eu: {}, ue: item(9000) };
+	const page = shown({ kc, bg });
+	assert.equal(page.text('dist_val'), '6,249 km');
+	assert.equal(rows(page).length, 2);
+});
+
+test('a finger resting on its home key shows in the balance and not in the table', () => {
+	const page = shown({ kc: { 38: item(10) }, bg: {} });
+	assert.equal(page.text('dist_val'), '0 km');
+	assert.equal(page.text('dist_hand_balance'), '0,0 % / 100,0 %');
+	assert.deepEqual(rows(page), [[t(page, 'no_data')]]);
+	assert.match(page.html('dist_fingers_container'), /<td colspan="4" class="table-none">/);
+	assert.equal(page.html('dist_top_finger'), '');
+});
+
+test('without any key the balance is a dash', () => {
+	const page = shown({ bg: {} });
+	assert.equal(page.text('dist_hand_balance'), '—');
+	assert.equal(page.text('dist_val'), '0 km');
+	page.state.data = {};
+	page.context.render_distance_kpi();
+	assert.equal(page.text('dist_val'), '0 km');
+});
+
+const THREE = { 14: item(100000), 32: item(400000), 12: item(10000) };
+
+test('the titles are those of the language and start on the longest distance', () => {
+	const page = shown({ kc: THREE, bg: {} });
+	assert.deepEqual(
+		heads(page).map((head) => [head.title, head.align, head.sort]),
+		[
+			[`${t(page, 'sfb_table_finger')} ↕`, 'start', undefined],
+			[`${t(page, 'sfb_table_hand')} ↕`, 'center', undefined],
+			[`${t(page, 'page_load')} ↕`, 'start', undefined],
+			[`${t(page, 'unit_km')} ↓`, 'end', 'descending']
+		]
+	);
+	assert.deepEqual(fingers(page), ['Index', 'Majeur', 'Auriculaire']);
+});
+
+test('each title sorts its column, a second press reverses it', () => {
+	const page = shown({ kc: THREE, bg: {} });
+	click(page, 3);
+	assert.deepEqual(fingers(page), ['Auriculaire', 'Majeur', 'Index']);
+	click(page, 0);
+	assert.deepEqual(fingers(page), ['Auriculaire', 'Index', 'Majeur']);
+	click(page, 0);
+	assert.deepEqual(fingers(page), ['Majeur', 'Index', 'Auriculaire']);
+	click(page, 1);
+	assert.equal(rows(page)[0][1], 'D', 'hands start from the first letter');
+	click(page, 2);
+	assert.deepEqual(fingers(page), ['Auriculaire', 'Majeur', 'Index']);
+	click(page, 3);
+	assert.deepEqual(fingers(page), ['Index', 'Majeur', 'Auriculaire'], 'distance starts longest');
+});
+
+test('a page without one of the distance parts still draws the others', () => {
+	for (const id of [
+		'dist_loading',
+		'dist_details',
+		'dist_val',
+		'dist_hand_balance',
+		'dist_top_finger',
+		'dist_fingers_container'
+	]) {
+		const page = shown(undefined, [id]);
+		if (id !== 'dist_val') assert.equal(page.text('dist_val'), '6,249 km', id);
+		if (id !== 'dist_hand_balance') assert.equal(page.text('dist_hand_balance'), '75,0 % / 25,0 %');
+	}
+});
+
+test('the speed card states how many words were typed, corrected ones included', () => {
+	const page = shown({ w: { mot: item(5, { e: 1 }), autre: item(2000) } });
+	assert.equal(page.text('wpm_words_sub'), `2 006 ${t(page, 'unit_words_typed')}`);
+	assert.ok(page.html('wpm_words_sub').includes('data-figure-of="same: #lexical_total"'));
+});
+
+test('without any word the line is emptied', () => {
+	const page = shown({ w: { mot: item(1) } });
+	page.state.data.w = { vide: {} };
+	page.context.render_avg_words_kpi();
+	assert.equal(page.html('wpm_words_sub'), '');
+	page.element('wpm_words_sub').innerHTML = 'old';
+	delete page.state.data.w;
+	page.context.render_avg_words_kpi();
+	assert.equal(page.html('wpm_words_sub'), '');
+	page.page.elements.delete('wpm_words_sub');
+	assert.doesNotThrow(() => page.context.render_avg_words_kpi());
+});
+
+console.log(`typing metrics finger distance card: ${passed} passed, ${failed} failed`);
+process.exitCode = failed ? 1 : 0;
