@@ -37,5 +37,6 @@ return {
 	"tests.unit.shortcuts.sequences.test_sequence_engine",
 	"tests.unit.shortcuts.sequences.test_sequence_grammar",
 	"tests.unit.shortcuts.sequences.test_sequence_release_owner",
+	"tests.unit.shortcuts.sequences.test_sequence_session_effects",
 	"tests.unit.shortcuts.sequences.test_sequences_adapter_keys",
 }
