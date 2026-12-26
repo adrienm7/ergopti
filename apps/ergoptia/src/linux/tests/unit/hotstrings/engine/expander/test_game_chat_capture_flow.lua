@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
+local Logs = require("tests.support.hotstrings.log_recorder")
 local Vision = require("layouts.engine.emulation.game_chat_vision")
 local Capture = require("hotstrings.engine.expander.game_chat_capture")
 
@@ -247,20 +248,13 @@ end)
 
 helpers.describe("what a chat capture leaves in the log (linux-chat-capture-log)", function()
 	local function logged(change, body)
-		local logs = {}
-		local logger = helpers.make_logger_stub()
-		for _, level in ipairs({ "warn", "error" }) do
-			logger[level] = function(source, format, ...)
-				logs[#logs + 1] = level .. " " .. source .. " " .. format:format(...)
-			end
-		end
-		local shim = package.loaded["core.logger.engine.shim"]
-		package.loaded["core.logger.engine.shim"] = logger
-		local own = helpers.fresh_module("hotstrings.engine.expander.game_chat_capture")
-		package.loaded["core.logger.engine.shim"] = shim
-		local made, _, changed = ports(change)
-		own.run("Game.exe", changed, made)
-		body(table.concat(logs, "\n"))
+		Logs.run(function(said, restore)
+			local own = helpers.fresh_module("hotstrings.engine.expander.game_chat_capture")
+			restore()
+			local made, _, changed = ports(change)
+			own.run("Game.exe", changed, made)
+			body(said())
+		end)
 	end
 
 	local TAG = " keymap.game_chat_capture "

@@ -62,6 +62,9 @@ helpers.describe("legacy import: what is refused is named", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("legacy import: delimiters and scalars", function()
 	helpers.it("reads each field of a custom delimiter, and no section that names a deeper key", function()
 		imported("", {
 			[CUSTOM_KEY] = "custom_§" .. FIELD .. "§" .. FIELD .. "Section" .. FIELD .. "0",

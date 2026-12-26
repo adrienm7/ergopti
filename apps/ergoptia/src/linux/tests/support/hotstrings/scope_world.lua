@@ -57,7 +57,7 @@ end
 --- real filesystem could not hold.
 --- @param w table World; `w.disk` holds the bytes by path.
 --- @return table adapter
-function M.memory_files(w)
+local function memory_files(w)
 	return {
 		read_with_status = function(path)
 			if w.read_error then return nil, "error", w.read_error end
@@ -209,7 +209,7 @@ local function new_world(directory)
 	local Config, Preferences = configuration_owners(w)
 	w.owners = runtime_owners(w)
 	w.owners.Config, w.owners.Preferences = Config, Preferences
-	w.files = M.memory_files(w)
+	w.files = memory_files(w)
 
 	--- A scope over the recording owners; `extra` overrides any option, and
 	--- the value `false` removes it.

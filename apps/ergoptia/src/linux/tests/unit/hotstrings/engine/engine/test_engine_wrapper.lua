@@ -117,6 +117,9 @@ helpers.describe("the engine the daemon drives (linux-engine-wrapper)", function
 		helpers.assert_eq(engine:current_buffer(), "")
 	end)
 
+end)
+
+helpers.describe("the engine keeps a secret classified (linux-engine-wrapper)", function()
 	helpers.it("keeps a secret-derived buffer classified until it empties", function()
 		local engine = world()
 		local function secret()

@@ -9,6 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Codec = require("core.text.engine.toml_codec")
+local Logs = require("tests.support.hotstrings.log_recorder")
 
 local M = {}
 
@@ -73,13 +74,7 @@ end
 --- Runs one import over a config.toml and a storage, and reports what it said.
 --- @return string result « true », « false » or the refusal raised.
 local function imported(content, values, families, body)
-	local logs = {}
-	local logger = helpers.make_logger_stub()
-	for _, level in ipairs({ "warn", "error", "info", "start", "success" }) do
-		logger[level] = function(source, format, ...)
-			logs[#logs + 1] = level .. " " .. source .. " " .. format:format(...)
-		end
-	end
+	local logger, said = Logs.recorder()
 	local shim = package.loaded["core.logger.engine.shim"]
 	package.loaded["core.logger.engine.shim"] = logger
 	local ok, problem = pcall(with_config, content, function(Import, path, Preferences)
@@ -87,7 +82,7 @@ local function imported(content, values, families, body)
 		local result = Import.import({ path = path, storage = adapter, families = families })
 		local text = read(path)
 		local document = text and Codec.decode(text)
-		body(tostring(result), document and document.hotstrings or {}, table.concat(logs, "\n"), adapter,
+		body(tostring(result), document and document.hotstrings or {}, said(), adapter,
 			Preferences, path)
 	end)
 	package.loaded["core.logger.engine.shim"] = shim

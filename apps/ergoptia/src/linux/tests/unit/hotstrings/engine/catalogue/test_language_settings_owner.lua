@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Paths = require("settings.engine.paths")
+local Logs = require("tests.support.hotstrings.log_recorder")
 local AppGate = require("hotstrings.engine.matcher.app_gate")
 
 local ENTRY = "magic_key/words/btw"
@@ -40,13 +41,7 @@ end
 local function with_owner(text, body)
 	local before = read_config()
 	if text == nil then os.remove(config_path()) else write_config(text) end
-	local logs = {}
-	local logger = helpers.make_logger_stub()
-	for _, level in ipairs({ "warn", "error" }) do
-		logger[level] = function(source, format, ...)
-			logs[#logs + 1] = level .. " " .. source .. " " .. format:format(...)
-		end
-	end
+	local logger, said = Logs.recorder()
 	local shim = package.loaded["core.logger.engine.shim"]
 	package.loaded["core.logger.engine.shim"] = logger
 	-- A private reporter: an outdated entry is named once per run otherwise.
@@ -55,7 +50,7 @@ local function with_owner(text, body)
 	local owner = helpers.fresh_module("hotstrings.engine.catalogue.language_settings")
 	package.loaded["core.logger.engine.shim"] = shim
 	package.loaded["settings.engine.migration.outdated"] = reporter
-	local ok, problem = pcall(body, owner, function() return table.concat(logs, "\n") end)
+	local ok, problem = pcall(body, owner, said)
 	owner._reset_for_tests()
 	if before == nil then os.remove(config_path()) else write_config(before) end
 	if not ok then error(problem, 0) end
