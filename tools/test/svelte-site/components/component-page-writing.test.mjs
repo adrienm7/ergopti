@@ -11,6 +11,7 @@
 
 import { run } from '../../../mutation/modules/svelte-site/index.mjs';
 import {
+	APP_ROUTE,
 	assert,
 	byAttribute,
 	classes,
@@ -18,46 +19,11 @@ import {
 	given,
 	MARKED_PATHS,
 	only,
-	renderPage,
-	stubsOf,
+	sectionHeading as section,
+	openStubbedPage as open,
 	texts
 } from '../support/component-page.mjs';
-import paths from '../../../../manifest/paths.json' with { type: 'json' };
-
-/** The stubs of these pages; the lists they fill stay real. */
-const STUBS = [
-	'AppPages',
-	'Board',
-	'Community',
-	'Dashboards',
-	'EntryFinder',
-	'Figures',
-	'Ideas',
-	'Opening',
-	'PageTitle',
-	'Section',
-	'ToolFamily'
-];
-
-/** A page with the head every one of them carries. */
-async function open(path, data, language = 'en', options = {}) {
-	const page = await renderPage(path, {
-		language,
-		data: { head: '<meta data-page content="x">', ...data },
-		stubbed: STUBS,
-		options: { stubs: { ...stubsOf(STUBS), ...options } }
-	});
-	assert.equal(elements(page.head, 'meta')[0].attributes['data-page'], '');
-	return page;
-}
-
-/** A section's kicker and title, and its lead where it has one. */
-const section = (t, id, extra = {}, lead = null, values = {}) => ({
-	...extra,
-	kicker: t(`${id}.kicker`),
-	title: t(`${id}.title`, values),
-	...(lead && { lead: t(`${id}.${lead}`, values) })
-});
+import repoPaths from '../../../lib/repo-paths.cjs';
 
 const plusGroup = (id, lang) => ({
 	id,
@@ -109,7 +75,7 @@ function plusTables(out, t) {
 	assert.equal(only(examples[0].inner, 'mark').text, 'yz');
 	assert.deepEqual(texts(examples[0].inner, 'td'), ['xyzw', 'word-rolls']);
 	assert.deepEqual(texts(out, 'a'), [t('plus.lists.link')]);
-	assert.equal(only(out, 'a').attributes.href, '/fr/ergoptia/text-expansion');
+	assert.equal(only(out, 'a').attributes.href, `/fr/${APP_ROUTE}/text-expansion`);
 	assert.equal(byAttribute(out, 'h2', 'id', 'list-code').text, t('plus.groups.code.kicker'));
 	assert.deepEqual(texts(out, 'small'), ['1', '1', '1']);
 	assert.deepEqual(texts(out, 'code'), ['k-rolls', 'k-code', 'k-comma']);
@@ -147,7 +113,7 @@ const VARIABLES = {
 
 /** Every variable, the systems it works on in words, and a field to try them. */
 async function variables() {
-	const page = await open('ergoptia/text-expansion/variables', VARIABLES, 'en', MARKED_PATHS);
+	const page = await open(`${APP_ROUTE}/text-expansion/variables`, VARIABLES, 'en', MARKED_PATHS);
 	const { out, head, t, navigation } = page;
 	assert.equal(elements(head, 'script')[0].attributes.src, '/asset[js/variables.js]');
 	assert.deepEqual(given(out, 'Opening'), [
@@ -169,7 +135,10 @@ async function variables() {
 async function tryField({ out, t, site }) {
 	const { publicRoot } = await site.import('lib/publicRoot.js');
 	const field = byAttribute(out, 'section', 'class', 'template');
-	assert.equal(field.attributes['data-owner'], `/asset[${publicRoot(paths, 'lab.ui')}]`);
+	assert.equal(
+		field.attributes['data-owner'],
+		`/asset[${publicRoot(repoPaths.manifest, 'lab.ui')}]`
+	);
 	assert.deepEqual(JSON.parse(field.attributes['data-refusals']), VARIABLES.refusals);
 	assert.deepEqual(JSON.parse(field.attributes['data-names']), VARIABLES.names);
 	assert.deepEqual(JSON.parse(field.attributes['data-scripts']), VARIABLES.scripts);

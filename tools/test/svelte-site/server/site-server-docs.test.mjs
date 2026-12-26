@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadServerModule } from '../support/mutation-site-server-loader.mjs';
@@ -18,7 +19,7 @@ const recipes = () => [
 	{
 		name: 'add',
 		title: 'Add it',
-		source: 'docs/how-to/add.md',
+		source: repoPaths.rel('docs', 'how-to', 'add.md'),
 		summary: 'A [link](x.md) to `code` and **more**:\nsecond line.\n\nOther paragraph.',
 		sections: [
 			{ heading: 'One  Two, three!', markdown: 'body one' },
@@ -28,14 +29,14 @@ const recipes = () => [
 	{
 		name: 'bare',
 		title: 'Bare',
-		source: 'docs/how-to/bare.md',
+		source: repoPaths.rel('docs', 'how-to', 'bare.md'),
 		summary: 'No end of sentence here',
 		sections: []
 	},
 	{
 		name: 'second',
 		title: 'S',
-		source: 'docs/how-to/s.md',
+		source: repoPaths.rel('docs', 'how-to', 's.md'),
 		summary: 'v1.2 works. And more.',
 		sections: []
 	}
@@ -46,7 +47,12 @@ const APP = {
 	description: 'The app.',
 	readme: { title: 'App', summary: 'Ignored.', sections: [] }
 };
-const PACKAGE = { name: 'pkg', dir: 'packages/pkg', package_name: '@x/pkg', description: 'P.' };
+const PACKAGE = {
+	name: 'pkg',
+	dir: repoPaths.rel('packages', 'pkg'),
+	package_name: '@x/pkg',
+	description: 'P.'
+};
 
 const rendered = [];
 const load = (given = { recipes: recipes(), apps: [APP], packages: [PACKAGE] }) =>

@@ -10,6 +10,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadServerModule } from '../support/mutation-site-server-loader.mjs';
@@ -122,7 +123,7 @@ test('a layer shows what its keys do over the layout, named for a reader', async
 test('the names of one key on each system and in each layout', async () => {
 	const { SEQUENCES } = await load();
 	const [caption, heads, rows] = SEQUENCES.codes({ code: 'KeyA', layouts: ['q', 'z'] }, words);
-	assert.equal(read.at(-1), 'ergoptia.shared/layouts/data/mac_keycodes.json');
+	assert.equal(read.at(-1), `${repoPaths.APP_ID}.shared/layouts/data/mac_keycodes.json`);
 	assert.equal(caption, 'learn.demos.codes.caption{"key":"q:KeyA"}');
 	assert.deepEqual(heads, ['learn.demos.codes.where', 'learn.demos.codes.name']);
 	assert.deepEqual(rows, [

@@ -10,9 +10,13 @@
  */
 
 import assert from 'node:assert/strict';
+import products from '../../../lib/products.cjs';
 import { componentStub, elements, openSite } from '../../../mutation/modules/svelte-site/index.mjs';
 
 export { assert, elements };
+
+/** The address segment of the application's pages. */
+export const APP_ROUTE = products.name('app', 'route');
 
 /**
  * A site opened on one page of a language.
@@ -59,7 +63,23 @@ export const hrefs = (html) => elements(html, 'a').map((link) => link.attributes
 export const classes = (element) =>
 	(element.attributes.class ?? '').split(' ').filter(Boolean).sort();
 
-const SITE_COMPONENTS = 'lib/components/site';
+/** The folder of the site's own components. */
+export const SITE_COMPONENTS = 'lib/components/site';
+
+/** The script a component asks the page to load. */
+export function scripts(head) {
+	return elements(head, 'script').map(({ attributes }) => {
+		assert.equal(attributes.type, 'module');
+		return attributes.src;
+	});
+}
+
+/** A site component's markup and head, in a language. */
+export async function rendered(language, name, props) {
+	const page = await languagePage(language);
+	const { html, head } = await page.site.render(`${SITE_COMPONENTS}/${name}.svelte`, props);
+	return { ...page, html, head };
+}
 /** The folder of the pages written in every language. */
 export const PAGES = 'routes/(site)/[[lang=language]]';
 
@@ -102,3 +122,38 @@ export const MARKED_PATHS = {
 		base: ''
 	}
 };
+
+/** The stubs of the reference pages; the lists they fill stay real. */
+export const PAGE_STUBS = [
+	'AppPages',
+	'Board',
+	'Community',
+	'Dashboards',
+	'EntryFinder',
+	'Figures',
+	'Ideas',
+	'Opening',
+	'PageTitle',
+	'Section',
+	'ToolFamily'
+];
+
+/** A page with PAGE_STUBS and the head every one of them carries. */
+export async function openStubbedPage(path, data, language = 'en', options = {}) {
+	const page = await renderPage(path, {
+		language,
+		data: { head: '<meta data-page content="x">', ...data },
+		stubbed: PAGE_STUBS,
+		options: { stubs: { ...stubsOf(PAGE_STUBS), ...options } }
+	});
+	assert.equal(elements(page.head, 'meta')[0].attributes['data-page'], '');
+	return page;
+}
+
+/** A section's kicker and title, and its lead where it has one. */
+export const sectionHeading = (t, id, extra = {}, lead = null, values = {}) => ({
+	...extra,
+	kicker: t(`${id}.kicker`),
+	title: t(`${id}.title`, values),
+	...(lead && { lead: t(`${id}.${lead}`, values) })
+});

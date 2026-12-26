@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
+import { APP_ROUTE, headOf, importOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 
 test('the frame of every page', async () => {
 	for (const [copy, original] of [
@@ -34,7 +34,7 @@ test('the frame of every page', async () => {
 test('the changelog lists each stable release by its day and tag', async () => {
 	const release = { version: '3.1', tag: 'v3.1', date: '2026-02-03T09:00:00Z', prereleases: 2 };
 	const { load } = await loadRoute(`${PAGES}/changelog/+page.server.js`, {
-		'../../../../content/data/_history/site_history.json': {
+		[importOf(`${PAGES}/changelog/+page.server.js`, 'content/data/_history/site_history.json')]: {
 			default: { releases: [release] }
 		}
 	});
@@ -148,14 +148,14 @@ test('the settings page counts the settings of each area and system', async () =
 			{ path: 'script.c', settings: [setting('linux')] }
 		]
 	};
-	const { load } = await loadRoute(`${PAGES}/ergoptia/settings/+page.server.js`, {
+	const { load } = await loadRoute(`${PAGES}/${APP_ROUTE}/settings/+page.server.js`, {
 		'#lib/server/data.server.js': { content },
 		'#lib/server/languages.server.js': { appLanguages: () => ['a', 'b'] }
 	});
 	const page = load({ params: { lang: 'fr' } });
 	assert.deepEqual(page.head, {
 		language: 'fr',
-		path: '/ergoptia/settings',
+		path: `/${APP_ROUTE}/settings`,
 		title: 'fr:settings.title',
 		description: 'fr:settings.description{"count":"#40","languages":2}'
 	});
@@ -176,12 +176,12 @@ test('the settings page counts the settings of each area and system', async () =
 });
 
 test('the help page pairs each question with its longer answer', async () => {
-	const { load } = await loadRoute(`${PAGES}/ergoptia/help/+page.server.js`, {
+	const { load } = await loadRoute(`${PAGES}/${APP_ROUTE}/help/+page.server.js`, {
 		'#site-seo/lib/jsonld.js': { faqPage: (items) => ({ items }) }
 	});
 	const { head, questions } = load({ params: { lang: 'fr' } });
 	const rows = [
-		['internet', '/ergoptia/ai', 'ai.name'],
+		['internet', `/${APP_ROUTE}/ai`, 'ai.name'],
 		['difference', '/ergopti', 'nav.layout'],
 		['layout'],
 		['speed'],
@@ -189,7 +189,7 @@ test('the help page pairs each question with its longer answer', async () => {
 		['systems', '/download', 'nav.download'],
 		['price'],
 		['rights', '/download', 'nav.download'],
-		['remove', '/ergoptia/settings', 'settings.name']
+		['remove', `/${APP_ROUTE}/settings`, 'settings.name']
 	];
 	const items = rows.map(([id]) => ({
 		question: `fr:help.items.${id}.question`,
@@ -204,13 +204,13 @@ test('the help page pairs each question with its longer answer', async () => {
 		}))
 	);
 	assert.deepEqual(head, {
-		...headOf('fr', '/ergoptia/help', 'help'),
+		...headOf('fr', `/${APP_ROUTE}/help`, 'help'),
 		jsonld: [{ items }]
 	});
 });
 
 test('the keys, actions and variables pages hand on what their readers say', async () => {
-	const keys = await loadRoute(`${PAGES}/ergoptia/keys/+page.server.js`, {
+	const keys = await loadRoute(`${PAGES}/${APP_ROUTE}/keys/+page.server.js`, {
 		'#lib/server/recommended.server.js': {
 			tapHolds: () => 'holds',
 			navigationLayer: (lang) => `layer ${lang}`,
@@ -218,39 +218,42 @@ test('the keys, actions and variables pages hand on what their readers say', asy
 		}
 	});
 	assert.deepEqual(keys.load({ params: { lang: 'fr' } }), {
-		head: headOf('fr', '/ergoptia/keys', 'keys'),
+		head: headOf('fr', `/${APP_ROUTE}/keys`, 'keys'),
 		tapHolds: 'holds',
 		layer: 'layer fr',
 		gestures: 'gestures fr'
 	});
-	const actions = await loadRoute(`${PAGES}/ergoptia/actions/+page.server.js`, {
+	const actions = await loadRoute(`${PAGES}/${APP_ROUTE}/actions/+page.server.js`, {
 		'#lib/server/actions.server.js': {
 			actionList: (lang) => ({ count: 3, parts: [lang] })
 		}
 	});
 	assert.deepEqual(actions.load({ params: { lang: 'fr' } }), {
 		head: {
-			...headOf('fr', '/ergoptia/actions', 'actions'),
+			...headOf('fr', `/${APP_ROUTE}/actions`, 'actions'),
 			description: 'fr:actions.description{"count":3}'
 		},
 		count: 3,
 		parts: ['fr']
 	});
-	const variables = await loadRoute(`${PAGES}/ergoptia/text-expansion/variables/+page.server.js`, {
-		'#lib/server/template-variables.server.js': {
-			templateList: (lang) => ({
-				count: 4,
-				families: lang,
-				refusals: 'r',
-				names: 'n',
-				scripts: 's',
-				hidden: 'h'
-			})
+	const variables = await loadRoute(
+		`${PAGES}/${APP_ROUTE}/text-expansion/variables/+page.server.js`,
+		{
+			'#lib/server/template-variables.server.js': {
+				templateList: (lang) => ({
+					count: 4,
+					families: lang,
+					refusals: 'r',
+					names: 'n',
+					scripts: 's',
+					hidden: 'h'
+				})
+			}
 		}
-	});
+	);
 	assert.deepEqual(variables.load({ params: { lang: 'fr' } }), {
 		head: {
-			...headOf('fr', '/ergoptia/text-expansion/variables', 'variables'),
+			...headOf('fr', `/${APP_ROUTE}/text-expansion/variables`, 'variables'),
 			description: 'fr:variables.description{"count":4}'
 		},
 		count: 4,

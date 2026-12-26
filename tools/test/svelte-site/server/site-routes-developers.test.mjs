@@ -9,18 +9,23 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 
 const REPO = 'https://github.com/adrienm7/ergopti';
+/** A source file and a note of a package, named from the package's folder. */
+const SOURCE = path.posix.join('src', 'a.js');
+const NOTE = `${repoPaths.rel('docs')}/http:x.md`;
 const entry = (name, group, extra = {}) => ({
 	name,
 	package_name: `@x/${name}`,
 	group,
 	description: 'About it.',
-	dir: `packages/${name}`,
-	api: { items: [{ name: 'f', source: 'src/a.js' }] },
+	dir: repoPaths.rel('packages', name),
+	api: { items: [{ name: 'f', source: SOURCE }] },
 	sections: [{ heading: 'Use', markdown: 'body' }],
 	changelog: [{ version: '1', date: 'd', entries: ['line'] }],
 	...extra
@@ -63,7 +68,7 @@ const reference = (packages) =>
 		'#lib/server/readme.server.js': {
 			renderReadme: (markdown, link, language, table) => ({
 				markdown,
-				links: [link('http://a.test'), link('https://a.test'), link('docs/http:x.md')],
+				links: [link('http://a.test'), link('https://a.test'), link(NOTE)],
 				language,
 				table: table?.(2)
 			})

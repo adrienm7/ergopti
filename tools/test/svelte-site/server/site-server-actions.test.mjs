@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadServerModule } from '../support/mutation-site-server-loader.mjs';
@@ -105,7 +106,7 @@ test('the list follows the pickers, part by part', async () => {
 	const { actionList } = await load();
 	assert.match(
 		reads.at(-1)[0],
-		/^\/repo\/ergoptia\.shared\/shortcuts\/data\/actions\/actions\.toml$/
+		new RegExp(`^/repo/${repoPaths.APP_ID}\\.shared/shortcuts/data/actions/actions\\.toml$`)
 	);
 	assert.equal(reads.at(-1)[1], 'utf8');
 	const all = ['windows', 'macos', 'linux'];

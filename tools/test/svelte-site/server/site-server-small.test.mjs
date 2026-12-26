@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadServerModule } from '../support/mutation-site-server-loader.mjs';
@@ -95,10 +96,10 @@ test('the analyzer is loaded once with the two texts the pages count', async () 
 
 test('the languages of the app, each under its own name, in the app’s order', async () => {
 	const files = {
-		'ergoptia.shared/core/i18n/data/locale_names.json': {
+		[`${repoPaths.APP_ID}.shared/core/i18n/data/locale_names.json`]: {
 			locales: { de: { name: 'Deutsch' }, fr: { name: 'Français' } }
 		},
-		'ergoptia.shared/core/i18n/data/locale_order.json': { order: ['fr', 'de'] }
+		[`${repoPaths.APP_ID}.shared/core/i18n/data/locale_order.json`]: { order: ['fr', 'de'] }
 	};
 	const { appLanguages } = await loadServerModule('languages.server.js', {
 		'./driver-files.server.js': {

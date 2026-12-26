@@ -9,6 +9,8 @@
  * ==============================================================================
  */
 
+import path from 'node:path';
+import products from '../../../lib/products.cjs';
 import { kitDouble, loadSite } from './site-routes-loader.mjs';
 
 export const PAGES = 'routes/(site)/[[lang=language]]';
@@ -49,3 +51,12 @@ export const headOf = (language, path, section) => ({
 	title: `${language}:${section}.title`,
 	description: `${language}:${section}.description`
 });
+
+/** The address segment of the application's pages. */
+export const APP_ROUTE = products.name('app', 'route');
+
+/**
+ * The specifier a route file writes to import another file of the site, both
+ * named from the site's source folder.
+ */
+export const importOf = (from, target) => path.posix.relative(path.posix.dirname(from), target);

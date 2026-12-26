@@ -14,27 +14,11 @@ import {
 	byAttribute,
 	classes,
 	elements,
-	languagePage,
-	only
+	only,
+	rendered,
+	scripts
 } from '../support/component-page.mjs';
-import paths from '../../../../manifest/paths.json' with { type: 'json' };
-
-const SITE = 'lib/components/site';
-
-/** The script a component asks the page to load. */
-function scripts(head) {
-	return elements(head, 'script').map(({ attributes }) => {
-		assert.equal(attributes.type, 'module');
-		return attributes.src;
-	});
-}
-
-/** The component's markup and the scripts it loads, in a language. */
-async function rendered(language, name, props) {
-	const page = await languagePage(language);
-	const { html, head } = await page.site.render(`${SITE}/${name}.svelte`, props);
-	return { ...page, html, head };
-}
+import repoPaths from '../../../lib/repo-paths.cjs';
 
 const BOARD = {
 	shown: [
@@ -135,7 +119,7 @@ async function labTool() {
 	const { publicRoot } = await page.site.import('lib/publicRoot.js');
 	assert.equal(
 		frame.attributes['data-src'],
-		`/${publicRoot(paths, 'lab.ui').replace(/^\//, '')}/analyzer/index.html`
+		`/${publicRoot(repoPaths.manifest, 'lab.ui').replace(/^\//, '')}/analyzer/index.html`
 	);
 	assert.equal(frame.attributes.src, undefined);
 	assert.equal(only(html, 'noscript').text, t('lab.noscript'));

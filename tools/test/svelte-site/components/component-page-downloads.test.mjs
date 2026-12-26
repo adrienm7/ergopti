@@ -10,7 +10,7 @@
  */
 
 import { run } from '../../../mutation/modules/svelte-site/index.mjs';
-import PRODUCTS from '../../../../manifest/products.json' with { type: 'json' };
+import products from '../../../lib/products.cjs';
 import {
 	assert,
 	byAttribute,
@@ -308,9 +308,9 @@ async function playgroundPage() {
 /** What the script reads from the live part. */
 function playgroundLive(out, t) {
 	const live = byAttribute(out, 'section', 'aria-label', t('playground.name'));
-	const { products } = PRODUCTS;
+	const { layout } = products.manifest.products;
 	assert.equal(live.attributes['data-playground'], '/js/playground/index.js');
-	assert.equal(live.attributes['data-layout'], `${products.layout.current.slug}_plus`);
+	assert.equal(live.attributes['data-layout'], `${layout.current.slug}_plus`);
 	assert.equal(live.attributes['data-words'], '{"a":"b"}');
 	const start = only(live.inner, 'button');
 	assert.deepEqual([start.text, start.attributes.hidden], [t('playground.start'), '']);
@@ -333,7 +333,7 @@ function playgroundSections(out, t) {
 		},
 		{ path: 'playground.limits.items', ids: ['system', 'browser', 'mac', 'own'], pairs: true }
 	]);
-	assert.deepEqual(hrefs(out), [`/${PRODUCTS.products.app.current.route}`]);
+	assert.deepEqual(hrefs(out), [`/${products.manifest.products.app.current.route}`]);
 	assert.equal(only(out, 'a').text, t('playground.limits.link'));
 }
 

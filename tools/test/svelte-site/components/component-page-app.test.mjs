@@ -11,6 +11,7 @@
 
 import { run } from '../../../mutation/modules/svelte-site/index.mjs';
 import {
+	APP_ROUTE,
 	assert,
 	byAttribute,
 	classes,
@@ -75,7 +76,7 @@ function appSections(out, t) {
 
 /** The hero: the product, the download for Windows visitors and what comes next. */
 async function appHero() {
-	const page = await renderPage('ergoptia', { data: APP, stubbed: STUBS, language: 'fr' });
+	const page = await renderPage(APP_ROUTE, { data: APP, stubbed: STUBS, language: 'fr' });
 	const { out, head, t } = page;
 	assert.equal(elements(head, 'meta')[0].attributes['data-app'], '');
 	assert.equal(only(out, 'h1').text, t('products.app'));
@@ -93,7 +94,7 @@ async function appHero() {
 
 /** Expansions shown as keys and words, the figures, and what stays on the machine. */
 async function appBody() {
-	const { out, t, list, number, navigation } = await renderPage('ergoptia', {
+	const { out, t, list, number, navigation } = await renderPage(APP_ROUTE, {
 		data: APP,
 		stubbed: STUBS
 	});

@@ -99,6 +99,13 @@ function settingsDialog(former, form, status) {
 	return dialog;
 }
 
+/** The settings' form, their dialog and the button that opens it. */
+function settingsControls(former) {
+	const { elements, form, status } = settingsForm();
+	const dialog = settingsDialog(former, form, status);
+	return { elements, form, status, dialog, button: new Element('button') };
+}
+
 /** The head, whose appended script gives the page the owner of the settings. */
 function settingsOwner(window, { settings, saves, load }) {
 	const scripts = [];
@@ -133,6 +140,17 @@ const formDataOf = (form) =>
 		}
 	};
 
+/** The footer's language list, which counts the focus its summary takes back. */
+function languageList() {
+	const summary = new Element('summary', { focused: 0 });
+	summary.focus = () => summary.focused++;
+	const languages = new Element('details', { open: false });
+	const inside = {};
+	languages.contains = (node) => node === inside || node === summary;
+	languages.on('summary', summary);
+	return { languages, summary, inside };
+}
+
 /** A page with site.js run on it. */
 function page({
 	kept = null,
@@ -151,15 +169,8 @@ function page({
 	const root = new Element('html', { getAttributeNames: () => attributes });
 	if (motion !== undefined) root.dataset.a11yMotion = motion;
 	const { radios, themes } = themeChoice();
-	const { elements, form, status } = settingsForm();
-	const dialog = settingsDialog(former, form, status);
-	const button = new Element('button');
-	const summary = new Element('summary', { focused: 0 });
-	summary.focus = () => summary.focused++;
-	const languages = new Element('details', { open: false });
-	const inside = {};
-	languages.contains = (node) => node === inside || node === summary;
-	languages.on('summary', summary);
+	const { elements, form, status, dialog, button } = settingsControls(former);
+	const { languages, summary, inside } = languageList();
 	const window = {};
 	const { head, scripts, saved, applied } = settingsOwner(window, { settings, saves, load });
 	const document = new Element('document', {

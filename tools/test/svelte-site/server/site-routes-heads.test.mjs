@@ -13,12 +13,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
+import { APP_ROUTE, headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 import { loadSite, ROOT, WEB } from '../support/site-routes-loader.mjs';
 
 const PLAIN = [
 	['accessibility', '/accessibility', 'accessibility'],
-	['ergoptia/statistics', '/ergoptia/statistics', 'statistics'],
+	[`${APP_ROUTE}/statistics`, `/${APP_ROUTE}/statistics`, 'statistics'],
 	['search', '/search', 'search']
 ];
 
@@ -145,7 +145,7 @@ const FAMILIES = [
 			'sync'
 		],
 		more: [
-			['/ergoptia/text-expansion', 'compare.expanders.ours'],
+			[`/${APP_ROUTE}/text-expansion`, 'compare.expanders.ours'],
 			['/compare/apps', 'compare.expanders.next']
 		]
 	},
@@ -164,7 +164,7 @@ const FAMILIES = [
 			'gui_configuration'
 		],
 		more: [
-			['/ergoptia', 'compare.remappers.ours'],
+			[`/${APP_ROUTE}`, 'compare.remappers.ours'],
 			['/compare/apps', 'compare.remappers.next']
 		]
 	}

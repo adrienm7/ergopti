@@ -11,6 +11,7 @@
 
 import { run } from '../../../mutation/modules/svelte-site/index.mjs';
 import {
+	APP_ROUTE,
 	assert,
 	byAttribute,
 	classes,
@@ -23,7 +24,7 @@ import {
 	stubsOf,
 	texts
 } from '../support/component-page.mjs';
-import paths from '../../../../manifest/paths.json' with { type: 'json' };
+import repoPaths from '../../../lib/repo-paths.cjs';
 
 const SITE = 'lib/components/site';
 
@@ -145,7 +146,7 @@ async function readingSettings() {
 	assert.equal(dialog.attributes.closedby, 'any');
 	assert.equal(
 		dialog.attributes['data-owner'],
-		`/asset[${publicRoot(paths, 'lab.ui')}/a11y_prefs.js]`
+		`/asset[${publicRoot(repoPaths.manifest, 'lab.ui')}/a11y_prefs.js]`
 	);
 	assert.equal(dialog.attributes['data-prefix'], early.READING_ATTRIBUTE);
 	assert.equal(dialog.attributes['data-storage'], early.READING_STORAGE_KEY);
@@ -318,7 +319,7 @@ async function appPages() {
 		'en',
 		'AppPages',
 		{},
-		'/(site)/[[lang=language]]/ergoptia/keys'
+		`/(site)/[[lang=language]]/${APP_ROUTE}/keys`
 	);
 	assert.equal(only(out, 'nav').attributes['aria-label'], t('app.subnav.label'));
 	const ids = ['app', 'expansion', 'keys', 'actions', 'ai', 'statistics', 'settings', 'help'];

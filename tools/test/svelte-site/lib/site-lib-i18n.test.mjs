@@ -9,6 +9,8 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
@@ -141,7 +143,7 @@ async function checkSite(core) {
 	assert.equal(translator('en').number(1234.5), '1,234.5');
 	assert.equal(fr.number(1234.5), '1\u202f234,5');
 	const source = (
-		await import('../../../../apps/site/src/web/lib/i18n/locales/fr.json', {
+		await import(pathToFileURL(repoPaths.abs('site.lib', 'i18n', 'locales', 'fr.json')).href, {
 			with: { type: 'json' }
 		})
 	).default;

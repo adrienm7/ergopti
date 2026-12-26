@@ -11,43 +11,17 @@
 
 import { run } from '../../../mutation/modules/svelte-site/index.mjs';
 import {
+	APP_ROUTE,
 	assert,
 	byAttribute,
 	elements,
 	given,
 	MARKED_PATHS,
 	only,
-	renderPage,
-	stubsOf,
+	sectionHeading as section,
+	openStubbedPage as open,
 	texts
 } from '../support/component-page.mjs';
-
-/** The stubs of these pages; the lists they fill stay real. */
-const STUBS = [
-	'AppPages',
-	'Board',
-	'Community',
-	'Dashboards',
-	'EntryFinder',
-	'Figures',
-	'Ideas',
-	'Opening',
-	'PageTitle',
-	'Section',
-	'ToolFamily'
-];
-
-/** A page with the head every one of them carries. */
-async function open(path, data, language = 'en', options = {}) {
-	const page = await renderPage(path, {
-		language,
-		data: { head: '<meta data-page content="x">', ...data },
-		stubbed: STUBS,
-		options: { stubs: { ...stubsOf(STUBS), ...options } }
-	});
-	assert.equal(elements(page.head, 'meta')[0].attributes['data-page'], '');
-	return page;
-}
 
 /** The title above a page about the app, and the tabs under it. */
 function appTitle(out, t, id, values) {
@@ -56,14 +30,6 @@ function appTitle(out, t, id, values) {
 	]);
 	assert.equal(given(out, 'AppPages').length, 1);
 }
-
-/** A section's kicker and title, and its lead where it has one. */
-const section = (t, id, extra = {}, lead = null, values = {}) => ({
-	...extra,
-	kicker: t(`${id}.kicker`),
-	title: t(`${id}.title`, values),
-	...(lead && { lead: t(`${id}.${lead}`, values) })
-});
 
 const AI = {
 	models: 1200,
@@ -79,7 +45,7 @@ const AI = {
 
 /** The AI: what it does, stays private, and the models by maker. */
 async function ai() {
-	const { out, t, number } = await open('ergoptia/ai', AI, 'fr');
+	const { out, t, number } = await open(`${APP_ROUTE}/ai`, AI, 'fr');
 	appTitle(out, t, 'ai');
 	assert.deepEqual(given(out, 'Section'), [
 		section(t, 'ai.does'),
@@ -143,7 +109,7 @@ const ACTIONS = {
 
 /** Each action, where it runs and whether it is to be set. */
 async function actions() {
-	const { out, t } = await open('ergoptia/actions', ACTIONS);
+	const { out, t } = await open(`${APP_ROUTE}/actions`, ACTIONS);
 	appTitle(out, t, 'actions', { count: 3 });
 	assert.deepEqual(given(out, 'Section'), [section(t, 'actions.ways')]);
 	assert.deepEqual(given(out, 'Ideas'), [
@@ -171,10 +137,10 @@ async function actions() {
 /** Questions with their answers, the first one open, and where to read more. */
 async function help() {
 	const questions = [
-		{ id: 'a', question: 'Q1', answer: 'A1', more: { route: '/ergoptia/keys', label: 'More' } },
+		{ id: 'a', question: 'Q1', answer: 'A1', more: { route: `/${APP_ROUTE}/keys`, label: 'More' } },
 		{ id: 'b', question: 'Q2', answer: 'A2', more: null }
 	];
-	const { out, t } = await open('ergoptia/help', { questions }, 'fr');
+	const { out, t } = await open(`${APP_ROUTE}/help`, { questions }, 'fr');
 	appTitle(out, t, 'help');
 	assert.deepEqual(
 		elements(out, 'details').map((fold) => fold.attributes.open),
@@ -183,7 +149,7 @@ async function help() {
 	assert.deepEqual(texts(out, 'h2'), ['Q1', 'Q2']);
 	assert.equal(byAttribute(out, 'div', 'id', 'b').text, 'A2');
 	const more = only(out, 'a');
-	assert.deepEqual([more.attributes.href, more.text], ['/fr/ergoptia/keys', 'More']);
+	assert.deepEqual([more.attributes.href, more.text], [`/fr/${APP_ROUTE}/keys`, 'More']);
 	assert.equal(given(out, 'Community').length, 1);
 }
 
@@ -202,7 +168,7 @@ const SETTINGS = {
 
 /** The settings: a count per area and system, and every language. */
 async function settings() {
-	const { out, t, number } = await open('ergoptia/settings', SETTINGS);
+	const { out, t, number } = await open(`${APP_ROUTE}/settings`, SETTINGS);
 	appTitle(out, t, 'settings', { count: 500 });
 	assert.deepEqual(given(out, 'Section'), [
 		section(t, 'settings.daily'),
@@ -237,7 +203,7 @@ async function settings() {
 
 /** The statistics: the live windows, what is measured and what stays private. */
 async function statistics() {
-	const { out, t, navigation } = await open('ergoptia/statistics', {});
+	const { out, t, navigation } = await open(`${APP_ROUTE}/statistics`, {});
 	appTitle(out, t, 'statistics');
 	assert.deepEqual(given(out, 'Section'), [
 		section(t, 'statistics.live', { id: 'try' }, 'lead'),
@@ -273,7 +239,7 @@ const EXPANSION = {
 
 /** The families of expansions, each with an example and a named link. */
 async function textExpansion() {
-	const page = await open('ergoptia/text-expansion', EXPANSION, 'en', MARKED_PATHS);
+	const page = await open(`${APP_ROUTE}/text-expansion`, EXPANSION, 'en', MARKED_PATHS);
 	const { out, t, navigation } = page;
 	const { ROUTES } = navigation;
 	appTitle(out, t, 'expansion', { count: 900 });
@@ -328,7 +294,11 @@ const family = (count) => ({
 
 /** A family's lists: folded, unless there is one only. */
 async function expansionFamily() {
-	const { out, t, navigation } = await open('ergoptia/text-expansion/[family]', family(2), 'fr');
+	const { out, t, navigation } = await open(
+		`${APP_ROUTE}/text-expansion/[family]`,
+		family(2),
+		'fr'
+	);
 	assert.deepEqual(given(out, 'Opening'), [
 		{
 			title: 'Family',
@@ -357,7 +327,7 @@ async function expansionFamily() {
 		t('expansion.family.typed'),
 		t('expansion.family.written')
 	]);
-	const single = await open('ergoptia/text-expansion/[family]', family(1));
+	const single = await open(`${APP_ROUTE}/text-expansion/[family]`, family(1));
 	assert.equal(only(single.out, 'details').attributes.open, '');
 }
 

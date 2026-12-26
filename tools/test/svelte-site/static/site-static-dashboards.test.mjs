@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
 import assert from 'node:assert/strict';
 import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
@@ -52,11 +53,11 @@ const state = (view) =>
 		scrolled: window.scrollY > 0
 	}));
 
-await run('dashboards starter', async () => {
-	const site = openSite();
-	const view = await site.open({
+/** The starter's page, nothing of the dashboards fetched until a button is pressed. */
+async function openStarter() {
+	const view = await openSite().open({
 		html: HTML,
-		modules: ['static/js/dashboards.js'],
+		modules: [repoPaths.abs('site.assets', 'js', 'dashboards.js')],
 		routes: { '/base/js/windows.js': { contentType: 'text/javascript', body: WINDOWS } },
 		allowErrors: true
 	});
@@ -65,7 +66,11 @@ await run('dashboards starter', async () => {
 		[false, false, 'false']
 	]);
 	assert.equal(view.requests.filter((request) => request.url.endsWith('windows.js')).length, 0);
+	return view;
+}
 
+/** The window asked for is opened, takes the focus and is scrolled to. */
+async function opensTheWindow(view) {
 	await view.page.click('button[value=typing]');
 	await view.page.waitForFunction(() => window.opens);
 	assert.deepEqual(await state(view), {
@@ -112,7 +117,10 @@ await run('dashboards starter', async () => {
 		return Math.abs(box.top + box.height / 2 - innerHeight / 2);
 	});
 	assert.ok(offset < 2, 'the window is brought to the middle of the screen');
+}
 
+/** A window that cannot open leaves the page as it was, and says so. */
+async function refusesTheWindow(view) {
 	await view.page.emulateMedia({ reducedMotion: 'reduce' });
 	await view.page.evaluate(() => (window.refuses = undefined));
 	await view.page.click('button[value=apps]');
@@ -132,4 +140,10 @@ await run('dashboards starter', async () => {
 		['no window'],
 		'the failure is not hidden'
 	);
+}
+
+await run('dashboards starter', async () => {
+	const view = await openStarter();
+	await opensTheWindow(view);
+	await refusesTheWindow(view);
 });

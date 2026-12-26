@@ -1,244 +1,244 @@
 [
 	{
-		"file": "apps/site/src/web/lib/compare/figures.js",
+		"file": "lib/compare/figures.js",
 		"source": "const firstWins = first.value > second.value === (first.better === 'higher');",
 		"mutator": "EqualityOperator",
 		"replacement": "first.value >= second.value",
 		"reason": "Two equal values have a gap of 0, which is within 2 % of a base that is never negative (100 for a score, a count, share or distance for a measure), so the function has already returned LEVEL."
 	},
 	{
-		"file": "apps/site/src/web/lib/compare/figures.js",
+		"file": "lib/compare/figures.js",
 		"source": "return pair[first > second ? 0 : 1].slug;",
 		"mutator": "EqualityOperator",
 		"replacement": "first >= second",
 		"reason": "Equal mean scores have a gap of 0 and return LEVEL on the line above."
 	},
 	{
-		"file": "apps/site/src/web/lib/i18n/core.js",
+		"file": "lib/i18n/core.js",
 		"source": "if (!numbers.has(id)) numbers.set(id, new Intl.NumberFormat(locale, options));",
 		"mutator": "ConditionalExpression",
 		"replacement": "true",
 		"reason": "The cache only saves building an identical formatter: the same locale and options print the same text."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/actions.server.js",
+		"file": "lib/server/actions.server.js",
 		"source": "(word) => (word.match(/\\p{L}/gu) ?? []).length > 1 && !DRAWN_CASE.test(word)",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "Only the length of the fallback is read, and 1 is no more than 1: the word is refused either way."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/actions.server.js",
+		"file": "lib/server/actions.server.js",
 		"source": "const line = byName.get(name) ?? { name, toSet: Boolean(parameter), systems: [] };",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The list is replaced on the next statement by the known systems it or the action names, which drops any other string."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/docs.server.js",
+		"file": "lib/server/docs.server.js",
 		"source": "return /^.*?[.:](?=\\s|$)/.exec(plain)?.[0].replace(/:$/, '.') ?? plain;",
 		"mutator": "Regex",
 		"replacement": "/.*?[.:](?=\\s|$)/",
 		"reason": "Every run of white space, line ends included, is already one space, so a lazy match found anywhere is also found from the first character."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/layout-extras.server.js",
+		"file": "lib/server/layout-extras.server.js",
 		"source": "const at = written === undefined ? -1 : word.indexOf(written);",
 		"mutator": "ConditionalExpression",
 		"replacement": "false",
 		"reason": "indexOf(undefined) searches the text « undefined », which none of the words written in this module holds, so it answers -1 and the same error is thrown."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/readme.server.js",
+		"file": "lib/server/readme.server.js",
 		"source": "const [first, ...others] = text?.tokens ?? [];",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The only element is a text of the fallback, which has no type: it is no link, so nothing is marked, as with no element."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"file": "lib/server/ai-catalogue.server.js",
 		"source": "if (b >= 10) return `${Math.round(b)} B`;",
 		"mutator": "EqualityOperator",
 		"replacement": "b > 10",
 		"reason": "At exactly 10 the line below prints the same « 10 B »: toFixed(1) gives « 10.0 », whose « .0 » is removed."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"file": "lib/server/ai-catalogue.server.js",
 		"source": "if (v < min) min = v;",
 		"mutator": "EqualityOperator",
 		"replacement": "v <= min",
 		"reason": "On equality the variable is assigned the number it already holds."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"file": "lib/server/ai-catalogue.server.js",
 		"source": "if (v > max) max = v;",
 		"mutator": "EqualityOperator",
 		"replacement": "v >= max",
 		"reason": "On equality the variable is assigned the number it already holds."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"file": "lib/server/ai-catalogue.server.js",
 		"source": "if (v < globalMin) globalMin = v;",
 		"mutator": "EqualityOperator",
 		"replacement": "v <= globalMin",
 		"reason": "On equality the variable is assigned the number it already holds."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"file": "lib/server/ai-catalogue.server.js",
 		"source": "if (v > globalMax) globalMax = v;",
 		"mutator": "EqualityOperator",
 		"replacement": "v >= globalMax",
 		"reason": "On equality the variable is assigned the number it already holds."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/ai-catalogue.server.js",
+		"file": "lib/server/ai-catalogue.server.js",
 		"source": "return (doc.provider_order ?? [])",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The providers file has no provider of that id, so the entry is mapped to null and filtered out: the list stays empty."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/driver-files.server.js",
+		"file": "lib/server/driver-files.server.js",
 		"source": "return JSON.parse(readFileSync(path, 'utf-8'));",
 		"mutator": "StringLiteral",
 		"replacement": "\"\"",
 		"reason": "Without an encoding the file is read as a Buffer, which JSON.parse turns into the same UTF-8 string."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/hotstring-catalogue.server.js",
+		"file": "lib/server/hotstring-catalogue.server.js",
 		"source": "const order = (doc._meta?.sections_order ?? []).filter((name) => name !== '-');",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The added name is no table of the file, so the loop skips it, and it changes no key that is reported as unordered."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/hotstring-catalogue.server.js",
+		"file": "lib/server/hotstring-catalogue.server.js",
 		"source": "if (typeof entry?.output !== 'string')",
 		"mutator": "OptionalChaining",
 		"replacement": "entry.output",
 		"reason": "A value parsed from TOML is never null or undefined: TOML has no null."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/hotstring-catalogue.server.js",
+		"file": "lib/server/hotstring-catalogue.server.js",
 		"source": "if ((declared?.categories_order ?? []).includes(category))",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The fallback only matters for a category named by that very string, which names no file of the catalogue."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/template-variables.server.js",
+		"file": "lib/server/template-variables.server.js",
 		"source": "if (files[0] !== REGISTRY_SCRIPT || last < 0)",
 		"mutator": "EqualityOperator",
 		"replacement": "last <= 0",
 		"reason": "The picker is at index 0 only when the first script is not the registry, which the left operand already refuses."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/board-use.server.js",
+		"file": "lib/server/board-use.server.js",
 		"source": "hand === first.hand && row === first.row && finger === first.finger + i * step",
 		"mutator": "ArithmeticOperator",
 		"replacement": "i / step",
 		"reason": "The line runs only when Math.abs(step) === 1, and a whole number divided by 1 or -1 is that number times it (0 and -0 compare equal in the addition)."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/layout-keys.server.js",
+		"file": "lib/server/layout-keys.server.js",
 		"source": "if (LETTER.test(base?.text ?? '') && !keys.has(base.text)) keys.set(base.text, code);",
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",
 		"reason": "The fallback is only tested against /^[a-z]$/, which refuses it as it refuses the empty string."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/catalogue.server.js",
+		"file": "lib/server/catalogue.server.js",
 		"source": "const read = [product, ...(product.facts ?? []), ...features].map(({ source }) => source);",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "A string has no source: the undefined it adds is no web address and is filtered out of the list."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/data.server.js",
+		"file": "lib/server/data.server.js",
 		"source": "MEASURE_KEY.exec(key) ?? (family in MEASURE_PART ? [key, rest[MEASURE_PART[family]]] : []);",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "Only the second element is read, and a list of one element has none, like the empty list."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/data.server.js",
+		"file": "lib/server/data.server.js",
 		"source": "const best = [...ids].sort((a, b) => sign * (value(a) - value(b)))[0];",
 		"mutator": "ArithmeticOperator",
 		"replacement": "sign / (value(a) - value(b))",
 		"reason": "sign is 1 or -1, so the quotient has the sign of the product for unequal values; for equal ones only the order of level layouts changes, and the answer then depends on their value alone."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/data.server.js",
+		"file": "lib/server/data.server.js",
 		"source": "{ read: (r) => r.mark, better: 'higher', digits: 1 },",
 		"mutator": "StringLiteral",
 		"replacement": "\"\"",
 		"reason": "The direction is read twice: any value but « lower » takes the maximum, and any value but « none » marks the best cell."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"file": "lib/server/learn.server.js",
 		"source": "const FRONT_MATTER = /^---\\n([\\s\\S]*?)\\n---\\n([\\s\\S]*)$/;",
 		"mutator": "Regex",
 		"replacement": "/^---\\n([\\s\\S]*?)\\n---\\n([\\s\\S]*)/",
 		"reason": "The last group is greedy and matches any character, so without the anchor it still runs to the end of the text."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"file": "lib/server/learn.server.js",
 		"source": "const data = YAML.parse(match[1], { schema: 'core' });",
 		"mutator": "ObjectLiteral",
 		"replacement": "{}",
 		"reason": "« core » is already the schema the yaml package applies to a YAML 1.2 document when none, or an empty one, is named."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"file": "lib/server/learn.server.js",
 		"source": "const data = YAML.parse(match[1], { schema: 'core' });",
 		"mutator": "StringLiteral",
 		"replacement": "\"\"",
 		"reason": "« core » is already the schema the yaml package applies to a YAML 1.2 document when none, or an empty one, is named."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"file": "lib/server/learn.server.js",
 		"source": "if (!entry || language === DEFAULT_LANGUAGE) return entry;",
 		"mutator": "ConditionalExpression",
 		"replacement": "false",
 		"reason": "An English page merged with itself has the same fields, and the English typesetting changes nothing; a missing page still returns on the left operand."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"file": "lib/server/learn.server.js",
 		"source": "terms: (data.related_terms ?? [])",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "No page is a term of that name, so it resolves to nothing and the filter drops it."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"file": "lib/server/learn.server.js",
 		"source": "related: (data.related ?? []).map((page) => resolve(language, page)).filter(Boolean),",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The string names no scheme, so it resolves to nothing and the filter drops it."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn-figures.server.js",
+		"file": "lib/server/learn-figures.server.js",
 		"source": "})).filter(({ from, to }) => /^\\p{Lu}$/u.test(from ?? '') && to !== undefined);",
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",
 		"reason": "The fallback is only tested against /^\\p{Lu}$/u: a sentence is refused as the empty string is."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn-figures.server.js",
+		"file": "lib/server/learn-figures.server.js",
 		"source": "({ letter }) => VOWEL.test((letter ?? '').normalize('NFD'))",
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",
 		"reason": "The fallback is only tested against the vowel pattern: a sentence is refused as the empty string is."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn-demos.server.js",
+		"file": "lib/server/learn-demos.server.js",
 		"source": "const missing = events.some((event) => !found.some((step) => step.events.includes(event)));",
 		"mutator": "MethodExpression",
 		"replacement": "events.every(event => !found.some(step => step.events.includes(event)))",
 		"reason": "The value is read only when the page names one movement, where some and every are the same."
 	},
 	{
-		"file": "apps/site/src/web/lib/server/learn-demos.server.js",
+		"file": "lib/server/learn-demos.server.js",
 		"source": "const badge = [marks[code].badge, i + 1].filter(Boolean).join('');",
 		"mutator": "MethodExpression",
 		"replacement": "[marks[code].badge, i + 1]",

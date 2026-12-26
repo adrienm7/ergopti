@@ -10,7 +10,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
+import { APP_ROUTE, headOf, importOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 
 const RANKED = ['ergopti', 'optimot', 'ergol', 'bepo', 'colemak_dh', 'dvorak', 'qwerty', 'azerty'];
 const FRENCH = 'fr_wikipedia_1m';
@@ -86,9 +86,10 @@ test('the home page shows our layout, its ranking and three articles', async () 
 });
 
 test('the app page counts what it does and names each system', async () => {
-	const { load } = await loadRoute(`${PAGES}/ergoptia/+page.server.js`, {
+	const { load } = await loadRoute(`${PAGES}/${APP_ROUTE}/+page.server.js`, {
 		...jsonld,
-		'../../../../content/data/catalog/app_figures.json': figures,
+		[importOf(`${PAGES}/${APP_ROUTE}/+page.server.js`, 'content/data/catalog/app_figures.json')]:
+			figures,
 		'#manifest/products.json': {
 			default: { products: { app: { current: { slug: 'tool' } } } }
 		},
@@ -103,8 +104,8 @@ test('the app page counts what it does and names each system', async () => {
 	});
 	assert.deepEqual(load({ params: { lang: 'fr' } }), {
 		head: {
-			...headOf('fr', '/ergoptia', 'app'),
-			jsonld: [software('fr', '/ergoptia', 'products.app', 'app.description')]
+			...headOf('fr', `/${APP_ROUTE}`, 'app'),
+			jsonld: [software('fr', `/${APP_ROUTE}`, 'products.app', 'app.description')]
 		},
 		expansions: ['typed fr:app.expansion.shown:1', 'typed fr:app.expansion.shown:2'],
 		entries: 10,

@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../lib/repo-paths.cjs';
 import assert from 'node:assert/strict';
 import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
@@ -26,7 +27,7 @@ const HTML = `<div class="film">
 const open = (site, init) =>
 	site.open({
 		html: HTML,
-		modules: ['static/js/film.js'],
+		modules: [repoPaths.abs('site.assets', 'js', 'film.js')],
 		init,
 		routes: { '/film.mp4': { status: 404, body: '' } }
 	});

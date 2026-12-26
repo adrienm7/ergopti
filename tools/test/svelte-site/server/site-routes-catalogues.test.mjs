@@ -11,9 +11,9 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
+import { APP_ROUTE, headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 
-const EXPANSION = `${PAGES}/ergoptia/text-expansion`;
+const EXPANSION = `${PAGES}/${APP_ROUTE}/text-expansion`;
 const families = () => [
 	{
 		id: 'a',
@@ -34,7 +34,7 @@ test('the abbreviations page sums its families, each with its first entry', asyn
 	});
 	assert.deepEqual(load({ params: { lang: 'fr' } }), {
 		head: {
-			...headOf('fr', '/ergoptia/text-expansion', 'expansion'),
+			...headOf('fr', `/${APP_ROUTE}/text-expansion`, 'expansion'),
 			description: 'fr:expansion.description{"count":"#5"}'
 		},
 		count: 5,
@@ -59,7 +59,7 @@ test('a family has its page in every language, its labels without their examples
 	assert.deepEqual(page, {
 		head: {
 			language: 'fr',
-			path: '/ergoptia/text-expansion/a',
+			path: `/${APP_ROUTE}/text-expansion/a`,
 			title: `fr:expansion.family.title${JSON.stringify({ name })}`,
 			description: `fr:expansion.family.description${JSON.stringify({ name, count: '#2' })}`
 		},
@@ -75,7 +75,7 @@ test('a family has its page in every language, its labels without their examples
 
 test('every abbreviation is served as one list', async () => {
 	const { GET, prerender } = await loadRoute(
-		'routes/(site)/ergoptia/text-expansion/entries.json/+server.js',
+		`routes/(site)/${APP_ROUTE}/text-expansion/entries.json/+server.js`,
 		hotstrings
 	);
 	assert.equal(prerender, true);
@@ -138,7 +138,7 @@ test('the documentation lists its groups and titles each page by its kind', asyn
 });
 
 test('the AI page names its makers, providers and profiles in the page’s language', async () => {
-	const { load } = await loadRoute(`${PAGES}/ergoptia/ai/+page.server.js`, {
+	const { load } = await loadRoute(`${PAGES}/${APP_ROUTE}/ai/+page.server.js`, {
 		'#lib/server/ai-catalogue.server.js': {
 			aiData: () => ({
 				aiProviders: [{ name: 'M', families: 'f', modelCount: 2, range: 'r', hidden: 1 }],
@@ -154,7 +154,7 @@ test('the AI page names its makers, providers and profiles in the page’s langu
 		}
 	});
 	assert.deepEqual(load({ params: { lang: 'fr' } }), {
-		head: headOf('fr', '/ergoptia/ai', 'ai'),
+		head: headOf('fr', `/${APP_ROUTE}/ai`, 'ai'),
 		makers: [{ name: 'M', families: 'f', models: 2, range: 'r' }],
 		models: 2,
 		range: 'range',

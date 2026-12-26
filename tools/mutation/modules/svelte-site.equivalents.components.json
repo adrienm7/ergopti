@@ -1,27 +1,27 @@
 [
 	{
-		"file": "apps/site/src/web/lib/components/site/LinuxChooser.svelte",
+		"file": "lib/components/site/LinuxChooser.svelte",
 		"source": "<p class=\"small\" role=\"status\" data-shown={t('download.linux.shown', { name: '%' })}></p>",
 		"mutator": "ObjectLiteral",
 		"replacement": "{}",
 		"reason": "download.linux.shown writes its % literally in en.json and fr.json and has no {name} slot, so the variables are never read."
 	},
 	{
-		"file": "apps/site/src/web/lib/components/site/LinuxChooser.svelte",
+		"file": "lib/components/site/LinuxChooser.svelte",
 		"source": "<p class=\"small\" role=\"status\" data-shown={t('download.linux.shown', { name: '%' })}></p>",
 		"mutator": "StringLiteral",
 		"replacement": "\"\"",
 		"reason": "download.linux.shown has no {name} slot in en.json nor fr.json, so the value of name is never read."
 	},
 	{
-		"file": "apps/site/src/web/routes/(site)/[[lang=language]]/lab/+layout.svelte",
+		"file": "routes/(site)/[[lang=language]]/lab/+layout.svelte",
 		"source": "const isCurrent = ({ name, parts = [] }) =>",
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The added part names no route, so ROUTES[it] is undefined and isAt() of an address string against undefined is false: the current tool is unchanged."
 	},
 	{
-		"file": "apps/site/src/web/routes/+layout.svelte",
+		"file": "routes/+layout.svelte",
 		"source": "{#if data.counter && !Object.hasOwn(LEGACY_PAGES, page.route.id ?? '')}",
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",

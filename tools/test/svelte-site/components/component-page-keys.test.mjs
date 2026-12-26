@@ -11,6 +11,7 @@
 
 import { run } from '../../../mutation/modules/svelte-site/index.mjs';
 import {
+	APP_ROUTE,
 	assert,
 	byAttribute,
 	elements,
@@ -111,7 +112,7 @@ function gestures(table, out, t) {
 }
 
 await run('keys page', async () => {
-	const { out, head, t, navigation } = await renderPage('ergoptia/keys', {
+	const { out, head, t, navigation } = await renderPage(`${APP_ROUTE}/keys`, {
 		language: 'fr',
 		data: DATA,
 		stubbed: STUBS

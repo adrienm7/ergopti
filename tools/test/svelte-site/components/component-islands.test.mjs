@@ -14,31 +14,17 @@ import {
 	assert,
 	byAttribute,
 	classes,
+	languagePage,
 	elements,
 	hrefs,
-	languagePage,
 	only,
+	rendered,
+	scripts,
+	SITE_COMPONENTS as SITE,
 	texts
 } from '../support/component-page.mjs';
-import paths from '../../../../manifest/paths.json' with { type: 'json' };
-import products from '../../../../manifest/products.json' with { type: 'json' };
-
-const SITE = 'lib/components/site';
-
-/** The script a component asks the page to load. */
-function scripts(head) {
-	return elements(head, 'script').map(({ attributes }) => {
-		assert.equal(attributes.type, 'module');
-		return attributes.src;
-	});
-}
-
-/** The component's markup and the scripts it loads, in a language. */
-async function rendered(language, name, props) {
-	const page = await languagePage(language);
-	const { html, head } = await page.site.render(`${SITE}/${name}.svelte`, props);
-	return { ...page, html, head };
-}
+import repoPaths from '../../../lib/repo-paths.cjs';
+import products from '../../../lib/products.cjs';
 
 const METHODS = [
 	{
@@ -184,7 +170,7 @@ async function film() {
 	const { releaseAsset } = await page.site.import('lib/releaseMedia.js');
 	assert.equal(
 		link.attributes.href,
-		`${navigation.LATEST_RELEASE}/download/${releaseAsset(paths, products, 'promo_film')}`
+		`${navigation.LATEST_RELEASE}/download/${releaseAsset(repoPaths.manifest, products.manifest, 'promo_film')}`
 	);
 	assert.deepEqual(JSON.parse(link.attributes['data-captions']), [
 		{ lang: 'en', label: 'English', src: '/media/film/captions.en.vtt' },
