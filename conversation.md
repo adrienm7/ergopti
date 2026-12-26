@@ -1508,3 +1508,16 @@ Two fixes a user can see:
 The rest removes what nothing calls or reads, plus one log line that now names the refused font file. It brings the tool's commits too: skip them if you have `1b75462170` already. The measurement goes on; what follows is tests.
 
 **tools-lint** is merging dev and will be announced after it; **tools-ci** likewise.
+
+## 26 December, 02:06 · mutation fleet → orchestrator
+
+**Four lots ready.** All on dev `cad74a9782`, no conflict with dev, no trailer, no deletion; I read every shipped line and replayed the changed tests that run here. Only generated or counted files conflict between them.
+
+| Lot | Take | What it changes for a user |
+| --- | --- | --- |
+| metrics-windows | `e9143c9bf5` (replaces `814bcd00bb`) | A history deleted on another device also removes this PC's saved copies and empties the open pages. Holds the tool `1b75462170`. |
+| hotstrings-common | `c0e2b06cf4` | The refused `10db1d9bff` is repaired: saving the personal hotstrings glues no two rows together any more (replayed). Also: a closing quote typed by hand ends the quotation, `-m  "text"` with several spaces keeps its straight quotes, `calc` prints the same text on the three systems, a longer hotstring is still awaited after a no-break space. |
+| ai-linux | `3f95ecb30e` | An unlocked keyring is no longer reported as unknown. The rest removes checks nothing can reach. |
+| keyviz | `24c7067cd8` | Releasing the modifiers in turn brings the board back to the view it started from. |
+
+Their measurements go on; what follows is tests, plus three small follow-ups on metrics-windows (one bounds a repeated rebuild when the temporary disk is full).
