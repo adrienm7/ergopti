@@ -983,8 +983,6 @@ local MODULES = {
 	"tests.unit.gestures.adapters.engine.test_touchpad_record",
 	"tests.unit.gestures.engine.engine.test_tap_detector",
 	"tests.unit.gestures.adapters.engine.test_touchpad_container_proofs",
-	"tests.unit.gestures.engine.engine.test_gesture_common_direction_boundaries",
-	"tests.unit.gestures.engine.engine.test_gesture_common_contact_and_step",
 	"tests.unit.platform.system.test_tap_to_click_setting",
 	"tests.unit.keyboard.test_typing_rollover_catalog",
 	"tests.unit.keyboard.test_tap_copy_check",

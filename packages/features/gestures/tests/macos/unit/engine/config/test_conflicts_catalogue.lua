@@ -79,7 +79,9 @@ helpers.describe("system gesture conflict catalogue", function()
 			helpers.assert_eq(#env.texts("info"), 1, "only the last one reached the policy")
 		end)
 	end)
+end)
 
+helpers.describe("system gesture conflict reporting", function()
 	helpers.it("lists one labeled warning per bound group, in catalogue order", function()
 		Fixture.with(function(env)
 			local actions = { swipe_5_right_down = "a", swipe_3_right = "b", swipe_3_left = "none", tap_2 = "c" }

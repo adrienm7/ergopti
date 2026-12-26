@@ -28,6 +28,8 @@ end
 
 local function refuse() return false end
 
+local function recovered(r) return r.logged("debug", "flickering recovered") end
+
 helpers.describe("gestures recognizer: one-shot after incremental", function()
 
 	local MIXED = { ga = { swipe_3_right = "r", swipe_4_right = "r4", swipe_4_left = "l4" },
@@ -204,6 +206,10 @@ helpers.describe("gestures recognizer: verdicts that count nothing", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("gestures recognizer: lifts, rearms and confirmations", function()
+
 	helpers.it("eight millimeters after a live fire are a swipe, not drift", function()
 		Rig.with({ ga = { swipe_3_horiz = "h" } }, function(r)
 			at(r, 10, 0)
@@ -247,8 +253,6 @@ helpers.describe("gestures recognizer: verdicts that count nothing", function()
 end)
 
 helpers.describe("gestures recognizer: counts that leave nothing pending", function()
-
-	local function recovered(r) return r.logged("debug", "flickering recovered") end
 
 	helpers.it("neither a confirmed drop, a rise, nor a new gesture reads as a flicker", function()
 		Rig.with({}, function(r)
@@ -310,6 +314,10 @@ helpers.describe("gestures recognizer: counts that leave nothing pending", funct
 			eq(r.actions_fired(), "three")
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: the peak and the pair after a change", function()
 
 	helpers.it("frames after a held peak do not erase it", function()
 		Rig.with({ ga = { tap_3 = "three", tap_5 = "five" } }, function(r)
@@ -422,6 +430,10 @@ helpers.describe("gestures recognizer: quarantine and aborted sequences", functi
 			eq(r.logged("debug", "ownership floor"), 0)
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: late fingers and unjudged contacts", function()
 
 	helpers.it("a refused late finger releases a block left by an earlier one", function()
 		Rig.with({}, function(r)

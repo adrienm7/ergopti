@@ -4,7 +4,7 @@
 --- MODULE: Gesture Contact and Step Limits (macOS)
 --- DESCRIPTION:
 --- Replays _shared/tests/lua/gesture_contact_and_step_contract.lua,
---- which the Linux lane replays too.
+--- which states each limit of the shared rule.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

@@ -112,7 +112,9 @@ helpers.describe("system gesture notice", function()
 			helpers.assert_eq(#env.opened, 0)
 		end)
 	end)
+end)
 
+helpers.describe("system gesture notice failures", function()
 	helpers.it("says when the dismissal could not be saved, and asks again", function()
 		with_notice(function(env)
 			env.click, env.set_answer = DISMISS, "full disk"

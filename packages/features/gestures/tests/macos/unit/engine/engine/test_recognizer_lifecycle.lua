@@ -63,6 +63,10 @@ helpers.describe("gestures recognizer: mounting", function()
 		end)
 	end
 
+end)
+
+helpers.describe("gestures recognizer: a tap that cannot start", function()
+
 	local broken = {
 		{ "has no start", function(tap) tap.start = false end, "eventtap start is unavailable" },
 		{ "has no isEnabled", function(tap) tap.isEnabled = false end, "eventtap isEnabled is unavailable" },
@@ -260,6 +264,10 @@ helpers.describe("gestures recognizer: public state", function()
 			eq(blocking, false)
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: dropping, hooking and surviving", function()
 
 	for label, release in pairs({
 		cancel_current_gesture = function(r) eq(r.engine.cancel_current_gesture(), true) end,

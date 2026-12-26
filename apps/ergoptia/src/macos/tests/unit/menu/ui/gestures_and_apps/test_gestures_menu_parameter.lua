@@ -130,7 +130,9 @@ helpers.describe("gestures menu: the assignment ports of a prompt", function()
 			helpers.assert_eq(#F.logged(f, PENDING), 0)
 		end)
 	end)
+end)
 
+helpers.describe("gestures menu: refused steps of a prompt", function()
 	helpers.it("assigns nothing when the binding cannot be held", function()
 		confirm({ setup = function(runtime) runtime.script.begin_click_binding_change = "false" end,
 			prompt = function(_, ports)

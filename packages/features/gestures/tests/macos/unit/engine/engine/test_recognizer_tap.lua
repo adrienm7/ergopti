@@ -167,6 +167,10 @@ helpers.describe("gestures recognizer: withheld taps", function()
 		end)
 	end
 
+end)
+
+helpers.describe("gestures recognizer: taps the dispatcher does not take", function()
+
 	helpers.it("a refused tap is warned with the dispatcher's verdict", function()
 		Rig.with({ ga = TAPS, single = function() return false end }, function(r)
 			tap(r, 3)

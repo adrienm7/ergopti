@@ -12,27 +12,30 @@
 local helpers = require("tests.helpers")
 local Rig = require("tests.support.gestures.recognizer_rig")
 
-local hand, touch = Rig.hand, Rig.touch
+local hand = Rig.hand
 local eq = helpers.assert_eq
 
-local TAPS = { tap_2 = "two", tap_3 = "three", tap_4 = "four", tap_5 = "five" }
 local JOIN = Rig.SEC.pair_join_confirm_ms
 
-local function with(options, scenario)
-	options.ga = options.ga or TAPS
-	Rig.with(options, scenario)
+local with, still, ticks = Rig.with_taps, Rig.still, Rig.ticks
+
+--- Three fingers, then two of them: the first pair frame sets the origin.
+local function drop_to_pair(r)
+	still(r, 3, { 10 })
+	r.frame(10.015625, hand(2))
 end
 
---- Plays `fingers` still contacts at each of the given times.
-local function still(r, fingers, times)
-	for _, time in ipairs(times) do r.frame(time, hand(fingers)) end
+local function abort(r)
+	drop_to_pair(r)
+	r.frame(10.03125, hand(2, 4))
 end
 
---- Returns `count` frame times one 64th of a second apart from `from`.
-local function ticks(from, count)
-	local times = {}
-	for i = 1, count do times[i] = from + (i - 1) / 64 end
-	return times
+--- Plays a three-finger tap and tells whether the scroll guard withheld it.
+local function tap_after(r, time)
+	local before = #r.fired
+	still(r, 3, { time })
+	r.lift(time + 0.015625)
+	return #r.fired == before
 end
 
 helpers.describe("gestures recognizer: a jump of two fingers must be confirmed", function()
@@ -88,6 +91,10 @@ helpers.describe("gestures recognizer: a jump of two fingers must be confirmed",
 			eq(r.logged("debug", "Observed spurious finger spike"), 2)
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: which bindings make a jump wait", function()
 
 	for label, bound in pairs({
 		["a swipe of any direction"] = { "swipe_3_left", "swipe_3_right", "swipe_3_up", "swipe_3_down",
@@ -146,6 +153,10 @@ helpers.describe("gestures recognizer: a jump of two fingers must be confirmed",
 			eq(r.logged("debug", "awaiting confirmation: 6 → 8."), 1)
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: one finger joining", function()
 
 	helpers.it("one finger more joins at once unless it is bound on the locked axis", function()
 		with({ ga = { swipe_3_right = "a" } }, function(r)
@@ -284,12 +295,6 @@ end)
 
 helpers.describe("gestures recognizer: a swipe that became a scrolling pair", function()
 
-	--- Three fingers, then two of them: the first pair frame sets the origin.
-	local function drop_to_pair(r)
-		still(r, 3, { 10 })
-		r.frame(10.015625, hand(2))
-	end
-
 	helpers.it("aborts when the pair travels three millimeters", function()
 		with({}, function(r)
 			drop_to_pair(r)
@@ -331,19 +336,6 @@ helpers.describe("gestures recognizer: a swipe that became a scrolling pair", fu
 		end)
 	end)
 
-	local function abort(r)
-		drop_to_pair(r)
-		r.frame(10.03125, hand(2, 4))
-	end
-
-	--- Plays a three-finger tap and tells whether the scroll guard withheld it.
-	local function tap_after(r, time)
-		local before = #r.fired
-		still(r, 3, { time })
-		r.lift(time + 0.015625)
-		return #r.fired == before
-	end
-
 	helpers.it("ends at the lift and arms the scroll guard", function()
 		with({}, function(r)
 			abort(r)
@@ -363,6 +355,10 @@ helpers.describe("gestures recognizer: a swipe that became a scrolling pair", fu
 			eq(tap_after(r, 11), false)
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: the floor under an aborted swipe", function()
 
 	helpers.it("ends once one finger has rested for the drop delay", function()
 		with({}, function(r)

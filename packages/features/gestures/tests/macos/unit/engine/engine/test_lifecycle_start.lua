@@ -161,13 +161,7 @@ helpers.describe("who may start gestures", function()
 		end)
 	end)
 
-	local debts = {
-		["primer"] = { "primer_stop", "false", function(ctx) return ctx.primers[1].running end },
-		["wake watcher"] = { "wake_stop", "false", function(ctx) return ctx.wakes[1].running end },
-		["timer"] = { "cancel_timer", "refuse", function(ctx) return ctx.timers[1].active end },
-		["touch watcher"] = { "watcher_stop", "stuck", function(ctx) return ctx.watchers[1].running_state end },
-	}
-	for name, debt in pairs(debts) do
+	for name, debt in pairs(H.DEBTS) do
 		helpers.it("settles a " .. name .. " kept by a failed stop before starting", function()
 			H.run({}, function(gestures, ctx)
 				gestures.start()

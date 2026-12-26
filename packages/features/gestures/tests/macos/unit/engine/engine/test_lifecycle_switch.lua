@@ -170,13 +170,7 @@ helpers.describe("switching gestures off", function()
 		end
 	end
 
-	local debts = {
-		["primer"] = { "primer_stop", "false", function(ctx) return ctx.primers[1].running end },
-		["wake watcher"] = { "wake_stop", "false", function(ctx) return ctx.wakes[1].running end },
-		["timer"] = { "cancel_timer", "refuse", function(ctx) return ctx.timers[1].active end },
-		["touch watcher"] = { "watcher_stop", "stuck", function(ctx) return ctx.watchers[1].running_state end },
-	}
-	for name, debt in pairs(debts) do
+	for name, debt in pairs(H.DEBTS) do
 		helpers.it("retries the " .. name .. " a first switch-off could not release", function()
 			running(function(gestures, ctx)
 				ctx.ctl[debt[1]] = debt[2]

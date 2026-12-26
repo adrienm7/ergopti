@@ -98,7 +98,9 @@ helpers.describe("gestures menu: default state and admission", function()
 			helpers.assert_true(f.build() ~= nil)
 		end)
 	end)
+end)
 
+helpers.describe("gestures menu: slot groups", function()
 	helpers.it("lists one row per manifest slot, grouped by finger count", function()
 		F.run({}, function(f)
 			f.build()
@@ -172,7 +174,9 @@ helpers.describe("gestures menu: slot rows", function()
 			helpers.assert_eq(slot(f, "tap_3").title, "gesture.slots.tap_3 = none")
 		end)
 	end)
+end)
 
+helpers.describe("gestures menu: slot parameters", function()
 	helpers.it("writes the bound parameter into a parameterized action label", function()
 		F.run(translated(function(runtime)
 			runtime.get_action_label = function() return "Open [url]" end
@@ -230,7 +234,9 @@ helpers.describe("gestures menu: slot rows", function()
 			helpers.assert_eq(slot(f, "tap_3").title, "gesture.slots.tap_3 = Open [url]")
 		end)
 	end)
+end)
 
+helpers.describe("gestures menu: greyed slot rows", function()
 	for state, key in pairs({ taken = "menu.gestures.slot_taken_by_macos",
 		unverified = "menu.gestures.slot_unverified_macos" }) do
 		helpers.it("grays a slot macOS holds (" .. state .. ") and says why", function()

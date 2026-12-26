@@ -78,7 +78,9 @@ helpers.describe("gestures menu: opening the picker", function()
 				{ "vocabulary", "strings", "choices", 3, "vision", "languages", "edit" })
 		end)
 	end)
+end)
 
+helpers.describe("gestures menu: the picker items", function()
 	helpers.it("lists headings by level and actions by label, without separators or none", function()
 		open(function(runtime)
 			runtime.names = { "#Top", "none", "-", "lookup", "##Sub", "--", "copy", "###Deep" }

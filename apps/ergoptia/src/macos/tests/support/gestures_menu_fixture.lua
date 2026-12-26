@@ -114,6 +114,86 @@ local function make_runtime(f)
 	return runtime
 end
 
+--- Replaces every boundary the menu talks to with a recording one.
+--- @param f table Fixture record.
+local function install_boundaries(f)
+	local logger = helpers.make_logger_stub()
+	for _, level in ipairs({ "error", "warn" }) do
+		logger[level] = function(module, format, ...)
+			f.logs[#f.logs + 1] = { level = level, module = module, text = string.format(format, ...) }
+		end
+	end
+	package.loaded["core.logger.engine.logger"] = logger
+	package.loaded["core.logger.engine.shim"] = logger
+	package.loaded["core.i18n.engine.i18n"] = {
+		get = function(key, argument)
+			if f.translations and f.translations[key] then return f.translations[key] end
+			if argument ~= nil then return key .. " " .. tostring(argument) end
+			return key
+		end,
+		section = function(key) return "§" .. key end,
+		decorate_section = function(value) return value end,
+	}
+	package.loaded["core.ui.engine.dialog_util"] = {
+		block_alert = function(...)
+			f.dialogs[#f.dialogs + 1] = { ... }
+			return f.reply
+		end,
+	}
+	package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, work, name)
+		if f.refuse_deferred then return false end
+		f.deferred[#f.deferred + 1] = { delay = delay, work = work, name = name }
+		return true
+	end }
+	package.loaded["shortcuts.ui.action_picker"] = {
+		open = function(spec, picked) f.pickers[#f.pickers + 1] = { spec = spec, picked = picked } end,
+	}
+	package.loaded["shortcuts.ui.menu.utils"] = {
+		picker_parameter_fields = function(gestures, items, slot)
+			f.fields[#f.fields + 1] = { gestures = gestures, items = items, slot = slot }
+			return {
+				send_vocabulary = "vocabulary", parameter_strings = "strings", prompt_choices = "choices",
+				default_count = 3, vision_choices = "vision", language_choices = "languages",
+				edit_current_label = "edit",
+			}
+		end,
+		prompt_action_parameter = function(gestures, slot, action, spec, picked, mutation, transaction)
+			f.prompts[#f.prompts + 1] = { gestures = gestures, slot = slot, action = action, spec = spec,
+				picked = picked, mutation = mutation, transaction = transaction }
+			return f.prompt(mutation)
+		end,
+	}
+	package.loaded["gestures.ui.conflict_notice"] = {
+		show = function(conflict) f.notices[#f.notices + 1] = conflict; return true end,
+	}
+	package.loaded["menu.ui.builder.utils"] = {}
+end
+
+--- Returns the menu context whose ports record into `f`.
+--- @param f table Fixture record.
+--- @param options table Scenario options.
+--- @return table ctx
+local function make_context(f, options)
+	local ctx = {
+		gestures = f.runtime, state = f.state, paused = options.paused == true,
+		updateMenu = function() f.updates = f.updates + 1 end,
+		save_prefs = function()
+			f.saves = f.saves + 1
+			local mode = f.save_mode
+			if type(mode) == "table" then mode = table.remove(mode, 1) end
+			return outcome(mode or "true")
+		end,
+		notify_feature = function(label, value) f.notified[#f.notified + 1] = { label, value } end,
+		apply_gesture_scope = function(mode)
+			f.scopes[#f.scopes + 1] = mode
+			return f.scope_result == nil and true or f.scope_result
+		end,
+		commit_program_parameter = function() end,
+	}
+	if options.context then options.context(ctx) end
+	return ctx
+end
+
 --- Runs one scenario over a freshly loaded menu module.
 --- @param options table|nil { state, paused, setup(runtime, f), no_receiver }.
 --- @param body function Receives the fixture.
@@ -125,79 +205,14 @@ function M.run(options, body)
 			calls = {}, logs = {}, dialogs = {}, deferred = {}, pickers = {}, prompts = {}, fields = {},
 			notices = {}, updates = 0, saves = 0, notified = {}, scopes = {}, replies = {},
 		}
-		local logger = helpers.make_logger_stub()
-		for _, level in ipairs({ "error", "warn" }) do
-			logger[level] = function(module, format, ...)
-				f.logs[#f.logs + 1] = { level = level, module = module, text = string.format(format, ...) }
-			end
-		end
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.logger.engine.shim"] = logger
-		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key, argument)
-				if f.translations and f.translations[key] then return f.translations[key] end
-				if argument ~= nil then return key .. " " .. tostring(argument) end
-				return key
-			end,
-			section = function(key) return "§" .. key end,
-			decorate_section = function(value) return value end,
-		}
-		package.loaded["core.ui.engine.dialog_util"] = {
-			block_alert = function(...)
-				f.dialogs[#f.dialogs + 1] = { ... }
-				return f.reply
-			end,
-		}
-		package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, work, name)
-			if f.refuse_deferred then return false end
-			f.deferred[#f.deferred + 1] = { delay = delay, work = work, name = name }
-			return true
-		end }
-		package.loaded["shortcuts.ui.action_picker"] = {
-			open = function(spec, picked) f.pickers[#f.pickers + 1] = { spec = spec, picked = picked } end,
-		}
-		package.loaded["shortcuts.ui.menu.utils"] = {
-			picker_parameter_fields = function(gestures, items, slot)
-				f.fields[#f.fields + 1] = { gestures = gestures, items = items, slot = slot }
-				return {
-					send_vocabulary = "vocabulary", parameter_strings = "strings", prompt_choices = "choices",
-					default_count = 3, vision_choices = "vision", language_choices = "languages",
-					edit_current_label = "edit",
-				}
-			end,
-			prompt_action_parameter = function(gestures, slot, action, spec, picked, mutation, transaction)
-				f.prompts[#f.prompts + 1] = { gestures = gestures, slot = slot, action = action, spec = spec,
-					picked = picked, mutation = mutation, transaction = transaction }
-				return f.prompt(mutation)
-			end,
-		}
-		package.loaded["gestures.ui.conflict_notice"] = {
-			show = function(conflict) f.notices[#f.notices + 1] = conflict; return true end,
-		}
-		package.loaded["menu.ui.builder.utils"] = {}
+		install_boundaries(f)
 
 		f.runtime = make_runtime(f)
 		package.loaded["gestures.engine"] = f.runtime
 		f.state = options.state or { gestures = true }
 		if options.setup then options.setup(f.runtime, f) end
 
-		f.ctx = {
-			gestures = f.runtime, state = f.state, paused = options.paused == true,
-			updateMenu = function() f.updates = f.updates + 1 end,
-			save_prefs = function()
-				f.saves = f.saves + 1
-				local mode = f.save_mode
-				if type(mode) == "table" then mode = table.remove(mode, 1) end
-				return outcome(mode or "true")
-			end,
-			notify_feature = function(label, value) f.notified[#f.notified + 1] = { label, value } end,
-			apply_gesture_scope = function(mode)
-				f.scopes[#f.scopes + 1] = mode
-				return f.scope_result == nil and true or f.scope_result
-			end,
-			commit_program_parameter = function() end,
-		}
-		if options.context then options.context(f.ctx) end
+		f.ctx = make_context(f, options)
 
 		f.menu = require("gestures.ui.menu.gestures")
 		f.build = function()

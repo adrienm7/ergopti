@@ -85,6 +85,10 @@ helpers.describe("gestures recognizer: rapid re-tap", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("gestures recognizer: what a re-tap forgets", function()
+
 	helpers.it("says its refusals again for the new contact sequence", function()
 		with({}, function(r)
 			local far = { touch(40, 50), touch(50, 50), touch(120, 50) }

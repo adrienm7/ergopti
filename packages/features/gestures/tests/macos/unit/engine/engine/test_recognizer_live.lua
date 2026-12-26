@@ -136,6 +136,10 @@ helpers.describe("gestures recognizer: one-shot live fire", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("gestures recognizer: rearm and refusals", function()
+
 	for label, case in pairs({
 		["a reversal of a millimeter and a half rearms fast"] = { -1.5, 0.25, "true" },
 		["a small reversal waits the full rearm"] = { -1.25, 0.5, "true" },
@@ -282,6 +286,10 @@ helpers.describe("gestures recognizer: incremental live fire", function()
 			eq(r.actions_fired(), "l,l,l")
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: what moves or aborts a count", function()
 
 	helpers.it("a small step still needs a whole millimeter to reverse", function()
 		Rig.with({ ga = STEP.ga, modes = STEP.modes, sensitivities = { swipe_3_right = 1, swipe_3_left = 1 } },

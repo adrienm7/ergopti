@@ -4,29 +4,30 @@
 --- MODULE: Gesture Contact, Step and Sensitivity Contract
 --- DESCRIPTION:
 --- Boundaries of the third-contact admission, the incremental step rule and the
---- sensitivity range, replayed by the macOS and Linux lanes.
+--- sensitivity range, run by the macOS lane.
 --- ==============================================================================
 
-return function(helpers)
-	local ContactJoin = require("gestures.engine.contact_join")
-	local Incremental = require("gestures.engine.incremental")
-	local Sensitivity = require("gestures.engine.sensitivity")
+local ContactJoin = require("gestures.engine.contact_join")
+local Incremental = require("gestures.engine.incremental")
+local Sensitivity = require("gestures.engine.sensitivity")
+
+--- Asserts that a call raises and that its message names the fault.
+local function raises(helpers, fragment, fn, ...)
+	local ok, err = pcall(fn, ...)
+	helpers.assert_eq(ok, false, "must raise: " .. fragment)
+	helpers.assert_true(tostring(err):find(fragment, 1, true) ~= nil,
+		"expected '" .. fragment .. "' in: " .. tostring(err))
+end
+
+local function contact(x, y, major) return { x = x, y = y, major = major } end
+
+--- Three contacts side by side, 10 mm apart, with the given major axes.
+local function hand(a, b, c)
+	return { contact(0, 0, a), contact(10, 0, b), contact(20, 0, c) }
+end
+
+local function contact_cases(helpers)
 	local eq = helpers.assert_eq
-
-	--- Asserts that a call raises and that its message names the fault.
-	local function raises(fragment, fn, ...)
-		local ok, err = pcall(fn, ...)
-		eq(ok, false, "must raise: " .. fragment)
-		helpers.assert_true(tostring(err):find(fragment, 1, true) ~= nil,
-			"expected '" .. fragment .. "' in: " .. tostring(err))
-	end
-
-	local function contact(x, y, major) return { x = x, y = y, major = major } end
-
-	--- Three contacts side by side, 10 mm apart, with the given major axes.
-	local function hand(a, b, c)
-		return { contact(0, 0, a), contact(10, 0, b), contact(20, 0, c) }
-	end
 
 	helpers.describe("third contact admission limits", function()
 		helpers.it("judges exactly three contacts", function()
@@ -37,9 +38,9 @@ return function(helpers)
 		end)
 
 		helpers.it("raises on a position that is not a number of millimeters", function()
-			raises("contact positions must be numbers of milli", ContactJoin.refusal,
+			raises(helpers, "contact positions must be numbers of milli", ContactJoin.refusal,
 				{ { x = 1 }, contact(0, 0), contact(2, 0) })
-			raises("contact positions must be numbers of milli", ContactJoin.refusal,
+			raises(helpers, "contact positions must be numbers of milli", ContactJoin.refusal,
 				{ { y = 1 }, contact(0, 0), contact(2, 0) })
 		end)
 
@@ -73,6 +74,10 @@ return function(helpers)
 			eq(ContactJoin.refusal(hand(-1, 8, 30)), nil)
 		end)
 	end)
+end
+
+local function step_cases(helpers)
+	local eq = helpers.assert_eq
 
 	helpers.describe("incremental step limits", function()
 		helpers.it("publishes the shared first step and frame bound", function()
@@ -90,12 +95,12 @@ return function(helpers)
 
 		helpers.it("names each invalid input it refuses", function()
 			for _, bad in ipairs({ -1, -0.5, 0 / 0, math.huge, -math.huge, "4" }) do
-				raises("incremental distance must be a finite non-negative number", Incremental.steps, bad, 5)
+				raises(helpers, "incremental distance must be a finite non-negative number", Incremental.steps, bad, 5)
 			end
 			for _, bad in ipairs({ 0, -1, 0 / 0, math.huge, -math.huge, "5" }) do
-				raises("incremental step must be a finite positive number", Incremental.steps, 5, bad)
+				raises(helpers, "incremental step must be a finite positive number", Incremental.steps, 5, bad)
 			end
-			raises("incremental action count is not finite", Incremental.steps, 1e308, 1e-10)
+			raises(helpers, "incremental action count is not finite", Incremental.steps, 1e308, 1e-10)
 		end)
 
 		helpers.it("requires half a step back, never less than the floor", function()
@@ -103,6 +108,10 @@ return function(helpers)
 			eq(Incremental.reverse_min(1, 3), 3)
 		end)
 	end)
+end
+
+local function sensitivity_cases(helpers)
+	local eq = helpers.assert_eq
 
 	helpers.describe("gesture sensitivity range", function()
 		local SHIPPED = { 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0,
@@ -125,4 +134,10 @@ return function(helpers)
 			eq(Sensitivity.coerce(nil), nil)
 		end)
 	end)
+end
+
+return function(helpers)
+	contact_cases(helpers)
+	step_cases(helpers)
+	sensitivity_cases(helpers)
 end

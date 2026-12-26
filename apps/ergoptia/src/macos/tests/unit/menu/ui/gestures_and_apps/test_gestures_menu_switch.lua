@@ -149,7 +149,9 @@ helpers.describe("gestures menu: a switch that cannot commit", function()
 			helpers.assert_eq(#F.calls(f, "disable_all"), disables + 1, "the second debt is still retried")
 		end)
 	end)
+end)
 
+helpers.describe("gestures menu: a switch that cannot be saved", function()
 	helpers.it("rolls back a refused save, naming it", function()
 		switch(nil, function(f, click)
 			f.save_mode = "false"

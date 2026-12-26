@@ -164,14 +164,15 @@ helpers.describe("native switcher facade ports", function()
 	end)
 end)
 
-helpers.describe("native switcher facade publications", function()
-	local function ready(body)
-		with_facade(function(f)
-			eq(f.facade.init({}), true)
-			body(f)
-		end)
-	end
+--- Initializes the facade before a case.
+local function ready(body)
+	with_facade(function(f)
+		eq(f.facade.init({}), true)
+		body(f)
+	end)
+end
 
+helpers.describe("native switcher facade publications", function()
 	helpers.it("refuses a publication that is not a plain pair of functions", function()
 		ready(function(f)
 			local noop = function() return true end
@@ -196,74 +197,80 @@ helpers.describe("native switcher facade publications", function()
 			eq(f.requests[1].publication.cached(), true)
 		end)
 	end)
+end)
 
-	for _, side in ipairs({ "current", "cached" }) do
-		--- Requests once and returns the guarded check the owner was given.
-		local function guarded(f, answer)
-			local publication = { current = function() return true end, cached = function() return true end }
-			publication[side] = answer(publication)
-			f.facade.request(publication)
-			return f.requests[#f.requests].publication[side], publication
-		end
+--- Requests once and returns the guarded check the owner was given.
+local function guarded(f, side, answer)
+	local publication = { current = function() return true end, cached = function() return true end }
+	publication[side] = answer(publication)
+	f.facade.request(publication)
+	return f.requests[#f.requests].publication[side], publication
+end
 
-		helpers.it(side .. " source: only a true answer admits", function()
-			ready(function(f)
-				for _, value in ipairs({ false, 1, "true" }) do
-					local check = guarded(f, function() return function() return value end end)
-					eq(check(), false)
-				end
-			end)
-		end)
-
-		helpers.it(side .. " source: a replaced callback or a metatable revokes it unasked", function()
-			ready(function(f)
-				for _, change in ipairs({
-					function(p) p.current = function() return true end end,
-					function(p) p.cached = function() return true end end,
-					function(p) setmetatable(p, {}) end,
-				}) do
-					local asked = 0
-					local check, publication = guarded(f, function()
-						return function() asked = asked + 1; return true end
-					end)
-					change(publication)
-					eq(check(), false)
-					eq(asked, 0)
-				end
-			end)
-		end)
-
-		helpers.it(side .. " source: a replaced port revokes it unasked", function()
-			ready(function(f)
-				local asked = 0
-				local check = guarded(f, function() return function() asked = asked + 1; return true end end)
-				f.scheduler.every = function() end
+--- States the guard of one of the two source callbacks.
+local function source_cases(side)
+	helpers.it(side .. " source: only a true answer admits", function()
+		ready(function(f)
+			for _, value in ipairs({ false, 1, "true" }) do
+				local check = guarded(f, side, function() return function() return value end end)
 				eq(check(), false)
-				eq(asked, 0)
-			end)
+			end
 		end)
+	end)
 
-		helpers.it(side .. " source: a revocation during its own answer refuses it", function()
-			ready(function(f)
-				local check = guarded(f, function(publication)
-					return function() setmetatable(publication, {}); return true end
+	helpers.it(side .. " source: a replaced callback or a metatable revokes it unasked", function()
+		ready(function(f)
+			for _, change in ipairs({
+				function(p) p.current = function() return true end end,
+				function(p) p.cached = function() return true end end,
+				function(p) setmetatable(p, {}) end,
+			}) do
+				local asked = 0
+				local check, publication = guarded(f, side, function()
+					return function() asked = asked + 1; return true end
 				end)
-				eq(check(), false)
-			end)
-		end)
-
-		helpers.it(side .. " source: a pause and a resume never revive it", function()
-			ready(function(f)
-				local asked = 0
-				local check = guarded(f, function() return function() asked = asked + 1; return true end end)
-				eq(f.facade.pause(), true)
-				eq(check(), false)
-				eq(f.facade.resume(), true)
+				change(publication)
 				eq(check(), false)
 				eq(asked, 0)
-				local later = guarded(f, function() return function() return true end end)
-				eq(later(), true)
-			end)
+			end
 		end)
-	end
+	end)
+
+	helpers.it(side .. " source: a replaced port revokes it unasked", function()
+		ready(function(f)
+			local asked = 0
+			local check = guarded(f, side, function() return function() asked = asked + 1; return true end end)
+			f.scheduler.every = function() end
+			eq(check(), false)
+			eq(asked, 0)
+		end)
+	end)
+
+	helpers.it(side .. " source: a revocation during its own answer refuses it", function()
+		ready(function(f)
+			local check = guarded(f, side, function(publication)
+				return function() setmetatable(publication, {}); return true end
+			end)
+			eq(check(), false)
+		end)
+	end)
+
+	helpers.it(side .. " source: a pause and a resume never revive it", function()
+		ready(function(f)
+			local asked = 0
+			local check = guarded(f, side, function() return function() asked = asked + 1; return true end end)
+			eq(f.facade.pause(), true)
+			eq(check(), false)
+			eq(f.facade.resume(), true)
+			eq(check(), false)
+			eq(asked, 0)
+			local later = guarded(f, side, function() return function() return true end end)
+			eq(later(), true)
+		end)
+	end)
+end
+
+helpers.describe("native switcher facade source checks", function()
+	source_cases("current")
+	source_cases("cached")
 end)

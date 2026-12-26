@@ -99,7 +99,9 @@ helpers.describe("gestures menu: restore and clear", function()
 			helpers.assert_eq(#f.logs, 0)
 		end)
 	end)
+end)
 
+helpers.describe("gestures menu: the notice after a restore", function()
 	for _, mode in ipairs({ "false", "nil" }) do
 		helpers.it("reports Trackpad settings answering " .. mode .. " after a restore", function()
 			menu({ setup = function(runtime)

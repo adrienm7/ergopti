@@ -109,6 +109,10 @@ helpers.describe("gestures recognizer: a pair that already scrolls", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("gestures recognizer: what keeps or refuses a late finger", function()
+
 	helpers.it("a second reason for the same refusal is not logged again", function()
 		with({}, function(r)
 			r.frame(10, hand(2))
@@ -257,6 +261,10 @@ helpers.describe("gestures recognizer: what the scroll blocker swallows", functi
 			eq(withheld(r, 10), false)
 		end)
 	end)
+
+end)
+
+helpers.describe("gestures recognizer: what a restart forgets", function()
 
 	helpers.it("a tap replaced by a restart neither swallows nor records", function()
 		with({}, function(r)

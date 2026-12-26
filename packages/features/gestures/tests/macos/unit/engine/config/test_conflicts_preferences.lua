@@ -76,7 +76,9 @@ helpers.describe("system gesture preferences", function()
 			helpers.assert_nil(env.subject.native_pinch_enabled())
 		end)
 	end)
+end)
 
+helpers.describe("system gesture preferences across settings", function()
 	helpers.it("keeps a gesture on when any domain still enables it", function()
 		local off, on = "TrackpadThreeFingerHorizSwipeGesture = 0;", "TrackpadThreeFingerHorizSwipeGesture = 2;"
 		for _, outputs in ipairs({ { on, off, "", "" }, { off, on, "", "" }, { off, off, on, "" }, { off, off, off, on } }) do
@@ -102,7 +104,9 @@ helpers.describe("system gesture preferences", function()
 			helpers.assert_nil(env.subject.native_pinch_enabled())
 		end)
 	end)
+end)
 
+helpers.describe("system gesture preferences and snapshot completeness", function()
 	helpers.it("counts a setting written in one domain only as observed", function()
 		for _, output in ipairs({ "TrackpadThreeFingerHorizSwipeGesture = 0;", "TrackpadThreeFingerDrag = 0;" }) do
 			Fixture.with(function(env)
@@ -139,7 +143,9 @@ helpers.describe("system gesture preferences", function()
 			helpers.assert_eq(env.subject.native_pinch_enabled(), true)
 		end)
 	end)
+end)
 
+helpers.describe("system gesture preference defaults", function()
 	helpers.it("needs both the swipe and the drag settings before calling three fingers free", function()
 		local swipe, drag = "TrackpadThreeFingerHorizSwipeGesture = 0;", "TrackpadThreeFingerDrag = 0;"
 		helpers.assert_eq(state_after(swipe, "swipe_3_left"), "unverified")
@@ -185,7 +191,9 @@ helpers.describe("system gesture preferences", function()
 			helpers.assert_eq(env.texts("warn"), {})
 		end)
 	end)
+end)
 
+helpers.describe("system gesture preference read failures", function()
 	helpers.it("treats any other failure of one domain as unknown", function()
 		local domain = Fixture.DOMAINS[1]
 		local absent = "Domain " .. domain .. " does not exist"

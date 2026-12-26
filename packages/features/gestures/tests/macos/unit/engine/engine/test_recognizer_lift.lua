@@ -13,24 +13,7 @@ local Rig = require("tests.support.gestures.recognizer_rig")
 local hand, touch = Rig.hand, Rig.touch
 local eq = helpers.assert_eq
 
-local TAPS = { tap_2 = "two", tap_3 = "three", tap_4 = "four", tap_5 = "five" }
-
-local function with(options, scenario)
-	options.ga = options.ga or TAPS
-	Rig.with(options, scenario)
-end
-
---- Plays `fingers` still contacts at each of the given times.
-local function still(r, fingers, times)
-	for _, time in ipairs(times) do r.frame(time, hand(fingers)) end
-end
-
---- Returns `count` frame times one 64th of a second apart from `from`.
-local function ticks(from, count)
-	local times = {}
-	for i = 1, count do times[i] = from + (i - 1) / 64 end
-	return times
-end
+local with, still, ticks = Rig.with_taps, Rig.still, Rig.ticks
 
 helpers.describe("gestures recognizer: lifting below two fingers", function()
 

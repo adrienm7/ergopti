@@ -250,4 +250,30 @@ function M.with(options, scenario)
 	if not ok then error(err, 0) end
 end
 
+--- Runs a scenario with every finger count's tap bound, unless options bind slots.
+--- @param options table As for M.with.
+--- @param scenario function Receives the rig.
+function M.with_taps(options, scenario)
+	options.ga = options.ga or { tap_2 = "two", tap_3 = "three", tap_4 = "four", tap_5 = "five" }
+	M.with(options, scenario)
+end
+
+--- Plays still contacts at each of the given times.
+--- @param r table The rig.
+--- @param fingers number
+--- @param times number[]
+function M.still(r, fingers, times)
+	for _, time in ipairs(times) do r.frame(time, M.hand(fingers)) end
+end
+
+--- Returns frame times one 64th of a second apart.
+--- @param from number
+--- @param count number
+--- @return number[]
+function M.ticks(from, count)
+	local times = {}
+	for i = 1, count do times[i] = from + (i - 1) / 64 end
+	return times
+end
+
 return M

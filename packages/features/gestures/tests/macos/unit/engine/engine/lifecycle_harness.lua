@@ -329,6 +329,15 @@ end
 -- ===============================
 -- ===============================
 
+-- One native owner of each kind that can refuse its release: the `ctl` answer
+-- that makes it refuse, and whether that owner is still live.
+M.DEBTS = {
+	["primer"] = { "primer_stop", "false", function(ctx) return ctx.primers[1].running end },
+	["wake watcher"] = { "wake_stop", "false", function(ctx) return ctx.wakes[1].running end },
+	["timer"] = { "cancel_timer", "refuse", function(ctx) return ctx.timers[1].active end },
+	["touch watcher"] = { "watcher_stop", "stuck", function(ctx) return ctx.watchers[1].running_state end },
+}
+
 --- Counts log lines of one level containing a fragment.
 function M.logged(ctx, level, fragment)
 	local count = 0
