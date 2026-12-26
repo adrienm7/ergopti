@@ -2054,7 +2054,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- The cursor stays where it is; the next keystroke starts a fresh run.
 	if keyCode == Keycodes.ESCAPE then
 		CoreState.start_is_word_boundary = true
-		TypedWordOwner.leave(CoreState, "unsure")
+		TypedWordOwner.leave_in_place(CoreState, "unsure")
 		cancel_action_preview_recovery()
 		return LLMBridge.check_escape_reset()
 	end
@@ -2187,6 +2187,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	CoreState.buffer = CoreState.buffer .. chars
 	CoreState.last_typed_sec = now
 	-- A field nobody could classify may be a password: its text is no last word.
+	-- A run typed into an empty buffer starts clean.
+	if buffer_before == "" then CoreState.typed_word_withheld = false end
 	if window_mode then CoreState.typed_word_withheld = true end
 	if #CoreState.buffer > BUFFER_TRIM_BYTE_GATE then
 		local ok, off = pcall(utf8.offset, CoreState.buffer, -BUFFER_MAX_CHARS)
