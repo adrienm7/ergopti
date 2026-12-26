@@ -9,7 +9,7 @@
 	import PhonePictures from '#lib/components/site/PhonePictures.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { DOWNLOAD_PAGES, ROUTES } from '#lib/navigation.js';
+	import { DOWNLOAD_PAGES, LEGAL_PUBLISHED, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, list, link } = pageTranslator();
@@ -20,6 +20,7 @@
 	const WORDS = ['accents', 'glued', 'back', 'left'];
 	const ADJUST = ['shapes', 'keys', 'touch', 'gestures', 'colors', 'bluetooth'];
 	const KEPT = ['words', 'addresses', 'emojis', 'copied'];
+	const GIFS = ['words', 'memes', 'site'];
 	const OUTSIDE = ['voice', 'shared'];
 	const SETTINGS = ['layout', 'shape', 'languages', 'hotstrings', 'theme', 'backup'];
 </script>
@@ -106,10 +107,19 @@
 		<ul>
 			{#each KEPT as id (id)}<li>{t(`phone.privacy.kept.${id}`)}</li>{/each}
 		</ul>
+		<h3>{t('phone.privacy.gifs.title')}</h3>
+		<ul>
+			{#each GIFS as id (id)}<li>{t(`phone.privacy.gifs.${id}`)}</li>{/each}
+		</ul>
 		<h3>{t('phone.privacy.outside.title')}</h3>
 		<ul>
 			{#each OUTSIDE as id (id)}<li>{t(`phone.privacy.outside.${id}`)}</li>{/each}
 		</ul>
+		{#if LEGAL_PUBLISHED}
+			<p class="next-page">
+				<a class="more" {...link(ROUTES.privacy)}>{t('app.privacy.link')}</a>
+			</p>
+		{/if}
 	</div>
 </Section>
 

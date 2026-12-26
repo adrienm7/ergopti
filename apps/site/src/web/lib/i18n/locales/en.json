@@ -1379,7 +1379,7 @@
 			},
 			"android": {
 				"title": "Download {@app} for Android",
-				"description": "A free touch keyboard for Android: hundreds of layouts, abbreviations, a split keyboard for foldable phones, and no Internet access. How to install it.",
+				"description": "A free touch keyboard for Android: hundreds of layouts, abbreviations, a split keyboard for foldable phones, and private by default. How to install it.",
 				"heading": "{@app} for Android.",
 				"lead": "A touch keyboard with your layout and your abbreviations.",
 				"steps": [
@@ -1420,8 +1420,8 @@
 							"text": "Speak instead of typing, with the speech engine of your phone."
 						},
 						"private": {
-							"title": "No Internet permission",
-							"text": "The app does not ask Android for access to the Internet, so it cannot send what you type. It has no AI."
+							"title": "Private by default",
+							"text": "What you type stays on your phone. Only the search for GIFs, off until you turn it on, uses the Internet. It has no AI."
 						}
 					}
 				},
@@ -1432,7 +1432,7 @@
 					},
 					"update": {
 						"title": "Updates",
-						"text": "Without Internet access it cannot tell you that a version is out: come back here and install the new file over the old one."
+						"text": "It does not look for new versions: come back here and install the new file over the old one."
 					},
 					"remove": {
 						"title": "Removing it",
@@ -1568,7 +1568,7 @@
 				},
 				"warning_android": {
 					"question": "Android warns that the keyboard may collect what I type",
-					"answer": "Android says so for every keyboard you add. {@app} does not ask for access to the Internet, and its source code is public."
+					"answer": "Android says so for every keyboard you add. {@app} uses the Internet only for the search of GIFs, which is off until you turn it on, and its source code is public."
 				},
 				"missing_android": {
 					"question": "The keyboard does not appear",
@@ -2152,9 +2152,9 @@
 		"name": "Phone",
 		"link": "The keyboard for Android",
 		"title": "{@app}, a touch keyboard for Android",
-		"description": "A free touch keyboard for Android: more than {count} layouts, abbreviations, a split keyboard for wide screens, corrections and no Internet permission.",
+		"description": "A free touch keyboard for Android: more than {count} layouts, abbreviations, a split keyboard for wide screens, corrections, and private by default.",
 		"heading": "Your layout, on your phone.",
-		"lead": "{@app} for Android is a touch keyboard. It types with the layout you know, opens your abbreviations and corrects your slips, without access to the Internet.",
+		"lead": "{@app} for Android is a touch keyboard. It types with the layout you know, opens your abbreviations and corrects your slips, on the phone itself.",
 		"pictures": {
 			"star": {
 				"alt": "The {@layout} keyboard on a phone. Its bar shows a star and the word “bonjour”.",
@@ -2299,14 +2299,20 @@
 		},
 		"privacy": {
 			"kicker": "Privacy",
-			"title": "What you type stays on your phone.",
-			"lead": "The app does not ask Android for access to the Internet, so it cannot send anything itself. It has no account, no ads and no telemetry.",
+			"title": "By default, nothing you type leaves your phone.",
+			"lead": "The app has no account, no ads and no telemetry. It uses the Internet for one thing, the search of GIFs and memes, which is off until you turn it on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
 				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
 				"emojis": "How often you use each emoji, to show the most used first.",
 				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. What Android marks as a password is not kept."
+			},
+			"gifs": {
+				"title": "What the search of GIFs sends, once turned on",
+				"words": "When you open it, the last words you typed, four at most, go to Klipy or GIPHY to find pictures. Then it sends those you search. In a password field, it sends no word.",
+				"memes": "Imgflip gives its list of memes and receives no word: the search is made on the phone.",
+				"site": "The site you chose sees the address of your connection, and your key if it needs one."
 			},
 			"outside": {
 				"title": "What goes through another app",
@@ -2367,7 +2373,11 @@
 			"items": {
 				"internet": {
 					"question": "Does what I type leave my phone?",
-					"answer": "No. The app does not have the Internet permission, and Android refuses the network to an app without it. Only a speech engine you choose, or what you share yourself, goes through another app."
+					"answer": "Not by default. The app goes on the Internet only for the search of GIFs, which is off until you turn it on. A speech engine you choose, or what you share yourself, also goes through another app."
+				},
+				"gifs": {
+					"question": "What does the search of GIFs send?",
+					"answer": "Nothing until you turn it on. Then, when you open it, it sends the last words you typed, four at most, and next the words you search, to Klipy or GIPHY. Imgflip receives no word."
 				},
 				"warning": {
 					"question": "Why does Android warn that it may collect what I type?",
@@ -2415,7 +2425,7 @@
 				},
 				"update": {
 					"question": "How do I update it?",
-					"answer": "Without the Internet, it cannot tell you about a new version. Download the new file and install it over the old one: your settings stay."
+					"answer": "It does not look for new versions. Download the new file and install it over the old one: your settings stay."
 				},
 				"return": {
 					"question": "How do I go back to my former keyboard?",
