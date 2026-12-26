@@ -24,7 +24,7 @@ function M.new(native, arm)
 	end
 	function port.after(delay,callback)
 		local op={started=false};local handle,state,cancelled,listeners=nil,'acquiring',false,{}
-		local acquiring,early=false,false
+		local acquiring,early=false,nil
 		local function notify(fn,...)
 			local ok=pcall(fn,...);if not ok then op.observer_error='native_timer_observer_refused' end
 		end
