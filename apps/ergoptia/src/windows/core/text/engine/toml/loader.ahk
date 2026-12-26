@@ -543,7 +543,8 @@ TomlCountSectionEntries(Content) {
 			; fallback). A looser `key =` test over-counted non-entry lines, so the
 			; displayed count could exceed the registered/cached row count.
 			if (CurrentSec != "" and CurrentSec != "_meta" and !InStr(CurrentSec, "_meta.")) {
-					if (RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN)
+					; An entry turned off in the editor registers nothing, so no menu counts it.
+					if ((RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN) and !HS_EntryLineDisabled(Line))
 					or RegExMatch(TOML_StripInlineComment(Line), _HOTSTRING_SIMPLE_ENTRY_PATTERN)) {
 							Counts[CurrentSec] := Counts[CurrentSec] + 1
 					}

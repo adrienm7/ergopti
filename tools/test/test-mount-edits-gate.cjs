@@ -22,10 +22,28 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { mountList, writeMounts } = require('../build/build-module-mounts.cjs');
-const { stagedMismatches, rangeMismatches, refusal } = require('../lint/check-mount-edits.cjs');
+const {
+	stagedMismatches,
+	rangeMismatches,
+	refusal,
+	run
+} = require('../lint/check-mount-edits.cjs');
+
+/** What the command prints and returns. */
+function said(argv, root) {
+	const lines = [];
+	const { error } = console;
+	console.error = (line) => lines.push(line);
+	try {
+		return { code: run(argv, { root, mounts: MOUNTS }), lines };
+	} finally {
+		console.error = error;
+	}
+}
 
 const MANIFEST = {
 	schema: 1,
@@ -99,6 +117,106 @@ withScratchRepository(({ root, git, write, remove, commit }) => {
 	assert.deepEqual(rangeMismatches(root, `${moved}..HEAD`), []);
 	assert.throws(() => rangeMismatches(root, 'HEAD'), /is no <base>\.\.<head> range/);
 });
+
+// The command, and the cases a commit can hide.
+withScratchRepository(({ root, git, write, remove, commit }) => {
+	const files = (list) => list.map(({ file, source }) => [file, source]);
+	write(repoPaths.MANIFEST_REL, JSON.stringify(MANIFEST));
+	write('pkg/src/common/core.lua', 'one\n');
+	write('pkg/src/common/é.lua', 'accent\n');
+	write('pkg/catalog/list.json', '{}\n');
+	write('pkg/_generated/made.lua', 'made\n');
+	write('pkg/src/windows/data/list.ahk', '; list\n');
+	writeMounts(root, MOUNTS);
+	const moved = commit('the mounts');
+	assert.deepEqual(said(['--staged'], root), { code: 0, lines: [] });
+	assert.equal(run(['--staged'], { root }), 0, "without a list, this repository's mounts");
+	assert.deepEqual(said([`--range=${moved}..HEAD`], root), { code: 0, lines: [] });
+
+	// A generated file mount inside a folder mount answers for its own file.
+	write('app/engine/made.lua', 'edited\n');
+	write('app/engine/é.lua', 'edited\n');
+	write('app/data/list.ahk', '; edited\n');
+	git('mv', 'app/engine/core.lua', 'elsewhere.lua');
+	git('add', '-A');
+	const lost = [
+		['app/data/list.ahk', 'pkg/src/windows/data/list.ahk'],
+		['app/engine/core.lua', 'pkg/src/common/core.lua'],
+		['app/engine/made.lua', 'pkg/_generated/made.lua'],
+		['app/engine/é.lua', 'pkg/src/common/é.lua']
+	];
+	assert.deepEqual(files(stagedMismatches(root, MOUNTS)), lost);
+	const report = (found, base) => [
+		'an edit of a generated module mount is not in its package, so the next generation undoes it:',
+		...found,
+		`Carry it over with: node ${repoPaths.rel('tools', 'dev', 'coordinator', 'backport-mount-edits.cjs')} --base=${base}`,
+		'then add the package files it writes. If the package is the newer side, run npm run gen instead.'
+	];
+	const line = ([file, source]) => `   - ${file} (package file: ${source})`;
+	assert.deepEqual(said(['--staged'], root), { code: 1, lines: report(lost.map(line), 'HEAD') });
+
+	// A range names each losing commit, and the tool compares with the parent of the oldest.
+	git('reset', '-q');
+	git('add', 'app/data/list.ahk');
+	git('commit', '-q', '-m', 'the first loss');
+	const first = git('rev-parse', 'HEAD');
+	const second = commit('the second loss');
+	const named = (sha, pair) => `   - ${sha.slice(0, 10)} ${pair[0]} (package file: ${pair[1]})`;
+	assert.deepEqual(said([`--range=${moved}...HEAD`], root), {
+		code: 1,
+		lines: report(
+			[...lost.slice(1).map((pair) => named(second, pair)), named(first, lost[0])],
+			`${first.slice(0, 10)}^`
+		)
+	});
+	// A head that declares no mount has nothing a generation could undo.
+	write(repoPaths.MANIFEST_REL, JSON.stringify({ ...MANIFEST, mounts: [] }));
+	commit('no mount any more');
+	assert.deepEqual(rangeMismatches(root, `${moved}..HEAD`), []);
+
+	// A first commit of a history brought into the range is read too.
+	git('checkout', '-q', '--orphan', 'grafted');
+	write(repoPaths.MANIFEST_REL, JSON.stringify(MANIFEST));
+	write('app/engine/core.lua', 'never in the package\n');
+	remove('app/engine/made.lua');
+	remove('app/engine/é.lua');
+	remove('app/data/list.ahk');
+	remove('pkg/_generated/made.lua');
+	remove('pkg/src/common/é.lua');
+	remove('pkg/src/windows/data/list.ahk');
+	const orphan = commit('another history');
+	assert.deepEqual(
+		rangeMismatches(root, `${moved}..${orphan}`).map((found) => [found.commit, found.file]),
+		[[orphan, 'app/engine/core.lua']]
+	);
+});
+
+// A refused command line, and git's own words when it fails.
+const usage = 'check-mount-edits: usage: check-mount-edits.cjs --staged | --range=<base>..<head>';
+for (const argv of [[], ['--bogus'], ['--staged', 'x'], ['--range=a..b', 'x'], ['x--range=a..b']])
+	assert.deepEqual(said(argv, '.'), { code: 2, lines: [usage] }, argv.join(' '));
+assert.deepEqual(said(['--range=HEAD'], '.'), {
+	code: 2,
+	lines: ['check-mount-edits: "HEAD" is no <base>..<head> range.']
+});
+assert.throws(() => stagedMismatches(path.join(__dirname, 'zz-no-such-folder'), MOUNTS), /ENOENT/);
+withScratchRepository(({ root }) => {
+	assert.throws(
+		() => rangeMismatches(root, 'zz..HEAD'),
+		/^Error: git show failed: fatal: .*[^\n]$/
+	);
+});
+const cli = spawnSync(process.execPath, [require.resolve('../lint/check-mount-edits.cjs')], {
+	encoding: 'utf8'
+});
+assert.deepEqual([cli.status, cli.stderr], [2, `${usage}\n`]);
+// The command judges this repository, from whatever folder it is started.
+const elsewhere = spawnSync(
+	process.execPath,
+	[require.resolve('../lint/check-mount-edits.cjs'), '--range=HEAD..HEAD'],
+	{ encoding: 'utf8', cwd: require('node:os').tmpdir() }
+);
+assert.deepEqual([elsewhere.status, elsewhere.stderr], [0, '']);
 
 // The wiring: before the regeneration in the hook, over the range in verify-change.
 const hook = fs.readFileSync(path.join(repoPaths.REPO_ROOT, '.husky', 'pre-commit'), 'utf8');

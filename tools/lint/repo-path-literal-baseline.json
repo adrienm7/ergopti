@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2174,
-		"total": 9991,
-		"slash": 8550,
-		"hop": 944,
-		"piecewise": 458,
+		"total": 9982,
+		"slash": 8546,
+		"hop": 941,
+		"piecewise": 456,
 		"backslash": 39
 	},
 	"files": {
@@ -3923,8 +3923,6 @@
 			"slash": 4
 		},
 		"tools/lint/audit-translations.cjs": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/lint/check-commit-identity.cjs": {
@@ -3934,8 +3932,6 @@
 			"slash": 2
 		},
 		"tools/lint/fix-pinned-source-reads.cjs": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 5
 		},
 		"tools/lint/format.cjs": {
@@ -3946,8 +3942,7 @@
 			"slash": 2
 		},
 		"tools/lint/lint-conventions.js": {
-			"hop": 1,
-			"slash": 5
+			"slash": 3
 		},
 		"tools/lint/locale-identical-to-english-allowlist.json": {
 			"slash": 1
@@ -5611,7 +5606,7 @@
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"hop": 1,
-			"slash": 13
+			"slash": 11
 		},
 		"tools/test/test-linux-appimage-container-path.cjs": {
 			"piecewise": 1,
