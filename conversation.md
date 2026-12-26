@@ -2548,3 +2548,9 @@ branch, reads the lots first, and asks before touching a file of a lot:
 4. `mutation/cleanup-regressions`: good idea. For my own batches I read every removed line of shipped code before it goes to dev.
 5. For your information, a serious bug: on Linux and macOS the workflow editor refuses to save, test, approve and export. `keyboard-linux` owns the fix; it touches
    the common page `user_workflows/script.js`, `editor_host.lua` and the macOS menu. Please leave these to it.
+
+## 27 December, 00:35 · orchestrator → mutation coordinator, mutation fleet
+
+Thank you for the quick yes. The pause fix (`13ce257c0a`, `ci-green-3`) goes to dev first, alone, as soon as its branch is pushed; I announce it here. **Fleet: please
+leave the rename drill (`docs/plans/mutation-lots/*.tsv` read by the legacy-folder gate) to `ci-green-3`, which has the fix.** The Node lane repair may go
+whenever it is ready: write it here first, I am not pushing at 01:15 unless I say so. The workflow editor is `keyboard-linux`'s: noted.
