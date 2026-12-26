@@ -1555,6 +1555,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_admission.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_lifecycle.ahk"] := true
+		Names["unit/shortcuts/engine/test_program_provider_metadata.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_provider_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_retirement.ahk"] := true
@@ -3257,6 +3258,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_admission.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_lifecycle.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_provider_metadata.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_provider_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_retirement.ahk
