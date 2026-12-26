@@ -104,7 +104,7 @@ for (const step of [prepare, acquire, observe]) {
 	assert.equal(pipeline.stepField(step, 'if'), macRole.condition('tooltip-canvas'));
 	assert.equal(pipeline.stepField(step, 'continue-on-error'), null);
 }
-assert.ok(prepare.includes('Pillow==11.3.0'));
+assert.ok(prepare.includes('Pillow==13.0.0'));
 const installObserverLua = prepare.indexOf('brew install lua@5.4');
 const exposeObserverLua = prepare.indexOf('export PATH="$(brew --prefix lua@5.4)/bin:$PATH"');
 const runObserverControls = prepare.indexOf('node tools/test/run-macos-tooltip-canvas-tests.cjs');

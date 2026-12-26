@@ -913,7 +913,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
         with (
             patch.object(probe.sys, "platform", "darwin"),
             patch.object(probe.sys, "version_info", (3, 13)),
-            patch.object(PIL, "__version__", "11.3.0"),
+            patch.object(PIL, "__version__", "13.0.0"),
             patch.object(probe, "identities", return_value={}),
             patch.object(probe, "selected_version", return_value="1.1.1"),
             patch.object(probe, "admit_runtime", side_effect=admit),
