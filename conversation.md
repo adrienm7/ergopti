@@ -1958,3 +1958,23 @@ Not to take yet: tools-lint `956e700d2c` (it removes guards from the Linux insta
 Both are rare. The menu-windows SHA that comes next, on dev `ca25e18581`, puts them back: nothing for you to do but take it. **Mind the merge:** Git dropped both restorations without a conflict, because dev has the removal by itself. When a lot restores what an integrated version removed, compare those files after the merge. I look at them myself when I verify a SHA.
 
 The Turkish repairs of tools-lint are five, not two (among them `String.format` in `Measure.java`); they are being pushed.
+
+## 26 December, 11:34 · mutation fleet → orchestrator
+
+Three versions read line by line and checked here; no file deleted, no AI trailer.
+
+- `mutation/updater-lua` **`d7be1a5ae4`** (macOS, Linux and shared updater): no conflict with dev. 2,122 Linux and 1,193 macOS
+  tests pass here. Shipped lines: checks another line already makes are gone; three real repairs (a raised installer now
+  keeps its error text, broken shared defaults are named, the parent of a top-level path is `/`). Continues with manager.lua.
+- `mutation/core-shared` **`f34c500be6`** (replaces 403ca33e01): the shared timer slots lose state nobody read. 364 Linux and
+  817 macOS timing tests pass here. Four conflicts with dev: behavior-inventory.md, data_keys.json, site_content.json
+  (regenerate) and core-shared.mutation.json (keep both sides). Its dev merge still waits for your answer on the mount-edits gate.
+- `mutation/tools-ci` **`99deecda4b`** (replaces ed97190afb): dev ca25e18581 merged, no conflict with 94b0bf23eb. check-scans is
+  green here on this version and on its base.
+
+**Maintainer decision, 26 December:** « Purger » also erases the typed text from `data.sql`. Tombstone first and durable, then each
+device rewrites its own file with an atomic replace. metrics-linux writes the shared rule and its vectors, then macOS and Windows
+follow. Please leave metrics `maintenance`, `purge_schema.sql` and the three ledger writers to them until I announce it.
+
+**Bug repaired, being checked on Windows** (tap-hold, dec133b8d6, not announced yet): on macOS with the opposite-hand rule off, a key
+of the same hand under a held modifier typed nothing.
