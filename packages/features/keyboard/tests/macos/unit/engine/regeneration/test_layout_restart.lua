@@ -295,6 +295,43 @@ helpers.describe("a layout change during an activation", function()
 	end)
 end)
 
+helpers.describe("a READY answer that comes after the request changed", function()
+	helpers.it("never starts the rules of the old layout", function()
+		with_activation("prepared", function(_, calls, _, answers, token)
+			calls.change_layout("layout-b")
+			calls.phase = "paused"
+			calls.answer_start(true, "ready-paused")
+			helpers.assert_eq(#calls.resume_tokens, 0, "keys resolved for the old layout must not go live")
+			helpers.assert_eq(calls.stop_exact_tokens, { token })
+			helpers.assert_eq(calls.log_count("error", "layout changed before lease-input preparation: layout-refresh-pending"), 1)
+			helpers.assert_eq(#answers, 0, "the request is kept")
+			layout_timers(calls)[1]:fire()
+			helpers.assert_eq(calls.builds[2].layout, "layout-b")
+			acknowledge(calls)
+			assert_answered(answers, true, "resumed")
+		end)
+	end)
+
+	helpers.it("never starts rules the user stopped or the bridge gave up", function()
+		for label, decide in pairs({
+			["a stop"] = function(remap, calls)
+				calls.change_layout("layout-b")
+				remap.stop_lease()
+			end,
+			["a teardown"] = function(remap) remap.revoke("reload") end,
+		}) do
+			with_activation("prepared", function(remap, calls, ports)
+				ports.lease.stop = function() return true end
+				decide(remap, calls)
+				calls.phase = "paused"
+				calls.answer_start(true, "ready-paused")
+				helpers.assert_eq(#calls.resume_tokens, 0, label)
+				helpers.assert_true(calls.log_count("error", "layout-regeneration-cancelled") > 0, label)
+			end)
+		end
+	end)
+end)
+
 helpers.describe("a layout change during an activation that cannot stop yet", function()
 	helpers.it("tries the stop again once the layout settled", function()
 		for label, stop in pairs({
@@ -433,6 +470,7 @@ helpers.describe("two requests kept by one layout change", function()
 			local on_resumed, resumed = recorder()
 			helpers.assert_eq(remap.resume(on_resumed), false)
 			assert_answered(resumed, true, "no-live-lease", "the script resumes without waiting for rules")
+			helpers.assert_eq(calls.log_count("warn", "could not be provisioned on resume (layout-refresh-pending)"), 1)
 			helpers.assert_true(calls.log_count("error", "A second layout-invalidated regeneration was rejected") > 0)
 			layout_timers(calls)[1]:fire()
 			acknowledge(calls)

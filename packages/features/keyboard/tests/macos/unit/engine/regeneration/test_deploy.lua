@@ -278,7 +278,7 @@ helpers.describe("a deploy that succeeded", function()
 				end
 				helpers.assert_true(remap.regenerate())
 				helpers.assert_eq(calls.log_count("success",
-					case.count .. " combo(s) + " .. #remap.TAP_HOLD_KEYS .. " tap/hold key(s)"), 1, label)
+					"regenerated: " .. case.count .. " combo(s) + " .. #remap.TAP_HOLD_KEYS .. " tap/hold key(s)"), 1, label)
 			end)
 		end
 	end)

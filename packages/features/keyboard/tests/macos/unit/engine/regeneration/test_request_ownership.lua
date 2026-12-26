@@ -266,6 +266,21 @@ helpers.describe("an automatic recovery that must not start its rules", function
 	end)
 end)
 
+helpers.describe("a generation lost after a layout nobody could read", function()
+	helpers.it("is still replaced: remapping must not stay off", function()
+		with_remap(nil, function(remap, calls)
+			activate(remap, calls)
+			calls.remaining_layout_timer_failures = 4
+			calls.change_layout("layout-b")
+			helpers.assert_eq(calls.log_count("error", "layout refresh exhausted"), 1)
+			calls.fail_generation()
+			helpers.assert_true(calls.drain_until(function() return calls.phase == "starting" end))
+			acknowledge(calls)
+			helpers.assert_eq(calls.log_count("info", "auto-recovery completed"), 1)
+		end)
+	end)
+end)
+
 helpers.describe("a generation the user activates by hand", function()
 	helpers.it("ends the recovery that was going to retry the same one", function()
 		with_remap(nil, function(remap, calls)
