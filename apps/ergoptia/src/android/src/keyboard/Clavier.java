@@ -326,6 +326,7 @@ public class Clavier
 		visit++;
 		remember();
 		last = null;
+		chosen = a.initialSelStart != a.initialSelEnd;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
 		mailField = mails && Mails.field(a);
 		mailAlone = mails && Mails.alone(a);
@@ -574,6 +575,7 @@ public class Clavier
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		unhear(c);
+		chosen = false;
 		remember(kind(remove, text.toString()));
 		c.beginBatchEdit();
 		if (remove > 0) c.deleteSurroundingText(remove, 0);
@@ -594,6 +596,12 @@ public class Clavier
 	private boolean type(String ch) {
 		lesson = null;
 		if (typing != null || (numbers && !ch.equals("\n"))) {
+			put(0, ch);
+			return true;
+		}
+		if (chosen) {
+			// What is typed replaces the selection: the text before it is not being written, and stays.
+			last = null;
 			put(0, ch);
 			return true;
 		}
@@ -736,7 +744,7 @@ public class Clavier
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
-		if (!secret && !numbers && !mailField && current().indexOf('@') < 0) {
+		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
