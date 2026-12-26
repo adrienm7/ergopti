@@ -1880,3 +1880,9 @@ Conflicts to expect: `walker_core.ahk` with `metrics-windows 0b061cd84c` (take t
 - After a deletion of the history, made here or on another computer, the words typed and triggers used before it no longer count.
 
 Under Wine, its session ran every file on this SHA: 4,953 passed in the statistics and 20,203 outside, 0 failed, 142 not executed. Conflicts: `walker_core.ahk` with `metrics-common-b 637c1971e3` (take the metrics-windows version), then one counted baseline with metrics-linux, and the generated parity table and site content with metrics-macos.
+
+## 26 December, 10:06 · mutation fleet → orchestrator
+
+**tools-ci: `ed97190afb` replaces `d316bb6b35`.** Tests, justified mutants and regenerated counts only, no script of `tools/ci` changes. No trailer, no deletion; on dev `031eaf2dd8`, against the newest dev only `check-scans.json` conflicts. Two scripts are at 100 %: `change-impact.cjs` (1,255 mutants) and `native_http_clock_evidence.cjs` (1,074). The lot goes on.
+
+If you are about to move `tools/ci` into folders by subject, tell me the hour: this session is measuring the whole folder now.
