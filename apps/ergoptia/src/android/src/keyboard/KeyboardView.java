@@ -578,7 +578,10 @@ final class KeyboardView extends View {
 		float h = rowH / unit;
 		for (Board.Key k : board.keys) {
 			String v = k.kind == Board.CHAR ? layout.at(k.code, 0) : k.kind == Board.SPACE ? " " : null;
-			if (v != null && v.length() == 1) r.add(new KeyNeighbours.Key(v, k.x, k.y * h, k.w, k.h * h));
+			float[] m = aims.shift(k);
+			if (v != null && v.length() == 1) r.add(
+				new KeyNeighbours.Key(v, k.x, k.y * h, k.w, k.h * h).aimed(m[0], m[1] * h)
+			);
 		}
 		return r;
 	}
