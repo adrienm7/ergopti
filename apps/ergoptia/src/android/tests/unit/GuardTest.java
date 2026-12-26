@@ -271,4 +271,22 @@ public class GuardTest {
 			settle();
 		}
 	}
+
+	// ----- What is kept -----
+
+	private Clips clips() throws Exception {
+		return (Clips) part("clips");
+	}
+
+	/** What is copied from a private window stays out of the history; outside of any field, it is kept again. */
+	@Test
+	public void privateCopiesAreNotKept() throws Exception {
+		field(TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+		clips().add("discret");
+		Assert.assertTrue(clips().all.isEmpty());
+		t.k.onFinishInputView(true);
+		t.k.onFinishInput();
+		clips().add("ordinaire");
+		Assert.assertEquals(1, clips().all.size());
+	}
 }
