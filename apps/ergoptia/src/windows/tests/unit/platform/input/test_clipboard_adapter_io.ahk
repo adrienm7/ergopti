@@ -125,7 +125,7 @@ _CBT_FormatSearch() {
 		AssertFalse(CB_FormatContains(Name, "needle"), "the search is case sensitive")
 		AssertFalse(CB_FormatContains(Name, "absent"))
 		AssertFalse(CB_FormatContains("clipboard_adapter_io_missing", "alpha"))
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"), "the search releases its lock")
+		_CBT_AssertLockFree("the search releases its lock")
 		Full := Buffer(16, 0)
 		Loop 8
 			NumPut("UShort", Ord("a"), Full, 2 * (A_Index - 1))
@@ -152,7 +152,7 @@ _CBT_Receipts() {
 		AssertEqual(CB_GetSequenceNumber(), Sequence)
 		AssertTrue(Sequence > 0)
 		AssertEqual("receipt text", CB_Read())
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"))
+		_CBT_AssertLockFree()
 		Sequence := 9
 		AssertTrue(CB_WriteTextWithReceipt("", &Sequence))
 		AssertEqual(0, Sequence, "an empty publication is not owned")
@@ -161,7 +161,7 @@ _CBT_Receipts() {
 		AssertEqual(CB_GetSequenceNumber(), Receipt["sequence"])
 		AssertTrue(Receipt["sequence"] > 0)
 		AssertEqual(0, DllCall("User32\CountClipboardFormats", "Int"))
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"))
+		_CBT_AssertLockFree()
 		AssertEqual(3, CBClipboardOwner.pending.Length, "each publication reserves one notification")
 	}
 }
@@ -196,7 +196,8 @@ _CBT_TryOpenContract() {
 		for Hwnd in [0, "1", 1.5]
 			AssertThrows(CB_TryOpenClipboard.Bind(Hwnd), "a lock needs a nonzero window")
 		Borrowed := 3
-		AssertTrue(CB_TryOpenClipboard(A_ScriptHwnd, &Borrowed))
+		; One attempt loses to a program of the desktop reading the clipboard then.
+		AssertTrue(_CBT_Eventually(() => CB_TryOpenClipboard(A_ScriptHwnd, &Borrowed)))
 		AssertEqual(0, Borrowed)
 		try {
 			AssertFalse(CB_TryOpenClipboard(A_ScriptHwnd, &Borrowed), "a reopen grants no second close")
@@ -220,7 +221,18 @@ _CBT_BoundedOpen() {
 		Saved := CB_NATIVE_OPEN_TIMEOUT_MS
 		CB_NATIVE_OPEN_TIMEOUT_MS := 80
 		try {
-			AssertTrue(CB_OpenClipboardWithin(A_ScriptHwnd, () => Refusals.Count += 1))
+			; A program of the desktop may read the clipboard at that instant: asked again.
+			Begun := A_TickCount
+			loop {
+				Refusals.Count := 0
+				Opened := CB_OpenClipboardWithin(A_ScriptHwnd, () => Refusals.Count += 1)
+				if (Opened && !Refusals.Count) || TickElapsed(Begun) >= TEST_NATIVE_SETTLE_TIMEOUT_MS
+					break
+				if Opened
+					DllCall("User32\CloseClipboard", "Int")
+				Sleep(10)
+			}
+			AssertTrue(Opened)
 			AssertEqual(0, Refusals.Count, "a free lock reports no refusal")
 			Started := A_TickCount
 			AssertFalse(CB_OpenClipboardWithin(A_ScriptHwnd, () => Refusals.Count += 1))
@@ -243,7 +255,8 @@ Test("clipboard adapter: the native open waits only up to its bound (clipboard-i
 _CBT_HolderDescription() {
 	_CBT_Isolate(_Body)
 	_Body() {
-		Free := CB_DescribeClipboardHolder()
+		Free := 0
+		_CBT_Eventually(() => (Free := CB_DescribeClipboardHolder())["hwnd"] == 0)
 		AssertEqual(0, Free["hwnd"])
 		AssertEqual(0, Free["pid"])
 		AssertEqual("", Free["process"])
@@ -276,7 +289,7 @@ _CBT_OwnHoldersNeverDelayPaste() {
 	_CBT_Isolate(_Body)
 	_Body() {
 		AssertTrue(_CB_RefusalMayPass(), "a free lock may be taken")
-		AssertFalse(_CB_ForeignReaderHolds())
+		AssertTrue(_CBT_Eventually(() => !_CB_ForeignReaderHolds()))
 		AssertTrue(CB_AwaitPasteReaders())
 		_CBT_WhileOtherWindowHolds(_Window)
 		_CBT_WhileHeld(0, _Windowless)
@@ -301,7 +314,7 @@ _CBT_CloseReceipt(Mutated, Transferred) {
 	Opened := true
 	Receipt := _CB_CloseBitmapPublication(&Opened, Mutated, Transferred)
 	AssertEqual(0, Opened, "the lease is always released")
-	AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"))
+	_CBT_AssertLockFree()
 	return Receipt
 }
 
