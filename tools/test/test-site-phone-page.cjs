@@ -97,6 +97,9 @@ assert.match('The app does not ask Android for access to the Internet', PROMISE)
 assert.match('Aucune permission Internet', PROMISE);
 assert.match('L’application ne demande pas l’accès à Internet', PROMISE);
 
+const families = JSON.parse(android('data', 'families.json'));
+assert.equal(families['distances_reduction.qu'], true, '« qu » before a vowel is on at first');
+
 const pages = strings(source('Reglages'), 'PAGES');
 const shapes = strings(source('Store'), 'SHAPES').length;
 const days = Number(/\bMONTH = (\d+)/.exec(source('Clips'))[1]);
