@@ -165,6 +165,28 @@ local function time_cases()
 		helpers.assert_eq(send(e, RCTRL, UP, 1400), "97^")
 	end)
 
+	helpers.it("presses no delayed hold once its key is up, however late the clock runs", function()
+		local e = engine({ right_ctrl = DELAYED, caps_lock = HOLD }, { roll_keys = {} })
+		e.by_code[RCTRL].hold_past_threshold = true
+		send(e, RCTRL, DOWN, 1000)
+		send(e, RCTRL, UP, 1100)
+		helpers.assert_eq({ e:tick(5000), next(e.key_refs) }, { {} })
+		local roll = engine({ caps_lock = { tap_action = "caps_lock", hold_modifier = "ctrl", time_activation_seconds = 0.2 } },
+			{ roll_keys = { "caps_lock" } })
+		send(roll, CAPS, DOWN, 1000)
+		send(roll, CAPS, UP, 1100)
+		helpers.assert_eq({ roll:tick(5000), roll.undecided, next(roll.key_refs) }, { {} })
+	end)
+
+	helpers.it("keeps one modifier down for two overlapping holds, whichever is let go first", function()
+		for _, order in ipairs({ { CAPS, LALT }, { LALT, CAPS } }) do
+			local e = engine({ caps_lock = HOLD, left_alt = HOLD })
+			helpers.assert_eq({ send(e, CAPS, DOWN, 1000), send(e, LALT, DOWN, 1010) }, { "29v", "" })
+			helpers.assert_eq({ send(e, order[1], UP, 1500), send(e, order[2], UP, 1510) }, { "", "29^" })
+			helpers.assert_eq(next(e.key_refs), nil)
+		end
+	end)
+
 	helpers.it("lifts every key it holds on stopping, the last pressed first, and starts clean", function()
 		local e = engine({ caps_lock = HOLD, left_alt = LAYER })
 		send(e, CAPS, DOWN, 1000)
