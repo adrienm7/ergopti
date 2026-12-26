@@ -50,6 +50,8 @@ const ROOT_DIRS = Object.freeze([
 /** The files a module root may hold. */
 const ROOT_FILES = Object.freeze([
 	'CHANGELOG.md',
+	// The module's Swift targets, which the Swift tools read from its root alone.
+	'Package.swift',
 	'README.md',
 	'competitors.json',
 	MODULE_FILE,

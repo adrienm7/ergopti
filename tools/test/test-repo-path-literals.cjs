@@ -254,7 +254,10 @@ if (require.main === module)
 			`${repoPaths.rel('packages')}/**/module.json`,
 			`${repoPaths.rel('packages')}/**/package.json`,
 			'apps/*/module.json',
-			'apps/*/package.json'
+			'apps/*/package.json',
+			// A Swift package names its targets' folders relative to itself, as its
+			// format requires, and can read no other file while it is loaded.
+			'**/Package.swift'
 		],
 		exemptFiles: [BASELINE_REL, ...allOutputs()],
 		count,

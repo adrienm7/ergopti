@@ -36,6 +36,9 @@ const WEB = 'web';
 /** A source file: what an entry file can lead to, unlike a data table. */
 const CODE_FILE = /\.(ahk|c|cjs|js|lua|mjs|py|sh|swift|ts|tsx|ps1)$/;
 
+/** What declares the Swift targets of a module. */
+const SWIFT_PACKAGE = 'Package.swift';
+
 /** Per language, how a comment starts and the calls common code may not make. */
 const IMPURE = Object.freeze([
 	{
@@ -138,14 +141,17 @@ function parity({ dir, platforms }, files) {
 }
 
 /**
- * Source folders that hold code no mount serves, and no index file.
+ * Source folders that hold code no mount serves, and no index file. The entry of Swift code is
+ * the module's Package.swift, which names its targets: a Swift target has no file to import.
  * @param {{dir: string}} module The module.
  * @param {string[]} files Its own files.
  * @param {Set<string>} mounted Every file a module mount copies.
  * @returns {{key: string, detail: string}[]} The breaches.
  */
 function entry({ dir }, files, mounted) {
-	const read = (file) => CODE_FILE.test(file) && !mounted.has(file);
+	const isPackaged = files.includes(`${dir}/${SWIFT_PACKAGE}`);
+	const read = (file) =>
+		CODE_FILE.test(file) && !mounted.has(file) && !(isPackaged && file.endsWith('.swift'));
 	return [COMMON, ...PLATFORMS]
 		.map((side) => `${dir}/${SRC}/${side}`)
 		.filter((folder) => files.some((f) => f.startsWith(`${folder}/`) && read(f)))

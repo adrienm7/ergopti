@@ -134,6 +134,13 @@ function selfTest() {
 		['m/src/linux'],
 		'one file outside the mount'
 	);
+	const swift = ['m/src/ios/engine/Core.swift'];
+	assert.deepEqual(keys(template.entry(module, swift, new Set())), ['m/src/ios']);
+	assert.deepEqual(
+		template.entry(module, [...swift, 'm/Package.swift'], new Set()),
+		[],
+		'declared by the Swift package'
+	);
 	const outputs = new Set(['m/_generated/t.lua', 'm/src/web/_generated/u.js', 'm/src/web/v.js']);
 	assert.deepEqual(keys(template.generated([...sound, 'm/src/web/_generated/u.js'], outputs)), []);
 	assert.deepEqual(
