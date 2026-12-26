@@ -2176,7 +2176,7 @@ public final class Reglages
 		);
 		ui.numbers(
 			"Garder les textes copiés",
-			"Dans l’application seulement, sans les mots de passe signalés",
+			"Dans l’application seulement, sans les mots de passe signalés ; un code de 4 à 8 chiffres part après dix minutes",
 			"clipDays",
 			Clips.DAYS,
 			Clips.NAMES,
