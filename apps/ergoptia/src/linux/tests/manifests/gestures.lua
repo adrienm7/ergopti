@@ -18,4 +18,10 @@ return {
 	"tests.unit.gestures.engine.engine.test_running_system",
 	"tests.unit.gestures.engine.engine.test_running_commands",
 	"tests.unit.gestures.engine.engine.test_running_surfaces",
+	"tests.unit.gestures.adapters.actions.test_pointer_command_emitting",
+	"tests.unit.gestures.engine.actions.test_click_hold_owner_emitting",
+	"tests.unit.gestures.engine.actions.test_neutral_modifiers_emitting",
+	"tests.unit.gestures.engine.actions.test_terminal_watch_emitting",
+	"tests.unit.gestures.engine.engine.test_combo_receipt_emitting",
+	"tests.unit.gestures.engine.programs.test_program_owner_emitting",
 }
