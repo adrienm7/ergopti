@@ -1593,6 +1593,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-karabiner.cjs"],
 			"repro": "npm run test:mutation-remap-karabiner"
+		},
+		{
+			"id": "mutation-remap-kanata",
+			"ordinal": 1241,
+			"name": "A Kanata or KMonad configuration is read into its tap-holds, layers, remaps and chords.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-remap-kanata.cjs"],
+			"repro": "npm run test:mutation-remap-kanata"
 		}
 	]
 }
