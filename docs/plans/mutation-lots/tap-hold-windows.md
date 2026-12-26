@@ -8,10 +8,12 @@ Measurement under way: the files not in the table are still running. The list be
 
 | File                        | Mutants |  Score | Survived | No test reaches | Not judged |
 | --------------------------- | ------: | -----: | -------: | --------------: | ---------: |
+| `engine/writer.ahk`         |    2471 | 71.5 % |      530 |              80 |        312 |
 | `engine/tap_dance.ahk`      |    1076 | 59.2 % |      405 |              28 |          0 |
 | `engine/home_row.ahk`       |     655 | 58.5 % |      211 |              59 |          1 |
 | `engine/roll.ahk`           |     590 | 64.4 % |      155 |              45 |         27 |
 | `engine/home_row_input.ahk` |     482 | 71.1 % |      121 |              16 |          2 |
+| `engine/migration.ahk`      |     556 | 79.5 % |      110 |               0 |         17 |
 
 ### What no unit test enters
 
