@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from mutation_support import ROOT
 from stage_macos_managed_ollama_catalogue_mutation_support import (
     CATALOGUE,
     CAPABILITY,
@@ -36,7 +37,6 @@ LAYOUT = "The official runtime root layout changed"
 RECEIPTS = "Each actual native archive requires its actual producer receipt"
 MOVED = "An admitted source checkout changed during catalogue generation"
 CHANGED = "An input changed during admission"
-ROOT_FOLDER = TOOL.parents[2]
 
 
 class Stage(WorldCase):
@@ -247,7 +247,7 @@ class CommandLine(unittest.TestCase):
         )
         self.assertEqual(
             (options.repository, options.node, options.release_tag, options.release_version),
-            (ROOT_FOLDER, "node", "", ""),
+            (ROOT, "node", "", ""),
         )
         self.assertEqual((options.reused_arm64_commit, options.release_channel), ("", "main"))
         self.assertIs(options.release, True)

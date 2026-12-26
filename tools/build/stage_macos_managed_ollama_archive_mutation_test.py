@@ -1,6 +1,7 @@
 """What the catalogue owner reads in an archive, without ever extracting it."""
 
 import io
+import os
 import tarfile
 import unittest
 from types import SimpleNamespace
@@ -23,6 +24,7 @@ EXTERNAL = "An external archive link was refused"
 LINK = "An archive link was refused"
 MARKER = "The native HTTP capability marker is missing"
 MISSING = "The native CLI is missing"
+UP = os.pardir
 PLATFORM = "The actual CLI platform/architecture differs"
 
 
@@ -95,7 +97,7 @@ class Snapshot(Case):
     def test_a_link_stays_inside_the_archive(self):
         records, _ = self.snapshot(
             [
-                symlink("d/e/up", "../../top"),
+                symlink("d/e/up", f"{UP}/{UP}/top"),
                 symlink("d/e/dot", "./x/./y"),
                 symlink("d/e/back", "x/../y"),
                 symlink("space", "a b"),
@@ -115,8 +117,8 @@ class Snapshot(Case):
         for member in (
             symlink("a", "/etc/passwd"),
             symlink("a", "../b"),
-            symlink("d/a", "../../b"),
-            symlink("a", "x/../../b"),
+            symlink("d/a", f"{UP}/{UP}/b"),
+            symlink("a", f"x/{UP}/{UP}/b"),
             hardlink("d/a", "../b"),
         ):
             with self.subTest(name=member[0].name, target=member[0].linkname):

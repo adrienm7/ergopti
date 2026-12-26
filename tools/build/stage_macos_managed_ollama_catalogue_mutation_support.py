@@ -16,7 +16,7 @@ import subprocess
 import tarfile
 from types import SimpleNamespace
 
-from mutation_support import HERE, TempCase, load, rel
+from mutation_support import HERE, SHARED, TempCase, load, rel
 
 TOOL = HERE / "stage-macos-managed-ollama-catalogue.py"
 CATALOGUE = load(TOOL, "managed_catalogue_owner_under_test")
@@ -24,13 +24,14 @@ CATALOGUE = load(TOOL, "managed_catalogue_owner_under_test")
 CAPABILITY = "ERGOPTI_OLLAMA_NATIVE_HTTP_V1"
 VERSION = "9.8.7"
 GO_VERSION = "go1.2.3"
-PRODUCER = "tools/build/build-macos-managed-ollama.py"
+PRODUCER = rel("tools.build", "build-macos-managed-ollama.py")
 BRIDGE = "bridge/transport.go"
 CONTRACT_PATH = rel("ai", "data/managed_ollama_runtime.json")
 OFFICIAL_PATH = rel("ai", "data/ollama_release.json")
 DEFAULTS_PATH = rel("updater", "data/defaults.json")
 CHANNELS_PATH = rel("updater", "data/channels.json")
-IDENTIFIERS_PATH = "apps/ergoptia/src/_shared/core/text/data/identifiers.json"
+IDENTIFIERS_PATH = f"{SHARED}/core/text/data/identifiers.json"
+CHANNEL_OWNER_PATH = rel("tools.build", "release-channel.cjs")
 UPDATE_CHANNELS_PATH = rel("lab.ui", "update_channels.js")
 HOSTS = ("arm64", "amd64")
 CPU = {"arm64": bytes.fromhex("0c000001"), "amd64": bytes.fromhex("07000001")}
@@ -178,7 +179,7 @@ class World:
         }
         write(self.repository / PRODUCER, PRODUCER_SOURCE)
         write(self.repository / BRIDGE, b"package bridge\n")
-        write(self.repository / "tools/build/release-channel.cjs", b"// port\n")
+        write(self.repository / CHANNEL_OWNER_PATH, b"// port\n")
         write(self.repository / UPDATE_CHANNELS_PATH, b"// channels\n")
         write(self.repository / DEFAULTS_PATH, {"github": {"owner": "own", "repo": "repo"}})
         write(self.repository / CHANNELS_PATH, {"unreleased_build_channel": "dev"})

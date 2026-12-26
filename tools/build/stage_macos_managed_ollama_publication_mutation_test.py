@@ -7,6 +7,7 @@ from unittest import mock
 
 from stage_macos_managed_ollama_catalogue_mutation_support import (
     CATALOGUE,
+    CHANNEL_OWNER_PATH,
     CHANNELS_PATH,
     DEFAULTS_PATH,
     HOOK,
@@ -79,7 +80,7 @@ class Publication(WorldCase):
                 "repository": "own/repo",
             },
         )
-        owner = self.world.repository / "tools/build/release-channel.cjs"
+        owner = self.world.repository / CHANNEL_OWNER_PATH
         self.assertEqual(
             log.read_text().splitlines(), [str(owner), "v1.0.0", str(self.world.repository)]
         )
