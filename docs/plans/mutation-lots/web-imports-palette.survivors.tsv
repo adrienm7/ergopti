@@ -1,0 +1,668 @@
+file	line	state	operator	original	replacement
+{lab.ui}/hotstring_import/plan/apply.js	15	survived	comparison	<	<=
+{lab.ui}/hotstring_import/plan/apply.js	15	survived	number	1	2
+{lab.ui}/hotstring_import/plan/apply.js	15	survived	condition	a.trigger > b.trigger	true
+{lab.ui}/hotstring_import/plan/apply.js	15	survived	condition	a.trigger > b.trigger	false
+{lab.ui}/hotstring_import/plan/apply.js	15	survived	comparison	>	>=
+{lab.ui}/hotstring_import/plan/apply.js	15	survived	comparison	>	<=
+{lab.ui}/hotstring_import/plan/apply.js	15	survived	number	1	2
+{lab.ui}/hotstring_import/plan/apply.js	15	uncovered	number	0	1
+{lab.ui}/hotstring_import/plan/apply.js	20	survived	number	1	2
+{lab.ui}/hotstring_import/plan/apply.js	20	survived	condition	index >= 0	false
+{lab.ui}/hotstring_import/plan/apply.js	20	survived	comparison	>=	>
+{lab.ui}/hotstring_import/plan/apply.js	20	survived	number	0	1
+{lab.ui}/hotstring_import/plan/apply.js	21	survived	condition	changes[index].op === 'add' && changes[index].entry.trigger === trigger	false
+{lab.ui}/hotstring_import/plan/apply.js	21	survived	string	'add'	''
+{lab.ui}/hotstring_import/plan/apply.js	22	uncovered	statement	changes.splice(index, 1)	void 0
+{lab.ui}/hotstring_import/plan/apply.js	22	uncovered	number	1	2
+{lab.ui}/hotstring_import/plan/apply.js	23	survived	return	changes.length < count	undefined
+{lab.ui}/hotstring_import/plan/apply.js	36	survived	condition	!replacedAdd	true
+{lab.ui}/hotstring_import/plan/apply.js	41	survived	condition	replacedAdd	false
+{lab.ui}/hotstring_import/plan/apply.js	48	survived	logic	&&	||
+{lab.ui}/hotstring_import/plan/apply.js	77	survived	number	0	1
+{lab.ui}/hotstring_import/plan/revert.js	18	survived	condition	section	true
+{lab.ui}/hotstring_import/plan/revert.js	23	uncovered	sign	-	
+{lab.ui}/hotstring_import/plan/revert.js	23	uncovered	number	1	2
+{lab.ui}/hotstring_import/plan/revert.js	32	survived	return	(section.entries || []).some((entry) => entry.trigger === change.trigger)	undefined
+{lab.ui}/hotstring_import/plan/revert.js	32	survived	logic	||	&&
+{lab.ui}/hotstring_import/plan/revert.js	32	survived	return	entry.trigger === change.trigger	undefined
+{lab.ui}/hotstring_import/plan/revert.js	34	survived	condition	inUse	false
+{lab.ui}/hotstring_import/plan/revert.js	34	uncovered	boolean	true	false
+{lab.ui}/hotstring_import/plan/revert.js	36	survived	condition	!section	false
+{lab.ui}/hotstring_import/plan/revert.js	38	uncovered	statement	next.sections.push(section)	void 0
+{lab.ui}/hotstring_import/plan/revert.js	43	survived	statement	section.entries.sort(compare)	void 0
+{lab.ui}/hotstring_import/plan/revert.js	50	survived	number	1	2
+{lab.ui}/hotstring_import/plan/revert.js	71	survived	logic	||	&&
+{lab.ui}/hotstring_import/plan/plan.js	22	survived	condition	!existing.has(entry.trigger)	true
+{lab.ui}/hotstring_import/plan/plan.js	23	survived	statement	categories.set(parts.foldName(section.description || section.name), section.name)	void 0
+{lab.ui}/hotstring_import/plan/plan.js	23	survived	logic	||	&&
+{lab.ui}/hotstring_import/plan/plan.js	24	survived	statement	categories.set(parts.foldName(section.name), section.name)	void 0
+{lab.ui}/hotstring_import/plan/plan.js	44	survived	condition	item.category.length	true
+{lab.ui}/hotstring_import/plan/plan.js	44	survived	string	' / '	''
+{lab.ui}/hotstring_import/plan/plan.js	48	survived	condition	!earlier	true
+{lab.ui}/hotstring_import/plan/plan.js	67	survived	logic	||	&&
+{lab.ui}/hotstring_import/plan/plan.js	67	survived	logic	||	&&
+{lab.ui}/hotstring_import/plan/plan.js	72	survived	condition	!format	false
+{lab.ui}/hotstring_import/plan/plan.js	73	uncovered	return	{ format: null, source, rows: [], skipped: [], warnings: [], diagnostic: result.diagnostic }	undefined
+{lab.ui}/hotstring_import/plan/toml.js	25	survived	condition	asOutput	true
+{lab.ui}/hotstring_import/plan/toml.js	26	survived	condition	template	false
+{lab.ui}/hotstring_import/plan/toml.js	26	survived	string	'{enter}'	''
+{lab.ui}/hotstring_import/plan/toml.js	27	survived	string	/\t/g	/(?!)/
+{lab.ui}/hotstring_import/plan/toml.js	27	survived	condition	template	true
+{lab.ui}/hotstring_import/plan/toml.js	27	survived	condition	template	false
+{lab.ui}/hotstring_import/plan/toml.js	27	survived	string	'{tab}'	''
+{lab.ui}/hotstring_import/plan/toml.js	27	survived	string	'{Tab}'	''
+{lab.ui}/hotstring_import/plan/toml.js	29	survived	string	/[\\"\u0000-\u001f\u007f]/g	/(?!)/
+{lab.ui}/hotstring_import/plan/toml.js	31	uncovered	string	'\\'	''
+{lab.ui}/hotstring_import/plan/toml.js	31	uncovered	string	'\\\\'	''
+{lab.ui}/hotstring_import/plan/toml.js	32	uncovered	string	'"'	''
+{lab.ui}/hotstring_import/plan/toml.js	32	uncovered	string	'\\"'	''
+{lab.ui}/hotstring_import/plan/toml.js	33	uncovered	string	'\b'	''
+{lab.ui}/hotstring_import/plan/toml.js	33	uncovered	string	'\\b'	''
+{lab.ui}/hotstring_import/plan/toml.js	34	uncovered	string	'\t'	''
+{lab.ui}/hotstring_import/plan/toml.js	34	uncovered	string	'\\t'	''
+{lab.ui}/hotstring_import/plan/toml.js	35	uncovered	string	'\n'	''
+{lab.ui}/hotstring_import/plan/toml.js	35	uncovered	string	'\\n'	''
+{lab.ui}/hotstring_import/plan/toml.js	36	uncovered	string	'\f'	''
+{lab.ui}/hotstring_import/plan/toml.js	36	uncovered	string	'\\f'	''
+{lab.ui}/hotstring_import/plan/toml.js	37	uncovered	string	'\r'	''
+{lab.ui}/hotstring_import/plan/toml.js	37	uncovered	string	'\\r'	''
+{lab.ui}/hotstring_import/plan/toml.js	40	uncovered	return	named[character] || '\\u' + character.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')	undefined
+{lab.ui}/hotstring_import/plan/toml.js	40	uncovered	logic	||	&&
+{lab.ui}/hotstring_import/plan/toml.js	41	uncovered	string	'\\u'	''
+{lab.ui}/hotstring_import/plan/toml.js	41	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_import/plan/toml.js	41	uncovered	number	0	1
+{lab.ui}/hotstring_import/plan/toml.js	41	uncovered	number	16	17
+{lab.ui}/hotstring_import/plan/toml.js	41	uncovered	number	4	5
+{lab.ui}/hotstring_import/plan/toml.js	41	uncovered	string	'0'	''
+{lab.ui}/hotstring_import/plan/toml.js	53	survived	boolean	true	false
+{lab.ui}/hotstring_import/plan/toml.js	55	survived	condition	entry.is_case_sensitive_strict === true	true
+{lab.ui}/hotstring_import/plan/toml.js	55	survived	condition	entry.is_case_sensitive_strict === true	false
+{lab.ui}/hotstring_import/plan/toml.js	55	survived	comparison	===	!==
+{lab.ui}/hotstring_import/plan/toml.js	55	survived	boolean	true	false
+{lab.ui}/hotstring_import/plan/toml.js	55	uncovered	arithmetic	+=	-=
+{lab.ui}/hotstring_import/plan/toml.js	55	uncovered	string	', is_case_sensitive_strict = true'	''
+{lab.ui}/hotstring_import/plan/toml.js	59	survived	boolean	true	false
+{lab.ui}/hotstring_import/plan/toml.js	59	survived	boolean	true	false
+{lab.ui}/hotstring_import/plan/toml.js	62	survived	condition	entry.pick	true
+{lab.ui}/hotstring_import/plan/import_model.js	27	survived	condition	item.priority === undefined	false
+{lab.ui}/hotstring_import/plan/import_model.js	43	survived	return	section.name	undefined
+{lab.ui}/hotstring_import/plan/import_model.js	49	survived	return	(section.entries || []).map((entry) => entry.trigger)	undefined
+{lab.ui}/hotstring_import/plan/import_model.js	49	survived	logic	||	&&
+{lab.ui}/hotstring_import/plan/import_model.js	49	survived	return	entry.trigger	undefined
+{lab.ui}/hotstring_import/plan/import_model.js	76	survived	statement	triggers.add(trigger)	void 0
+{lab.ui}/hotstring_import/core/output_text.js	21	survived	string	'Escape'	''
+{lab.ui}/hotstring_import/core/output_text.js	22	survived	string	'Backspace'	''
+{lab.ui}/hotstring_import/core/output_text.js	23	survived	string	'Delete'	''
+{lab.ui}/hotstring_import/core/output_text.js	24	survived	string	'Space'	''
+{lab.ui}/hotstring_import/core/output_text.js	25	survived	string	'Up'	''
+{lab.ui}/hotstring_import/core/output_text.js	26	survived	string	'Down'	''
+{lab.ui}/hotstring_import/core/output_text.js	28	survived	string	'Right'	''
+{lab.ui}/hotstring_import/core/output_text.js	29	survived	string	'Home'	''
+{lab.ui}/hotstring_import/core/output_text.js	30	survived	string	'End'	''
+{lab.ui}/hotstring_import/core/output_text.js	31	survived	string	'Page_Up'	''
+{lab.ui}/hotstring_import/core/output_text.js	32	survived	string	'Page_Down'	''
+{lab.ui}/hotstring_import/core/output_text.js	33	survived	string	'Insert'	''
+{lab.ui}/hotstring_import/core/output_text.js	39	survived	condition	!templateEngine	true
+{lab.ui}/hotstring_import/core/output_text.js	49	survived	string	/[\\{}|,:=~]/g	/(?!)/
+{lab.ui}/hotstring_import/core/output_text.js	49	uncovered	return	'\\' + character	undefined
+{lab.ui}/hotstring_import/core/output_text.js	49	uncovered	string	'\\'	''
+{lab.ui}/hotstring_import/core/output_text.js	49	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_import/core/output_text.js	56	survived	condition	template	false
+{lab.ui}/hotstring_import/core/output_text.js	56	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_import/core/output_text.js	58	survived	number	1	2
+{lab.ui}/hotstring_import/core/output_text.js	77	survived	logic	||	&&
+{lab.ui}/hotstring_import/core/output_text.js	88	survived	logic	||	&&
+{lab.ui}/hotstring_import/core/output_text.js	99	survived	string	''	'mutated'
+{lab.ui}/hotstring_import/core/output_text.js	117	survived	comparison	===	!==
+{lab.ui}/hotstring_import/core/output_text.js	119	survived	logic	&&	||
+{lab.ui}/hotstring_import/core/output_text.js	119	survived	logic	||	&&
+{lab.ui}/hotstring_import/core/output_text.js	119	survived	string	'choose'	''
+{lab.ui}/hotstring_import/core/output.js	27	survived	condition	value	true
+{lab.ui}/hotstring_import/core/output.js	35	survived	condition	raw	true
+{lab.ui}/hotstring_import/core/output.js	41	survived	condition	!parts.PLAIN_KEY_NAMES[name]	false
+{lab.ui}/hotstring_import/core/output.js	41	uncovered	statement	throw new Error(`hotstring import: unknown key ${name}`);	{}
+{lab.ui}/hotstring_import/core/output.js	42	survived	string	'key'	''
+{lab.ui}/hotstring_import/core/output.js	48	survived	return	builder	undefined
+{lab.ui}/hotstring_import/core/output.js	73	survived	return	builder	undefined
+{lab.ui}/hotstring_import/core/output.js	77	survived	return	pieces.length === 0	undefined
+{lab.ui}/hotstring_import/core/collector.js	32	survived	condition	typeof entry.trigger === 'string'	true
+{lab.ui}/hotstring_import/core/collector.js	32	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/core/collector.js	36	survived	condition	entry.builder.empty	false
+{lab.ui}/hotstring_import/core/collector.js	36	uncovered	return	this.skip(parts.SKIP.EMPTY_OUTPUT, trigger, entry.where)	undefined
+{lab.ui}/hotstring_import/core/collector.js	50	survived	logic	||	&&
+{lab.ui}/hotstring_import/core/collector.js	50	survived	string	''	'mutated'
+{lab.ui}/hotstring_import/core/collector.js	51	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/core/collector.js	56	survived	condition	built.alternatives	true
+{lab.ui}/hotstring_import/core/collector.js	58	survived	condition	Number.isInteger(entry.priority)	true
+{lab.ui}/hotstring_import/core/collector.js	63	survived	condition	!Object.values(parts.SKIP).includes(code)	false
+{lab.ui}/hotstring_import/core/collector.js	64	uncovered	statement	throw new Error(`hotstring import: unknown skip ${code}`);	{}
+{lab.ui}/hotstring_import/core/collector.js	68	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/core/collector.js	74	survived	condition	!Object.values(parts.WARN).includes(code)	false
+{lab.ui}/hotstring_import/core/collector.js	75	uncovered	statement	throw new Error(`hotstring import: unknown warning ${code}`);	{}
+{lab.ui}/hotstring_import/core/collector.js	76	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/readers/date_dialects.js	36	survived	string	'[%]'	''
+{lab.ui}/hotstring_import/readers/date_dialects.js	76	survived	string	'approximated'	''
+{lab.ui}/hotstring_import/readers/date_dialects.js	80	survived	string	'approximated'	''
+{lab.ui}/hotstring_import/readers/rtf.js	17	survived	string	'expandedcolortbl'	''
+{lab.ui}/hotstring_import/readers/rtf.js	30	uncovered	condition	symbol === '*'	false
+{lab.ui}/hotstring_import/readers/rtf.js	31	uncovered	condition	symbol === '\n' || symbol === '\r'	true
+{lab.ui}/hotstring_import/readers/rtf.js	32	uncovered	string	'par'	''
+{lab.ui}/hotstring_import/readers/rtf.js	33	uncovered	string	'\t'	''
+{lab.ui}/hotstring_import/readers/rtf.js	37	uncovered	boolean	false	true
+{lab.ui}/hotstring_import/readers/rtf.js	53	uncovered	arithmetic	++	--
+{lab.ui}/hotstring_import/readers/rtf.js	57	uncovered	condition	silenced[silenced.length - 1] === depth	false
+{lab.ui}/hotstring_import/readers/rtf.js	61	uncovered	condition	!control	true
+{lab.ui}/hotstring_import/readers/rtf.js	66	uncovered	condition	read.silent	false
+{lab.ui}/hotstring_import/readers/rtf.js	68	uncovered	number	1	2
+{lab.ui}/hotstring_import/readers/rtf.js	69	uncovered	string	'\r'	''
+{lab.ui}/hotstring_import/readers/dates.js	16	survived	string	']'	''
+{lab.ui}/hotstring_import/readers/dates.js	22	uncovered	number	1	2
+{lab.ui}/hotstring_import/readers/dates.js	26	survived	condition	dialect === 'icu' && text === ''	true
+{lab.ui}/hotstring_import/readers/dates.js	27	survived	condition	end < 0	false
+{lab.ui}/hotstring_import/readers/dates.js	33	survived	string	'strftime'	''
+{lab.ui}/hotstring_import/readers/dates.js	76	survived	condition	character !== '[' && character !== ']'	true
+{lab.ui}/hotstring_import/readers/delimited.js	47	survived	string	'\r'	''
+{lab.ui}/hotstring_import/readers/bytes.js	24	survived	condition	bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe	false
+{lab.ui}/hotstring_import/readers/bytes.js	24	survived	comparison	===	!==
+{lab.ui}/hotstring_import/readers/bytes.js	25	uncovered	return	{ text: new TextDecoder('utf-16le').decode(bytes.subarray(2)), replaced: false }	undefined
+{lab.ui}/hotstring_import/readers/bytes.js	26	survived	condition	bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff	false
+{lab.ui}/hotstring_import/readers/bytes.js	26	survived	comparison	===	!==
+{lab.ui}/hotstring_import/readers/bytes.js	27	uncovered	return	{ text: new TextDecoder('utf-16be').decode(bytes.subarray(2)), replaced: false }	undefined
+{lab.ui}/hotstring_import/readers/bytes.js	29	survived	condition	bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf	false
+{lab.ui}/hotstring_import/readers/bytes.js	29	survived	comparison	===	!==
+{lab.ui}/hotstring_import/readers/bytes.js	29	survived	logic	&&	||
+{lab.ui}/hotstring_import/readers/bytes.js	35	uncovered	boolean	true	false
+{lab.ui}/hotstring_import/readers/plist.js	50	survived	string	'real'	''
+{lab.ui}/hotstring_import/readers/plist_scanner.js	25	uncovered	statement	throw new Error(`plist: ${why} at character ${index}`);	{}
+{lab.ui}/hotstring_import/readers/plist_scanner.js	37	uncovered	string	'-->'	''
+{lab.ui}/hotstring_import/readers/plist_scanner.js	38	survived	number	1	2
+{lab.ui}/hotstring_import/readers/plist_scanner.js	39	uncovered	statement	fail('unterminated declaration')	void 0
+{lab.ui}/hotstring_import/readers/plist_scanner.js	55	survived	condition	end < 0	false
+{lab.ui}/hotstring_import/readers/plist_scanner.js	58	survived	string	'$1'	''
+{lab.ui}/hotstring_import/readers/spreadsheet.js	26	survived	number	0	1
+{lab.ui}/hotstring_import/readers/spreadsheet.js	33	survived	number	1	2
+{lab.ui}/hotstring_import/readers/spreadsheet.js	35	uncovered	return	b[1] - a[1] || b[0] - a[0]	undefined
+{lab.ui}/hotstring_import/readers/spreadsheet.js	35	uncovered	number	0	1
+{lab.ui}/hotstring_import/readers/spreadsheet.js	37	uncovered	comparison	>	<=
+{lab.ui}/hotstring_import/readers/table.js	40	survived	condition	!rows.length	false
+{lab.ui}/hotstring_import/readers/table_row.js	17	survived	string	'html'	''
+{lab.ui}/hotstring_import/readers/table_row.js	35	survived	string	'category'	''
+{lab.ui}/hotstring_import/readers/table_row.js	35	survived	string	'output'	''
+{lab.ui}/hotstring_import/readers/table_row.js	36	survived	negation	!	
+{lab.ui}/hotstring_import/readers/entities.js	16	survived	string	"'"	''
+{lab.ui}/hotstring_import/readers/entities.js	28	survived	number	0	1
+{lab.ui}/hotstring_import/readers/entities.js	28	survived	string	'#'	''
+{lab.ui}/hotstring_import/readers/entities.js	30	uncovered	condition	lower[1] === 'x'	false
+{lab.ui}/hotstring_import/readers/entities.js	30	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/readers/entities.js	30	uncovered	number	2	3
+{lab.ui}/hotstring_import/readers/entities.js	30	uncovered	number	10	11
+{lab.ui}/remap_import/adapters/kanata.js	25	survived	string	'left_alt'	''
+{lab.ui}/remap_import/adapters/kanata.js	41	survived	string	'home'	''
+{lab.ui}/remap_import/adapters/kanata.js	59	survived	string	'win'	''
+{lab.ui}/remap_import/adapters/kanata.js	92	uncovered	return	{ tap: action === 'XX' ? 'none' : tapOf(action), kind: KIND.REMAP }	undefined
+{lab.ui}/remap_import/adapters/kanata.js	128	uncovered	logic	||	&&
+{lab.ui}/hotstring_import/adapters/alfred.js	29	survived	string	'medium'	''
+{lab.ui}/hotstring_import/adapters/alfred.js	46	uncovered	string	'uuid'	''
+{lab.ui}/hotstring_import/adapters/alfred.js	60	uncovered	string	`${offset},YYYY-MM-DD`	``
+{lab.ui}/hotstring_import/adapters/alfred.js	152	survived	condition	folder	false
+{lab.ui}/hotstring_import/adapters/breevy.js	32	survived	string	'#hour'	''
+{lab.ui}/hotstring_import/adapters/breevy.js	49	survived	string	'delete'	''
+{lab.ui}/hotstring_import/adapters/breevy.js	75	survived	condition	lower.startsWith('abbreviation ')	false
+{lab.ui}/hotstring_import/adapters/breevy.js	139	survived	condition	!selfClosing	true
+{lab.ui}/hotstring_palette/page/choice_list.js	66	survived	statement	keycap.setAttribute('aria-hidden', 'true')	void 0
+{lab.ui}/hotstring_palette/page/choice_list.js	101	survived	condition	row && typeof row.scrollIntoView === 'function'	false
+{lab.ui}/hotstring_import/adapters/textblaze.js	29	survived	string	'left'	''
+{lab.ui}/hotstring_import/adapters/textblaze.js	39	survived	string	'm'	''
+{lab.ui}/hotstring_import/adapters/textblaze.js	96	uncovered	string	'label'	''
+{lab.ui}/hotstring_import/adapters/beeftext.js	27	survived	string	'h'	''
+{lab.ui}/hotstring_import/adapters/beeftext.js	39	survived	string	'end'	''
+{lab.ui}/hotstring_import/adapters/beeftext.js	48	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/adapters/beeftext.js	102	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/adapters/beeftext.js	113	survived	logic	||	&&
+{lab.ui}/remap_import/adapters/karabiner.js	23	survived	string	'right_ctrl'	''
+{lab.ui}/remap_import/adapters/karabiner.js	36	survived	string	'left'	''
+{lab.ui}/remap_import/adapters/karabiner.js	51	survived	string	'alt'	''
+{lab.ui}/remap_import/adapters/karabiner.js	85	survived	condition	parts.KARABINER_MODS[event.key_code]	true
+{lab.ui}/hotstring_import/adapters/raycast.js	28	survived	string	'urlencode'	''
+{lab.ui}/hotstring_import/adapters/raycast.js	46	uncovered	statement	builder.variable('weekday')	void 0
+{lab.ui}/hotstring_import/adapters/raycast.js	90	survived	logic	||	&&
+{lab.ui}/hotstring_import/adapters/raycast.js	99	survived	condition	shaped.length / rows.length >= 0.6	true
+{lab.ui}/remap_import/adapters/qmk.js	34	survived	string	'left_alt'	''
+{lab.ui}/remap_import/adapters/qmk.js	45	survived	string	'end'	''
+{lab.ui}/remap_import/adapters/qmk.js	59	survived	string	'win'	''
+{lab.ui}/remap_import/adapters/qmk.js	100	survived	string	''	'mutated'
+{lab.ui}/remap_import/adapters/qmk.js	115	survived	number	0.95	1.95
+{lab.ui}/hotstring_import/adapters/rockettypist.js	26	survived	string	'escape'	''
+{lab.ui}/hotstring_import/adapters/rockettypist.js	42	uncovered	string	'time'	''
+{lab.ui}/hotstring_import/adapters/rockettypist.js	44	survived	number	0	1
+{lab.ui}/hotstring_import/adapters/rockettypist.js	69	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/adapters/rockettypist.js	97	survived	number	1	2
+{lab.ui}/hotstring_import/adapters/rockettypist.js	121	survived	condition	document.title	true
+{lab.ui}/remap_import/adapters/keyd.js	22	survived	string	'right_shift'	''
+{lab.ui}/remap_import/adapters/keyd.js	32	survived	string	'delete'	''
+{lab.ui}/remap_import/adapters/keyd.js	96	survived	string	''	'mutated'
+{lab.ui}/remap_import/adapters/powertoys.js	31	survived	number	13	14
+{lab.ui}/remap_import/adapters/powertoys.js	36	survived	string	'page_down'	''
+{lab.ui}/remap_import/adapters/powertoys.js	41	survived	string	'right'	''
+{lab.ui}/remap_import/adapters/powertoys.js	47	survived	number	160	161
+{lab.ui}/remap_import/adapters/powertoys.js	52	survived	number	165	166
+{lab.ui}/remap_import/adapters/powertoys.js	79	uncovered	string	'none'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_script.js	27	survived	string	'K'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_script.js	64	survived	comparison	<	<=
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	20	survived	string	'`'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	25	survived	string	'}'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	46	survived	string	'delete'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	56	survived	string	'end'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	60	survived	string	'super'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	61	survived	string	'+'	''
+{lab.ui}/hotstring_import/adapters/parts/autohotkey_send.js	66	survived	condition	/^([a-z0-9]|f\d{1,2})$/.test(inner)	true
+{lab.ui}/hotstring_palette/page/shell.js	30	survived	statement	el('search').removeAttribute('aria-activedescendant')	void 0
+{lab.ui}/hotstring_palette/page/shell.js	56	survived	condition	!page.modifierHeld(event)	true
+{lab.ui}/hotstring_palette/page/shell.js	61	survived	condition	page.state	false
+{lab.ui}/hotstring_palette/page/shell.js	68	uncovered	comparison	!==	===
+{lab.ui}/hotstring_palette/page/shell.js	73	uncovered	condition	!pill || !page.state	true
+{lab.ui}/hotstring_palette/page/shell.js	78	uncovered	condition	page.choiceList	true
+{lab.ui}/hotstring_import/adapters/circut.js	26	survived	string	'capitalize'	''
+{lab.ui}/hotstring_import/adapters/circut.js	36	survived	condition	argument === undefined || STYLES.has(argument)	false
+{lab.ui}/hotstring_import/adapters/circut.js	51	uncovered	statement	builder.variable('clipboard')	void 0
+{lab.ui}/hotstring_import/adapters/circut.js	81	survived	condition	!circut || typeof circut !== 'object'	false
+{lab.ui}/hotstring_import/adapters/circut.js	84	uncovered	return	collect.skip(ctx.SKIP.NO_TRIGGER, '', where)	undefined
+{lab.ui}/hotstring_import/adapters/textexpander.js	32	survived	string	'htm'	''
+{lab.ui}/hotstring_import/adapters/textexpander.js	43	survived	number	4	5
+{lab.ui}/hotstring_import/adapters/textexpander.js	79	uncovered	return	collect.warn(ctx.WARN.UNREADABLE_ENTRY, where)	undefined
+{lab.ui}/hotstring_import/wizard/rows.js	20	survived	string	'output'	''
+{lab.ui}/hotstring_import/wizard/rows.js	33	uncovered	return	el('option', { value, selected: row.resolution === value, text: t('import.resolution.' + value) })	undefined
+{lab.ui}/hotstring_import/wizard/rows.js	42	uncovered	string	'import.col.resolution'	''
+{lab.ui}/hotstring_import/wizard/rows.js	51	uncovered	condition	shown.length > OUTPUT_PREVIEW_CHARS	true
+{lab.ui}/hotstring_import/wizard/rows.js	56	uncovered	condition	!alternatives	false
+{lab.ui}/hotstring_import/wizard/rows.js	60	uncovered	string	'aria-label'	''
+{lab.ui}/hotstring_import/wizard/rows.js	66	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/wizard/rows.js	72	uncovered	string	'import.against_import'	''
+{lab.ui}/hotstring_import/wizard/rows.js	76	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/wizard/rows.js	79	uncovered	string	`${groupIndex}:${rowIndex}`	``
+{lab.ui}/hotstring_import/wizard/rows.js	84	uncovered	string	'code'	''
+{lab.ui}/hotstring_import/wizard/rows.js	93	uncovered	return	t('import.col.' + column)	undefined
+{lab.ui}/hotstring_import/adapters/autokey.js	69	survived	logic	&&	||
+{lab.ui}/hotstring_import/adapters/autokey.js	94	survived	condition	!meta	false
+{lab.ui}/remap_import/adapters/xremap.js	19	survived	string	'right_shift'	''
+{lab.ui}/remap_import/adapters/xremap.js	27	survived	string	'right_ctrl'	''
+{lab.ui}/remap_import/adapters/xremap.js	35	survived	string	'right_win'	''
+{lab.ui}/remap_import/adapters/xremap.js	43	survived	string	'right'	''
+{lab.ui}/remap_import/adapters/xremap.js	66	uncovered	string	'macro'	''
+{lab.ui}/remap_import/adapters/zmk.js	20	survived	string	'caps_lock'	''
+{lab.ui}/remap_import/adapters/zmk.js	28	survived	string	'backspace'	''
+{lab.ui}/remap_import/adapters/zmk.js	36	survived	string	'alt_gr'	''
+{lab.ui}/remap_import/adapters/zmk.js	43	survived	string	'home'	''
+{lab.ui}/remap_import/adapters/zmk.js	53	survived	string	'alt'	''
+{lab.ui}/remap_import/adapters/zmk.js	71	survived	string	'to'	''
+{lab.ui}/hotstring_import/adapters/parts/textexpander_macros.js	23	survived	string	'y'	''
+{lab.ui}/hotstring_import/adapters/parts/textexpander_macros.js	34	survived	string	'home'	''
+{lab.ui}/hotstring_import/adapters/parts/textexpander_macros.js	56	uncovered	string	'%'	''
+{lab.ui}/hotstring_import/adapters/parts/textexpander_macros.js	58	uncovered	return	ctx.SKIP.UNSUPPORTED_VARIABLE	undefined
+{lab.ui}/hotstring_import/adapters/parts/textexpander_macros.js	67	survived	string	''	'mutated'
+{lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	16	survived	arithmetic	*	/
+{lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	21	survived	number	1	2
+{lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	24	uncovered	string	'-'	''
+{lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	35	uncovered	string	'%c'	''
+{lab.ui}/hotstring_import/adapters/parts/espanso_variables.js	48	uncovered	return	ctx.SKIP.FORM	undefined
+{lab.ui}/hotstring_palette/search/match.js	29	survived	comparison	>=	>
+{lab.ui}/hotstring_palette/search/match.js	31	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/search/match.js	33	survived	condition	fold(entry.category_label).indexOf(term) >= 0	false
+{lab.ui}/hotstring_palette/search/match.js	35	uncovered	return	fold(keyword).indexOf(term) >= 0	undefined
+{lab.ui}/hotstring_palette/search/match.js	46	survived	comparison	!==	===
+{lab.ui}/hotstring_palette/search/match.js	48	uncovered	boolean	true	false
+{lab.ui}/hotstring_palette/search/match.js	74	survived	number	1	2
+{lab.ui}/hotstring_palette/search/match.js	78	survived	arithmetic	-	+
+{lab.ui}/hotstring_import/adapters/parts/espanso_match.js	20	survived	return	match.image_path ? [ctx.SKIP.IMAGE, first] : null	undefined
+{lab.ui}/hotstring_import/adapters/parts/espanso_match.js	27	uncovered	condition	match.markdown !== undefined	true
+{lab.ui}/hotstring_import/adapters/parts/espanso_match.js	28	uncovered	boolean	false	true
+{lab.ui}/hotstring_import/adapters/parts/espanso_match.js	35	survived	condition	match.filter_class || match.filter_title || match.filter_exec || match.filter_os	false
+{lab.ui}/hotstring_import/adapters/parts/espanso_match.js	73	survived	condition	!triggers.length	false
+{lab.ui}/hotstring_palette/page/create.js	26	survived	condition	clip.concealed === true	false
+{lab.ui}/hotstring_palette/page/create.js	27	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/create.js	29	survived	condition	clip.text	true
+{lab.ui}/hotstring_palette/page/create.js	46	survived	condition	page.busy || !page.state	false
+{lab.ui}/hotstring_palette/page/create.js	51	survived	string	''	'mutated'
+{lab.ui}/hotstring_palette/page/create.js	66	survived	statement	el('create-cancel').addEventListener('click', closeCreate)	void 0
+{lab.ui}/hotstring_import/adapters/phraseexpress.js	28	survived	return	source.files.length === 1 && /\{#(insertclipboard|autotext|input)\b/i.test(source.files[0].text) ? 0.6 : 0	undefined
+{lab.ui}/hotstring_import/adapters/phraseexpress.js	29	survived	string	/\{#(insertclipboard|autotext|input)\b/i	/(?!)/
+{lab.ui}/hotstring_import/adapters/phraseexpress.js	38	survived	string	'escape'	''
+{lab.ui}/hotstring_import/adapters/phraseexpress.js	44	survived	string	'end'	''
+{lab.ui}/hotstring_import/adapters/phraseexpress.js	56	uncovered	condition	name === 'autotext' || name === 'insert'	false
+{lab.ui}/hotstring_import/adapters/phraseexpress.js	56	uncovered	return	ctx.SKIP.NESTED_SNIPPET	undefined
+{lab.ui}/hotstring_import/adapters/phraseexpress.js	68	survived	string	'trigger'	''
+{lab.ui}/hotstring_import/adapters/typinator.js	25	survived	return	source.files.length === 1 && /\{clip\}|\{\{\?|\{YYYY\}|\{\/(AppleScript|Uppercase)/.test(source.files[0].text) ? 0.6 : 0	undefined
+{lab.ui}/hotstring_import/adapters/typinator.js	26	survived	string	/\{clip\}|\{\{\?|\{YYYY\}|\{\/(AppleScript|Uppercase)/	/(?!)/
+{lab.ui}/hotstring_import/adapters/typinator.js	41	survived	string	'mm'	''
+{lab.ui}/hotstring_palette/page/movement.js	31	survived	number	0	1
+{lab.ui}/hotstring_palette/page/movement.js	44	survived	number	0	1
+{lab.ui}/remap_import/adapters/autohotkey_remaps.js	31	survived	string	'tab'	''
+{lab.ui}/remap_import/adapters/autohotkey_remaps.js	37	survived	string	'left_alt'	''
+{lab.ui}/remap_import/adapters/autohotkey_remaps.js	42	survived	string	'enter'	''
+{lab.ui}/remap_import/adapters/autohotkey_remaps.js	48	survived	string	'up'	''
+{lab.ui}/remap_import/adapters/autohotkey_remaps.js	54	survived	string	'page_up'	''
+{lab.ui}/remap_import/adapters/autohotkey_remaps.js	69	survived	string	''	'mutated'
+{lab.ui}/hotstring_import/adapters/csv.js	28	survived	string	'txt'	''
+{lab.ui}/hotstring_import/adapters/csv.js	32	survived	arithmetic	/	*
+{lab.ui}/hotstring_import/adapters/csv.js	44	survived	string	'shortcut'	''
+{lab.ui}/hotstring_import/adapters/csv.js	51	survived	string	'replacement'	''
+{lab.ui}/hotstring_import/adapters/csv.js	57	survived	string	'phrase'	''
+{lab.ui}/hotstring_import/adapters/csv.js	62	survived	string	'name'	''
+{lab.ui}/hotstring_import/adapters/csv.js	63	survived	string	'group'	''
+{lab.ui}/hotstring_import/adapters/csv.js	65	survived	string	'trigger'	''
+{lab.ui}/hotstring_palette/page/rows.js	27	survived	condition	isolated	true
+{lab.ui}/hotstring_palette/page/rows.js	35	survived	string	'role'	''
+{lab.ui}/hotstring_palette/page/rows.js	44	survived	string	'result-'	''
+{lab.ui}/hotstring_palette/page/rows.js	46	survived	condition	output.length > OUTPUT_PREVIEW_CHARS	true
+{lab.ui}/hotstring_palette/page/rows.js	46	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_palette/page/rows.js	50	survived	string	'category'	''
+{lab.ui}/hotstring_palette/page/rows.js	52	survived	string	'kbd'	''
+{lab.ui}/hotstring_palette/page/rows.js	53	survived	string	'true'	''
+{lab.ui}/hotstring_import/wizard/reading.js	21	uncovered	string	'copy'	''
+{lab.ui}/hotstring_import/wizard/reading.js	32	uncovered	statement	event.currentTarget.classList.remove('over')	void 0
+{lab.ui}/hotstring_import/wizard/reading.js	34	uncovered	condition	item.webkitGetAsEntry	false
+{lab.ui}/hotstring_import/wizard/reading.js	38	uncovered	return	parts.readEntry(entry, '')	undefined
+{lab.ui}/hotstring_import/wizard/reading.js	49	uncovered	condition	event.target.id === 'import-folder' && files.length	false
+{lab.ui}/hotstring_import/wizard/reading.js	50	uncovered	number	0	1
+{lab.ui}/hotstring_import/wizard/reading.js	53	uncovered	string	'/'	''
+{lab.ui}/hotstring_import/wizard/reading.js	61	uncovered	statement	parts.sourcesRead()	void 0
+{lab.ui}/hotstring_import/wizard/reading.js	67	uncovered	statement	await parts.addSource(t('import.pasted_name'), async () => [ { path: 'pasted.txt', bytes: new TextEncoder().encode(area.	void 0
+{lab.ui}/hotstring_import/wizard/reading.js	71	uncovered	statement	parts.sourcesRead()	void 0
+{lab.ui}/hotstring_import/wizard/reading.js	76	uncovered	boolean	true	false
+{lab.ui}/hotstring_import/wizard/reading.js	81	uncovered	statement	state.unread.push(...result.unread)	void 0
+{lab.ui}/hotstring_import/adapters/espanso.js	28	survived	string	'package'	''
+{lab.ui}/hotstring_import/adapters/autocorrect.js	42	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/adapters/autocorrect.js	71	survived	condition	/^\s*\uFEFF?#\s*Office AutoCorrect/i.test(file.text)	true
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'2'	''
+{lab.ui}/hotstring_palette/page/digits.js	18	survived	string	'7'	''
+{lab.ui}/hotstring_palette/page/digits.js	32	survived	comparison	>=	>
+{lab.ui}/hotstring_palette/page/digits.js	47	uncovered	statement	keyboard.getLayoutMap().then( function (map) { page.digits = DEFAULT_DIGITS.map(function (digit) { var label = map.get('	void 0
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	condition	typeof label === 'string' && label !== ''	false
+{lab.ui}/hotstring_palette/page/digits.js	51	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/wizard/found.js	20	uncovered	string	`\u2066${path}\u2069`	``
+{lab.ui}/hotstring_import/wizard/found.js	29	uncovered	condition	!found.length	true
+{lab.ui}/hotstring_import/wizard/found.js	30	uncovered	statement	section.replaceChildren( el('h3', { id: 'import-detected-title', text: t('import.detected.title') }), el('p', { text: t(	void 0
+{lab.ui}/hotstring_import/wizard/found.js	32	uncovered	string	'import.detected.hint'	''
+{lab.ui}/hotstring_import/wizard/found.js	39	uncovered	string	' '	''
+{lab.ui}/hotstring_import/wizard/found.js	44	uncovered	return	parts.copy(path, t('import.detected.path_copied'))	undefined
+{lab.ui}/hotstring_import/wizard/found.js	46	uncovered	string	'import.detected.copy_path'	''
+{lab.ui}/hotstring_import/wizard/found.js	62	uncovered	condition	location.base === 'HOME'	false
+{lab.ui}/hotstring_import/wizard/found.js	62	uncovered	string	/^%(XDG_\w+)%$/	/(?!)/
+{lab.ui}/hotstring_import/wizard/found.js	67	uncovered	condition	shown.length	true
+{lab.ui}/hotstring_import/wizard/found.js	69	uncovered	string	'import.where_export'	''
+{lab.ui}/hotstring_import/wizard/found.js	73	uncovered	string	'import.where_title'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	20	uncovered	string	'footer'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	24	uncovered	boolean	true	false
+{lab.ui}/hotstring_import/wizard/dialog.js	29	uncovered	string	'import.nothing'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	39	uncovered	condition	event.key === 'Escape' && !event.isComposing && event.keyCode !== 229	false
+{lab.ui}/hotstring_import/wizard/dialog.js	39	uncovered	logic	&&	||
+{lab.ui}/hotstring_import/wizard/dialog.js	43	uncovered	condition	state.built	true
+{lab.ui}/hotstring_import/wizard/dialog.js	49	uncovered	string	'dialog'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	54	uncovered	string	'h2'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	55	uncovered	string	'import-intro'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	59	uncovered	string	'aria-labelledby'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	66	uncovered	string	'import-status'	''
+{lab.ui}/hotstring_import/wizard/dialog.js	71	uncovered	string	'div'	''
+{lab.ui}/hotstring_import/plan/advise_texts.js	75	survived	number	0	1
+{lab.ui}/hotstring_palette/page/navigation.js	29	survived	statement	page.moveTo(0, field)	void 0
+{lab.ui}/hotstring_palette/page/navigation.js	57	survived	negation	!	
+{lab.ui}/hotstring_palette/page/navigation.js	63	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/navigation.js	66	survived	statement	event.preventDefault()	void 0
+{lab.ui}/hotstring_import/wizard/remaps.js	18	survived	string	'kind'	''
+{lab.ui}/hotstring_import/wizard/remaps.js	22	uncovered	negation	!	
+{lab.ui}/hotstring_import/wizard/remaps.js	24	uncovered	string	`${field} = "${value}"`	``
+{lab.ui}/hotstring_import/wizard/remaps.js	34	uncovered	string	`import-title-${index}`	``
+{lab.ui}/hotstring_import/wizard/remaps.js	36	uncovered	condition	item.maps	true
+{lab.ui}/hotstring_import/wizard/remaps.js	37	uncovered	string	'row'	''
+{lab.ui}/hotstring_import/wizard/remaps.js	38	uncovered	string	'import.remap_kind.'	''
+{lab.ui}/hotstring_import/wizard/remaps.js	42	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_import/wizard/remaps.js	45	uncovered	string	`${entry.source.name} — ${t('import.remap.title')}`	``
+{lab.ui}/hotstring_import/wizard/remaps.js	48	uncovered	condition	fragment	false
+{lab.ui}/hotstring_import/wizard/remaps.js	52	uncovered	statement	children.push( parts.report('tap_hold.toml', fragment), parts.button(t('import.remap.copy_fragment'), () => parts.copy(f	void 0
+{lab.ui}/hotstring_import/wizard/remaps.js	55	uncovered	string	'import.remap.copied'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	20	uncovered	string	'input'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	26	uncovered	string	'aria-label'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	34	uncovered	string	'import.choose_folder'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	39	uncovered	string	'div'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	46	uncovered	string	'import.drop'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	50	uncovered	logic	||	&&
+{lab.ui}/hotstring_import/wizard/ways_in.js	66	uncovered	string	'details'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	69	uncovered	string	'import-paste-text'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	73	uncovered	string	'import-paste-text'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	74	uncovered	string	'btn btn-s'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	81	uncovered	string	'import-category'	''
+{lab.ui}/hotstring_import/wizard/ways_in.js	84	uncovered	string	'text'	''
+{lab.ui}/hotstring_import/wizard/group_parts.js	20	uncovered	condition	!texts.length	false
+{lab.ui}/hotstring_import/wizard/group_parts.js	21	uncovered	string	'li'	''
+{lab.ui}/hotstring_import/wizard/group_parts.js	24	uncovered	string	`${title} (${texts.length})`	``
+{lab.ui}/hotstring_import/wizard/group_parts.js	34	uncovered	string	'import.diagnostic_hint'	''
+{lab.ui}/hotstring_import/wizard/group_parts.js	36	uncovered	string	'import.copied'	''
+{lab.ui}/hotstring_import/wizard/group_parts.js	43	uncovered	statement	group.rows.forEach((row) => counts[row.status]++)	void 0
+{lab.ui}/hotstring_import/wizard/group_parts.js	46	uncovered	logic	||	&&
+{lab.ui}/hotstring_import/wizard/group_parts.js	46	uncovered	condition	detail	false
+{lab.ui}/hotstring_import/wizard/group_parts.js	46	uncovered	string	')'	''
+{lab.ui}/hotstring_import/wizard/group_parts.js	49	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_import/wizard/group_parts.js	53	uncovered	condition	group.rows.length	true
+{lab.ui}/hotstring_import/wizard/group_parts.js	55	uncovered	string	`import-warnings-${index}`	``
+{lab.ui}/remap_import/core/judge.js	26	survived	condition	!Array.isArray(data[field]) || !data[field].length	false
+{lab.ui}/remap_import/core/judge.js	27	uncovered	statement	throw new Error(`remap import: the catalogue has no ${field}`);	{}
+{lab.ui}/remap_import/core/judge.js	59	survived	condition	modifier && !catalog.modifiers.has(modifier)	false
+{lab.ui}/remap_import/core/judge.js	68	uncovered	return	fail(parts.REASON.TAP_NOT_AN_ACTION)	undefined
+{lab.ui}/hotstring_palette/page/host.js	20	uncovered	condition	page.choiceList || page.state	false
+{lab.ui}/hotstring_palette/page/host.js	29	uncovered	statement	page.choiceList.render()	void 0
+{lab.ui}/hotstring_palette/page/host.js	42	survived	logic	||	&&
+{lab.ui}/hotstring_palette/page/host.js	43	survived	string	'choose'	''
+{lab.ui}/hotstring_palette/page/host.js	53	survived	condition	typeof message.query === 'string'	false
+{lab.ui}/hotstring_palette/page/host.js	57	survived	statement	page.loadDigits(message.keys, page.render)	void 0
+{lab.ui}/hotstring_palette/page/host.js	64	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/core/dependencies.js	28	survived	condition	value === undefined	false
+{lab.ui}/hotstring_import/core/dependencies.js	34	survived	string	'undefined'	''
+{lab.ui}/hotstring_import/core/dependencies.js	38	survived	condition	typeof HOTSTRING_IMPORT_SOURCES !== 'undefined'	true
+{lab.ui}/hotstring_import/core/dependencies.js	39	survived	string	'HOTSTRING_IMPORT_SOURCES'	''
+{lab.ui}/hotstring_import/core/dependencies.js	48	survived	string	'undefined'	''
+{lab.ui}/hotstring_import/core/dependencies.js	57	survived	condition	typeof HOTSTRING_TEMPLATE_RESULTS !== 'undefined'	true
+{lab.ui}/hotstring_import/core/dependencies.js	60	survived	string	'HOTSTRING_TEMPLATE_RESULTS'	''
+{lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	condition	at === page.panelActive	false
+{lab.ui}/hotstring_palette/page/actions_menu.js	23	survived	number	1	2
+{lab.ui}/hotstring_palette/page/actions_menu.js	31	survived	number	1	2
+{lab.ui}/hotstring_palette/page/actions_menu.js	37	uncovered	statement	focusAction(0)	void 0
+{lab.ui}/hotstring_palette/page/actions_menu.js	40	uncovered	number	1	2
+{lab.ui}/hotstring_palette/page/actions_menu.js	46	survived	string	' '	''
+{lab.ui}/hotstring_palette/page/actions_menu.js	54	uncovered	condition	item	false
+{lab.ui}/remap_import/core/parsing.js	22	survived	condition	!format || typeof format.id !== 'string' || typeof format.detect !== 'function' || typeof format.parse !== 'function'	false
+{lab.ui}/remap_import/core/parsing.js	24	survived	logic	||	&&
+{lab.ui}/remap_import/core/parsing.js	29	uncovered	statement	throw new Error(`remap import: ${format.id} is registered twice`);	{}
+{lab.ui}/remap_import/core/parsing.js	40	uncovered	return	{ id: format.id, score: 0 }	undefined
+{lab.ui}/remap_import/core/parsing.js	56	survived	condition	!id	false
+{lab.ui}/remap_import/core/parsing.js	58	uncovered	statement	throw new Error(`remap import: unknown format ${id}`);	{}
+{lab.ui}/hotstring_import/wizard/preview.js	26	uncovered	condition	container.contains(document.activeElement)	true
+{lab.ui}/hotstring_import/wizard/preview.js	28	uncovered	statement	container.replaceChildren(...children)	void 0
+{lab.ui}/hotstring_import/wizard/preview.js	33	uncovered	condition	focused === null	true
+{lab.ui}/hotstring_import/wizard/preview.js	36	uncovered	arithmetic	-	+
+{lab.ui}/hotstring_import/wizard/preview.js	36	uncovered	logic	&&	||
+{lab.ui}/hotstring_import/wizard/preview.js	36	uncovered	arithmetic	--	++
+{lab.ui}/hotstring_import/wizard/preview.js	42	uncovered	string	'import-groups'	''
+{lab.ui}/hotstring_import/wizard/preview.js	47	uncovered	return	parts.drawGroup(group, state.sources.indexOf(hotstringSources[index]))	undefined
+{lab.ui}/hotstring_import/wizard/preview.js	53	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_import/wizard/preview.js	53	uncovered	string	'leave'	''
+{lab.ui}/hotstring_import/wizard/preview.js	57	uncovered	number	0	1
+{lab.ui}/hotstring_import/wizard/preview.js	58	uncovered	string	'import.nothing'	''
+{lab.ui}/hotstring_import/adapters/own_export.js	39	uncovered	statement	collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path)	void 0
+{lab.ui}/hotstring_import/adapters/autohotkey.js	30	survived	string	'txt'	''
+{lab.ui}/hotstring_import/adapters/autohotkey.js	46	survived	string	''	'mutated'
+{lab.ui}/hotstring_import/core/vocabulary.js	42	survived	string	'encoding_replaced'	''
+{lab.ui}/hotstring_import/core/vocabulary.js	74	survived	string	'leave'	''
+{lab.ui}/hotstring_import/core/vocabulary.js	77	survived	string	'rename'	''
+{lab.ui}/hotstring_import/plan/advise_triggers.js	30	survived	string	''	'mutated'
+{lab.ui}/hotstring_import/plan/advise_triggers.js	33	survived	condition	!flags.auto_expand	false
+{lab.ui}/hotstring_import/plan/advise_triggers.js	36	survived	condition	trigger.length < settings.short_instant_trigger_letters	true
+{lab.ui}/hotstring_palette/search/commands.js	16	survived	string	/\s+/	/(?!)/
+{lab.ui}/hotstring_palette/search/commands.js	27	survived	condition	text === '' || BLANKS.test(text.charAt(text.length - 1))	false
+{lab.ui}/hotstring_palette/search/commands.js	27	survived	logic	||	&&
+{lab.ui}/hotstring_import/adapters/macos_text_replacements.js	25	survived	logic	&&	||
+{lab.ui}/hotstring_import/adapters/macos_text_replacements.js	35	survived	condition	file.extension !== 'plist'	false
+{lab.ui}/hotstring_import/adapters/macos_text_replacements.js	40	uncovered	statement	collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path)	void 0
+{lab.ui}/hotstring_import/adapters/macos_text_replacements.js	44	uncovered	statement	collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path)	void 0
+{lab.ui}/remap_import/core/vocabulary.js	32	survived	string	'tap_not_an_action'	''
+{lab.ui}/remap_import/core/vocabulary.js	39	survived	string	'mouse'	''
+{lab.ui}/remap_import/core/vocabulary.js	48	survived	string	'enter'	''
+{lab.ui}/remap_import/core/vocabulary.js	52	survived	string	'space'	''
+{lab.ui}/remap_import/core/vocabulary.js	55	survived	string	'end'	''
+{lab.ui}/remap_import/core/vocabulary.js	59	survived	string	'arrow_down'	''
+{lab.ui}/remap_import/core/vocabulary.js	69	survived	string	'shift'	''
+{lab.ui}/remap_import/core/vocabulary.js	73	survived	string	'win'	''
+{lab.ui}/hotstring_import/core/translate.js	82	survived	condition	!translator	false
+{lab.ui}/hotstring_import/wizard/advice_actions.js	20	uncovered	return	state.planned.groups.flatMap((group) => group.rows.filter((row) => row.item.trigger === trigger) )	undefined
+{lab.ui}/hotstring_import/wizard/advice_actions.js	21	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/wizard/advice_actions.js	30	uncovered	statement	parts.announce(t('import.advice.applied'))	void 0
+{lab.ui}/hotstring_import/wizard/advice_actions.js	36	uncovered	statement	state.renamed.set(row.item.key, suggestion)	void 0
+{lab.ui}/hotstring_import/wizard/advice_actions.js	42	uncovered	statement	state.excluded.add(row.item.key)	void 0
+{lab.ui}/hotstring_import/wizard/advice_actions.js	47	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/wizard/advice_actions.js	52	uncovered	condition	entry.suggestion	true
+{lab.ui}/hotstring_import/wizard/advice_actions.js	54	uncovered	string	'import.advice.use_suggestion'	''
+{lab.ui}/hotstring_import/wizard/advice_actions.js	58	uncovered	condition	entry.off	false
+{lab.ui}/hotstring_import/wizard/advice_actions.js	61	uncovered	return	turnOff(entry.off)	undefined
+{lab.ui}/hotstring_import/wizard/advice_actions.js	65	uncovered	number	0	1
+{lab.ui}/hotstring_import/wizard/advice_actions.js	68	uncovered	return	keepOnly(keep, entry.triggers)	undefined
+{lab.ui}/hotstring_palette/page/actions.js	23	survived	string	'hotstring_palette.action.copy'	''
+{lab.ui}/hotstring_palette/page/actions.js	34	survived	string	'hotstring_palette.actions_label'	''
+{lab.ui}/hotstring_palette/page/actions.js	39	survived	string	'role'	''
+{lab.ui}/hotstring_palette/page/actions.js	40	survived	condition	index === 0	false
+{lab.ui}/hotstring_palette/page/actions.js	40	survived	number	0	1
+{lab.ui}/hotstring_import/core/diagnose.js	17	survived	number	20	21
+{lab.ui}/hotstring_import/core/diagnose.js	22	uncovered	return	line.trim()	undefined
+{lab.ui}/hotstring_import/core/diagnose.js	26	uncovered	string	'text'	''
+{lab.ui}/hotstring_import/core/diagnose.js	36	survived	string	'<'	''
+{lab.ui}/hotstring_import/core/diagnose.js	37	survived	condition	first === '{' || first === '['	true
+{lab.ui}/hotstring_import/core/diagnose.js	41	survived	string	'json'	''
+{lab.ui}/hotstring_import/core/diagnose.js	58	survived	string	'binary'	''
+{lab.ui}/hotstring_import/core/diagnose.js	60	survived	number	0	1
+{lab.ui}/hotstring_import/core/registry.js	34	survived	logic	||	&&
+{lab.ui}/hotstring_import/core/registry.js	34	survived	logic	||	&&
+{lab.ui}/hotstring_import/core/registry.js	37	uncovered	statement	throw new Error(`hotstring import: format ${format.id} needs detect() and parse()`);	{}
+{lab.ui}/hotstring_import/core/registry.js	38	survived	return	known.id === format.id	undefined
+{lab.ui}/hotstring_import/core/registry.js	41	uncovered	statement	throw new Error(`hotstring import: format ${format.id} is not in import_sources.json`);	{}
+{lab.ui}/hotstring_import/core/structure.js	16	survived	number	60	61
+{lab.ui}/hotstring_import/core/structure.js	22	survived	logic	||	&&
+{lab.ui}/hotstring_import/core/structure.js	39	uncovered	statement	names.add(match[1])	void 0
+{lab.ui}/hotstring_import/core/structure.js	40	uncovered	condition	names.size >= DIAGNOSTIC_KEYS_MAX	false
+{lab.ui}/hotstring_import/core/structure.js	42	uncovered	return	[...names]	undefined
+{lab.ui}/remap_import/core/report.js	34	survived	condition	remap.score > hotstring.score	true
+{lab.ui}/hotstring_import/wizard/advice.js	18	survived	string	' », « '	''
+{lab.ui}/hotstring_import/wizard/advice.js	26	uncovered	negation	!	
+{lab.ui}/hotstring_import/wizard/advice.js	31	uncovered	number	1	2
+{lab.ui}/hotstring_import/wizard/advice.js	32	uncovered	logic	||	&&
+{lab.ui}/hotstring_import/wizard/advice.js	33	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/wizard/advice.js	36	uncovered	string	'span'	''
+{lab.ui}/hotstring_import/wizard/advice.js	36	uncovered	arithmetic	+	-
+{lab.ui}/hotstring_import/wizard/advice.js	37	uncovered	string	`import-advice-${index}`	``
+{lab.ui}/hotstring_import/wizard/advice.js	42	uncovered	string	'import-group import-advice'	''
+{lab.ui}/hotstring_import/wizard/advice.js	44	uncovered	string	'h3'	''
+{lab.ui}/hotstring_import/wizard/advice.js	44	uncovered	string	'import.advice.title'	''
+{lab.ui}/hotstring_import/wizard/advice.js	46	uncovered	string	'ul'	''
+{lab.ui}/hotstring_import/wizard/table.js	20	uncovered	return	el('section', { className: 'import-group', 'aria-labelledby': titleId }, children)	undefined
+{lab.ui}/hotstring_import/wizard/table.js	20	uncovered	string	'aria-labelledby'	''
+{lab.ui}/hotstring_import/wizard/table.js	26	uncovered	return	parts.button( label, () => { state.sources.splice(state.sources.indexOf(entry), 1); parts.refresh(); }, { id: `import-re	undefined
+{lab.ui}/hotstring_import/wizard/table.js	30	uncovered	statement	parts.refresh()	void 0
+{lab.ui}/hotstring_import/wizard/table.js	32	uncovered	string	`${label} ${entry.source.name}`	``
+{lab.ui}/hotstring_import/wizard/table.js	47	uncovered	string	'th'	''
+{lab.ui}/hotstring_import/wizard/table.js	49	uncovered	return	el( 'div', { className: 'import-table-wrap', tabindex: '0', role: 'group', 'aria-label': name }, [el('table', { classNam	undefined
+{lab.ui}/hotstring_import/wizard/table.js	51	uncovered	string	'0'	''
+{lab.ui}/hotstring_import/wizard/table.js	52	uncovered	string	'table'	''
+{lab.ui}/hotstring_import/wizard/table.js	52	uncovered	string	'tbody'	''
+{lab.ui}/hotstring_import/wizard/table.js	58	uncovered	string	'pre'	''
+{lab.ui}/hotstring_import/wizard/table.js	58	uncovered	string	'aria-label'	''
+{lab.ui}/remap_import/core/sexp.js	25	survived	logic	||	&&
+{lab.ui}/remap_import/core/sexp.js	40	survived	comparison	<	<=
+{lab.ui}/hotstring_import/wizard/planning.js	20	uncovered	condition	format	true
+{lab.ui}/hotstring_import/wizard/planning.js	21	uncovered	condition	!result.format	false
+{lab.ui}/hotstring_import/wizard/planning.js	21	uncovered	return	result	undefined
+{lab.ui}/hotstring_import/wizard/planning.js	27	uncovered	condition	state.renamed.has(item.key)	true
+{lab.ui}/hotstring_import/wizard/planning.js	34	uncovered	statement	state.planned.groups.forEach((group, groupIndex) => group.rows.forEach((row, rowIndex) => { const before = previous.grou	void 0
+{lab.ui}/hotstring_import/wizard/planning.js	36	uncovered	logic	&&	||
+{lab.ui}/hotstring_import/wizard/planning.js	37	uncovered	logic	&&	||
+{lab.ui}/hotstring_import/wizard/planning.js	37	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/wizard/planning.js	45	uncovered	return	value || t('import.default_category')	undefined
+{lab.ui}/hotstring_import/wizard/planning.js	50	uncovered	return	!entry.remap	undefined
+{lab.ui}/hotstring_import/wizard/planning.js	55	uncovered	condition	previous	false
+{lab.ui}/hotstring_import/wizard/planning.js	56	uncovered	statement	parts.draw()	void 0
+{lab.ui}/hotstring_palette/page/state.js	22	survived	number	1	2
+{lab.ui}/hotstring_palette/page/state.js	30	survived	boolean	false	true
+{lab.ui}/hotstring_palette/page/state.js	46	survived	condition	typeof value === 'string'	true
+{lab.ui}/hotstring_import/core/parsing.js	24	survived	number	0	1
+{lab.ui}/hotstring_import/core/parsing.js	32	survived	arithmetic	-	+
+{lab.ui}/hotstring_import/core/parsing.js	45	uncovered	statement	throw new Error(`hotstring import: unknown format ${id}`);	{}
+{lab.ui}/hotstring_import/core/parsing.js	48	uncovered	statement	collect.warn(parts.WARN.ENCODING_REPLACED, file.path)	void 0
+{lab.ui}/hotstring_palette/search/query.js	18	survived	string	/\s+/	/(?!)/
+{lab.ui}/hotstring_palette/search/query.js	34	survived	condition	token.length > 1	true
+{lab.ui}/hotstring_palette/search/query.js	34	survived	comparison	>	>=
+{lab.ui}/hotstring_palette/search/query.js	52	survived	logic	||	&&
+{lab.ui}/hotstring_palette/search/query.js	53	survived	number	0	1
+{lab.ui}/hotstring_import/plan/advise_losses.js	21	uncovered	comparison	===	!==
+{lab.ui}/hotstring_import/plan/advise_losses.js	21	uncovered	comparison	!==	===
+{lab.ui}/hotstring_import/plan/advise_losses.js	36	uncovered	return	row.item.trigger	undefined
+{lab.ui}/hotstring_import/plan/advise_losses.js	43	survived	boolean	false	true
+{lab.ui}/hotstring_import/wizard/finish.js	19	uncovered	condition	!state.planned	true
+{lab.ui}/hotstring_import/wizard/finish.js	19	uncovered	negation	!	
+{lab.ui}/hotstring_import/wizard/finish.js	30	uncovered	statement	state.renamed.clear()	void 0
+{lab.ui}/hotstring_import/wizard/finish.js	32	uncovered	string	'import-groups'	''
+{lab.ui}/hotstring_import/wizard/finish.js	33	uncovered	boolean	false	true
+{lab.ui}/hotstring_import/wizard/finish.js	35	uncovered	boolean	true	false
+{lab.ui}/hotstring_import/wizard/finish.js	37	uncovered	string	'import.done'	''
+{lab.ui}/hotstring_import/wizard/finish.js	41	uncovered	condition	!state.lastImport	false
+{lab.ui}/hotstring_import/wizard/finish.js	47	uncovered	statement	HotstringEditorPort.replace(reverted.data)	void 0
+{lab.ui}/hotstring_import/wizard/finish.js	50	uncovered	statement	parts.announce( reverted.edited ? t('import.undone_edited', { count: reverted.edited }) : t('import.undone') )	void 0
+{lab.ui}/hotstring_import/wizard/finish.js	51	uncovered	condition	reverted.edited	false
+{lab.ui}/hotstring_import/wizard/finish.js	51	uncovered	string	'import.undone'	''
+{lab.ui}/hotstring_import/wizard/entries.js	18	uncovered	return	{ path: relative, bytes: new Uint8Array(await file.arrayBuffer()) }	undefined
+{lab.ui}/hotstring_import/wizard/entries.js	29	uncovered	condition	entry.isFile	false
+{lab.ui}/hotstring_import/wizard/entries.js	31	uncovered	return	[await readFile(file, relative || entry.name)]	undefined
+{lab.ui}/hotstring_import/wizard/entries.js	36	uncovered	return	reader.readEntries(resolve, reject)	undefined
+{lab.ui}/hotstring_import/wizard/entries.js	37	uncovered	condition	!batch.length	false
+{lab.ui}/hotstring_import/wizard/entries.js	38	uncovered	statement	children.push(...batch)	void 0
+{lab.ui}/hotstring_import/wizard/entries.js	41	uncovered	condition	a.name < b.name	false
+{lab.ui}/hotstring_import/wizard/entries.js	41	uncovered	comparison	<	>=
+{lab.ui}/hotstring_import/wizard/entries.js	41	uncovered	number	1	2
+{lab.ui}/hotstring_import/wizard/entries.js	42	uncovered	statement	result.push(...(await readEntry(child, relative ? `${relative}/${child.name}` : child.name)))	void 0
+{lab.ui}/hotstring_import/wizard/entries.js	42	uncovered	condition	relative	false
+{lab.ui}/hotstring_import/wizard/entries.js	43	uncovered	return	result	undefined
+{lab.ui}/hotstring_import/wizard/group.js	14	survived	statement	(function (parts) { 'use strict'; const { el, state, t } = parts; /** The format of a source, detected or chosen. */ fun	void 0
+{lab.ui}/hotstring_import/wizard/group.js	23	uncovered	statement	parts.refresh()	void 0
+{lab.ui}/hotstring_import/wizard/group.js	26	uncovered	string	'option'	''
+{lab.ui}/hotstring_import/wizard/group.js	32	uncovered	return	el('select', { id, on: { change } }, [ el('option', { value: '', text: t('import.format_unknown') }), ...options ])	undefined
+{lab.ui}/hotstring_import/wizard/group.js	33	uncovered	string	'option'	''
+{lab.ui}/hotstring_import/wizard/group.js	33	uncovered	string	'import.format_unknown'	''
+{lab.ui}/hotstring_import/wizard/group.js	39	uncovered	string	`import-title-${index}`	``
+{lab.ui}/hotstring_import/wizard/group.js	42	uncovered	string	'header'	''
+{lab.ui}/hotstring_import/wizard/group.js	43	uncovered	string	'h3'	''
+{lab.ui}/hotstring_import/wizard/group.js	44	uncovered	string	'import.format_label'	''
+{lab.ui}/hotstring_import/wizard/group.js	50	uncovered	condition	group.format	true
+{lab.ui}/hotstring_import/wizard/group.js	56	survived	statement	Object.assign(parts, { drawGroup })	void 0
+{lab.ui}/hotstring_import/wizard/sources.js	13	survived	statement	(function (parts) { 'use strict'; const { state, t } = parts; /** * Reads one source and files its reports: one, or both	void 0
+{lab.ui}/hotstring_import/wizard/sources.js	32	uncovered	condition	reports.hotstrings || !reports.remaps	false
+{lab.ui}/hotstring_import/wizard/sources.js	32	uncovered	negation	!	
+{lab.ui}/hotstring_import/wizard/sources.js	33	uncovered	statement	state.sources.push({ source, format: reports.hotstrings, remap: null })	void 0
+{lab.ui}/hotstring_import/wizard/sources.js	34	uncovered	condition	reports.remaps	false
+{lab.ui}/hotstring_import/wizard/sources.js	36	uncovered	statement	state.unread.push(name)	void 0
+{lab.ui}/hotstring_import/wizard/sources.js	42	uncovered	statement	parts.refresh()	void 0
+{lab.ui}/hotstring_import/wizard/sources.js	44	uncovered	statement	parts.announce( state.unread.length ? state.unread.map((name) => t('import.read_error', { name })).join(' ') : t('import	void 0
+{lab.ui}/hotstring_import/wizard/sources.js	45	uncovered	condition	state.unread.length	false
+{lab.ui}/hotstring_import/wizard/sources.js	46	uncovered	return	t('import.read_error', { name })	undefined
+{lab.ui}/hotstring_import/wizard/sources.js	46	uncovered	string	' '	''
+{lab.ui}/hotstring_import/wizard/sources.js	52	survived	statement	Object.assign(parts, { addSource, sourcesRead })	void 0
+{lab.ui}/hotstring_import/core/advisor.js	23	survived	condition	advisor	false
+{lab.ui}/hotstring_import/core/advisor.js	23	uncovered	statement	throw new Error('hotstring import: the advisor is registered twice');	{}
+{lab.ui}/hotstring_import/core/advisor.js	35	survived	condition	!advisor	false
+{lab.ui}/hotstring_import/core/advisor.js	35	uncovered	statement	throw new Error('hotstring import: the page must load advice.js');	{}
+{lab.ui}/hotstring_import/core/advisor.js	38	survived	string	'HOTSTRING_IMPORT_WORDS'	''
+{lab.ui}/hotstring_import/adapters/atext.js	25	survived	return	0	undefined
+{lab.ui}/hotstring_import/adapters/atext.js	32	survived	string	'label'	''
+{lab.ui}/hotstring_import/wizard.js	52	uncovered	statement	parts.build()	void 0
+{lab.ui}/hotstring_import/wizard.js	53	uncovered	statement	parts.drawDetected()	void 0
+{lab.ui}/hotstring_import/wizard.js	54	uncovered	statement	HotstringEditorPort.openModal(parts.MODAL_ID)	void 0
+{lab.ui}/hotstring_import/wizard.js	55	uncovered	statement	parts.announce('')	void 0
+{lab.ui}/hotstring_import/wizard.js	55	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_import/wizard.js	59	uncovered	statement	HotstringEditorPort.closeModal(parts.MODAL_ID)	void 0
+{lab.ui}/hotstring_import/wizard.js	63	survived	return	Object.freeze({ open, close })	undefined
+{lab.ui}/hotstring_palette/script.js	34	survived	statement	HOTSTRING_PALETTE_PAGE.render()	void 0

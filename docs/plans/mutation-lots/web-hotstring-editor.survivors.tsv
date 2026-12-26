@@ -1,0 +1,1287 @@
+file	line	state	operator	original	replacement
+{lab.ui}/hotstring_editor/script.js	22	survived	return	(window._i18n_strings && window._i18n_strings[key]) || null	undefined
+{lab.ui}/hotstring_editor/script.js	22	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	26	survived	string	'★'	''
+{lab.ui}/hotstring_editor/script.js	38	survived	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	39	survived	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	42	survived	string	'menu'	''
+{lab.ui}/hotstring_editor/script.js	43	survived	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	44	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	47	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	49	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	51	survived	number	10	11
+{lab.ui}/hotstring_editor/script.js	54	survived	number	40	41
+{lab.ui}/hotstring_editor/script.js	57	survived	string	'Escape'	''
+{lab.ui}/hotstring_editor/script.js	58	survived	string	'Escape'	''
+{lab.ui}/hotstring_editor/script.js	59	survived	string	'BackSpace'	''
+{lab.ui}/hotstring_editor/script.js	60	survived	string	'BackSpace'	''
+{lab.ui}/hotstring_editor/script.js	61	survived	string	'Delete'	''
+{lab.ui}/hotstring_editor/script.js	62	survived	string	'Delete'	''
+{lab.ui}/hotstring_editor/script.js	63	survived	string	'Enter'	''
+{lab.ui}/hotstring_editor/script.js	64	survived	string	'Enter'	''
+{lab.ui}/hotstring_editor/script.js	65	survived	string	'Left'	''
+{lab.ui}/hotstring_editor/script.js	66	survived	string	'Right'	''
+{lab.ui}/hotstring_editor/script.js	67	survived	string	'Up'	''
+{lab.ui}/hotstring_editor/script.js	68	survived	string	'Down'	''
+{lab.ui}/hotstring_editor/script.js	69	survived	string	'Home'	''
+{lab.ui}/hotstring_editor/script.js	70	survived	string	'End'	''
+{lab.ui}/hotstring_editor/script.js	71	survived	string	'Tab'	''
+{lab.ui}/hotstring_editor/script.js	75	survived	string	'Left'	''
+{lab.ui}/hotstring_editor/script.js	76	survived	string	'Right'	''
+{lab.ui}/hotstring_editor/script.js	77	survived	string	'Up'	''
+{lab.ui}/hotstring_editor/script.js	78	survived	string	'Down'	''
+{lab.ui}/hotstring_editor/script.js	79	survived	string	'Home'	''
+{lab.ui}/hotstring_editor/script.js	80	survived	string	'End'	''
+{lab.ui}/hotstring_editor/script.js	81	survived	string	'Tab'	''
+{lab.ui}/hotstring_editor/script.js	82	survived	string	'BackSpace'	''
+{lab.ui}/hotstring_editor/script.js	83	survived	string	'Delete'	''
+{lab.ui}/hotstring_editor/script.js	84	survived	string	'Escape'	''
+{lab.ui}/hotstring_editor/script.js	85	survived	string	'Enter'	''
+{lab.ui}/hotstring_editor/script.js	89	survived	return	[ { lbl: _t('editor.hotstrings.cmd_group_arrows') || 'Arrows', cmds: [ { token: 'Left', sym: '←', desc: _t('editor.hotst	undefined
+{lab.ui}/hotstring_editor/script.js	91	survived	string	'editor.hotstrings.cmd_group_arrows'	''
+{lab.ui}/hotstring_editor/script.js	91	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	91	survived	string	'Arrows'	''
+{lab.ui}/hotstring_editor/script.js	93	survived	string	'Left'	''
+{lab.ui}/hotstring_editor/script.js	93	survived	string	'←'	''
+{lab.ui}/hotstring_editor/script.js	93	survived	string	'editor.hotstrings.cmd_left'	''
+{lab.ui}/hotstring_editor/script.js	93	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	93	survived	string	'left'	''
+{lab.ui}/hotstring_editor/script.js	94	survived	string	'Right'	''
+{lab.ui}/hotstring_editor/script.js	94	survived	string	'→'	''
+{lab.ui}/hotstring_editor/script.js	94	survived	string	'editor.hotstrings.cmd_right'	''
+{lab.ui}/hotstring_editor/script.js	94	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	94	survived	string	'right'	''
+{lab.ui}/hotstring_editor/script.js	95	survived	string	'Up'	''
+{lab.ui}/hotstring_editor/script.js	95	survived	string	'↑'	''
+{lab.ui}/hotstring_editor/script.js	95	survived	string	'editor.hotstrings.cmd_up'	''
+{lab.ui}/hotstring_editor/script.js	95	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	95	survived	string	'up'	''
+{lab.ui}/hotstring_editor/script.js	96	survived	string	'Down'	''
+{lab.ui}/hotstring_editor/script.js	96	survived	string	'↓'	''
+{lab.ui}/hotstring_editor/script.js	96	survived	string	'editor.hotstrings.cmd_down'	''
+{lab.ui}/hotstring_editor/script.js	96	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	96	survived	string	'down'	''
+{lab.ui}/hotstring_editor/script.js	100	survived	string	'Navigation'	''
+{lab.ui}/hotstring_editor/script.js	102	survived	string	'Home'	''
+{lab.ui}/hotstring_editor/script.js	102	survived	string	'Home'	''
+{lab.ui}/hotstring_editor/script.js	102	survived	string	'editor.hotstrings.cmd_home'	''
+{lab.ui}/hotstring_editor/script.js	102	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	102	survived	string	'line start'	''
+{lab.ui}/hotstring_editor/script.js	103	survived	string	'End'	''
+{lab.ui}/hotstring_editor/script.js	103	survived	string	'End'	''
+{lab.ui}/hotstring_editor/script.js	103	survived	string	'editor.hotstrings.cmd_end'	''
+{lab.ui}/hotstring_editor/script.js	103	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	103	survived	string	'line end'	''
+{lab.ui}/hotstring_editor/script.js	104	survived	string	'Tab'	''
+{lab.ui}/hotstring_editor/script.js	104	survived	string	'⇥'	''
+{lab.ui}/hotstring_editor/script.js	104	survived	string	'editor.hotstrings.cmd_tab'	''
+{lab.ui}/hotstring_editor/script.js	104	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	104	survived	string	'tab'	''
+{lab.ui}/hotstring_editor/script.js	105	survived	string	'Escape'	''
+{lab.ui}/hotstring_editor/script.js	105	survived	string	'Esc'	''
+{lab.ui}/hotstring_editor/script.js	105	survived	string	'editor.hotstrings.cmd_escape'	''
+{lab.ui}/hotstring_editor/script.js	105	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	105	survived	string	'Escape'	''
+{lab.ui}/hotstring_editor/script.js	109	survived	string	'editor.hotstrings.cmd_group_edition'	''
+{lab.ui}/hotstring_editor/script.js	109	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	109	survived	string	'Edition'	''
+{lab.ui}/hotstring_editor/script.js	111	survived	string	'BackSpace'	''
+{lab.ui}/hotstring_editor/script.js	111	survived	string	'⌫'	''
+{lab.ui}/hotstring_editor/script.js	111	survived	string	'editor.hotstrings.cmd_backspace'	''
+{lab.ui}/hotstring_editor/script.js	111	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	111	survived	string	'delete ←'	''
+{lab.ui}/hotstring_editor/script.js	112	survived	string	'Delete'	''
+{lab.ui}/hotstring_editor/script.js	112	survived	string	'⌦'	''
+{lab.ui}/hotstring_editor/script.js	112	survived	string	'editor.hotstrings.cmd_delete'	''
+{lab.ui}/hotstring_editor/script.js	112	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	112	survived	string	'delete →'	''
+{lab.ui}/hotstring_editor/script.js	113	survived	string	'Enter'	''
+{lab.ui}/hotstring_editor/script.js	113	survived	string	'↩'	''
+{lab.ui}/hotstring_editor/script.js	113	survived	string	'editor.hotstrings.cmd_enter'	''
+{lab.ui}/hotstring_editor/script.js	113	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	113	survived	string	'new line'	''
+{lab.ui}/hotstring_editor/script.js	132	survived	return	Object.prototype.hasOwnProperty.call(TOKEN_NORM, key) ? TOKEN_NORM[key] : name	undefined
+{lab.ui}/hotstring_editor/script.js	132	survived	condition	Object.prototype.hasOwnProperty.call(TOKEN_NORM, key)	true
+{lab.ui}/hotstring_editor/script.js	132	survived	condition	Object.prototype.hasOwnProperty.call(TOKEN_NORM, key)	false
+{lab.ui}/hotstring_editor/script.js	143	survived	condition	token === 'Enter' || token === 'Tab'	true
+{lab.ui}/hotstring_editor/script.js	143	survived	condition	token === 'Enter' || token === 'Tab'	false
+{lab.ui}/hotstring_editor/script.js	143	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	143	survived	string	'Enter'	''
+{lab.ui}/hotstring_editor/script.js	143	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	143	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	143	survived	string	'Tab'	''
+{lab.ui}/hotstring_editor/script.js	143	survived	return	'{' + token.toLowerCase() + '}'	undefined
+{lab.ui}/hotstring_editor/script.js	143	survived	string	'{'	''
+{lab.ui}/hotstring_editor/script.js	143	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	143	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	143	survived	string	'}'	''
+{lab.ui}/hotstring_editor/script.js	144	survived	condition	TOKEN_NAMES.includes(token)	true
+{lab.ui}/hotstring_editor/script.js	144	survived	condition	TOKEN_NAMES.includes(token)	false
+{lab.ui}/hotstring_editor/script.js	144	survived	return	'{key:' + token.toLowerCase() + '}'	undefined
+{lab.ui}/hotstring_editor/script.js	144	survived	string	'{key:'	''
+{lab.ui}/hotstring_editor/script.js	144	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	144	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	144	survived	string	'}'	''
+{lab.ui}/hotstring_editor/script.js	145	survived	return	'{' + token + '}'	undefined
+{lab.ui}/hotstring_editor/script.js	145	survived	string	'{'	''
+{lab.ui}/hotstring_editor/script.js	145	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	145	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	145	survived	string	'}'	''
+{lab.ui}/hotstring_editor/script.js	156	survived	return	text.replace(/\{\{|\}\}|\{(?:\\.|[^{}\\])*\}/g, (whole) => { if (whole === '{{' || whole === '}}') return '{' + whole[0]	undefined
+{lab.ui}/hotstring_editor/script.js	156	survived	string	/\{\{|\}\}|\{(?:\\.|[^{}\\])*\}/g	/(?!)/
+{lab.ui}/hotstring_editor/script.js	157	survived	condition	whole === '{{' || whole === '}}'	true
+{lab.ui}/hotstring_editor/script.js	157	survived	condition	whole === '{{' || whole === '}}'	false
+{lab.ui}/hotstring_editor/script.js	157	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	157	survived	string	'{{'	''
+{lab.ui}/hotstring_editor/script.js	157	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	157	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	157	survived	string	'}}'	''
+{lab.ui}/hotstring_editor/script.js	157	survived	return	'{' + whole[0] + '}'	undefined
+{lab.ui}/hotstring_editor/script.js	157	survived	string	'{'	''
+{lab.ui}/hotstring_editor/script.js	157	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	157	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	157	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	157	survived	string	'}'	''
+{lab.ui}/hotstring_editor/script.js	158	survived	string	/^\{key:([a-z]+)\}$/	/(?!)/
+{lab.ui}/hotstring_editor/script.js	159	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	159	survived	return	name.toLowerCase() === key[1]	undefined
+{lab.ui}/hotstring_editor/script.js	159	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	159	survived	number	1	2
+{lab.ui}/hotstring_editor/script.js	160	survived	return	token ? '{' + token + '}' : whole	undefined
+{lab.ui}/hotstring_editor/script.js	160	survived	condition	token	true
+{lab.ui}/hotstring_editor/script.js	160	survived	condition	token	false
+{lab.ui}/hotstring_editor/script.js	160	survived	string	'{'	''
+{lab.ui}/hotstring_editor/script.js	160	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	160	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	160	survived	string	'}'	''
+{lab.ui}/hotstring_editor/script.js	170	survived	return	text.replace(/\{([{}])\}/g, '$1$1')	undefined
+{lab.ui}/hotstring_editor/script.js	170	survived	string	/\{([{}])\}/g	/(?!)/
+{lab.ui}/hotstring_editor/script.js	170	survived	string	'$1$1'	''
+{lab.ui}/hotstring_editor/script.js	189	survived	condition	!s || TRIGGER_CHAR === STAR	true
+{lab.ui}/hotstring_editor/script.js	189	survived	condition	!s || TRIGGER_CHAR === STAR	false
+{lab.ui}/hotstring_editor/script.js	189	survived	negation	!	
+{lab.ui}/hotstring_editor/script.js	189	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	189	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	189	survived	return	s || ''	undefined
+{lab.ui}/hotstring_editor/script.js	189	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	189	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	190	survived	return	String(s).split(STAR).join(TRIGGER_CHAR)	undefined
+{lab.ui}/hotstring_editor/script.js	200	survived	condition	!s	false
+{lab.ui}/hotstring_editor/script.js	200	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	210	survived	condition	!s || TRIGGER_CHAR === STAR	true
+{lab.ui}/hotstring_editor/script.js	210	survived	condition	!s || TRIGGER_CHAR === STAR	false
+{lab.ui}/hotstring_editor/script.js	210	survived	negation	!	
+{lab.ui}/hotstring_editor/script.js	210	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	210	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	210	survived	return	s || ''	undefined
+{lab.ui}/hotstring_editor/script.js	210	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	210	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	211	survived	string	/[.*+?^${}()|[\]\\]/g	/(?!)/
+{lab.ui}/hotstring_editor/script.js	211	survived	string	'\\$&'	''
+{lab.ui}/hotstring_editor/script.js	211	survived	string	'g'	''
+{lab.ui}/hotstring_editor/script.js	212	survived	return	String(s).replace(regex, STAR)	undefined
+{lab.ui}/hotstring_editor/script.js	221	survived	string	'hsEditor'	''
+{lab.ui}/hotstring_editor/script.js	229	survived	statement	_bridge({ action: action, data: data || {} })	void 0
+{lab.ui}/hotstring_editor/script.js	229	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	243	survived	string	'button:not([disabled]), input:not([disabled]), select:not([disabled]), '	''
+{lab.ui}/hotstring_editor/script.js	243	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/script.js	244	survived	string	'[contenteditable="true"], summary'	''
+{lab.ui}/hotstring_editor/script.js	252	survived	condition	openModals.length	true
+{lab.ui}/hotstring_editor/script.js	252	survived	condition	openModals.length	false
+{lab.ui}/hotstring_editor/script.js	253	survived	arithmetic	-	+
+{lab.ui}/hotstring_editor/script.js	253	survived	number	1	2
+{lab.ui}/hotstring_editor/script.js	256	survived	condition	child.tagName === 'SCRIPT' || child.id === 'ac-popup'	true
+{lab.ui}/hotstring_editor/script.js	256	survived	condition	child.tagName === 'SCRIPT' || child.id === 'ac-popup'	false
+{lab.ui}/hotstring_editor/script.js	256	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	256	survived	string	'SCRIPT'	''
+{lab.ui}/hotstring_editor/script.js	256	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	256	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	256	survived	string	'ac-popup'	''
+{lab.ui}/hotstring_editor/script.js	257	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/script.js	257	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	257	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/script.js	269	survived	condition	!openModals.some((entry) => entry.id === id)	true
+{lab.ui}/hotstring_editor/script.js	269	survived	condition	!openModals.some((entry) => entry.id === id)	false
+{lab.ui}/hotstring_editor/script.js	269	survived	negation	!	
+{lab.ui}/hotstring_editor/script.js	269	survived	return	entry.id === id	undefined
+{lab.ui}/hotstring_editor/script.js	269	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	270	survived	statement	openModals.push({ id, opener: document.activeElement })	void 0
+{lab.ui}/hotstring_editor/script.js	271	survived	statement	modal.classList.add('on')	void 0
+{lab.ui}/hotstring_editor/script.js	271	survived	string	'on'	''
+{lab.ui}/hotstring_editor/script.js	272	survived	statement	syncModalInertness()	void 0
+{lab.ui}/hotstring_editor/script.js	273	survived	condition	!modal.contains(document.activeElement)	true
+{lab.ui}/hotstring_editor/script.js	273	survived	condition	!modal.contains(document.activeElement)	false
+{lab.ui}/hotstring_editor/script.js	273	survived	negation	!	
+{lab.ui}/hotstring_editor/script.js	275	survived	condition	first	true
+{lab.ui}/hotstring_editor/script.js	275	survived	condition	first	false
+{lab.ui}/hotstring_editor/script.js	275	survived	statement	first.focus()	void 0
+{lab.ui}/hotstring_editor/script.js	288	survived	statement	setTimeout(() => { if (document.activeElement === holder || document.activeElement === document.body) give(); }, delay)	void 0
+{lab.ui}/hotstring_editor/script.js	289	survived	condition	document.activeElement === holder || document.activeElement === document.body	true
+{lab.ui}/hotstring_editor/script.js	289	survived	condition	document.activeElement === holder || document.activeElement === document.body	false
+{lab.ui}/hotstring_editor/script.js	289	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	289	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	289	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	289	survived	statement	give()	void 0
+{lab.ui}/hotstring_editor/script.js	299	survived	statement	document.getElementById(id).classList.remove('on')	void 0
+{lab.ui}/hotstring_editor/script.js	299	survived	string	'on'	''
+{lab.ui}/hotstring_editor/script.js	300	survived	return	entry.id === id	undefined
+{lab.ui}/hotstring_editor/script.js	300	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	301	survived	condition	index >= 0	true
+{lab.ui}/hotstring_editor/script.js	301	survived	condition	index >= 0	false
+{lab.ui}/hotstring_editor/script.js	301	survived	comparison	>=	>
+{lab.ui}/hotstring_editor/script.js	301	survived	comparison	>=	<
+{lab.ui}/hotstring_editor/script.js	301	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	301	survived	number	1	2
+{lab.ui}/hotstring_editor/script.js	301	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	302	survived	statement	syncModalInertness()	void 0
+{lab.ui}/hotstring_editor/script.js	303	survived	condition	closed && closed.opener && closed.opener.isConnected && !closed.opener.closest('[inert]')	true
+{lab.ui}/hotstring_editor/script.js	303	survived	condition	closed && closed.opener && closed.opener.isConnected && !closed.opener.closest('[inert]')	false
+{lab.ui}/hotstring_editor/script.js	303	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	303	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	303	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	303	survived	negation	!	
+{lab.ui}/hotstring_editor/script.js	303	survived	string	'[inert]'	''
+{lab.ui}/hotstring_editor/script.js	304	survived	statement	closed.opener.focus()	void 0
+{lab.ui}/hotstring_editor/script.js	305	survived	condition	id === 'entry-modal'	true
+{lab.ui}/hotstring_editor/script.js	305	survived	condition	id === 'entry-modal'	false
+{lab.ui}/hotstring_editor/script.js	305	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	305	survived	string	'entry-modal'	''
+{lab.ui}/hotstring_editor/script.js	305	survived	statement	clearEntryErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	306	survived	condition	id === 'sec-modal'	true
+{lab.ui}/hotstring_editor/script.js	306	survived	condition	id === 'sec-modal'	false
+{lab.ui}/hotstring_editor/script.js	306	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/script.js	306	survived	string	'sec-modal'	''
+{lab.ui}/hotstring_editor/script.js	306	survived	statement	clearSecErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	314	survived	string	'msg-text'	''
+{lab.ui}/hotstring_editor/script.js	315	survived	statement	openModal('msg-modal')	void 0
+{lab.ui}/hotstring_editor/script.js	315	survived	string	'msg-modal'	''
+{lab.ui}/hotstring_editor/script.js	330	survived	string	'confirm-title'	''
+{lab.ui}/hotstring_editor/script.js	331	survived	string	'[role="alertdialog"]'	''
+{lab.ui}/hotstring_editor/script.js	334	survived	negation	!	
+{lab.ui}/hotstring_editor/script.js	335	survived	condition	opts.isWarning	true
+{lab.ui}/hotstring_editor/script.js	335	survived	condition	opts.isWarning	false
+{lab.ui}/hotstring_editor/script.js	335	survived	statement	dialog.setAttribute('aria-labelledby', 'confirm-title')	void 0
+{lab.ui}/hotstring_editor/script.js	335	survived	string	'aria-labelledby'	''
+{lab.ui}/hotstring_editor/script.js	335	survived	string	'confirm-title'	''
+{lab.ui}/hotstring_editor/script.js	336	survived	statement	dialog.removeAttribute('aria-labelledby')	void 0
+{lab.ui}/hotstring_editor/script.js	336	survived	string	'aria-labelledby'	''
+{lab.ui}/hotstring_editor/script.js	337	survived	string	'confirm-text'	''
+{lab.ui}/hotstring_editor/script.js	339	survived	string	'confirm-ok'	''
+{lab.ui}/hotstring_editor/script.js	340	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	340	survived	string	'common.delete'	''
+{lab.ui}/hotstring_editor/script.js	343	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	343	survived	string	'var(--theme-hue-8a1a14)'	''
+{lab.ui}/hotstring_editor/script.js	349	survived	statement	['confirm-alt-1', 'confirm-alt-2'].forEach((id, i) => { const alternative = (opts.alternatives || [])[i]; const button =	void 0
+{lab.ui}/hotstring_editor/script.js	349	survived	string	'confirm-alt-1'	''
+{lab.ui}/hotstring_editor/script.js	349	survived	string	'confirm-alt-2'	''
+{lab.ui}/hotstring_editor/script.js	350	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	352	survived	negation	!	
+{lab.ui}/hotstring_editor/script.js	353	survived	condition	alternative	true
+{lab.ui}/hotstring_editor/script.js	353	survived	condition	alternative	false
+{lab.ui}/hotstring_editor/script.js	358	survived	statement	openModal('confirm-modal')	void 0
+{lab.ui}/hotstring_editor/script.js	358	survived	string	'confirm-modal'	''
+{lab.ui}/hotstring_editor/script.js	364	survived	condition	field	true
+{lab.ui}/hotstring_editor/script.js	364	survived	condition	field	false
+{lab.ui}/hotstring_editor/script.js	365	survived	statement	field.classList.remove('field-error')	void 0
+{lab.ui}/hotstring_editor/script.js	365	survived	string	'field-error'	''
+{lab.ui}/hotstring_editor/script.js	367	survived	statement	field.classList.add('field-error')	void 0
+{lab.ui}/hotstring_editor/script.js	367	survived	string	'field-error'	''
+{lab.ui}/hotstring_editor/script.js	369	survived	condition	err && msg	true
+{lab.ui}/hotstring_editor/script.js	369	survived	condition	err && msg	false
+{lab.ui}/hotstring_editor/script.js	369	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	371	survived	statement	err.classList.add('on')	void 0
+{lab.ui}/hotstring_editor/script.js	371	survived	string	'on'	''
+{lab.ui}/hotstring_editor/script.js	378	survived	condition	field	true
+{lab.ui}/hotstring_editor/script.js	378	survived	condition	field	false
+{lab.ui}/hotstring_editor/script.js	378	survived	statement	field.classList.remove('field-error')	void 0
+{lab.ui}/hotstring_editor/script.js	378	survived	string	'field-error'	''
+{lab.ui}/hotstring_editor/script.js	379	survived	condition	err	true
+{lab.ui}/hotstring_editor/script.js	379	survived	condition	err	false
+{lab.ui}/hotstring_editor/script.js	380	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	381	survived	statement	err.classList.remove('on')	void 0
+{lab.ui}/hotstring_editor/script.js	381	survived	string	'on'	''
+{lab.ui}/hotstring_editor/script.js	386	survived	statement	clearFieldError('e-trig', 'trig-err')	void 0
+{lab.ui}/hotstring_editor/script.js	387	survived	statement	clearFieldError('e-out', 'out-err')	void 0
+{lab.ui}/hotstring_editor/script.js	391	survived	statement	clearFieldError('sec-id', 'sec-id-err')	void 0
+{lab.ui}/hotstring_editor/script.js	404	survived	string	'cb-word'	''
+{lab.ui}/hotstring_editor/script.js	405	survived	string	'cb-auto'	''
+{lab.ui}/hotstring_editor/script.js	406	survived	string	'cb-case'	''
+{lab.ui}/hotstring_editor/script.js	407	survived	string	'cb-final'	''
+{lab.ui}/hotstring_editor/script.js	409	survived	string	'desc-word'	''
+{lab.ui}/hotstring_editor/script.js	409	survived	condition	w	true
+{lab.ui}/hotstring_editor/script.js	452	survived	string	'editor.hotstrings.btn_view_compact'	''
+{lab.ui}/hotstring_editor/script.js	670	survived	condition	sel	false
+{lab.ui}/hotstring_editor/script.js	889	survived	string	'.sec-card'	''
+{lab.ui}/hotstring_editor/script.js	1127	survived	condition	clr	true
+{lab.ui}/hotstring_editor/script.js	1336	survived	string	'sec-id'	''
+{lab.ui}/hotstring_editor/script.js	1597	survived	string	'Move to…'	''
+{lab.ui}/hotstring_editor/script.js	2096	survived	string	'li'	''
+{lab.ui}/hotstring_editor/script.js	2452	survived	number	3	4
+{lab.ui}/hotstring_editor/script.js	2606	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	31	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	32	survived	number	20	21
+{lab.ui}/hotstring_editor/editor_store.js	33	survived	number	500	501
+{lab.ui}/hotstring_editor/editor_store.js	35	survived	string	'origin_id'	''
+{lab.ui}/hotstring_editor/editor_store.js	35	survived	string	'_exp'	''
+{lab.ui}/hotstring_editor/editor_store.js	39	survived	boolean	false	true
+{lab.ui}/hotstring_editor/editor_store.js	53	survived	return	{ version: VERSION, drafts: [], versions: {} }	undefined
+{lab.ui}/hotstring_editor/editor_store.js	62	survived	condition	content === ''	true
+{lab.ui}/hotstring_editor/editor_store.js	62	survived	condition	content === ''	false
+{lab.ui}/hotstring_editor/editor_store.js	62	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	62	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/editor_store.js	62	survived	return	blank()	undefined
+{lab.ui}/hotstring_editor/editor_store.js	70	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	70	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	70	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	71	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	71	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	72	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	73	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	73	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	73	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	74	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	74	survived	string	'object'	''
+{lab.ui}/hotstring_editor/editor_store.js	74	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	75	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	75	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	77	survived	return	valid ? read : null	undefined
+{lab.ui}/hotstring_editor/editor_store.js	77	survived	condition	valid	true
+{lab.ui}/hotstring_editor/editor_store.js	77	survived	condition	valid	false
+{lab.ui}/hotstring_editor/editor_store.js	82	survived	statement	toLua('store_write', { content: JSON.stringify(store, null, '\t') + '\n' })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	82	survived	string	'store_write'	''
+{lab.ui}/hotstring_editor/editor_store.js	82	survived	string	'\t'	''
+{lab.ui}/hotstring_editor/editor_store.js	82	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/editor_store.js	82	survived	string	'\n'	''
+{lab.ui}/hotstring_editor/editor_store.js	87	survived	condition	result && result.ok === true	true
+{lab.ui}/hotstring_editor/editor_store.js	87	survived	condition	result && result.ok === true	false
+{lab.ui}/hotstring_editor/editor_store.js	87	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	87	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	87	survived	boolean	true	false
+{lab.ui}/hotstring_editor/editor_store.js	87	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	87	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/editor_store.js	88	survived	boolean	true	false
+{lab.ui}/hotstring_editor/editor_store.js	89	survived	condition	!store	true
+{lab.ui}/hotstring_editor/editor_store.js	89	survived	condition	!store	false
+{lab.ui}/hotstring_editor/editor_store.js	89	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	89	survived	statement	showAlert(_t('editor.hotstrings.store_unreadable'))	void 0
+{lab.ui}/hotstring_editor/editor_store.js	89	survived	string	'editor.hotstrings.store_unreadable'	''
+{lab.ui}/hotstring_editor/editor_store.js	90	survived	statement	drawDrafts()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	91	survived	statement	early.splice(0).forEach((text) => addDraft(text.section, text.output, text.tell))	void 0
+{lab.ui}/hotstring_editor/editor_store.js	91	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	91	survived	return	addDraft(text.section, text.output, text.tell)	undefined
+{lab.ui}/hotstring_editor/editor_store.js	101	survived	statement	Object.keys(entry) .sort() .forEach((key) => { if (!OWN_FIELDS.has(key)) out[key] = entry[key]; })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	104	survived	condition	!OWN_FIELDS.has(key)	true
+{lab.ui}/hotstring_editor/editor_store.js	104	survived	condition	!OWN_FIELDS.has(key)	false
+{lab.ui}/hotstring_editor/editor_store.js	104	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	106	survived	return	out	undefined
+{lab.ui}/hotstring_editor/editor_store.js	112	survived	statement	((D && D.sections) || []).forEach((section) => (section.entries || []).forEach((entry) => { const copy = plain(entry); /	void 0
+{lab.ui}/hotstring_editor/editor_store.js	112	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	113	survived	return	(section.entries || []).forEach((entry) => { const copy = plain(entry); // Of two equal triggers the first one fires. if	undefined
+{lab.ui}/hotstring_editor/editor_store.js	113	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	116	survived	condition	!out.has(entry.trigger)	true
+{lab.ui}/hotstring_editor/editor_store.js	116	survived	condition	!out.has(entry.trigger)	false
+{lab.ui}/hotstring_editor/editor_store.js	116	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	117	survived	statement	out.set(entry.trigger, { json: JSON.stringify(copy), entry: copy })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	120	survived	return	out	undefined
+{lab.ui}/hotstring_editor/editor_store.js	131	survived	condition	triggers.length <= ENTRIES_WITH_VERSIONS	true
+{lab.ui}/hotstring_editor/editor_store.js	131	survived	condition	triggers.length <= ENTRIES_WITH_VERSIONS	false
+{lab.ui}/hotstring_editor/editor_store.js	131	survived	comparison	<=	<
+{lab.ui}/hotstring_editor/editor_store.js	131	survived	comparison	<=	>
+{lab.ui}/hotstring_editor/editor_store.js	132	survived	statement	triggers .sort((a, b) => (store.versions[a][0].at < store.versions[b][0].at ? 1 : -1)) .slice(ENTRIES_WITH_VERSIONS) .fo	void 0
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	return	store.versions[a][0].at < store.versions[b][0].at ? 1 : -1	undefined
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	condition	store.versions[a][0].at < store.versions[b][0].at	true
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	condition	store.versions[a][0].at < store.versions[b][0].at	false
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	comparison	<	>=
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	sign	-	
+{lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	135	survived	return	delete store.versions[trigger]	undefined
+{lab.ui}/hotstring_editor/editor_store.js	143	survived	condition	!store	true
+{lab.ui}/hotstring_editor/editor_store.js	143	survived	condition	!store	false
+{lab.ui}/hotstring_editor/editor_store.js	143	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	145	survived	boolean	false	true
+{lab.ui}/hotstring_editor/editor_store.js	146	survived	statement	before.forEach((was, trigger) => { const is = now.get(trigger); if (is && is.json === was.json) return; const list = Obj	void 0
+{lab.ui}/hotstring_editor/editor_store.js	148	survived	condition	is && is.json === was.json	true
+{lab.ui}/hotstring_editor/editor_store.js	148	survived	condition	is && is.json === was.json	false
+{lab.ui}/hotstring_editor/editor_store.js	148	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	148	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	149	survived	condition	Object.prototype.hasOwnProperty.call(store.versions, trigger)	true
+{lab.ui}/hotstring_editor/editor_store.js	149	survived	condition	Object.prototype.hasOwnProperty.call(store.versions, trigger)	false
+{lab.ui}/hotstring_editor/editor_store.js	152	survived	condition	list.length && JSON.stringify(list[0].entry) === was.json	true
+{lab.ui}/hotstring_editor/editor_store.js	152	survived	condition	list.length && JSON.stringify(list[0].entry) === was.json	false
+{lab.ui}/hotstring_editor/editor_store.js	152	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	152	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	152	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	153	survived	statement	list.unshift({ at, entry: was.entry })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	154	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	155	survived	boolean	true	false
+{lab.ui}/hotstring_editor/editor_store.js	157	survived	condition	!changed	true
+{lab.ui}/hotstring_editor/editor_store.js	157	survived	condition	!changed	false
+{lab.ui}/hotstring_editor/editor_store.js	157	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	158	survived	statement	trim()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	159	survived	statement	write()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	169	survived	condition	!store || from === to || !Object.prototype.hasOwnProperty.call(store.versions, from) || known.has(from)	true
+{lab.ui}/hotstring_editor/editor_store.js	169	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	169	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	170	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	170	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	171	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	171	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	176	survived	condition	Object.prototype.hasOwnProperty.call(store.versions, to)	true
+{lab.ui}/hotstring_editor/editor_store.js	176	survived	condition	Object.prototype.hasOwnProperty.call(store.versions, to)	false
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	return	a.at < b.at ? 1 : -1	undefined
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	condition	a.at < b.at	true
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	condition	a.at < b.at	false
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	comparison	<	>=
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	sign	-	
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	178	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	180	survived	statement	write()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	188	survived	string	'versions'	''
+{lab.ui}/hotstring_editor/editor_store.js	189	survived	string	'versions-list'	''
+{lab.ui}/hotstring_editor/editor_store.js	191	survived	condition	store && trigger !== null && Object.prototype.hasOwnProperty.call(store.versions, trigger)	true
+{lab.ui}/hotstring_editor/editor_store.js	191	survived	condition	store && trigger !== null && Object.prototype.hasOwnProperty.call(store.versions, trigger)	false
+{lab.ui}/hotstring_editor/editor_store.js	191	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	191	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/editor_store.js	191	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	194	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	194	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	195	survived	boolean	false	true
+{lab.ui}/hotstring_editor/editor_store.js	196	survived	string	'versions-title'	''
+{lab.ui}/hotstring_editor/editor_store.js	197	survived	string	'editor.hotstrings.versions_title'	''
+{lab.ui}/hotstring_editor/editor_store.js	198	survived	string	'{count}'	''
+{lab.ui}/hotstring_editor/editor_store.js	199	survived	statement	list.replaceChildren( ...versions.map((version) => { const item = document.createElement('li'); const time = document.cr	void 0
+{lab.ui}/hotstring_editor/editor_store.js	201	survived	string	'li'	''
+{lab.ui}/hotstring_editor/editor_store.js	202	survived	string	'time'	''
+{lab.ui}/hotstring_editor/editor_store.js	205	survived	string	'medium'	''
+{lab.ui}/hotstring_editor/editor_store.js	206	survived	string	'short'	''
+{lab.ui}/hotstring_editor/editor_store.js	208	survived	string	'samp'	''
+{lab.ui}/hotstring_editor/editor_store.js	209	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/editor_store.js	209	survived	string	' → '	''
+{lab.ui}/hotstring_editor/editor_store.js	209	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/editor_store.js	209	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	209	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/editor_store.js	210	survived	string	'button'	''
+{lab.ui}/hotstring_editor/editor_store.js	211	survived	string	'button'	''
+{lab.ui}/hotstring_editor/editor_store.js	212	survived	string	'btn btn-sm btn-s'	''
+{lab.ui}/hotstring_editor/editor_store.js	213	survived	string	'editor.hotstrings.versions_restore'	''
+{lab.ui}/hotstring_editor/editor_store.js	214	survived	statement	button.setAttribute('aria-label', button.textContent + ' — ' + time.textContent)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	214	survived	string	'aria-label'	''
+{lab.ui}/hotstring_editor/editor_store.js	214	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/editor_store.js	214	survived	string	' — '	''
+{lab.ui}/hotstring_editor/editor_store.js	214	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/editor_store.js	215	survived	statement	button.addEventListener('click', () => { // The form only: nothing is written before the user saves. fillEntryForm(versi	void 0
+{lab.ui}/hotstring_editor/editor_store.js	215	survived	string	'click'	''
+{lab.ui}/hotstring_editor/editor_store.js	217	survived	statement	fillEntryForm(version.entry, { trigger: false })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	217	survived	boolean	false	true
+{lab.ui}/hotstring_editor/editor_store.js	218	survived	statement	document.getElementById('e-out').focus()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	218	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/editor_store.js	220	survived	statement	item.append(time, text, button)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	221	survived	return	item	undefined
+{lab.ui}/hotstring_editor/editor_store.js	232	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	232	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	232	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	232	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	233	survived	string	'e-trig'	''
+{lab.ui}/hotstring_editor/editor_store.js	233	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	233	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/editor_store.js	234	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/editor_store.js	234	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/editor_store.js	234	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/editor_store.js	235	survived	string	'save-draft-item'	''
+{lab.ui}/hotstring_editor/editor_store.js	235	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	235	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	235	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	235	survived	logic	&&	||
+{lab.ui}/hotstring_editor/editor_store.js	245	survived	condition	editing	true
+{lab.ui}/hotstring_editor/editor_store.js	245	survived	condition	editing	false
+{lab.ui}/hotstring_editor/editor_store.js	245	survived	statement	store.drafts.splice(store.drafts.indexOf(editing), 1)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	245	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	246	survived	statement	store.drafts.unshift(draft)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	247	survived	statement	write()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	248	survived	statement	closeModal('entry-modal')	void 0
+{lab.ui}/hotstring_editor/editor_store.js	248	survived	string	'entry-modal'	''
+{lab.ui}/hotstring_editor/editor_store.js	249	survived	statement	drawDrafts()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	259	survived	condition	!answered	true
+{lab.ui}/hotstring_editor/editor_store.js	259	survived	condition	!answered	false
+{lab.ui}/hotstring_editor/editor_store.js	259	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	260	survived	statement	early.push({ section, output, tell })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	263	survived	condition	store	true
+{lab.ui}/hotstring_editor/editor_store.js	263	survived	condition	store	false
+{lab.ui}/hotstring_editor/editor_store.js	264	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/editor_store.js	264	survived	boolean	true	false
+{lab.ui}/hotstring_editor/editor_store.js	264	survived	boolean	true	false
+{lab.ui}/hotstring_editor/editor_store.js	265	survived	statement	store.drafts.unshift({ at: new Date().toISOString(), section, entry })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	266	survived	statement	write()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	267	survived	statement	drawDrafts()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	269	survived	statement	tell(store !== null)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	269	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/editor_store.js	274	survived	return	section.name === draft.section	undefined
+{lab.ui}/hotstring_editor/editor_store.js	274	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	275	survived	condition	!D.sections.length	true
+{lab.ui}/hotstring_editor/editor_store.js	275	survived	condition	!D.sections.length	false
+{lab.ui}/hotstring_editor/editor_store.js	275	survived	negation	!	
+{lab.ui}/hotstring_editor/editor_store.js	275	survived	return	showAddSec()	undefined
+{lab.ui}/hotstring_editor/editor_store.js	276	survived	statement	showAddEntry(Math.max(at, 0), false)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	276	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	276	survived	boolean	false	true
+{lab.ui}/hotstring_editor/editor_store.js	277	survived	statement	fillEntryForm(draft.entry, { trigger: true })	void 0
+{lab.ui}/hotstring_editor/editor_store.js	277	survived	boolean	true	false
+{lab.ui}/hotstring_editor/editor_store.js	279	survived	statement	refreshDraftButton()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	284	survived	statement	store.drafts.splice(store.drafts.indexOf(draft), 1)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	284	survived	number	1	2
+{lab.ui}/hotstring_editor/editor_store.js	285	survived	statement	write()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	286	survived	statement	drawDrafts()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	291	survived	string	'drafts'	''
+{lab.ui}/hotstring_editor/editor_store.js	292	survived	condition	store	true
+{lab.ui}/hotstring_editor/editor_store.js	292	survived	condition	store	false
+{lab.ui}/hotstring_editor/editor_store.js	293	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/editor_store.js	293	survived	number	0	1
+{lab.ui}/hotstring_editor/editor_store.js	295	survived	string	'drafts-title'	''
+{lab.ui}/hotstring_editor/editor_store.js	296	survived	condition	former	true
+{lab.ui}/hotstring_editor/editor_store.js	296	survived	condition	former	false
+{lab.ui}/hotstring_editor/editor_store.js	296	survived	statement	former.remove()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	297	survived	condition	drafts.length	true
+{lab.ui}/hotstring_editor/editor_store.js	297	survived	condition	drafts.length	false
+{lab.ui}/hotstring_editor/editor_store.js	298	survived	string	'h2'	''
+{lab.ui}/hotstring_editor/editor_store.js	299	survived	string	'drafts-title'	''
+{lab.ui}/hotstring_editor/editor_store.js	300	survived	string	'editor.hotstrings.drafts_title'	''
+{lab.ui}/hotstring_editor/editor_store.js	301	survived	string	'{count}'	''
+{lab.ui}/hotstring_editor/editor_store.js	304	survived	statement	box.prepend(title)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	306	survived	statement	document.getElementById('drafts-list').replaceChildren( ...drafts.map((draft) => { const item = document.createElement('	void 0
+{lab.ui}/hotstring_editor/editor_store.js	306	survived	string	'drafts-list'	''
+{lab.ui}/hotstring_editor/editor_store.js	308	survived	string	'li'	''
+{lab.ui}/hotstring_editor/editor_store.js	309	survived	string	'button'	''
+{lab.ui}/hotstring_editor/editor_store.js	310	survived	string	'button'	''
+{lab.ui}/hotstring_editor/editor_store.js	311	survived	string	'draft-open'	''
+{lab.ui}/hotstring_editor/editor_store.js	312	survived	logic	||	&&
+{lab.ui}/hotstring_editor/editor_store.js	312	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/editor_store.js	313	survived	string	'editor.hotstrings.click_to_edit'	''
+{lab.ui}/hotstring_editor/editor_store.js	314	survived	statement	open.addEventListener('click', () => openDraft(draft))	void 0
+{lab.ui}/hotstring_editor/editor_store.js	314	survived	string	'click'	''
+{lab.ui}/hotstring_editor/editor_store.js	314	survived	return	openDraft(draft)	undefined
+{lab.ui}/hotstring_editor/editor_store.js	315	survived	string	'button'	''
+{lab.ui}/hotstring_editor/editor_store.js	316	survived	string	'button'	''
+{lab.ui}/hotstring_editor/editor_store.js	317	survived	string	'e-del draft-del'	''
+{lab.ui}/hotstring_editor/editor_store.js	318	survived	string	'✕'	''
+{lab.ui}/hotstring_editor/editor_store.js	319	survived	statement	remove.setAttribute('aria-label', _t('common.delete') + ' ' + open.textContent)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	319	survived	string	'aria-label'	''
+{lab.ui}/hotstring_editor/editor_store.js	319	survived	string	'common.delete'	''
+{lab.ui}/hotstring_editor/editor_store.js	319	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/editor_store.js	319	survived	string	' '	''
+{lab.ui}/hotstring_editor/editor_store.js	319	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/editor_store.js	320	survived	statement	remove.addEventListener('click', () => showConfirm( _t('editor.hotstrings.confirm_del_entry').replace('%s', escapeHtml(o	void 0
+{lab.ui}/hotstring_editor/editor_store.js	320	survived	string	'click'	''
+{lab.ui}/hotstring_editor/editor_store.js	321	survived	return	showConfirm( _t('editor.hotstrings.confirm_del_entry').replace('%s', escapeHtml(open.textContent)), () => dropDraft(draf	undefined
+{lab.ui}/hotstring_editor/editor_store.js	322	survived	string	'editor.hotstrings.confirm_del_entry'	''
+{lab.ui}/hotstring_editor/editor_store.js	322	survived	string	'%s'	''
+{lab.ui}/hotstring_editor/editor_store.js	323	survived	return	dropDraft(draft)	undefined
+{lab.ui}/hotstring_editor/editor_store.js	326	survived	statement	item.append(open, remove)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	327	survived	return	item	undefined
+{lab.ui}/hotstring_editor/editor_store.js	335	survived	statement	refreshDraftButton()	void 0
+{lab.ui}/hotstring_editor/editor_store.js	340	survived	condition	editing	false
+{lab.ui}/hotstring_editor/editor_store.js	340	survived	statement	dropDraft(editing)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	347	survived	statement	document.getElementById('save-draft').addEventListener('click', saveDraft)	void 0
+{lab.ui}/hotstring_editor/editor_store.js	347	survived	string	'save-draft'	''
+{lab.ui}/hotstring_editor/editor_store.js	347	survived	string	'click'	''
+{lab.ui}/hotstring_editor/editor_store.js	348	survived	statement	['e-trig', 'e-out'].forEach((id) => document.getElementById(id).addEventListener('input', refreshDraftButton) )	void 0
+{lab.ui}/hotstring_editor/editor_store.js	348	survived	string	'e-trig'	''
+{lab.ui}/hotstring_editor/editor_store.js	348	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/editor_store.js	349	survived	return	document.getElementById(id).addEventListener('input', refreshDraftButton)	undefined
+{lab.ui}/hotstring_editor/editor_store.js	349	survived	string	'input'	''
+{lab.ui}/hotstring_editor/editor_store.js	355	survived	statement	toLua('store_read', {})	void 0
+{lab.ui}/hotstring_editor/editor_store.js	355	survived	string	'store_read'	''
+{lab.ui}/hotstring_editor/entry_form.js	26	survived	number	300	301
+{lab.ui}/hotstring_editor/entry_form.js	37	survived	statement	clearTimeout(formSpeech)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	38	survived	string	'form-status'	''
+{lab.ui}/hotstring_editor/entry_form.js	38	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/entry_form.js	39	survived	condition	text	true
+{lab.ui}/hotstring_editor/entry_form.js	39	survived	condition	text	false
+{lab.ui}/hotstring_editor/entry_form.js	41	survived	string	'form-status'	''
+{lab.ui}/hotstring_editor/entry_form.js	51	survived	condition	options.trigger	true
+{lab.ui}/hotstring_editor/entry_form.js	51	survived	condition	options.trigger	false
+{lab.ui}/hotstring_editor/entry_form.js	51	survived	statement	setTrigContent(document.getElementById('e-trig'), e.trigger || '')	void 0
+{lab.ui}/hotstring_editor/entry_form.js	51	survived	string	'e-trig'	''
+{lab.ui}/hotstring_editor/entry_form.js	51	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	51	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/entry_form.js	52	survived	string	'cb-template'	''
+{lab.ui}/hotstring_editor/entry_form.js	52	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	52	survived	boolean	true	false
+{lab.ui}/hotstring_editor/entry_form.js	53	survived	statement	setEditorContent(document.getElementById('e-out'), e.output || '', e.template === true)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	53	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/entry_form.js	53	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	53	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/entry_form.js	53	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	53	survived	boolean	true	false
+{lab.ui}/hotstring_editor/entry_form.js	55	survived	string	'cb-word'	''
+{lab.ui}/hotstring_editor/entry_form.js	55	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	55	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	56	survived	string	'cb-auto'	''
+{lab.ui}/hotstring_editor/entry_form.js	56	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	56	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	57	survived	string	'cb-case'	''
+{lab.ui}/hotstring_editor/entry_form.js	57	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	57	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	58	survived	string	'cb-final'	''
+{lab.ui}/hotstring_editor/entry_form.js	58	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	58	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	59	survived	string	'cb-enabled'	''
+{lab.ui}/hotstring_editor/entry_form.js	59	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/entry_form.js	59	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	60	survived	string	'e-prio'	''
+{lab.ui}/hotstring_editor/entry_form.js	60	survived	condition	typeof e.priority === 'number'	true
+{lab.ui}/hotstring_editor/entry_form.js	60	survived	condition	typeof e.priority === 'number'	false
+{lab.ui}/hotstring_editor/entry_form.js	60	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	60	survived	string	'number'	''
+{lab.ui}/hotstring_editor/entry_form.js	60	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/entry_form.js	61	survived	statement	selectActionValue(actionValueOf(e))	void 0
+{lab.ui}/hotstring_editor/entry_form.js	62	survived	string	'cb-erase'	''
+{lab.ui}/hotstring_editor/entry_form.js	62	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/entry_form.js	62	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	63	survived	statement	resultsForm().fill(e)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	64	survived	statement	updateActionFields()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	66	survived	statement	clearEntryErrors()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	67	survived	statement	updateHints()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	68	survived	statement	updateCbDescs()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	69	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	70	survived	statement	refreshTemplateState()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	71	survived	statement	TRIGGER_INSIGHT.showVerdict()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	72	survived	statement	TEST_ZONE.reset()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	81	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	81	survived	string	'out'	''
+{lab.ui}/hotstring_editor/entry_form.js	81	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	81	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	81	survived	string	'prio'	''
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	condition	known	true
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	condition	known	false
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	string	'e-'	''
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	condition	field && field.startsWith('cb-')	true
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	condition	field && field.startsWith('cb-')	false
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	logic	&&	||
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	string	'cb-'	''
+{lab.ui}/hotstring_editor/entry_form.js	82	survived	string	'e-trig'	''
+{lab.ui}/hotstring_editor/entry_form.js	84	survived	statement	target.focus()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	85	survived	condition	!target.isContentEditable	true
+{lab.ui}/hotstring_editor/entry_form.js	85	survived	condition	!target.isContentEditable	false
+{lab.ui}/hotstring_editor/entry_form.js	85	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	87	survived	statement	range.selectNodeContents(target)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	88	survived	statement	range.collapse(false)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	88	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	90	survived	statement	selection.removeAllRanges()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	91	survived	statement	selection.addRange(range)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	102	survived	string	'cb-word'	''
+{lab.ui}/hotstring_editor/entry_form.js	103	survived	string	'cb-auto'	''
+{lab.ui}/hotstring_editor/entry_form.js	104	survived	string	'cb-case'	''
+{lab.ui}/hotstring_editor/entry_form.js	105	survived	string	'cb-final'	''
+{lab.ui}/hotstring_editor/entry_form.js	113	survived	statement	resultsForm().read(entry)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	115	survived	condition	!document.getElementById('cb-enabled').checked	false
+{lab.ui}/hotstring_editor/entry_form.js	115	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	118	survived	string	'e-prio'	''
+{lab.ui}/hotstring_editor/entry_form.js	119	survived	condition	prio !== null	true
+{lab.ui}/hotstring_editor/entry_form.js	119	survived	condition	prio !== null	false
+{lab.ui}/hotstring_editor/entry_form.js	119	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/entry_form.js	140	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/entry_form.js	148	survived	number	1	2
+{lab.ui}/hotstring_editor/entry_form.js	148	survived	condition	left > right	true
+{lab.ui}/hotstring_editor/entry_form.js	148	survived	condition	left > right	false
+{lab.ui}/hotstring_editor/entry_form.js	148	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/entry_form.js	148	survived	comparison	>	<=
+{lab.ui}/hotstring_editor/entry_form.js	148	survived	number	1	2
+{lab.ui}/hotstring_editor/entry_form.js	148	survived	number	0	1
+{lab.ui}/hotstring_editor/entry_form.js	165	survived	statement	setFieldError(fieldId, errorId, message)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	166	survived	statement	setTimeout(() => document.getElementById(fieldId).focus(), 0)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	166	survived	return	document.getElementById(fieldId).focus()	undefined
+{lab.ui}/hotstring_editor/entry_form.js	166	survived	number	0	1
+{lab.ui}/hotstring_editor/entry_form.js	176	survived	condition	!entry.trigger	false
+{lab.ui}/hotstring_editor/entry_form.js	177	survived	return	refuseEntry( 'e-trig', 'trig-err', _t('editor.hotstrings.err_trigger_empty') || 'The trigger is required.' )	undefined
+{lab.ui}/hotstring_editor/entry_form.js	178	survived	string	'e-trig'	''
+{lab.ui}/hotstring_editor/entry_form.js	179	survived	string	'trig-err'	''
+{lab.ui}/hotstring_editor/entry_form.js	180	survived	string	'editor.hotstrings.err_trigger_empty'	''
+{lab.ui}/hotstring_editor/entry_form.js	180	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	180	survived	string	'The trigger is required.'	''
+{lab.ui}/hotstring_editor/entry_form.js	184	survived	return	refuseEntry( 'e-out', 'out-err', _t('editor.hotstrings.err_output_empty') || 'The replacement is required.' )	undefined
+{lab.ui}/hotstring_editor/entry_form.js	185	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/entry_form.js	186	survived	string	'out-err'	''
+{lab.ui}/hotstring_editor/entry_form.js	187	survived	string	'editor.hotstrings.err_output_empty'	''
+{lab.ui}/hotstring_editor/entry_form.js	187	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	187	survived	string	'The replacement is required.'	''
+{lab.ui}/hotstring_editor/entry_form.js	194	survived	return	refuseEntry('e-out', 'out-err', templateModel().describeRefusal(check, _t))	undefined
+{lab.ui}/hotstring_editor/entry_form.js	194	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/entry_form.js	194	survived	string	'out-err'	''
+{lab.ui}/hotstring_editor/entry_form.js	195	survived	condition	resultsForm().count() > 0	true
+{lab.ui}/hotstring_editor/entry_form.js	195	survived	condition	resultsForm().count() > 0	false
+{lab.ui}/hotstring_editor/entry_form.js	195	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/entry_form.js	195	survived	comparison	>	<=
+{lab.ui}/hotstring_editor/entry_form.js	195	survived	number	0	1
+{lab.ui}/hotstring_editor/entry_form.js	196	survived	condition	refused !== null	false
+{lab.ui}/hotstring_editor/entry_form.js	196	survived	return	refuseEntry('e-out', 'out-err', refused)	undefined
+{lab.ui}/hotstring_editor/entry_form.js	196	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/entry_form.js	196	survived	string	'out-err'	''
+{lab.ui}/hotstring_editor/entry_form.js	197	survived	condition	!resultsForm().check()	false
+{lab.ui}/hotstring_editor/entry_form.js	197	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	209	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	210	survived	condition	entry.trigger === trigger && !(edEntry.si === si && edEntry.ei === ei)	false
+{lab.ui}/hotstring_editor/entry_form.js	210	survived	negation	!	
+{lab.ui}/hotstring_editor/entry_form.js	210	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	210	survived	logic	&&	||
+{lab.ui}/hotstring_editor/entry_form.js	210	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	211	survived	return	{ section, entry }	undefined
+{lab.ui}/hotstring_editor/entry_form.js	223	survived	condition	ei === null	false
+{lab.ui}/hotstring_editor/entry_form.js	225	survived	condition	how.off	false
+{lab.ui}/hotstring_editor/entry_form.js	225	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	226	survived	condition	how.other	false
+{lab.ui}/hotstring_editor/entry_form.js	226	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	227	survived	condition	rowIdentityMode	true
+{lab.ui}/hotstring_editor/entry_form.js	239	survived	condition	former	false
+{lab.ui}/hotstring_editor/entry_form.js	239	survived	statement	EDITOR_STORE.renamed(former.trigger, entry.trigger)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	240	survived	statement	EDITOR_STORE.formSaved()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	247	survived	string	'entry-modal-title'	''
+{lab.ui}/hotstring_editor/entry_form.js	248	survived	string	'editor.hotstrings.add_entry_title'	''
+{lab.ui}/hotstring_editor/entry_form.js	248	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	248	survived	string	'Create a hotstring — Section « %s »'	''
+{lab.ui}/hotstring_editor/entry_form.js	249	survived	string	'%s'	''
+{lab.ui}/hotstring_editor/entry_form.js	249	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	250	survived	statement	resetEntryForm()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	251	survived	statement	focusUnlessMoved(() => document.getElementById('e-trig').focus(), EDIT_FOCUS_DELAY_MS)	void 0
+{lab.ui}/hotstring_editor/entry_form.js	251	survived	return	document.getElementById('e-trig').focus()	undefined
+{lab.ui}/hotstring_editor/entry_form.js	251	survived	string	'e-trig'	''
+{lab.ui}/hotstring_editor/entry_form.js	262	survived	string	'editor.hotstrings.err_trigger_dup_msg'	''
+{lab.ui}/hotstring_editor/entry_form.js	262	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	263	survived	string	'The trigger <strong>%s</strong> already exists in <em>%s</em>.<br><br>Do you really want to redefine it?'	''
+{lab.ui}/hotstring_editor/entry_form.js	264	survived	statement	showConfirm( question .replace('%s', () => escapeHtml(toShown(trigger))) .replace('%s', () => escapeHtml(taken.section.d	void 0
+{lab.ui}/hotstring_editor/entry_form.js	266	survived	string	'%s'	''
+{lab.ui}/hotstring_editor/entry_form.js	266	survived	return	escapeHtml(toShown(trigger))	undefined
+{lab.ui}/hotstring_editor/entry_form.js	267	survived	string	'%s'	''
+{lab.ui}/hotstring_editor/entry_form.js	267	survived	return	escapeHtml(taken.section.description || taken.section.name)	undefined
+{lab.ui}/hotstring_editor/entry_form.js	267	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	270	survived	string	'editor.hotstrings.btn_redefine'	''
+{lab.ui}/hotstring_editor/entry_form.js	270	survived	logic	||	&&
+{lab.ui}/hotstring_editor/entry_form.js	270	survived	string	'Redefine'	''
+{lab.ui}/hotstring_editor/entry_form.js	271	survived	string	'hue-5c3800'	''
+{lab.ui}/hotstring_editor/entry_form.js	273	survived	string	'editor.hotstrings.btn_save_off'	''
+{lab.ui}/hotstring_editor/entry_form.js	273	survived	return	save({ off: true })	undefined
+{lab.ui}/hotstring_editor/entry_form.js	273	survived	boolean	true	false
+{lab.ui}/hotstring_editor/entry_form.js	275	survived	string	'editor.hotstrings.btn_turn_other_off'	''
+{lab.ui}/hotstring_editor/entry_form.js	276	survived	return	save({ other: taken.entry })	undefined
+{lab.ui}/hotstring_editor/entry_form.js	279	survived	boolean	true	false
+{lab.ui}/hotstring_editor/entry_form.js	289	survived	statement	clearEntryErrors()	void 0
+{lab.ui}/hotstring_editor/entry_form.js	295	survived	condition	andNew	false
+{lab.ui}/hotstring_editor/entry_form.js	295	survived	return	nextEntry()	undefined
+{lab.ui}/hotstring_editor/entry_form.js	296	survived	statement	closeModal('entry-modal')	void 0
+{lab.ui}/hotstring_editor/entry_form.js	296	survived	string	'entry-modal'	''
+{lab.ui}/hotstring_editor/entry_form.js	297	survived	condition	openMode === 'shortcut' && autoClose	true
+{lab.ui}/hotstring_editor/entry_form.js	297	survived	condition	openMode === 'shortcut' && autoClose	false
+{lab.ui}/hotstring_editor/entry_form.js	297	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_form.js	297	survived	string	'shortcut'	''
+{lab.ui}/hotstring_editor/entry_form.js	297	survived	logic	&&	||
+{lab.ui}/hotstring_editor/entry_form.js	301	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/entry_form.js	301	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	301	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/entry_form.js	301	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_form.js	302	survived	condition	bothOn	false
+{lab.ui}/hotstring_editor/entry_form.js	302	survived	statement	askAboutTaken(entry.trigger, taken, save)	void 0
+{lab.ui}/hotstring_editor/library_history.js	30	survived	string	'_exp'	''
+{lab.ui}/hotstring_editor/library_history.js	30	survived	string	'status'	''
+{lab.ui}/hotstring_editor/library_history.js	30	survived	string	'other'	''
+{lab.ui}/hotstring_editor/library_history.js	30	survived	string	'picked'	''
+{lab.ui}/hotstring_editor/library_history.js	30	survived	string	'note'	''
+{lab.ui}/hotstring_editor/library_history.js	30	survived	string	'line'	''
+{lab.ui}/hotstring_editor/library_history.js	30	survived	string	'section'	''
+{lab.ui}/hotstring_editor/library_history.js	37	survived	logic	||	&&
+{lab.ui}/hotstring_editor/library_history.js	38	survived	statement	Object.keys(values || {}).forEach((name) => { text = text.split('{' + name + '}').join(String(values[name])); })	void 0
+{lab.ui}/hotstring_editor/library_history.js	39	survived	string	'{'	''
+{lab.ui}/hotstring_editor/library_history.js	39	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_history.js	39	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_history.js	39	survived	string	'}'	''
+{lab.ui}/hotstring_editor/library_history.js	41	survived	return	text	undefined
+{lab.ui}/hotstring_editor/library_history.js	47	survived	statement	Object.keys(object).forEach((key) => { if (!VIEW_FIELDS.has(key)) out[key] = object[key]; })	void 0
+{lab.ui}/hotstring_editor/library_history.js	48	survived	condition	!VIEW_FIELDS.has(key)	true
+{lab.ui}/hotstring_editor/library_history.js	48	survived	condition	!VIEW_FIELDS.has(key)	false
+{lab.ui}/hotstring_editor/library_history.js	48	survived	negation	!	
+{lab.ui}/hotstring_editor/library_history.js	55	survived	return	D.sections.map((s) => Object.assign(saved(s), { entries: (s.entries || []).map(saved) }) )	undefined
+{lab.ui}/hotstring_editor/library_history.js	56	survived	return	Object.assign(saved(s), { entries: (s.entries || []).map(saved) })	undefined
+{lab.ui}/hotstring_editor/library_history.js	56	survived	logic	||	&&
+{lab.ui}/hotstring_editor/library_history.js	62	survived	return	s._exp	undefined
+{lab.ui}/hotstring_editor/library_history.js	62	survived	return	s.name	undefined
+{lab.ui}/hotstring_editor/library_history.js	63	survived	return	Object.assign({}, s, open.has(s.name) ? { _exp: true } : {})	undefined
+{lab.ui}/hotstring_editor/library_history.js	63	survived	condition	open.has(s.name)	true
+{lab.ui}/hotstring_editor/library_history.js	63	survived	condition	open.has(s.name)	false
+{lab.ui}/hotstring_editor/library_history.js	63	survived	boolean	true	false
+{lab.ui}/hotstring_editor/library_history.js	64	survived	statement	persist()	void 0
+{lab.ui}/hotstring_editor/library_history.js	70	survived	statement	state.forEach((s) => s.entries.forEach((e) => out.set(s.name + '\u0000' + e.trigger, JSON.stringify(e))) )	void 0
+{lab.ui}/hotstring_editor/library_history.js	71	survived	return	s.entries.forEach((e) => out.set(s.name + '\u0000' + e.trigger, JSON.stringify(e)))	undefined
+{lab.ui}/hotstring_editor/library_history.js	71	survived	return	out.set(s.name + '\u0000' + e.trigger, JSON.stringify(e))	undefined
+{lab.ui}/hotstring_editor/library_history.js	71	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_history.js	71	survived	string	'\u0000'	''
+{lab.ui}/hotstring_editor/library_history.js	80	survived	return	!was.has(k)	undefined
+{lab.ui}/hotstring_editor/library_history.js	80	survived	negation	!	
+{lab.ui}/hotstring_editor/library_history.js	81	survived	return	!now.has(k)	undefined
+{lab.ui}/hotstring_editor/library_history.js	81	survived	negation	!	
+{lab.ui}/hotstring_editor/library_history.js	82	survived	return	was.has(k) && was.get(k) !== now.get(k)	undefined
+{lab.ui}/hotstring_editor/library_history.js	82	survived	logic	&&	||
+{lab.ui}/hotstring_editor/library_history.js	82	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/library_history.js	83	survived	return	toShown(k.split('\u0000')[1])	undefined
+{lab.ui}/hotstring_editor/library_history.js	83	survived	string	'\u0000'	''
+{lab.ui}/hotstring_editor/library_history.js	83	survived	number	1	2
+{lab.ui}/hotstring_editor/library_history.js	84	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_history.js	84	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_history.js	85	survived	condition	total === 1 && added.length	true
+{lab.ui}/hotstring_editor/library_history.js	85	survived	logic	&&	||
+{lab.ui}/hotstring_editor/library_history.js	87	survived	condition	total === 1 && removed.length	true
+{lab.ui}/hotstring_editor/library_history.js	87	survived	condition	total === 1 && removed.length	false
+{lab.ui}/hotstring_editor/library_history.js	87	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_history.js	87	survived	number	1	2
+{lab.ui}/hotstring_editor/library_history.js	87	survived	logic	&&	||
+{lab.ui}/hotstring_editor/library_history.js	88	survived	return	{ key: 'editor.hotstrings.history_delete', values: { trigger: trigger(removed[0]) } }	undefined
+{lab.ui}/hotstring_editor/library_history.js	88	survived	string	'editor.hotstrings.history_delete'	''
+{lab.ui}/hotstring_editor/library_history.js	88	survived	number	0	1
+{lab.ui}/hotstring_editor/library_history.js	89	survived	condition	total === 1	true
+{lab.ui}/hotstring_editor/library_history.js	89	survived	condition	total === 1	false
+{lab.ui}/hotstring_editor/library_history.js	89	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_history.js	89	survived	number	1	2
+{lab.ui}/hotstring_editor/library_history.js	90	survived	return	{ key: 'editor.hotstrings.history_edit', values: { trigger: trigger(edited[0]) } }	undefined
+{lab.ui}/hotstring_editor/library_history.js	90	survived	string	'editor.hotstrings.history_edit'	''
+{lab.ui}/hotstring_editor/library_history.js	90	survived	number	0	1
+{lab.ui}/hotstring_editor/library_history.js	91	survived	condition	added.length === 1 && removed.length === 1	true
+{lab.ui}/hotstring_editor/library_history.js	91	survived	condition	added.length === 1 && removed.length === 1	false
+{lab.ui}/hotstring_editor/library_history.js	91	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_history.js	91	survived	number	1	2
+{lab.ui}/hotstring_editor/library_history.js	91	survived	logic	&&	||
+{lab.ui}/hotstring_editor/library_history.js	91	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_history.js	91	survived	number	1	2
+{lab.ui}/hotstring_editor/library_history.js	92	survived	return	{ key: 'editor.hotstrings.history_edit', values: { trigger: trigger(added[0]) } }	undefined
+{lab.ui}/hotstring_editor/library_history.js	92	survived	string	'editor.hotstrings.history_edit'	''
+{lab.ui}/hotstring_editor/library_history.js	92	survived	number	0	1
+{lab.ui}/hotstring_editor/library_history.js	93	survived	return	{ key: 'editor.hotstrings.history_change', values: { count: Math.max(total, 1) } }	undefined
+{lab.ui}/hotstring_editor/library_history.js	93	survived	string	'editor.hotstrings.history_change'	''
+{lab.ui}/hotstring_editor/library_history.js	93	survived	number	1	2
+{lab.ui}/hotstring_editor/library_history.js	102	survived	return	ui && ui.refresh()	undefined
+{lab.ui}/hotstring_editor/library_history.js	102	survived	logic	&&	||
+{lab.ui}/hotstring_editor/library_history.js	105	survived	condition	ui	false
+{lab.ui}/hotstring_editor/library_history.js	105	survived	statement	ui.node.remove()	void 0
+{lab.ui}/hotstring_editor/library_history.js	107	survived	statement	document.getElementById('hdr').insertBefore(ui.node, document.getElementById('compact-btn'))	void 0
+{lab.ui}/hotstring_editor/library_history.js	107	survived	string	'hdr'	''
+{lab.ui}/hotstring_editor/library_history.js	107	survived	string	'compact-btn'	''
+{lab.ui}/hotstring_editor/library_history.js	108	survived	statement	ui.node.querySelectorAll('button').forEach((b) => b.classList.add('btn', 'btn-sm', 'btn-s'))	void 0
+{lab.ui}/hotstring_editor/library_history.js	108	survived	string	'button'	''
+{lab.ui}/hotstring_editor/library_history.js	108	survived	return	b.classList.add('btn', 'btn-sm', 'btn-s')	undefined
+{lab.ui}/hotstring_editor/library_history.js	108	survived	string	'btn'	''
+{lab.ui}/hotstring_editor/library_history.js	108	survived	string	'btn-sm'	''
+{lab.ui}/hotstring_editor/library_history.js	108	survived	string	'btn-s'	''
+{lab.ui}/hotstring_editor/library_history.js	114	survived	condition	history	false
+{lab.ui}/hotstring_editor/library_history.js	114	survived	statement	history.record()	void 0
+{lab.ui}/hotstring_editor/library_history.js	119	survived	statement	ERGOPTI_EDIT_HISTORY.bindKeys( document, (which) => ui && ui.run(which), () => !document.querySelector('.overlay.on') )	void 0
+{lab.ui}/hotstring_editor/library_history.js	121	survived	return	ui && ui.run(which)	undefined
+{lab.ui}/hotstring_editor/library_history.js	121	survived	logic	&&	||
+{lab.ui}/hotstring_editor/library_history.js	122	survived	return	!document.querySelector('.overlay.on')	undefined
+{lab.ui}/hotstring_editor/library_history.js	122	survived	negation	!	
+{lab.ui}/hotstring_editor/library_history.js	122	survived	string	'.overlay.on'	''
+{lab.ui}/hotstring_editor/library_export.js	28	survived	string	'personal-hotstrings'	''
+{lab.ui}/hotstring_editor/library_export.js	29	survived	string	'is_case_sensitive'	''
+{lab.ui}/hotstring_editor/library_export.js	29	survived	string	'final_result'	''
+{lab.ui}/hotstring_editor/library_export.js	32	survived	number	0	1
+{lab.ui}/hotstring_editor/library_export.js	44	survived	condition	Array.isArray(entry.alternatives) && entry.alternatives.length	false
+{lab.ui}/hotstring_editor/library_export.js	46	survived	condition	entry.pick	true
+{lab.ui}/hotstring_editor/library_export.js	46	survived	condition	entry.pick	false
+{lab.ui}/hotstring_editor/library_export.js	48	survived	condition	typeof entry.priority === 'number'	true
+{lab.ui}/hotstring_editor/library_export.js	74	survived	string	'\t'	''
+{lab.ui}/hotstring_editor/library_export.js	74	survived	string	'\n'	''
+{lab.ui}/hotstring_editor/library_export.js	80	survived	string	'export-note'	''
+{lab.ui}/hotstring_editor/library_export.js	82	survived	negation	!	
+{lab.ui}/hotstring_editor/library_export.js	87	survived	return	leftOut ? ' ' + _t('editor.hotstrings.export_left_out').replace('{count}', String(leftOut)) : ''	undefined
+{lab.ui}/hotstring_editor/library_export.js	87	survived	condition	leftOut	true
+{lab.ui}/hotstring_editor/library_export.js	87	survived	condition	leftOut	false
+{lab.ui}/hotstring_editor/library_export.js	88	survived	string	' '	''
+{lab.ui}/hotstring_editor/library_export.js	88	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_export.js	88	survived	string	'editor.hotstrings.export_left_out'	''
+{lab.ui}/hotstring_editor/library_export.js	88	survived	string	'{count}'	''
+{lab.ui}/hotstring_editor/library_export.js	89	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/library_export.js	101	survived	condition	!file.count	true
+{lab.ui}/hotstring_editor/library_export.js	101	survived	condition	!file.count	false
+{lab.ui}/hotstring_editor/library_export.js	101	survived	negation	!	
+{lab.ui}/hotstring_editor/library_export.js	102	survived	statement	say(_t('editor.hotstrings.export_nothing') + leftOutText())	void 0
+{lab.ui}/hotstring_editor/library_export.js	102	survived	string	'editor.hotstrings.export_nothing'	''
+{lab.ui}/hotstring_editor/library_export.js	102	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_export.js	103	survived	boolean	false	true
+{lab.ui}/hotstring_editor/library_export.js	105	survived	statement	say('')	void 0
+{lab.ui}/hotstring_editor/library_export.js	105	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/library_export.js	106	survived	statement	toLua('export_file', { name: name + '.json', content: file.content })	void 0
+{lab.ui}/hotstring_editor/library_export.js	106	survived	string	'export_file'	''
+{lab.ui}/hotstring_editor/library_export.js	106	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_export.js	106	survived	string	'.json'	''
+{lab.ui}/hotstring_editor/library_export.js	107	survived	boolean	true	false
+{lab.ui}/hotstring_editor/library_export.js	113	survived	return	send(source.description || source.name, [ { section: source, entries: source.entries || [] } ])	undefined
+{lab.ui}/hotstring_editor/library_export.js	113	survived	logic	||	&&
+{lab.ui}/hotstring_editor/library_export.js	114	survived	logic	||	&&
+{lab.ui}/hotstring_editor/library_export.js	121	survived	statement	document.querySelectorAll('.entry-cb:checked').forEach((box) => { const source = D.sections[Number(box.dataset.si)]; if 	void 0
+{lab.ui}/hotstring_editor/library_export.js	121	survived	string	'.entry-cb:checked'	''
+{lab.ui}/hotstring_editor/library_export.js	123	survived	condition	!groups.has(source)	true
+{lab.ui}/hotstring_editor/library_export.js	123	survived	condition	!groups.has(source)	false
+{lab.ui}/hotstring_editor/library_export.js	123	survived	negation	!	
+{lab.ui}/hotstring_editor/library_export.js	123	survived	statement	groups.set(source, { section: source, entries: [] })	void 0
+{lab.ui}/hotstring_editor/library_export.js	124	survived	statement	groups.get(source).entries.push(source.entries[Number(box.dataset.ei)])	void 0
+{lab.ui}/hotstring_editor/library_export.js	127	survived	condition	list.length === 1 && list[0].entries.length === 1	true
+{lab.ui}/hotstring_editor/library_export.js	127	survived	condition	list.length === 1 && list[0].entries.length === 1	false
+{lab.ui}/hotstring_editor/library_export.js	127	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_export.js	127	survived	number	1	2
+{lab.ui}/hotstring_editor/library_export.js	127	survived	logic	&&	||
+{lab.ui}/hotstring_editor/library_export.js	127	survived	number	0	1
+{lab.ui}/hotstring_editor/library_export.js	127	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_export.js	127	survived	number	1	2
+{lab.ui}/hotstring_editor/library_export.js	127	survived	number	0	1
+{lab.ui}/hotstring_editor/library_export.js	127	survived	number	0	1
+{lab.ui}/hotstring_editor/library_export.js	128	survived	return	send(only ? toShown(only.trigger) : SELECTION_FILE, list)	undefined
+{lab.ui}/hotstring_editor/library_export.js	128	survived	condition	only	true
+{lab.ui}/hotstring_editor/library_export.js	128	survived	condition	only	false
+{lab.ui}/hotstring_editor/library_export.js	136	survived	condition	!result	true
+{lab.ui}/hotstring_editor/library_export.js	136	survived	condition	!result	false
+{lab.ui}/hotstring_editor/library_export.js	136	survived	negation	!	
+{lab.ui}/hotstring_editor/library_export.js	137	survived	condition	result.ok === true	true
+{lab.ui}/hotstring_editor/library_export.js	137	survived	condition	result.ok === true	false
+{lab.ui}/hotstring_editor/library_export.js	137	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_export.js	137	survived	boolean	true	false
+{lab.ui}/hotstring_editor/library_export.js	138	survived	statement	say( _t('editor.hotstrings.export_done').replace('{path}', () => String(result.path)) + leftOutText() )	void 0
+{lab.ui}/hotstring_editor/library_export.js	139	survived	string	'editor.hotstrings.export_done'	''
+{lab.ui}/hotstring_editor/library_export.js	139	survived	string	'{path}'	''
+{lab.ui}/hotstring_editor/library_export.js	139	survived	return	String(result.path)	undefined
+{lab.ui}/hotstring_editor/library_export.js	139	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/library_export.js	142	survived	condition	result.reason === 'cancelled'	true
+{lab.ui}/hotstring_editor/library_export.js	142	survived	condition	result.reason === 'cancelled'	false
+{lab.ui}/hotstring_editor/library_export.js	142	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/library_export.js	142	survived	string	'cancelled'	''
+{lab.ui}/hotstring_editor/library_export.js	142	survived	statement	say('')	void 0
+{lab.ui}/hotstring_editor/library_export.js	142	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/library_export.js	143	survived	statement	say(_t('editor.hotstrings.export_failed'))	void 0
+{lab.ui}/hotstring_editor/library_export.js	143	survived	string	'editor.hotstrings.export_failed'	''
+{lab.ui}/hotstring_editor/library_export.js	148	survived	statement	document.getElementById('bulk-export').addEventListener('click', selection)	void 0
+{lab.ui}/hotstring_editor/library_export.js	148	survived	string	'bulk-export'	''
+{lab.ui}/hotstring_editor/library_export.js	148	survived	string	'click'	''
+{lab.ui}/hotstring_editor/backup.js	30	survived	number	30000	30001
+{lab.ui}/hotstring_editor/backup.js	31	survived	string	'copy-failed:'	''
+{lab.ui}/hotstring_editor/backup.js	35	survived	string	'no-backup-folder'	''
+{lab.ui}/hotstring_editor/backup.js	35	survived	string	'editor.hotstrings.backup_no_folder'	''
+{lab.ui}/hotstring_editor/backup.js	36	survived	string	'vault-locked'	''
+{lab.ui}/hotstring_editor/backup.js	36	survived	string	'editor.hotstrings.backup_locked'	''
+{lab.ui}/hotstring_editor/backup.js	37	survived	string	'copy-failed:ledger-not-sealed'	''
+{lab.ui}/hotstring_editor/backup.js	37	survived	string	'dialog.metrics.vault_sealing'	''
+{lab.ui}/hotstring_editor/backup.js	38	survived	string	'copy-failed:already-running'	''
+{lab.ui}/hotstring_editor/backup.js	38	survived	string	'editor.hotstrings.backup_busy'	''
+{lab.ui}/hotstring_editor/backup.js	39	survived	string	'copy-failed:folder'	''
+{lab.ui}/hotstring_editor/backup.js	39	survived	string	'editor.hotstrings.backup_folder_missing'	''
+{lab.ui}/hotstring_editor/backup.js	40	survived	string	'copy-failed:same-folder'	''
+{lab.ui}/hotstring_editor/backup.js	40	survived	string	'editor.hotstrings.backup_same_folder'	''
+{lab.ui}/hotstring_editor/backup.js	41	survived	string	'copy-failed:state'	''
+{lab.ui}/hotstring_editor/backup.js	41	survived	string	'editor.hotstrings.backup_not_recorded'	''
+{lab.ui}/hotstring_editor/backup.js	42	survived	string	'copy-failed:interrupted'	''
+{lab.ui}/hotstring_editor/backup.js	42	survived	string	'editor.hotstrings.backup_interrupted'	''
+{lab.ui}/hotstring_editor/backup.js	53	survived	logic	||	&&
+{lab.ui}/hotstring_editor/backup.js	53	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/backup.js	54	survived	string	'editor.hotstrings.backup_failed'	''
+{lab.ui}/hotstring_editor/backup.js	55	survived	condition	result.ok	true
+{lab.ui}/hotstring_editor/backup.js	55	survived	condition	result.ok	false
+{lab.ui}/hotstring_editor/backup.js	55	survived	string	'editor.hotstrings.backup_done'	''
+{lab.ui}/hotstring_editor/backup.js	56	survived	condition	Object.prototype.hasOwnProperty.call(REASON_KEYS, reason)	true
+{lab.ui}/hotstring_editor/backup.js	56	survived	condition	Object.prototype.hasOwnProperty.call(REASON_KEYS, reason)	false
+{lab.ui}/hotstring_editor/backup.js	58	survived	logic	||	&&
+{lab.ui}/hotstring_editor/backup.js	58	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/backup.js	59	survived	condition	result.ok	true
+{lab.ui}/hotstring_editor/backup.js	59	survived	condition	result.ok	false
+{lab.ui}/hotstring_editor/backup.js	59	survived	number	0	1
+{lab.ui}/hotstring_editor/backup.js	60	survived	condition	reason.startsWith(COPY_FAILED)	true
+{lab.ui}/hotstring_editor/backup.js	60	survived	condition	reason.startsWith(COPY_FAILED)	false
+{lab.ui}/hotstring_editor/backup.js	61	survived	string	`${_t('menu.metrics.title')} › ${_t('menu.metrics.backup_to')}`	``
+{lab.ui}/hotstring_editor/backup.js	61	survived	string	'menu.metrics.title'	''
+{lab.ui}/hotstring_editor/backup.js	61	survived	string	'menu.metrics.backup_to'	''
+{lab.ui}/hotstring_editor/backup.js	64	survived	return	_t(key).replace(/\{(folder|count|detail|menu)\}/g, (_, name) => String(values[name]))	undefined
+{lab.ui}/hotstring_editor/backup.js	64	survived	string	/\{(folder|count|detail|menu)\}/g	/(?!)/
+{lab.ui}/hotstring_editor/backup.js	64	survived	return	String(values[name])	undefined
+{lab.ui}/hotstring_editor/backup.js	69	survived	string	'backup-note'	''
+{lab.ui}/hotstring_editor/backup.js	74	survived	statement	clearTimeout(release)	void 0
+{lab.ui}/hotstring_editor/backup.js	76	survived	statement	document.getElementById('backup-btn').setAttribute('aria-disabled', 'false')	void 0
+{lab.ui}/hotstring_editor/backup.js	76	survived	string	'backup-btn'	''
+{lab.ui}/hotstring_editor/backup.js	76	survived	string	'aria-disabled'	''
+{lab.ui}/hotstring_editor/backup.js	76	survived	string	'false'	''
+{lab.ui}/hotstring_editor/backup.js	81	survived	condition	release !== null	true
+{lab.ui}/hotstring_editor/backup.js	81	survived	condition	release !== null	false
+{lab.ui}/hotstring_editor/backup.js	81	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/backup.js	83	survived	statement	document.getElementById('backup-btn').setAttribute('aria-disabled', 'true')	void 0
+{lab.ui}/hotstring_editor/backup.js	83	survived	string	'backup-btn'	''
+{lab.ui}/hotstring_editor/backup.js	83	survived	string	'aria-disabled'	''
+{lab.ui}/hotstring_editor/backup.js	83	survived	string	'true'	''
+{lab.ui}/hotstring_editor/backup.js	85	survived	statement	say(_t('editor.hotstrings.backup_pending'))	void 0
+{lab.ui}/hotstring_editor/backup.js	85	survived	string	'editor.hotstrings.backup_pending'	''
+{lab.ui}/hotstring_editor/backup.js	86	survived	statement	toLua('metrics.backup_now', {})	void 0
+{lab.ui}/hotstring_editor/backup.js	86	survived	string	'metrics.backup_now'	''
+{lab.ui}/hotstring_editor/backup.js	94	survived	condition	!result || typeof result.ok !== 'boolean' || (result.ok && !Array.isArray(result.copied))	true
+{lab.ui}/hotstring_editor/backup.js	94	survived	condition	!result || typeof result.ok !== 'boolean' || (result.ok && !Array.isArray(result.copied))	false
+{lab.ui}/hotstring_editor/backup.js	94	survived	negation	!	
+{lab.ui}/hotstring_editor/backup.js	94	survived	logic	||	&&
+{lab.ui}/hotstring_editor/backup.js	94	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/backup.js	94	survived	string	'boolean'	''
+{lab.ui}/hotstring_editor/backup.js	94	survived	logic	||	&&
+{lab.ui}/hotstring_editor/backup.js	94	survived	logic	&&	||
+{lab.ui}/hotstring_editor/backup.js	94	survived	negation	!	
+{lab.ui}/hotstring_editor/backup.js	95	survived	statement	throw new TypeError('metricsBackupResult needs { ok, folder, copied, reason }');	{}
+{lab.ui}/hotstring_editor/backup.js	96	survived	statement	free()	void 0
+{lab.ui}/hotstring_editor/backup.js	97	survived	statement	say(describe(result))	void 0
+{lab.ui}/hotstring_editor/backup.js	102	survived	statement	document.getElementById('backup-btn').addEventListener('click', request)	void 0
+{lab.ui}/hotstring_editor/backup.js	102	survived	string	'backup-btn'	''
+{lab.ui}/hotstring_editor/backup.js	102	survived	string	'click'	''
+{lab.ui}/hotstring_editor/backup.js	106	survived	return	Object.freeze({ wire, describe })	undefined
+{lab.ui}/hotstring_editor/results_form.js	28	survived	string	'editor.hotstrings.results.'	''
+{lab.ui}/hotstring_editor/results_form.js	53	survived	number	1	2
+{lab.ui}/hotstring_editor/results_form.js	58	survived	statement	out.classList.toggle('on', problem !== '')	void 0
+{lab.ui}/hotstring_editor/results_form.js	58	survived	string	'on'	''
+{lab.ui}/hotstring_editor/results_form.js	58	survived	comparison	!==	===
+{lab.ui}/hotstring_editor/results_form.js	58	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/results_form.js	59	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/results_form.js	60	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/results_form.js	60	survived	number	0	1
+{lab.ui}/hotstring_editor/results_form.js	67	survived	string	'button'	''
+{lab.ui}/hotstring_editor/results_form.js	67	survived	string	'btn btn-s btn-sm'	''
+{lab.ui}/hotstring_editor/results_form.js	68	survived	string	'button'	''
+{lab.ui}/hotstring_editor/results_form.js	70	survived	string	'↑'	''
+{lab.ui}/hotstring_editor/results_form.js	70	survived	string	'↓'	''
+{lab.ui}/hotstring_editor/results_form.js	70	survived	string	'✕'	''
+{lab.ui}/hotstring_editor/results_form.js	72	survived	statement	node.setAttribute('aria-label', node.title)	void 0
+{lab.ui}/hotstring_editor/results_form.js	72	survived	string	'aria-label'	''
+{lab.ui}/hotstring_editor/results_form.js	80	survived	string	'label'	''
+{lab.ui}/hotstring_editor/results_form.js	80	survived	string	'result-label'	''
+{lab.ui}/hotstring_editor/results_form.js	81	survived	string	'result-'	''
+{lab.ui}/hotstring_editor/results_form.js	81	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/results_form.js	82	survived	string	'item'	''
+{lab.ui}/hotstring_editor/results_form.js	83	survived	string	'textarea'	''
+{lab.ui}/hotstring_editor/results_form.js	83	survived	string	'result-text'	''
+{lab.ui}/hotstring_editor/results_form.js	85	survived	number	2	3
+{lab.ui}/hotstring_editor/results_form.js	86	survived	boolean	false	true
+{lab.ui}/hotstring_editor/results_form.js	87	survived	string	'auto'	''
+{lab.ui}/hotstring_editor/results_form.js	89	survived	statement	field.setAttribute('aria-describedby', 'result-err-' + index)	void 0
+{lab.ui}/hotstring_editor/results_form.js	89	survived	string	'aria-describedby'	''
+{lab.ui}/hotstring_editor/results_form.js	89	survived	string	'result-err-'	''
+{lab.ui}/hotstring_editor/results_form.js	89	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/results_form.js	91	survived	string	'p'	''
+{lab.ui}/hotstring_editor/results_form.js	91	survived	string	'result-actions'	''
+{lab.ui}/hotstring_editor/results_form.js	93	survived	boolean	false	true
+{lab.ui}/hotstring_editor/results_form.js	94	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/results_form.js	94	survived	arithmetic	-	+
+{lab.ui}/hotstring_editor/results_form.js	94	survived	number	1	2
+{lab.ui}/hotstring_editor/results_form.js	95	survived	boolean	false	true
+{lab.ui}/hotstring_editor/results_form.js	97	survived	string	'output'	''
+{lab.ui}/hotstring_editor/results_form.js	97	survived	string	'field-error-msg'	''
+{lab.ui}/hotstring_editor/results_form.js	100	survived	string	'li'	''
+{lab.ui}/hotstring_editor/results_form.js	100	survived	string	'result-row'	''
+{lab.ui}/hotstring_editor/results_form.js	101	survived	statement	item.append(label, field, actions, error)	void 0
+{lab.ui}/hotstring_editor/results_form.js	119	survived	boolean	false	true
+{lab.ui}/hotstring_editor/results_form.js	120	survived	statement	page.changed(texts.length)	void 0
+{lab.ui}/hotstring_editor/results_form.js	132	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/results_form.js	132	survived	logic	&&	||
+{lab.ui}/hotstring_editor/results_form.js	133	survived	condition	step < 0	true
+{lab.ui}/hotstring_editor/results_form.js	133	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/results_form.js	133	survived	number	0	1
+{lab.ui}/hotstring_editor/results_form.js	133	survived	string	'down-'	''
+{lab.ui}/hotstring_editor/results_form.js	136	survived	number	1	2
+{lab.ui}/hotstring_editor/results_form.js	137	survived	condition	texts.length	false
+{lab.ui}/hotstring_editor/results_form.js	137	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/results_form.js	137	survived	arithmetic	-	+
+{lab.ui}/hotstring_editor/results_form.js	144	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/results_form.js	147	survived	number	1	2
+{lab.ui}/hotstring_editor/results_form.js	148	survived	statement	judge(page, texts, false)	void 0
+{lab.ui}/hotstring_editor/results_form.js	174	survived	condition	first >= 0	false
+{lab.ui}/hotstring_editor/results_form.js	174	survived	comparison	>=	>
+{lab.ui}/hotstring_editor/results_form.js	174	survived	number	0	1
+{lab.ui}/hotstring_editor/results_form.js	174	survived	statement	el('result-' + first).focus()	void 0
+{lab.ui}/hotstring_editor/results_form.js	175	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/results_form.js	175	survived	number	0	1
+{lab.ui}/hotstring_editor/results_form.js	178	survived	return	judge(page, texts, false)	undefined
+{lab.ui}/hotstring_editor/results_form.js	178	survived	boolean	false	true
+{lab.ui}/hotstring_trigger_conflicts.js	42	survived	string	/\p{M}/gu	/(?!)/
+{lab.ui}/hotstring_trigger_conflicts.js	44	survived	number	5	6
+{lab.ui}/hotstring_trigger_conflicts.js	46	survived	number	4	5
+{lab.ui}/hotstring_trigger_conflicts.js	47	survived	string	'free'	''
+{lab.ui}/hotstring_trigger_conflicts.js	47	survived	string	'taken'	''
+{lab.ui}/hotstring_trigger_conflicts.js	59	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_trigger_conflicts.js	78	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	91	survived	comparison	>	>=
+{lab.ui}/hotstring_trigger_conflicts.js	91	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	102	survived	comparison	===	!==
+{lab.ui}/hotstring_trigger_conflicts.js	102	survived	boolean	true	false
+{lab.ui}/hotstring_trigger_conflicts.js	105	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	106	survived	comparison	===	!==
+{lab.ui}/hotstring_trigger_conflicts.js	106	survived	boolean	true	false
+{lab.ui}/hotstring_trigger_conflicts.js	121	survived	comparison	===	!==
+{lab.ui}/hotstring_trigger_conflicts.js	121	survived	boolean	true	false
+{lab.ui}/hotstring_trigger_conflicts.js	122	survived	condition	!fold(target.trigger, caseSensitive).includes(fold(other.trigger, caseSensitive))	false
+{lab.ui}/hotstring_trigger_conflicts.js	128	survived	number	1	2
+{lab.ui}/hotstring_trigger_conflicts.js	129	survived	number	1	2
+{lab.ui}/hotstring_trigger_conflicts.js	134	survived	comparison	>	>=
+{lab.ui}/hotstring_trigger_conflicts.js	134	survived	number	1	2
+{lab.ui}/hotstring_trigger_conflicts.js	151	survived	logic	&&	||
+{lab.ui}/hotstring_trigger_conflicts.js	172	survived	condition	!hasTrigger(candidate)	false
+{lab.ui}/hotstring_trigger_conflicts.js	172	uncovered	return	result	undefined
+{lab.ui}/hotstring_trigger_conflicts.js	235	survived	string	/[^a-z0-9]/g	/(?!)/
+{lab.ui}/hotstring_trigger_conflicts.js	235	survived	string	''	'mutated'
+{lab.ui}/hotstring_trigger_conflicts.js	244	uncovered	string	''	'mutated'
+{lab.ui}/hotstring_trigger_conflicts.js	245	survived	string	/[^\p{L}\p{M}\p{N}]+/u	/(?!)/
+{lab.ui}/hotstring_trigger_conflicts.js	247	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	251	survived	comparison	<=	<
+{lab.ui}/hotstring_trigger_conflicts.js	255	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	256	survived	return	w[0]	undefined
+{lab.ui}/hotstring_trigger_conflicts.js	256	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	257	survived	string	''	'mutated'
+{lab.ui}/hotstring_trigger_conflicts.js	258	survived	statement	add(initials)	void 0
+{lab.ui}/hotstring_trigger_conflicts.js	260	survived	number	1	2
+{lab.ui}/hotstring_trigger_conflicts.js	260	survived	string	/[aeiouy]/g	/(?!)/
+{lab.ui}/hotstring_trigger_conflicts.js	260	survived	string	''	'mutated'
+{lab.ui}/hotstring_trigger_conflicts.js	261	survived	condition	n <= SUGGESTION_MAX	false
+{lab.ui}/hotstring_trigger_conflicts.js	261	survived	comparison	<=	<
+{lab.ui}/hotstring_trigger_conflicts.js	261	survived	comparison	<=	>
+{lab.ui}/hotstring_trigger_conflicts.js	261	survived	statement	add(consonants.slice(0, n))	void 0
+{lab.ui}/hotstring_trigger_conflicts.js	261	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	262	survived	condition	n <= SUGGESTION_MAX	false
+{lab.ui}/hotstring_trigger_conflicts.js	262	survived	comparison	<=	<
+{lab.ui}/hotstring_trigger_conflicts.js	262	survived	comparison	<=	>
+{lab.ui}/hotstring_trigger_conflicts.js	262	survived	statement	add(first.slice(0, n))	void 0
+{lab.ui}/hotstring_trigger_conflicts.js	262	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	condition	words.length > 1	false
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	number	1	2
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	statement	add(first.slice(0, 2) + words[1].slice(0, 2))	void 0
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	number	2	3
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	arithmetic	+	-
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	number	0	1
+{lab.ui}/hotstring_trigger_conflicts.js	263	survived	number	2	3
+{lab.ui}/hotstring_trigger_conflicts.js	264	survived	return	a.length - b.length	undefined
+{lab.ui}/hotstring_trigger_conflicts.js	264	survived	arithmetic	-	+
+{lab.ui}/hotstring_trigger_conflicts.js	279	survived	statement	terminatorSet(options)	void 0
+{lab.ui}/hotstring_trigger_conflicts.js	294	survived	condition	typeof module !== 'undefined' && module.exports	false
+{lab.ui}/hotstring_template.js	150	survived	comparison	<	<=
+{lab.ui}/hotstring_template.js	287	survived	comparison	!==	===
+{lab.ui}/hotstring_template.js	818	survived	comparison	>	>=
+{lab.ui}/hotstring_template_numbers.js	140	survived	string	/[1-9]/	/(?!)/
+{lab.ui}/hotstrings_config_window/script.js	123	survived	comparison	>	>=
+{lab.ui}/hotstrings_config_window/script.js	170	survived	statement	sel.appendChild(o)	void 0
+{lab.ui}/hotstrings_config_window/script.js	226	survived	statement	applyTemplateI18n(secNode)	void 0
+{lab.ui}/hotstrings_config_window/script.js	261	survived	string	'li'	''
+{lab.ui}/hotstrings_config_window/script.js	300	survived	condition	sec	false
+{lab.ui}/hotstrings_config_window/script.js	343	survived	string	''	'mutated'
+{lab.ui}/hotstrings_config_window/script.js	375	survived	string	''	'mutated'
+{lab.ui}/hotstrings_config_window/script.js	421	survived	logic	||	&&
+{lab.ui}/hotstring_template_picker.js	51	survived	string	'equal'	''
+{lab.ui}/hotstring_template_picker.js	105	survived	number	1	2
+{lab.ui}/hotstring_template_picker.js	118	survived	comparison	!==	===
+{lab.ui}/hotstring_template_picker.js	199	survived	condition	kind === 'example'	false
+{lab.ui}/hotstring_template_dates.js	45	uncovered	number	29	30
+{lab.ui}/hotstring_template_dates.js	68	survived	number	2	3
+{lab.ui}/hotstring_editor/places.js	52	survived	statement	typed.push(fold(name))	void 0
+{lab.ui}/hotstring_editor/places.js	70	survived	boolean	true	false
+{lab.ui}/hotstring_editor/places.js	82	survived	statement	list.setAttribute('aria-label', _t('editor.hotstrings.categories_label'))	void 0
+{lab.ui}/hotstring_editor/places.js	93	survived	condition	!chosen.delete(section.name)	true
+{lab.ui}/hotstring_editor/places.js	116	survived	comparison	<	>=
+{lab.ui}/hotstring_editor/places.js	122	survived	number	0	1
+{lab.ui}/hotstring_editor/places.js	131	survived	string	'editor.hotstrings.nav_back'	''
+{lab.ui}/hotstring_editor/places.js	151	survived	logic	&&	||
+{lab.ui}/hotstring_editor/places.js	167	survived	boolean	false	true
+{lab.ui}/hotstring_editor/places.js	188	survived	string	'altKey ArrowLeft'	''
+{lab.ui}/hotstring_editor/places.js	199	survived	string	'altKey'	''
+{lab.ui}/hotstring_editor/places.js	209	survived	statement	document.getElementById('nav-forward').addEventListener('click', () => go(1))	void 0
+{lab.ui}/hotstring_editor/trigger_insight.js	81	survived	string	'{section}'	''
+{lab.ui}/hotstring_editor/trigger_insight.js	124	survived	condition	!loss	true
+{lab.ui}/hotstring_editor/trigger_insight.js	132	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/trigger_insight.js	155	survived	number	0	1
+{lab.ui}/hotstring_editor/trigger_insight.js	181	survived	string	'cb-auto'	''
+{lab.ui}/hotstring_editor/trigger_insight.js	211	survived	condition	spoken	true
+{lab.ui}/hotstring_editor/trigger_insight.js	228	survived	condition	result.taken.length	false
+{lab.ui}/hotstring_editor/trigger_insight.js	239	survived	condition	candidate().trigger	false
+{lab.ui}/hotstring_editor/trigger_insight.js	257	survived	negation	!	
+{lab.ui}/hotstring_editor/trigger_insight.js	276	survived	statement	item.appendChild(button)	void 0
+{lab.ui}/hotstring_editor/trigger_insight.js	287	survived	return	document.getElementById(id).addEventListener('change', () => showVerdict(true))	undefined
+{lab.ui}/hotstring_editor/template_tools.js	31	survived	logic	||	&&
+{lab.ui}/hotstring_editor/template_tools.js	47	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/template_tools.js	58	survived	string	'hotstring_template.transform_needs'	''
+{lab.ui}/hotstring_editor/template_tools.js	77	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/template_tools.js	90	survived	statement	setEditorContent(document.getElementById('e-out'), text, true)	void 0
+{lab.ui}/hotstring_editor/template_tools.js	105	survived	statement	onTemplateToggle()	void 0
+{lab.ui}/hotstring_editor/template_tools.js	118	survived	condition	!draw	false
+{lab.ui}/hotstring_editor/template_tools.js	135	survived	condition	['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(event.key)	true
+{lab.ui}/hotstring_editor/template_tools.js	139	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/template_tools.js	150	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/template_tools.js	162	survived	statement	document.addEventListener('keydown', onKey, true)	void 0
+{lab.ui}/hotstring_editor/template_tools.js	171	survived	string	'click'	''
+{lab.ui}/hotstring_template_results.js	87	survived	condition	op.open !== undefined || op.workflow !== undefined	false
+{lab.ui}/hotstring_template_transform.js	48	survived	number	2	3
+{lab.ui}/hotstring_editor/list_keys.js	41	survived	string	'.entry-cb'	''
+{lab.ui}/hotstring_editor/list_keys.js	59	survived	statement	showAddEntry(si, false)	void 0
+{lab.ui}/hotstring_editor/list_keys.js	62	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/list_keys.js	65	survived	negation	!	
+{lab.ui}/hotstring_editor/list_keys.js	81	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/list_keys.js	82	survived	condition	key === 'End' || (mod && key === 'ArrowDown')	true
+{lab.ui}/hotstring_editor/list_keys.js	83	survived	condition	key === 'ArrowUp'	true
+{lab.ui}/hotstring_editor/list_keys.js	84	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/list_keys.js	91	survived	logic	||	&&
+{lab.ui}/hotstring_editor/list_keys.js	97	survived	statement	focusAt(target)	void 0
+{lab.ui}/hotstring_editor/list_keys.js	99	survived	statement	delEntry(si, ei, () => focusAt(at))	void 0
+{lab.ui}/hotstring_editor/list_keys.js	102	survived	statement	event.preventDefault()	void 0
+{lab.ui}/hotstring_editor/test_zone.js	31	survived	string	'}'	''
+{lab.ui}/hotstring_editor/test_zone.js	42	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/test_zone.js	43	survived	return	'\t'	undefined
+{lab.ui}/hotstring_editor/test_zone.js	55	survived	condition	!template	true
+{lab.ui}/hotstring_editor/test_zone.js	58	survived	condition	shown.ok	true
+{lab.ui}/hotstring_editor/test_zone.js	72	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/test_zone.js	75	survived	negation	!	
+{lab.ui}/hotstring_editor/test_zone.js	80	survived	negation	!	
+{lab.ui}/hotstring_editor/test_zone.js	82	survived	number	0	1
+{lab.ui}/hotstring_editor/test_zone.js	96	survived	condition	!hit	true
+{lab.ui}/hotstring_editor/test_zone.js	99	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/test_zone.js	108	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/clipboard_prefill.js	43	survived	string	'clip-note'	''
+{lab.ui}/hotstring_editor/clipboard_prefill.js	61	survived	string	/[{}]/g	/(?!)/
+{lab.ui}/hotstring_editor/clipboard_prefill.js	62	survived	string	/\n/g	/(?!)/
+{lab.ui}/hotstring_editor/clipboard_prefill.js	74	survived	string	'clip-note'	''
+{lab.ui}/hotstring_editor/clipboard_prefill.js	88	survived	statement	note(message, true)	void 0
+{lab.ui}/hotstring_editor/clipboard_prefill.js	94	survived	logic	||	&&
+{lab.ui}/hotstring_editor/clipboard_prefill.js	105	survived	logic	||	&&
+{lab.ui}/hotstring_editor/clipboard_prefill.js	106	survived	condition	!document.getElementById('entry-modal').classList.contains('on')	false
+{lab.ui}/hotstring_editor/clipboard_prefill.js	109	survived	string	/[\r\n]+$/	/(?!)/
+{lab.ui}/hotstring_editor/clipboard_prefill.js	110	survived	boolean	false	true
+{lab.ui}/hotstring_editor/clipboard_prefill.js	117	survived	string	'e-out'	''
+{lab.ui}/hotstring_editor/clipboard_prefill.js	126	survived	statement	document.getElementById('clip-clear').addEventListener('click', clear)	void 0
+{lab.ui}/hotstring_editor/selected_text.js	40	survived	string	'editor.hotstrings.typed_word_filled'	''
+{lab.ui}/hotstring_editor/selected_text.js	70	survived	return	openModals.length === 1 && openModals[0].id === 'entry-modal' && edEntry.ei === null && serializeTrigEditor(document.get	undefined
+{lab.ui}/hotstring_editor/selected_text.js	71	survived	string	'entry-modal'	''
+{lab.ui}/hotstring_editor/selected_text.js	73	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/selected_text.js	81	survived	statement	CLIPBOARD_PREFILL.note(tooLong(), false)	void 0
+{lab.ui}/hotstring_editor/selected_text.js	84	survived	string	'e-trig'	''
+{lab.ui}/hotstring_editor/selected_text.js	90	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/selected_text.js	93	survived	string	'editor.hotstrings.selection_not_kept'	''
+{lab.ui}/hotstring_editor/selected_text.js	107	survived	statement	showAddEntry(newEntrySection(), false)	void 0
+{lab.ui}/hotstring_editor/selected_text.js	110	survived	statement	fillForm(intent)	void 0
+{lab.ui}/hotstring_editor/selected_text.js	112	survived	statement	keepAside(intent)	void 0
+{lab.ui}/hotstring_editor/selected_text.js	123	survived	string	'new-entry-word'	''
+{lab.ui}/hotstring_editor/entry_row.js	16	survived	string	'editor.hotstrings.tag_word'	''
+{lab.ui}/hotstring_editor/entry_row.js	18	survived	string	'editor.hotstrings.tag_case'	''
+{lab.ui}/hotstring_editor/entry_row.js	20	survived	comparison	===	!==
+{lab.ui}/hotstring_editor/entry_row.js	22	survived	string	'cb-enabled'	''
+{lab.ui}/hotstring_editor/entry_row.js	31	survived	return	has(e)	undefined
+{lab.ui}/hotstring_editor/entry_row.js	34	survived	string	'number'	''
+{lab.ui}/hotstring_editor/entry_row.js	47	survived	string	'editor.hotstrings.click_to_edit'	''
+{lab.ui}/hotstring_editor/entry_row.js	51	survived	boolean	false	true
+{lab.ui}/hotstring_editor/entry_row.js	53	survived	string	`<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" aria-keyshortcuts="${LIST_KEYS.SHORTCUTS}" tit	``
+{lab.ui}/hotstring_editor/entry_row.js	55	survived	boolean	true	false
+{lab.ui}/hotstring_editor/entry_row.js	57	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/space_marks.js	28	survived	string	'␣'	''
+{lab.ui}/hotstring_editor/space_marks.js	29	survived	string	'˽'	''
+{lab.ui}/hotstring_editor/space_marks.js	43	survived	return	'<mark class="ws" data-glyph="' + kind.glyph + '" title="' + escapeHtml(_t(kind.key)) + '">' + c + '</mark>'	undefined
+{lab.ui}/hotstring_editor/space_marks.js	44	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/space_marks.js	46	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/space_marks.js	48	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/space_marks.js	63	survived	condition	at > last	true
+{lab.ui}/hotstring_editor/space_marks.js	63	survived	comparison	>	<=
+{lab.ui}/hotstring_editor/space_marks.js	65	survived	string	'ws'	''
+{lab.ui}/hotstring_editor/space_marks.js	71	survived	arithmetic	+	-
+{lab.ui}/hotstring_editor/space_marks.js	74	survived	comparison	<	<=

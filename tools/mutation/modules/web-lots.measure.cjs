@@ -119,9 +119,13 @@ async function traceCheck(check, sandbox, { base, worker, list, owner }) {
 	return { name: check.name, args: check.args, ms: result.ms, green, reads, scripts };
 }
 
+/** Where a trace is kept: a run of one file traces only what names it. */
+const traceFile = ({ file }) =>
+	path.join(CACHE, file ? `trace-${digest(file)}.jsonl` : 'trace.jsonl');
+
 /** The rows of the trace an earlier run wrote. */
-function readTrace() {
-	const file = path.join(CACHE, 'trace.jsonl');
+function readTrace(options) {
+	const file = traceFile(options);
 	if (!fs.existsSync(file)) return [];
 	return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(JSON.parse);
 }
@@ -153,9 +157,9 @@ function namesTarget(script, targets) {
 
 /** Finds, once, what every check that names a target executes. */
 async function trace(targets, tree, sandboxes, options) {
-	const file = path.join(CACHE, 'trace.jsonl');
+	const file = traceFile(options);
 	if (options.retrace) fs.rmSync(file, { force: true });
-	const found = readTrace();
+	const found = readTrace(options);
 	const known = new Set(found.map(({ name }) => name));
 	const reaching = reachingScripts(REPO_ROOT, tree);
 	const reached = new Set(targets.flatMap((target) => [...reaching(target)]));
@@ -375,7 +379,7 @@ async function main() {
 	fs.mkdirSync(CACHE, { recursive: true });
 	const lots = options.configs.map(readLot);
 	if (options.report) {
-		const traced = readTrace();
+		const traced = readTrace(options);
 		for (const lot of lots) report(lot, traced, options);
 		return;
 	}
@@ -384,7 +388,8 @@ async function main() {
 	const copies = openSandboxes(options.workers, tree);
 	try {
 		const sandboxes = copies.roots.map((root) => new NodeSandbox(REPO_ROOT, root));
-		const traced = await trace(allTargets(), tree, sandboxes, options);
+		const targets = allTargets().filter((name) => !options.file || name.includes(options.file));
+		const traced = await trace(targets, tree, sandboxes, options);
 		for (const lot of lots)
 			for (const file of lot.files) {
 				if (options.file && !file.includes(options.file)) continue;

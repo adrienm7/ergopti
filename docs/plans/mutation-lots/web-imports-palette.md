@@ -4,113 +4,198 @@ Hotstring and remap importers, palette. Branch `mutation/web-imports-palette`. T
 
 ## Work to do
 
-Not measured yet: the measuring session of this lot fills this section.
+Measured on 2026-12-26 at 15:52 (Paris time): 1,625 mutants of the 6,913 judged in the files a check loads, 958 killed (**59 %**), 345 survived, 322 that no check executes. Files judged almost in full: 14 of 101; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-imports-palette.survivors.tsv](web-imports-palette.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
-## Files and number of mutants
+### Command of the writers
 
-The number of possible changes the tool lists in each file; nothing says yet how
-many the tests notice.
+Once per checkout, as a normal user, with Node, `lua` 5.4 and, for the keyboard DLL, `makensis` on `PATH` (`--overlay` keeps the two scripts of this branch):
 
-| File                                                                                  | Mutants |
-| ------------------------------------------------------------------------------------- | ------: |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/kanata.js`                        |     192 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/alfred.js`                    |     190 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/breevy.js`                    |     188 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/choice_list.js`                  |     179 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/textblaze.js`                 |     166 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/beeftext.js`                  |     158 |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/karabiner.js`                     |     158 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/raycast.js`                   |     154 |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/qmk.js`                           |     138 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/rockettypist.js`              |     136 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/date_dialects.js`              |     135 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/rtf.js`                        |     128 |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/keyd.js`                          |     126 |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/powertoys.js`                     |     126 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/parts/autohotkey_script.js`   |     120 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/parts/autohotkey_send.js`     |     120 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/shell.js`                        |     115 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/circut.js`                    |     109 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/dates.js`                      |     108 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/textexpander.js`              |     107 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/output_text.js`                   |     105 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/rows.js`                        |     103 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/autokey.js`                   |      97 |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/xremap.js`                        |      96 |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/zmk.js`                           |      92 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/parts/textexpander_macros.js` |      91 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/delimited.js`                  |      91 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/toml.js`                          |      86 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/apply.js`                         |      84 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/parts/espanso_variables.js`   |      81 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/search/match.js`                      |      80 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/parts/espanso_match.js`       |      78 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/create.js`                       |      73 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/phraseexpress.js`             |      71 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/typinator.js`                 |      71 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/movement.js`                     |      69 |
-| `apps/ergoptia/src/_shared/ui/remap_import/adapters/autohotkey_remaps.js`             |      69 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/bytes.js`                      |      68 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/csv.js`                       |      65 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/rows.js`                         |      65 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/reading.js`                     |      64 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/collector.js`                     |      62 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/espanso.js`                   |      60 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/plist.js`                      |      60 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/autocorrect.js`               |      59 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/digits.js`                       |      59 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/plan.js`                          |      58 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/plist_scanner.js`              |      58 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/found.js`                       |      57 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/output.js`                        |      56 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/revert.js`                        |      56 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/dialog.js`                      |      56 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/advise_texts.js`                  |      55 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/navigation.js`                   |      55 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/remaps.js`                      |      53 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/ways_in.js`                     |      53 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/spreadsheet.js`                |      52 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/group_parts.js`                 |      52 |
-| `apps/ergoptia/src/_shared/ui/remap_import/core/judge.js`                             |      51 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/host.js`                         |      50 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/dependencies.js`                  |      48 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/import_model.js`                  |      48 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/actions_menu.js`                 |      48 |
-| `apps/ergoptia/src/_shared/ui/remap_import/core/parsing.js`                           |      48 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/preview.js`                     |      47 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/own_export.js`                |      46 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/autohotkey.js`                |      42 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/vocabulary.js`                    |      42 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/advise_triggers.js`               |      42 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/search/commands.js`                   |      42 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/macos_text_replacements.js`   |      41 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/table.js`                      |      41 |
-| `apps/ergoptia/src/_shared/ui/remap_import/core/vocabulary.js`                        |      41 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/translate.js`                     |      40 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/table_row.js`                  |      40 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/advice_actions.js`              |      39 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/actions.js`                      |      38 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/diagnose.js`                      |      37 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/registry.js`                      |      37 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/structure.js`                     |      35 |
-| `apps/ergoptia/src/_shared/ui/remap_import/core/report.js`                            |      34 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/advice.js`                      |      33 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/table.js`                       |      33 |
-| `apps/ergoptia/src/_shared/ui/remap_import/core/sexp.js`                              |      33 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/planning.js`                    |      32 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/page/state.js`                        |      32 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/parsing.js`                       |      31 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/search/query.js`                      |      31 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/plan/advise_losses.js`                 |      29 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/readers/entities.js`                   |      28 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/finish.js`                      |      28 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/entries.js`                     |      26 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/group.js`                       |      22 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard/sources.js`                     |      20 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core/advisor.js`                       |      19 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/adapters/atext.js`                     |      10 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/wizard.js`                             |       7 |
-| `apps/ergoptia/src/_shared/ui/hotstring_palette/script.js`                            |       3 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/advice.js`                             |       2 |
-| `apps/ergoptia/src/_shared/ui/hotstring_import/core.js`                               |       2 |
-| `apps/ergoptia/src/_shared/ui/remap_import/core.js`                                   |       2 |
+```sh
+npm ci
+git fetch origin mutation/layouts-windows && git restore --overlay --source=fd41cb60dc tools/mutation
+export XDG_RUNTIME_DIR=$(mktemp -d)
+```
+
+Then, for the source file being worked on (any part of its path):
+
+```sh
+node tools/mutation/modules/web-lots.measure.cjs web-imports-palette.web.json --file=<part of the path>
+node tools/mutation/modules/web-lots.measure.cjs web-imports-palette.web.json --file=<the same> --report --tsv=.mutation-cache
+```
+
+The first command traces which checks execute the file (a few minutes, kept in `.mutation-cache/web/`), then judges every mutant; a new test file is traced by the next run. After **editing** an existing check, add `--retrace`. `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-imports-palette.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test may be a new `tools/test/test-*.cjs` or `tools/test/**/*.test.js`: it must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+
+### State per file
+
+| File                                                     | Mutants | Judged | Score | Survived | Not executed | Checks |
+| -------------------------------------------------------- | ------: | -----: | ----: | -------: | -----------: | -----: |
+| `remap_import/adapters/kanata.js`                        |     192 |     12 |  58 % |        3 |            2 |     11 |
+| `hotstring_import/adapters/alfred.js`                    |     190 |     12 |  67 % |        2 |            2 |     11 |
+| `hotstring_import/adapters/breevy.js`                    |     188 |     12 |  67 % |        4 |            0 |     11 |
+| `hotstring_palette/page/choice_list.js`                  |     179 |     12 |  83 % |        2 |            0 |      2 |
+| `hotstring_import/adapters/textblaze.js`                 |     166 |     12 |  75 % |        2 |            1 |     11 |
+| `hotstring_import/adapters/beeftext.js`                  |     158 |     12 |  58 % |        3 |            2 |     11 |
+| `remap_import/adapters/karabiner.js`                     |     158 |     12 |  67 % |        4 |            0 |     11 |
+| `hotstring_import/adapters/raycast.js`                   |     154 |     12 |  67 % |        3 |            1 |     11 |
+| `remap_import/adapters/qmk.js`                           |     138 |     12 |  58 % |        5 |            0 |     11 |
+| `hotstring_import/adapters/rockettypist.js`              |     136 |     12 |  50 % |        4 |            2 |     11 |
+| `hotstring_import/readers/date_dialects.js`              |     135 |     12 |  75 % |        3 |            0 |     11 |
+| `hotstring_import/readers/rtf.js`                        |     128 |     12 |   0 % |        1 |           11 |     11 |
+| `remap_import/adapters/keyd.js`                          |     126 |     12 |  75 % |        3 |            0 |     11 |
+| `remap_import/adapters/powertoys.js`                     |     126 |     12 |  50 % |        5 |            1 |     11 |
+| `hotstring_import/adapters/parts/autohotkey_script.js`   |     120 |     12 |  83 % |        2 |            0 |     11 |
+| `hotstring_import/adapters/parts/autohotkey_send.js`     |     120 |     12 |  42 % |        7 |            0 |     11 |
+| `hotstring_palette/page/shell.js`                        |     115 |     12 |  50 % |        3 |            3 |      1 |
+| `hotstring_import/adapters/circut.js`                    |     109 |     12 |  58 % |        3 |            2 |     11 |
+| `hotstring_import/readers/dates.js`                      |     108 |     12 |  50 % |        5 |            1 |     11 |
+| `hotstring_import/adapters/textexpander.js`              |     107 |     12 |  75 % |        2 |            1 |     11 |
+| `hotstring_import/core/output_text.js`                   |     105 |    105 |  74 % |       23 |            4 |     11 |
+| `hotstring_import/wizard/rows.js`                        |     103 |     12 |   0 % |        1 |           11 |      7 |
+| `hotstring_import/adapters/autokey.js`                   |      97 |     12 |  83 % |        2 |            0 |     11 |
+| `remap_import/adapters/xremap.js`                        |      96 |     12 |  58 % |        4 |            1 |     11 |
+| `remap_import/adapters/zmk.js`                           |      92 |     12 |  50 % |        6 |            0 |     11 |
+| `hotstring_import/readers/delimited.js`                  |      91 |     12 |  92 % |        1 |            0 |     11 |
+| `hotstring_import/adapters/parts/textexpander_macros.js` |      91 |     12 |  58 % |        3 |            2 |     11 |
+| `hotstring_import/plan/toml.js`                          |      86 |     86 |  52 % |       17 |           24 |     11 |
+| `hotstring_import/plan/apply.js`                         |      84 |     84 |  75 % |       18 |            3 |     11 |
+| `hotstring_import/adapters/parts/espanso_variables.js`   |      81 |     12 |  58 % |        2 |            3 |     11 |
+| `hotstring_palette/search/match.js`                      |      80 |     12 |  33 % |        6 |            2 |      1 |
+| `hotstring_import/adapters/parts/espanso_match.js`       |      78 |     12 |  58 % |        3 |            2 |     11 |
+| `hotstring_palette/page/create.js`                       |      73 |     12 |  50 % |        6 |            0 |      1 |
+| `hotstring_import/adapters/phraseexpress.js`             |      71 |     12 |  42 % |        5 |            2 |     11 |
+| `hotstring_import/adapters/typinator.js`                 |      71 |     12 |  75 % |        3 |            0 |     11 |
+| `hotstring_palette/page/movement.js`                     |      69 |     12 |  83 % |        2 |            0 |      1 |
+| `remap_import/adapters/autohotkey_remaps.js`             |      69 |     12 |  50 % |        6 |            0 |     11 |
+| `hotstring_import/readers/bytes.js`                      |      68 |     12 |  17 % |        7 |            3 |     11 |
+| `hotstring_import/adapters/csv.js`                       |      65 |     12 |  33 % |        8 |            0 |     11 |
+| `hotstring_palette/page/rows.js`                         |      65 |     12 |  33 % |        7 |            1 |      1 |
+| `hotstring_import/wizard/reading.js`                     |      64 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_import/core/collector.js`                     |      62 |     62 |  76 % |        8 |            7 |     11 |
+| `hotstring_import/readers/plist.js`                      |      60 |     12 |  92 % |        1 |            0 |     11 |
+| `hotstring_import/adapters/espanso.js`                   |      60 |     12 |  92 % |        1 |            0 |     11 |
+| `hotstring_import/adapters/autocorrect.js`               |      59 |     12 |  83 % |        1 |            1 |     11 |
+| `hotstring_palette/page/digits.js`                       |      59 |     12 |  50 % |        3 |            3 |      1 |
+| `hotstring_import/plan/plan.js`                          |      58 |     58 |  81 % |       10 |            1 |     11 |
+| `hotstring_import/readers/plist_scanner.js`              |      58 |     12 |  50 % |        3 |            3 |     11 |
+| `hotstring_import/wizard/found.js`                       |      57 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_import/plan/revert.js`                        |      56 |     56 |  77 % |        9 |            4 |     11 |
+| `hotstring_import/core/output.js`                        |      56 |     56 |  86 % |        7 |            1 |     11 |
+| `hotstring_import/wizard/dialog.js`                      |      56 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_import/plan/advise_texts.js`                  |      55 |     12 |  92 % |        1 |            0 |     11 |
+| `hotstring_palette/page/navigation.js`                   |      55 |     12 |  67 % |        4 |            0 |      1 |
+| `hotstring_import/wizard/remaps.js`                      |      53 |     12 |   0 % |        1 |           11 |      7 |
+| `hotstring_import/wizard/ways_in.js`                     |      53 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_import/readers/spreadsheet.js`                |      52 |     12 |  58 % |        2 |            3 |     11 |
+| `hotstring_import/wizard/group_parts.js`                 |      52 |     12 |   0 % |        0 |           12 |      7 |
+| `remap_import/core/judge.js`                             |      51 |     12 |  67 % |        2 |            2 |     11 |
+| `hotstring_palette/page/host.js`                         |      50 |     12 |  42 % |        4 |            3 |      1 |
+| `hotstring_import/plan/import_model.js`                  |      48 |     48 |  88 % |        6 |            0 |     11 |
+| `hotstring_import/core/dependencies.js`                  |      48 |     12 |  42 % |        7 |            0 |     11 |
+| `hotstring_palette/page/actions_menu.js`                 |      48 |     12 |  42 % |        4 |            3 |      1 |
+| `remap_import/core/parsing.js`                           |      48 |     12 |  50 % |        3 |            3 |     11 |
+| `hotstring_import/wizard/preview.js`                     |      47 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_import/adapters/own_export.js`                |      46 |     12 |  92 % |        0 |            1 |     11 |
+| `hotstring_import/adapters/autohotkey.js`                |      42 |     12 |  83 % |        2 |            0 |     11 |
+| `hotstring_import/core/vocabulary.js`                    |      42 |     12 |  75 % |        3 |            0 |     11 |
+| `hotstring_import/plan/advise_triggers.js`               |      42 |     12 |  75 % |        3 |            0 |     11 |
+| `hotstring_palette/search/commands.js`                   |      42 |     12 |  75 % |        3 |            0 |      1 |
+| `hotstring_import/readers/table.js`                      |      41 |     12 |  92 % |        1 |            0 |     11 |
+| `hotstring_import/adapters/macos_text_replacements.js`   |      41 |     12 |  67 % |        2 |            2 |     11 |
+| `remap_import/core/vocabulary.js`                        |      41 |     12 |  33 % |        8 |            0 |     11 |
+| `hotstring_import/readers/table_row.js`                  |      40 |     12 |  67 % |        4 |            0 |     11 |
+| `hotstring_import/core/translate.js`                     |      40 |     12 |  92 % |        1 |            0 |     11 |
+| `hotstring_import/wizard/advice_actions.js`              |      39 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_palette/page/actions.js`                      |      38 |     12 |  58 % |        5 |            0 |      1 |
+| `hotstring_import/core/diagnose.js`                      |      37 |     12 |  33 % |        6 |            2 |     11 |
+| `hotstring_import/core/registry.js`                      |      37 |     12 |  58 % |        3 |            2 |     11 |
+| `hotstring_import/core/structure.js`                     |      35 |     12 |  58 % |        2 |            3 |     11 |
+| `remap_import/core/report.js`                            |      34 |     12 |  92 % |        1 |            0 |     11 |
+| `hotstring_import/wizard/advice.js`                      |      33 |     12 |   0 % |        1 |           11 |      7 |
+| `hotstring_import/wizard/table.js`                       |      33 |     12 |   0 % |        0 |           12 |      7 |
+| `remap_import/core/sexp.js`                              |      33 |     12 |  83 % |        2 |            0 |     11 |
+| `hotstring_import/wizard/planning.js`                    |      32 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_palette/page/state.js`                        |      32 |     12 |  75 % |        3 |            0 |      1 |
+| `hotstring_import/core/parsing.js`                       |      31 |     12 |  67 % |        2 |            2 |     11 |
+| `hotstring_palette/search/query.js`                      |      31 |     12 |  58 % |        5 |            0 |      1 |
+| `hotstring_import/plan/advise_losses.js`                 |      29 |     12 |  67 % |        1 |            3 |     11 |
+| `hotstring_import/readers/entities.js`                   |      28 |     12 |  42 % |        3 |            4 |     11 |
+| `hotstring_import/wizard/finish.js`                      |      28 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_import/wizard/entries.js`                     |      26 |     12 |   0 % |        0 |           12 |      7 |
+| `hotstring_import/wizard/group.js`                       |      22 |     12 |   0 % |        2 |           10 |      7 |
+| `hotstring_import/wizard/sources.js`                     |      20 |     12 |   0 % |        2 |           10 |      7 |
+| `hotstring_import/core/advisor.js`                       |      19 |     12 |  58 % |        3 |            2 |     11 |
+| `hotstring_import/adapters/atext.js`                     |      10 |     10 |  80 % |        2 |            0 |     11 |
+| `hotstring_import/wizard.js`                             |       7 |      7 |   0 % |        1 |            6 |      7 |
+| `hotstring_palette/script.js`                            |       3 |      3 |  67 % |        1 |            0 |      2 |
+| `hotstring_import/advice.js`                             |       2 |      2 | 100 % |        0 |            0 |     11 |
+| `hotstring_import/core.js`                               |       2 |      2 | 100 % |        0 |            0 |     11 |
+| `remap_import/core.js`                                   |       2 |      2 | 100 % |        0 |            0 |     11 |
+
+Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
+
+### Tasks for up to six agents
+
+Each agent owns its source files and its new test files (in `tools/test/` unless said otherwise), 500 lines a file at most. Order the work inside a task from what the user types or could lose.
+
+#### Agent A
+
+Sources: `hotstring_import/plan/*`, `hotstring_import/core/*`, `remap_import/core/*`.
+New tests: `test-mutation-import-plan-*.cjs`.
+Imitate: test-hotstring-import.cjs, test-hotstring-import-choices.cjs.
+
+- Applying a plan changes exactly the chosen entries; reverting puts the library back byte for byte.
+- A trigger already present is kept, replaced or renamed as chosen; nothing is dropped silently: each loss is reported.
+- The TOML written reads back the same (quotes, backslashes, newlines, non-ASCII keys).
+- Format detection and dependencies; a malformed file gives a diagnosis, never a partial import.
+
+#### Agent B
+
+Sources: `hotstring_import/readers/*`.
+New tests: `test-mutation-import-readers-*.cjs`.
+Imitate: test-lib-hotstring-import.cjs.
+
+- CSV/TSV: quotes, doubled quotes, newline in a cell, separator guess, header row.
+- Byte decoding: UTF-8 with BOM, UTF-16 both orders, Windows-1252.
+- RTF to text, XML and binary plist, entities, spreadsheets; truncated input is refused.
+- Date formats of other tools translated to the template language, unknown ones reported.
+
+#### Agent C
+
+Sources: `hotstring_import/adapters/{alfred,breevy,textblaze,beeftext,raycast,rockettypist,circut,textexpander}.js`, `hotstring_import/adapters/parts/textexpander_macros.js`.
+New tests: `test-mutation-import-adapters-a-*.cjs`.
+Imitate: test-hotstring-import.cjs.
+
+- One export file per tool: every field becomes trigger, replacement and options.
+- Each macro of the tool is translated or reported as lost; disabled and empty entries are reported.
+
+#### Agent D
+
+Sources: `hotstring_import/adapters/{autohotkey,autokey,espanso,phraseexpress,typinator,csv,autocorrect,own_export,macos_text_replacements,atext}.js`, `hotstring_import/adapters/parts/{autohotkey_*,espanso_*}.js`.
+New tests: `test-mutation-import-adapters-b-*.cjs`.
+Imitate: test-hotstring-import-command-line.cjs.
+
+- AutoHotkey hotstring options and Send syntax; espanso variables and matches.
+- Own export reads back exactly; each unsupported construct is reported, never executed.
+
+#### Agent E
+
+Sources: `remap_import/adapters/*`, `hotstring_import/wizard*`, `hotstring_import/advice.js`, `hotstring_import/core.js`.
+New tests: `test-mutation-import-wizard-*.cjs`.
+Imitate: test-hotstring-import-choices.cjs.
+
+- Kanata, Karabiner, QMK, keyd, PowerToys, xremap, ZMK and AHK remaps: supported ones kept, others reported with a reason.
+- Wizard: choose a way in, read, preview rows, take advice, finish; back and cancel write nothing.
+
+#### Agent F
+
+Sources: `hotstring_palette/*`.
+New tests: `test-mutation-palette-*.cjs`.
+Imitate: test-hotstring-palette-page.cjs, test-hotstring-choice-page.cjs.
+
+- Fuzzy match and ranking of triggers and texts, accents folded; command queries.
+- Arrow, page and digit keys choose; Enter inserts the chosen one; Escape closes; the actions menu.
+- Creating a hotstring from the palette; the choice list of an entry with several results.
+
+### Suspected bugs
+
+None established by the measure; it only runs the existing checks.

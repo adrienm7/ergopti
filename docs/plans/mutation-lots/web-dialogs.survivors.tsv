@@ -1,0 +1,100 @@
+file	line	state	operator	original	replacement
+{lab.ui}/shortcut_sequences_editor/script.js	80	survived	string	'swallow'	''
+{lab.ui}/shortcut_sequences_editor/script.js	120	survived	arithmetic	+	-
+{lab.ui}/shortcut_sequences_editor/script.js	164	survived	statement	buttons.push( actionButton(id + '-change', t(TEXT + 'choose'), keys.id, () => send({ action: 'assign', trigger: binding.	void 0
+{lab.ui}/shortcut_sequences_editor/script.js	195	survived	return	row	undefined
+{lab.ui}/shortcut_sequences_editor/script.js	231	survived	condition	chosen	true
+{lab.ui}/shortcut_sequences_editor/script.js	251	survived	string	'invalid'	''
+{lab.ui}/shortcut_sequences_editor/script.js	293	survived	string	'draft-problems'	''
+{lab.ui}/shortcut_sequences_editor/script.js	339	survived	condition	outcome.cancelled || outcome.released	false
+{lab.ui}/shortcut_sequences_editor/script.js	397	survived	statement	fill(el(name), timingOptions(name))	void 0
+{lab.ui}/shortcut_sequences_editor/script.js	440	survived	statement	drawSettings()	void 0
+{lab.ui}/shortcut_sequences_editor/script.js	468	survived	statement	bindSetting(LEAF.SHOW_HINTS, (node) => node.checked)	void 0
+{lab.ui}/shortcut_sequences.js	118	survived	string	' taps'	''
+{lab.ui}/shortcut_sequences_engine.js	32	uncovered	statement	throw new Error('multi_tap: ' + name + ' must be a positive whole number, got ' + value);	{}
+{lab.ui}/shortcut_sequences_engine.js	152	uncovered	logic	&&	||
+{lab.ui}/shortcut_sequences_engine.js	221	survived	number	0	1
+{lab.ui}/shortcut_sequences_recorder.js	40	survived	string	'enter'	''
+{lab.ui}/shortcut_sequences_recorder.js	77	survived	condition	key === 'Alt'	false
+{lab.ui}/shortcut_sequences_recorder.js	146	survived	boolean	false	true
+{lab.ui}/shortcut_sequences_recorder.js	205	survived	logic	||	&&
+{lab.ui}/shortcut_sequences_editor/words.js	32	uncovered	string	'string'	''
+{lab.ui}/shortcut_sequences_editor/words.js	44	uncovered	comparison	===	!==
+{lab.ui}/shortcut_sequences_editor/words.js	55	uncovered	condition	part.key	true
+{lab.ui}/shortcut_sequences_editor/words.js	70	uncovered	string	' + '	''
+{lab.ui}/shortcut_sequences_editor/words.js	79	uncovered	string	'problem.too_many_taps'	''
+{lab.ui}/shortcut_sequences_editor/words.js	82	uncovered	comparison	!==	===
+{lab.ui}/shortcut_sequences_editor/words.js	92	uncovered	condition	parsed.refusal	false
+{lab.ui}/shortcut_sequences_editor/words.js	99	uncovered	string	'claimed_dance'	''
+{lab.ui}/shortcut_sequences_editor/words.js	111	uncovered	return	pair.join() === parsed.steps.join()	undefined
+{lab.ui}/shortcut_sequences_editor/words.js	123	uncovered	comparison	===	!==
+{lab.ui}/shortcut_sequences_editor/words.js	144	uncovered	string	'-'	''
+{lab.ui}/shortcut_sequences_editor/words.js	157	uncovered	return	[...new Set([...page.state.presets[name], value])] .sort((a, b) => a - b) .map((ms) => option(ms, t('ui_apps.value_ms', 	undefined
+{lab.ui}/shortcut_sequences_editor/step_controls.js	31	uncovered	condition	step	false
+{lab.ui}/shortcut_sequences_editor/step_controls.js	35	uncovered	return	option(name, keyLabel(name), name === part.key)	undefined
+{lab.ui}/shortcut_sequences_editor/step_controls.js	39	uncovered	string	'legend'	''
+{lab.ui}/shortcut_sequences_editor/step_controls.js	46	uncovered	string	`${id}-${role}`	``
+{lab.ui}/shortcut_sequences_editor/step_controls.js	50	uncovered	string	'check'	''
+{lab.ui}/shortcut_sequences_editor/step_controls.js	57	uncovered	string	'keyviz.key'	''
+{lab.ui}/shortcut_sequences_editor/step_controls.js	68	uncovered	string	'-key'	''
+{lab.ui}/shortcut_sequences_editor/step_controls.js	79	uncovered	number	0	1
+{lab.ui}/shortcut_sequences_editor/step_controls.js	83	uncovered	return	option(name, physicalLabel(name), rank === index)	undefined
+{lab.ui}/shortcut_sequences_editor/step_controls.js	86	uncovered	string	'li'	''
+{lab.ui}/shortcut_sequences_editor/step_controls.js	87	uncovered	number	1	2
+{lab.ui}/shortcut_sequences_editor/step_controls.js	96	uncovered	arithmetic	+	-
+{lab.ui}/action_picker/script.js	151	survived	statement	throw new Error('action picker init needs the translated cancelLabel');	{}
+{lab.ui}/action_picker/script.js	372	survived	statement	listboxIds.push(listbox.id)	void 0
+{lab.ui}/action_picker/script.js	472	survived	string	' current'	''
+{lab.ui}/action_picker/script.js	574	survived	statement	inner.appendChild(item)	void 0
+{lab.ui}/action_picker/script.js	791	survived	condition	/^F([1-9]|1[0-9]|20)$/.test(e.key)	false
+{lab.ui}/action_picker/script.js	1074	survived	string	'li'	''
+{lab.ui}/keep_awake_library/script.js	61	survived	arithmetic	-	+
+{lab.ui}/keep_awake_library/script.js	133	survived	string	'preset-list'	''
+{lab.ui}/keep_awake_library/script.js	168	survived	string	' '	''
+{lab.ui}/keep_awake_library/script.js	224	survived	string	'data:image/png;base64,'	''
+{lab.ui}/keep_awake_library/script.js	267	survived	string	'enabled'	''
+{lab.ui}/keep_awake_library/script.js	299	survived	number	0	1
+{lab.ui}/keep_awake_library/script.js	347	survived	statement	Object.keys(preset.allowed_apps || {}).forEach(function (os) { requireArray(preset.allowed_apps[os], preset.id + '.allow	void 0
+{lab.ui}/keep_awake_library/script.js	387	survived	string	'keepawake.library.saved'	''
+{lab.ui}/keep_awake_library/script.js	422	survived	statement	on('btn-new', function () { const id = newId(); const apps = { macos: [], windows: [], linux: [] }; edit('add', [ { id: 	void 0
+{lab.ui}/keep_awake_library/script.js	460	survived	string	'input-name'	''
+{lab.ui}/keep_awake_library/script.js	479	survived	return	t.id	undefined
+{lab.ui}/keep_awake_library/script.js	504	survived	string	''	'mutated'
+{lab.ui}/update_check/script.js	288	survived	string	'loading'	''
+{lab.ui}/update_check/script.js	370	survived	string	'open_url'	''
+{lab.ui}/emulation_picker/script.js	70	survived	string	''	'mutated'
+{lab.ui}/emulation_picker/script.js	112	survived	arithmetic	+	-
+{lab.ui}/emulation_picker/script.js	135	survived	condition	!message || typeof message.session !== 'string' || !Array.isArray(message.choices)	false
+{lab.ui}/emulation_picker/script.js	150	survived	condition	bridge === 'emulation_picker_bridge'	true
+{lab.ui}/emulation_picker/script.js	180	survived	logic	||	&&
+{lab.ui}/field_report/script.js	60	survived	logic	||	&&
+{lab.ui}/field_report/script.js	116	survived	condition	statusLine && statusLine.key	true
+{lab.ui}/field_report/script.js	156	survived	statement	document.getElementById('steps').appendChild(item)	void 0
+{lab.ui}/field_report/script.js	197	survived	comparison	>	>=
+{lab.ui}/field_report/script.js	218	survived	logic	||	&&
+{lab.ui}/field_report/script.js	240	survived	condition	isTrue(done.interrupted)	false
+{lab.ui}/field_report/script.js	259	survived	string	'field_report.folder'	''
+{lab.ui}/field_report/script.js	277	survived	negation	!	
+{lab.ui}/field_report/script.js	311	survived	condition	step.state === 'fail' || step.state === 'timeout'	true
+{lab.ui}/field_report/script.js	333	survived	logic	||	&&
+{lab.ui}/field_report/script.js	361	survived	condition	isTrue(message.passed)	false
+{lab.ui}/field_report/script.js	393	survived	string	'close'	''
+{lab.ui}/numeric_prompt/script.js	37	survived	condition	!box	false
+{lab.ui}/numeric_prompt/script.js	41	survived	statement	input.setAttribute('aria-invalid', message ? 'true' : 'false')	void 0
+{lab.ui}/numeric_prompt/script.js	50	survived	condition	typeof message === 'string'	false
+{lab.ui}/numeric_prompt/script.js	61	survived	negation	!	
+{lab.ui}/numeric_prompt/script.js	62	survived	string	'number'	''
+{lab.ui}/numeric_prompt/script.js	68	survived	condition	hint	true
+{lab.ui}/numeric_prompt/script.js	72	survived	condition	request.value === undefined	false
+{lab.ui}/numeric_prompt/script.js	78	survived	condition	typeof request.range === 'string'	true
+{lab.ui}/numeric_prompt/script.js	85	survived	statement	post({ action: 'save', text: input ? input.value : '', request_epoch: requestEpoch })	void 0
+{lab.ui}/numeric_prompt/script.js	93	survived	string	'load'	''
+{lab.ui}/numeric_prompt/script.js	98	survived	condition	event.isComposing	true
+{lab.ui}/numeric_prompt/script.js	100	survived	condition	event.key === 'Escape'	false
+{lab.ui}/token_prompt/script.js	51	survived	number	229	230
+{lab.ui}/token_prompt/script.js	57	survived	string	'DOMContentLoaded'	''
+{lab.ui}/token_prompt/script.js	59	survived	logic	&&	||
+{lab.ui}/release_notes/script.js	27	survived	logic	||	&&
+{lab.ui}/release_notes/script.js	47	survived	statement	document.addEventListener('DOMContentLoaded', render)	void 0
+{lab.ui}/release_notes/pane.js	39	survived	statement	container.replaceChildren()	void 0
+{lab.ui}/release_notes/pane.js	50	survived	number	2	3
