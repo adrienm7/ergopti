@@ -15,70 +15,76 @@ import products from '../../../lib/products.cjs';
 import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
 const APP = `/${products.name('app', 'route')}`;
-const page = (target, anchors = {}) => ({ target, anchors });
+/** The app's address before it was renamed: it still forwards. */
+const FORMER = `/${products.manifest.products.app.former[0].route}`;
+const TRY = '/fr/lab/essayer?layout=ergopti';
 
-const APP_ANCHORS = {
-	'ep-pourqui': APP,
-	'ep-ergopti': '/ergopti/plus',
-	'ep-comparatif': '/compare/text-expanders',
-	'ep-hotstrings': `${APP}/text-expansion`,
-	'ep-perso-hotstrings': `${APP}/text-expansion`,
-	'ep-ia': `${APP}/ai`,
-	'ep-tapholds': `${APP}/keys#tap-holds`,
-	'ep-raccourcis': `${APP}/actions`,
-	'ep-trackpad': `${APP}/keys#gestures`,
-	'ep-metriques': `${APP}/statistics`,
-	'ep-personnalisation': `${APP}/settings`,
-	'ep-confidentialite': `${APP}/settings`,
-	'ep-demarrer': '/download',
-	'ep-telecharger': '/download',
-	'ep-faq': `${APP}/help`
-};
+/** « name address » lines as an object, `~` standing for the app's address. */
+const table = (text) =>
+	Object.fromEntries(
+		text
+			.trim()
+			.split('\n')
+			.map((line) => line.trim().replaceAll('~', APP).split(' '))
+	);
+const page = (target, anchors = {}) => ({ target: target.replace('~', APP), anchors });
+
+/** Where each anchor of the app's former pages is now. */
+const APP_ANCHORS = table(`
+	ep-pourqui ~
+	ep-ergopti /ergopti/plus
+	ep-comparatif /compare/text-expanders
+	ep-hotstrings ~/text-expansion
+	ep-perso-hotstrings ~/text-expansion
+	ep-ia ~/ai
+	ep-tapholds ~/keys#tap-holds
+	ep-raccourcis ~/actions
+	ep-trackpad ~/keys#gestures
+	ep-metriques ~/statistics
+	ep-personnalisation ~/settings
+	ep-confidentialite ~/settings
+	ep-demarrer /download
+	ep-telecharger /download
+	ep-faq ~/help
+`);
 
 /** The app's former French sub-pages, under the app's route and its former one. */
 const APP_PAGES = Object.fromEntries(
-	Object.entries({
-		presentation: APP,
-		hotstrings: `${APP}/text-expansion`,
-		ia: `${APP}/ai`,
-		fonctionnalites: `${APP}/keys`,
-		configuration: `${APP}/settings`,
-		installation: '/download',
-		faq: `${APP}/help`
-	}).flatMap(([former, target]) =>
-		[APP, '/ergopti-plus'].map((section) => [`${section}/${former}`, page(target, APP_ANCHORS)])
+	Object.entries(
+		table(`
+			presentation ~
+			hotstrings ~/text-expansion
+			ia ~/ai
+			fonctionnalites ~/keys
+			configuration ~/settings
+			installation /download
+			faq ~/help
+		`)
+	).flatMap(([name, target]) =>
+		[APP, FORMER].map((section) => [`${section}/${name}`, page(target, APP_ANCHORS)])
 	)
 );
 
-const INFORMATIONS = page('/fr/learn/layouts/ergopti', {
-	changelog: '/fr/learn/blog/what-changed-in-each-ergopti-version',
-	licence: '/fr/learn/blog/ergopti-license-and-contact'
-});
-const SYSTEMS = {
-	'windows-solutions': '/fr/download/windows#problems',
-	'macos-solutions': '/fr/download/macos#problems',
-	'linux-solutions': '/fr/download/linux#problems'
-};
-const TRY = '/fr/lab/essayer?layout=ergopti';
+const INFORMATIONS = page(
+	'/fr/learn/layouts/ergopti',
+	table(`
+		changelog /fr/learn/blog/what-changed-in-each-ergopti-version
+		licence /fr/learn/blog/ergopti-license-and-contact
+	`)
+);
+const SYSTEMS = table(`
+	windows-solutions /fr/download/windows#problems
+	macos-solutions /fr/download/macos#problems
+	linux-solutions /fr/download/linux#problems
+`);
 
-await run('former addresses', async () => {
-	const navigation = await openSite().import('lib/js/siteNavigation.js');
-	const { LEGACY_PAGES, legacyForwardScript, resolveWithQuery } = navigation;
-	const { COMPARER_LINK_PARAMS } = await openSite().import('lib/js/comparerLink.js');
-
-	const benchmarks = {
-		...page('/fr/compare'),
-		shared: {
-			target: '/fr/lab/comparer',
-			settings: [...COMPARER_LINK_PARAMS],
-			defaults: 'corpus=fr_nemolivier&keyboard=iso'
-		}
-	};
-	assert.deepEqual(JSON.parse(JSON.stringify(LEGACY_PAGES)), {
+/** Every former address that is not one of the app's sub-pages. */
+function formerPages(shared) {
+	const benchmarks = { ...page('/fr/compare'), shared };
+	const addresses = {
 		'/benchmarks': benchmarks,
 		'/ergopti/benchmarks': benchmarks,
 		'/editeur': page('/fr/lab'),
-		'/ergopti-plus-old': page(APP),
 		'/informations': INFORMATIONS,
 		'/ergopti/informations': INFORMATIONS,
 		'/ergopti/installation': page('/fr/download#layout', SYSTEMS),
@@ -88,23 +94,19 @@ await run('former addresses', async () => {
 			'input-text': TRY
 		}),
 		'/ergopti/utilisation': page(TRY),
-		'/studio': page('/fr/lab'),
-		'/studio/comparer': page('/fr/lab/comparer'),
-		'/studio/optimiser': page('/fr/lab/optimiser'),
-		'/studio/essayer': page('/fr/lab/essayer'),
-		'/ergopti-plus': page(APP, APP_ANCHORS),
-		...APP_PAGES,
 		'/ergopti/presentation': page('/fr/ergopti'),
-		'/accessibilite': page('/fr/accessibility')
-	});
-	for (const [from, legacy] of Object.entries(LEGACY_PAGES)) {
-		assert.ok(Object.isFrozen(legacy) && Object.isFrozen(legacy.anchors), from);
-		if (legacy.shared) assert.ok(Object.isFrozen(legacy.shared), from);
-	}
-	assert.ok(Object.isFrozen(LEGACY_PAGES));
+		'/accessibilite': page('/fr/accessibility'),
+		[`${FORMER}-old`]: page('~'),
+		[FORMER]: page('~', APP_ANCHORS)
+	};
+	for (const tab of ['', '/comparer', '/optimiser', '/essayer'])
+		addresses[`/studio${tab}`] = page(`/fr/lab${tab}`);
+	return addresses;
+}
 
-	/** Where the script of a former page sends a visit. */
-	const forwarded = (from, { search = '', hash = '', base = '' } = {}) => {
+/** Where the inline script of a former page sends a visit. */
+function forwarder({ legacyForwardScript }) {
+	return (from, { search = '', hash = '', base = '' } = {}) => {
 		const element = legacyForwardScript(from);
 		assert.ok(element.startsWith('<script>') && element.endsWith('</script>'), element);
 		let replaced;
@@ -119,6 +121,33 @@ await run('former addresses', async () => {
 		});
 		return replaced;
 	};
+}
+
+/** Every former address leads where this says, and none can be changed. */
+function checkTable({ LEGACY_PAGES }, settings) {
+	const shared = {
+		target: '/fr/lab/comparer',
+		settings,
+		defaults: 'corpus=fr_nemolivier&keyboard=iso'
+	};
+	assert.deepEqual(JSON.parse(JSON.stringify(LEGACY_PAGES)), {
+		...formerPages(shared),
+		...APP_PAGES
+	});
+	for (const [from, legacy] of Object.entries(LEGACY_PAGES)) {
+		assert.ok(Object.isFrozen(legacy) && Object.isFrozen(legacy.anchors), from);
+		if (legacy.shared) assert.ok(Object.isFrozen(legacy.shared), from);
+	}
+	assert.ok(Object.isFrozen(LEGACY_PAGES));
+}
+
+await run('former addresses', async () => {
+	const navigation = await openSite().import('lib/js/siteNavigation.js');
+	const { legacyForwardScript, resolveWithQuery } = navigation;
+	const { COMPARER_LINK_PARAMS } = await openSite().import('lib/js/comparerLink.js');
+	checkTable(navigation, [...COMPARER_LINK_PARAMS]);
+	const forwarded = forwarder(navigation);
+
 	assert.equal(forwarded('/editeur', { base: '/dev' }), '/dev/fr/lab');
 	assert.equal(forwarded('/benchmarks'), '/fr/compare');
 	assert.equal(
