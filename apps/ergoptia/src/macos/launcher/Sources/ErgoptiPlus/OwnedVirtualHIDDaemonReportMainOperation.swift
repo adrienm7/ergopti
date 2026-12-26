@@ -8,10 +8,28 @@ import Security
 
 /// Explicit administrator-backed historical observation, never automatic startup or driver maintenance.
 final class OwnedVirtualHIDDaemonReportMainOperation {
+	/// What this role asks of the system. The defaults are the launcher on a real Mac.
+	struct System {
+		var report = OwnedVHDReportSystem(), request = OwnedRuntimeInstallMainOperation.System()
+		var launcher: () -> OwnedRuntimePublisherIdentity? = { OwnedRuntimePublisherIdentity.currentLauncher() }
+		/// The helper is one closed program for both kinds of Mac.
+		var shape: (Data) -> Bool = { OwnedRuntimeInstallOwner.systemClosedExecutableForInstaller($0) }
+		/// What runs this AppleScript, whose administrator prompt it opens; nil when it could not be compiled.
+		var prompt: (String) -> (() -> NSDictionary?)? = { source in
+			guard let script = NSAppleScript(source: source) else { return nil }
+			return { var error: NSDictionary?; _ = script.executeAndReturnError(&error); return error }
+		}
+		/// Makes this process the leader of its own session, which its helper's query needs.
+		var isolate: () -> Bool = {
+			let creator = getpid()
+			return (getsid(0) == creator || ergopti_owned_program_create_private_session() == 0) && getsid(0) == creator && getpgid(0) == creator
+		}
+	}
 	enum Result { case pending, historical(OwnedVirtualHIDDaemonReportProtocol.Values), unavailable, cancelled, cleanupPending }
 	final class Issuer {
 		fileprivate let original: OwnedVirtualHIDDaemonReportMainOperation
 		fileprivate let leaf: Data
+		fileprivate var system: OwnedVHDReportSystem { original.system.report }
 		fileprivate init(_ original: OwnedVirtualHIDDaemonReportMainOperation) { self.original = original; leaf = original.publisher!.leaf }
 		func current() -> Bool { original.sourceCurrent() }
 	}
@@ -22,19 +40,16 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 		}
 		func belongs(to channel: OwnedVirtualHIDDaemonReportRequestChannel.Main) -> Bool { self.channel === channel && issuer.current() }
 		func matches(_ guest: SecCode, channel: OwnedVirtualHIDDaemonReportRequestChannel.Main) -> Bool {
-			guard belongs(to: channel), issuer.current(),
-				OwnedRuntimePublisherSignature.currentLeaf(guest, role: .installer) == issuer.leaf else { return false }
-			var code: SecStaticCode?, path: CFURL?
-			guard SecCodeCopyStaticCode(guest, [], &code) == errSecSuccess, let code,
-				let fields = OwnedRuntimePublisherSignature.information(code, role: .installer),
-				let values = OwnedRuntimePublisherSignature.codeDirectoryHashes(fields), Set(values) == hashes,
-				SecCodeCopyPath(code, [], &path) == errSecSuccess, let path else { return false }
-			let actual = (path as URL).standardizedFileURL
+			let system = issuer.original.system.report
+			guard belongs(to: channel), issuer.current(), system.leaf(guest, .installer) == issuer.leaf,
+				let image = system.image(guest, .installer),
+				let values = OwnedRuntimePublisherSignature.codeDirectoryHashes(image.fields), Set(values) == hashes,
+				let actual = system.surroundings.path(image.file)?.standardizedFileURL else { return false }
 			return (actual == stage || actual == stage.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer")) && issuer.current()
 		}
 	}
 	private static let rootsLock = NSLock(); private static var roots: [OwnedVirtualHIDDaemonReportMainOperation] = []
-	private let lock = NSRecursiveLock(), sourceLock = NSRecursiveLock(), creator = getpid()
+	private let lock = NSRecursiveLock(), sourceLock = NSRecursiveLock(), creator = getpid(), system: System
 	private var birth = ergopti_owned_program_observation(), publisher: OwnedRuntimePublisherIdentity?, publisherAttempted = false
 	private var queryOwner: OpaquePointer?, queryAttempted = false, queryNativeClosed = false
 	private var queryDescriptors: [OwnedVHDReportDescriptor] = []
@@ -42,20 +57,23 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 	private var channel: OwnedVirtualHIDDaemonReportRequestChannel.Main?, expectation: HelperExpectation?
 	private var entered = false, scriptFrames = 0, scriptFinished = false, cancelled = false, stopped = false, refused = false, closed = false
 	private var scriptReturned = false, adminEntered = false, result: Result = .pending
-	private init() {}
+	private init(_ system: System) { self.system = system }
+	/// The launcher runs as its user, never as root.
+	private func isUser() -> Bool { let users = system.report.surroundings.users(); return users.real != 0 && users.real == users.effective }
 	static func handles(arguments: [String]) -> Bool { arguments.count == 2 && arguments[1] == "--request-virtual-hid-daemon-report" }
-	static func acquire() -> OwnedVirtualHIDDaemonReportMainOperation {
-		let owner = OwnedVirtualHIDDaemonReportMainOperation(); rootsLock.lock(); roots.append(owner); rootsLock.unlock()
-		guard !Thread.isMainThread, getuid() != 0, getuid() == geteuid(), handles(arguments: CommandLine.arguments) else { owner.refused = true; return owner }
-		owner.publisherAttempted = true; owner.publisher = OwnedRuntimePublisherIdentity.currentLauncher()
+	static func acquire(in system: System = System()) -> OwnedVirtualHIDDaemonReportMainOperation {
+		let owner = OwnedVirtualHIDDaemonReportMainOperation(system); rootsLock.lock(); roots.append(owner); rootsLock.unlock()
+		guard !Thread.isMainThread, owner.isUser(), handles(arguments: system.report.arguments()) else { owner.refused = true; return owner }
+		owner.publisherAttempted = true; owner.publisher = system.launcher()
 		owner.birth = ergopti_owned_program_observe(owner.creator)
-		guard owner.publisher?.current() == true, SecCodeCopySelf([], &owner.principal) == errSecSuccess, owner.sourceCurrent() else { owner.refused = true; return owner }
+		owner.principal = system.report.surroundings.principal().1
+		guard owner.publisher?.current() == true, owner.sourceCurrent() else { owner.refused = true; return owner }
 		return owner
 	}
 	private func sourceCurrent() -> Bool {
 		sourceLock.lock(); defer { sourceLock.unlock() }
-		guard !closed, creator == getpid(), getuid() != 0, getuid() == geteuid(), publisher?.current() == true, let principal,
-			OwnedRuntimePublisherSignature.currentLeaf(principal, role: .launcher) == publisher?.leaf else { return false }
+		guard !closed, creator == getpid(), isUser(), publisher?.current() == true, let principal,
+			system.report.leaf(principal, .launcher) == publisher?.leaf else { return false }
 		let now = ergopti_owned_program_observe(creator)
 		return now.error_code == 0 && !now.nonlive && now.process_id == creator && birth.process_id == creator && birth.error_code == 0 && !birth.nonlive
 			&& now.start_seconds == birth.start_seconds && now.start_microseconds == birth.start_microseconds
@@ -80,10 +98,10 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 		guard ergopti_vhd_report_self_image_capture(&selfImage) == 0, selfImage.pid == creator, sourceCurrent() else { markRefused(); return }
 		// The helper of the verified download only (ADR 011 WP5), never the bundle's copy.
 		let helper: URL
-		switch OwnedRuntimeDownloadedHelper.current() {
+		switch system.request.helper() {
 		case .success(let located): helper = located
 		case .failure(let refusal):
-			LauncherLog.write("owned runtime: installer helper refused (\(refusal.rawValue)): \(refusal.explanation).")
+			system.request.log("owned runtime: installer helper refused (\(refusal.rawValue)): \(refusal.explanation).")
 			markRefused(); return
 		}
 		var helperIdentity = stat(); let helperStatus = lstat(helper.path, &helperIdentity), helperError = errno
@@ -91,43 +109,41 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 		lock.lock(); sourceAttempted = true; lock.unlock()
 		do {
 			let source = try OwnedRuntimeInstallTree(root: helper, protected: false); lock.lock(); self.source = source; lock.unlock()
-			var code: SecStaticCode?
-			guard SecStaticCodeCreateWithPath(helper as CFURL, [], &code) == errSecSuccess, let code,
-				let fields = OwnedRuntimePublisherSignature.information(code, role: .installer),
-				let certificates = fields[kSecCodeInfoCertificates as String] as? [SecCertificate], let certificate = certificates.first,
-				SecCertificateCopyData(certificate) as Data == publisher?.leaf,
+			let answers = system.report.surroundings.system
+			guard let code = system.request.code(helper, nil),
+				let fields = try? OwnedRuntimePublisherSignature.inspect(code, role: .installer, system: answers).get(),
+				let signer = answers.certificate(fields), signer == publisher?.leaf,
 				let hashes = OwnedRuntimePublisherSignature.codeDirectoryHashes(fields) else { markRefused(); return }
 			let bytes = try Data(contentsOf: helper.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer"))
-			guard OwnedRuntimeInstallOwner.systemClosedExecutableForInstaller(bytes) else { markRefused(); return }; try source.verify()
+			guard system.shape(bytes) else { markRefused(); return }; try source.verify()
 			guard queryPurpose(helper: helper, hashes: Set(hashes)), sourceCurrent(), let leaf = publisher?.leaf else { markRefused(); return }
 			let issuer = Issuer(self), channel = OwnedVirtualHIDDaemonReportRequestChannel.Main.acquire(from: issuer)
 			lock.lock(); self.channel = channel; let stopped = self.stopped; lock.unlock()
 			guard !stopped, channel.current() else { markRefused(); return }
 			let generation = UUID().uuidString, stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + generation + "/Helper.app")
 			let expectation = HelperExpectation(issuer: issuer, channel: channel, hashes: Set(hashes), stage: stage)
-			guard let slices = OwnedRuntimeInstallMainOperation.sliceCodeHashes(helper) else { markRefused(); return }
+			guard let slices = OwnedRuntimeInstallMainOperation.sliceCodeHashes(helper, system: system.request) else { markRefused(); return }
 			let requirement = OwnedRuntimeInstallMainOperation.stagedRequirement(leaf: leaf, slices: slices)
 			let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
 			guard source.releaseOwnedDescriptors(), sourceCurrent(), channel.current() else { markRefused(); return }
 			lock.lock(); sourceClosed = true; self.expectation = expectation; lock.unlock()
 			let program = Self.stagingProgram(source: helper.path, stage: stage, requirement: requirement, digest: digest, route: channel.path)
-			guard sourceCurrent(), channel.current(), let script = NSAppleScript(source: "do shell script " + Self.appleQuote(program) + " with administrator privileges") else { markRefused(); return }
+			guard sourceCurrent(), channel.current(), let prompt = system.prompt("do shell script " + Self.appleQuote(program) + " with administrator privileges") else { markRefused(); return }
 			lock.lock(); guard !stopped else { lock.unlock(); markRefused(); return }; adminEntered = true; lock.unlock()
-			var error: NSDictionary?; _ = script.executeAndReturnError(&error)
+			let error = prompt()
 			lock.lock(); cancelled = error?[NSAppleScript.errorNumber] as? Int == -128; scriptReturned = error == nil; lock.unlock()
 		} catch { markRefused() }
 	}
 	/// A capability enquiry is data only. The original child, captures and native cleanup must all finish before admin.
 	private func queryPurpose(helper: URL, hashes: Set<Data>) -> Bool {
-		guard let began = OwnedVirtualHIDDaemonReportClock.now(), let source, sourceCurrent() else { return false }
+		guard let began = system.report.clock(), let source, sourceCurrent() else { return false }
 		// This exact headless Main invocation is the original native query supervisor.
 		// No child or administrator operation has been acquired before isolation.
-		guard getsid(0) == creator || ergopti_owned_program_create_private_session() == 0,
-			getsid(0) == creator, getpgid(0) == creator, sourceCurrent() else { return false }
+		guard system.isolate(), sourceCurrent() else { return false }
 		let executable = helper.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer").path
 		func inputsCurrent() -> Bool {
 			lock.lock(); let stopped = self.stopped; lock.unlock()
-			guard !stopped, sourceCurrent(), OwnedVirtualHIDDaemonReportClock.remains(began) else { return false }
+			guard !stopped, sourceCurrent(), system.report.remains(began) else { return false }
 			do { try source.verify(); return true } catch { return false }
 		}
 		func childCurrent(_ identity: ergopti_owned_program_observation) -> Bool {
@@ -135,15 +151,10 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 			let fresh = ergopti_owned_program_observe(identity.process_id)
 			guard fresh.error_code == 0, !fresh.nonlive, fresh.process_id == identity.process_id,
 				fresh.start_seconds == identity.start_seconds, fresh.start_microseconds == identity.start_microseconds else { return false }
-			var guest: SecCode?, code: SecStaticCode?, path: CFURL?
-			let attributes = [kSecGuestAttributePid as String: NSNumber(value: identity.process_id)] as CFDictionary
-			guard SecCodeCopyGuestWithAttributes(nil, attributes, [], &guest) == errSecSuccess, let guest,
-				OwnedRuntimePublisherSignature.currentLeaf(guest, role: .installer) == publisher?.leaf,
-				SecCodeCopyStaticCode(guest, [], &code) == errSecSuccess, let code,
-				let fields = OwnedRuntimePublisherSignature.information(code, role: .installer),
-				let actual = OwnedRuntimePublisherSignature.codeDirectoryHashes(fields), Set(actual) == hashes,
-				SecCodeCopyPath(code, [], &path) == errSecSuccess, let path else { return false }
-			let named = (path as URL).standardizedFileURL
+			guard let guest = system.report.guest(identity.process_id), let leaf = system.report.leaf(guest, .installer), leaf == publisher?.leaf,
+				let image = system.report.image(guest, .installer),
+				let actual = OwnedRuntimePublisherSignature.codeDirectoryHashes(image.fields), Set(actual) == hashes,
+				let named = system.report.surroundings.path(image.file)?.standardizedFileURL else { return false }
 			return (named == helper || named.path == executable) && inputsCurrent()
 		}
 		func makePipe() -> (OwnedVHDReportDescriptor, OwnedVHDReportDescriptor, OwnedVHDReportDescriptor)? {
@@ -221,7 +232,7 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 				return !cancelled && captureOK && receipt.error_code == 0 && receipt.status_valid && receipt.exit_status == 0
 					&& Self.acceptsPurposeReply(bytes, errors: errorBytes, status: receipt.exit_status) && inputsCurrent()
 			}
-			guard OwnedVirtualHIDDaemonReportClock.remains(began) else {
+			guard system.report.remains(began) else {
 				_ = ergopti_owned_program_cancel(owned); return false // Retained native owner remains explicit cleanup debt.
 			}
 			Thread.sleep(forTimeInterval: LauncherTimings.vhidReportQueryPoll.seconds)
@@ -334,16 +345,16 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 	}
 	func retired() -> Bool { lock.lock(); defer { lock.unlock() }; return closed }
 	/// Deliberate signed Main CLI request. The administrator prompt is never a resident startup side effect.
-	static func run(arguments: [String]) -> Int32 {
+	static func run(arguments: [String], in system: System = System()) -> Int32 {
 		guard handles(arguments: arguments), !Thread.isMainThread else { return 64 }
-		let owner = acquire(); _ = owner.start()
+		let owner = acquire(in: system); _ = owner.start()
 		while true {
 			switch owner.poll() {
 			case .pending: Thread.sleep(forTimeInterval: LauncherTimings.vhidReportMainPoll.seconds)
 			case .historical(let values):
 				let fields = [values.driverActivated, values.driverConnected, values.driverVersionMismatched, values.virtualHIDKeyboardReady, values.virtualHIDPointingReady]
 				let bytes = Data(("OWNED_VHD_DAEMON_REPORT|1|historical-observer-connection|" + fields.map { $0 ? "1" : "0" }.joined(separator: "|") + "|remote-cleanup-unobserved\n").utf8)
-				do { try FileHandle.standardOutput.write(contentsOf: bytes) } catch { return 75 }; return 0
+				do { try system.request.write(bytes) } catch { return 75 }; return 0
 			case .unavailable: return 77
 			case .cancelled: return 1
 			case .cleanupPending: return 75
@@ -357,7 +368,7 @@ extension OwnedVirtualHIDDaemonReportRequestChannel {
 
 	final class Main {
 		private static let rootsLock = NSLock(); private static var roots: [Main] = []
-		private let lock = NSRecursiveLock(), issuer: OwnedVirtualHIDDaemonReportMainOperation.Issuer
+		private let lock = NSRecursiveLock(), issuer: OwnedVirtualHIDDaemonReportMainOperation.Issuer, system: OwnedVHDReportSystem
 		private var descriptors: [OwnedVHDReportDescriptor] = [], directory: OwnedVHDReportDescriptor?, listener: OwnedVHDReportDescriptor?, stream: OwnedVHDReportDescriptor?, monitor: OwnedVHDReportDescriptor?
 		private var routeIdentity: stat?, directoryIdentity: stat?, directoryCreated = false, routeCreated = false
 		private(set) var path = ""
@@ -365,22 +376,22 @@ extension OwnedVirtualHIDDaemonReportRequestChannel {
 		private var directoryPath = "", nonce = Data(), incoming = Data(), framingStart: UInt64?
 		private var expected: OwnedVirtualHIDDaemonReportMainOperation.HelperExpectation?, born = ergopti_vhd_report_peer_identity(), peerCode: SecCode?
 		private var terminal: OwnedVHDReportWire.Frame?, exitStatus: Int32?, refused = false, closed = false, requested = false, withdrawn = false
-		private init(_ issuer: OwnedVirtualHIDDaemonReportMainOperation.Issuer) { self.issuer = issuer }
+		private init(_ issuer: OwnedVirtualHIDDaemonReportMainOperation.Issuer) { self.issuer = issuer; system = issuer.system }
 		static func acquire(from issuer: OwnedVirtualHIDDaemonReportMainOperation.Issuer) -> Main {
 			let owner = Main(issuer); rootsLock.lock(); roots.append(owner); rootsLock.unlock()
 			guard !Thread.isMainThread, issuer.current() else { owner.refused = true; return owner }
 			var random = [UInt8](repeating: 0, count: 32); arc4random_buf(&random, random.count); owner.nonce = Data(random)
 			guard random.contains(where: { $0 != 0 }) else { owner.refused = true; return owner }
-			owner.directoryPath = "/private/tmp/.ergopti-vhd-report-" + random.prefix(16).map { String(format: "%02x", $0) }.joined()
+			owner.directoryPath = owner.system.meetings + "/.ergopti-vhd-report-" + random.prefix(16).map { String(format: "%02x", $0) }.joined()
 			owner.path = owner.directoryPath + "/channel.sock"
-			guard let parent = owner.retain(open("/private/tmp", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) else { owner.refused = true; return owner }; owner.parent = parent
+			guard let parent = owner.retain(open(owner.system.meetings, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) else { owner.refused = true; return owner }; owner.parent = parent
 			guard mkdirat(parent.number, URL(fileURLWithPath: owner.directoryPath).lastPathComponent, 0o700) == 0 else { owner.refused = true; return owner }; owner.directoryCreated = true
 			var named = stat(); guard lstat(owner.directoryPath, &named) == 0 else { owner.refused = true; return owner }; owner.directoryIdentity = named
 			guard let directory = owner.retain(open(owner.directoryPath, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)),
 				let held = directory.identity, OwnedVHDReportDescriptor.same(named, held), held.st_uid == getuid(), held.st_mode & 0o7777 == 0o700 else { owner.refused = true; return owner }
 			owner.directory = directory
 			guard let listener = owner.retain(Darwin.socket(AF_UNIX, SOCK_STREAM, 0), socket: true) else { owner.refused = true; return owner }; owner.listener = listener
-			guard listener.retainSocketWitness(), configure(listener), var address = address(owner.path), owner.namespaceCurrent() else { owner.refused = true; return owner }
+			guard listener.retainSocketWitness(), configure(listener), var address = address(owner.path, in: owner.system.meetings), owner.namespaceCurrent() else { owner.refused = true; return owner }
 			let status = withUnsafePointer(to: &address) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.bind(listener.number, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) } }
 			guard status == 0 else { owner.refused = true; return owner }; owner.routeCreated = true
 			guard lstat(owner.path, &named) == 0 else { owner.refused = true; return owner }; owner.routeIdentity = named
@@ -406,17 +417,17 @@ extension OwnedVirtualHIDDaemonReportRequestChannel {
 			if raw >= 0 { stream = retain(raw, socket: true) }
 			guard listener.current(), namespaceCurrent() else { refused = true; return false }
 			if raw < 0 { if saved != EINTR && saved != EAGAIN && saved != EWOULDBLOCK { refused = true }; return false }
-			guard let stream, stream.retainSocketWitness(), configure(stream), ergopti_vhd_report_channel_peer(stream.number, &born) == 0, born.uid == 0 else { refused = true; return false }
-			let attrs = [kSecGuestAttributePid as String: NSNumber(value: born.pid)] as CFDictionary
-			guard SecCodeCopyGuestWithAttributes(nil, attrs, [], &peerCode) == errSecSuccess, pairCurrent() else { refused = true; return false }
+			guard let stream, stream.retainSocketWitness(), configure(stream), let peer = system.peer(stream.number), peer.uid == system.administrator else { refused = true; return false }
+			born = peer; peerCode = system.guest(peer.pid)
+			guard pairCurrent() else { refused = true; return false }
 			var error: Int32 = 0; let rawMonitor = ergopti_process_exit_monitor_open(born.pid, &error)
 			if rawMonitor >= 0 { monitor = retain(rawMonitor) }
 			guard error == 0, monitor?.current() == true, pairCurrent() else { refused = true; return false }; return true
 		}
 		private func pairCurrent() -> Bool {
 			guard !closed, !refused, namespaceCurrent(), issuer.current(), let stream, stream.current(), let peerCode, let expected,
-				expected.matches(peerCode, channel: self) else { return false }; var value = ergopti_vhd_report_peer_identity()
-			return ergopti_vhd_report_channel_peer(stream.number, &value) == 0 && value.pid == born.pid && value.uid == 0
+				expected.matches(peerCode, channel: self), let value = system.peer(stream.number) else { return false }
+			return value.pid == born.pid && value.uid == system.administrator
 				&& value.start_seconds == born.start_seconds && value.start_microseconds == born.start_microseconds && stream.current()
 		}
 		func sendRequest() -> Bool {

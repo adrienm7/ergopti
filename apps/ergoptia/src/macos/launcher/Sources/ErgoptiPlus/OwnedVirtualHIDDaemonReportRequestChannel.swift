@@ -29,6 +29,53 @@ enum OwnedVHDReportWire {
 	}
 }
 
+/// What the report asks the system besides its own files and sockets. The defaults are the launcher and its
+/// administrator helper on a real Mac.
+struct OwnedVHDReportSystem {
+	/// The vendor's daemon: where it listens and the files it was installed from.
+	struct Vendor {
+		var folder = "", endpoint = "/Library/Application Support/org.pqrs/tmp/rootonly/karabiner_virtual_hid_device_service.sock"
+		var executable = OwnedVirtualHIDDaemonReportReference.daemonExecutable
+		var information = OwnedVirtualHIDDaemonReportReference.daemon + "/Contents/Info.plist"
+		var entries = OwnedVirtualHIDDaemonReportReference.entries
+	}
+	var surroundings = OwnedRuntimePublisherIdentity.Surroundings(), vendor = Vendor()
+	var arguments: () -> [String] = { CommandLine.arguments }
+	/// Who owns the stage, the vendor's files and the helper's end of the connection.
+	var administrator: uid_t = 0
+	/// Every folder above the stage belongs to the administrator.
+	var protected = true
+	var installer: () -> OwnedRuntimePublisherIdentity? = { OwnedRuntimePublisherIdentity.currentStagedInstaller() }
+	var guest: (pid_t) -> SecCode? = { process in
+		var code: SecCode?
+		let attributes = [kSecGuestAttributePid as String: NSNumber(value: process)] as CFDictionary
+		return SecCodeCopyGuestWithAttributes(nil, attributes, [], &code) == errSecSuccess ? code : nil
+	}
+	var peer: (Int32) -> ergopti_vhd_report_peer_identity? = { descriptor in
+		var value = ergopti_vhd_report_peer_identity()
+		return ergopti_vhd_report_channel_peer(descriptor, &value) == 0 ? value : nil
+	}
+	/// The meeting place the launcher names to its helper, and the folder such places are made in.
+	var route: () -> String? = { ProcessInfo.processInfo.environment[OwnedVirtualHIDDaemonReportRequestChannel.environment] }
+	var meetings = "/private/tmp"
+	var clock: () -> UInt64? = { OwnedVirtualHIDDaemonReportClock.now() }
+	/// How long the helper waits for its own report.
+	var patience = DispatchTimeInterval.seconds(120)
+
+	func isAdministrator() -> Bool { surroundings.users() == (0, 0) }
+	func remains(_ start: UInt64) -> Bool { OwnedVirtualHIDDaemonReportClock.remains(start, now: clock()) }
+	func leaf(_ code: SecCode, _ role: OwnedRuntimePublisherSignature.Role) -> Data? {
+		OwnedRuntimePublisherSignature.currentLeaf(code, role: role, system: surroundings.system)
+	}
+	/// The program this code was started from, and its signing information in that role.
+	func image(_ code: SecCode, _ role: OwnedRuntimePublisherSignature.Role) -> (file: SecStaticCode, fields: [String: Any])? {
+		let (copied, observed) = surroundings.system.staticCode(code)
+		guard copied == errSecSuccess, let file = observed,
+			let fields = try? OwnedRuntimePublisherSignature.inspect(file, role: role, system: surroundings.system).get() else { return nil }
+		return (file, fields)
+	}
+}
+
 /// Each original FD is held before sampling. Socket witnesses outlive the original close cut.
 final class OwnedVHDReportDescriptor {
 	let number: Int32
@@ -80,14 +127,14 @@ final class OwnedVHDReportDescriptor {
 /// Dedicated report-only native rendezvous. B publication/Choice types never enter this file.
 enum OwnedVirtualHIDDaemonReportRequestChannel {
 	static let environment = "ERGOPTI_VHD_REPORT_ROUTE"
-	static func validRoute(_ path: String) -> Bool {
-		let prefix = "/private/tmp/.ergopti-vhd-report-", suffix = "/channel.sock"
+	static func validRoute(_ path: String, in meetings: String = "/private/tmp") -> Bool {
+		let prefix = meetings + "/.ergopti-vhd-report-", suffix = "/channel.sock"
 		guard path.hasPrefix(prefix), path.hasSuffix(suffix) else { return false }
 		let token = path.dropFirst(prefix.count).dropLast(suffix.count)
 		return token.count == 32 && token.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
 	}
-	static func address(_ route: String) -> sockaddr_un? {
-		guard validRoute(route) else { return nil }; var address = sockaddr_un()
+	static func address(_ route: String, in meetings: String = "/private/tmp") -> sockaddr_un? {
+		guard validRoute(route, in: meetings) else { return nil }; var address = sockaddr_un()
 		let bytes = Array(route.utf8) + [0]; guard bytes.count <= MemoryLayout.size(ofValue: address.sun_path) else { return nil }
 		address.sun_family = sa_family_t(AF_UNIX); address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
 		withUnsafeMutableBytes(of: &address.sun_path) { $0.copyBytes(from: bytes) }; return address
@@ -140,19 +187,19 @@ enum OwnedVirtualHIDDaemonReportRequestChannel {
 			func matches(_ request: Request) -> Bool { original === request.original && original.retired() }
 		}
 		private static let rootsLock = NSLock(); private static var roots: [Root] = []
-		private let lock = NSRecursiveLock()
+		private let lock = NSRecursiveLock(), system: OwnedVHDReportSystem
 		private var publisher: OwnedRuntimePublisherIdentity?, publisherAttempted = false
 		private var descriptors: [OwnedVHDReportDescriptor] = [], socket: OwnedVHDReportDescriptor?, directory: OwnedVHDReportDescriptor?
 		private var directoryPath = "", routePath = "", routeIdentity: stat?, born = ergopti_vhd_report_peer_identity(), peerCode: SecCode?
 		private var admitted = false, refused = false, closed = false, withdrawal = false, request: Request?
 		private var nonce: Data?, incoming = Data(), framingStart: UInt64?, requestWaitStart: UInt64?, terminalSent = false
-		private init() {}
-		static func acquire() -> Root {
-			let owner = Root(); rootsLock.lock(); roots.append(owner); rootsLock.unlock()
-			guard !Thread.isMainThread, getuid() == 0, geteuid() == 0, CommandLine.arguments.count == 2,
-				CommandLine.arguments[1] == "--virtual-hid-daemon-report-worker" else { owner.refused = true; return owner }
-			owner.publisherAttempted = true; owner.publisher = OwnedRuntimePublisherIdentity.currentStagedInstaller()
-			guard owner.publisher?.current() == true, let route = ProcessInfo.processInfo.environment[environment], validRoute(route) else { owner.refused = true; return owner }
+		private init(_ system: OwnedVHDReportSystem) { self.system = system }
+		static func acquire(in system: OwnedVHDReportSystem = OwnedVHDReportSystem()) -> Root {
+			let owner = Root(system), arguments = system.arguments(); rootsLock.lock(); roots.append(owner); rootsLock.unlock()
+			guard !Thread.isMainThread, system.isAdministrator(), arguments.count == 2,
+				arguments[1] == "--virtual-hid-daemon-report-worker" else { owner.refused = true; return owner }
+			owner.publisherAttempted = true; owner.publisher = system.installer()
+			guard owner.publisher?.current() == true, let route = system.route(), validRoute(route, in: system.meetings) else { owner.refused = true; return owner }
 			owner.routePath = route; owner.directoryPath = URL(fileURLWithPath: route).deletingLastPathComponent().path
 			guard let directory = owner.retain(open(owner.directoryPath, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)),
 				let directoryIdentity = directory.identity, directoryIdentity.st_uid != 0, directoryIdentity.st_mode & 0o7777 == 0o700 else { owner.refused = true; return owner }
@@ -162,24 +209,24 @@ enum OwnedVirtualHIDDaemonReportRequestChannel {
 			owner.routeIdentity = named
 			guard let socket = owner.retain(Darwin.socket(AF_UNIX, SOCK_STREAM, 0), socket: true) else { owner.refused = true; return owner }
 			owner.socket = socket
-			guard socket.retainSocketWitness(), configure(socket), var address = address(route), owner.namespaceCurrent(), socket.current() else { owner.refused = true; return owner }
+			guard socket.retainSocketWitness(), configure(socket), var address = address(route, in: system.meetings), owner.namespaceCurrent(), socket.current() else { owner.refused = true; return owner }
 			let status = withUnsafePointer(to: &address) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.connect(socket.number, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) } }, saved = errno
 			guard owner.namespaceCurrent(), socket.current(), status == 0 || saved == EINPROGRESS || saved == EAGAIN || saved == EWOULDBLOCK,
-				let start = OwnedVirtualHIDDaemonReportClock.now() else { owner.refused = true; return owner }
+				let start = system.clock() else { owner.refused = true; return owner }
 			if status != 0 {
 				var error: Int32 = EINPROGRESS
 				while error != 0 {
-					guard owner.namespaceCurrent(), socket.current(), OwnedVirtualHIDDaemonReportClock.remains(start) else { owner.refused = true; return owner }
+					guard owner.namespaceCurrent(), socket.current(), system.remains(start) else { owner.refused = true; return owner }
 					var item = pollfd(fd: socket.number, events: Int16(POLLOUT), revents: 0); _ = Darwin.poll(&item, 1, 20)
 					var size = socklen_t(MemoryLayout<Int32>.size)
 					guard socket.current(), owner.namespaceCurrent(), getsockopt(socket.number, SOL_SOCKET, SO_ERROR, &error, &size) == 0,
 						socket.current(), size == socklen_t(MemoryLayout<Int32>.size), error == 0 || error == EINPROGRESS else { owner.refused = true; return owner }
 				}
 			}
-			guard ergopti_vhd_report_channel_peer(socket.number, &owner.born) == 0, owner.born.uid == directoryIdentity.st_uid else { owner.refused = true; return owner }
-			let attrs = [kSecGuestAttributePid as String: NSNumber(value: owner.born.pid)] as CFDictionary
-			guard SecCodeCopyGuestWithAttributes(nil, attrs, [], &owner.peerCode) == errSecSuccess, owner.pairCurrent() else { owner.refused = true; return owner }
-			owner.requestWaitStart = OwnedVirtualHIDDaemonReportClock.now(); owner.admitted = true; return owner
+			guard let born = system.peer(socket.number), born.uid == directoryIdentity.st_uid else { owner.refused = true; return owner }
+			owner.born = born; owner.peerCode = system.guest(born.pid)
+			guard owner.pairCurrent() else { owner.refused = true; return owner }
+			owner.requestWaitStart = system.clock(); owner.admitted = true; return owner
 		}
 		private func retain(_ raw: Int32, socket: Bool = false) -> OwnedVHDReportDescriptor? {
 			guard raw >= 0 else { return nil }; let held = OwnedVHDReportDescriptor(raw, socket: socket); descriptors.append(held)
@@ -193,16 +240,15 @@ enum OwnedVirtualHIDDaemonReportRequestChannel {
 		}
 		private func pairCurrent() -> Bool {
 			guard !closed, !refused, publisher?.current() == true, namespaceCurrent(), let socket, socket.current(), let peerCode,
-				OwnedRuntimePublisherSignature.currentLeaf(peerCode, role: .launcher) == publisher?.leaf else { return false }
-			var value = ergopti_vhd_report_peer_identity()
-			return ergopti_vhd_report_channel_peer(socket.number, &value) == 0 && value.pid == born.pid && value.uid == born.uid
+				system.leaf(peerCode, .launcher) == publisher?.leaf, let value = system.peer(socket.number) else { return false }
+			return value.pid == born.pid && value.uid == born.uid
 				&& value.start_seconds == born.start_seconds && value.start_microseconds == born.start_microseconds && socket.current() && namespaceCurrent()
 		}
 		func current() -> Bool { lock.lock(); defer { lock.unlock() }; return admitted && pairCurrent() }
 		private func withdrawn() -> Bool { lock.lock(); defer { lock.unlock() }; return withdrawal }
 		func receiveRequest() -> Request? {
 			lock.lock(); defer { lock.unlock() }
-			if request == nil { guard let started = requestWaitStart, OwnedVirtualHIDDaemonReportClock.remains(started) else { refused = true; return nil } }
+			if request == nil { guard let started = requestWaitStart, system.remains(started) else { refused = true; return nil } }
 			guard current(), let socket, let data = read(fd: socket, buffer: &incoming, start: &framingStart, refused: &refused, current: { self.current() }) else { return nil }
 			guard let frame = OwnedVHDReportWire.decode(data, direction: 0, nonce: nonce) else { refused = true; return nil }
 			if request == nil { nonce = frame.nonce; request = Request(self) }

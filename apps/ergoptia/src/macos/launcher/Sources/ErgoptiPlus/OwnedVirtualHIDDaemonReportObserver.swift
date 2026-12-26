@@ -18,7 +18,6 @@ final class OwnedVirtualHIDDaemonReportObserver {
 	enum Observation { case historical(Historical), unavailable(Failure), cleanupPending(Failure) }
 	private static let rootsLock = NSLock()
 	private static var roots: [OwnedVirtualHIDDaemonReportObserver] = []
-	private static let endpoint = "/Library/Application Support/org.pqrs/tmp/rootonly/karabiner_virtual_hid_device_service.sock"
 	private let operation = NSRecursiveLock(), state = NSLock()
 	private var stopped = false, attempted = false, settled = false
 	private var failure: Failure?, firstErrno: Int32 = 0
@@ -28,20 +27,24 @@ final class OwnedVirtualHIDDaemonReportObserver {
 	private var socket: Descriptor?, witness: Descriptor?
 	private var endpointParent: Descriptor?, endpointStamp: stat?
 	private var born = ergopti_vhd_report_peer_identity(), peerAdmitted = false
-	private var daemonCode: SecCode?, daemonStatic: SecStaticCode?, daemonRequirement: SecRequirement?
+	private var daemonCode: SecCode?, daemonRequirement: String?
 	private var outcome: Observation?
-	private init() {}
+	private let system: OwnedVHDReportSystem, endpoint: String, endpointName: String
+	private init(_ system: OwnedVHDReportSystem) {
+		self.system = system; endpoint = system.vendor.endpoint
+		endpointName = URL(fileURLWithPath: endpoint).lastPathComponent
+	}
 
 	/// Admission uses the real executing staged installer; arguments and Root UID alone cannot authorize a report.
-	static func acquire() -> OwnedVirtualHIDDaemonReportObserver {
-		let owner = OwnedVirtualHIDDaemonReportObserver()
+	static func acquire(in system: OwnedVHDReportSystem = OwnedVHDReportSystem()) -> OwnedVirtualHIDDaemonReportObserver {
+		let owner = OwnedVirtualHIDDaemonReportObserver(system), arguments = system.arguments()
 		rootsLock.lock(); roots.append(owner); rootsLock.unlock()
-		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0,
-			CommandLine.arguments.count == 2, CommandLine.arguments[1] == "--virtual-hid-daemon-report-worker",
-			let start = OwnedVirtualHIDDaemonReportClock.now() else { owner.fail(.authority); return owner }
+		guard !Thread.isMainThread, system.isAdministrator(),
+			arguments.count == 2, arguments[1] == "--virtual-hid-daemon-report-worker",
+			let start = system.clock() else { owner.fail(.authority); return owner }
 		owner.start = start
 		owner.publisherAttempted = true
-		owner.publisher = OwnedRuntimePublisherIdentity.currentStagedInstaller()
+		owner.publisher = system.installer()
 		guard owner.publisher?.current() == true, owner.withinBudget() else { owner.fail(.authority); return owner }
 		return owner
 	}
@@ -53,11 +56,11 @@ final class OwnedVirtualHIDDaemonReportObserver {
 		if firstErrno == 0 && error != 0 { firstErrno = error }
 	}
 	private func withinBudget() -> Bool {
-		guard let start, OwnedVirtualHIDDaemonReportClock.remains(start) else { fail(.deadline); return false }
+		guard let start, system.remains(start) else { fail(.deadline); return false }
 		return true
 	}
 	private func authorityCurrent() -> Bool {
-		guard !Thread.isMainThread, !isStopped(), getuid() == 0, geteuid() == 0,
+		guard !Thread.isMainThread, !isStopped(), system.isAdministrator(),
 			publisher?.current() == true, withinBudget() else {
 			fail(isStopped() ? .stopped : .authority); return false
 		}
@@ -108,7 +111,7 @@ final class OwnedVirtualHIDDaemonReportObserver {
 	private func pinParent(of path: String) -> Descriptor? {
 		let pieces = path.split(separator: "/").map(String.init)
 		guard path.hasPrefix("/"), !pieces.isEmpty, pieces.allSatisfy({ $0 != "." && $0 != ".." }), authorityCurrent(),
-			let root = retain(Darwin.open("/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) else { return nil }
+			let root = retain(Darwin.open(system.vendor.folder + "/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) else { return nil }
 		guard protected(root.stamp, directory: true) else { fail(.endpoint); return nil }
 		var parent = root
 		for piece in pieces.dropLast() {
@@ -124,7 +127,7 @@ final class OwnedVirtualHIDDaemonReportObserver {
 		return parent
 	}
 	private func protected(_ value: stat?, directory: Bool) -> Bool {
-		guard let value, value.st_uid == 0, value.st_mode & 0o022 == 0 else { return false }
+		guard let value, value.st_uid == system.administrator, value.st_mode & 0o022 == 0 else { return false }
 		return value.st_mode & mode_t(S_IFMT) == mode_t(directory ? S_IFDIR : S_IFREG)
 	}
 	private func pinFixedFile(_ path: String) -> Descriptor? {
@@ -136,7 +139,7 @@ final class OwnedVirtualHIDDaemonReportObserver {
 		return baseCurrent() ? file : nil
 	}
 	private func verifyFixedFile(_ path: String) -> Bool {
-		guard let entry = OwnedVirtualHIDDaemonReportReference.entries[String(path.dropFirst())], !entry.directory,
+		guard let entry = system.vendor.entries[String(path.dropFirst())], !entry.directory,
 			let file = pinFixedFile(path), file.stamp?.st_size == off_t(entry.bytes) else { fail(.signature); return false }
 		var digest = SHA256(), offset: off_t = 0
 		var bytes = [UInt8](repeating: 0, count: 64 * 1024)
@@ -153,15 +156,15 @@ final class OwnedVirtualHIDDaemonReportObserver {
 		return baseCurrent()
 	}
 	private func prepare() -> Bool {
-		guard let parent = pinParent(of: Self.endpoint), baseCurrent() else { return false }
+		guard let parent = pinParent(of: endpoint), baseCurrent() else { return false }
 		endpointParent = parent
 		var named = stat()
-		let endpointStatus = fstatat(parent.number, "karabiner_virtual_hid_device_service.sock", &named, AT_SYMLINK_NOFOLLOW), saved = errno
-		guard endpointStatus == 0, named.st_uid == 0, named.st_mode & mode_t(S_IFMT) == mode_t(S_IFSOCK), named.st_mode & 0o022 == 0,
+		let endpointStatus = fstatat(parent.number, endpointName, &named, AT_SYMLINK_NOFOLLOW), saved = errno
+		guard endpointStatus == 0, named.st_uid == system.administrator, named.st_mode & mode_t(S_IFMT) == mode_t(S_IFSOCK), named.st_mode & 0o022 == 0,
 			baseCurrent() else { fail(.endpoint, saved); return false }
 		endpointStamp = named
-		guard verifyFixedFile(OwnedVirtualHIDDaemonReportReference.daemonExecutable),
-			verifyFixedFile(OwnedVirtualHIDDaemonReportReference.daemon + "/Contents/Info.plist"), baseCurrent() else { return false }
+		guard verifyFixedFile(system.vendor.executable),
+			verifyFixedFile(system.vendor.information), baseCurrent() else { return false }
 		guard let held = retain(Darwin.socket(AF_UNIX, SOCK_STREAM, 0), socket: true) else { return false }
 		socket = held
 		guard baseCurrent(), held.current() else { return false }
@@ -171,7 +174,7 @@ final class OwnedVirtualHIDDaemonReportObserver {
 		guard held.sameSocket(witness), baseCurrent() else { fail(.identity); return false }
 		guard configure(held) else { return false }
 		var address = sockaddr_un(); address.sun_family = sa_family_t(AF_UNIX)
-		let name = Array(Self.endpoint.utf8) + [0]
+		let name = Array((system.vendor.folder + endpoint).utf8) + [0]
 		guard name.count <= MemoryLayout.size(ofValue: address.sun_path) else { fail(.endpoint); return false }
 		withUnsafeMutableBytes(of: &address.sun_path) { $0.copyBytes(from: name) }
 		address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
@@ -193,24 +196,22 @@ final class OwnedVirtualHIDDaemonReportObserver {
 				fail(.transport, checked == 0 ? pending : saved); return false
 			}
 		}
-		guard ergopti_vhd_report_channel_peer(held.number, &born) == 0, born.uid == 0,
+		guard let peer = system.peer(held.number), peer.uid == system.administrator,
 			baseCurrent(), socketCurrent() else { fail(.identity); return false }
-		let attributes = [kSecGuestAttributePid as String: NSNumber(value: born.pid)] as CFDictionary
-		guard SecCodeCopyGuestWithAttributes(nil, attributes, [], &daemonCode) == errSecSuccess, let daemonCode,
-			SecCodeCopyStaticCode(daemonCode, [], &daemonStatic) == errSecSuccess, let daemonStatic else {
-			fail(.signature); return false
-		}
+		born = peer
+		return admitDaemon()
+	}
+	/// The vendor's own signature on the running daemon, then its exact image for every later check.
+	private func admitDaemon() -> Bool {
+		let answers = system.surroundings.system
+		guard let code = system.guest(born.pid), case (errSecSuccess, let image?) = answers.staticCode(code) else { fail(.signature); return false }
 		let fixed = "anchor apple generic and identifier \"org.pqrs.Karabiner-VirtualHIDDevice-Daemon\" and certificate leaf[subject.OU] = \"G43BCU2T37\""
-		var trusted: SecRequirement?, information: CFDictionary?
-		guard SecRequirementCreateWithString(fixed as CFString, [], &trusted) == errSecSuccess, let trusted,
-			SecStaticCodeCheckValidity(daemonStatic, OwnedRuntimePublisherSignature.strict, trusted) == errSecSuccess,
-			SecCodeCopySigningInformation(daemonStatic, SecCSFlags(rawValue: kSecCSSigningInformation), &information) == errSecSuccess,
-			let fields = information as? [String: Any], let main = fields[kSecCodeInfoMainExecutable as String] as? URL,
-			main.standardizedFileURL.path == OwnedVirtualHIDDaemonReportReference.daemonExecutable,
+		guard answers.file(image, fixed) == errSecSuccess, case (errSecSuccess, let fields?) = answers.information(image),
+			let main = fields[kSecCodeInfoMainExecutable as String] as? URL, main.standardizedFileURL.path == system.vendor.executable,
 			let cms = fields[kSecCodeInfoCMS as String] as? Data, !cms.isEmpty,
 			let hash = fields[kSecCodeInfoUnique as String] as? Data, hash.count == 20 else { fail(.signature); return false }
-		let exact = fixed + " and cdhash H\"" + hash.map({ String(format: "%02x", $0) }).joined() + "\""
-		guard SecRequirementCreateWithString(exact as CFString, [], &daemonRequirement) == errSecSuccess else { fail(.signature); return false }
+		daemonCode = code
+		daemonRequirement = fixed + " and cdhash H\"" + hash.map({ String(format: "%02x", $0) }).joined() + "\""
 		peerAdmitted = true
 		return nativeCurrent()
 	}
@@ -232,7 +233,7 @@ final class OwnedVirtualHIDDaemonReportObserver {
 		}
 		if let parent = endpointParent, let expected = endpointStamp {
 			var named = stat()
-			guard parent.current(), fstatat(parent.number, "karabiner_virtual_hid_device_service.sock", &named, AT_SYMLINK_NOFOLLOW) == 0,
+			guard parent.current(), fstatat(parent.number, endpointName, &named, AT_SYMLINK_NOFOLLOW) == 0,
 				Descriptor.same(expected, named), parent.current() else { fail(.endpoint); return false }
 		}
 		return true
@@ -245,11 +246,10 @@ final class OwnedVirtualHIDDaemonReportObserver {
 	}
 	private func nativeCurrent() -> Bool {
 		guard baseCurrent(), socketCurrent(), peerAdmitted, let socket, let daemonCode, let daemonRequirement else { return false }
-		var observed = ergopti_vhd_report_peer_identity()
-		guard ergopti_vhd_report_channel_peer(socket.number, &observed) == 0,
+		guard let observed = system.peer(socket.number),
 			observed.pid == born.pid, observed.uid == born.uid, observed.start_seconds == born.start_seconds,
 			observed.start_microseconds == born.start_microseconds,
-			SecCodeCheckValidity(daemonCode, SecCSFlags(rawValue: kSecCSStrictValidate), daemonRequirement) == errSecSuccess,
+			system.surroundings.system.running(daemonCode, daemonRequirement) == errSecSuccess,
 			baseCurrent(), socketCurrent() else { fail(.identity); return false }
 		return true
 	}
@@ -316,7 +316,7 @@ final class OwnedVirtualHIDDaemonReportObserver {
 			else { complete = !publisherAttempted }
 		}
 		if complete {
-			daemonCode = nil; daemonStatic = nil; daemonRequirement = nil
+			daemonCode = nil; daemonRequirement = nil
 			settled = true
 			Self.rootsLock.lock(); Self.roots.removeAll { $0 === self }; Self.rootsLock.unlock()
 		}

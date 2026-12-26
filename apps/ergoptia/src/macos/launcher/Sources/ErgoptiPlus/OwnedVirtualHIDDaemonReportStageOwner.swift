@@ -19,27 +19,28 @@ final class OwnedVirtualHIDDaemonReportStageOwner {
 		var removed = false
 	}
 	private static let rootsLock = NSLock(); private static var roots: [OwnedVirtualHIDDaemonReportStageOwner] = []
-	private let lock = NSRecursiveLock(), request: OwnedVirtualHIDDaemonReportRequestChannel.Root.Request, creator = getpid()
+	private let lock = NSRecursiveLock(), request: OwnedVirtualHIDDaemonReportRequestChannel.Root.Request, creator = getpid(), system: OwnedVHDReportSystem
 	private var publisher: OwnedRuntimePublisherIdentity?, publisherAttempted = false, publisherClosed = false
 	private var parentTree: OwnedRuntimeInstallTree?, snapshot: OwnedRuntimeInstallTree?, treeAttempted = false
 	private var imageWitness: OwnedVHDReportDescriptor?
 	private var parent: OwnedVHDReportDescriptor?, nodes: [Node] = [], stage: URL?, sourceCode: SecCode?, birth = ergopti_owned_program_observation(), leaf: Data?
 	private var image = ergopti_vhd_report_self_image(), imageAdmitted = false
 	private var complete = false, failed = false, closed = false, started = false, bytesSeen = 0
-	private init(_ request: OwnedVirtualHIDDaemonReportRequestChannel.Root.Request) { self.request = request }
-	static func capture(from request: OwnedVirtualHIDDaemonReportRequestChannel.Root.Request) -> OwnedVirtualHIDDaemonReportStageOwner {
-		let owner = OwnedVirtualHIDDaemonReportStageOwner(request); rootsLock.lock(); roots.append(owner); rootsLock.unlock()
-		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0, request.stageCaptureCurrent(), CommandLine.arguments.count == 2,
-			CommandLine.arguments[1] == "--virtual-hid-daemon-report-worker" else { owner.failed = true; return owner }
-		owner.publisherAttempted = true; owner.publisher = OwnedRuntimePublisherIdentity.currentStagedInstaller()
+	private init(_ request: OwnedVirtualHIDDaemonReportRequestChannel.Root.Request, _ system: OwnedVHDReportSystem) { self.request = request; self.system = system }
+	static func capture(from request: OwnedVirtualHIDDaemonReportRequestChannel.Root.Request,
+		in system: OwnedVHDReportSystem = OwnedVHDReportSystem()) -> OwnedVirtualHIDDaemonReportStageOwner {
+		let owner = OwnedVirtualHIDDaemonReportStageOwner(request, system), arguments = system.arguments(); rootsLock.lock(); roots.append(owner); rootsLock.unlock()
+		guard !Thread.isMainThread, system.isAdministrator(), request.stageCaptureCurrent(), arguments.count == 2,
+			arguments[1] == "--virtual-hid-daemon-report-worker" else { owner.failed = true; return owner }
+		owner.publisherAttempted = true; owner.publisher = system.installer()
 		owner.birth = ergopti_owned_program_observe(owner.creator)
-		guard owner.publisher?.current() == true, SecCodeCopySelf([], &owner.sourceCode) == errSecSuccess else { owner.failed = true; return owner }
-		owner.leaf = owner.publisher?.leaf
-		let stage = Bundle.main.bundleURL.standardizedFileURL.deletingLastPathComponent(); owner.stage = stage
+		guard owner.publisher?.current() == true, case (errSecSuccess, let code?) = system.surroundings.principal() else { owner.failed = true; return owner }
+		owner.sourceCode = code; owner.leaf = owner.publisher?.leaf
+		let stage = system.surroundings.bundle().deletingLastPathComponent(); owner.stage = stage
 		owner.treeAttempted = true
 		do {
-			owner.parentTree = try OwnedRuntimeInstallTree(root: stage.deletingLastPathComponent(), protected: true, includeChildren: false)
-			owner.snapshot = try OwnedRuntimeInstallTree(root: stage, protected: true)
+			owner.parentTree = try OwnedRuntimeInstallTree(root: stage.deletingLastPathComponent(), protected: system.protected, includeChildren: false)
+			owner.snapshot = try OwnedRuntimeInstallTree(root: stage, protected: system.protected)
 			guard let parentTree = owner.parentTree, let snapshot = owner.snapshot else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			let raw = try parentTree.duplicateRootDescriptor(); let parent = OwnedVHDReportDescriptor(raw); owner.parent = parent
 			guard parent.capture(), try FileManager.default.contentsOfDirectory(atPath: stage.path).sorted() == ["Helper.app"] else { throw OwnedRuntimeInstallFailure.traced(.source) }
@@ -52,17 +53,16 @@ final class OwnedVirtualHIDDaemonReportStageOwner {
 	/// Capture status is descriptive. It never grants report, install or driver permission.
 	func captured() -> Bool { lock.lock(); defer { lock.unlock() }; return complete && !failed && !closed && nativeCurrent() }
 	private func admitImage() -> Bool {
-		guard let sourceCode, publisher?.current() == true, imageWitness?.current() == true else { return false }; var code: SecStaticCode?
-		guard SecCodeCopyStaticCode(sourceCode, [], &code) == errSecSuccess, let code,
-			let info = OwnedRuntimePublisherSignature.information(code, role: .installer), let hashes = OwnedRuntimePublisherSignature.codeDirectoryHashes(info),
+		guard let sourceCode, publisher?.current() == true, imageWitness?.current() == true else { return false }
+		guard let info = system.image(sourceCode, .installer)?.fields, let hashes = OwnedRuntimePublisherSignature.codeDirectoryHashes(info),
 			ergopti_vhd_report_self_image_capture(&image) == 0 else { return false }
 		let actual = withUnsafeBytes(of: &image.cdhash) { Data($0) }
 		guard hashes.contains(where: { Data($0.prefix(20)) == actual }), image.pid == creator, image.seconds == birth.start_seconds, image.microseconds == birth.start_microseconds else { return false }
 		imageAdmitted = true; return true
 	}
 	private func nativeCurrent() -> Bool {
-		guard creator == getpid(), getuid() == 0, geteuid() == 0, let sourceCode, let leaf,
-			(started ? imageAdmitted && imageWitness?.current() == true && ergopti_vhd_report_self_image_matches(&image) == 0 : OwnedRuntimePublisherSignature.currentLeaf(sourceCode, role: .installer) == leaf) else { return false }
+		guard creator == getpid(), system.isAdministrator(), let sourceCode, let leaf,
+			(started ? imageAdmitted && imageWitness?.current() == true && ergopti_vhd_report_self_image_matches(&image) == 0 : system.leaf(sourceCode, .installer) == leaf) else { return false }
 		let now = ergopti_owned_program_observe(creator)
 		return now.error_code == 0 && !now.nonlive && now.process_id == creator && birth.error_code == 0 && !birth.nonlive && birth.process_id == creator
 			&& now.start_seconds == birth.start_seconds && now.start_microseconds == birth.start_microseconds
@@ -73,7 +73,7 @@ final class OwnedVirtualHIDDaemonReportStageOwner {
 			&& value.st_ctimespec.tv_sec == original.st_ctimespec.tv_sec && value.st_ctimespec.tv_nsec == original.st_ctimespec.tv_nsec)
 	}
 	private func protected(_ fd: OwnedVHDReportDescriptor, _ value: stat) -> Bool {
-		guard fd.current(), value.st_uid == 0, value.st_mode & 0o6022 == 0 else { return false }
+		guard fd.current(), value.st_uid == system.administrator, value.st_mode & 0o6022 == 0 else { return false }
 		errno = 0
 		guard let acl = acl_get_fd_np(fd.number, ACL_TYPE_EXTENDED) else { return errno == ENOENT && fd.current() } // Libc answers NULL/ENOENT for a file without an extended ACL (filesec_get_property): that is the empty ACL, not a refusal.
 		defer { acl_free(UnsafeMutableRawPointer(acl)) }; var entry: acl_entry_t?; errno = 0
