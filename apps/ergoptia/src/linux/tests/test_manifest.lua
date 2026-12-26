@@ -947,6 +947,7 @@ local MODULES = {
 	"tests.unit.gestures.engine.actions.test_desktop_navigation_actions",
 	"tests.unit.gestures.engine.actions.test_desktop_navigation_vectors",
 	"tests.unit.gestures.adapters.actions.test_workspace_switcher",
+	"tests.unit.gestures.adapters.actions.test_workspace_switcher_answers",
 	"tests.unit.gestures.engine.actions.test_file_selection_vectors",
 	"tests.unit.gestures.engine.actions.test_open_app_action",
 	"tests.unit.gestures.engine.actions.test_menu_command_action",
