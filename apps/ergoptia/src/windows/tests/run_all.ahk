@@ -1137,6 +1137,7 @@ _LLM_Deps_State := "ready"
 #Include unit/core/process/test_lifecycle_handles.ahk
 #Include unit/core/process/test_native_diagnostic.ahk
 #Include unit/core/process/test_lifecycle_requests.ahk
+#Include unit/core/process/test_lifecycle_limits.ahk
 #Include unit/core/process/test_uia_probe_requests.ahk
 #Include unit/core/process/test_uia_probe_caret.ahk
 #Include unit/core/process/test_uia_probe_follow.ahk

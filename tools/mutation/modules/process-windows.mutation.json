@@ -145,13 +145,6 @@
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
 			"source": "Path := Buffer(65536, 0)",
-			"original": "65536",
-			"replacement": "65537",
-			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
-			"source": "Path := Buffer(65536, 0)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
@@ -271,13 +264,6 @@
 			"replacement": "\"\"",
 			"occurrence": 2,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
-			"source": "this.Debts.Push(Map(\"kind\", \"file\", \"handle\", Probe))",
-			"original": "\"file\"",
-			"replacement": "\"\"",
-			"reason": "every kind but a folder search is closed as a file: tried with a file that closes and one that does not"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",

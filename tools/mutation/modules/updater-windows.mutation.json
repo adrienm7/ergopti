@@ -624,6 +624,14 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "Publish(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -2020,6 +2028,13 @@
 			"replacement": "\"\"",
 			"occurrence": 37,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "global _ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no failure is any value that is not an object: tried by asking for an action before any install"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/release_install.ahk",
