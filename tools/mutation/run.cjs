@@ -28,6 +28,8 @@
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
  *       [--quick] (AutoHotkey lane: leave out the tests that only load beside a mutant)
+ *       [--mutant-budget=<seconds>] (AutoHotkey lane: a mutant still alive after this
+ *       time of tests is not judged further; the summary counts those by file)
  *       [--check-equivalents] (judge the listed equivalents too)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
@@ -52,7 +54,7 @@ const {
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
-const { DEAD, pending } = require('./verdicts.cjs');
+const { cappedByFile, DEAD, pending } = require('./verdicts.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
@@ -81,7 +83,7 @@ function parseArguments(argv) {
 		if (!argument.startsWith('--') && !options.config) options.config = argument;
 		else if (['--file', '--report'].includes(name) && value) options[name.slice(2)] = value;
 		else if (
-			['--sample', '--workers', '--budget', '--check-ceiling'].includes(name) &&
+			['--sample', '--workers', '--budget', '--mutant-budget', '--check-ceiling'].includes(name) &&
 			/^[1-9]\d*$/.test(value)
 		)
 			options[name.slice(2)] = Number(value);
@@ -175,11 +177,11 @@ async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
-	const record = (job, state) => {
+	const record = (job, state, left) => {
 		const { mutant, id, tests } = job;
 		if (state === 'survived') return;
 		settled.add(job);
-		Object.assign(mutant, { state, tests });
+		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED });
 		if (state === 'killed')
 			cache.judged(
 				id,
@@ -211,8 +213,8 @@ async function runLane(name, lane, mutants, context) {
 		if (deadline && Date.now() > deadline) mutant.state = mutant.state || 'not run';
 		else if (!job.loads) mutant.state = 'invalid';
 		else {
-			const { state, tests, left } = await judge(lane, job, worker, roots[worker]);
-			Object.assign(mutant, { state, tests, left });
+			const { state, tests, left, capped } = await judge(lane, job, worker, roots[worker]);
+			Object.assign(mutant, { state, tests, left, capped });
 			// The other tests can still kill what a quick look let live.
 			if (state !== UNJUDGED && (!quick || state !== 'survived'))
 				cache.judged(
@@ -291,6 +293,7 @@ function report(mutants, total, stale, options) {
 			`${JSON.stringify(states)}${left ? `; ${left} left out` : ''}`
 	);
 	printDoubts(alive, unchecked);
+	cappedByFile(unjudged).forEach((line) => console.log(line));
 	if (options.report) {
 		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
@@ -317,6 +320,7 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 		cache,
 		each,
 		quick: options.quick,
+		budget: (options['mutant-budget'] || 0) * 1000,
 		mutated: [...new Set(chosen.map(({ file }) => file))],
 		ceiling: options['check-ceiling'],
 		// What a check executes is the same whichever configuration asks.
