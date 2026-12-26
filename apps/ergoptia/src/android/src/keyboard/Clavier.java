@@ -176,6 +176,7 @@ public class Clavier
 		super.onStartInput(a, restarting);
 		String from = app;
 		app = a.packageName == null ? "" : a.packageName;
+		read = seen = null;
 		SharedPreferences p = Store.prefs(this);
 		if (!app.equals(from)) {
 			dirty |= PerApp.set(p, from) || PerApp.set(p, app);
@@ -269,24 +270,33 @@ public class Clavier
 	public void onUpdateSelection(int os, int oe, int s, int e, int cs, int ce) {
 		super.onUpdateSelection(os, oe, s, e, cs, ce);
 		chosen = s != e;
-		if (view != null && isInputViewShown()) {
-			auto();
-			tips();
-			view.invalidate();
-		}
+		read = null;
+		if (view == null || !isInputViewShown()) return;
+		// What the keys wrote comes back here: the bar already answers this very text.
+		if (seen != null && seen.equals(before())) return;
+		auto();
+		tips();
+		view.invalidate();
 	}
 
 	// ----- Text -----
 
-	/** Where the keys write: the application, or the page over them. */
+	/** Where the keys write: the application, or the page over them. Whoever asks for it may write. */
 	@Override
 	public InputConnection getCurrentInputConnection() {
+		read = null;
+		return connection();
+	}
+
+	/** The same, for a question that changes nothing. */
+	private InputConnection connection() {
 		return typing == null ? field() : typing;
 	}
 
 	/** Lets the keys write in `s`, with no page above them; null gives them back to the application. */
 	void aside(PageInput s) {
 		typing = s;
+		read = null;
 	}
 
 	boolean writes(PageInput s) {
@@ -313,11 +323,21 @@ public class Clavier
 		return super.getCurrentInputConnection();
 	}
 
+	/**
+	 * The line before the cursor, kept while nothing can have changed it: each question waits for the process of the
+	 * application, and one key used to ask the same one ten times. Null when it must be asked again.
+	 */
+	private String read;
+	/** The line the bar was made for, or null when the bar holds something else than an answer to it. */
+	private String seen;
+
 	private String before() {
-		InputConnection c = getCurrentInputConnection();
+		if (read != null) return read;
+		InputConnection c = connection();
 		CharSequence s = c == null ? null : c.getTextBeforeCursor(80, 0);
 		String t = s == null ? "" : s.toString();
-		return t.substring(t.lastIndexOf('\n') + 1);
+		read = t.substring(t.lastIndexOf('\n') + 1);
+		return read;
 	}
 
 	/** What Undo goes back to; see `remember(int)`. */
@@ -325,7 +345,7 @@ public class Clavier
 
 	/** Keeps the text as it is now, before a change of this kind. */
 	private void remember(int kind) {
-		InputConnection c = getCurrentInputConnection();
+		InputConnection c = connection();
 		if (c != null && !secret) history.before(c, kind, SystemClock.uptimeMillis());
 	}
 
@@ -731,6 +751,13 @@ public class Clavier
 
 	/** The bar: what the voice says, a fresh screenshot or copied text, the hotstrings, then the words. */
 	private void tips() {
+		seen = null;
+		offer();
+		// The next key asks again: the application may have changed its text meanwhile.
+		read = null;
+	}
+
+	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
 		view.ready(!secret && typing == null && hot.match(before(), Hotstrings.MAGIC) != null);
@@ -777,7 +804,8 @@ public class Clavier
 		);
 		final String w = current();
 		token = w;
-		view.likely.putAll(words.next(before()));
+		seen = before();
+		view.likely.putAll(words.next(seen));
 		final String copied = clips.fresh();
 		if (w.isEmpty() && copied != null) l.add(
 			new Tip(Icons.CLIPS, Clips.brief(copied), null) {
@@ -1398,7 +1426,7 @@ public class Clavier
 	private void auto() {
 		// A Shift the user pressed waits for its letter, wherever the cursor goes.
 		if (view.shift == 2 || view.held() || view.dead != null || view.kept()) return;
-		InputConnection c = getCurrentInputConnection();
+		InputConnection c = connection();
 		EditorInfo a = getCurrentInputEditorInfo();
 		boolean up =
 			c != null &&

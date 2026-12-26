@@ -323,6 +323,32 @@ public class Bench {
 		print();
 	}
 
+	/** The bar answers the text of the application, even when the application changed it by itself. */
+	@Test
+	public void followsTheApplication() throws Exception {
+		create();
+		show(" (new view)");
+		words();
+		view = (KeyboardView) frame.getChildAt(1);
+		service.value("b");
+		service.value("o");
+		told();
+		String own = labels();
+		if (own.isEmpty()) throw new AssertionError("nothing is offered for « bo »");
+		service.text.text.replace(0, service.text.text.length(), "merc");
+		told();
+		if (!labels().contains("merci")) throw new AssertionError("still offered after « merc »: " + labels());
+		service.text.text.replace(0, service.text.text.length(), "bo");
+		service.value("n");
+		if (!labels().contains("bon")) throw new AssertionError("offered after « bon »: " + labels());
+	}
+
+	private String labels() {
+		StringBuilder all = new StringBuilder();
+		for (Tip t : view.tips) all.append(t.label).append(' ');
+		return all.toString();
+	}
+
 	/** What stays in memory for the words and for the hotstrings. */
 	private void memory() throws Exception {
 		Learned learned = new Learned(service);
