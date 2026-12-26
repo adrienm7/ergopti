@@ -2,6 +2,37 @@
 
 Linux shortcuts and the shared shortcut rules. Branch `mutation/shortcuts-lua`. Tests: linux; common files in both Lua lanes. Rules: [README.md](README.md).
 
+## State on 26 December, 23:15 UTC
+
+Branch `mutation/shortcuts-lua-tests` (the branch name below is the older one).
+
+- **Tests written and committed, not yet measured:** every file of
+  `common/engine/sequences/` and `common/engine/keep_awake/`; Linux
+  `sequences.lua`, `keep_awake.lua`, `scope.lua`, `script_chords.lua`,
+  `personal_shortcuts.lua`, `timed_pause_owner.lua`, `sequences_start.lua`.
+- **Under way:** `manager.lua`, `keyboard_shortcuts.lua`, `tap_keys.lua`,
+  `accented_shortcuts.lua`, `star_key_source.lua`, `config_load.lua`, the files
+  directly in `common/engine/`.
+- **No file is finished:** none has a full run taken after its tests. The only
+  full report is `linux/sequences.lua` before its tests: 70.48 % (148 of 210).
+- **Fixed here, each with a test seen red:** a lone modifier tap ignored after a
+  pause (`55741b5c`, Linux); keep-awake left off after a second pause during the
+  cleanup of the first (`5864ad59`, Linux); a sequence scoped to one application
+  never firing when a longer one of another application shares its prefix
+  (`4cdb8512`, both Lua drivers).
+- **Under way:** a keep-awake image target whose halved picture is uniform is
+  never found (`auto_click_matcher.lua`; the Windows twin looks alike).
+- **For other lots, by reading:** the modifier tap on macOS
+  (`engine/sequences.lua`) and Windows (`sequences/runtime.ahk`); the scoped
+  sequence in Windows `sequences/engine.ahk` and in the page script
+  `_shared/ui/shortcut_sequences_engine.js`.
+- **Linux tests** are listed by hand-off script in
+  `apps/ergoptia/src/linux/tests/manifests/shortcuts_contracts.lua`: add each new
+  one there.
+- **Measure** one file (about 5 mutants a second on four free cores, several
+  hours for the lot):
+  `node tools/mutation/run.cjs tools/mutation/modules/shortcuts-lua.mutation.json --file=packages/features/shortcuts/src/<file> --report=<outside the checkout>/<name>.json`
+
 ## Work to do
 
 Sources are in `packages/features/shortcuts/src/`. The drivers load mounted
