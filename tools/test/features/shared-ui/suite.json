@@ -1553,6 +1553,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-rockettypist.cjs"],
 			"repro": "npm run test:mutation-import-adapters-a-rockettypist"
+		},
+		{
+			"id": "mutation-remap-keys",
+			"ordinal": 1236,
+			"name": "Each remap tool key name is read as the same application key.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-remap-keys.cjs"],
+			"repro": "npm run test:mutation-remap-keys"
 		}
 	]
 }
