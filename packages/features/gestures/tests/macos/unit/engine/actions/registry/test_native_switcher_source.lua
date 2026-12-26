@@ -100,7 +100,9 @@ helpers.describe("the native switcher's proof", function()
 		eq(verdicts(request(desk, StepValue.BINDING)), { true, true })
 		eq(desk.captures, {})
 	end)
+end)
 
+helpers.describe("the end of the native switcher's proof", function()
 	Registry.it("ends when the slot is given another action", function(open)
 		for binding in pairs(OWNERS) do
 			local desk = open_desk(open)
