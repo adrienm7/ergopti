@@ -44,7 +44,7 @@ téléchargement : il réécrit un dossier de textes avec les raccourcis d’Erg
 
 ## Données
 
-<!-- translates: b3096cb3278d -->
+<!-- translates: f56b7bd75d0d -->
 
 - `catalog/languages/<language>/original/` : les textes d’une langue (`french`,
   `english`, `german`, `spanish`, `italian`).
@@ -59,8 +59,8 @@ téléchargement : il réécrit un dossier de textes avec les raccourcis d’Erg
   entrée sans fichier.
 - `catalog/common/text_sources.json` et
   `catalog/common/count_table_sources.json` : les empreintes SHA-256 que les outils
-  d’import (`tools/build/import-corpus-texts.cjs`,
-  `tools/build/import-count-tables.cjs`) vérifient avant d’écrire un texte ou une
+  d’import (`tools/build/imports/import-corpus-texts.cjs`,
+  `tools/build/imports/import-count-tables.cjs`) vérifient avant d’écrire un texte ou une
   table de comptage.
 
 ## Tests
@@ -81,7 +81,7 @@ dispositions (`npm run gen`).
 
 ## Comment ajouter…
 
-<!-- translates: c446204430f7 -->
+<!-- translates: 6f62e2bb9a1a -->
 
 - Un texte : le placer dans `catalog/languages/<language>/original/` (ou dans
   `catalog/common/code/` pour du code), puis ajouter son entrée à `catalog/common/register.json`
@@ -89,10 +89,10 @@ dispositions (`npm run gen`).
   `corpora.json` et à lancer `npm run gen`.
 - Un texte du Projet Gutenberg ou de Wikisource : enregistrer son empreinte dans
   `catalog/common/text_sources.json` et lancer
-  `node tools/build/import-corpus-texts.cjs --only <output>`.
+  `node tools/build/imports/import-corpus-texts.cjs --only <output>`.
 - Une table de comptage : enregistrer l’empreinte de son archive dans
   `catalog/common/count_table_sources.json`, avec sa destination dans
   `catalog/languages/<language>/frequency/<source>/`, et lancer
-  `node tools/build/import-count-tables.cjs`.
+  `node tools/build/imports/import-count-tables.cjs`.
 - Une langue : créer `catalog/languages/<language>/` et ajouter son nom à
   `LANGUAGES` dans `src/common/index.js`.

@@ -20,14 +20,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 
-const BUILD = path.resolve(import.meta.dirname, '../../../../../build');
+const { BUILD_DIR, buildFile } = createRequire(import.meta.url)('./build-file.cjs');
 
 /** The tools folder of the repository a loaded script believes it belongs to. */
 export const FAKE_TOOLS = '/repo/tools';
 
-/** The folder a loaded script believes it sits in. */
-export const FAKE_BUILD = `${FAKE_TOOLS}/build`;
+/** The folder a loaded generator believes it sits in. */
+export const FAKE_BUILD = `${FAKE_TOOLS}/build/generators`;
 
 /**
  * Turns the module statements of a script into plain statements.
@@ -59,8 +60,11 @@ function asFunctionBody(source) {
  * @param {string} [options.dirname] The folder the script believes it sits in.
  * @returns {{module: object, names: Record<string, any>}}
  */
-export function loadScript(name, { modules, names = [], globals = {}, dirname = FAKE_BUILD }) {
-	const file = path.join(BUILD, name);
+export function loadScript(name, { modules, names = [], globals = {}, dirname }) {
+	const file = buildFile(name);
+	const folder = path.relative(BUILD_DIR, path.dirname(file));
+	const believed =
+		dirname ?? path.posix.join(FAKE_TOOLS, 'build', folder.replaceAll(path.sep, '/'));
 	const module = { exports: {} };
 	const require = (specifier) => {
 		if (!Object.hasOwn(modules, specifier)) throw new Error(`unexpected module ${specifier}`);
@@ -70,8 +74,8 @@ export function loadScript(name, { modules, names = [], globals = {}, dirname = 
 		module,
 		require,
 		__default: (loaded) => loaded.default ?? loaded,
-		__dirname: dirname,
-		__metaUrl: `file://${dirname}/${name}`,
+		__dirname: believed,
+		__metaUrl: `file://${believed}/${name}`,
 		...globals
 	};
 	const body = `${asFunctionBody(fs.readFileSync(file, 'utf8'))}\nreturn { ${names.join(', ')} };`;

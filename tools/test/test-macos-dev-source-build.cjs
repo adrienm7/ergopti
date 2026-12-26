@@ -22,12 +22,12 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = path.join(ROOT, 'tools/build/build_macos_app.sh');
-const ARCHIVES = path.join(ROOT, 'tools/build/macos-release-archives.cjs');
+const BUILD = path.join(ROOT, 'tools/build/macos/build_macos_app.sh');
+const ARCHIVES = path.join(ROOT, 'tools/build/macos/release/macos-release-archives.cjs');
 const {
 	developerSourceKey,
 	refuseDeveloperSource
-} = require('../build/macos-dev-source-guard.cjs');
+} = require('../build/macos/macos-dev-source-guard.cjs');
 const KEY = JSON.parse(
 	fs.readFileSync(
 		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
@@ -109,7 +109,7 @@ try {
 		const recorded = main.indexOf('record_dev_source_root');
 		const signed = main.indexOf('\tcodesign_app\n');
 		const skipped = main.indexOf('if [ "$ERGOPTI_DEV_SOURCE" = 1 ]; then');
-		const archived = main.indexOf('tools/build/macos-release-archives.cjs');
+		const archived = main.indexOf('tools/build/macos/release/macos-release-archives.cjs');
 		assert(main.indexOf('\tcheck_dev_source_configuration\n') > 0, 'main must admit the switch');
 		assert(recorded > 0 && recorded < signed, 'the key must be written before codesign');
 		assert(skipped > signed && skipped < archived, 'a developer app must return before archiving');

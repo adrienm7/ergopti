@@ -188,7 +188,7 @@ def build_new_application(directory):
     create_identity(identity)
     commit = command("git", "-C", str(root), "rev-parse", "HEAD").strip()
     subprocess.run(
-        ["/bin/bash", str(root / rel("tools.build", "build_macos_app.sh"))],
+        ["/bin/bash", str(root / rel("tools.build", "macos/build_macos_app.sh"))],
         cwd=root,
         env=build_environment(identity, commit, os.environ),
         check=True,
@@ -294,7 +294,7 @@ def build_feed(new_app, identity, sign_update, folder):
     Returns:
         The feed's text, with its public download address.
     """
-    tool = str(repo_root() / rel("tools.build", "macos-release-aliases.cjs"))
+    tool = str(repo_root() / rel("tools.build", "macos/release/macos-release-aliases.cjs"))
     command("node", tool, "archive", str(new_app), str(folder))
     command(
         "node", tool, "sign", str(folder), str(sign_update), str(identity / "sparkle-private-key")

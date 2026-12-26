@@ -105,7 +105,7 @@ end
 
 --- Stages Ergoptia.app under `root` from the repository, once for every
 --- scenario (a boot must leave it as it found it), with the layout
---- tools/build/macos-bundle-manifest.json declares: the driver and the shared
+--- tools/build/macos/macos-bundle-manifest.json declares: the driver and the shared
 --- tree without tests, launcher sources or documentation (the menu logos are
 --- in its tray/data folder), the newest keyboard-layout bundle, the layout
 --- registry and a build stamp.

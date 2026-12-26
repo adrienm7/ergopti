@@ -124,7 +124,7 @@ function generator(over, options = {}) {
 	const fs = fakeFs(options.files || sources(over));
 	const loaded = load(NAME, {
 		...options,
-		modules: { fs, '../lib/repo-paths.cjs': fakeRepoPaths, '../lib/paths.cjs': fakePaths }
+		modules: { fs, '../../lib/repo-paths.cjs': fakeRepoPaths, '../../lib/paths.cjs': fakePaths }
 	});
 	return { ...loaded, fs, api: loaded.exports };
 }
@@ -286,7 +286,7 @@ test('render writes the frozen module with its sources', () => {
 		'// AUTO-GENERATED — do not edit manually',
 		'// Sources:',
 		...Object.values(P).map((file) => `// - ${file.slice('/repo/'.length)}`),
-		`// Run: node tools.build/${NAME}`,
+		`// Run: node tools.build/site/${NAME}`,
 		'// ==========================================',
 		'',
 		'// The shared tap-hold data the drivers read, projected for the browser engine.',
@@ -369,7 +369,7 @@ test('--check exits 1 on a stale or missing file', () => {
 				}),
 			(error) => error instanceof ExitError && error.code === 1
 		);
-		assert.deepEqual(log.errors, [`[gen] ${OUT_REL} is stale: run node tools.build/${NAME}`]);
+		assert.deepEqual(log.errors, [`[gen] ${OUT_REL} is stale: run node tools.build/site/${NAME}`]);
 		assert.deepEqual(log.logs, []);
 	}
 });

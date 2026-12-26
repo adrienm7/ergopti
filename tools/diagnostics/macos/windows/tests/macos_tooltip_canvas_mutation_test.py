@@ -90,7 +90,7 @@ class Temporary(unittest.TestCase):
         write(
             repo / rel("tools", "diagnostics", "macos/processes/macos_owned_process.py"), b"owner"
         )
-        write(repo / rel("tools.build", "build_macos_app.sh"), VERSION_LINE.encode())
+        write(repo / rel("tools.build", "macos/build_macos_app.sh"), VERSION_LINE.encode())
         return repo
 
 
@@ -102,7 +102,7 @@ class Fences(Temporary):
             {
                 rel("ergoptia.shared", "deep/b.lua"): sha(b"b"),
                 rel("ergoptia.macos", "a.lua"): sha(b"a"),
-                rel("tools.build", "build_macos_app.sh"): sha(VERSION_LINE.encode()),
+                rel("tools.build", "macos/build_macos_app.sh"): sha(VERSION_LINE.encode()),
                 rel("tools", "diagnostics", "macos/processes/macos_owned_process.py"): sha(
                     b"owner"
                 ),
@@ -126,7 +126,7 @@ class Fences(Temporary):
     def test_selected_version_is_the_single_declaration(self):
         repo = self.repository()
         self.assertEqual(canvas.selected_version(repo), "1.1.1")
-        script = repo / rel("tools.build", "build_macos_app.sh")
+        script = repo / rel("tools.build", "macos/build_macos_app.sh")
         for text in ("", VERSION_LINE * 2, "  " + VERSION_LINE, VERSION_LINE.strip() + " #"):
             script.write_text(text)
             self.refused(

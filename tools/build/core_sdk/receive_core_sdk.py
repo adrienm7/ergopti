@@ -16,7 +16,7 @@ import signal
 import sys
 import time
 
-SOURCE_SHA = "d8d93e5121f59e238c23c0161116993382bf8ef3588e597f7016a90c5b305bcb"
+SOURCE_SHA = "f8bbd704d0300ca2461853871f74f03503c8d0b8d0a86fe85a75f1d8deff5213"
 _source_path = Path(__file__).resolve().with_name("operational_core_source.py")
 _source_info = _source_path.lstat()
 _source_bytes = _source_path.read_bytes()

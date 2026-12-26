@@ -146,7 +146,7 @@ longest output.
 ## How each driver consumes it
 
 The composition has the reserved registry-shaped id `composed`. The registry and
-the reference layouts may not use it (`tools/build/build-layouts-index.cjs`
+the reference layouts may not use it (`tools/build/generators/build-layouts-index.cjs`
 refuses it); the id, the `layout_composer` folder of the configuration folder
 and the bounds are declared once in the `composer` table of
 `_shared/layouts/data/defaults.json`. A driver stores `composition.json` as

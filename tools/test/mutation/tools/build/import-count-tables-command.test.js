@@ -207,7 +207,7 @@ function command({ tables, argv = [], sources = {}, files = {}, register = {}, .
 				...memory,
 				createReadStream: (file) => Readable.from([memory.store.get(file)])
 			},
-			'../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
+			'../../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				ENGINE_PATH: '/engine.js',
 				COUNT_TABLE_FORMAT: 'f',
 				COUNT_TABLE_VERSION: 9,

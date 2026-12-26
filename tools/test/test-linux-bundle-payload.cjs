@@ -31,8 +31,8 @@ const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const PayloadExclusions = require('../lib/host/payload-exclusions.cjs');
 
-const COPIER = repoPaths.abs('tools.build', 'copy-tracked-tree.cjs');
-const MANIFEST = repoPaths.abs('tools.build', 'linux-bundle-manifest.json');
+const COPIER = repoPaths.abs('tools.build', 'mounts/copy-tracked-tree.cjs');
+const MANIFEST = repoPaths.abs('tools.build', 'linux/linux-bundle-manifest.json');
 // Each copied tree of the repository, and the folder it takes in the bundle.
 const TREES = [
 	{ source: repoPaths.rel('ergoptia.linux'), target: 'linux' },

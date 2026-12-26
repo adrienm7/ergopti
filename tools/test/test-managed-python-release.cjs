@@ -19,7 +19,7 @@ const {
 	render,
 	generate
 } = require('../codegen/network/codegen-managed-python-release.cjs');
-const { mountFiles } = require('../build/build-module-mounts.cjs');
+const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
 
 /** Where the app ships the generated selection script. */
 const SHELL_MOUNT = mountFiles().find((file) => file.source === SHELL_OUTPUT).mount;

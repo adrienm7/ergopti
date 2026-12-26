@@ -2,7 +2,7 @@
  *
  * Self-test of the Lua export host, built from the same file and Lua objects as
  * the shipped executable and run by the build before it is published
- * (tools/build/build_windows_lua_export.ps1, and build-lua-export-host.cjs with
+ * (tools/build/windows/build_windows_lua_export.ps1, and build-lua-export-host.cjs with
  * gcc). It proves the restriction is real: the libraries that reach files,
  * processes or the interpreter's internals are absent, require reads only a
  * dotted module name under the shared folder, as text, and runs it once.

@@ -221,7 +221,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The flatpak manifest runs the network runtime probe from the installed
 		// tree (/app/lib/ergopti is the Linux driver root); S08 moves the probe
 		// to core/network/adapters.
-		file: 'tools/build/build-linux-flatpak.sh',
+		file: 'tools/build/linux/build-linux-flatpak.sh',
 		moves: 'linux/platform/network/runtime_probe.lua',
 		from: '/app/lib/ergopti/platform/network/runtime_probe.lua',
 		to: '/app/lib/ergopti/core/network/adapters/runtime_probe.lua'
@@ -678,7 +678,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	// them, and their nearest new folder (_shared itself) would exclude every
 	// shared file: each glob lists the new homes of exactly what it matched.
 	{
-		file: 'tools/build/windows_bundle_manifest.json',
+		file: 'tools/build/windows/windows_bundle_manifest.json',
 		empties: '_shared/core/config_schema',
 		from: '"globs": ["apps/ergoptia/src/_shared/core/**"],',
 		to:
@@ -688,7 +688,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 			'\t\t\t\t"apps/ergoptia/src/_shared/settings/data/config_schema/**"\n\t\t\t],'
 	},
 	{
-		file: 'tools/build/windows_bundle_manifest.json',
+		file: 'tools/build/windows/windows_bundle_manifest.json',
 		empties: '_shared/modules',
 		from: '"globs": ["apps/ergoptia/src/_shared/modules/**/*.js"],',
 		to:
@@ -701,7 +701,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The shared Lua root becomes _shared itself; its one non-Lua file
 		// keeps its exclusion, and **/*.lua covers the rest.
-		file: 'tools/build/windows_bundle_manifest.json',
+		file: 'tools/build/windows/windows_bundle_manifest.json',
 		empties: '_shared/lua',
 		from: '"globs": ["apps/ergoptia/src/_shared/lua/**", "**/*.lua"],',
 		to: '"globs": ["**/*.lua", "apps/ergoptia/src/_shared/keyboard/engine/chord/vectors.json"],'
@@ -738,7 +738,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The Go sources join the native folder, which the pattern above
 		// already excludes (the edit holds the new spelling of both).
-		file: 'tools/build/macos-bundle-manifest.json',
+		file: 'tools/build/macos/macos-bundle-manifest.json',
 		empties: '_shared/go',
 		from: '"ergopti_plus/_shared/native/**",\n\t\t\t\t"ergopti_plus/_shared/go/**"',
 		to: '"ergopti_plus/_shared/core/network/native/**"'
@@ -746,13 +746,13 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The shared test contracts join the shared test tree, which the
 		// pattern above already excludes.
-		file: 'tools/build/macos-bundle-manifest.json',
+		file: 'tools/build/macos/macos-bundle-manifest.json',
 		empties: '_shared/lua',
 		from: '"ergopti_plus/_shared/tests/**",\n\t\t\t\t"ergopti_plus/_shared/lua/test/**",',
 		to: '"ergopti_plus/_shared/tests/**",'
 	},
 	{
-		file: 'tools/build/windows_bundle_manifest.json',
+		file: 'tools/build/windows/windows_bundle_manifest.json',
 		empties: '_shared/python',
 		from: '"apps/ergoptia/src/_shared/python/**",',
 		to: '"apps/ergoptia/src/_shared/ai/adapters/python/**",'
@@ -824,7 +824,7 @@ const PUBLISHED_RECORDS = [
 		why: 'the released payload the compiled upgrade pins'
 	},
 	{
-		file: 'tools/build/add-linux-legacy-update-probes.sh',
+		file: 'tools/build/linux/add-linux-legacy-update-probes.sh',
 		why: 'the paths the Linux updaters released before the structure move probe'
 	},
 	{
@@ -953,13 +953,15 @@ const DERIVED_PINS = [
 		// builder's paths; no __FILE__ and no debug record reach the /Brepro
 		// DLL, and every Windows CI lane recompiles and tests the moved sources.
 		file: 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json',
-		source: 'tools/build/build_windows_nav_owner.ps1',
+		source: 'tools/build/windows/build_windows_nav_owner.ps1',
 		why: 'source_fingerprint_sha256 is the identity of the sources and recipe the tracked DLL was built from',
 		derive(builder, holder, _lib, builderPath) {
 			const fs = require('node:fs');
 			const path = require('node:path');
 			const crypto = require('node:crypto');
-			const root = path.resolve(path.dirname(builderPath), '..', '..');
+			// The way up from the builder's folder, as deep as the manifest says it is.
+			const up = path.relative(repoPaths.rel('tools.build', 'windows'), '');
+			const root = path.resolve(path.dirname(builderPath), up);
 			const own = path.relative(root, builderPath).split(path.sep).join('/');
 			const dir = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
 			if (!dir) return null;

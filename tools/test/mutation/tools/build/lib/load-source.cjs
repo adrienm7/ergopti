@@ -18,7 +18,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
 
-const BUILD_DIR = path.resolve(__dirname, '..', '..', '..', '..', '..', 'build');
+const { BUILD_DIR, buildFile } = require('./build-file.cjs');
 
 /** The exit a fake process.exit throws, so the script stops there. */
 class ExitError extends Error {
@@ -72,7 +72,7 @@ function fakeConsole() {
  * @returns {{exports: any, process: object, console: object, file: string}}
  */
 function load(name, options = {}) {
-	const file = path.join(BUILD_DIR, name);
+	const file = buildFile(name);
 	const real = createRequire(file);
 	const modules = options.modules || {};
 	const proc = options.process || fakeProcess();
@@ -97,7 +97,7 @@ function load(name, options = {}) {
 		proc,
 		log,
 		file,
-		BUILD_DIR,
+		path.dirname(file),
 		options.importer || ((id) => Promise.reject(new Error(`no import of ${id}`)))
 	);
 	return { exports: module.exports, process: proc, console: log, file };

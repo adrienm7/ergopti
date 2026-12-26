@@ -1,6 +1,6 @@
 // windows/shortcuts/native/script_assemblies/ergopti_native_proxy_ex.cs
 
-// Compiled at build time into ergopti_native_proxy_ex.dll (tools/build/build_windows_script_assemblies.ps1);
+// Compiled at build time into ergopti_native_proxy_ex.dll (tools/build/windows/build_windows_script_assemblies.ps1);
 // ergopti_native_proxy_ex.ps1 loads it instead of compiling C# at run time.
 
 using System;

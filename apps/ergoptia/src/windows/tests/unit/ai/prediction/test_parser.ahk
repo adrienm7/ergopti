@@ -95,7 +95,7 @@ Test("LLM parser: stale-buffer guard discards a disjoint correction",
 ; ===== 3) Cross-driver parity corpus (process_prediction) =====
 ; ==============================================================
 ; The corpus is generated from the SHARED Lua parser (the canonical oracle, via
-; tools/build/gen-process-prediction-corpus.lua). Asserting the AHK port matches
+; tools/build/generators/gen-process-prediction-corpus.lua). Asserting the AHK port matches
 ; it row-by-row pins macOS ≡ AHK for the physical injection contract — deletes /
 ; to_type / nw / has_corrections / disable_bold. The `chunks` field is display-only
 ; and computed differently per driver, so it is excluded from the contract.

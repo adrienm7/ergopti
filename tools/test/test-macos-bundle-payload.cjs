@@ -5,7 +5,7 @@
  * MODULE: macOS Bundle Payload Guard
  * DESCRIPTION:
  * Stages the packaged app's Contents/Resources/apps payload exactly as
- * build_macos_app.sh does (tools/build/macos-bundle-payload.cjs) and proves
+ * build_macos_app.sh does (tools/build/macos/macos-bundle-payload.cjs) and proves
  * that every path the macOS runtime reads is inside it, and that no group the
  * runtime never reads has come back.
  *
@@ -56,10 +56,10 @@ const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
-const payload = require('../build/macos-bundle-payload.cjs');
+const payload = require('../build/macos/macos-bundle-payload.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_REL = 'tools/build/build_macos_app.sh';
+const BUILD_REL = 'tools/build/macos/build_macos_app.sh';
 const BUILD = fs.readFileSync(path.join(ROOT, BUILD_REL), 'utf8');
 
 // Static-root-relative roots the runtime resolves literals against
@@ -814,9 +814,10 @@ const OWNED_COPIES = new Set(['bundle_layout_registry']);
 // This one absent repository file is generated only by its exact qualified
 // owner. An external entry inventories an output; it never supplies its bytes.
 const MANAGED_CATALOGUE_TARGET = 'ergoptia/src/_shared/ai/data/managed_ollama_release.json';
-const MANAGED_CATALOGUE_OWNER = 'tools/build/stage-macos-managed-ollama-inputs.py';
+const MANAGED_CATALOGUE_OWNER =
+	'tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py';
 const MANAGED_CATALOGUE_RECIPE = [
-	'python3 "$REPO_ROOT/tools/build/stage-macos-managed-ollama-inputs.py" \\',
+	'python3 "$REPO_ROOT/tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py" \\',
 	'--repository "$REPO_ROOT" --inputs "$ERGOPTI_MANAGED_OLLAMA_INPUTS" \\',
 	'--source "${ERGOPTI_OLLAMA_SOURCE:?native source inputs are required}" \\',
 	'--official-archive "${ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE:?official archive is required}" \\',
@@ -877,7 +878,7 @@ function buildScriptProblems(source, externals) {
 	const assembleApp = shellFunction(source, 'assemble_app');
 	if (assembleApp === '') problems.push(`${BUILD_REL}: assemble_app() not found`);
 	if (
-		!/^\tnode "\$REPO_ROOT\/tools\/build\/macos-bundle-payload\.cjs" stage "\$REPO_ROOT" "\$static_root"$/m.test(
+		!/^\tnode "\$REPO_ROOT\/tools\/build\/macos\/macos-bundle-payload\.cjs" stage "\$REPO_ROOT" "\$static_root"$/m.test(
 			assembleApp
 		)
 	) {
@@ -936,15 +937,15 @@ const e2eJob =
 		.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8')
 		.match(/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m) || [])[0] || '';
 check(
-	/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s tools\/build -p 'karabiner_manifest_test\.py'$/m.test(
+	/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s tools\/build\/macos -p 'karabiner_manifest_test\.py'$/m.test(
 		e2eJob
 	),
-	'ci-macos.yml: the macOS launcher cell no longer validates the Karabiner-Elements pin (tools/build/karabiner_manifest_test.py)'
+	'ci-macos.yml: the macOS launcher cell no longer validates the Karabiner-Elements pin (tools/build/macos/karabiner_manifest_test.py)'
 );
 
 // Self-check: each way of bypassing the manifest must be reported
 const stageLine =
-	'\tnode "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"\n';
+	'\tnode "$REPO_ROOT/tools/build/macos/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"\n';
 const bypasses = [
 	['the staging call removed', BUILD.replace(stageLine, '')],
 	[
@@ -1158,7 +1159,12 @@ try {
 	const stageCommand = (destination) =>
 		spawnSync(
 			process.execPath,
-			[path.join(ROOT, 'tools/build/macos-bundle-payload.cjs'), 'stage', checkout, destination],
+			[
+				path.join(ROOT, 'tools/build/macos/macos-bundle-payload.cjs'),
+				'stage',
+				checkout,
+				destination
+			],
 			{ encoding: 'utf8', env }
 		);
 	const untrackedRun = stageCommand(path.join(scratch, 'untracked-static'));
@@ -1328,7 +1334,7 @@ check(
 	`${BUILD_REL}: INSTALLED_SOURCE_MODULE must stage and sign ${moduleRelative}, the path the Lua adapter loads`
 );
 const buildMain = shellFunction(BUILD, 'main');
-const luasocketAt = buildMain.indexOf('tools/build/bundle-macos-luasocket.sh');
+const luasocketAt = buildMain.indexOf('tools/build/macos/bundle-macos-luasocket.sh');
 const moduleAt = buildMain.indexOf('\n\tbuild_installed_source_module\n');
 const signAt = buildMain.indexOf('\n\tcodesign_app\n');
 check(
@@ -1336,7 +1342,7 @@ check(
 	`${BUILD_REL}: main() must build the installed source module after the LuaSocket headers exist and before codesign_app`
 );
 check(
-	/^\tpython3 "\$REPO_ROOT\/tools\/build\/build_installed_source_module\.py" /m.test(
+	/^\tpython3 "\$REPO_ROOT\/tools\/build\/remap-runtime\/publisher\/build_installed_source_module\.py" /m.test(
 		shellFunction(BUILD, 'build_installed_source_module')
 	),
 	`${BUILD_REL}: build_installed_source_module() must compile through build_installed_source_module.py`
@@ -1346,12 +1352,18 @@ check(
 // it here on every host, since only a Mac can run the compile itself.
 const roster = spawnSync(
 	'python3',
-	['-B', path.join(ROOT, 'tools/build/build_installed_source_module_test.py')],
+	[
+		'-B',
+		path.join(
+			ROOT,
+			'tools/build/remap-runtime/publisher/tests/build_installed_source_module_test.py'
+		)
+	],
 	{ encoding: 'utf8' }
 );
 check(
 	roster.status === 0,
-	`tools/build/build_installed_source_module_test.py failed: ${(roster.stderr || String(roster.error)).trim().split('\n').slice(-3).join(' | ')}`
+	`tools/build/remap-runtime/publisher/tests/build_installed_source_module_test.py failed: ${(roster.stderr || String(roster.error)).trim().split('\n').slice(-3).join(' | ')}`
 );
 
 /**
@@ -1395,7 +1407,7 @@ try {
 	// receipts it (the producer itself also serves the launcher's fixture apps).
 	const guard = spawnSync(
 		process.execPath,
-		[path.join(ROOT, 'tools/build/macos-bundle-payload.cjs'), 'require-externals', ROOT, app],
+		[path.join(ROOT, 'tools/build/macos/macos-bundle-payload.cjs'), 'require-externals', ROOT, app],
 		{ encoding: 'utf8' }
 	);
 	check(
@@ -1403,10 +1415,10 @@ try {
 		`macos-bundle-payload.cjs require-externals: a bundle without the installed source module must be refused, got ${guard.status}: ${guard.stderr.trim().split('\n').slice(-3).join(' | ')}`
 	);
 	const guardCall =
-		'tools/build/macos-bundle-payload.cjs" require-externals "$REPO_ROOT" "$APP_PATH"';
-	const builder = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+		'tools/build/macos/macos-bundle-payload.cjs" require-externals "$REPO_ROOT" "$APP_PATH"';
+	const builder = fs.readFileSync(path.join(ROOT, 'tools/build/macos/build_macos_app.sh'), 'utf8');
 	const archiveCall = builder.indexOf(
-		'tools/build/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
+		'tools/build/macos/release/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
 	);
 	check(
 		builder.split(guardCall).length === 2 &&
@@ -1421,8 +1433,8 @@ try {
 		'utf8'
 	);
 	const receiptGuard =
-		'node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"\n' +
-		'        node tools/build/macos-release-archives.cjs --ci-receipt';
+		'node tools/build/macos/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"\n' +
+		'        node tools/build/macos/release/macos-release-archives.cjs --ci-receipt';
 	check(
 		workflow.split(receiptGuard).length === 2,
 		'the CI receipt step must refuse a bundle missing a required output before receipting it'

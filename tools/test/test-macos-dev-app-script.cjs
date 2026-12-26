@@ -64,14 +64,14 @@ function fixture(name) {
 	}
 	fs.mkdirSync(path.join(clone, 'apps/ergoptia/src/macos'), { recursive: true });
 	fs.writeFileSync(path.join(clone, 'apps/ergoptia/src/macos/init.lua'), '-- driver\n');
-	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });
+	fs.mkdirSync(path.join(clone, 'tools/build/macos'), { recursive: true });
 	// The real build records the clone root in Info.plist; the shim plist holds it raw.
 	fs.writeFileSync(
-		path.join(clone, 'tools/build/build_macos_app.sh'),
+		path.join(clone, 'tools/build/macos/build_macos_app.sh'),
 		`echo "build ERGOPTI_DEV_SOURCE=$ERGOPTI_DEV_SOURCE ERGOPTI_LAUNCHER_ARCHS=$ERGOPTI_LAUNCHER_ARCHS" >> "${log}"
-app="$(cd "$(dirname "$0")/../.." && pwd)/build/macos/Ergoptia.app"
+app="${clone}/build/macos/Ergoptia.app"
 mkdir -p "$app/Contents"
-printf '%s' "$(cd "$(dirname "$0")/../.." && pwd)" > "$app/Contents/Info.plist"\n`
+printf '%s' "${clone}" > "$app/Contents/Info.plist"\n`
 	);
 	// The catalogue stager records its call and answers the fixture's exit code.
 	fs.writeFileSync(

@@ -15,7 +15,7 @@
 # (remap_runtime_build.py --package-owned), because the launcher stages that
 # helper from the verified download for the administrator install. The job
 # uploads the artifact and its pin, and the maintainer publishes that exact
-# file as the release asset the pin names (tools/build/remap_runtime_publish.py
+# file as the release asset the pin names (tools/build/remap-runtime/artifact/remap_runtime_publish.py
 # apply writes the pin).
 
 name: Remap runtime build
@@ -39,8 +39,7 @@ on:
       - '.github/workflows/remap-runtime-build.yml'
       - 'tools/diagnostics/hs274/**'
       - 'tools/diagnostics/fixtures/hs274*'
-      - 'tools/build/remap_runtime*'
-      - 'tools/build/owned_runtime*'
+      - 'tools/build/remap-runtime/**'
       - 'tools/build/owned-runtime-installer/**'
       # END GENERATED path filter: remap-runtime
 
@@ -75,8 +74,8 @@ jobs:
         working-directory: ergopti
         run: |
           set -euo pipefail
-          python3 tools/build/remap_runtime_hosted_build_test.py
-          python3 tools/build/remap_runtime_build_test.py
+          python3 tools/build/remap-runtime/tests/remap_runtime_hosted_build_test.py
+          python3 tools/build/remap-runtime/tests/remap_runtime_build_test.py
 
       # The live installer helper's roster (the idle Core service owners of
       # the first install) compiles unsigned with the builder's own commands,
@@ -85,8 +84,8 @@ jobs:
         working-directory: ergopti
         run: |
           set -euo pipefail
-          python3 tools/build/owned_runtime_product_build_test.py
-          python3 tools/build/owned_runtime_helper_compile_check.py
+          python3 tools/build/remap-runtime/product/tests/owned_runtime_product_build_test.py
+          python3 tools/build/remap-runtime/product/owned_runtime_helper_compile_check.py
 
       - name: Compile and run each vendor-header test
         working-directory: ergopti
@@ -169,7 +168,7 @@ jobs:
           set -euo pipefail
           SPARKLE_PUBLIC_KEY="$(head -c 32 /dev/urandom | base64)"
           export SPARKLE_PUBLIC_KEY
-          bash tools/build/build_macos_app.sh
+          bash tools/build/macos/build_macos_app.sh
           test -d build/macos/Ergoptia.app/Contents/Resources
           test -f build/macos/luasocket-build/lua.tar.gz
           # The app build now ships its own installed source module; the
@@ -244,7 +243,7 @@ jobs:
           owner="$RUNNER_TEMP/runtime-owner"
           mkdir -m 700 "$owner"
           echo "RUNTIME_OWNER=$owner" >> "$GITHUB_ENV"
-          python3 tools/build/remap_runtime_build.py "$PWD" "$owner" --package-owned --hosted-runner-budget \
+          python3 tools/build/remap-runtime/remap_runtime_build.py "$PWD" "$owner" --package-owned --hosted-runner-budget \
             --signing-identity "$RUNTIME_SIGNING_IDENTITY" \
             --signing-keychain "$RUNTIME_SIGNING_KEYCHAIN" \
             --signing-public-leaf "$RUNTIME_SIGNING_LEAF" \
@@ -262,10 +261,10 @@ jobs:
             codesign -d -r- "$product" 2>&1 | sed -n 's/^designated => /designated => /p'
           done
           # No runtime bundle may show a Dock tile when it starts (field report 2026-12-20).
-          python3 tools/build/macos_background_bundles.py check "$signed"
-          python3 tools/build/remap_runtime_publish.py package "$signed" "$RUNNER_TEMP/runtime-artifact" --repository "$GITHUB_REPOSITORY"
+          python3 tools/build/macos/macos_background_bundles.py check "$signed"
+          python3 tools/build/remap-runtime/artifact/remap_runtime_publish.py package "$signed" "$RUNNER_TEMP/runtime-artifact" --repository "$GITHUB_REPOSITORY"
           # A second package of the same tree must give the same bytes.
-          python3 tools/build/remap_runtime_publish.py package "$signed" "$RUNNER_TEMP/runtime-artifact-again" --repository "$GITHUB_REPOSITORY"
+          python3 tools/build/remap-runtime/artifact/remap_runtime_publish.py package "$signed" "$RUNNER_TEMP/runtime-artifact-again" --repository "$GITHUB_REPOSITORY"
           cmp "$RUNNER_TEMP/runtime-artifact/runtime-pin.json" "$RUNNER_TEMP/runtime-artifact-again/runtime-pin.json"
           {
             echo '### Owned runtime artifact'
@@ -275,7 +274,7 @@ jobs:
             echo '```'
             echo
             echo 'Publish the uploaded file as the release asset at source_url, then run'
-            echo '`python3 tools/build/remap_runtime_publish.py apply runtime-pin.json`.'
+            echo '`python3 tools/build/remap-runtime/artifact/remap_runtime_publish.py apply runtime-pin.json`.'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the owned runtime artifact
@@ -306,7 +305,7 @@ jobs:
           if [ -n "${RUNTIME_SIGNING_KEYCHAIN:-}" ]; then security delete-keychain "$RUNTIME_SIGNING_KEYCHAIN"; fi
 
   # WP8 hosted acceptance: the first install of the signed artifact, with sudo
-  # in place of the administrator prompt (tools/build/owned_runtime_install_acceptance.sh).
+  # in place of the administrator prompt (tools/build/remap-runtime/product/owned_runtime_install_acceptance.sh).
   # It proves the helper's transaction (files, Core and VirtualHIDDevice jobs,
   # pqrs' package, stage retired) on each hosted macOS; a hosted runner cannot
   # approve the DriverKit extension, so typing stays the real-Mac acceptance.
@@ -339,7 +338,7 @@ jobs:
           set -euo pipefail
           archive="$(find "$RUNNER_TEMP/runtime-artifact" -maxdepth 1 -name 'Ergoptia-Remap-Runtime-*.tar.gz' -print)"
           [ "$(printf '%s\n' "$archive" | grep -c .)" = 1 ] || { echo "::error::expected one artifact archive, got: $archive"; exit 1; }
-          bash tools/build/owned_runtime_install_acceptance.sh "$archive"
+          bash tools/build/remap-runtime/product/owned_runtime_install_acceptance.sh "$archive"
 
   # The same install on macOS 26 with Apple silicon, apart because GitHub often
   # has no such machine: it cancels the job unstarted, and a build that passed
@@ -380,7 +379,7 @@ jobs:
           set -euo pipefail
           archive="$(find "$RUNNER_TEMP/runtime-artifact" -maxdepth 1 -name 'Ergoptia-Remap-Runtime-*.tar.gz' -print)"
           [ "$(printf '%s\n' "$archive" | grep -c .)" = 1 ] || { echo "::error::expected one artifact archive, got: $archive"; exit 1; }
-          bash tools/build/owned_runtime_install_acceptance.sh "$archive"
+          bash tools/build/remap-runtime/product/owned_runtime_install_acceptance.sh "$archive"
           echo "installed=true" >> "$GITHUB_OUTPUT"
 
   # A machine that ran the install and failed it turns the run red. One GitHub

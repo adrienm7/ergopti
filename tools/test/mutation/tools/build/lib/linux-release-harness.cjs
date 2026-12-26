@@ -21,7 +21,7 @@ const { createRequire } = require('node:module');
 const repoPaths = require('../../../../../lib/repo-paths.cjs');
 
 /** The directory of the sources, found from this file so a copy of the tree is tested. */
-const BUILD = repoPaths.abs('tools.build');
+const { BUILD_DIR: BUILD, buildFile } = require('./build-file.cjs');
 /** The repository root of the tree under test. */
 const ROOT = repoPaths.REPO_ROOT;
 
@@ -37,7 +37,7 @@ const ROOT = repoPaths.REPO_ROOT;
  *   log: string[], err: string[], exits: number[]}}
  */
 function load(name, { argv = [], fakes = {}, main = true, env = process.env } = {}) {
-	const file = path.join(BUILD, name);
+	const file = buildFile(name);
 	const wrapper = vm.runInThisContext(
 		`(function (exports, require, module, __filename, __dirname, process, console) {${fs.readFileSync(file, 'utf8')}\n})`,
 		{ filename: file }
@@ -67,7 +67,7 @@ function load(name, { argv = [], fakes = {}, main = true, env = process.env } = 
 		error: (...parts) => err.push(parts.join(' ')),
 		warn: (...parts) => err.push(parts.join(' '))
 	};
-	wrapper(module.exports, required, module, file, BUILD, proc, capture);
+	wrapper(module.exports, required, module, file, path.dirname(file), proc, capture);
 	return {
 		exports: module.exports,
 		proc,
@@ -96,4 +96,4 @@ function tmp(t, files = {}) {
 	return directory;
 }
 
-module.exports = { BUILD, ROOT, load, tmp };
+module.exports = { BUILD, ROOT, buildFile, load, tmp };

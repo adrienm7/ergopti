@@ -233,7 +233,7 @@ function plant(t) {
 	]);
 	tree.write(`${repoPath('{tools.lib}')}/features/platform-parity.cjs`, STUB_PARITY);
 	tree.write(
-		`${repoPath('{tools.build}')}/build-features-manifest.js`,
+		`${repoPath('{tools.build}')}/generators/build-features-manifest.js`,
 		`export const loadFeatureModel = () => (${JSON.stringify({
 			features: FEATURES,
 			manifest: { sections: { a: { s: { reason_key: 'section.reason', platforms: ['linux'] } } } }

@@ -3,7 +3,7 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Source: packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js
-// Run: node tools/build/gen-keyboard-web-rules.cjs
+// Run: node tools/build/site/gen-keyboard-web-rules.cjs
 // ==========================================
 
 // The analyzer twin of the drivers rules, its source text verbatim.

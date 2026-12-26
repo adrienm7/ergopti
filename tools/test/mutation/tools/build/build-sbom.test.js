@@ -18,8 +18,8 @@ import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
-const { BUILD, ROOT, load, tmp } = harness;
-const sbom = require(path.join(BUILD, 'build-sbom.cjs'));
+const { buildFile, ROOT, load, tmp } = harness;
+const sbom = require(buildFile('build-sbom.cjs'));
 const repoPaths = require('#paths');
 const products = require('#products');
 

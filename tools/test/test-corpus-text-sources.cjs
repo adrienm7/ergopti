@@ -5,7 +5,7 @@
  * MODULE: Corpus Text Sources Test
  * DESCRIPTION:
  * Pins the Project Gutenberg and Wikisource texts of the corpus original folders and
- * their importer, tools/build/import-corpus-texts.cjs: every register entry
+ * their importer, tools/build/imports/import-corpus-texts.cjs: every register entry
  * sourced from a Project Gutenberg ebook page has a pinned source (or is one
  * of the recorded exceptions), each source traces to its register entry and a
  * shipped corpus, the text on disk keeps no Project Gutenberg header, footer or
@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Import = require('../build/import-corpus-texts.cjs');
+const Import = require('../build/imports/import-corpus-texts.cjs');
 
 const CORPUS = repoPaths.abs('corpus');
 const CORPUS_COMMON = repoPaths.abs('corpus.common');

@@ -305,7 +305,7 @@ test('a stale check fails and writes nothing, listing at most fifty entries', ()
 		assert.equal(tool.err[0], '  cat/a.toml:2: q0 should be tagged []');
 		assert.deepEqual(tool.err.slice(Math.min(count, 50)), [
 			...more,
-			`\n${count} stale hotstring conflict tags. Run: node ${repoPaths.rel('tools.build', 'tag-hotstring-conflicts.cjs')}`
+			`\n${count} stale hotstring conflict tags. Run: node ${repoPaths.rel('tools.build', 'generators/tag-hotstring-conflicts.cjs')}`
 		]);
 	}
 });

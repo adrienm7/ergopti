@@ -127,7 +127,7 @@ automated, apart from the neutral `[layout]` values of the Windows example
 npm run build:manifest
 ```
 
-It calls [`tools/build/build-features-manifest.js`](../../../../../../../tools/build/build-features-manifest.js), which:
+It calls [`tools/build/generators/build-features-manifest.js`](../../../../../../../tools/build/generators/build-features-manifest.js), which:
 
 1. Pre-processes the manifest source — every `[[features.X.Y.Z]]` header is rewritten in memory to `[[entries]]` with a synthetic `path_prefix = "X.Y.Z"` field, so the TOML parser sees a single flat array-of-tables instead of nested AoTs (which TOML would otherwise interpret as sub-arrays of the parent entry).
 2. Flattens features, inherits `platforms` from ancestor sections when absent, resolves `default_per_platform` to the active platform.

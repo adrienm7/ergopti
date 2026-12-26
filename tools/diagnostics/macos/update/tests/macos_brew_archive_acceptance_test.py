@@ -467,8 +467,8 @@ class ArchiveAcceptanceControls(unittest.TestCase):
             outer = Path(directory)
             repository = outer / "repository"
             for name in (
-                "tools/build/homebrew-cask.cjs",
-                "tools/build/macos-release-archives.cjs",
+                "tools/build/macos/release/homebrew-cask.cjs",
+                "tools/build/macos/release/macos-release-archives.cjs",
                 "tools/diagnostics/macos/update/macos_brew_archive_acceptance.py",
                 "tools/diagnostics/macos/processes/macos_owned_process.py",
                 "tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c",
@@ -517,8 +517,8 @@ class ArchiveAcceptanceControls(unittest.TestCase):
             outer = Path(directory)
             repository = outer / "repository"
             for name in (
-                "tools/build/homebrew-cask.cjs",
-                "tools/build/macos-release-archives.cjs",
+                "tools/build/macos/release/homebrew-cask.cjs",
+                "tools/build/macos/release/macos-release-archives.cjs",
                 "tools/diagnostics/macos/update/macos_brew_archive_acceptance.py",
                 "tools/diagnostics/macos/processes/macos_owned_process.py",
                 "tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c",

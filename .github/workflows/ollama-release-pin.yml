@@ -2,7 +2,7 @@
 #
 # Pinned Ollama release archives (OLL-14 of the 2026-11-20 managed Ollama
 # campaign): downloads the five official archives ollama_release.json pins and
-# runs tools/build/pin-ollama-release.cjs --check on them, so a pinned digest,
+# runs tools/build/macos/managed-ollama/pin-ollama-release.cjs --check on them, so a pinned digest,
 # archive size or unpacked size that differs from the real archive fails here.
 # No other lane fetches all five, and they weigh about 5 GB, so the job runs
 # only when the catalogue, its tool or this workflow changes, or on dispatch.
@@ -22,7 +22,7 @@ on:
       # BEGIN GENERATED path filter: ollama-pin
       - '.github/workflows/ollama-release-pin.yml'
       - 'apps/ergoptia/src/_shared/ai/data/ollama_release.json'
-      - 'tools/build/pin-ollama-release.cjs'
+      - 'tools/build/macos/managed-ollama/pin-ollama-release.cjs'
       # END GENERATED path filter: ollama-pin
   pull_request:
     branches:
@@ -32,7 +32,7 @@ on:
       # BEGIN GENERATED path filter: ollama-pin
       - '.github/workflows/ollama-release-pin.yml'
       - 'apps/ergoptia/src/_shared/ai/data/ollama_release.json'
-      - 'tools/build/pin-ollama-release.cjs'
+      - 'tools/build/macos/managed-ollama/pin-ollama-release.cjs'
       # END GENERATED path filter: ollama-pin
 
 concurrency:
@@ -70,4 +70,4 @@ jobs:
           echo "ERGOPTI_OLLAMA_ARCHIVES=$archives" >> "$GITHUB_ENV"
 
       - name: Check every pinned digest, size and unpacked size
-        run: node tools/build/pin-ollama-release.cjs --archives "$ERGOPTI_OLLAMA_ARCHIVES" --check
+        run: node tools/build/macos/managed-ollama/pin-ollama-release.cjs --archives "$ERGOPTI_OLLAMA_ARCHIVES" --check

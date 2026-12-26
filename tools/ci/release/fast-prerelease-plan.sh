@@ -168,7 +168,7 @@ fi
 . "$here/dev-release-series.sh"
 dev_release_series
 dev_tag="$tag"
-channel=$(node "$here/../../build/release-channel.cjs" "$dev_tag")
+channel=$(node "$here/../../build/release/release-channel.cjs" "$dev_tag")
 if [ "$channel" != dev ]; then
     fail "the next dev tag $dev_tag resolves to channel '$channel', expected dev."
 fi

@@ -120,7 +120,7 @@ function loadModules() {
 // ==========================================
 // ==========================================
 
-// Changelog shaped like tools/build/build_changelog.py output, including a
+// Changelog shaped like tools/build/release/build_changelog.py output, including a
 // commit body that mentions the structural tokens in prose.
 const CHANGELOG_MD = [
 	'## Changelog',
@@ -405,14 +405,16 @@ function buildCiBody(
 		}
 		// The minimum system comes from the real generator the step runs.
 		if (/^minimum_system="\$\(node \S+\/release-minimum-system\.cjs line\)"$/.test(trimmed)) {
-			env.minimum_system = require('../build/release-minimum-system.cjs').line();
+			env.minimum_system = require('../build/release/release-minimum-system.cjs').line();
 			continue;
 		}
 		// The cask token comes from the real generator the step runs.
-		if (trimmed === 'cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"') {
-			env.cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs')).tokenForChannel(
-				env.CHANNEL
-			);
+		if (
+			trimmed === 'cask="$(node tools/build/macos/release/homebrew-cask.cjs --token "$CHANNEL")"'
+		) {
+			env.cask = require(
+				path.join(ROOT, 'tools', 'build', 'macos/release/homebrew-cask.cjs')
+			).tokenForChannel(env.CHANNEL);
 			continue;
 		}
 		if (

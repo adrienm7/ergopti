@@ -88,5 +88,5 @@ export function frenchText() {
 
 /** The timings generator, to check its projection is fresh. */
 export function timingsGenerator() {
-	return require(repoPaths.abs('tools.build', 'gen-metrics-web-recorder-timings.cjs'));
+	return require(repoPaths.abs('tools.build', 'site/gen-metrics-web-recorder-timings.cjs'));
 }

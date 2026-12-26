@@ -241,6 +241,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- [ ] At the next rebuild of `vendor/ergopti_lua_export.exe`, correct the script paths in the head comment of
+      `shortcuts/native/ergopti_lua_export.c` (`tools/build/windows/`, `tools/build/linux/`) and drop the file from
+      `history` in `manifest/paths.json`. The committed executable seals its bytes until then.
 - [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
       three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
       moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads
@@ -329,7 +332,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       layout manager: the window stays open with the result line, the tray follows, Ergopti's hotstrings still expand
       and the log has no « Restarting the daemon » line.
 
-- [ ] **[AFTER 2.0] Legacy Linux updater probes, kept in 2.0.0 (2026-12-24).** `tools/build/add-linux-legacy-update-probes.sh` adds
+- [ ] **[AFTER 2.0] Legacy Linux updater probes, kept in 2.0.0 (2026-12-24).** `tools/build/linux/add-linux-legacy-update-probes.sh` adds
       `_shared/data/locales/en.json` and an empty `_shared/lua/` to the release tarball so pre-move updaters (v1.0.9
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged

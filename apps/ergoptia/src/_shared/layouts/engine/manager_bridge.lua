@@ -138,7 +138,7 @@ M.ACTIONS = {
 -- page counts it and never derives it from the platform.
 M.SHORTCUT_MENU_PATH = "shortcuts/menu.lua"
 
--- A registry id: the rule of tools/build/build-layouts-index.cjs.
+-- A registry id: the rule of tools/build/generators/build-layouts-index.cjs.
 local ID_PATTERN = "^[a-z][a-z0-9_]*$"
 
 

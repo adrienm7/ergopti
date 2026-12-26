@@ -34,7 +34,7 @@ const {
 	NAMED,
 	TYPING_PAGES,
 	layoutLibrary
-} = require('../build/site-layout-library.cjs');
+} = require('../build/site/site-layout-library.cjs');
 
 // Compressed share of the analysis data a typing page loads first (0.25 today).
 const FIRST_LOAD_BUDGET = 0.35;

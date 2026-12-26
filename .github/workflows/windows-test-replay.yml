@@ -82,20 +82,20 @@ jobs:
       - name: Build the native navigation prerequisite
         id: navigation
         shell: pwsh
-        run: ./tools/build/build_windows_nav_owner.ps1
+        run: ./tools/build/windows/build_windows_nav_owner.ps1
 
       # The static bundle requires the screen vision assembly, which is built,
-      # not tracked (tools/build/windows_bundle_manifest.json built_by).
+      # not tracked (tools/build/windows/windows_bundle_manifest.json built_by).
       - name: Build the screen vision assembly
         id: screen_vision
         shell: pwsh
-        run: ./tools/build/build_windows_screen_vision.ps1
+        run: ./tools/build/windows/build_windows_screen_vision.ps1
 
       # The C# the shipped PowerShell workers load, built instead of compiled at run time.
       - name: Build the script assemblies
         id: script_assemblies
         shell: pwsh
-        run: ./tools/build/build_windows_script_assemblies.ps1
+        run: ./tools/build/windows/build_windows_script_assemblies.ps1
 
       - name: Prepare the production entry and E2E inputs
         id: entry_inputs
@@ -106,7 +106,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Node dependency preparation failed.' }
           npm run build:manifest
           if ($LASTEXITCODE -ne 0) { throw 'Features manifest preparation failed.' }
-          python tools/build/build_static_bundle.py
+          python tools/build/release/build_static_bundle.py
           if ($LASTEXITCODE -ne 0) { throw 'The production FileInstall bundle is unavailable.' }
 
       - name: Authenticate the production-entry compiler
@@ -319,7 +319,7 @@ jobs:
           try {
               if ('${{ steps.relay_owner_selection.outputs.selected }}' -ne 'true') { return }
               $receipt.status = 'failed'
-              & ./tools/build/build_windows_proxy_relay.ps1 -Publish
+              & ./tools/build/windows/build_windows_proxy_relay.ps1 -Publish
               if (-not $?) { throw 'The pinned proxy relay build failed.' }
               $env:ERGOPTI_AHK_EXE = $env:ERGOPTI_REPLAY_AHK
               $output = & node tools/test/test-windows-proxy-relay-e2e.cjs --required '--only=regression c378cbe402: the real owner admits the real launcher receipt' 2>&1

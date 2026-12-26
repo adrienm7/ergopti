@@ -23,7 +23,7 @@ CURRENT_TEST_SHA = "769b8165854f4dd4d7b854385adca1f273c5d3149f5fbdece4b524fd7d9d
 CURRENT_TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
 CURRENT_ASSERTION_LINE = 339
 ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
-ROSTER_SHA = "0c4ffdec63b8e39830ab482a527432db9ef95abb92a673b20b2904878864e86e"
+ROSTER_SHA = "e36a00fb572a212ebe6aa762ba5b66e8b11f754b3657431d6c26601a51e4a715"
 LAUNCHER = "apps/ergoptia/src/macos/launcher/"
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",

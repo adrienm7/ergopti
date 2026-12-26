@@ -3,7 +3,7 @@
 #
 # Every row of every tray submenu is declared here: its type, label key, order,
 # platforms, checkmark and greying conditions, and the command it runs. The
-# generator tools/build/build-menu-manifest.js (``npm run build:menu``) emits
+# generator tools/build/generators/build-menu-manifest.js (``npm run build:menu``) emits
 # menu_manifest.json beside this file, and the three drivers read that JSON at
 # runtime. A driver supplies only the DATA of a named ``list`` provider and the
 # handlers of the declared commands; adding, removing or renaming a row happens
@@ -22,7 +22,7 @@
 # ================================================
 
 # Source of truth for the cross-driver tray-menu tree. Hand-edited here; the
-# codegen tools/build/build-menu-manifest.js emits _shared/menu/data/
+# codegen tools/build/generators/build-menu-manifest.js emits _shared/menu/data/
 # menu_manifest.json from these [menu.*] tables, and a drift gate keeps the two
 # in sync. Both drivers read the generated JSON at runtime (unchanged). Item
 # types: toggle / feature / action / group / section_header / list / check /

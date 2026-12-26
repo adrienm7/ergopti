@@ -5,7 +5,7 @@
 // DESCRIPTION:
 // Decides where the embedded Hammerspoon reads its Lua. A packaged app reads
 // the signed payload under Contents/Resources. A developer build
-// (ERGOPTI_DEV_SOURCE=1 bash tools/build/build_macos_app.sh) records one clone
+// (ERGOPTI_DEV_SOURCE=1 bash tools/build/macos/build_macos_app.sh) records one clone
 // root in its Info.plist; the launcher then points Hammerspoon at that clone's
 // apps/ergoptia/src/macos, so a Reload picks up edits, and starts no Sparkle.
 //

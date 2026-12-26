@@ -28,8 +28,8 @@ CATALOGUE = "tools/diagnostics/fixtures/vhd-daemon-report-xctest-cases.json"
 SELF = "tools/diagnostics/macos/xctest/vhd_daemon_report_xctest_receiver.py"
 SUPERVISOR = "tools/diagnostics/macos/processes/macos_owned_process.py"
 EXTERNAL_COMPILER_HEADERS = (
-    "tools/build/InstalledUserConfiguration.hpp",
-    "tools/build/InstalledRuntimePublisher.hpp",
+    "tools/build/remap-runtime/publisher/InstalledUserConfiguration.hpp",
+    "tools/build/remap-runtime/publisher/InstalledRuntimePublisher.hpp",
 )
 ORIGINAL_CASES_SHA256 = "8af2825efae3d744eb2c967979af8f2a5d64b89a9ac4c62f8cca80598a23c3cc"
 CLASSES = (

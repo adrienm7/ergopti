@@ -616,9 +616,9 @@ still carrying its Mark-of-the-Web. Hide the console through the launcher
 (`CREATE_NO_WINDOW`, the `Hide` show command), never `-WindowStyle Hidden`. The bundle's `Add-Type` count is textual: a comment or an `-AssemblyName`
 load counts like a compile. Load a framework assembly by strong name
 (`[Reflection.Assembly]::Load`), a prebuilt file with `LoadFrom`, and compile
-new worker C# at build time like `tools/build/build_windows_screen_vision.ps1`
+new worker C# at build time like `tools/build/windows/build_windows_screen_vision.ps1`
 or `windows/shortcuts/native/script_assemblies` (`assemblies.json`, one assembly per
-script block, built by `tools/build/build_windows_script_assemblies.ps1`)
+script block, built by `tools/build/windows/build_windows_script_assemblies.ps1`)
 (a `built_by` required asset of the bundle manifest, built in every Windows
 job that runs the AHK suites or writes the bundle; a Windows source run builds
 it once).
@@ -1874,14 +1874,14 @@ emulation typed when the hand-written tables were retired, so an intended change
 to Windows output updates that file in the same commit, and a deviation the
 `.keylayout` catches up with must be deleted (a test fails while it lingers).
 The compiled driver needs the registry folder in its bundle (the `required`
-list of `tools/build/windows_bundle_manifest.json`), or boot fails.
+list of `tools/build/windows/windows_bundle_manifest.json`), or boot fails.
 
 ## Files, configuration, and UI hosts
 
 ### project-windows-bundle-ships-only-the-manifest
 
 The compiled exe reads its data from the zip that
-`tools/build/windows_bundle_manifest.json` declares, while a source run reads the
+`tools/build/windows/windows_bundle_manifest.json` declares, while a source run reads the
 checkout: a file an exclude group drops breaks only the shipped exe, and first
 launch extracts every entry with Expand-Archive, so each shipped file costs
 startup time. `test-windows-bundle-manifest.cjs` proves that every AutoHotkey

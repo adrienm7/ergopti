@@ -97,7 +97,7 @@ of input and expected result that the Windows, macOS, Linux and browser tests
 replay.
 
 `_generated/web/catalogue/` is the browser projection, written by
-`node tools/build/gen-hotstrings-web-catalogue.cjs` from the same assembly as
+`node tools/build/site/gen-hotstrings-web-catalogue.cjs` from the same assembly as
 the Studio's catalogue (`tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs`:
 the catalogue, its language packs and the Ergopti extension's bound files)
 and from the feature manifest's defaults; never edit it by hand.
@@ -166,7 +166,7 @@ matcher, imported from its TypeScript sources (Node strips the types).
 - A matcher rule: change `src/common/matcher/init.lua` and pin it with a
   vector, since the Windows and browser engines must follow.
 - A hotstring the browser must type the drivers' way: nothing to do on the
-  web side; run `node tools/build/gen-hotstrings-web-catalogue.cjs` (or
+  web side; run `node tools/build/site/gen-hotstrings-web-catalogue.cjs` (or
   `npm run gen`) after editing the catalogue, and the drift test fails until
   the projection is rewritten.
 

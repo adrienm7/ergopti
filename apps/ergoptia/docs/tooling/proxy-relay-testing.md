@@ -19,7 +19,7 @@ needs no administrator and changes no machine setting:
 
 ## Building the binary
 
-`npm run build:windows-proxy-relay` (`tools/build/build_windows_proxy_relay.ps1
+`npm run build:windows-proxy-relay` (`tools/build/windows/build_windows_proxy_relay.ps1
 -Publish`) writes `windows/vendor/ergopti-proxy-relay.exe` and its manifest
 `ergopti-proxy-relay.json`, both committed like the PAC worker. The build is
 offline, without cgo, with `-trimpath -buildvcs=false -ldflags="-s -w -buildid="`,

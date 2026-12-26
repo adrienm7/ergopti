@@ -34,9 +34,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const BUILD = repoPaths.rel('tools.build');
-const BUILD_SCRIPT = `${BUILD}/build_macos_app.sh`;
-const PRODUCT_BUILD = `${BUILD}/owned_runtime_product_build.py`;
-const CHECKER = `${BUILD}/macos_background_bundles.py`;
+const BUILD_SCRIPT = `${BUILD}/macos/build_macos_app.sh`;
+const PRODUCT_BUILD = `${BUILD}/remap-runtime/product/owned_runtime_product_build.py`;
+const CHECKER = `${BUILD}/macos/macos_background_bundles.py`;
 const WORKFLOW = repoPaths.rel('github.workflows', 'remap-runtime-build.yml');
 const MACOS_LAUNCHER = `${repoPaths.rel('ergoptia.macos')}/launcher`;
 // The launcher's Swift target: the one folder of Sources/ that holds main.swift.
@@ -131,9 +131,9 @@ const LEDGER = {
 const SCANNED = [
 	BUILD_SCRIPT,
 	PRODUCT_BUILD,
-	`${BUILD}/remap_runtime_build.py`,
-	`${BUILD}/remap_runtime_artifact.py`,
-	`${BUILD}/remap_runtime_patch.py`,
+	`${BUILD}/remap-runtime/remap_runtime_build.py`,
+	`${BUILD}/remap-runtime/artifact/remap_runtime_artifact.py`,
+	`${BUILD}/remap-runtime/remap_runtime_patch.py`,
 	WORKFLOW,
 	...fs
 		.readdirSync(path.join(ROOT, BUILD, 'owned-runtime-installer'))

@@ -651,7 +651,7 @@ or menu literal naming a runtime, outside a reasoned allowlist (another
 AutoHotkey program the user runs, a System Settings entry the user must find);
 Windows registers the application's AppUserModelID
 (`platform/system/app_identity.ahk`) and the macOS build names the application
-in the embedded engine's property lists (`tools/build/macos-engine-names.cjs`).
+in the embedded engine's property lists (`tools/build/macos/macos-engine-names.cjs`).
 Developer texts (logs, comments, identifiers, diagnostics' runtime version)
 keep the runtime names. The website's comparison column and platform badges
 were left for the maintainer. Action: a new user text names `{@app}`; a name
@@ -1382,7 +1382,7 @@ layout-analysis.md`, « Ways of typing » and « Coverage and simplicity
     published). cyxae's Erglace-ng and x-keyboard's national layouts came in
     on 2026-12-09. When cmoinard/Erglace or the Ergo-L repository publishes
     a new version (both were at their pinned commits on 2026-12-09), bump its commit and SHA-256 in `LAYOUTS` of
-    `tools/build/import-kalamine-layouts.cjs` and run it again.
+    `tools/build/imports/import-kalamine-layouts.cjs` and run it again.
   - Credits: KOY stays « knowledge » (« Neo community »: neo-layout.org and
     adnw.de name no author), Kazerty stays « knowledge » (Fabien Cazenave:
     only the commit that added it, Nuclear-Squid/ergol #379, is his). The
@@ -1401,7 +1401,7 @@ The reading font chosen in Configuration › Accessibilité
 (`script.reading_font`) applies to the tray menus as well as to the app's
 windows; an earlier pass had judged it infeasible and kept the system font.
 Mechanisms, one source for the faces (`_shared/ui/fonts/menu_faces.json`,
-sfnt decodes of the bundled WOFF2 written by `tools/build/import-menu-fonts.py`,
+sfnt decodes of the bundled WOFF2 written by `tools/build/imports/import-menu-fonts.py`,
 since GDI and Core Text cannot load WOFF2):
 
 - macOS: the Swift launcher registers the faces for the login session
@@ -1427,7 +1427,7 @@ in the reading font or states why it cannot.
 Confirmed by the maintainer on 2026-11-24 (TODO « Wikisource texts as
 corpora », option 1), the rule of « Wikisource, Norvig, Tatoeba and chat
 corpora » (2026-11-21) is now enforced, not only written in register
-prose: `wikisourceRefusal` (`tools/build/import-corpus-texts.cjs`) refuses
+prose: `wikisourceRefusal` (`tools/build/imports/import-corpus-texts.cjs`) refuses
 a `wikisource_texts` work unless its register entry is CC BY-SA 4.0,
 credits « Wikisource contributors » and names every page read as
 « <title> (revision <revid>) » in its note; its `gutenberg_absent` records
@@ -4157,7 +4157,7 @@ Proposed by the coordinator on 2026-11-07, confirmed by the maintainer on 2026-1
 The elevated keyboard layout installer and its P/Invoke
 (`windows/vendor/keyboard_layout/*.ps1`) and the keyboard DLL builds never ship
 in `ErgoptiPlus.exe`: the exclude group `system-layout-installer` of
-`tools/build/windows_bundle_manifest.json` keeps them out, and no antivirus
+`tools/build/windows/windows_bundle_manifest.json` keeps them out, and no antivirus
 ceiling of `tools/ci/security/windows-exe-av-surface.json` is raised for them. They ship
 only as `Ergopti_windows_layout.zip` (`release_asset` of
 `_shared/layouts/data/windows_system_layout.json`), an asset of every release
@@ -4378,10 +4378,10 @@ Geometric Shapes, General Punctuation).
   register note naming the pages and revisions read. Only works the
   Project Gutenberg corpora lack, in the public domain in the US (published
   before 1931) and the EU (author dead more than 70 years). They go through
-  `tools/build/import-corpus-texts.cjs` (`wikisource_texts`), which pins the
+  `tools/build/imports/import-corpus-texts.cjs` (`wikisource_texts`), which pins the
   extracted text, not the parser's HTML (it carries render ids).
 - **Norvig's counts and Tatoeba's full exports: both imported** as count
-  tables through `tools/build/import-count-tables.cjs`. Norvig's
+  tables through `tools/build/imports/import-count-tables.cjs`. Norvig's
   `count_1w.txt` ships although norvig.com states no licence for its data
   (derived from Google's Web 1T, LDC2006T13): the register says so and credits
   Norvig and Brants and Franz. Tatoeba's exports (CC BY 2.0 FR) credit
@@ -4808,7 +4808,7 @@ is one.
 This supersedes « System folders are named Ergopti » (2026-12-14) for the owned runtime. The maintainer decided that the macOS owned Karabiner runtime belongs to the application, not to the brand: its
 root-owned system folder is `/Library/Application Support/Ergoptia/` (manifest/products.json `app.file_stem`, derived by
 `tools/codegen/app/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
-(`tools/build/remap_runtime_publish.py` reads the slug from the products manifest) and its identifiers sit in the
+(`tools/build/remap-runtime/artifact/remap_runtime_publish.py` reads the slug from the products manifest) and its identifiers sit in the
 application's namespace: `fr.ergopti.ergoptia.remap.{core,console,cli}`, `fr.ergopti.ergoptia.runtime.{core,vhid}` and
 `fr.ergopti.ergoptia.remap-guardian`. The reverse-DNS root stays `fr.ergopti` (the owned domain ergopti.fr) and the
 layout-owned ids (`fr.ergopti.Focus*`, `fr.ergopti.InputSource*`) do not move; the per-user configuration home is the

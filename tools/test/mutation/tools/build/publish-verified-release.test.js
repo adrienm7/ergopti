@@ -19,8 +19,8 @@ import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
-const { BUILD, load, tmp } = harness;
-const { publishVerifiedRelease } = require(path.join(BUILD, 'publish-verified-release.cjs'));
+const { buildFile, load, tmp } = harness;
+const { publishVerifiedRelease } = require(buildFile('publish-verified-release.cjs'));
 
 const TAG = 'v1.0.0';
 const REPO = 'own.er/re-po_';
@@ -368,7 +368,7 @@ test('every read goes through the server retry', (t) => {
 	const loaded = load('publish-verified-release.cjs', {
 		main: false,
 		fakes: {
-			'../ci/runner/github-api-read.cjs': {
+			'../../ci/runner/github-api-read.cjs': {
 				readWithServerRetry: (read) => (reads++, read())
 			}
 		}

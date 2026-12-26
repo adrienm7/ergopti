@@ -141,7 +141,7 @@ const _FRENCH_LEGACY_LABELS = {
 };
 
 // Every localised spelling of the default category, from the generated alias
-// data (tools/build/gen-metrics-category-aliases.cjs). app_categories.json stores
+// data (tools/build/generators/gen-metrics-category-aliases.cjs). app_categories.json stores
 // the spelling of the language active when it was written, so a user who changed
 // language holds an older one: all fold into the canonical 'general' id instead of
 // showing as a custom category. A page without the data would orphan them, so it

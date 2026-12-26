@@ -495,7 +495,7 @@ if (!/^[A-Za-z0-9._-]+\.zip$/.test(windowsLayoutAsset || '')) {
 
 // Fresh public macOS artifacts are admitted by their actual canonical owner,
 // in addition to the retained historical/common release requirements above.
-const publication = require('../build/macos-release-publication.cjs');
+const publication = require('../build/macos/release/macos-release-publication.cjs');
 const freshMacosFiles = publication
 	.bindings()
 	.flatMap((archive) => [archive.name, `_${archive.name}.sig`]);
@@ -506,7 +506,9 @@ for (const name of freshMacosFiles) {
 }
 if (
 	!preflight.includes('if [ "$create_release" = true ] && has macos; then') ||
-	!preflight.includes('node tools/build/macos-release-publication.cjs validate release-assets')
+	!preflight.includes(
+		'node tools/build/macos/release/macos-release-publication.cjs validate release-assets'
+	)
 )
 	errors.push(
 		'fresh macOS publication must validate its whole canonical signing receipt before publication'

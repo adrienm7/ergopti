@@ -9,7 +9,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { GENERATORS, allOutputs } = require('../build/generators.cjs');
+const { GENERATORS, allOutputs } = require('../build/generators/generators.cjs');
 
 const owners = new Map();
 const scripts = new Set();

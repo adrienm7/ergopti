@@ -36,7 +36,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
-const { mirrorPairs, mirrorFiles } = require('../build/build-remote-mirrors.cjs');
+const { mirrorPairs, mirrorFiles } = require('../build/mounts/build-remote-mirrors.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const tracked = gitPaths(ROOT, ['ls-files', '-z']);

@@ -40,7 +40,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const ENTRY = path.join(DRIVER, 'Ergoptia.ahk');
 const BUNDLE = path.join(DRIVER, 'build', 'static_bundle.zip');
-const BUNDLE_BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
+const BUNDLE_BUILDER = path.join(ROOT, 'tools', 'build', 'release/build_static_bundle.py');
 
 // Ahk2Exe is a GUI-subsystem app: `/silent` stops it opening a dialog that would
 // block forever on a headless runner and then report a meaningless exit code.

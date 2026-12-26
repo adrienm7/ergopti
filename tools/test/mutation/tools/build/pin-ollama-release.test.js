@@ -21,8 +21,8 @@ import harness from './lib/linux-release-harness.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const require = createRequire(import.meta.url);
-const { BUILD, load, tmp } = harness;
-const pinTool = require(path.join(BUILD, 'pin-ollama-release.cjs'));
+const { buildFile, load, tmp } = harness;
+const pinTool = require(buildFile('pin-ollama-release.cjs'));
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -338,7 +338,7 @@ test('each archive format is measured by its pinned name', async (t) => {
 	assert.deepEqual(await pinTool.measureArchive(at('raw'), 'x.tgz'), measured(GZ, 700));
 	// A file that outlives the test: the refused stream is opened and never read.
 	for (const name of ['x.tar', 'x.tgz.bak', 'xtgz', 'x.tar.zst.bak', 'xtar.zst'])
-		await assert.rejects(pinTool.measureArchive(path.join(BUILD, 'PKGBUILD'), name), {
+		await assert.rejects(pinTool.measureArchive(buildFile('PKGBUILD'), name), {
 			message: `No listing reader for ${name}.`
 		});
 });
@@ -348,7 +348,7 @@ test('a Node without zstd is named', async () => {
 		main: false,
 		fakes: { 'node:zlib': { createGunzip: zlib.createGunzip } }
 	}).exports;
-	await assert.rejects(tool.measureArchive(path.join(BUILD, 'PKGBUILD'), 'c.tar.zst'), {
+	await assert.rejects(tool.measureArchive(buildFile('PKGBUILD'), 'c.tar.zst'), {
 		message: 'This Node has no zstd decompressor; use Node 22.15 or later.'
 	});
 });
@@ -474,7 +474,7 @@ test('an archive of an unknown format is refused before it is opened', async () 
 			return fs.createReadStream(file, ...rest);
 		}
 	});
-	await assert.rejects(tool.measureArchive(path.join(BUILD, 'PKGBUILD'), 'x.tar'), {
+	await assert.rejects(tool.measureArchive(buildFile('PKGBUILD'), 'x.tar'), {
 		message: 'No listing reader for x.tar.'
 	});
 	assert.deepEqual(opened, []);

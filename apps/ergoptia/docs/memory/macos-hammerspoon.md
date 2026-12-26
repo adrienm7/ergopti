@@ -100,8 +100,8 @@ duration to `feature.json.progress`, so a timeout still reports how far it got.
 ### project-macos-bundle-payload-is-declared
 
 `Contents/Resources/apps` holds only what
-`tools/build/macos-bundle-manifest.json` declares, staged from tracked files by
-`tools/build/macos-bundle-payload.cjs`, whose `stage` command refuses a local
+`tools/build/macos/macos-bundle-manifest.json` declares, staged from tracked files by
+`tools/build/macos/macos-bundle-payload.cjs`, whose `stage` command refuses a local
 build while an untracked, non-ignored file the payload would ship exists (git
 add or ignore it first); `test-macos-bundle-payload.cjs` scans
 the staged Lua, shell, JavaScript and HTML for every path they read. A file
@@ -127,7 +127,7 @@ automatic relaunch of a helper goes through
 `tests/meta/lua_safety/test_helper_relaunch_bounds.lua`; a refused admission
 stays silent because its caller is often a timer. Every other bundle the build
 produces or installs declares `LSUIElement` or `LSBackgroundOnly`:
-`tools/build/macos_background_bundles.py` checks the real output of both app
+`tools/build/macos/macos_background_bundles.py` checks the real output of both app
 builds and the runtime workflow, and `test-macos-background-bundles.cjs` makes
 a new bundle name fail until it is classified. Launch Services reads the
 string "1" as true (Sparkle's `Updater.app` writes it that way). The
@@ -213,7 +213,7 @@ is logged, never the route.
 
 ### project-managed-ollama-native-hooks-follow-the-pinned-source
 
-`tools/build/build-macos-managed-ollama.py` patches exact upstream snippets,
+`tools/build/macos/managed-ollama/build-macos-managed-ollama.py` patches exact upstream snippets,
 gated by the SHA-256 preimages in `managed_ollama_runtime.json`; a release
 bump changes them all. Ollama 0.40.4 (needed for `qwen3.5`) removed
 `server/internal/client/ollama/registry.go`, moved `x/transfer` to
@@ -976,7 +976,7 @@ image also counts as a copy.
 TCC and Login Items store a grant against the signature's designated
 requirement. An ad hoc signature's requirement is the cdhash, new on every
 build, so no grant survives an update whatever `--identifier` says. A stable
-self-signed certificate (`tools/build/create_macos_signing_identity.sh`, secrets
+self-signed certificate (`tools/build/macos/release/create_macos_signing_identity.sh`, secrets
 `MACOS_SIGNING_CERTIFICATE_BASE64` / `_PASSWORD`) makes it identifier +
 certificate hash. Action: sign every object through `sign_code` in
 `build_macos_app.sh`, never replace the certificate casually (each new one
@@ -2728,7 +2728,7 @@ baseline` line (item 38).
   a mismatch with green unit tests means a stale or rewritten deploy.
 - No compiled AppleScript is committed: the macOS build compiles each droplet's
   `main.applescript` and proves the result comes from it
-  (`tools/build/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
+  (`tools/build/macos/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
   compiles it in the clone. The committed Encryptor `main.scpt` predated the fix
   of its source and still passed the password as an `openssl` argument.
   `test-macos-applescripts.cjs` refuses a tracked `.scpt`.

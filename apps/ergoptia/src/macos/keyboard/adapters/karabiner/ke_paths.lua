@@ -88,7 +88,7 @@ end
 --- Everything the owned runtime puts on disk. The runtime directory and the
 --- launchd labels are the ones the Swift installer writes
 --- (OwnedRuntimeCoreServiceOwner.swift); the CLI and Console names are the
---- products of tools/build/owned_runtime_product_build.py. The configuration
+--- products of tools/build/remap-runtime/product/owned_runtime_product_build.py. The configuration
 --- lives under the user's Library so that the runtime's Console process, started
 --- with XDG_CONFIG_HOME set to CONFIG_HOME, reads a complete file Ergopti owns
 --- and never the user's ~/.config/karabiner.

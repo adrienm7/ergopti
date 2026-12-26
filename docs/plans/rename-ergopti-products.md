@@ -95,7 +95,7 @@ all are the folder path), `Ergopti+` 26,893 / 3,294, `ErgoptiPlus` 7,608 /
 | other tools                        |   290 |  3,722 | `tools/ci/windows/windows-key-combination-cohort-original-inputs.json` (1,963), `tools/lint/lint-conventions.js` (191)               |
 | macOS driver                       |   572 |  1,981 | `launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift` (49), `test_release_installer.lua` (31)                                |
 | shared engine and data             |   285 |  1,421 | `settings/data/features/linux_evidence.json` (318), `core/ports/adapters.json` (55), updater release corpora (53)                    |
-| build tools                        |   123 |  1,339 | `tools/build/generators.cjs` (229), `windows_bundle_manifest.json` (117)                                                             |
+| build tools                        |   123 |  1,339 | `tools/build/generators/generators.cjs` (229), `windows_bundle_manifest.json` (117)                                                  |
 | Windows driver                     |   535 |  1,280 | `ErgoptiPlus.ahk` (46), `test_runner_shard.ahk` (40)                                                                                 |
 | Linux driver                       |   264 |    595 | updater and logger tests                                                                                                             |
 | CI workflows                       |    17 |    473 | `ci-linux.yml` (220), `ci-windows.yml` (88), `ci-macos.yml` (87), `ci-release.yml` asset list                                        |
@@ -161,7 +161,7 @@ Partial sources already exist and phase 0 builds on them, not beside them:
   `tools/test/test-legacy-folder-names.cjs` (old folder spellings).
 
 Generators that own generated artifacts carrying a product name (all listed
-in `tools/build/generators.cjs`, 76 generators, run by `npm run gen` and the
+in `tools/build/generators/generators.cjs`, 76 generators, run by `npm run gen` and the
 no-drift gate): `codegen-identifiers`, `codegen-app-dirs`,
 `codegen-exe-version-info` (Windows file properties), `codegen-windows-app-icons`,
 `codegen-macos-app-icon`, `codegen-linux-menu-icons`, `codegen-window-titles`,

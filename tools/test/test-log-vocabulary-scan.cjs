@@ -115,8 +115,8 @@ for (const f of vocabulary.evidence_record_formatters) {
 // source: the mounted copy is a generated output, and the services move once
 // took the AI and updater log literals out of the scan.
 {
-	const { allOutputs } = require('../build/generators.cjs');
-	const mounts = require('../build/build-module-mounts.cjs').mountFiles();
+	const { allOutputs } = require('../build/generators/generators.cjs');
+	const mounts = require('../build/mounts/build-module-mounts.cjs').mountFiles();
 	const { hits } = Scan.scanTree(ROOT, { generated: new Set(allOutputs()) });
 	const scannedFiles = new Set(hits.map((h) => h.file));
 	const ai = mounts.find((m) => /\/windows\/ai\/engine\/bridge\.ahk$/.test(m.mount));

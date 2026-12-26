@@ -270,7 +270,7 @@ runs:
             export SPARKLE_PUBLIC_KEY
         fi
         export ERGOPTI_MANAGED_OLLAMA_GO="$(command -v go)"
-        bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/macos-application-build.log"
+        bash tools/build/macos/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/macos-application-build.log"
 
     - name: Retain application build diagnostics
       if: ${{ always() }}
@@ -288,13 +288,13 @@ runs:
     - name: Refuse a release the installed copies would not take for an update
       if: ${{ inputs.release == 'true' }}
       shell: bash
-      run: node tools/build/macos-update-identity.cjs release build/macos/Ergoptia.app
+      run: node tools/build/macos/release/macos-update-identity.cjs release build/macos/Ergoptia.app
 
     - name: Record signed CI archive source
       shell: bash
       run: |
-        node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
-        node tools/build/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
+        node tools/build/macos/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
+        node tools/build/macos/release/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
 
     # The one test of the build host: a release archive that crashes on launch is
     # never signed. ci-macos.yml runs it in Install and launch, on both processors,
@@ -311,7 +311,7 @@ runs:
         set -euo pipefail
         perl -e 'alarm shift; exec @ARGV or die "exec: $!"' 180 bash -euo pipefail -c '
             test ! -e /Applications/Ergoptia.app
-            node tools/build/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
+            node tools/build/macos/release/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
                 > "$RUNNER_TEMP/release-install.json"
             python3 tools/diagnostics/macos/launch/macos-release-launch.py /Applications/Ergoptia.app "$RUNNER_TEMP/release-launch"
         '
@@ -341,18 +341,18 @@ runs:
         fi
         printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > /tmp/sparkle_priv.key
         trap 'rm -f /tmp/sparkle_priv.key' EXIT
-        node tools/build/macos-release-publication.cjs sign \
+        node tools/build/macos/release/macos-release-publication.cjs sign \
             build/macos "$SIGN_UPDATE" /tmp/sparkle_priv.key
         # The same signed app under the former bundle and asset names
         # (ErgoptiPlus.app.*), which an installed 1.1.x finds and Sparkle
         # accepts across the identifier change (macos-release-aliases.cjs).
-        node tools/build/macos-release-aliases.cjs archive build/macos/Ergoptia.app build/macos/aliases
-        node tools/build/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
+        node tools/build/macos/release/macos-release-aliases.cjs archive build/macos/Ergoptia.app build/macos/aliases
+        node tools/build/macos/release/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
         # The alias signatures publish beside the primary ones (one _*.sig upload path).
         cp build/macos/aliases/_ErgoptiPlus.app.zip.sig build/macos/aliases/_ErgoptiPlus.app.tar.xz.sig build/macos/
         # sign_update checks a signature with the private key that made it; the
         # installed copies check it with the published public key.
-        node tools/build/macos-update-identity.cjs archives build/macos build/macos/aliases
+        node tools/build/macos/release/macos-update-identity.cjs archives build/macos build/macos/aliases
         echo "Declared Sparkle archive signatures and exact publication receipt written."
 
     - name: Generate Sparkle appcast
@@ -369,7 +369,7 @@ runs:
       # The feed names the former-name alias while the alias window is open:
       # Sparkle in 1.1.x only finds a bundle named like its host, and the
       # renamed host finds the same bundle by its identifier.
-      run: node tools/build/macos-release-aliases.cjs appcast
+      run: node tools/build/macos/release/macos-release-aliases.cjs appcast
 
     - name: Package latest keylayout bundle
       if: ${{ inputs.release == 'true' }}

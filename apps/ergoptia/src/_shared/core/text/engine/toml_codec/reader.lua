@@ -289,7 +289,7 @@ local function parse_entry(line, hotstring)
 		-- the entry has no `priority` key, so the loader falls back to the
 		-- section/file/source default via resolve_priority.
 		priority          = type(result.priority) == "number" and result.priority or nil,
-		-- Languages in which a word fires this entry (tools/build/tag-hotstring-conflicts.cjs),
+		-- Languages in which a word fires this entry (tools/build/generators/tag-hotstring-conflicts.cjs),
 		-- carried as written; the loaders check the codes (hotstrings/engine/catalogue/language_conflicts.lua).
 		conflicts         = type(result.conflicts) == "table" and result.conflicts or nil,
 	}

@@ -95,7 +95,7 @@ Two macOS values come from the plan:
 
 macOS needs `offer_to_dev_updater=true`: the managed Ollama catalogue and the
 appcast resolve the release through the channel that owns its tag
-(`tools/build/release-channel.cjs`), and no channel owns a `.fast.M` tag. As
+(`tools/build/release/release-channel.cjs`), and no channel owns a `.fast.M` tag. As
 the offer needs Windows and Linux too, macOS is reached through `os=all` only.
 
 ## One build, one publication

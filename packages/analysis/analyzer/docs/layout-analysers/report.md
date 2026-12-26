@@ -598,7 +598,7 @@ dropped on 2026-11-17 as the same keys as Oxeylyzer's APTv3, Gallium Colstag
 and Hands Down. It also holds 53 whole layouts (every key and level) from
 Keyboard Layout Analyzer's 107 built-in files (MIT repository,
 patorjk/keyboard-layout-analyzer at c4f2f9bb43), re-encoded through the
-Studio's KLA reader by `tools/build/import-kla-layouts.cjs`: 35 files repeat a
+Studio's KLA reader by `tools/build/imports/import-kla-layouts.cjs`: 35 files repeat a
 layout already there, 16 have characters on keys the library's keyboards have
 no code for (12 ErgoDox files, TypeMatrix, AOEYK, the full Arensito and the
 ANSI copy of BvoFRak 1.0, whose ISO copy is imported), one places letters
@@ -628,7 +628,7 @@ since 2026-11-22, below).
 
 On 2026-11-20 the engine took a layout's own levels (packages/analysis/analyzer/docs/layout-analysis.md,
 « Levels ») and the codegen dead-key rules that enter another state, and
-`tools/build/import-xkb-layouts.cjs` re-encoded the Neo family (Neo 2, Bone and
+`tools/build/imports/import-xkb-layouts.cjs` re-encoded the Neo family (Neo 2, Bone and
 its ß-in-the-home-row variant, KOY, AdNW, Noted, Mine) and Optimot from the same
 files, each pinned by its SHA-256 (with xkeyboard-config's `latin`, `level3`,
 `level5` and `shift` files the variants include, and xorgproto-2024.1's
@@ -838,7 +838,7 @@ pages; 73 came in, credited as their collections' earlier layouts:
   Jeff, Svorak-r, Modified UPD, Neo 2 in progress (Samuel Suther), QGMLWB
   Cub, QGMLWY Cub, TaserFR and Workman Cub (Oleg Kostyuk's Cub files type the
   shifted digits on the number row, so they are not Colemak's, QGMLWY's or
-  Workman's digits). `tools/build/import-kla-layouts.cjs` now reads every
+  Workman's digits). `tools/build/imports/import-kla-layouts.cjs` now reads every
   typing code, counts no action sign as a loss, keeps each entry at its place
   and replaces only KLA's own credits (it deleted every « collection »
   credit); its other output was not taken, as two KLA entries were changed
@@ -944,7 +944,7 @@ possible, notably from the Ergo-L repository? »). The Ergo-L repository's
 (every branch and tag, 115 distinct Kalamine files since 2015, each built by
 Kalamine 0.40 and compared by letters and digits with the library), the
 authors' repositories it links, ergol.org, optimot.fr, bepo.fr and
-OneDeadKey's repositories were read. `tools/build/import-kalamine-layouts.cjs`
+OneDeadKey's repositories were read. `tools/build/imports/import-kalamine-layouts.cjs`
 now re-encodes the whole family from those files, each pinned by commit and
 SHA-256, through the Studio's Kalamine JSON reader; a TOML without its JSON
 is built by `kalamine build`, the command of the Ergo-L Makefile, after the

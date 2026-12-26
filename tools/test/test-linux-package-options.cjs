@@ -32,7 +32,7 @@ process.on('exit', () => fs.rmSync(scratch, { recursive: true, force: true }));
 const BUILD = path.join(scratch, "build root '\n literal");
 const env = { ...process.env, ERGOPTI_BUILD_VERSION: '1.0.3', ERGOPTI_LINUX_BUILD_DIR: BUILD };
 function run(script, args = [], extraEnv = {}) {
-	return spawnSync(bashExecutable(), [path.join(ROOT, 'tools/build', script), ...args], {
+	return spawnSync(bashExecutable(), [path.join(ROOT, 'tools/build/linux', script), ...args], {
 		cwd: ROOT,
 		env: { ...env, ...extraEnv },
 		encoding: 'utf8',
@@ -164,7 +164,7 @@ try {
 	for (const format of ['deb', 'rpm']) {
 		const staged = spawnSync(
 			bashExecutable(),
-			[path.join(alias, `tools/build/build-linux-${format}.sh`), ...stagingArgs(format)],
+			[path.join(alias, `tools/build/linux/build-linux-${format}.sh`), ...stagingArgs(format)],
 			{
 				cwd: ROOT,
 				env,

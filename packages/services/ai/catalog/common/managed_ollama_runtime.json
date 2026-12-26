@@ -31,7 +31,7 @@
 		"cmd/cmd.go"
 	],
 	"source_fingerprint_paths": [
-		"tools/build/build-macos-managed-ollama.py",
+		"tools/build/macos/managed-ollama/build-macos-managed-ollama.py",
 		"apps/ergoptia/src/_shared/core/network/native/go/native_http/transport.go",
 		"apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response.go",
 		"apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response_test.go",

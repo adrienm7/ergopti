@@ -33,8 +33,8 @@ const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
 const LABEL = 'published macOS swap scripts';
-const STEP = repoPaths.abs('tools.build', 'add-macos-published-update-probes.sh');
-const BUILD = repoPaths.abs('tools.build', 'build_macos_app.sh');
+const STEP = repoPaths.abs('tools.build', 'macos/release/add-macos-published-update-probes.sh');
+const BUILD = repoPaths.abs('tools.build', 'macos/build_macos_app.sh');
 const PUBLISHED = path.join(__dirname, 'fixtures/macos-published-swap');
 const REPORTER = 'updater/engine/boot_ready.lua';
 const RENAME_PORT = appPath('macos', 'tests/support/updater/release_rename_physical_port.py');

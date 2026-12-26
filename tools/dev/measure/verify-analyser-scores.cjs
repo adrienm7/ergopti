@@ -1613,7 +1613,7 @@ function verifyKeycraft(exe, data) {
 	for (const needed of [path.join('data', 'layouts'), path.join('data', 'config', 'weights.txt')])
 		if (!fs.existsSync(path.join(data, needed)))
 			throw new Error(`${data} is not keycraft's folder (no ${needed})`);
-	const { readKlf, isReference } = require('../../build/import-keycraft-layouts.cjs');
+	const { readKlf, isReference } = require('../../build/imports/import-keycraft-layouts.cjs');
 	const { corpusText } = require('../../codegen/layouts/codegen-layout-analysis-data-js.cjs');
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'keycraft-'));
 	try {

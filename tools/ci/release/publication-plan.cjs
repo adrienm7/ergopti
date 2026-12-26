@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { readBounded } = require('../runner/bounded-image.cjs');
 const { selectLanes, verifyManualJobs } = require('../scope/manual-ci-lanes.cjs');
-const { loadChannels } = require('../../build/release-channel.cjs');
+const { loadChannels } = require('../../build/release/release-channel.cjs');
 const UnitScope = require('../scope/unit-scope.cjs');
 
 // A scalar plan carries no logs or assets; bound its complete retained image.

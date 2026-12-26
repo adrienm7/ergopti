@@ -4,7 +4,7 @@
 // AUTO-GENERATED — do not edit manually
 // Sources: apps/ergoptia/src/_shared/layouts/data/mac_keycodes.json, apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json,
 //          apps/ergoptia/src/_shared/settings/data/features/manifest.toml, packages/layout/layouts/catalog/common/index.json
-// Run: node tools/build/gen-layouts-web-emulation-data.cjs
+// Run: node tools/build/site/gen-layouts-web-emulation-data.cjs
 // ==========================================
 
 // The macOS key code of every physical key, per keycode convention.

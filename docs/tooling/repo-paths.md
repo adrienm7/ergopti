@@ -13,7 +13,7 @@ baselines that only shrink.
 | Consumer                 | Mechanism                                                                                                                                               |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Node tools, gates, build | `const { rel, abs, expand } = require('#paths')`; `require('#products').name('app', 'file_stem')`. `#paths` is a package.json subpath import.           |
-| Site (SvelteKit) | `vite.config.js` reads `kit.files.src` from the manifest; `kit.files.assets` is `.site-static/`, which `tools/build/build-site-static.cjs` (predev, prebuild) assembles from the manifest's `public` map, so URLs survive a folder move. |
+| Site (SvelteKit) | `vite.config.js` reads `kit.files.src` from the manifest; `kit.files.assets` is `.site-static/`, which `tools/build/site/build-site-static.cjs` (predev, prebuild) assembles from the manifest's `public` map, so URLs survive a folder move. |
 | Python                   | `tools/lib/_generated/repo_paths.py` (`IDS`, `PRODUCTS`, `repo_root()`, `rel()`); `tools/lib/paths.py` derives from it.                                 |
 | Lua                      | `_shared/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                          |
 | AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                                 |
@@ -22,7 +22,7 @@ baselines that only shrink.
 | CI workflows             | `node tools/ci/runner/paths-env.cjs >> "$GITHUB_ENV"` gives `P_<ID>`; `on.*.paths` filters are rewritten by `tools/codegen/repository/codegen-workflow-path-filters.cjs`. |
 | Docs (every Markdown file) | Literal paths stay so GitHub renders links (`literal_holders`); the mover rewrites them.                                                              |
 
-All generated files are registered in `tools/build/generators.cjs`, so
+All generated files are registered in `tools/build/generators/generators.cjs`, so
 `npm run gen` refreshes them and `npm run gen:check` fails when one is stale.
 
 ## Ratchets

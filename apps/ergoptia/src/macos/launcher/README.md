@@ -25,7 +25,7 @@ bash tools/dev/run-app/run-macos-dev-app.sh --open-only # reopen it after a Quit
 ```
 
 The runner wraps `ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native bash
-tools/build/build_macos_app.sh` and `open build/macos/Ergoptia.app`. `native`
+tools/build/macos/build_macos_app.sh` and `open build/macos/Ergoptia.app`. `native`
 builds the launcher for the host only, which the Command Line Tools can do
 without Xcode (a two-slice `swift build` needs XCBuild); a release refuses it. Quit an installed ErgoptiPlus first: the
 launcher allows one instance. Rebuild only after a change to the Swift launcher,
@@ -48,8 +48,8 @@ row and the AltGr+Backspace script chord reload on demand.
 
 Such an app is never shipped: a release build (`ERGOPTI_RELEASE=true`) refuses
 the switch, the build produces no release archive, and every entry of
-`tools/build/macos-release-archives.cjs` refuses a bundle carrying the key
-(`tools/build/macos-dev-source-guard.cjs`). Native modules that only the build
+`tools/build/macos/release/macos-release-archives.cjs` refuses a bundle carrying the key
+(`tools/build/macos/macos-dev-source-guard.cjs`). Native modules that only the build
 stages (LuaSocket) are read from the developer app's own payload; everything else
 comes from the clone, including the commit shown in About (from `.git`).
 
@@ -217,7 +217,7 @@ later build signed with the same certificate satisfies.
 Create the certificate once, on your own machine (never in CI):
 
 ```sh
-bash tools/build/create_macos_signing_identity.sh   # writes ~/ErgoptiPlus-signing/
+bash tools/build/macos/release/create_macos_signing_identity.sh   # writes ~/ErgoptiPlus-signing/
 ```
 
 It prints the two repository secrets to add under GitHub > Settings > Secrets
@@ -227,7 +227,7 @@ protected `.p12`, base64) and `MACOS_SIGNING_CERTIFICATE_PASSWORD`. Keep the
 identity and one more re-grant for every user. The script refuses to
 overwrite an existing identity.
 
-`tools/build/build_macos_app.sh` imports the `.p12` into a temporary keychain
+`tools/build/macos/build_macos_app.sh` imports the `.p12` into a temporary keychain
 when both variables are set, signs every nested code object with it (LuaSocket,
 Hammerspoon, Karabiner when bundled as an app, Sparkle, the launcher, then the
 app), verifies the seal and logs the designated requirement, then deletes the

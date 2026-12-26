@@ -63,14 +63,14 @@ const LEGACY_PREFIXES = ['static/drivers'];
 const PACKAGERS = [
 	{
 		label: '.deb',
-		rel: 'tools/build/build-linux-deb.sh',
+		rel: 'tools/build/linux/build-linux-deb.sh',
 		root: '/usr/lib/ergopti',
 		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: true
 	},
 	{
 		label: '.rpm',
-		rel: 'tools/build/build-linux-rpm.sh',
+		rel: 'tools/build/linux/build-linux-rpm.sh',
 		root: '/usr/lib/ergopti',
 		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: true
@@ -79,7 +79,7 @@ const PACKAGERS = [
 		// Relocatable: AppRun resolves $HERE at run time, so the root is an
 		// expression rather than an absolute path.
 		label: 'AppImage',
-		rel: 'tools/build/build-linux-appimage.sh',
+		rel: 'tools/build/linux/appimage/build-linux-appimage.sh',
 		root: '$HERE/usr/lib/ergopti',
 		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: false
@@ -88,7 +88,7 @@ const PACKAGERS = [
 		// Flatpak owns /app inside its sandbox; a user unit cannot be installed
 		// from inside one, so autostart is the portal's business, not ours.
 		label: 'Flatpak',
-		rel: 'tools/build/build-linux-flatpak.sh',
+		rel: 'tools/build/linux/build-linux-flatpak.sh',
 		root: '/app/lib/ergopti',
 		wrapperBin: '/app/bin/ergoptia',
 		systemdUnit: false
@@ -132,7 +132,7 @@ for (const pkg of PACKAGERS) {
 	// that one owner, which must then spell it the same way.
 	const viaRuntimeEnvironment =
 		src.includes('source "$DRIVER_ROOT/network-runtime-env.sh"') &&
-		read('tools/build/templates/linux-portable-runtime-env.sh').includes(
+		read('tools/build/linux/templates/linux-portable-runtime-env.sh').includes(
 			`SHARED_LUA="${SHARED_LUA_EXPR}"`
 		);
 	if (!src.includes(`SHARED_LUA="${SHARED_LUA_EXPR}"`) && !viaRuntimeEnvironment) {
@@ -227,7 +227,7 @@ for (const pkg of PACKAGERS) {
 // reach the release bundle, and every packager must consume either its ui/
 // subtree or the complete _shared/ tree. A four-file helper allow-list once made
 // fifteen windows disappear while all package builders still exited zero.
-const BUNDLE_BUILDER = 'tools/build/build-linux-driver.sh';
+const BUNDLE_BUILDER = 'tools/build/linux/build-linux-driver.sh';
 const bundleBuilderSrc = read(BUNDLE_BUILDER);
 
 if (/--exclude\s+['"]ui\/\*['"]/.test(bundleBuilderSrc)) {
@@ -237,7 +237,7 @@ if (/--exclude\s+['"]ui\/\*['"]/.test(bundleBuilderSrc)) {
 }
 for (const invariant of [
 	'copy_tree "${SHARED_SRC}/" "${BUILD_DIR}/_shared/" --exclude-groups "${BUNDLE_MANIFEST}" --target _shared',
-	'node "${SCRIPT_DIR}/copy-tracked-tree.cjs" "${REPO_ROOT}" "$src" "$dst" "$@"',
+	'node "${SCRIPT_DIR}/../mounts/copy-tracked-tree.cjs" "${REPO_ROOT}" "$src" "$dst" "$@"',
 	'git -C "${REPO_ROOT}" ls-files -z -- "${SHARED_RELATIVE}/ui"',
 	'cmp -s "${SHARED_SRC}/ui/${relative}" "${BUILD_DIR}/_shared/ui/${relative}"'
 ]) {
@@ -256,11 +256,11 @@ if (/cp\s+-r\s+"\$src"/.test(bundleBuilderSrc) || /rsync\s+.*"\$src"/.test(bundl
 }
 
 const packageUiCopies = new Map([
-	['tools/build/build-linux-deb.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/build-linux-rpm.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/build-linux-appimage.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/build-linux-flatpak.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/PKGBUILD', '$bundle/_shared/.']
+	['tools/build/linux/build-linux-deb.sh', '$BUILD_DIR/_shared/.'],
+	['tools/build/linux/build-linux-rpm.sh', '$BUILD_DIR/_shared/.'],
+	['tools/build/linux/appimage/build-linux-appimage.sh', '$BUILD_DIR/_shared/.'],
+	['tools/build/linux/build-linux-flatpak.sh', '$BUILD_DIR/_shared/.'],
+	['tools/build/linux/PKGBUILD', '$bundle/_shared/.']
 ]);
 for (const [rel, copySource] of packageUiCopies) {
 	if (!read(rel).includes(copySource)) {
@@ -275,7 +275,10 @@ for (const [rel, copySource] of packageUiCopies) {
 // system packagers previously maintained a four-entry allow-list, so their
 // tap-hold defaults went missing while other formats retained them — and the
 // in-daemon tap-hold engine reads tap_hold/defaults.toml at startup. Require the complete assembled closure in both system formats.
-for (const rel of ['tools/build/build-linux-deb.sh', 'tools/build/build-linux-rpm.sh']) {
+for (const rel of [
+	'tools/build/linux/build-linux-deb.sh',
+	'tools/build/linux/build-linux-rpm.sh'
+]) {
 	const src = read(rel);
 	if (!src.includes('cp -r "$BUILD_DIR/_shared/."')) {
 		errors.push(
@@ -316,9 +319,9 @@ if (
 const UNIT_SOURCES = [
 	`apps/ergoptia/src/linux/${COMMAND}.service`,
 	'apps/ergoptia/src/linux/install.sh',
-	'tools/build/build-linux-deb.sh',
-	'tools/build/build-linux-rpm.sh',
-	'tools/build/PKGBUILD'
+	'tools/build/linux/build-linux-deb.sh',
+	'tools/build/linux/build-linux-rpm.sh',
+	'tools/build/linux/PKGBUILD'
 ];
 
 // An ExecStart launches the ergopti daemon when it points at the daemon launcher
@@ -366,10 +369,10 @@ if (daemonExecStartsFound === 0) {
 const EXPLICIT_TRAY_DESKTOP_SOURCES = [
 	// The standalone installer emits through desktop_entry.sh; its real output
 	// is asserted by test-linux-install-sandbox.cjs, including quoted prefixes.
-	'tools/build/build-linux-deb.sh',
-	'tools/build/build-linux-rpm.sh',
-	'tools/build/build-linux-flatpak.sh',
-	'tools/build/render-arch-pkgbuild.cjs'
+	'tools/build/linux/build-linux-deb.sh',
+	'tools/build/linux/build-linux-rpm.sh',
+	'tools/build/linux/build-linux-flatpak.sh',
+	'tools/build/linux/render-arch-pkgbuild.cjs'
 ];
 let desktopEntriesFound = 0;
 for (const rel of EXPLICIT_TRAY_DESKTOP_SOURCES) {
@@ -565,7 +568,7 @@ for (const rel of UNIT_SOURCES) {
 // a wrapper that cannot resolve `require("core.logger.engine.shim")` because LUA_PATH was
 // never set.
 
-const PKGBUILD = 'tools/build/PKGBUILD';
+const PKGBUILD = 'tools/build/linux/PKGBUILD';
 const pkgbuildSrc = read(PKGBUILD);
 
 // Silent-failure suffixes on a copy that stages the package payload.
@@ -613,7 +616,8 @@ if (!/cp -r \"\$bundle\/_shared\/\.\"\s/.test(pkgbuildSrc)) {
 const pkgbuildViaRuntime =
 	pkgbuildSrc.includes(
 		'source "$DRIVER_ROOT/network-runtime-env.sh" "$DRIVER_ROOT/runtime" "$DRIVER_ROOT"'
-	) && read('tools/build/templates/linux-portable-runtime-env.sh').includes('export LUA_PATH=');
+	) &&
+	read('tools/build/linux/templates/linux-portable-runtime-env.sh').includes('export LUA_PATH=');
 if (!/export LUA_PATH=/.test(pkgbuildSrc) && !pkgbuildViaRuntime) {
 	errors.push(
 		`${PKGBUILD}: the wrapper must export LUA_PATH — without it the daemon cannot ` +
@@ -640,7 +644,7 @@ const packageLinux = pipeline.locate('package-linux');
 const WORKFLOW = `${packageLinux.file} (job package-linux)`;
 // The archive step runs the tracked bundle builder: judge what it runs, with
 // its own names for the asset ($ASSET) and the packed tree ($STAGE).
-const ARCHIVE_BUILDER = 'tools/build/build-linux-bundle-archive.sh';
+const ARCHIVE_BUILDER = 'tools/build/linux/build-linux-bundle-archive.sh';
 const viaBuilder = packageLinux.body.includes(`bash ${ARCHIVE_BUILDER} "$LINUX_BUNDLE_ASSET"`);
 const workflowSrc = viaBuilder ? read(ARCHIVE_BUILDER) : packageLinux.body;
 const ASSET = viaBuilder ? '\\$ASSET' : '\\$LINUX_BUNDLE_ASSET';
@@ -760,7 +764,7 @@ if (!systemPageSrc.includes('uninstall: UNINSTALL_COMMAND')) {
 // asset name is derived here from the packager's ARCH, which the spec's
 // BuildArch also uses, so the name and the package cannot disagree again.
 
-const RPM_BUILDER = 'tools/build/build-linux-rpm.sh';
+const RPM_BUILDER = 'tools/build/linux/build-linux-rpm.sh';
 const rpmBuilderSrc = read(RPM_BUILDER);
 const rpmArchMatch = rpmBuilderSrc.match(/^ARCH="([^"]+)"$/m);
 if (!rpmArchMatch) {
@@ -811,10 +815,10 @@ const PATH_NAMERS = [
 	'.github/workflows/ci-release.yml',
 	ACTION('build-linux'),
 	ACTION('publish-release'),
-	'tools/build/build-linux-flatpak.sh',
-	'tools/build/build-linux-deb.sh',
-	'tools/build/build-linux-rpm.sh',
-	'tools/build/PKGBUILD',
+	'tools/build/linux/build-linux-flatpak.sh',
+	'tools/build/linux/build-linux-deb.sh',
+	'tools/build/linux/build-linux-rpm.sh',
+	'tools/build/linux/PKGBUILD',
 	'tools/build/nix/flake.nix'
 ];
 let installedFilesChecked = 0;
@@ -839,10 +843,10 @@ if (installedFilesChecked === 0) {
 // window_info.getAll() lists X11 windows through wmctrl: every system package that
 // can install it names it, and the Flatpak states that it is a host program.
 for (const [rel, pattern] of [
-	['tools/build/build-linux-deb.sh', /^Recommends:.*\bwmctrl\b/m],
-	['tools/build/build-linux-rpm.sh', /^Recommends:\s+wmctrl\s*$/m],
-	['tools/build/PKGBUILD', /'wmctrl: /],
-	['tools/build/build-linux-flatpak.sh', /^#\s+wmctrl, yad\) are host programs/m]
+	['tools/build/linux/build-linux-deb.sh', /^Recommends:.*\bwmctrl\b/m],
+	['tools/build/linux/build-linux-rpm.sh', /^Recommends:\s+wmctrl\s*$/m],
+	['tools/build/linux/PKGBUILD', /'wmctrl: /],
+	['tools/build/linux/build-linux-flatpak.sh', /^#\s+wmctrl, yad\) are host programs/m]
 ]) {
 	if (!pattern.test(read(rel))) {
 		errors.push(`${rel}: does not declare wmctrl, which the X11 window list needs.`);

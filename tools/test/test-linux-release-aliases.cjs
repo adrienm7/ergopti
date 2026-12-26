@@ -31,9 +31,9 @@ const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const Aliases = require('../build/linux-release-aliases.cjs');
-const AppImage = require('../build/check-appimage-update.cjs');
-const Signature = require('../build/update-asset-signature.cjs');
+const Aliases = require('../build/linux/linux-release-aliases.cjs');
+const AppImage = require('../build/linux/appimage/check-appimage-update.cjs');
+const Signature = require('../build/release/update-asset-signature.cjs');
 const defaults = require('../../apps/ergoptia/src/_shared/updater/data/defaults.json');
 
 const FORMER_BUNDLE = 'ergopti-plus-linux.tar.gz';

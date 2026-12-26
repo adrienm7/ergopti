@@ -21,8 +21,8 @@ import harness from './lib/linux-release-harness.cjs';
 const require = createRequire(import.meta.url);
 const repoPaths = require('#paths');
 const products = require('#products');
-const { BUILD, ROOT, load } = harness;
-const check = require(path.join(BUILD, 'check-appimage-update.cjs'));
+const { buildFile, ROOT, load } = harness;
+const check = require(buildFile('check-appimage-update.cjs'));
 const { md4 } = require(repoPaths.abs('tools.lib', 'host/md4.cjs'));
 
 const APP = products.name('app', 'asset_stem');

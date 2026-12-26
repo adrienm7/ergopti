@@ -5700,7 +5700,7 @@ jobs:
         # The AppImage catalogue runs it on Ubuntu 22.04; one file needing a
         # newer GLIBC_ version kills the launch before any icon appears.
         shell: bash
-        run: node tools/build/check-elf-glibc-ceiling.cjs squashfs-root pkg
+        run: node tools/build/linux/check-elf-glibc-ceiling.cjs squashfs-root pkg
 
       - name: Every bundled ELF file finds its libraries in the image or on the recipient list
         if: env.INSTALL_KIND == 'appimage'
@@ -5709,7 +5709,7 @@ jobs:
         # built and launched on ubuntu:22.04, musl refused by AppRun). Every other
         # DT_NEEDED entry must be in the image.
         shell: bash
-        run: node tools/build/check-elf-needed-closure.cjs squashfs-root pkg
+        run: node tools/build/linux/check-elf-needed-closure.cjs squashfs-root pkg
 
       - name: It shows its tray icon on Ubuntu 22.04, offline
         if: env.INSTALL_KIND == 'appimage'
@@ -5717,7 +5717,7 @@ jobs:
         # launch by a user outside the input group, and a pass only when a
         # window or a tray icon appears.
         shell: bash
-        run: bash tools/build/appimage-oldest-lts.sh smoke "$(find pkg -name '*.AppImage' -type f | head -1)"
+        run: bash tools/build/linux/appimage/appimage-oldest-lts.sh smoke "$(find pkg -name '*.AppImage' -type f | head -1)"
 
       - name: It runs on the glibc distributions and is refused in words on musl
         if: env.INSTALL_KIND == 'appimage'
@@ -5726,7 +5726,7 @@ jobs:
         # baseline) and Alpine (musl cannot run glibc programs at all) must get AppRun's
         # refusal naming the reason. No bundled C library stands in for the recipient's.
         shell: bash
-        run: bash tools/build/appimage-distro-sweep.sh "$(find pkg -name '*.AppImage' -type f | head -1)"
+        run: bash tools/build/linux/appimage/appimage-distro-sweep.sh "$(find pkg -name '*.AppImage' -type f | head -1)"
 
       - name: The bundled shared data tree resolves and opens
         if: env.INSTALL_KIND == 'appimage'
@@ -5962,7 +5962,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="$(sed -n "s/^runtime-version: '\([0-9][0-9.]*\)'$/\1/p" tools/build/build-linux-flatpak.sh)"
+          version="$(sed -n "s/^runtime-version: '\([0-9][0-9.]*\)'$/\1/p" tools/build/linux/build-linux-flatpak.sh)"
           test -n "$version"
           test "$(printf '%s\n' "$version" | wc -l)" = 1
           echo "version=$version" >> "$GITHUB_OUTPUT"

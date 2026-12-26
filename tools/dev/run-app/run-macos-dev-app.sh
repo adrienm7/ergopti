@@ -99,7 +99,7 @@ if [ "$open_only" = false ]; then
 	# The host slice alone: a two-slice launcher needs Xcode, and a developer app
 	# runs only here. ERGOPTI_LAUNCHER_ARCHS=universal keeps both on an Xcode Mac.
 	ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS="${ERGOPTI_LAUNCHER_ARCHS:-native}" \
-		bash "$REPO_ROOT/tools/build/build_macos_app.sh"
+		bash "$REPO_ROOT/tools/build/macos/build_macos_app.sh"
 fi
 [ -d "$APP_PATH" ] || fail "No developer app at $APP_PATH; run without --open-only first."
 recorded="$(plutil -extract "$ERGOPTI_DEV_SOURCE_PLIST_KEY" raw -o - "$APP_PATH/Contents/Info.plist" 2>/dev/null)" \
@@ -118,7 +118,7 @@ python3 "$REPO_ROOT/tools/dev/run-app/stage-macos-dev-ollama-catalogue.py" || ca
 
 # The bundled droplets open from the clone too, where no compiled AppleScript is
 # committed; a failure names its script and never blocks the driver.
-python3 "$REPO_ROOT/tools/build/compile-macos-applescripts.py" compile "$DRIVER_ROOT/apps" \
+python3 "$REPO_ROOT/tools/build/macos/compile-macos-applescripts.py" compile "$DRIVER_ROOT/apps" \
 	|| log "WARNING: an AppleScript of the clone was not compiled (reason above); its app stays unavailable."
 
 open "$APP_PATH"

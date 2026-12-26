@@ -26,7 +26,7 @@ const region = (label, body) => `# BEGIN GENERATED ${label}\n${body}\n# END GENE
 const template = (bodies) => REGIONS.map((label) => region(label, bodies[label] ?? 'old')).join('');
 
 const INPUTS = {
-	[`${repoPath('{tools.build}')}/templates/linux-portable-runtime-env.sh`]: region(
+	[`${repoPath('{tools.build}')}/linux/templates/linux-portable-runtime-env.sh`]: region(
 		'LINUX PORTABLE TRUST',
 		'old'
 	),
@@ -38,9 +38,12 @@ const INPUTS = {
 		uv_release: '9.9.9',
 		downloads: { one: { major: 3, minor: 11, patch: 7, build: '20990101' } }
 	}),
-	[`${repoPath('{tools.build}')}/build-linux-deb.sh`]: 'Package: x\nDepends: old\nEnd\n',
-	[`${repoPath('{tools.build}')}/build-linux-rpm.sh`]: region('LINUX NATIVE REQUIREMENTS', 'old'),
-	[`${repoPath('{tools.build}')}/PKGBUILD`]: region('LINUX NATIVE REQUIREMENTS', 'old'),
+	[`${repoPath('{tools.build}')}/linux/build-linux-deb.sh`]: 'Package: x\nDepends: old\nEnd\n',
+	[`${repoPath('{tools.build}')}/linux/build-linux-rpm.sh`]: region(
+		'LINUX NATIVE REQUIREMENTS',
+		'old'
+	),
+	[`${repoPath('{tools.build}')}/linux/PKGBUILD`]: region('LINUX NATIVE REQUIREMENTS', 'old'),
 	[`${repoPath('{tools.build}')}/nix/flake.nix`]: region('LINUX NATIVE REQUIREMENTS', 'old')
 };
 
@@ -147,15 +150,15 @@ ${python('aarch64-musl', 'aarch64-unknown-linux-musl', '4', 1)}
 `;
 
 const EXPECTED_OUTPUTS = {
-	[`${repoPath('{tools.build}')}/templates/linux-portable-runtime-env.sh`]: region(
+	[`${repoPath('{tools.build}')}/linux/templates/linux-portable-runtime-env.sh`]: region(
 		'LINUX PORTABLE TRUST',
 		'ERGOPTI_SYSTEM_CA_FILES=("/etc/a.pem" "/etc/b_2/c-d.crt")'
 	),
 	[`${repoPath('{ergoptia.linux}')}/install.sh`]: EXPECTED_INSTALL,
 	[`${repoPath('{ergoptia.linux}')}/_generated/native_runtime.lua`]: EXPECTED_LUA,
-	[`${repoPath('{tools.build}')}/build-linux-deb.sh`]:
+	[`${repoPath('{tools.build}')}/linux/build-linux-deb.sh`]:
 		'Package: x\nDepends: base-deb, tool (>= 1.2), xkb-apt, xkbx-apt, xx-apt, xcb-apt\nEnd\n',
-	[`${repoPath('{tools.build}')}/build-linux-rpm.sh`]: region(
+	[`${repoPath('{tools.build}')}/linux/build-linux-rpm.sh`]: region(
 		'LINUX NATIVE REQUIREMENTS',
 		[
 			'base-rpm',
@@ -170,7 +173,7 @@ const EXPECTED_OUTPUTS = {
 			.map((pkg) => `Requires:       ${pkg}`)
 			.join('\n')
 	),
-	[`${repoPath('{tools.build}')}/PKGBUILD`]: region(
+	[`${repoPath('{tools.build}')}/linux/PKGBUILD`]: region(
 		'LINUX NATIVE REQUIREMENTS',
 		"depends=('base-arch' 'glibc' 'xkb-pacman' 'xkbx-pacman' 'xx-pacman' 'xcb-pacman')"
 	),

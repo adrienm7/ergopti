@@ -30,7 +30,7 @@ const {
 	differences,
 	staleBuild,
 	verifyArchives
-} = require('../build/macos-update-identity.cjs');
+} = require('../build/macos/release/macos-update-identity.cjs');
 
 const ACTION = repoPaths.abs('github', 'actions/build-macos/action.yml');
 

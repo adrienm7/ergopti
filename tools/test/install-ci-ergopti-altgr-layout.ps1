@@ -29,7 +29,7 @@ $AppId = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Get-RepoRoot)
 	ConvertFrom-Json).products.app.current.slug
 $SpecPath = Get-RepoPath -Id "$AppId.shared" -Child "layouts", "data", "windows_system_layout.json"
 $VendorDirectory = Get-RepoPath -Id "$AppId.windows" -Child "vendor", "keyboard_layout"
-$BuildScript = Get-RepoPath -Id "tools.build" -Child "build_windows_keyboard_layout.ps1"
+$BuildScript = Get-RepoPath -Id "tools.build" -Child "windows/build_windows_keyboard_layout.ps1"
 $ResultPath = Join-Path $env:RUNNER_TEMP "ergopti-altgr-layout-install.json"
 
 & $BuildScript

@@ -341,7 +341,7 @@ def build_and_run(repository, hardware, command):
     _boundary_marker("build-admission")
     driver = repository / "apps/ergoptia/src/linux"
     source_directory = driver / "updater/native"
-    script = repository / "tools/build/build-linux-native-output.sh"
+    script = repository / "tools/build/linux/build-linux-native-output.sh"
     inputs = [
         script,
         source_directory / "archive_publication.c",
@@ -509,7 +509,7 @@ def main():
         )
         asset = pins["assets"]["linux-amd64"]
         # unpacked_bytes is the repository's own measure of the archive
-        # (tools/build/pin-ollama-release.cjs, OLL-14), not an official field:
+        # (tools/build/macos/managed-ollama/pin-ollama-release.cjs, OLL-14), not an official field:
         # it is admitted by shape, the official fields stay frozen here.
         assert (
             pins["version"] == "0.40.6"
@@ -561,7 +561,7 @@ def main():
             [
                 Path(__file__).resolve(),
                 hardware / "core/run_native_subreaper.py",
-                repository / "tools/build/build-linux-native-output.sh",
+                repository / "tools/build/linux/build-linux-native-output.sh",
                 repository / "apps/ergoptia/src/linux/updater/native/archive_publication.c",
                 repository / "apps/ergoptia/src/linux/updater/native/archive_publication.h",
             ]

@@ -871,7 +871,7 @@ try {
 		const copied = spawnSync(
 			process.execPath,
 			[
-				path.join(root, 'tools/build/copy-tracked-tree.cjs'),
+				path.join(root, 'tools/build/mounts/copy-tracked-tree.cjs'),
 				root,
 				path.join(root, 'apps/ergoptia/src/linux/install'),
 				staged
@@ -884,7 +884,10 @@ try {
 			fs.readFileSync(path.join(root, 'apps/ergoptia/src/linux/install/config_home.sh')),
 			'the canonical shell resolver reaches actual tracked staging unchanged'
 		);
-		const builder = fs.readFileSync(path.join(root, 'tools/build/build-linux-driver.sh'), 'utf8');
+		const builder = fs.readFileSync(
+			path.join(root, 'tools/build/linux/build-linux-driver.sh'),
+			'utf8'
+		);
 		const requiredStart = builder.indexOf('REQUIRED_FILES=(');
 		const declarationEnd = builder.indexOf('\nMISSING=0', requiredStart);
 		const scanEnd = builder.indexOf('\n# The WebView asset set', declarationEnd);

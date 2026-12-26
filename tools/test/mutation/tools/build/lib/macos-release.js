@@ -20,6 +20,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 export const require = createRequire(import.meta.url);
+const { buildFile } = require('./build-file.cjs');
 
 const { manifest, name } = require('#products');
 
@@ -49,7 +50,7 @@ export const ROOT = path.dirname(TOOLS);
  * @returns {string}
  */
 export function source(name) {
-	return path.join(TOOLS, 'build', name);
+	return buildFile(name);
 }
 
 /**

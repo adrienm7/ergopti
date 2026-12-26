@@ -73,7 +73,7 @@ const GROUPS = [
 // guard) are the Linux daemon's: its Python installer and the extension pin the
 // same values in their tests. The launcher's record of the host environment is
 // read by the Linux daemon (core/process/adapters/host_environment.lua) and written by
-// tools/build/templates/linux-portable-runtime-env.sh, where they are the names of
+// tools/build/linux/templates/linux-portable-runtime-env.sh, where they are the names of
 // shell variables it assigns and expands, not values it could read from a
 // variable: test-linux-appimage-portability.cjs pins the template's names to this file. The uinput device names are the Linux daemon's alone. The launchers the Linux packages and the Flatpak
 // install are the daemon's restart targets; tests/unit/updater/engine/install/

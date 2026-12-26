@@ -191,7 +191,7 @@ const TAP_HOLD_HAND_LABELS = {
 
 /**
  * Parses the manifest, flattening the nested [[features.X.Y]] arrays the same
- * way tools/build/build-features-manifest.js does.
+ * way tools/build/generators/build-features-manifest.js does.
  * @returns {object} Parsed manifest with `entries`.
  */
 function loadManifest() {

@@ -28,7 +28,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Scan = require('../lib/drivers/log-vocabulary-scan.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -38,7 +38,7 @@ const DRIVERS = ['windows', 'macos', 'linux', '_shared'];
 
 // A module package's source is counted in the driver tree it is mounted into.
 const MOUNT_OF = new Map(
-	require('../build/build-module-mounts.cjs')
+	require('../build/mounts/build-module-mounts.cjs')
 		.mountFiles()
 		.map(({ source, mount }) => [source, mount])
 );

@@ -25,7 +25,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('../../../../../lib/repo-paths.cjs');
 
-const BUILD_DIR = repoPaths.abs('tools.build');
+const { BUILD_DIR, buildFile } = require('./build-file.cjs');
 
 /** What a script's process.exit throws, so that nothing runs after it. */
 class ExitSignal extends Error {
@@ -106,7 +106,7 @@ function tableFs(files, opened) {
  *   `failure` is what the program threw (ExitSignal for an exit), if anything.
  */
 function loadBuildTool(name, options) {
-	const file = path.join(BUILD_DIR, name);
+	const file = buildFile(name);
 	const real = createRequire(file);
 	const modules = { ...options.modules, fs: options.fs };
 	const module = { exports: {} };
@@ -135,7 +135,7 @@ function loadBuildTool(name, options) {
 	});
 	let failure = null;
 	try {
-		run(module.exports, required, module, file, BUILD_DIR, fakeProcess, fakeConsole);
+		run(module.exports, required, module, file, path.dirname(file), fakeProcess, fakeConsole);
 	} catch (error) {
 		if (!options.argv) throw error;
 		failure = error;

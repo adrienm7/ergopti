@@ -55,14 +55,14 @@ def identities(repo):
                 paths.append(path)
     paths += [
         repo / "tools/diagnostics/macos/processes/macos_owned_process.py",
-        repo / "tools/build/build_macos_app.sh",
+        repo / "tools/build/macos/build_macos_app.sh",
     ]
     return {str(path.relative_to(repo)): digest(path) for path in sorted(paths)}
 
 
 def selected_version(repo):
     """Read the unchanged repository-selected runtime rather than inventing a fallback."""
-    source = (repo / "tools/build/build_macos_app.sh").read_text(encoding="utf-8")
+    source = (repo / "tools/build/macos/build_macos_app.sh").read_text(encoding="utf-8")
     versions = re.findall(
         r'^HAMMERSPOON_VERSION="\$\{HAMMERSPOON_VERSION:-([^}]+)\}"$', source, re.MULTILINE
     )

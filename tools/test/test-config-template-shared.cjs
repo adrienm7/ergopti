@@ -37,7 +37,7 @@ const { spawnSync } = require('node:child_process');
 const { parse: parseToml } = require('smol-toml');
 const paths = require('../lib/paths.cjs');
 const Projection = require('../lib/features/config-template-projection.cjs');
-const Generator = require('../build/build-features-manifest.js');
+const Generator = require('../build/generators/build-features-manifest.js');
 
 const LUA = process.env.LUA || 'lua';
 const DRIVER_DIRS = { ahk: 'windows', hs: 'macos', linux: 'linux' };

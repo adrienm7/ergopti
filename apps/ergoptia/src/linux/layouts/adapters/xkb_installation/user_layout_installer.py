@@ -94,7 +94,7 @@ KIND_XORG_SESSION = "xorg_session"
 ENV_USER_ROOT = "ERGOPTI_XKB_USER_ROOT"
 ENV_USER_HOME = "ERGOPTI_XKB_USER_HOME"
 
-# A registry id: the rule of tools/build/build-layouts-index.cjs.
+# A registry id: the rule of tools/build/generators/build-layouts-index.cjs.
 LAYOUT_ID_RE = re.compile(r"^[a-z][a-z0-9_]*\Z")
 
 MANIFEST_NAME = ".ergopti_plus_layouts.json"

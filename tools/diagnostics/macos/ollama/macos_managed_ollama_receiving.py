@@ -671,7 +671,7 @@ class Receiver:
         The original release catalogue remains retained and source-bound; actual
         asset hashes, byte sizes and native provenance never change here.
         """
-        owner_path = "tools/build/stage-macos-managed-ollama-catalogue.py"
+        owner_path = "tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py"
         owner_hash = digest(self.root / owner_path)
         owner = load("ollama_receiving_catalogue_owner", self.root / owner_path)
         inputs = owner.Inputs()

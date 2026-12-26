@@ -49,7 +49,7 @@ const LAUNCHER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'launc
 const SOURCE_ROOT = path.join(LAUNCHER_ROOT, 'Sources', 'ErgoptiPlus');
 const TEST_ROOT = path.join(LAUNCHER_ROOT, 'Tests', 'ErgoptiPlusTests');
 const BUILD_SCRIPT = fs.readFileSync(
-	path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'),
+	path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh'),
 	'utf8'
 );
 const RAW_PACKAGE = fs.readFileSync(path.join(LAUNCHER_ROOT, 'Package.swift'), 'utf8');

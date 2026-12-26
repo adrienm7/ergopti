@@ -67,8 +67,8 @@ function generator(over = {}, options = {}) {
 		...options,
 		modules: {
 			fs,
-			'../lib/repo-paths.cjs': fakeRepoPaths,
-			'../lib/layouts/keymap-layers.cjs': Layers
+			'../../lib/repo-paths.cjs': fakeRepoPaths,
+			'../../lib/layouts/keymap-layers.cjs': Layers
 		}
 	});
 	return { ...loaded, fs, asked, api: loaded.exports };
@@ -103,7 +103,7 @@ const TEXT = [
 	'// Source: ../r/recommended.toml',
 	'// Source: data/vocabulary.toml',
 	'// Source: data/registry.json',
-	`// Run: node tools.build/${NAME}`,
+	`// Run: node tools.build/site/${NAME}`,
 	'// ==========================================',
 	'',
 	'// The recommended layers per OS as tools.lib/layouts/keymap-layers.cjs resolves them:',

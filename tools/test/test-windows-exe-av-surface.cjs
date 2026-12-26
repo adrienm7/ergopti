@@ -32,7 +32,7 @@ const {
 	SITES_PATH,
 	TEXT_MEMBER
 } = require('../ci/security/windows-exe-av-surface.cjs');
-const { compactSource } = require('../build/compact-bundle-sources.cjs');
+const { compactSource } = require('../build/release/compact-bundle-sources.cjs');
 const { compareKnownDebt, withOrdinals } = require('./lib/known-debt.cjs');
 
 const root = path.resolve(__dirname, '../..');
@@ -567,7 +567,7 @@ const bundlePython = [
 assert.ok(bundlePython, 'a Python interpreter must list the bundle selection');
 const listing = childProcess.spawnSync(
 	bundlePython[0],
-	[...bundlePython[1], path.join(root, 'tools/build/build_static_bundle.py'), '--list'],
+	[...bundlePython[1], path.join(root, 'tools/build/release/build_static_bundle.py'), '--list'],
 	{ cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
 );
 assert.equal(listing.status, 0, listing.stderr);
@@ -732,7 +732,7 @@ for (const [what, pattern] of [
 	assert.deepEqual(filesMatching(pattern), [], `no shipped source passes ${what} to PowerShell`);
 
 // 14. The screen vision worker compiles nothing at run time: it loads the
-// assembly tools/build/build_windows_screen_vision.ps1 compiles at build time,
+// assembly tools/build/windows/build_windows_screen_vision.ps1 compiles at build time,
 // the C# sources stay out of the bundle, and every Windows job that runs the
 // AHK suites or writes the bundle builds the assembly first. The worker's
 // three compiler-cmdlet calls had raised the bundle's count from 18 to 21.
@@ -749,7 +749,7 @@ assert.match(
 	/\[System\.Reflection\.Assembly\]::LoadFrom\(\(Join-Path \$PSScriptRoot "ergopti_screen_vision\.dll"\)\)/,
 	'the screen vision worker loads the prebuilt assembly beside it'
 );
-const visionBuilder = readRepo('tools/build/build_windows_screen_vision.ps1');
+const visionBuilder = readRepo('tools/build/windows/build_windows_screen_vision.ps1');
 for (const source of ['ergopti_screen_vision_matcher.cs', 'ergopti_screen_vision_capture.cs']) {
 	assert.ok(
 		fs.existsSync(path.join(root, 'apps/ergoptia/src/windows/shortcuts/native', source)),
@@ -774,7 +774,7 @@ assert.ok(
 			file.arcname === 'vendor/ergopti_screen_vision.dll' &&
 			file.source === 'apps/ergoptia/src/windows/vendor/ergopti_screen_vision.dll' &&
 			(file.built_by === undefined ||
-				file.built_by === 'tools/build/build_windows_screen_vision.ps1')
+				file.built_by === 'tools/build/windows/build_windows_screen_vision.ps1')
 	),
 	'the bundle ships the screen vision assembly'
 );
@@ -782,12 +782,12 @@ assert.ok(
 	!bundleListing.some((file) => /\.cs$/i.test(file.arcname)),
 	'no C# source ships in the bundle'
 );
-const visionManifest = JSON.parse(readRepo('tools/build/windows_bundle_manifest.json'));
+const visionManifest = JSON.parse(readRepo('tools/build/windows/windows_bundle_manifest.json'));
 assert.ok(
 	visionManifest.required.some(
 		(entry) =>
 			entry.dest === 'vendor/ergopti_screen_vision.dll' &&
-			entry.built_by === 'tools/build/build_windows_screen_vision.ps1'
+			entry.built_by === 'tools/build/windows/build_windows_screen_vision.ps1'
 	),
 	'writing the bundle requires the built assembly'
 );
@@ -802,13 +802,13 @@ const ignored = childProcess.spawnSync(
 	{ cwd: root }
 );
 assert.equal(ignored.status, 0, 'the built assembly is never committed');
-const visionBuild = 'run: ./tools/build/build_windows_screen_vision.ps1';
+const visionBuild = 'run: ./tools/build/windows/build_windows_screen_vision.ps1';
 for (const [file, consumers] of [
 	[
 		'.github/workflows/ci-windows.yml',
-		['tests\\run_all.ahk', 'tools/build/build_static_bundle.py']
+		['tests\\run_all.ahk', 'tools/build/release/build_static_bundle.py']
 	],
-	['.github/workflows/windows-test-replay.yml', ['tools/build/build_static_bundle.py']]
+	['.github/workflows/windows-test-replay.yml', ['tools/build/release/build_static_bundle.py']]
 ]) {
 	const text = readRepo(file);
 	const jobs = text.split(/\n {2}(?=[a-z][a-z0-9_-]*:\n)/);

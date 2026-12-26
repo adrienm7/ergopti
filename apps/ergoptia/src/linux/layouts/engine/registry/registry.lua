@@ -309,7 +309,7 @@ function M.installer_path(driver_root, exists)
 end
 
 --- The registry folder shipped with the driver: under the driver root in the
---- package (tools/build/build-linux-driver.sh), at its repository path in a
+--- package (tools/build/linux/build-linux-driver.sh), at its repository path in a
 --- checkout.
 --- @param driver_root string
 --- @param settings table

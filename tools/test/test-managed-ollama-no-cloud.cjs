@@ -137,7 +137,7 @@ check('macOS builds the declaration into the managed server it starts', () => {
 		),
 		fs.readFileSync(path.join(ROOT, DECLARATION))
 	);
-	const producer = read('tools/build/build-macos-managed-ollama.py');
+	const producer = read('tools/build/macos/managed-ollama/build-macos-managed-ollama.py');
 	assert.match(producer, /nativehttp\.ApplyServeEnvironment\(\); err != nil \{ return err \}/);
 });
 

@@ -83,8 +83,8 @@ function packs(files = {}) {
 	const loaded = load(NAME, {
 		modules: {
 			'node:fs': fs,
-			'../lib/paths.cjs': fakePaths,
-			'../lib/product/products.cjs': {
+			'../../lib/paths.cjs': fakePaths,
+			'../../lib/product/products.cjs': {
 				fillCatalogue: (all) =>
 					Object.fromEntries(Object.entries(all).map(([k, v]) => [k, `${v}!`]))
 			}

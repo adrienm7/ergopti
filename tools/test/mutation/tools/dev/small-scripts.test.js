@@ -286,8 +286,8 @@ function regen({ staged = [], unstaged = [[]], generators, outputs = [], fail, m
 						return list.map((p) => `${p}\0`).join('');
 					}
 				},
-				'../build/generators.cjs': { GENERATORS: generators, allOutputs: () => outputs },
-				'../build/run-generator.cjs': {
+				'../build/generators/generators.cjs': { GENERATORS: generators, allOutputs: () => outputs },
+				'../build/generators/run-generator.cjs': {
 					runGenerator: (script) => {
 						ran.push(script);
 						if (fail && fail.script === script) throw fail.error;

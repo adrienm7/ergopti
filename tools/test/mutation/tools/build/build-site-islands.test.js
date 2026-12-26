@@ -76,7 +76,7 @@ async function islands({ main = false, failure } = {}) {
 		main,
 		console,
 		process,
-		modules: { '../lib/repo-paths.cjs': fakeRepoPaths },
+		modules: { '../../lib/repo-paths.cjs': fakeRepoPaths },
 		importer: async (id) => {
 			imports.push(id);
 			return modules[id];

@@ -26,7 +26,8 @@ import shlex
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "catalogue", REPOSITORY / "tools/build/stage-macos-managed-ollama-catalogue.py"
+    "catalogue",
+    REPOSITORY / "tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py",
 )
 CATALOGUE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CATALOGUE)
@@ -487,7 +488,8 @@ class NativeBuildEnvironment(unittest.TestCase):
 
     def setUp(self):
         spec = importlib.util.spec_from_file_location(
-            "native_builder", REPOSITORY / "tools/build/build-macos-managed-ollama.py"
+            "native_builder",
+            REPOSITORY / "tools/build/macos/managed-ollama/build-macos-managed-ollama.py",
         )
         self.builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.builder)

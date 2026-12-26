@@ -73,7 +73,7 @@ function strokes(events) {
 // ============================
 
 test('the generated data is what the generator makes of the shared sources', () => {
-	const generator = require(repoPaths.abs('tools.build', 'gen-tap-hold-web-data.cjs'));
+	const generator = require(repoPaths.abs('tools.build', 'site/gen-tap-hold-web-data.cjs'));
 	assert.equal(readFileSync(generator.OUT, 'utf8'), generator.render(generator.collect()));
 });
 

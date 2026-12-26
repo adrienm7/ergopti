@@ -12,7 +12,7 @@
 ---
 --- This side passes by construction; its purpose is to make the corpus a tripwire:
 --- any change to _shared/ai/engine/api/parser_core.lua that shifts the output fails here until
---- the corpus is regenerated (lua tools/build/gen-process-prediction-corpus.lua),
+--- the corpus is regenerated (lua tools/build/generators/gen-process-prediction-corpus.lua),
 --- forcing the AHK port to be re-verified against the new truth.
 --- ==============================================================================
 

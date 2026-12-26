@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const GENERATOR = require.resolve('../build/build-features-manifest.js');
+const GENERATOR = require.resolve('../build/generators/build-features-manifest.js');
 const asked = [];
 const answer = (platform) => {
 	asked.push(platform);

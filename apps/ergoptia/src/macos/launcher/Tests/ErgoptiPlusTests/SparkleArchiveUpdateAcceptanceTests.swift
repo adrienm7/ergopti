@@ -870,7 +870,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		_ = try run("/usr/bin/env", ["ERGOPTI_VERSION=2.0.0", "ERGOPTI_BUILD=2", "ERGOPTI_CHANNEL=dev",
 			"GH_OWNER=" + identity.owner, "GH_REPO=" + identity.name, "ARCHIVE_DIR=" + archives.path,
 			"OUTPUT_PATH=" + generated.path, "node", repository.appendingPathComponent(
-				"tools/build/macos-release-publication.cjs").path, "appcast"], root: root, phase: .generatedAppcast)
+				"tools/build/macos/release/macos-release-publication.cjs").path, "appcast"], root: root, phase: .generatedAppcast)
 		let bytes = try Data(contentsOf: generated)
 		let xml = try XCTUnwrap(String(data: bytes, encoding: .utf8))
 		XCTAssertTrue(xml.contains("url=\"" + identity.archiveOrigin + "\""))
@@ -1409,9 +1409,9 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		let newSnapshot = try snapshot(source)
 		let newRequirement = try requirement(source, root: root)
 		let archives = root.appendingPathComponent("archives")
-		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos-release-archives.cjs").path,
+		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos/release/macos-release-archives.cjs").path,
 			source.path, archives.path], root: root, phase: .archiveBuild)
-		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos-release-publication.cjs").path,
+		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos/release/macos-release-publication.cjs").path,
 			"sign", archives.path, signer, keyFile.path], root: root, phase: .archiveSign)
 		let payload = try Data(contentsOf: archives.appendingPathComponent("\(Identifiers.App.bundle).tar.xz"))
 		let fragment = try String(contentsOf: archives.appendingPathComponent("_Ergoptia.app.tar.xz.sig"), encoding: .utf8)
@@ -1441,7 +1441,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		let foreignKeyFile = root.appendingPathComponent("foreign-file-key")
 		try Data(foreignKey.rawRepresentation.base64EncodedString().utf8).write(to: foreignKeyFile, options: .withoutOverwriting)
 		try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: foreignKeyFile.path)
-		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos-release-publication.cjs").path,
+		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos/release/macos-release-publication.cjs").path,
 			"sign", foreignArchives.path, signer, foreignKeyFile.path], root: root, phase: .archiveSignForeign)
 		let foreignFragment = try String(contentsOf: foreignArchives.appendingPathComponent("_Ergoptia.app.tar.xz.sig"), encoding: .utf8)
 		let foreignMatch = try XCTUnwrap(expression.firstMatch(in: foreignFragment, range: NSRange(foreignFragment.startIndex..., in: foreignFragment)))

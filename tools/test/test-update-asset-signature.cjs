@@ -20,7 +20,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Tool = require('./../build/update-asset-signature.cjs');
+const Tool = require('../build/release/update-asset-signature.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const vectors = JSON.parse(
@@ -307,7 +307,9 @@ check(
 		]) {
 			const workflow = read(name);
 			assert.ok(
-				workflow.includes('node tools/build/update-asset-signature.cjs release-sign ' + target),
+				workflow.includes(
+					'node tools/build/release/update-asset-signature.cjs release-sign ' + target
+				),
 				name + ' does not sign ' + target + ' through release-sign'
 			);
 			assert.ok(
@@ -354,7 +356,7 @@ check(
 		const release = read('ci-release.yml');
 		assert.ok(release.includes('Ergoptia.exe.sig') && release.includes('$LINUX_BUNDLE_ASSET.sig'));
 		assert.ok(
-			release.includes('node tools/build/update-asset-signature.cjs expects-signatures'),
+			release.includes('node tools/build/release/update-asset-signature.cjs expects-signatures'),
 			'ci-release.yml does not ask the signing policy whether signatures are expected'
 		);
 	}

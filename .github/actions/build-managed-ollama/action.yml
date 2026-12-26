@@ -143,7 +143,7 @@ runs:
         set -euo pipefail
         {
           ollama_native_go="$(command -v go)"
-          python3 tools/build/build-macos-managed-ollama.py \
+          python3 tools/build/macos/managed-ollama/build-macos-managed-ollama.py \
             --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
             --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
             --go "$ollama_native_go" --output "$ERGOPTI_OLLAMA_BUILD_ROOT/assets"
@@ -151,7 +151,7 @@ runs:
             --source "$ERGOPTI_OLLAMA_SOURCE" --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
             --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \
             --archive "$ERGOPTI_OLLAMA_ASSET" --go "$ollama_native_go"
-          python3 tools/build/stage-macos-managed-ollama-catalogue.py \
+          python3 tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py \
             --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
             --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
             --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \

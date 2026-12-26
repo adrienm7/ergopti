@@ -53,7 +53,7 @@ const ADMITTED = new Map([
 		'@ergopti/keyviz is a self-contained package that may import nothing of the repository; it reads the same canonical form and test-keyviz-keylayout-parity replays the shared vectors and every shipped layout against the web composer'
 	],
 	[
-		'tools/build/build-layouts-index.cjs',
+		'tools/build/generators/build-layouts-index.cjs',
 		'the layout index builder only checks that the required elements are present; it reads no value'
 	]
 ]);

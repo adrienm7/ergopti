@@ -45,12 +45,12 @@ function list(specifier) {
 function registry({ mirrors = [], scopes = {} } = {}) {
 	const modules = {
 		// The marked id stands for its path: an unexpanded brace stays visible.
-		'../lib/repo-paths.cjs': { expand: (text) => text.replace(/\{([\w.]+)\}/g, '$1@') },
-		'../codegen/repository/codegen-workflow-path-filters.cjs': {
+		'../../lib/repo-paths.cjs': { expand: (text) => text.replace(/\{([\w.]+)\}/g, '$1@') },
+		'../../codegen/repository/codegen-workflow-path-filters.cjs': {
 			outputs: () => ['workflows/ci.yml']
 		},
-		'./build-remote-mirrors.cjs': { mirrorOutputs: () => mirrors },
-		'./build-module-mounts.cjs': {
+		'../mounts/build-remote-mirrors.cjs': { mirrorOutputs: () => mirrors },
+		'../mounts/build-module-mounts.cjs': {
 			mountList: () => 'the mounts',
 			passMounts: (mounts, pass) => {
 				assert.equal(mounts, 'the mounts');
@@ -61,8 +61,8 @@ function registry({ mirrors = [], scopes = {} } = {}) {
 			},
 			mountOutputs: (pass) => [`mounted/${pass}.txt`]
 		},
-		'../lib/modules/commit-scopes.cjs': { readSource: () => scopes },
-		'../lib/product/products.cjs': { name: (product, form) => `${product}-${form}` }
+		'../../lib/modules/commit-scopes.cjs': { readSource: () => scopes },
+		'../../lib/product/products.cjs': { name: (product, form) => `${product}-${form}` }
 	};
 	for (const specifier of Object.keys(LISTS))
 		modules[specifier] = { [LISTS[specifier][1]]: list(specifier) };
@@ -122,8 +122,8 @@ test('the two mount passes run around the others, each on its own folders', () =
 	const { GENERATORS } = registry();
 	const inputs = (pass) => [
 		'manifest/paths.json',
-		'tools@/build/build-module-mounts.cjs',
-		'tools@/build/build-generated-mounts.cjs',
+		'tools@/build/mounts/build-module-mounts.cjs',
+		'tools@/build/mounts/build-generated-mounts.cjs',
 		`${pass}/a/`,
 		`${pass}/b/`,
 		`${pass}/mount/`,
@@ -131,13 +131,13 @@ test('the two mount passes run around the others, each on its own folders', () =
 		`${pass}/other/`
 	];
 	assert.deepEqual(GENERATORS[0], {
-		script: 'build/build-module-mounts.cjs',
+		script: 'build/mounts/build-module-mounts.cjs',
 		precommitInputs: inputs('sources'),
 		outputs: ['mounted/sources.txt']
 	});
-	assert.deepEqual(entriesOf(GENERATORS, 'build/build-generated-mounts.cjs'), [
+	assert.deepEqual(entriesOf(GENERATORS, 'build/mounts/build-generated-mounts.cjs'), [
 		{
-			script: 'build/build-generated-mounts.cjs',
+			script: 'build/mounts/build-generated-mounts.cjs',
 			precommitInputs: inputs('generated'),
 			outputs: ['mounted/generated.txt']
 		}
@@ -145,7 +145,7 @@ test('the two mount passes run around the others, each on its own folders', () =
 });
 
 test('the remote mirrors are registered once they write something', () => {
-	const script = 'build/build-remote-mirrors.cjs';
+	const script = 'build/mounts/build-remote-mirrors.cjs';
 	assert.deepEqual(entriesOf(registry().GENERATORS, script), []);
 	const { GENERATORS } = registry({ mirrors: ['old/contract.json'] });
 	assert.deepEqual(entriesOf(GENERATORS, script), [{ script, outputs: ['old/contract.json'] }]);

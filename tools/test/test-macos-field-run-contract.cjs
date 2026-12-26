@@ -174,14 +174,14 @@ function fixture(name, { onDev = false } = {}) {
 	const launcherSource = path.join(clone, 'apps/ergoptia/src/macos/launcher/Sources/main.swift');
 	fs.mkdirSync(path.dirname(launcherSource), { recursive: true });
 	fs.writeFileSync(launcherSource, '// launcher\n');
-	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });
-	fs.writeFileSync(path.join(clone, 'tools/build/build_macos_app.sh'), '# recipe\n');
+	fs.mkdirSync(path.join(clone, 'tools/build/macos'), { recursive: true });
+	fs.writeFileSync(path.join(clone, 'tools/build/macos/build_macos_app.sh'), '# recipe\n');
 	const appBinary = path.join(clone, 'build/macos/Ergoptia.app/Contents/MacOS/Ergoptia');
 	fs.mkdirSync(path.dirname(appBinary), { recursive: true });
 	fs.writeFileSync(appBinary, '', { mode: 0o755 });
 	const past = new Date(Date.now() - 3600 * 1000);
 	fs.utimesSync(launcherSource, past, past);
-	fs.utimesSync(path.join(clone, 'tools/build/build_macos_app.sh'), past, past);
+	fs.utimesSync(path.join(clone, 'tools/build/macos/build_macos_app.sh'), past, past);
 	// The runner records how it was asked; it starts nothing.
 	const runnerLog = path.join(base, 'runner.log');
 	const runner = path.join(clone, 'tools/dev/run-app/run-macos-dev-app.sh');

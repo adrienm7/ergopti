@@ -19,7 +19,7 @@
 #
 # This file must keep its name: its run number is the build number macOS updates
 # are compared by, and GitHub counts from 1 again for a workflow in another file
-# (tools/build/macos-update-identity.cjs refuses such a release).
+# (tools/build/macos/release/macos-update-identity.cjs refuses such a release).
 
 name: CI
 
@@ -495,7 +495,7 @@ jobs:
           fi
 
           version="${tag#v}"
-          channel="$(node tools/build/release-channel.cjs "$tag")"
+          channel="$(node tools/build/release/release-channel.cjs "$tag")"
           emit release true
           emit tag "$tag"
           emit version "$version"

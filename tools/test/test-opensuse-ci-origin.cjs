@@ -297,7 +297,7 @@ assert(installer.indexOf(nativeGuardEnd) > installer.indexOf(nativeGuardStart));
 const nativeGuard =
 	installer.slice(installer.indexOf(nativeGuardStart), installer.indexOf(nativeGuardEnd)) +
 	'fi\nprintf "%s\\n" "$NATIVE_OUTPUT_BUILD"\n';
-const helperRelative = 'tools/build/build-linux-native-output.sh';
+const helperRelative = 'tools/build/linux/build-linux-native-output.sh';
 const helper = fs.readFileSync(path.join(ROOT, helperRelative), 'utf8');
 assert(
 	helper.includes('for source_name in archive_publication.c archive_publication.h; do'),

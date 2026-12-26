@@ -18,9 +18,9 @@ import test from 'node:test';
 
 const require = createRequire(import.meta.url);
 const repoPaths = require('../../../../lib/repo-paths.cjs');
-const kalamine = require('../../../../build/import-kalamine-layouts.cjs');
-const genkey = require('../../../../build/import-genkey-layouts.cjs');
-const kla = require('../../../../build/import-kla-layouts.cjs');
+const kalamine = require('../../../../build/imports/import-kalamine-layouts.cjs');
+const genkey = require('../../../../build/imports/import-genkey-layouts.cjs');
+const kla = require('../../../../build/imports/import-kla-layouts.cjs');
 
 const COMMITTED = JSON.parse(
 	fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json'), 'utf8')

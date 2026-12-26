@@ -585,7 +585,7 @@ for (const [file, expected] of Object.entries(klaThirdParty)) {
 	);
 }
 // The library's KLA layouts are the reader's reading of KLA's published files
-// (tools/build/import-kla-layouts.cjs): the codegen keeps every key and level
+// (tools/build/imports/import-kla-layouts.cjs): the codegen keeps every key and level
 // and completes nothing; a file left out names its reason, a duplicate the
 // layout it repeats; all 107 files are accounted for.
 {
@@ -635,7 +635,7 @@ for (const [file, expected] of Object.entries(klaThirdParty)) {
 // duplicate of the XKB AdNW, and every credit at its place. The fixtures
 // stand for the KLA checkout; only their entries are compared.
 {
-	const { importInto } = require('../build/import-kla-layouts.cjs');
+	const { importInto } = require('../build/imports/import-kla-layouts.cjs');
 	const os = require('os');
 	const committedLibrary = JSON.parse(
 		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json'), 'utf8')
@@ -1180,7 +1180,7 @@ for (const [name, result] of [
 	}
 	writerRoundTrips++;
 }
-// The library's genkey layouts (tools/build/import-genkey-layouts.cjs): all 30
+// The library's genkey layouts (tools/build/imports/import-genkey-layouts.cjs): all 30
 // files of genkey's layouts folder at the pinned commit are accounted for, each
 // imported one an alphabetic block of the three letter rows the codegen
 // completes, each duplicate naming a library layout.
@@ -2006,14 +2006,14 @@ async function checkLinks() {
 // ======= 16/ Kalamine import: chained dead keys ======
 // =====================================================
 
-// (kalamine-chain-2026-11-25) tools/build/import-kalamine-layouts.cjs keeps a
+// (kalamine-chain-2026-11-25) tools/build/imports/import-kalamine-layouts.cjs keeps a
 // rule entering another state with that state's whole table (the 1DK typed
 // twice, then e → ë), leaves a cell's compositions to the codegen, and drops
 // a rule entering a state without rules (the Greek of a file that states no
 // table for it). The import kept only the cells' own tables before, so the
 // Ergo-L family typed no ë.
 {
-	const { entryFrom } = require('../build/import-kalamine-layouts.cjs');
+	const { entryFrom } = require('../build/imports/import-kalamine-layouts.cjs');
 	const json = {
 		name: 'chain',
 		keymap: {

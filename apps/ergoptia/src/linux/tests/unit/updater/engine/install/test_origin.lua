@@ -227,11 +227,11 @@ helpers.describe("installation origin launchers", function()
 			local text = assert(file:read("*a")); assert(file:close())
 			return text
 		end
-		for packager, root in pairs({ ["tools/build/build-linux-deb.sh"] = "$DEB_ROOT",
-			["tools/build/build-linux-rpm.sh"] = "$INSTALL_ROOT", ["tools/build/PKGBUILD"] = "$pkgdir" }) do
+		for packager, root in pairs({ ["tools/build/linux/build-linux-deb.sh"] = "$DEB_ROOT",
+			["tools/build/linux/build-linux-rpm.sh"] = "$INSTALL_ROOT", ["tools/build/linux/PKGBUILD"] = "$pkgdir" }) do
 			helpers.assert_contains(read(packager), 'cat > "' .. root .. Installer.PACKAGE_LAUNCHER .. '"', packager)
 		end
-		helpers.assert_contains(read("tools/build/build-linux-flatpak.sh"),
+		helpers.assert_contains(read("tools/build/linux/build-linux-flatpak.sh"),
 			"install -Dm755 bin/ergoptia " .. Installer.FLATPAK_LAUNCHER .. "\n")
 	end)
 end)

@@ -53,7 +53,7 @@ function copy(argv, { tracked = [], env = {}, exclusions } = {}) {
 					return tracked.map((file) => `${file}\0`).join('');
 				}
 			},
-			...(exclusions ? { '../lib/host/payload-exclusions.cjs': exclusions } : {})
+			...(exclusions ? { '../../lib/host/payload-exclusions.cjs': exclusions } : {})
 		}
 	});
 	return calls;

@@ -102,7 +102,7 @@ check(() => {
 
 // 5. macOS: Finder and Quick Look read the launcher's copyright and category
 check(() => {
-	const script = read('tools/build/build_macos_app.sh');
+	const script = read('tools/build/macos/build_macos_app.sh');
 	const start = script.indexOf('generate_info_plist() {');
 	const generator = script.slice(start, script.indexOf('\n}\n', start));
 	assert.ok(start > 0, 'build_macos_app.sh has no generate_info_plist');
@@ -195,11 +195,11 @@ check(() => {
 	assert.match(copyright, /^License: MIT\n Copyright \(c\)/m);
 	// Each packager writes the shared values and types none of them.
 	for (const rel of [
-		'tools/build/build-linux-deb.sh',
-		'tools/build/build-linux-rpm.sh',
-		'tools/build/build-linux-appimage.sh',
-		'tools/build/build-linux-flatpak.sh',
-		'tools/build/PKGBUILD'
+		'tools/build/linux/build-linux-deb.sh',
+		'tools/build/linux/build-linux-rpm.sh',
+		'tools/build/linux/appimage/build-linux-appimage.sh',
+		'tools/build/linux/build-linux-flatpak.sh',
+		'tools/build/linux/PKGBUILD'
 	]) {
 		const source = read(rel);
 		assert.doesNotMatch(source, /example\.com|Ergopti Contributors/, `${rel} invents a maintainer`);
@@ -209,7 +209,7 @@ check(() => {
 			`${rel} types a field`
 		);
 	}
-	const deb = read('tools/build/build-linux-deb.sh');
+	const deb = read('tools/build/linux/build-linux-deb.sh');
 	for (const line of [
 		'Maintainer: $(node "$APP_METADATA" field maintainer)',
 		'Homepage: $(node "$APP_METADATA" field homepage)',
@@ -219,12 +219,12 @@ check(() => {
 		assert.ok(deb.includes(line), `the Debian control must write ${line}`);
 	assert.ok(deb.includes('debian-copyright > "$DEB_ROOT/usr/share/doc/$PACKAGE_NAME/copyright"'));
 	assert.ok(deb.includes('metainfo --id fr.ergopti.Ergoptia --desktop-id ergoptia.desktop'));
-	const rpm = read('tools/build/build-linux-rpm.sh');
+	const rpm = read('tools/build/linux/build-linux-rpm.sh');
 	for (const tag of ['Summary', 'License', 'URL', 'Vendor', 'Packager'])
 		assert.match(rpm, new RegExp(`^${tag}: +\\$\\(node "\\$APP_METADATA" field [a-z]+\\)$`, 'm'));
-	assert.ok(read('tools/build/build-linux-flatpak.sh').includes('metainfo --id "$APP_ID"'));
-	const { render } = require('../build/render-arch-pkgbuild.cjs');
-	const pkgbuild = render(read('tools/build/PKGBUILD'), {
+	assert.ok(read('tools/build/linux/build-linux-flatpak.sh').includes('metainfo --id "$APP_ID"'));
+	const { render } = require('../build/linux/render-arch-pkgbuild.cjs');
+	const pkgbuild = render(read('tools/build/linux/PKGBUILD'), {
 		version: '1.2.3',
 		sha256: 'a'.repeat(64)
 	});

@@ -18,7 +18,7 @@ import { load, memoryFs } from './load-module.js';
 
 const ROOT = repoPaths.REPO_ROOT;
 
-const TOOL_REL = repoPaths.rel('tools.build', 'build-dictionaries.cjs');
+const TOOL_REL = repoPaths.rel('tools.build', 'generators/build-dictionaries.cjs');
 
 const SHARED = repoPaths.abs('ergoptia.shared');
 

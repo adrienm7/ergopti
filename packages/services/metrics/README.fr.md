@@ -141,7 +141,7 @@ les tests de la base.
 
 ## Enregistreur web
 
-<!-- translates: 648eb2841e7e -->
+<!-- translates: 07924ad3d985 -->
 
 L’émulation du site enregistre ce que tape un visiteur avec les mêmes mesures que celles d’un pilote. Une session
 simulée montre donc la vitesse, les corrections et l’analyse de la disposition que montrerait l’application. Elle repose
@@ -163,7 +163,7 @@ L’enregistreur réutilise ce qui existe, sans jamais le redéfinir :
   script classique, chargé après son `_generated/analysis_data.js`). L’enregistreur garde le texte de la page et lui
   confie tous les comptages.
 - `timings` : `RECORDER_TIMINGS` de `_generated/web/recorder_timings.js`, les durées de la section `[keystats]` de
-  `_shared/core/timing/data/constants.toml`, écrites par `node tools/build/gen-metrics-web-recorder-timings.cjs`.
+  `_shared/core/timing/data/constants.toml`, écrites par `node tools/build/site/gen-metrics-web-recorder-timings.cjs`.
 - `geometry` : la géométrie keyviz que dessine la page (`getGeometry('iso')`…) ; les champs `hand` et `finger` de
   chaque touche donnent les totaux par doigt.
 

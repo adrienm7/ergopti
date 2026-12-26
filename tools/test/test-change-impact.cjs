@@ -690,7 +690,7 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	const closure = Impact.siteToolClosure();
 	assert.ok(closure.has(rel('tools.test', 'browser/site-structure.playwright.cjs')));
 	// npm runs prebuild before build: the site build's tools are in.
-	assert.ok(closure.has(rel('tools.build', 'build-site-static.cjs')));
+	assert.ok(closure.has(rel('tools.build', 'site/build-site-static.cjs')));
 	assert.ok(!closure.has(rel('tools.test', 'test-change-impact.cjs')));
 	checks++;
 }

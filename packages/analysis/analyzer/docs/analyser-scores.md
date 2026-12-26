@@ -15,13 +15,13 @@ the engine itself is [layout-analysis.md](layout-analysis.md).
 
 ## Files
 
-| File                                                                           | Role                                                                      |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `packages/analysis/analyzer/src/common/analyser_scores.js`                     | The scorers: classic script, global `LAYOUT_ANALYSER_SCORES`, no DOM.     |
-| `packages/analysis/analyzer/catalog/common/analyser_models.json`               | Every constant, per analyser, with its source, revision and licence.      |
-| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analyser_vectors.json` | Reference vectors; `npm run test:analyser-scores`.                        |
-| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analysers/`            | Fixtures: KLA's Alice preset, Ergo-L's corpus tables and two keymaps.     |
-| `packages/analysis/analyzer/catalog/common/keycraft_reference.json`            | keycraft's reference layouts (`tools/build/import-keycraft-layouts.cjs`). |
+| File                                                                           | Role                                                                              |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `packages/analysis/analyzer/src/common/analyser_scores.js`                     | The scorers: classic script, global `LAYOUT_ANALYSER_SCORES`, no DOM.             |
+| `packages/analysis/analyzer/catalog/common/analyser_models.json`               | Every constant, per analyser, with its source, revision and licence.              |
+| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analyser_vectors.json` | Reference vectors; `npm run test:analyser-scores`.                                |
+| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analysers/`            | Fixtures: KLA's Alice preset, Ergo-L's corpus tables and two keymaps.             |
+| `packages/analysis/analyzer/catalog/common/keycraft_reference.json`            | keycraft's reference layouts (`tools/build/imports/import-keycraft-layouts.cjs`). |
 
 The codegen (`npm run codegen:layout-analysis-data:js`) copies
 `analyser_models.json` into `LAYOUT_ANALYSIS_DATA.analysers`, checking that
@@ -609,7 +609,7 @@ r·skip1 + r²·skip2 + r³·skip3)` (r = 1/7) times the distance and 5.5 / fing
   cannot hold a non-ASCII character; its analyser reads any, and so does the
   scorer: bépo's « é » is typed where the layout puts it. The space bar
   never counts, as no n-gram holds a space.
-- **Reference statistics.** `tools/build/import-keycraft-layouts.cjs`
+- **Reference statistics.** `tools/build/imports/import-keycraft-layouts.cjs`
   re-encodes the 150 layouts into `keycraft_reference.json`; the codegen
   ships each built-in corpus's medians and IQRs as `references.keycraft`
   (`referenceTables`), and a corpus without them (a blend, the user's text,

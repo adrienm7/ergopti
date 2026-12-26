@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Pins the committed export step host of the Windows layout editor window
  * (windows/vendor/ergopti_lua_export.exe and its identity JSON, built by
- * tools/build/build_windows_lua_export.ps1) to the sources it claims: its
+ * tools/build/windows/build_windows_lua_export.ps1) to the sources it claims: its
  * source fingerprint is the pin's rule over the committed host source, its
  * archive and licence digests are the pin's, and its exe_sha256 is the file's.
  * Before the executable is committed, the bundle requires neither file, so a
@@ -22,7 +22,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/paths.cjs');
-const { sourceFingerprint } = require('../build/build-lua-export-host.cjs');
+const { sourceFingerprint } = require('../build/linux/build-lua-export-host.cjs');
 
 const VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'vendor');
 const PIN = path.join(
@@ -37,7 +37,7 @@ const PIN = path.join(
 );
 const IDENTITY = path.join(VENDOR, 'ergopti_lua_export.json');
 const EXE = path.join(VENDOR, 'ergopti_lua_export.exe');
-const MANIFEST = path.join(REPO_ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
+const MANIFEST = path.join(REPO_ROOT, 'tools', 'build', 'windows/windows_bundle_manifest.json');
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const pin = JSON.parse(fs.readFileSync(PIN, 'utf8'));

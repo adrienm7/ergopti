@@ -24,7 +24,7 @@
 local M = {}
 
 --- A registry id is also a file name: a lowercase letter, then lowercase
---- letters, digits and underscores, the rule tools/build/build-layouts-index.cjs
+--- letters, digits and underscores, the rule tools/build/generators/build-layouts-index.cjs
 --- enforces (tools/test/test-layouts-defaults-single-source.cjs pins this copy).
 M.ID_PATTERN = "^[a-z][a-z0-9_]*$"
 

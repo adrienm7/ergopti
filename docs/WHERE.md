@@ -22,7 +22,7 @@ this file is current and that every path below exists.
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
 - Describe a module (module.json format): [`manifest/module.schema.json`](../manifest/module.schema.json)
 - Add or register a JavaScript gate: [`tools/test/features`](../tools/test/features)
-- Add a generator or declare its outputs: [`tools/build/generators.cjs`](../tools/build/generators.cjs)
+- Add a generator or declare its outputs: [`tools/build/generators/generators.cjs`](../tools/build/generators/generators.cjs)
 - Change a CI workflow: [`.github/workflows`](../.github/workflows)
 - Change the social preview picture: [`tools/social-preview`](../tools/social-preview)
 - Change an agent skill: [`.agents/skills`](../.agents/skills)

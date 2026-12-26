@@ -14,7 +14,7 @@
  * Contents/Resources, and the boot snapshot only read .git. Windows had solved
  * this long before with the BUNDLE_COMMIT stamp; the macOS and Linux packages
  * (.deb, .rpm, AppImage, Flatpak, tarball) had nothing. They now share one
- * mechanism — tools/build/write_build_stamp.sh writes `build_stamp.txt` at the
+ * mechanism — tools/build/release/write_build_stamp.sh writes `build_stamp.txt` at the
  * root of the shared tree they ship, and _shared/diagnostics/engine/snapshot.lua
  * reads it — and this guard fails as soon as a build path stops stamping.
  *
@@ -55,35 +55,40 @@ const pipeline = require('./ci-pipeline.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS_WORKFLOW_REL = '.github/workflows/ci-windows.yml';
-const WRITER_REL = 'tools/build/write_build_stamp.sh';
+const WRITER_REL = 'tools/build/release/write_build_stamp.sh';
 const READER_REL = 'apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua';
 const WINDOWS_BUNDLE_REL = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
 
 // The scripts that assemble a shipped tree and therefore write the stamp.
 const STAMPING_BUILDS = {
-	'tools/build/build_macos_app.sh':
-		/bash\s+tools\/build\/build_macos_app\.sh(?!\s+--native-helper-only)/,
-	'tools/build/build-linux-driver.sh': /bash\s+tools\/build\/build-linux-driver\.sh/
+	'tools/build/macos/build_macos_app.sh':
+		/bash\s+tools\/build\/macos\/build_macos_app\.sh(?!\s+--native-helper-only)/,
+	'tools/build/linux/build-linux-driver.sh': /bash\s+tools\/build\/linux\/build-linux-driver\.sh/
 };
 
 // The Linux packagers, which package build/linux/_shared and must verify it.
-const PACKAGERS = ['deb', 'rpm', 'appimage', 'flatpak'].map(
-	(kind) => `tools/build/build-linux-${kind}.sh`
-);
+const PACKAGERS = [
+	'build-linux-deb',
+	'build-linux-rpm',
+	'appimage/build-linux-appimage',
+	'build-linux-flatpak'
+].map((name) => `tools/build/linux/${name}.sh`);
 // A packager CI reaches through a wrapper: the AppImage is built inside an
 // ubuntu:22.04 container (glibc ceiling of the AppImage catalogue), whose
 // script then runs build-linux-appimage.sh on the stamped bundle.
 const PACKAGER_WRAPPERS = {
-	'tools/build/build-linux-appimage.sh': ['bash tools/build/appimage-oldest-lts.sh build']
+	'tools/build/linux/appimage/build-linux-appimage.sh': [
+		'bash tools/build/linux/appimage/appimage-oldest-lts.sh build'
+	]
 };
-const PKGBUILD_REL = 'tools/build/PKGBUILD';
+const PKGBUILD_REL = 'tools/build/linux/PKGBUILD';
 // The step that unpacks an already stamped bundle and verifies its stamp.
 const UNPACK_TAR = /\btar\s+-xzf\b[^\n]*\s-C\s+build\/linux\b/;
 const UNPACK_VERIFY = 'write_build_stamp.sh verify build/linux/_shared';
 // The script a workflow step runs to pack the installable tarball; it must
 // verify the stamp of the tree it packs before its tar.
-const TARBALL_BUILDER_REL = 'tools/build/build-linux-bundle-archive.sh';
-const TARBALL_BUILDER = /\bbash\s+tools\/build\/build-linux-bundle-archive\.sh\b/;
+const TARBALL_BUILDER_REL = 'tools/build/linux/build-linux-bundle-archive.sh';
+const TARBALL_BUILDER = /\bbash\s+tools\/build\/linux\/build-linux-bundle-archive\.sh\b/;
 
 // A shared build action receives the commit as its source_sha input; every
 // pipeline call of one must pass github.sha (SOURCE_SHA_CALL below).
@@ -303,7 +308,7 @@ function checkWorkflow(text, rel) {
 				if (verify < 0 || verify > tar) {
 					errors.push(
 						`${where} packs a tarball without first running ` +
-							'`bash tools/build/write_build_stamp.sh verify build/linux/_shared`'
+							'`bash tools/build/release/write_build_stamp.sh verify build/linux/_shared`'
 					);
 				}
 			}
@@ -502,7 +507,7 @@ for (const box of VERSIONED_BOXES) {
 for (const { rel, text } of workflows) {
 	// The verify that follows an unpack (past its `test -f` checks), and no other.
 	const verifyAfterUnpack =
-		/(\btar\s+-xzf\b[^\n]*\s-C\s+build\/linux\b[^\n]*\n(?:[ \t]*test\s[^\n]*\n)*)[ \t]*bash tools\/build\/write_build_stamp\.sh verify build\/linux\/_shared[^\n]*\n/g;
+		/(\btar\s+-xzf\b[^\n]*\s-C\s+build\/linux\b[^\n]*\n(?:[ \t]*test\s[^\n]*\n)*)[ \t]*bash tools\/build\/release\/write_build_stamp\.sh verify build\/linux\/_shared[^\n]*\n/g;
 	if (!parseJobs(text).some((job) => job.steps.some((step) => UNPACK_TAR.test(step.run)))) continue;
 	const mutated = text.replace(verifyAfterUnpack, '$1');
 	if (mutated === text || checkWorkflow(mutated, rel).errors.length === 0) {

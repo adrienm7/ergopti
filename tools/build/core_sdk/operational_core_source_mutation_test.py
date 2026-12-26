@@ -81,7 +81,7 @@ class Base(unittest.TestCase):
         owner = tempfile.TemporaryDirectory()
         self.addCleanup(owner.cleanup)
         self.repository = Path(owner.name).resolve()
-        self.build = self.repository / f"{BUILD}/remap_runtime_build.py"
+        self.build = self.repository / f"{BUILD}/remap-runtime/remap_runtime_build.py"
         self.build.parent.mkdir(parents=True)
         self.write(STAND_IN)
         for name, value in (
@@ -191,8 +191,8 @@ class Load(Base):
 class Pins(unittest.TestCase):
     def test_the_pins_are_the_committed_owners(self):
         for name, pin in (
-            ("remap_runtime_build.py", SOURCE.BUILD_SHA),
-            ("remap_runtime_source.py", SOURCE.FACTORY_SHA),
+            ("remap-runtime/remap_runtime_build.py", SOURCE.BUILD_SHA),
+            ("remap-runtime/source/remap_runtime_source.py", SOURCE.FACTORY_SHA),
         ):
             self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), pin, name)
 

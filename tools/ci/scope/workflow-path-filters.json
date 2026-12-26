@@ -14,10 +14,10 @@
 		"macos-update-proof": [
 			"{updater.package}/**",
 			"{ergoptia.macos}/launcher/**",
-			"{tools.build}/add-macos-published-update-probes.sh",
-			"{tools.build}/build_macos_app.sh",
-			"{tools.build}/macos-release-*.cjs",
-			"{tools.build}/macos-update-identity.*",
+			"{tools.build}/macos/release/add-macos-published-update-probes.sh",
+			"{tools.build}/macos/build_macos_app.sh",
+			"{tools.build}/macos/release/macos-release-*.cjs",
+			"{tools.build}/macos/release/macos-update-identity.*",
 			"{tools}/diagnostics/macos/update/**",
 			"{tools}/diagnostics/updates/published_releases.py",
 			"{github.workflows}/macos-update-proof.yml"
@@ -27,7 +27,7 @@
 		"ollama-pin": [
 			"{github.workflows}/ollama-release-pin.yml",
 			"{ergoptia.shared}/ai/data/ollama_release.json",
-			"{tools.build}/pin-ollama-release.cjs"
+			"{tools.build}/macos/managed-ollama/pin-ollama-release.cjs"
 		]
 	},
 	"publish-remap-runtime.yml": {
@@ -38,8 +38,7 @@
 			"{github.workflows}/remap-runtime-build.yml",
 			"{tools}/diagnostics/hs274/**",
 			"{tools}/diagnostics/fixtures/hs274*",
-			"{tools.build}/remap_runtime*",
-			"{tools.build}/owned_runtime*",
+			"{tools.build}/remap-runtime/**",
 			"{tools.build}/owned-runtime-installer/**"
 		]
 	},

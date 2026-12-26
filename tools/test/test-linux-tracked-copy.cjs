@@ -16,7 +16,7 @@ const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tracked-copy-'));
-const subject = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-driver.sh'), 'utf8');
+const subject = fs.readFileSync(path.join(ROOT, 'tools/build/linux/build-linux-driver.sh'), 'utf8');
 const start = subject.indexOf('copy_tree() {');
 const end = subject.indexOf('\nLINUX_SRC=', start);
 assert.ok(start >= 0 && end > start, 'the real copy entry point must exist');
@@ -32,7 +32,7 @@ try {
 		// builder must still recognize and preserve the real checkout path.
 		{
 			const checkout = path.join(scratch, 'checkout-with-trailing-newline\n');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, 'tools/build/linux/build-linux-driver.sh');
 			const sentinel = path.join(checkout, 'keep');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
@@ -54,14 +54,14 @@ try {
 			assert.ok(permitted.stdout.includes(`Source  : ${checkout}/apps/ergoptia/src/linux`));
 			assert.ok(fs.existsSync(output), 'the ordinary output below build remains allowed');
 			for (const filename of [
-				'build-linux-deb.sh',
-				'build-linux-rpm.sh',
-				'build-linux-appimage.sh',
-				'build-linux-flatpak.sh',
-				'build-linux-bundle-archive.sh',
-				'build-linux-native-output.sh',
-				'build-proxy-relay.sh',
-				'write_build_stamp.sh'
+				'linux/build-linux-deb.sh',
+				'linux/build-linux-rpm.sh',
+				'linux/appimage/build-linux-appimage.sh',
+				'linux/build-linux-flatpak.sh',
+				'linux/build-linux-bundle-archive.sh',
+				'linux/build-linux-native-output.sh',
+				'release/build-proxy-relay.sh',
+				'release/write_build_stamp.sh'
 			]) {
 				const lines = fs.readFileSync(path.join(ROOT, 'tools/build', filename), 'utf8').split('\n');
 				const position = lines.findIndex((line) => line.startsWith('SCRIPT_DIR='));
@@ -69,7 +69,8 @@ try {
 				const rootLine = lines[position + 1];
 				const variable = rootLine.includes('PROJECT_ROOT') ? 'PROJECT_ROOT' : 'REPO_ROOT';
 				assert.ok(rootLine.includes(variable), `${filename} has a checkout root`);
-				const probe = path.join(checkout, 'tools/build', `probe-${filename}`);
+				const probe = path.join(checkout, 'tools/build', `${filename}.probe`);
+				fs.mkdirSync(path.dirname(probe), { recursive: true });
 				fs.writeFileSync(probe, `${lines[position]}\n${rootLine}\nprintf '%s\\0' "$${variable}"\n`);
 				const resolved = spawnSync('/bin/bash', [probe], {
 					encoding: 'utf8',
@@ -84,7 +85,7 @@ try {
 		for (const kind of ['checkout', 'ancestor', 'source', 'alias']) {
 			const parent = path.join(scratch, `builder-guard-${kind}`);
 			const checkout = path.join(parent, 'checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, 'tools/build/linux/build-linux-driver.sh');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
 			const target =
@@ -111,7 +112,7 @@ try {
 			const parent = path.join(scratch, `sibling-guard-${nested}`);
 			const checkout = path.join(parent, 'builder-checkout');
 			const sibling = path.join(parent, 'other-checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, 'tools/build/linux/build-linux-driver.sh');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
 			fs.mkdirSync(sibling);
@@ -133,7 +134,7 @@ try {
 			const parent = path.join(scratch, `unavailable-git-${markerKind}`);
 			const checkout = path.join(parent, 'builder-checkout');
 			const sibling = path.join(parent, 'other-checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, 'tools/build/linux/build-linux-driver.sh');
 			const target = path.join(sibling, 'source');
 			const bin = path.join(parent, 'bin');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
@@ -156,7 +157,7 @@ try {
 		for (const kind of ['own-source', 'shared-build', 'other-checkout', 'other-alias']) {
 			const parent = path.join(scratch, `missing-output-${kind}`);
 			const checkout = path.join(parent, 'builder-checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, 'tools/build/linux/build-linux-driver.sh');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
 			const sibling = path.join(parent, 'other-checkout');
@@ -184,7 +185,7 @@ try {
 		// output. This fixture has no sources, so the later copy must still fail.
 		{
 			const checkout = path.join(scratch, 'allowed-new-output');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, 'tools/build/linux/build-linux-driver.sh');
 			const target = path.join(checkout, 'build/linux');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
@@ -219,7 +220,7 @@ try {
 	const began = performance.now();
 	const result = spawnSync(
 		bashExecutable(),
-		['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build'))],
+		['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build/linux'))],
 		{
 			input: script,
 			encoding: 'utf8',
@@ -250,7 +251,7 @@ try {
 		`tracked copy: ${names.length} files, ${elapsed.toFixed(1)} ms, ${perFileProcesses} per-file shell processes`
 	);
 	assert.equal(perFileProcesses, 0, 'tracked-copy-perf: copying must not spawn a process per file');
-	const helper = path.join(ROOT, 'tools/build/copy-tracked-tree.cjs');
+	const helper = path.join(ROOT, 'tools/build/mounts/copy-tracked-tree.cjs');
 	const escaped = spawnSync(
 		process.execPath,
 		[helper, scratch, path.dirname(scratch), path.join(scratch, 'escaped')],

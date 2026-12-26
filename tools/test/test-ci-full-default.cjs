@@ -1630,7 +1630,9 @@ check('v101 AppleEvents records only exact transport rows and preserves installe
 	);
 	assert(code.includes('--qualification-receipt "$receipt"'));
 	assert(code.indexOf('--scope macos-launch-appleevents') < code.indexOf('macos_launch_gate.py'));
-	assert(entry.text.includes('node tools/build/macos-release-archives.cjs --ci-install'));
+	assert(
+		entry.text.includes('node tools/build/macos/release/macos-release-archives.cjs --ci-install')
+	);
 });
 
 console.log(

@@ -1,7 +1,7 @@
 Ergopti dictionaries: attribution and licences
 ==============================================
 
-The files of this folder are built by tools/build/build-dictionaries.cjs;
+The files of this folder are built by tools/build/generators/build-dictionaries.cjs;
 sources.json records their inputs, SHA-256 pins and licences.
 
 fr.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)

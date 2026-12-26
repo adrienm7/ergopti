@@ -23,7 +23,7 @@ The layouts the apps download live in the `@ergopti/layouts` catalog.
    `npm run test:layout-sources`.
 
 Importing third-party layouts into the analyser's library is another task:
-the `tools/build/import-*-layouts.cjs` scripts re-encode them, then
+the `tools/build/imports/import-*-layouts.cjs` scripts re-encode them, then
 `npm run codegen:layout-analysis-data:js` rebuilds the library. The Ergopti
 Windows keyboard DLL has its own recipe in
 [Windows keyboard layout](../../packages/layout/generator/docs/windows-keyboard-layout.md).

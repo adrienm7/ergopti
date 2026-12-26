@@ -223,11 +223,11 @@ class ReceiverJudgeControls(unittest.TestCase):
     def test_real_quoted_external_header_chain_is_followed_or_refused(self):
         start = RECEIVER.PACKAGE + "/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp"
         sources = {
-            start: b'#include "../../../../../../tools/build/InstalledUserConfiguration.hpp"\n'
+            start: b'#include "../../../../../../tools/build/remap-runtime/publisher/InstalledUserConfiguration.hpp"\n'
         }
         headers = {
-            "tools/build/InstalledUserConfiguration.hpp": b'#include "InstalledRuntimePublisher.hpp"\n',
-            "tools/build/InstalledRuntimePublisher.hpp": b"#include <memory>\n",
+            "tools/build/remap-runtime/publisher/InstalledUserConfiguration.hpp": b'#include "InstalledRuntimePublisher.hpp"\n',
+            "tools/build/remap-runtime/publisher/InstalledRuntimePublisher.hpp": b"#include <memory>\n",
         }
 
         def read(name):
@@ -237,7 +237,7 @@ class ReceiverJudgeControls(unittest.TestCase):
 
         actual = RECEIVER.quoted_include_closure(sources, read)
         self.assertEqual(set(actual), {start, *headers})
-        del headers["tools/build/InstalledRuntimePublisher.hpp"]
+        del headers["tools/build/remap-runtime/publisher/InstalledRuntimePublisher.hpp"]
         with self.assertRaises(ValueError):
             RECEIVER.quoted_include_closure(sources, read)
         with self.assertRaises(ValueError):
@@ -248,12 +248,12 @@ class ReceiverJudgeControls(unittest.TestCase):
         before["files"] = [
             row
             for row in before["files"]
-            if row["path"] != "tools/build/InstalledRuntimePublisher.hpp"
+            if row["path"] != "tools/build/remap-runtime/publisher/InstalledRuntimePublisher.hpp"
         ]
         self.assertFalse(self.judge(before=before, after=before)["passed"])
         after = copy.deepcopy(self.metadata["after"])
         for row in after["files"]:
-            if row["path"] == "tools/build/InstalledUserConfiguration.hpp":
+            if row["path"] == "tools/build/remap-runtime/publisher/InstalledUserConfiguration.hpp":
                 row["sha256"] = "f" * 64
         self.assertFalse(self.judge(after=after)["passed"])
 

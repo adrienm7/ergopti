@@ -38,8 +38,8 @@ def at(path_id, *parts):
 
 WIN = at("ergoptia.windows") + "/"
 SHARED = at("ergoptia.shared") + "/"
-BUILDER = at("tools.build", "build_static_bundle.py")
-BUNDLE_MANIFEST = at("tools.build", "windows_bundle_manifest.json")
+BUILDER = at("tools.build", "release/build_static_bundle.py")
+BUNDLE_MANIFEST = at("tools.build", "windows/windows_bundle_manifest.json")
 PRODUCED = [
     WIN + "vendor/ergopti_network_pac" + suffix for suffix in (".LICENSE.txt", ".exe", ".json")
 ]
@@ -61,12 +61,12 @@ BUILDS = [
     "package-lock.json",
     BUILDER,
     BUNDLE_MANIFEST,
-    at("tools.build", "build-features-manifest.js"),
+    at("tools.build", "generators/build-features-manifest.js"),
     at("tools.lib", "paths.cjs"),
     at("tools.lib", "features/configuration-scopes.cjs"),
-    at("tools.build", "build_windows_nav_owner.ps1"),
-    at("tools.build", "build_windows_network_pac.ps1"),
-    at("tools.build", "prepare_network_pac_sources.py"),
+    at("tools.build", "windows/build_windows_nav_owner.ps1"),
+    at("tools.build", "windows/build_windows_network_pac.ps1"),
+    at("tools.build", "release/prepare_network_pac_sources.py"),
     SHARED + "core/network/data/linux_native_runtime.json",
     SHARED + "core/network/data/pac_helpers.js",
 ]

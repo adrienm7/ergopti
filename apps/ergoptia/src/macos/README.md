@@ -54,7 +54,7 @@ brew install --cask ergoptia@dev      # dev channel: every X.Y.Z-dev.N prereleas
 
 The release job (`Publish Homebrew cask` in
 [`ci-release.yml`](../../../../.github/workflows/ci-release.yml)) renders the released channel's
-cask with [`tools/build/homebrew-cask.cjs`](../../../../tools/build/homebrew-cask.cjs)
+cask with [`tools/build/macos/release/homebrew-cask.cjs`](../../../../tools/build/macos/release/homebrew-cask.cjs)
 and pushes it to the tap. It needs the `HOMEBREW_TAP_TOKEN` repository secret:
 a fine-grained token with _Contents: read and write_ on
 `adrienm7/homebrew-ergopti` only. Without it the release still publishes and

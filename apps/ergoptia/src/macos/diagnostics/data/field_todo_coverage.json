@@ -307,7 +307,7 @@
 					"step": "field_network_hosts"
 				}
 			],
-			"condition": "Rebuilt with tools/build/build-macos-managed-ollama.py, behind a PAC-only or explicit proxy with no direct route."
+			"condition": "Rebuilt with tools/build/macos/managed-ollama/build-macos-managed-ollama.py, behind a PAC-only or explicit proxy with no direct route."
 		},
 		{
 			"id": "managed_ollama_proxy_relay",

@@ -18,7 +18,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('../../../../../lib/repo-paths.cjs');
 
-const BUILD_DIR = repoPaths.abs('tools.build');
+const { buildFile } = require('./build-file.cjs');
 
 /** What the fake process.exit throws: the script stops there, as it would. */
 class Exit extends Error {
@@ -44,7 +44,7 @@ class Exit extends Error {
  *   Its exports, the exposed names, and what it logged.
  */
 function loadTool(name, { stubs = {}, expose = [], argv = [], env = {}, main = false, exit } = {}) {
-	const filename = path.join(BUILD_DIR, name);
+	const filename = buildFile(name);
 	const real = createRequire(filename);
 	const module = { exports: {} };
 	const requireStub = (id) => (Object.hasOwn(stubs, id) ? stubs[id] : real(id));
@@ -80,7 +80,7 @@ function loadTool(name, { stubs = {}, expose = [], argv = [], env = {}, main = f
 		requireStub,
 		module,
 		filename,
-		BUILD_DIR,
+		path.dirname(filename),
 		fakeProcess,
 		{ log: (line) => out.push(line), error: (line) => err.push(line) },
 		internals

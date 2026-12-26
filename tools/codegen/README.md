@@ -21,4 +21,4 @@ commit concerns. Never edit what they write: change the source, or the script.
 | Site content, history, tokens and captions                          | `site/`       |
 
 `unicode/` holds the Unicode tables two of them read. A generator is registered in
-`tools/build/generators.cjs`. `new-driver.js` starts the files of a new platform.
+`tools/build/generators/generators.cjs`. `new-driver.js` starts the files of a new platform.

@@ -30,7 +30,7 @@
 local Identifiers = require("core.text.engine.identifiers")
 local M = {}
 
--- The launcher's bundle identifier, written by tools/build/build_macos_app.sh
+-- The launcher's bundle identifier, written by tools/build/macos/build_macos_app.sh
 -- and pinned to it by tools/test/test-launcher-single-instance.cjs.
 M.LAUNCHER_BUNDLE_ID = Identifiers.bundle_ids.launcher
 

@@ -31,7 +31,7 @@ write. Kept byte for byte as published; fetched on 2026-11-15 (Paris time).
 
 The Keyboard Layout Analyzer files are its own built-in layouts: four, one per board it knows (european, standard,
 ergodox), fetched on 2026-11-17 (Paris time) at the pinned commit, and the six whose library entries are stated by
-hand in `tools/build/import-kla-layouts.cjs` (its rerun test), fetched on 2026-11-24; they are the published bytes with their line ends
+hand in `tools/build/imports/import-kla-layouts.cjs` (its rerun test), fetched on 2026-11-24; they are the published bytes with their line ends
 normalised to LF, and `.json` added to the name (KLA serves them without an extension).
 
 The XKB, KLC and DOF files were fetched on 2026-11-17 (Paris time) at the pinned commits. The UTF-16 KLC is the

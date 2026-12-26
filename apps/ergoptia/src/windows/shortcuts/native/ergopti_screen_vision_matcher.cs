@@ -6,7 +6,7 @@
 // C# port of _shared/shortcuts/engine/keep_awake/auto_click_matcher.lua for the Windows
 // screen vision worker (vendor/ergopti_screen_vision_worker.ps1), built at
 // build time into vendor/ergopti_screen_vision.dll by
-// tools/build/build_windows_screen_vision.ps1, which the worker loads without
+// tools/build/windows/build_windows_screen_vision.ps1, which the worker loads without
 // compiling anything at run time. The AutoHotkey twin
 // (shortcuts/engine/auto_click_matcher.ahk) is the reference the AHK suite
 // replays; this port is the one fast enough for a 700 ms tick.

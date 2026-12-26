@@ -18,10 +18,10 @@ import harness from './lib/linux-release-harness.cjs';
 import products from '../../../../lib/product/products.cjs';
 import { createRequire } from 'node:module';
 
-const { BUILD, load, tmp } = harness;
+const { buildFile, load, tmp } = harness;
 const require = createRequire(import.meta.url);
 
-const aliases = require(path.join(BUILD, 'linux-release-aliases.cjs'));
+const aliases = require(buildFile('linux-release-aliases.cjs'));
 
 const { current, former } = products.manifest.products.app;
 const STEM = current.asset_stem;

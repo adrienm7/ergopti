@@ -1190,11 +1190,11 @@ function checkManagedOllamaNative(body, buildBody) {
 		/^          node tools\/ci\/release\/managed-ollama-handoff\.cjs receive "\$RUNNER_TEMP\/managed-ollama-handoff"$/m
 	);
 	assert.match(admission, /^          GITHUB_TOKEN: \$\{\{ github\.token \}\}$/m);
-	assert.doesNotMatch(role, /tools\/build\/build-macos-managed-ollama\.py/);
+	assert.doesNotMatch(role, /tools\/build\/macos\/managed-ollama\/build-macos-managed-ollama\.py/);
 	for (const command of [
-		`${repoPaths.rel('tools.build')}/build-macos-managed-ollama.py`,
+		`${repoPaths.rel('tools.build')}/macos/managed-ollama/build-macos-managed-ollama.py`,
 		`${repoPaths.rel('tools.test')}/macos_managed_ollama_catalogue_test.py --native`,
-		`${repoPaths.rel('tools.build')}/stage-macos-managed-ollama-catalogue.py`
+		`${repoPaths.rel('tools.build')}/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py`
 	])
 		assert.ok(build.includes(command));
 	assert.match(build, /--release "\$ERGOPTI_RELEASE" --release-tag "\$ERGOPTI_RELEASE_TAG"/);
@@ -2706,7 +2706,7 @@ function checkColdJob(body) {
 	assert.match(build, /ERGOPTI_BUILD_COMMIT: \$\{\{ github.sha \}\}/);
 	assert.match(build, /ERGOPTI_RELEASE: 'false'/);
 	assert.match(build, /HAMMERSPOON_VERSION: '1\.1\.1'/);
-	assert.match(build, /bash tools\/build\/build_macos_app.sh/);
+	assert.match(build, /bash tools\/build\/macos\/build_macos_app.sh/);
 	assert.match(build, /codesign --verify --deep --strict build\/macos\/Ergoptia.app/);
 	assert.doesNotMatch(
 		role,
@@ -2747,8 +2747,8 @@ for (const [from, to] of [
 	],
 	["ERGOPTI_RELEASE: 'false'", "ERGOPTI_RELEASE: 'true'"],
 	[
-		`bash ${repoPaths.rel('tools.build')}/build_macos_app.sh`,
-		`bash ${repoPaths.rel('tools.build')}/build_macos_app.sh --native-helper-only`
+		`bash ${repoPaths.rel('tools.build')}/macos/build_macos_app.sh`,
+		`bash ${repoPaths.rel('tools.build')}/macos/build_macos_app.sh --native-helper-only`
 	],
 	[
 		`python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.py`,
@@ -2809,7 +2809,7 @@ function checkLotColdSteps(job) {
 	assert.match(build, /ERGOPTI_BUILD_COMMIT: \$\{\{ github.sha \}\}/);
 	assert.match(build, /ERGOPTI_RELEASE: 'false'/);
 	assert.match(build, /HAMMERSPOON_VERSION: '1\.1\.1'/);
-	assert.match(build, /bash tools\/build\/build_macos_app.sh 2>&1 \| tee /);
+	assert.match(build, /bash tools\/build\/macos\/build_macos_app.sh 2>&1 \| tee /);
 	assert.match(build, /codesign --verify --deep --strict build\/macos\/Ergoptia.app/);
 	assert.equal(
 		pipeline.stepField(receive, 'if'),
@@ -2838,8 +2838,8 @@ for (const [from, to] of [
 		"Receive actual isolated cold native MLX bootstrap on macOS 26\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && ("
 	],
 	[
-		`          ERGOPTI_RELEASE: 'false'\n          HAMMERSPOON_VERSION: '1.1.1'\n          GH_OWNER: \${{ github.repository_owner }}\n          GH_REPO: \${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"\n          bash ${repoPaths.rel('tools.build')}/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26`,
-		`          ERGOPTI_RELEASE: 'true'\n          HAMMERSPOON_VERSION: '1.1.1'\n          GH_OWNER: \${{ github.repository_owner }}\n          GH_REPO: \${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"\n          bash ${repoPaths.rel('tools.build')}/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26`
+		`          ERGOPTI_RELEASE: 'false'\n          HAMMERSPOON_VERSION: '1.1.1'\n          GH_OWNER: \${{ github.repository_owner }}\n          GH_REPO: \${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"\n          bash ${repoPaths.rel('tools.build')}/macos/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26`,
+		`          ERGOPTI_RELEASE: 'true'\n          HAMMERSPOON_VERSION: '1.1.1'\n          GH_OWNER: \${{ github.repository_owner }}\n          GH_REPO: \${{ github.event.repository.name }}\n        run: |\n          set -euo pipefail\n          # A real ad-hoc signature suffices for native receiving. The fresh\n          # Sparkle key is used only in this unpublished test application.\n          export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"\n          bash ${repoPaths.rel('tools.build')}/macos/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"\n\n      - name: Receive actual isolated cold native MLX bootstrap on macOS 26`
 	],
 	[
 		`          node ${repoPaths.rel('tools.test')}/desktop-ci-evidence.cjs record-cold-macos \\\n            "$RUNNER_TEMP/native-cold-bootstrap/receipt.json" \\\n            "$RUNNER_TEMP/native-cold-bootstrap/cold-bootstrap-evidence.json"\n\n      - name: Retain native cold bootstrap evidence of macOS 26`,

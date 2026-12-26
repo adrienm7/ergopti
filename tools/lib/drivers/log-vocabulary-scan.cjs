@@ -232,7 +232,7 @@ function sourceFiles(root, generated) {
 		.toString('utf8')
 		.split('\0')
 		.filter(scanned);
-	const mounted = require('../../build/build-module-mounts.cjs')
+	const mounted = require('../../build/mounts/build-module-mounts.cjs')
 		.mountFiles(undefined, root)
 		.filter(
 			({ mount, source: file }) => mount.startsWith(`${driver}/`) && source(mount) && scanned(file)

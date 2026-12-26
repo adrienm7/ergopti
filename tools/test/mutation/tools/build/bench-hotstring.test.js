@@ -18,7 +18,7 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { load, memoryFs } from './lib/load-module.js';
 
-const BASELINE = repoPaths.abs('tools.build', 'bench-baseline.json');
+const BASELINE = repoPaths.abs('tools.build', 'generators/bench-baseline.json');
 
 /**
  * A clock under which iteration i lasts duration(i) nanoseconds.

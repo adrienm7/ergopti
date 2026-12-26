@@ -71,7 +71,7 @@ function portable() {
 				const result = spawnSync(
 					bashExecutable(),
 					[
-						path.join(ROOT, 'tools/build/stage-linux-private-runtime.sh'),
+						path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
 						app,
 						path.join(scratch, `runtime-${partial}`),
 						'/usr/lib/ergopti'
@@ -117,7 +117,7 @@ function portable() {
 				const result = spawnSync(
 					bashExecutable(),
 					[
-						path.join(ROOT, 'tools/build/stage-linux-private-runtime.sh'),
+						path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
 						app,
 						destination,
 						'/usr/lib/ergopti'
@@ -164,7 +164,7 @@ function portable() {
 					const result = spawnSync(
 						bashExecutable(),
 						[
-							path.join(ROOT, 'tools/build/stage-linux-private-runtime.sh'),
+							path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
 							app,
 							destination,
 							'/usr/lib/ergopti'
@@ -201,7 +201,7 @@ function portable() {
 			const result = spawnSync(
 				bashExecutable(),
 				[
-					path.join(ROOT, 'tools/build/stage-linux-private-runtime.sh'),
+					path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
 					app,
 					destination,
 					'/usr/lib/ergopti'
@@ -597,7 +597,7 @@ function portable() {
 				assert.ok(generator.requirements(source, format).includes(requirement));
 		}
 	});
-	// The Arch recipe repacks the release tarball (tools/build/PKGBUILD), so it
+	// The Arch recipe repacks the release tarball (tools/build/linux/PKGBUILD), so it
 	// ships the same private runtime as the .deb and the .rpm; a format that lost
 	// it would name the host's LuaJIT, curl or luv package again.
 	check('private-runtime packages name no host LuaJIT, curl or luv', () => {

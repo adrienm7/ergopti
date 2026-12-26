@@ -231,7 +231,7 @@ class MainDiagnosticTests(unittest.TestCase):
             # The script names its application folder from the products manifest.
             for native_source in (
                 "manifest/products.json",
-                "tools/build/build-linux-native-output.sh",
+                "tools/build/linux/build-linux-native-output.sh",
                 "apps/ergoptia/src/linux/updater/native/archive_publication.c",
                 "apps/ergoptia/src/linux/updater/native/archive_publication.h",
             ):

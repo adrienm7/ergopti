@@ -34,7 +34,7 @@ or KbdEdit, is a build output: `node tools/codegen/layouts/codegen-windows-keybo
 
 ## DLLs: built, never tracked
 
-`tools/build/build_windows_keyboard_layout.ps1` (Windows, Visual Studio with the
+`tools/build/windows/build_windows_keyboard_layout.ps1` (Windows, Visual Studio with the
 x64/x86 and ARM64 C++ tools and a Windows SDK) compiles `amd64`, `arm64`, `x86` and
 `wow64` (x86 with 64-bit table pointers, `BUILD_WOW6432`, for SysWOW64) into
 `apps/ergoptia/src/windows/vendor/keyboard_layout/<build>/kbdergop.dll` with a
@@ -54,7 +54,7 @@ languages, as the user. The package's `install.cmd` runs both.
 
 `ErgoptiPlus.exe` carries neither these scripts nor the DLLs (maintainer
 decision of 2026-11-08, `docs/memory/maintainer-decisions.md`): the
-exclude group `system-layout-installer` of `tools/build/windows_bundle_manifest.json`
+exclude group `system-layout-installer` of `tools/build/windows/windows_bundle_manifest.json`
 keeps `vendor/keyboard_layout` out of the bundle, whose UAC wording and P/Invoke
 counts `tools/test/test-windows-exe-av-surface.cjs` holds. The driver no longer
 opens this package (2026-12-20): the layout manager's « Install for all users »

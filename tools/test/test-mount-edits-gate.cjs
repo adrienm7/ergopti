@@ -25,7 +25,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { mountList, writeMounts } = require('../build/build-module-mounts.cjs');
+const { mountList, writeMounts } = require('../build/mounts/build-module-mounts.cjs');
 const {
 	stagedMismatches,
 	rangeMismatches,

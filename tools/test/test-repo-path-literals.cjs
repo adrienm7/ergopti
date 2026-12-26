@@ -13,7 +13,7 @@
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
  * and holds them to tools/lint/baselines/repo-path-literal-baseline.json, which may only
- * shrink. Exempt: the manifest, generated outputs (tools/build/generators.cjs),
+ * shrink. Exempt: the manifest, generated outputs (tools/build/generators/generators.cjs),
  * the manifest's literal_holders and history globs, lockfiles, the Claude
  * skill mirror and the test suite registries (a path list by nature). Two
  * structurally required lines are not counted: a file's first-line header
@@ -30,7 +30,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 
 const { manifest } = repoPaths;

@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"command_owner_sha256": "39a65d2e1218188f81781c75e9ca5e73a989417b6440c222a61501dcb6f35f3c",
+	"command_owner_sha256": "158b0e81e382e5fb40234438cd1546cdd7b75de91af2f45f943582104b5f0d42",
 	"modern": {
 		"authority": "official_upstream_github_release_asset_digest",
 		"api_url": "https://api.github.com/repos/curl/curl/releases/tags/curl-8_14_1",

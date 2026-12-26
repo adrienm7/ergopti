@@ -48,11 +48,11 @@ SOURCE_PATHS = (
 
 HAMMERSPOON_ARCHIVE_SHA256 = "11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa"
 HAMMERSPOON_ARCHIVE_BYTES = 9704557
-# Where tools/build/build_macos_app.sh keeps the verified zip across builds
+# Where tools/build/macos/build_macos_app.sh keeps the verified zip across builds
 # (HAMMERSPOON_CACHE_DIR): outside build/macos, which every build wipes.
 HAMMERSPOON_CACHE = REPOSITORY / "build/cache/hammerspoon"
 # What takes the comments out of a package's Lua.
-COMPACTOR = REPOSITORY / rel("tools.build", "compact-lua-payload.cjs")
+COMPACTOR = REPOSITORY / rel("tools.build", "release/compact-lua-payload.cjs")
 
 
 def isolated_runtime_paths(environment):

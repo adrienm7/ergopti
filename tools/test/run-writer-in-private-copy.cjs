@@ -25,7 +25,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { runIsolatedCoverage } = require('./test-drift-guard-covers-every-output.cjs');
 
-const [script = 'gen-all.cjs'] = process.argv.slice(2);
+const [script = 'generators/gen-all.cjs'] = process.argv.slice(2);
 // The copy has no history: a build stamps the commit of the tree it was copied from.
 const head = spawnSync('git', ['rev-parse', 'HEAD'], {
 	cwd: abs('tools'),

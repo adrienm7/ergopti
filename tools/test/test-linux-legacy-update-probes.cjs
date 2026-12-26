@@ -23,7 +23,7 @@ const { spawnSync } = require('node:child_process');
 process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
 
 const ROOT = path.resolve(__dirname, '../..');
-const PROBES = path.join(ROOT, 'tools/build/add-linux-legacy-update-probes.sh');
+const PROBES = path.join(ROOT, 'tools/build/linux/add-linux-legacy-update-probes.sh');
 
 /**
  * The staged-tree checks of v1.0.9 (modules/updater/installer.lua
@@ -65,9 +65,10 @@ function legacyVerdict(work) {
  * @returns {string} Unpacked tarball root.
  */
 function packAndUnpack(scratch, withProbes) {
-	const scripts = path.join(scratch, 'scripts');
+	const scripts = path.join(scratch, 'scripts/linux');
 	const build = path.join(scratch, 'build');
-	fs.mkdirSync(scripts);
+	fs.mkdirSync(scripts, { recursive: true });
+	fs.mkdirSync(path.join(scripts, '../release'));
 	for (const directory of [
 		'linux/updater/engine',
 		'_shared/core/i18n/data/locales',
@@ -77,7 +78,7 @@ function packAndUnpack(scratch, withProbes) {
 	])
 		fs.mkdirSync(path.join(build, directory), { recursive: true });
 	fs.copyFileSync(
-		path.join(ROOT, 'tools/build/build-linux-bundle-archive.sh'),
+		path.join(ROOT, 'tools/build/linux/build-linux-bundle-archive.sh'),
 		path.join(scripts, 'bundle.sh')
 	);
 	if (withProbes) fs.copyFileSync(PROBES, path.join(scripts, 'add-linux-legacy-update-probes.sh'));
@@ -86,7 +87,7 @@ function packAndUnpack(scratch, withProbes) {
 			path.join(scripts, 'add-linux-legacy-update-probes.sh'),
 			'#!/bin/bash\nexit 0\n'
 		);
-	fs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\nexit 0\n');
+	fs.writeFileSync(path.join(scripts, '../release/write_build_stamp.sh'), '#!/bin/bash\nexit 0\n');
 	fs.writeFileSync(
 		path.join(scripts, 'stage-linux-private-runtime.sh'),
 		'#!/bin/bash\nmkdir -p -- "$2"\n'

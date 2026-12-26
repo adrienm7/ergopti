@@ -1420,7 +1420,7 @@ async function receiveSelectedReleaseCorpus() {
 	try {
 		if (process.platform === 'linux') {
 			phase = require(snapshotSource('tools/test/run-linux-managed-http-native.cjs'));
-			const ownerRelative = 'tools/build/stage-linux-network-runtime.py';
+			const ownerRelative = 'tools/build/linux/network-runtime/stage-linux-network-runtime.py';
 			const owner = snapshotSource(ownerRelative);
 			const worker = snapshotSource('tools/test/run-linux-managed-http-phase.py');
 			snapshotSource('tools/lib/host/git_bash.py');

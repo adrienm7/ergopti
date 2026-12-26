@@ -91,19 +91,19 @@ export function loadMenuBuilder({
 			path: path.posix,
 			url,
 			vm,
-			'../lib/paths.cjs': {
+			'../../lib/paths.cjs': {
 				shared: (...parts) => ['/shared', ...parts].join('/'),
 				MENU_SOURCE_REL: 'menu.toml',
 				FEATURES_MANIFEST_REL: 'features.toml'
 			},
-			'../lib/product/products.cjs': { fillCatalogue: recorded('fillCatalogue', fillCatalogue) },
-			'../lib/menu/menu-row-availability.cjs': {
+			'../../lib/product/products.cjs': { fillCatalogue: recorded('fillCatalogue', fillCatalogue) },
+			'../../lib/menu/menu-row-availability.cjs': {
 				validateMenuAvailability: recorded('availability', availability.validateMenuAvailability),
 				validateChildTemplates: recorded('templates', availability.validateChildTemplates)
 			},
-			'../lib/menu/codegen-startup-tray.cjs': { render: recorded('render', render) },
-			'../lib/_generated/config_keys.cjs': { KEY },
-			'../lib/repo-paths.cjs': { abs: (id, rel) => `/${id}/${rel}` },
+			'../../lib/menu/codegen-startup-tray.cjs': { render: recorded('render', render) },
+			'../../lib/_generated/config_keys.cjs': { KEY },
+			'../../lib/repo-paths.cjs': { abs: (id, rel) => `/${id}/${rel}` },
 			[url.pathToFileURL(schedule).href]: { validateTiming: recorded('timing', validateTiming) }
 		},
 		globals: { console, process: { argv: ['node', `${FAKE_BUILD}/build-menu-manifest.js`] } }

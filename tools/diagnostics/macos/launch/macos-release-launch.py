@@ -92,7 +92,7 @@ def published_archive_bindings(execute=None):
             "node",
             "-e",
             program,
-            str(root / "tools/build/macos-release-archives.cjs"),
+            str(root / "tools/build/macos/release/macos-release-archives.cjs"),
             str(root / rel("updater", "data/defaults.json")),
         ],
         execute,

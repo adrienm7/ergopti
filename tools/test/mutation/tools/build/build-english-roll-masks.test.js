@@ -55,7 +55,7 @@ function load({ text = '', lists = LISTS, ...options } = {}) {
 		...options,
 		stubs: {
 			'node:fs': memory,
-			'../lib/hotstrings/hotstring-word-lists.cjs': { wordList: (language) => lists[language] }
+			'../../lib/hotstrings/hotstring-word-lists.cjs': { wordList: (language) => lists[language] }
 		}
 	});
 	return { ...tool, memory };

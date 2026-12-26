@@ -43,7 +43,7 @@ const path = require('path');
 const vm = require('vm');
 const { REPO_ROOT, shared, sharedRel } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { publicUrl } = require('../../build/build-site-static.cjs');
+const { publicUrl } = require('../../build/site/build-site-static.cjs');
 const { derived } = require('../../lib/host/derived-cache.cjs');
 const KeyboardForms = require('../../lib/layouts/keyboard-forms.cjs');
 const { TABLE_READER, tableText } = require('../../lib/layouts/analysis/corpus-table-pack.cjs');
@@ -75,7 +75,7 @@ const CODE_LANGUAGE = 'code';
 // How a count table was counted: as running text, or by the word-list rule.
 const COUNTED_AS = ['text', 'word_list'];
 // The count-table file (frequency/<source>/<id>.json of the corpus) a large corpus
-// ships instead of its text: tools/build/import-count-tables.cjs writes it.
+// ships instead of its text: tools/build/imports/import-count-tables.cjs writes it.
 const COUNT_TABLE_FORMAT = 'ergopti-count-table';
 // Version 2 adds the word table (words): its most frequent words.
 const COUNT_TABLE_VERSION = 2;
@@ -104,7 +104,7 @@ const HAND_FINGERS = [
 const HAND_SHARE = 50;
 const MAX_PINKY_SHARE = 8;
 const ANALYSERS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json');
-// keycraft's reference layouts, written by tools/build/import-keycraft-layouts.cjs.
+// keycraft's reference layouts, written by tools/build/imports/import-keycraft-layouts.cjs.
 const KEYCRAFT_REFERENCE_PATH = repoPaths.abs(
 	'analyzer',
 	'catalog',
@@ -829,7 +829,7 @@ function countTableCounts(text, id) {
 	// A word list's n-grams stay inside words: the page says so (word_list).
 	if (!COUNTED_AS.includes(table.counted_as))
 		throw new Error(`corpora.json: ${id} count table has no valid counted_as`);
-	// The counts each table was kept from (tools/build/import-count-tables.cjs prune).
+	// The counts each table was kept from (tools/build/imports/import-count-tables.cjs prune).
 	const pruned = table.pruned_below;
 	if (
 		!pruned ||

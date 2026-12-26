@@ -9,7 +9,7 @@
  * pack lacks, so a package without the Ergopti suffixes or magic-key
  * replacement file would boot with those sections gone (TODO 37). The Linux
  * required list also never named distancesreduction.toml. Both builds now run
- * tools/build/check_layout_extension_payload.py, which derives the bound files
+ * tools/build/release/check_layout_extension_payload.py, which derives the bound files
  * from the source manifests. This test runs that checker on the real registry
  * and on packaged copies that lose, alter, alias or empty a bound file, and
  * proves both build scripts call it on the registry they package. The Windows
@@ -33,7 +33,7 @@ const { rel } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CHECKER = path.join(ROOT, 'tools', 'build', 'check_layout_extension_payload.py');
+const CHECKER = path.join(ROOT, 'tools', 'build', 'release/check_layout_extension_payload.py');
 const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const PYTHON = pythonExecutable();
 
@@ -153,7 +153,10 @@ check('a source registry that binds no hotstring file is refused', () => {
 });
 
 check('the macOS build verifies the registry it packages, right after copying it', () => {
-	const script = fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8');
+	const script = fs.readFileSync(
+		path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh'),
+		'utf8'
+	);
 	const fn = /^verify_layout_extension_payload\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(fn, 'build_macos_app.sh defines no verify_layout_extension_payload()');
 	assert.match(fn[0], /check_layout_extension_payload\.py"/);
@@ -168,10 +171,12 @@ check('the macOS build verifies the registry it packages, right after copying it
 
 check('the Linux build verifies its packaged registry before the missing-file verdict', () => {
 	const script = fs.readFileSync(
-		path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh'),
+		path.join(ROOT, 'tools', 'build', 'linux/build-linux-driver.sh'),
 		'utf8'
 	);
-	const call = script.indexOf('if ! python3 "${SCRIPT_DIR}/check_layout_extension_payload.py"');
+	const call = script.indexOf(
+		'if ! python3 "${SCRIPT_DIR}/../release/check_layout_extension_payload.py"'
+	);
 	const verdict = script.indexOf('if [ $MISSING -gt 0 ]; then');
 	assert.ok(call > 0 && verdict > call, 'the check must run before the MISSING verdict');
 	assert.ok(
@@ -265,9 +270,9 @@ check(
 		// The package job builds through the build-windows composite action, so
 		// read the pipeline's view, which inlines its steps into the job.
 		const workflow = pipeline.file(rel('github.workflows', 'ci-windows.yml'));
-		const build = workflow.indexOf('run: python tools/build/build_static_bundle.py\n');
+		const build = workflow.indexOf('run: python tools/build/release/build_static_bundle.py\n');
 		const verify = workflow.indexOf(
-			'run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common ' +
+			'run: python tools/build/release/check_layout_extension_payload.py packages/layout/layouts/catalog/common ' +
 				'"apps/ergoptia/src/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"'
 		);
 		assert.ok(build > 0, 'ci-windows.yml builds no static bundle');
@@ -299,9 +304,9 @@ check('every builder leaves the download-only layouts out', () => {
 		encoding: 'utf8'
 	});
 	assert.deepEqual(listed.stdout.trim().split(/\s+/), DOWNLOAD_ONLY);
-	const builder = (name) => fs.readFileSync(path.join(path.dirname(CHECKER), name), 'utf8');
+	const builder = (name) => fs.readFileSync(path.join(path.dirname(CHECKER), '..', name), 'utf8');
 	// The macOS app and the Linux tree every Linux package is made from read the list.
-	for (const name of ['build_macos_app.sh', 'build-linux-driver.sh']) {
+	for (const name of ['macos/build_macos_app.sh', 'linux/build-linux-driver.sh']) {
 		const script = builder(name);
 		const copy = script.search(
 			/^\t?(cp -R "\$src_dir"|copy_tree "\$\{REPO_ROOT\}\/packages\/layout)/m
@@ -311,7 +316,7 @@ check('every builder leaves the download-only layouts out', () => {
 		assert.ok(copy > 0 && list > copy && remove > list, `${name} must drop them after the copy`);
 	}
 	// The Windows bundle and the Nix package name each one.
-	const { exclude } = JSON.parse(builder('windows_bundle_manifest.json'));
+	const { exclude } = JSON.parse(builder('windows/windows_bundle_manifest.json'));
 	const globs = exclude.find((group) => group.name === 'download-only-layouts').globs;
 	const registry = path.relative(ROOT, REGISTRY).split(path.sep).join('/');
 	assert.deepEqual(

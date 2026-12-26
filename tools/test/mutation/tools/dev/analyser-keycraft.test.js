@@ -98,7 +98,7 @@ async function keycraft({
 		corpus: () => raw,
 		spawnSync: (exe, args) => rank(args.slice(7), args),
 		requires: {
-			'../../build/import-keycraft-layouts.cjs': {
+			'../../build/imports/import-keycraft-layouts.cjs': {
 				readKlf: (file) =>
 					KLF[
 						file

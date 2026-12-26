@@ -36,7 +36,7 @@ const {
 	SPEC_PATH
 } = require('../codegen/layouts/codegen-windows-keyboard-layout.cjs');
 const { buildModel, generate, encodeKlc } = generator('windows-keyboard-layout.cjs');
-const { GENERATORS } = require('../build/generators.cjs');
+const { GENERATORS } = require('../build/generators/generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const KEYCODES = JSON.parse(
@@ -87,7 +87,10 @@ check('the generator registry declares exactly these outputs', () => {
 	const entry = GENERATORS.find(
 		(item) => item.script === 'codegen/layouts/codegen-windows-keyboard-layout.cjs'
 	);
-	assert.ok(entry, 'codegen-windows-keyboard-layout.cjs is not in tools/build/generators.cjs');
+	assert.ok(
+		entry,
+		'codegen-windows-keyboard-layout.cjs is not in tools/build/generators/generators.cjs'
+	);
 	assert.deepStrictEqual([...entry.outputs].sort(), [...outputs()].sort());
 });
 

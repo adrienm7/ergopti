@@ -5,7 +5,7 @@
 // Source: apps/ergoptia/src/_shared/layouts/data/layers.recommended.toml
 // Source: apps/ergoptia/src/_shared/layouts/data/layer_actions.toml
 // Source: apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json
-// Run: node tools/build/gen-keyboard-web-layers.cjs
+// Run: node tools/build/site/gen-keyboard-web-layers.cjs
 // ==========================================
 
 // The recommended layers per OS as tools/lib/layouts/keymap-layers.cjs resolves them:

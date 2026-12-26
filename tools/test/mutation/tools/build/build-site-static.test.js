@@ -44,8 +44,8 @@ function site(over = {}, options = {}) {
 		...options,
 		modules: {
 			'node:fs': over.fs || fakeFs(),
-			'../lib/repo-paths.cjs': repoPaths,
-			'../lib/host/git-paths.cjs': {
+			'../../lib/repo-paths.cjs': repoPaths,
+			'../../lib/host/git-paths.cjs': {
 				gitPaths: (...args) => {
 					calls.push(args);
 					return over.tracked || [];

@@ -7,7 +7,7 @@
 ; _shared/updater/data/asset_signing.json with the Windows CNG provider
 ; (ECDSA P-256, SHA-256). The signed record binds the asset name, its size and
 ; its SHA-256, so verification needs the digest the updater already holds, not
-; the archive. tools/build/update-asset-signature.cjs signs; the shared vectors
+; the archive. tools/build/release/update-asset-signature.cjs signs; the shared vectors
 ; (_shared/tests/corpus/updater/asset_signature_vectors.json) are replayed by
 ; every verifier.
 ;

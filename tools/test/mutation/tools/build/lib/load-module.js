@@ -16,7 +16,7 @@ import path from 'node:path';
 import process from 'node:process';
 import vm from 'node:vm';
 
-const BUILD_DIR = path.resolve(import.meta.dirname, '../../../../../build');
+const { buildFile } = createRequire(import.meta.url)('./build-file.cjs');
 
 /** Thrown by the fake process.exit so the tool stops where it asked to. */
 export class Exit extends Error {
@@ -77,7 +77,7 @@ export function memoryFs(files = {}) {
  *   process: object, exit: number|undefined}} The loaded tool and what it did.
  */
 export function load(name, options = {}) {
-	const file = path.join(BUILD_DIR, name);
+	const file = buildFile(name);
 	const real = createRequire(file);
 	const out = [];
 	const err = [];
@@ -111,7 +111,7 @@ export function load(name, options = {}) {
 			module,
 			module.exports,
 			file,
-			BUILD_DIR,
+			path.dirname(file),
 			fake,
 			{ log: (line) => out.push(line), error: (line) => err.push(line) },
 			options.math ?? Math,

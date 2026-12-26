@@ -577,16 +577,20 @@ for (const { inserted, original } of [
 }
 assert.equal(
 	sha256(preservedSetupSource),
-	'73528753dc1c7f1c8a176a3c391f763b772ec999ed6d3adeb9a14f97e42883fe'
+	'85f9ab1aabefec5d1556ebf7a2d4ceff4e78d455046a8df5440007fae62d6630'
 );
 assert.equal(
 	sha256(setupSource),
-	'ebdbdccffab7a17cea7823736f156bb29129e1445aab7bae2d6f33711931f212'
+	'c0bb576c8e4bc3a904839474c50e77e99fc37bc9aebfd489747d291ef1e92a4b'
 );
 const pins = JSON.parse(read('tools/test/fixtures/validation-curl/PINS.json'));
 assert.equal(
 	pins.command_owner_sha256,
-	sha256(fs.readFileSync(path.join(ROOT, 'tools/build/stage-linux-network-runtime.py')))
+	sha256(
+		fs.readFileSync(
+			path.join(ROOT, 'tools/build/linux/network-runtime/stage-linux-network-runtime.py')
+		)
+	)
 );
 assert.equal(
 	pins.modern.sha256,

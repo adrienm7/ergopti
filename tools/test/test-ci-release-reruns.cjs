@@ -102,9 +102,9 @@ const MANAGED_PUBLICATION_SOURCES = [
 	repoPaths.rel('tools.lib', '_generated/repo_paths.py'),
 	'apps/ergoptia/src/_shared/core/text/data/identifiers.json',
 	repoPaths.rel('updater', 'data/defaults.json'),
-	'tools/build/verify-macos-managed-ollama-publication.py',
-	'tools/build/stage-macos-managed-ollama-catalogue.py',
-	'tools/build/build-macos-managed-ollama.py',
+	'tools/build/macos/managed-ollama/verify-macos-managed-ollama-publication.py',
+	'tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py',
+	'tools/build/macos/managed-ollama/build-macos-managed-ollama.py',
 	repoPaths.rel('ai', 'data/managed_ollama_runtime.json'),
 	repoPaths.rel('ai', 'data/ollama_release.json'),
 	repoPaths.rel('ai', 'adapters/python/managed_ollama_runtime.py'),
@@ -145,7 +145,7 @@ function copyManagedPublicationSources(work) {
 }
 
 // All a full release's first notes hold: the full body is written later.
-const MINIMUM_SYSTEM_LINE = require('../build/release-minimum-system.cjs').line();
+const MINIMUM_SYSTEM_LINE = require('../build/release/release-minimum-system.cjs').line();
 
 const failures = [];
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-release-reruns-'));
@@ -256,7 +256,7 @@ function repository(name, branch) {
 	git(work, 'remote', 'add', 'origin', origin);
 	// The extracted workflow calls the real channel resolver and its registry.
 	for (const relative of [
-		'tools/build/release-channel.cjs',
+		'tools/build/release/release-channel.cjs',
 		// The plan's dev numbering rule, which it sources.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh'),
 		'tools/ci/release/dev-release-qualification.cjs',
@@ -269,11 +269,11 @@ function repository(name, branch) {
 			'.github/ci/stable_v103_macos_native_qualification_exception.json',
 			'.github/ci/stable_windows_signing_exception.json'
 		].filter((file) => fs.existsSync(path.join(ROOT, file))),
-		'tools/build/publish-verified-release.cjs',
+		'tools/build/release/publish-verified-release.cjs',
 		// The publication gate reads the release listings through it.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'runner/github-api-read.cjs'),
-		'tools/build/macos-release-publication.cjs',
-		'tools/build/macos-release-archives.cjs',
+		'tools/build/macos/release/macos-release-publication.cjs',
+		'tools/build/macos/release/macos-release-archives.cjs',
 		'tools/lib/host/owned-descriptor-read.cjs',
 		'tools/lib/paths.cjs',
 		...MANIFEST_DEPENDENCIES,
@@ -281,7 +281,7 @@ function repository(name, branch) {
 		repoPaths.rel('updater', 'data/channels.json'),
 		repoPaths.rel('updater', 'data/version.js'),
 		// The notes and the feed state the release's minimum system.
-		repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
+		repoPaths.rel('tools.build', 'release/release-minimum-system.cjs'),
 		repoPaths.rel('updater', 'data/minimum_system.json'),
 		repoPaths.rel('lab.ui', 'update_channels.js'),
 		// The preflight names the promotional film through the site's resolver.
@@ -1115,7 +1115,7 @@ function requiredAssets(channel) {
 function updateSigningExpected() {
 	const answer = spawnSync(
 		process.execPath,
-		[path.join(ROOT, 'tools/build/update-asset-signature.cjs'), 'expects-signatures'],
+		[path.join(ROOT, 'tools/build/release/update-asset-signature.cjs'), 'expects-signatures'],
 		{
 			cwd: ROOT,
 			encoding: 'utf8'
@@ -1394,7 +1394,7 @@ function preflight(
 	// These bytes deliberately cannot qualify native production or signing.
 	copyManagedPublicationSources(cwd);
 	for (const relative of [
-		'tools/build/release-channel.cjs',
+		'tools/build/release/release-channel.cjs',
 		// The plan's dev numbering rule, which it sources.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh'),
 		'tools/ci/release/dev-release-qualification.cjs',
@@ -1408,12 +1408,12 @@ function preflight(
 			'.github/ci/stable_windows_signing_exception.json'
 		].filter((file) => fs.existsSync(path.join(ROOT, file))),
 		// The preflight asks the signing owner whether the assets must carry a .sig.
-		'tools/build/update-asset-signature.cjs',
+		'tools/build/release/update-asset-signature.cjs',
 		repoPaths.rel('updater', 'data/asset_signing.json'),
 		repoPaths.rel('lab.ui', 'update_channels.js'),
 		repoPaths.rel('updater', 'data/defaults.json'),
 		repoPaths.rel('updater', 'data/channels.json'),
-		repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
+		repoPaths.rel('tools.build', 'release/release-minimum-system.cjs'),
 		repoPaths.rel('updater', 'data/minimum_system.json')
 	]) {
 		const target = path.join(cwd, relative);
@@ -1444,7 +1444,7 @@ function preflight(
 	}
 	// The new fresh-publication owner is exercised with actual private files.
 	// It signs only through controlled native ports; no native crypto claim.
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	for (const archive of publication.bindings()) {
 		const target = path.join(assets, archive.name);
 		if (!fs.existsSync(target)) fs.writeFileSync(target, `${archive.name}\n`);
@@ -2034,7 +2034,7 @@ try {
 	try {
 		const result = spawnSync(
 			process.execPath,
-			['-e', source, artifact, path.join(ROOT, 'tools/build/publish-verified-release.cjs')],
+			['-e', source, artifact, path.join(ROOT, 'tools/build/release/publish-verified-release.cjs')],
 			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(result.error, undefined, String(result.error));
@@ -2364,14 +2364,14 @@ for (const tag of [
 // The existing actual preflight must distinguish missing new output from an
 // already published historical inventory, without guessing release existence.
 check('fresh publication refuses missing preferred archive', () => {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	const result = preflight('v0.0.0-dev.20', { missingAsset: publication.bindings()[0].name });
 	assert.notEqual(result.status, 0);
 	assert.match(result.stderr, /Public macOS archive operation refused/);
 	assert.deepEqual(result.outputs, {});
 });
 check('fresh publication refuses missing preferred signature', () => {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	const result = preflight('v0.0.0-dev.20', {
 		missingAsset: `_${publication.bindings()[0].name}.sig`
 	});
@@ -2379,7 +2379,7 @@ check('fresh publication refuses missing preferred signature', () => {
 	assert.deepEqual(result.outputs, {});
 });
 check('published historical resume does not require rebuilt preferred archive', () => {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	const result = preflight('v0.0.0-dev.13', {
 		ghMode: 'published',
 		missingAsset: publication.bindings()[0].name

@@ -155,7 +155,7 @@ class SupervisorAdmissionControls(unittest.TestCase):
                 self.observe(Mock(side_effect=ValueError("source changed")))
 
     def test_selected_version_has_no_missing_or_ambiguous_fallback(self):
-        source = self.root / "tools/build/build_macos_app.sh"
+        source = self.root / "tools/build/macos/build_macos_app.sh"
         source.parent.mkdir(parents=True)
         for text in ("", 'HAMMERSPOON_VERSION="${HAMMERSPOON_VERSION:-1.1.1}"\n' * 2):
             with self.subTest(source=text):

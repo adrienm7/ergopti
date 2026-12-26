@@ -163,7 +163,7 @@ class Commands(Temporary):
         ):
             proof.build_new_application(self.root)
         run.assert_called_once_with(
-            ["/bin/bash", str(ROOT / rel("tools.build", "build_macos_app.sh"))],
+            ["/bin/bash", str(ROOT / rel("tools.build", "macos/build_macos_app.sh"))],
             cwd=ROOT,
             env={"E": "1"},
             check=True,
@@ -289,7 +289,7 @@ class Feed(Temporary):
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r"}),
         ):
             self.assertEqual(proof.build_feed(app, identity, Path("/sign"), folder), "FEED")
-        tool = str(ROOT / rel("tools.build", "macos-release-aliases.cjs"))
+        tool = str(ROOT / rel("tools.build", "macos/release/macos-release-aliases.cjs"))
         self.assertEqual(
             [c[0] for c in calls],
             [

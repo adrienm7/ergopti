@@ -33,7 +33,7 @@ const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const buildScript = fs.readFileSync(
-	path.join(root, 'tools', 'build', 'build_macos_app.sh'),
+	path.join(root, 'tools', 'build', 'macos/build_macos_app.sh'),
 	'utf8'
 );
 const errors = [];

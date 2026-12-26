@@ -72,10 +72,10 @@ const IDENTIFIERS_READER = `. ${JSON.stringify(
 )}\n`;
 const LAUNCHER = path.join(DRIVER, 'install', 'ergopti-hotstrings');
 const INSTALLER = path.join(DRIVER, 'install.sh');
-const DEB_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-deb.sh');
-const RPM_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-rpm.sh');
-const PKGBUILD = path.join(ROOT, 'tools', 'build', 'PKGBUILD');
-const NIX_FLAKE = path.join(ROOT, 'tools', 'build', 'nix', 'flake.nix');
+const DEB_BUILDER = path.join(ROOT, 'tools', 'build', 'linux/build-linux-deb.sh');
+const RPM_BUILDER = path.join(ROOT, 'tools', 'build', 'linux/build-linux-rpm.sh');
+const PKGBUILD = path.join(ROOT, 'tools', 'build', 'linux/PKGBUILD');
+const NIX_FLAKE = path.join(ROOT, 'tools', 'build/nix/flake.nix');
 
 const errors = [];
 
@@ -679,7 +679,7 @@ try {
 	const data = JSON.parse(fs.readFileSync(path.join(ROOT, nativeRuntimeGenerator.SOURCE), 'utf8'));
 	const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 	const generated = nativeRuntimeGenerator.render(data, read);
-	const registry = require('../build/generators.cjs').GENERATORS.find(
+	const registry = require('../build/generators/generators.cjs').GENERATORS.find(
 		(entry) => entry.script === 'codegen/network/codegen-linux-native-runtime.cjs'
 	);
 	if (!registry || registry.outputs.length !== Object.keys(generated).length)
@@ -729,9 +729,9 @@ try {
 		!changedOutputs['apps/ergoptia/src/linux/install.sh'].includes(
 			'_check_or_install_library libX11.so.7'
 		) ||
-		!changedOutputs['tools/build/build-linux-deb.sh'].includes('libx11-7') ||
-		!changedOutputs['tools/build/build-linux-rpm.sh'].includes('libX11-next') ||
-		!changedOutputs['tools/build/PKGBUILD'].includes('libx11-next') ||
+		!changedOutputs['tools/build/linux/build-linux-deb.sh'].includes('libx11-7') ||
+		!changedOutputs['tools/build/linux/build-linux-rpm.sh'].includes('libX11-next') ||
+		!changedOutputs['tools/build/linux/PKGBUILD'].includes('libx11-next') ||
 		!changedOutputs['tools/build/nix/flake.nix'].includes('xorg.libX11Next')
 	)
 		errors.push(

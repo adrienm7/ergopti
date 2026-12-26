@@ -1,5 +1,5 @@
 {
-	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/repository/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates. remote_contracts are folders installed apps or pasted commands fetch from GitHub on a branch: once one moves, tools/build/build-remote-mirrors.cjs keeps a generated copy at each frozen path until the D8 window closes; dropped lists the former paths the maintainer chose to stop serving before it (2026-12-20, docs/memory/maintainer-decisions.md).",
+	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/repository/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates. remote_contracts are folders installed apps or pasted commands fetch from GitHub on a branch: once one moves, tools/build/mounts/build-remote-mirrors.cjs keeps a generated copy at each frozen path until the D8 window closes; dropped lists the former paths the maintainer chose to stop serving before it (2026-12-20, docs/memory/maintainer-decisions.md).",
 	"schema": 1,
 	"roots": {
 		"site": "apps/site/src/web",
@@ -208,7 +208,7 @@
 		"promo_film": "{app.asset_stem}-promo.mp4"
 	},
 	"movable": ["site", "ergoptia", "site_img", "site_media", "site_documents", "site_demo"],
-	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
+	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/mounts/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
 	"mounts": [
 		{
 			"to": "{lab.ui}/layout_analysis",
@@ -1283,7 +1283,7 @@
 		},
 		{
 			"task": "Add a generator or declare its outputs",
-			"path": "{tools.build}/generators.cjs"
+			"path": "{tools.build}/generators/generators.cjs"
 		},
 		{
 			"task": "Change a CI workflow",
@@ -1337,8 +1337,8 @@
 		"package.json",
 		".prettierignore",
 		"{tools.test}/features/*/suite.json",
-		"{tools.build}/windows_bundle_manifest.json",
-		"{tools.build}/macos-bundle-manifest.json",
+		"{tools.build}/windows/windows_bundle_manifest.json",
+		"{tools.build}/macos/macos-bundle-manifest.json",
 		"{tools.test}/fixtures/badge-root-predecessor/**",
 		"{tools.test}/fixtures/macos-stage-contract.json",
 		".gitignore",
@@ -1355,7 +1355,8 @@
 		"{docs}/design/structure-plan/**",
 		"{ergoptia.docs}/adr/**",
 		"{tools.test}/fixtures/macos-published-swap/**",
-		"{tools.test}/fixtures/windows-upgrade-prior.json"
+		"{tools.test}/fixtures/windows-upgrade-prior.json",
+		"{ergoptia.windows}/shortcuts/native/ergopti_lua_export.c"
 	],
 	"former": {
 		"site": ["src", "src/site"],

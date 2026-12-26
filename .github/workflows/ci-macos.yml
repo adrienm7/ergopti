@@ -522,7 +522,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'tooltip-canvas' }}
         run: |
           set -euo pipefail
-          version=$(sed -nE 's/^HAMMERSPOON_VERSION="\$\{HAMMERSPOON_VERSION:-([^}]+)\}"$/\1/p' tools/build/build_macos_app.sh)
+          version=$(sed -nE 's/^HAMMERSPOON_VERSION="\$\{HAMMERSPOON_VERSION:-([^}]+)\}"$/\1/p' tools/build/macos/build_macos_app.sh)
           test "$version" = 1.1.1
           url="https://github.com/Hammerspoon/hammerspoon/releases/download/$version/Hammerspoon-$version.zip"
           archive="$RUNNER_TEMP/tooltip-provisioning/Hammerspoon-$version.zip"
@@ -2350,7 +2350,7 @@ jobs:
 
       - name: Validate the Karabiner-Elements pin onboarding downloads
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: python3 -m unittest discover -s tools/build -p 'karabiner_manifest_test.py'
+        run: python3 -m unittest discover -s tools/build/macos -p 'karabiner_manifest_test.py'
 
       # Native producer and receiving run independently of the Brew/package branch.
       # Both advertised architectures are mandatory even for unpublished manual CI.
@@ -2634,7 +2634,7 @@ jobs:
             local receipt="$RUNNER_TEMP/launch-qualification-$scenario.json"
             test ! -e /Applications/Ergoptia.app
             stamp="0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)"
-            node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
+            node tools/build/macos/release/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
                 > "$RUNNER_TEMP/package-install-$scenario.json"
             node - "$RUNNER_TEMP/package-install-$scenario.json" > "$RUNNER_TEMP/package-install-$scenario.env" <<'NODE'
           const fs = require('node:fs');
@@ -2709,7 +2709,7 @@ jobs:
           mkdir -p "$output"
           test ! -e /Applications/Ergoptia.app
           stamp="0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)"
-          node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
+          node tools/build/macos/release/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
               > "$output/package-install.json"
           xattr -r -w com.apple.quarantine "$stamp" /Applications/Ergoptia.app
           xattr -dr com.apple.quarantine /Applications/Ergoptia.app
@@ -2731,7 +2731,7 @@ jobs:
         run: |
           set -euo pipefail
           # It refuses an application already there.
-          node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications \
+          node tools/build/macos/release/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications \
               > "$RUNNER_TEMP/release-install.json"
           app="$(basename "$RUNNER_TEMP"/package/*.app.ci-receipt.json .ci-receipt.json)"
           set +e
@@ -2862,7 +2862,7 @@ jobs:
           # A real ad-hoc signature suffices for native receiving. The fresh
           # Sparkle key is used only in this unpublished test application.
           export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"
-          bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
+          bash tools/build/macos/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
           codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
 
       - name: Receive actual isolated cold native MLX bootstrap on macOS 26
@@ -2959,7 +2959,7 @@ jobs:
           # A real ad-hoc signature suffices for native receiving. The fresh
           # Sparkle key is used only in this unpublished test application.
           export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"
-          bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
+          bash tools/build/macos/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
           codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
 
       - name: Receive actual isolated cold native MLX bootstrap

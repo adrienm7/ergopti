@@ -347,7 +347,7 @@ reaches it, closes the live directory, whose own closedir frees it again
 (`free(): double free detected in tcache 2`, CI run 47882699395). Ubuntu
 22.04's lua-luv is 1.36.0-0, so the private runtime must never stage the
 build host's luv. Action: the oldest-LTS build compiles luv from
-`tools/build/native-source-pins.json`, and the stager's
+`tools/build/macos/native-source-pins.json`, and the stager's
 `LUV_DIRECTORY_REUSE_PROBE` refuses a luv that aborts on the reuse; a test
 lane that builds luv from the pin cannot see this, only the staged runtime can.
 
@@ -1350,7 +1350,7 @@ tag, notes, and every expected asset explicitly.
 An installed package has no .git, so `git rev-parse` or a HEAD read reports
 "unknown" in every release. macOS and Linux package builds write
 `_shared/build_stamp.txt` (`commit=<sha>`) through
-`tools/build/write_build_stamp.sh` (the Linux packagers `verify` their copy);
+`tools/build/release/write_build_stamp.sh` (the Linux packagers `verify` their copy);
 Windows stamps `BUNDLE_COMMIT` in `infra/bundle.ahk`. Every diagnostic surface
 resolves the commit through one resolver per driver
 (`diagnostic_snapshot.resolve_commit` / `DiagSnapshot_ResolveCommit`): stamp,
@@ -1380,7 +1380,7 @@ The AppImage bundles LuaJIT, curl, luv and their ELF closure but uses the
 recipient's glibc, and appimage.github.io tests it on the oldest Ubuntu LTS in
 standard support (22.04, glibc 2.35) under firejail with no network. v1.0.1,
 built on ubuntu-latest, needed GLIBC*2.38 and died before its tray appeared.
-`tools/build/appimage-oldest-lts.sh` now builds it (and the archive backend
+`tools/build/linux/appimage/appimage-oldest-lts.sh` now builds it (and the archive backend
 every package carries) in an `ubuntu:22.04` container, and
 `check-elf-glibc-ceiling.cjs` refuses any GLIBC* need above 2.35. GLib, the
 C++ runtime and libgcc are left to the recipient: the tray loads the host GTK
@@ -1398,7 +1398,7 @@ needs goes in `SQLITE3_ONLY_LIBRARIES`' `lib/sqlite3`. The asset is `Ergoptia-x8
 the name). Installed AppImages do self-update (project-linux-an-appimage-replaces-its-own-file)
 and look their asset, checksum record and signature up by exact name, so the 1.2.0
 rename publishes every Linux asset under its Ergopti+ name too
-(`tools/build/linux-release-aliases.cjs`, with its own `.sha256`, `.sig` and `.zsync`).
+(`tools/build/linux/linux-release-aliases.cjs`, with its own `.sha256`, `.sig` and `.zsync`).
 Action: keep the build in that container until the catalogue's LTS moves, then
 raise `GLIBC_CEILING` and the image together.
 
@@ -1460,7 +1460,7 @@ construct before that `.` line.
 than `/lib64/ld-linux-x86-64.so.2` (a musl or Nix build) and any staged copy of libc, its
 loader or `libnss_*` (names from the glibc group of `linux_appimage_recipient_libraries.json`).
 musl hosts cannot run the image; only the CI install rows prove the distro matrix.
-`tools/build/appimage-distro-sweep.sh <AppImage>` replays the musl refusal,
+`tools/build/linux/appimage/appimage-distro-sweep.sh <AppImage>` replays the musl refusal,
 the old-glibc refusal and the desktop launch per distribution image. Action:
 run it on every change to AppRun, the stager or the build image.
 The AppImage deliberately does not bundle glibc or its loader (they must agree with the
@@ -1522,10 +1522,10 @@ pkexec a script that can download, and never run the activation as root.
 
 ### project-arch-recipe-repacks-the-release-tarball
 
-`tools/build/PKGBUILD` is a template, not a from-source recipe (maintainer
+`tools/build/linux/PKGBUILD` is a template, not a from-source recipe (maintainer
 decision, 1 November): it repacks the release tarball, which already carries
 the private runtime in `linux/runtime`, pinned by the tarball's SHA-256.
-`tools/build/render-arch-pkgbuild.cjs` fills the version (from the tarball's
+`tools/build/linux/render-arch-pkgbuild.cjs` fills the version (from the tarball's
 build stamp, hyphen dropped so a prerelease sorts first in pacman), the tag and
 the checksum; the Linux Build job renders it beside the tarball, Release
 attaches `PKGBUILD` and `ergopti.install`, and the `smoke-arch-package` row

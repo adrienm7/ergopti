@@ -22,7 +22,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 
 const run = spawnSync(PYTHON, ['-m', 'unittest', '--verbose', 'build_changelog_test'], {
-	cwd: repoPaths.abs('tools.build'),
+	cwd: repoPaths.abs('tools.build', 'release'),
 	env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
 	encoding: 'utf8'
 });

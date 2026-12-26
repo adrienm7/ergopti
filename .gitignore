@@ -200,15 +200,15 @@ apps/ergoptia/src/windows/tests/test_config.ini
 # Static asset bundle for the compiled exe
 apps/ergoptia/src/windows/build/
 
-# Keyboard layout DLLs built by tools/build/build_windows_keyboard_layout.ps1;
+# Keyboard layout DLLs built by tools/build/windows/build_windows_keyboard_layout.ps1;
 # the installer script beside them is tracked
 apps/ergoptia/src/windows/vendor/keyboard_layout/*/
 apps/ergoptia/src/windows/vendor/keyboard_layout/build_receipt.json
 
-# Screen vision assembly built by tools/build/build_windows_screen_vision.ps1
+# Screen vision assembly built by tools/build/windows/build_windows_screen_vision.ps1
 apps/ergoptia/src/windows/vendor/ergopti_screen_vision.dll
 
-# Script assemblies built by tools/build/build_windows_script_assemblies.ps1
+# Script assemblies built by tools/build/windows/build_windows_script_assemblies.ps1
 # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json)
 apps/ergoptia/src/windows/vendor/ergopti_native_proxy_ex.dll
 apps/ergoptia/src/windows/vendor/ergopti_network_pac.dll

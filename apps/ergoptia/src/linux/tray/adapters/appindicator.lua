@@ -94,7 +94,7 @@ local CANDIDATE_LIBS = {
 	dbusmenu_glib = { "dbusmenu-glib.so.4", "dbusmenu-glib" },
 }
 
--- The private runtime's own libayatana (tools/build/stage-linux-network-runtime.py
+-- The private runtime's own libayatana (tools/build/linux/network-runtime/stage-linux-network-runtime.py
 -- TRAY_LIBRARY_DIRECTORY), relative to its prefix. It links the recipient's GTK 3,
 -- so the recipient's libayatana is always tried first and this copy only stands
 -- in on a system without one, such as the AppImage catalogue's Ubuntu 22.04.

@@ -2419,7 +2419,7 @@ def archives(children, repository, app):
     children.run(
         [
             shutil.which("node"),
-            str(repository / "tools/build/macos-release-archives.cjs"),
+            str(repository / "tools/build/macos/release/macos-release-archives.cjs"),
             str(app),
             str(output),
         ],
@@ -2449,7 +2449,7 @@ def render_cask(children, repository, tap, version, archive, checksum=None):
         [
             shutil.which("node"),
             str(renderer),
-            str(repository / "tools/build/homebrew-cask.cjs"),
+            str(repository / "tools/build/macos/release/homebrew-cask.cjs"),
             "v" + version,
             checksum,
             archive.name,
@@ -2586,8 +2586,8 @@ def _observe(
         "sources": {
             name: digest(repository / name)
             for name in (
-                "tools/build/homebrew-cask.cjs",
-                "tools/build/macos-release-archives.cjs",
+                "tools/build/macos/release/homebrew-cask.cjs",
+                "tools/build/macos/release/macos-release-archives.cjs",
                 "tools/diagnostics/macos/update/macos_brew_archive_acceptance.py",
                 "tools/diagnostics/macos/processes/macos_owned_process.py",
                 "tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c",

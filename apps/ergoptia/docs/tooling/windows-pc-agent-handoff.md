@@ -16,8 +16,8 @@ under you all night.
 ## Already on `dev`, do not redo
 
 - Claude session links in release notes: fixed in 0ba0e90580
-  (`tools/build/build_changelog.py` strips the trailers and session URLs, with
-  `tools/build/build_changelog_test.py`; the convention lint rejects
+  (`tools/build/release/build_changelog.py` strips the trailers and session URLs, with
+  `tools/build/release/build_changelog_test.py`; the convention lint rejects
   `Claude-Session`). Drop that part of lot W and keep only the personal
   hotstring `sru` -> `SRU` fix.
 

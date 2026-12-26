@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: b4c212ef5f57 -->
+<!-- translates: 0c6148521e0c -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti
@@ -123,7 +123,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 - `catalog/platforms/web/kla_iso/` et `catalog/platforms/web/kla_ergodox/` : chaque version d’Ergopti exportée
   pour Keyboard Layout Analyzer, servie par le site sous `/layouts/`.
 - `catalog/platforms/macos/bundles/` : les bundles de dispositions publiés pour macOS (écrits par
-  `tools/build/generate_macos_keylayouts.py`, un `Ergopti_vX.Y.Z.bundle` par version, compressé dans
+  `tools/build/generators/generate_macos_keylayouts.py`, un `Ergopti_vX.Y.Z.bundle` par version, compressé dans
   `zipped_bundles/`). La construction de l’application macOS embarque le plus récent, et le générateur XKB pour
   Linux les convertit.
 - `catalog/platforms/macos/archive/` : les fichiers .keylayout figés des anciennes versions d’Ergopti, que le site
@@ -141,7 +141,7 @@ Le site continue de servir ces trois dossiers à leurs anciennes URL, `/ergopti/
 - `_generated/web/emulation_data.js` : la table des codes de touches de macOS, les rangées de touches physiques,
   les valeurs par défaut de `[layout]` et le catalogue que lit l’adaptateur web. Ce fichier est généré à partir de
   `_shared/layouts/data/`, du manifeste des fonctionnalités et de `catalog/common/index.json` par
-  `node tools/build/gen-layouts-web-emulation-data.cjs` (`npm run gen`). À ne pas modifier.
+  `node tools/build/site/gen-layouts-web-emulation-data.cjs` (`npm run gen`). À ne pas modifier.
 
 ## Ce que le navigateur ne peut pas faire
 
@@ -181,7 +181,7 @@ plateforme.
 
 ## Comment ajouter…
 
-<!-- translates: 0cba582292db -->
+<!-- translates: 009960b7643a -->
 
 - Pour ajouter une disposition : créer `catalog/common/<id>/` avec `<id>.keylayout`, `meta.toml` et `manifest.toml`
   (en copiant `ergol/`), puis lancer `npm run build:layouts-index`.
@@ -189,7 +189,7 @@ plateforme.
   `distribution = "download"` dans son `meta.toml`. L’application la propose alors dans la liste et la télécharge à
   la demande, après avoir montré son auteur et sa licence. Ni les programmes d’installation ni ce paquet ne la
   contiennent. Une telle disposition est accompagnée de sa `LICENSE` et de sa `NOTICE`, et
-  `tools/build/check_layout_extension_payload.py` refuse une application compilée qui la contient.
+  `tools/build/release/check_layout_extension_payload.py` refuse une application compilée qui la contient.
 - Pour modifier la source d’une disposition : éditer `catalog/common/<id>/sources/<id>.toml`, puis reconstruire le
   `.keylayout` avec `node tools/layout-source.cjs`.
 - Pour publier un export KLA : ajouter le fichier JSON à `catalog/platforms/web/kla_iso/` ou à

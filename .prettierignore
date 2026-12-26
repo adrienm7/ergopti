@@ -13,7 +13,7 @@ package-lock.json
 yarn.lock
 
 # Generated output: its generator owns the bytes and the drift gate compares
-# them (tools/build/generators.cjs lists every output; test-prettier-ignore
+# them (tools/build/generators/generators.cjs lists every output; test-prettier-ignore
 # keeps this list complete).
 **/_generated/
 # Feature inventory projections are owned by codegen-feature-inventory.cjs.

@@ -64,7 +64,7 @@ try {
 			};
 			const assembled = run(
 				'set -euo pipefail; umask "$1"; bash "$2"',
-				[mask, path.join(ROOT, 'tools/build/build-linux-driver.sh')],
+				[mask, path.join(ROOT, 'tools/build/linux/build-linux-driver.sh')],
 				env
 			);
 			assert.equal(
@@ -87,7 +87,7 @@ try {
 			fs.symlinkSync(privateConfig, path.join(driver, linkName));
 			const packaged = run(
 				'set -euo pipefail; umask "$1"; bash "$2"',
-				[mask, path.join(ROOT, 'tools/build/build-linux-deb.sh')],
+				[mask, path.join(ROOT, 'tools/build/linux/build-linux-deb.sh')],
 				env
 			);
 			assert.equal(
@@ -157,7 +157,7 @@ try {
 			fs.unlinkSync(archive);
 			const stagedOnly = run(
 				'set -euo pipefail; umask "$1"; bash "$2" --skip-deb',
-				[mask, path.join(ROOT, 'tools/build/build-linux-deb.sh')],
+				[mask, path.join(ROOT, 'tools/build/linux/build-linux-deb.sh')],
 				env
 			);
 			assert.equal(stagedOnly.status, 0, stagedOnly.stderr);

@@ -18,10 +18,10 @@ import harness from './lib/linux-release-harness.cjs';
 import products from '../../../../lib/product/products.cjs';
 import { createRequire } from 'node:module';
 
-const { BUILD, load, tmp } = harness;
+const { buildFile, load, tmp } = harness;
 const require = createRequire(import.meta.url);
 
-const rpm = require(path.join(BUILD, 'publish-linux-rpm.cjs'));
+const rpm = require(buildFile('publish-linux-rpm.cjs'));
 
 const SLUG = products.name('app', 'slug');
 const EXPECTED = { name: SLUG, version: '1.2.3', arch: 'x86_64' };

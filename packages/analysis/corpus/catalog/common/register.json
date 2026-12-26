@@ -5,7 +5,7 @@
 	"files": {
 		"catalog/languages/german/frequency/google_books/de_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the German words of Google Books, 1950-2019",
-			"source": "Google Books Ngram Viewer dataset, version 20200217, German 1-grams (ger, 8 shards), counted by tools/build/import-count-tables.cjs",
+			"source": "Google Books Ngram Viewer dataset, version 20200217, German 1-grams (ger, 8 shards), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
 			"licence": "CC BY 3.0",
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
@@ -15,7 +15,7 @@
 		},
 		"catalog/languages/english/frequency/google_books/en_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the English words of Google Books, 1950-2019",
-			"source": "Google Books Ngram Viewer dataset, version 20200217, English 1-grams (eng, 24 shards), counted by tools/build/import-count-tables.cjs",
+			"source": "Google Books Ngram Viewer dataset, version 20200217, English 1-grams (eng, 24 shards), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
 			"licence": "CC BY 3.0",
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
@@ -25,7 +25,7 @@
 		},
 		"catalog/languages/spanish/frequency/google_books/es_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the Spanish words of Google Books, 1950-2019",
-			"source": "Google Books Ngram Viewer dataset, version 20200217, Spanish 1-grams (spa, 3 shards), counted by tools/build/import-count-tables.cjs",
+			"source": "Google Books Ngram Viewer dataset, version 20200217, Spanish 1-grams (spa, 3 shards), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
 			"licence": "CC BY 3.0",
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
@@ -35,7 +35,7 @@
 		},
 		"catalog/languages/french/frequency/google_books/fr_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the French words of Google Books, 1950-2019",
-			"source": "Google Books Ngram Viewer dataset, version 20200217, French 1-grams (fre, 6 shards), counted by tools/build/import-count-tables.cjs",
+			"source": "Google Books Ngram Viewer dataset, version 20200217, French 1-grams (fre, 6 shards), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
 			"licence": "CC BY 3.0",
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
@@ -45,7 +45,7 @@
 		},
 		"catalog/languages/italian/frequency/google_books/it_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the Italian words of Google Books, 1950-2019",
-			"source": "Google Books Ngram Viewer dataset, version 20200217, Italian 1-grams (ita, 2 shards), counted by tools/build/import-count-tables.cjs",
+			"source": "Google Books Ngram Viewer dataset, version 20200217, Italian 1-grams (ita, 2 shards), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
 			"licence": "CC BY 3.0",
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
@@ -55,7 +55,7 @@
 		},
 		"catalog/languages/german/frequency/leipzig/de_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of German news, 2024",
-			"source": "Leipzig Corpora Collection (deu_news_2024_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (deu_news_2024_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/deu_news_2024_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
@@ -65,7 +65,7 @@
 		},
 		"catalog/languages/german/frequency/leipzig/de_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of German Wikipedia, 2021",
-			"source": "Leipzig Corpora Collection (deu_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (deu_wikipedia_2021_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/deu_wikipedia_2021_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
@@ -75,7 +75,7 @@
 		},
 		"catalog/languages/english/frequency/leipzig/en_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of English news, 2024",
-			"source": "Leipzig Corpora Collection (eng_news_2024_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (eng_news_2024_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/eng_news_2024_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
@@ -85,7 +85,7 @@
 		},
 		"catalog/languages/english/frequency/leipzig/en_wikipedia_2016_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of English Wikipedia, 2016",
-			"source": "Leipzig Corpora Collection (eng_wikipedia_2016_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (eng_wikipedia_2016_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/eng_wikipedia_2016_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
@@ -95,7 +95,7 @@
 		},
 		"catalog/languages/spanish/frequency/leipzig/es_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Spanish news, 2024",
-			"source": "Leipzig Corpora Collection (spa_news_2024_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (spa_news_2024_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/spa_news_2024_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
@@ -105,7 +105,7 @@
 		},
 		"catalog/languages/spanish/frequency/leipzig/es_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Spanish Wikipedia, 2021",
-			"source": "Leipzig Corpora Collection (spa_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (spa_wikipedia_2021_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/spa_wikipedia_2021_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
@@ -115,7 +115,7 @@
 		},
 		"catalog/languages/french/frequency/leipzig/fr_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of French news, 2024",
-			"source": "Leipzig Corpora Collection (fra_news_2024_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (fra_news_2024_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/fra_news_2024_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
@@ -125,7 +125,7 @@
 		},
 		"catalog/languages/french/frequency/leipzig/fr_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of French Wikipedia, 2021",
-			"source": "Leipzig Corpora Collection (fra_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (fra_wikipedia_2021_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/fra_wikipedia_2021_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipédia contributors (CC BY-SA)",
@@ -135,7 +135,7 @@
 		},
 		"catalog/languages/italian/frequency/leipzig/it_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Italian news, 2024",
-			"source": "Leipzig Corpora Collection (ita_news_2024_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (ita_news_2024_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/ita_news_2024_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
@@ -145,7 +145,7 @@
 		},
 		"catalog/languages/italian/frequency/leipzig/it_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Italian Wikipedia, 2021",
-			"source": "Leipzig Corpora Collection (ita_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (ita_wikipedia_2021_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/ita_wikipedia_2021_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
@@ -155,7 +155,7 @@
 		},
 		"catalog/languages/portuguese/frequency/leipzig/pt_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Portuguese Wikipedia, 2021",
-			"source": "Leipzig Corpora Collection (por_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (por_wikipedia_2021_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/por_wikipedia_2021_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
@@ -165,7 +165,7 @@
 		},
 		"catalog/languages/dutch/frequency/leipzig/nl_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Dutch Wikipedia, 2021",
-			"source": "Leipzig Corpora Collection (nld_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"source": "Leipzig Corpora Collection (nld_wikipedia_2021_1M), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/nld_wikipedia_2021_1M.tar.gz",
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
@@ -175,7 +175,7 @@
 		},
 		"catalog/languages/french/frequency/lexique/fr_lexique_4_10.json": {
 			"title": "Character, bigram and trigram counts and word table of the French word forms of Lexique 4.10",
-			"source": "Lexique 4.10 (Lexique4.1.tsv, column 10_FreqMot), counted by tools/build/import-count-tables.cjs",
+			"source": "Lexique 4.10 (Lexique4.1.tsv, column 10_FreqMot), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://www.lexique.org/databases/Lexique410/Lexique4.1.zip",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Lexique 4 by B. New, C. Pallier, G. Schalchli, J. Bourgin and M. Gimenes (Behavior Research Methods, 2026), www.lexique.org (CC BY-SA 4.0)",
@@ -185,7 +185,7 @@
 		},
 		"catalog/languages/english/frequency/norvig/en_count_1w.json": {
 			"title": "Character, bigram and trigram counts and word table of the 333,333 most frequent English words of the Web (Norvig)",
-			"source": "Peter Norvig's count_1w.txt (norvig.com/ngrams), counted by tools/build/import-count-tables.cjs",
+			"source": "Peter Norvig's count_1w.txt (norvig.com/ngrams), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://norvig.com/ngrams/count_1w.txt",
 			"licence": "No licence stated (shipped by the maintainer's decision, 2026-11-21)",
 			"attribution": "Peter Norvig, « Natural Language Corpus Data », Beautiful Data (O'Reilly, 2009), norvig.com/ngrams; counts derived from the Google Web Trillion Word Corpus (T. Brants and A. Franz, Web 1T 5-gram Version 1, LDC2006T13)",
@@ -240,7 +240,7 @@
 		},
 		"catalog/languages/french/frequency/comere/fr_88milsms.json": {
 			"title": "Character, bigram and trigram counts and word table of the 88,522 French text messages of 88milSMS",
-			"source": "CoMeRe cmr-88milsms-tei-v1.zip (Ortolang, version v3.3), member cmr-88milsms-tei-v1.xml, counted by tools/build/import-count-tables.cjs",
+			"source": "CoMeRe cmr-88milsms-tei-v1.zip (Ortolang, version v3.3), member cmr-88milsms-tei-v1.xml, counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://repository.ortolang.fr/api/content/comere/v3.3/cmr-88milsms/cmr-88milsms-tei-v1.zip",
 			"licence": "CC BY 4.0",
 			"attribution": "Panckhurst R., Détrie C., Lopez C., Moïse C., Roche M., Verine B. (2016). 88milSMS. A corpus of authentic text messages in French. In Chanier T. (ed) Banque de corpus CoMeRe. Ortolang : Nancy. [cmr-88milsms-tei-v1; https://hdl.handle.net/11403/comere/cmr-88milsms/cmr-88milsms-tei-v1] (CC BY 4.0)",
@@ -250,7 +250,7 @@
 		},
 		"catalog/languages/english/frequency/taskmaster/en_tm1_self_dialogs.json": {
 			"title": "Character, bigram and trigram counts and word table of the 7,708 written dialogs of Taskmaster-1",
-			"source": "Taskmaster-1 (TM-1-2019) self-dialogs.json at commit 335324ca7afee220b6114e72d90f994e07a888c4, counted by tools/build/import-count-tables.cjs",
+			"source": "Taskmaster-1 (TM-1-2019) self-dialogs.json at commit 335324ca7afee220b6114e72d90f994e07a888c4, counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://raw.githubusercontent.com/google-research-datasets/Taskmaster/335324ca7afee220b6114e72d90f994e07a888c4/TM-1-2019/self-dialogs.json",
 			"licence": "CC BY 4.0",
 			"attribution": "Taskmaster-1 by B. Byrne, K. Krishnamoorthi, C. Sankar, A. Neelakantan, A. Dubey, K.-Y. Kim and A. Cedilnik (Google LLC, CC BY 4.0); B. Byrne et al., « Taskmaster-1: Toward a Realistic and Diverse Dialog Dataset », EMNLP-IJCNLP 2019",
@@ -260,7 +260,7 @@
 		},
 		"catalog/languages/german/frequency/tatoeba/de_sentences_2026_11_21.json": {
 			"title": "Character, bigram and trigram counts and word table of every German sentence of Tatoeba, export of 2026-11-21",
-			"source": "Tatoeba per-language export deu_sentences.tsv.bz2 (2026-11-21), counted by tools/build/import-count-tables.cjs",
+			"source": "Tatoeba per-language export deu_sentences.tsv.bz2 (2026-11-21), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.tatoeba.org/exports/per_language/deu/deu_sentences.tsv.bz2",
 			"licence": "CC BY 2.0 FR",
 			"attribution": "Tatoeba contributors (CC BY 2.0 FR); the author of each sentence is named in the export sentences_detailed.tar.bz2 at https://downloads.tatoeba.org/exports/",
@@ -270,7 +270,7 @@
 		},
 		"catalog/languages/english/frequency/tatoeba/en_sentences_2026_11_21.json": {
 			"title": "Character, bigram and trigram counts and word table of every English sentence of Tatoeba, export of 2026-11-21",
-			"source": "Tatoeba per-language export eng_sentences.tsv.bz2 (2026-11-21), counted by tools/build/import-count-tables.cjs",
+			"source": "Tatoeba per-language export eng_sentences.tsv.bz2 (2026-11-21), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2",
 			"licence": "CC BY 2.0 FR",
 			"attribution": "Tatoeba contributors (CC BY 2.0 FR); the author of each sentence is named in the export sentences_detailed.tar.bz2 at https://downloads.tatoeba.org/exports/",
@@ -280,7 +280,7 @@
 		},
 		"catalog/languages/spanish/frequency/tatoeba/es_sentences_2026_11_21.json": {
 			"title": "Character, bigram and trigram counts and word table of every Spanish sentence of Tatoeba, export of 2026-11-21",
-			"source": "Tatoeba per-language export spa_sentences.tsv.bz2 (2026-11-21), counted by tools/build/import-count-tables.cjs",
+			"source": "Tatoeba per-language export spa_sentences.tsv.bz2 (2026-11-21), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.tatoeba.org/exports/per_language/spa/spa_sentences.tsv.bz2",
 			"licence": "CC BY 2.0 FR",
 			"attribution": "Tatoeba contributors (CC BY 2.0 FR); the author of each sentence is named in the export sentences_detailed.tar.bz2 at https://downloads.tatoeba.org/exports/",
@@ -290,7 +290,7 @@
 		},
 		"catalog/languages/french/frequency/tatoeba/fr_sentences_2026_11_21.json": {
 			"title": "Character, bigram and trigram counts and word table of every French sentence of Tatoeba, export of 2026-11-21",
-			"source": "Tatoeba per-language export fra_sentences.tsv.bz2 (2026-11-21), counted by tools/build/import-count-tables.cjs",
+			"source": "Tatoeba per-language export fra_sentences.tsv.bz2 (2026-11-21), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences.tsv.bz2",
 			"licence": "CC BY 2.0 FR",
 			"attribution": "Tatoeba contributors (CC BY 2.0 FR); the author of each sentence is named in the export sentences_detailed.tar.bz2 at https://downloads.tatoeba.org/exports/",
@@ -300,7 +300,7 @@
 		},
 		"catalog/languages/italian/frequency/tatoeba/it_sentences_2026_11_21.json": {
 			"title": "Character, bigram and trigram counts and word table of every Italian sentence of Tatoeba, export of 2026-11-21",
-			"source": "Tatoeba per-language export ita_sentences.tsv.bz2 (2026-11-21), counted by tools/build/import-count-tables.cjs",
+			"source": "Tatoeba per-language export ita_sentences.tsv.bz2 (2026-11-21), counted by tools/build/imports/import-count-tables.cjs",
 			"url": "https://downloads.tatoeba.org/exports/per_language/ita/ita_sentences.tsv.bz2",
 			"licence": "CC BY 2.0 FR",
 			"attribution": "Tatoeba contributors (CC BY 2.0 FR); the author of each sentence is named in the export sentences_detailed.tar.bz2 at https://downloads.tatoeba.org/exports/",
@@ -472,7 +472,7 @@
 		},
 		"catalog/languages/french/original/hemon_maria_chapdelaine.txt": {
 			"title": "Maria Chapdelaine (Louis Hémon, 1914)",
-			"source": "Wikisource en français, « Maria Chapdelaine » (J.-A. LeFebvre, Montréal, 1916), chapters 1 to 16, read through the MediaWiki API (2026-11-21) by tools/build/import-corpus-texts.cjs; the two prefaces are left out",
+			"source": "Wikisource en français, « Maria Chapdelaine » (J.-A. LeFebvre, Montréal, 1916), chapters 1 to 16, read through the MediaWiki API (2026-11-21) by tools/build/imports/import-corpus-texts.cjs; the two prefaces are left out",
 			"url": "https://fr.wikisource.org/wiki/Maria_Chapdelaine",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Louis Hémon; Wikisource contributors (CC BY-SA 4.0), the pages and revisions read are listed in the note",
@@ -508,7 +508,7 @@
 		},
 		"catalog/languages/french/original/philippe_bubu_de_montparnasse.txt": {
 			"title": "Bubu de Montparnasse (Charles-Louis Philippe, 1901)",
-			"source": "Wikisource en français, « Bubu de Montparnasse/Texte entier », read through the MediaWiki API (2026-11-21) by tools/build/import-corpus-texts.cjs",
+			"source": "Wikisource en français, « Bubu de Montparnasse/Texte entier », read through the MediaWiki API (2026-11-21) by tools/build/imports/import-corpus-texts.cjs",
 			"url": "https://fr.wikisource.org/wiki/Bubu_de_Montparnasse",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Charles-Louis Philippe; Wikisource contributors (CC BY-SA 4.0), the page and revision read are named in the note",
@@ -517,7 +517,7 @@
 		},
 		"catalog/languages/french/original/renard_poil_de_carotte.txt": {
 			"title": "Poil de Carotte (Jules Renard, 1894)",
-			"source": "Wikisource en français, « Poil de Carotte » (Flammarion edition illustrated by F. Vallotton), its 49 chapters, read through the MediaWiki API (2026-11-21) by tools/build/import-corpus-texts.cjs",
+			"source": "Wikisource en français, « Poil de Carotte » (Flammarion edition illustrated by F. Vallotton), its 49 chapters, read through the MediaWiki API (2026-11-21) by tools/build/imports/import-corpus-texts.cjs",
 			"url": "https://fr.wikisource.org/wiki/Poil_de_Carotte",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Jules Renard; Wikisource contributors (CC BY-SA 4.0), the pages and revisions read are listed in the note",

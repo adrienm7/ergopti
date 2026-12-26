@@ -44,12 +44,12 @@ const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/macos/build_macos_app.sh'), 'utf8');
 const NETWORK_RETRY = fs.readFileSync(
 	path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh'),
 	'utf8'
 );
-const CREATE = path.join(ROOT, 'tools/build/create_macos_signing_identity.sh');
+const CREATE = path.join(ROOT, 'tools/build/macos/release/create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
 const IDENTIFIERS = JSON.parse(
 	fs.readFileSync(
@@ -227,12 +227,12 @@ python3() {
 # signing replay accepts only that exact boundary; it does not create archives.
 node() {
 	# The required-outputs guard on the signed app, just before the producer.
-	if [ "$#" -eq 4 ] && [ "$1" = "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" ] && \
+	if [ "$#" -eq 4 ] && [ "$1" = "$REPO_ROOT/tools/build/macos/macos-bundle-payload.cjs" ] && \
 		[ "$2" = require-externals ] && [ "$3" = "$REPO_ROOT" ] && [ "$4" = "$APP_PATH" ]; then
 		record externals-guard
 		return 0
 	fi
-	[ "$#" -eq 3 ] && [ "$1" = "$REPO_ROOT/tools/build/macos-release-archives.cjs" ] && \
+	[ "$#" -eq 3 ] && [ "$1" = "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" ] && \
 		[ "$2" = "$APP_PATH" ] && [ "$3" = "$BUILD_DIR" ] || fail "Unexpected archive producer invocation."
 	record archive-producer "$@"
 	# ZIP is one output of this admitted producer, preserving the signing-order check.
@@ -474,7 +474,7 @@ check(
 				'archive-producer',
 				path.posix.join(
 					path.posix.dirname(fullBuild),
-					'repo/tools/build/macos-release-archives.cjs'
+					'repo/tools/build/macos/release/macos-release-archives.cjs'
 				),
 				fullApp,
 				fullBuild
@@ -609,16 +609,16 @@ if (adHocOnly === BUILD) {
 
 // Self-check the narrowly admitted producer boundary, not a generic node double.
 const archiveInvocation =
-	'node "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"';
+	'node "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"';
 for (const [label, invocation] of [
 	['wrong producer', 'node "$REPO_ROOT/tools/build/foreign-archives.cjs" "$APP_PATH" "$BUILD_DIR"'],
 	[
 		'wrong app',
-		'node "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$BUILD_DIR" "$BUILD_DIR"'
+		'node "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" "$BUILD_DIR" "$BUILD_DIR"'
 	],
 	[
 		'wrong output',
-		'node "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$APP_PATH" "$APP_PATH"'
+		'node "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" "$APP_PATH" "$APP_PATH"'
 	]
 ]) {
 	const source = BUILD.replace(archiveInvocation, invocation);

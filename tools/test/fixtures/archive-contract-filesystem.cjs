@@ -16,6 +16,22 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const nativeFs = require('node:fs');
 const { Module, createRequire } = require('node:module');
+const repoPaths = require('../../lib/repo-paths.cjs');
+
+/** The modules the archive owner may load as they are: none reads a fixture file. */
+const ARCHIVE_MODULES = [
+	repoPaths.abs('tools.lib', 'paths.cjs'),
+	repoPaths.abs('tools.lib', 'host/owned-descriptor-read.cjs')
+];
+/** Those of the publication owner. */
+const PUBLICATION_MODULES = [
+	...ARCHIVE_MODULES,
+	repoPaths.abs('tools.lib', 'product/identifiers.cjs'),
+	repoPaths.abs('tools.build', 'release/release-minimum-system.cjs')
+];
+/** Whether a resolved dependency is one of these modules, or pure Node code. */
+const isOwned = (file, modules) =>
+	['node:path', 'node:crypto'].includes(file) || modules.includes(file);
 
 function refusal(code, target) {
 	return Object.assign(new Error(code + ': owned archive fixture: ' + target), {
@@ -322,15 +338,7 @@ function loadArchiveProducer(
 					throw new Error('Native tools are forbidden by the archive contract fixture');
 				}
 			};
-		if (
-			[
-				'node:path',
-				'node:crypto',
-				'../lib/paths.cjs',
-				'../lib/host/owned-descriptor-read.cjs'
-			].includes(name)
-		)
-			return resolve(name);
+		if (isOwned(resolve.resolve(name), ARCHIVE_MODULES)) return resolve(name);
 		throw new Error('Unowned archive fixture dependency: ' + name);
 	};
 	local._compile(source, filename);
@@ -357,17 +365,7 @@ function loadPublicationProducer(filename, filesystem) {
 			};
 		// The shared identifiers name the release host and the declared floors the
 		// minimum macOS; they read no fixture file.
-		if (
-			[
-				'node:path',
-				'node:crypto',
-				'../lib/paths.cjs',
-				'../lib/product/identifiers.cjs',
-				'../lib/host/owned-descriptor-read.cjs',
-				'./release-minimum-system.cjs'
-			].includes(name)
-		)
-			return resolve(name);
+		if (isOwned(resolve.resolve(name), PUBLICATION_MODULES)) return resolve(name);
 		throw new Error('Unowned publication fixture dependency: ' + name);
 	};
 	local._compile(source, filename);

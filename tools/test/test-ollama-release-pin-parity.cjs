@@ -33,20 +33,20 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const zlib = require('node:zlib');
 const { execFileSync } = require('node:child_process');
-const generators = require('../build/generators.cjs');
-const PinTool = require('../build/pin-ollama-release.cjs');
+const generators = require('../build/generators/generators.cjs');
+const PinTool = require('../build/macos/managed-ollama/pin-ollama-release.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';
 const RELEASE = repoPaths.rel('ai', 'data/ollama_release.json');
 const RUNTIME = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
-const PRODUCER = 'tools/build/build-macos-managed-ollama.py';
+const PRODUCER = 'tools/build/macos/managed-ollama/build-macos-managed-ollama.py';
 const BRIDGE = 'apps/ergoptia/src/_shared/core/network/native/go/native_http';
 
 // Independent transcription of the official v0.40.6 release (its sha256sum.txt,
 // cross-checked by streaming each asset through SHA-256) and of its tag commit.
 // The third value of an asset is its unpacked size, measured on the real
-// archives by tools/build/pin-ollama-release.cjs --write (OLL-14) and checked
+// archives by tools/build/macos/managed-ollama/pin-ollama-release.cjs --write (OLL-14) and checked
 // against them by .github/workflows/ollama-release-pin.yml.
 const PINNED = {
 	version: '0.40.6',
@@ -257,13 +257,13 @@ check('every pinned asset names its unpacked size (oll-14)', () => {
 // fail on any drift, with no step forgiven.
 check('a CI job checks the pins against the downloaded archives (oll-14)', () => {
 	const workflow = read('.github/workflows/ollama-release-pin.yml');
-	for (const watched of [RELEASE, 'tools/build/pin-ollama-release.cjs'])
+	for (const watched of [RELEASE, 'tools/build/macos/managed-ollama/pin-ollama-release.cjs'])
 		assert.equal(workflow.split(`- '${watched}'`).length - 1, 2, watched);
 	assert.match(workflow, /releases\/download\/v\$version\/\$filename/);
 	assert.match(workflow, /Object\.values\(require\('\.\/\$catalogue'\)\.assets\)/);
 	assert.match(
 		workflow,
-		/node tools\/build\/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n/
+		/node tools\/build\/macos\/managed-ollama\/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n/
 	);
 	assert.doesNotMatch(workflow, /continue-on-error|\|\| true|--write/);
 });

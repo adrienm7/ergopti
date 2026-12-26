@@ -39,7 +39,7 @@ const path = require('path');
 const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
-const payload = require('../build/macos-bundle-payload.cjs');
+const payload = require('../build/macos/macos-bundle-payload.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -143,7 +143,10 @@ const macosPayload = new Set(
 		.resolvePayload(manifest, payload.trackedFiles(ROOT, manifest))
 		.files.map((file) => file.source)
 );
-const linuxBundle = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-driver.sh'), 'utf8');
+const linuxBundle = fs.readFileSync(
+	path.join(ROOT, 'tools/build/linux/build-linux-driver.sh'),
+	'utf8'
+);
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
@@ -236,7 +239,10 @@ for (const file of scripts) {
 // download, ollama_install.sh) were retired; fewer means the listing broke.
 assert.ok(counts.runtime >= 2, `only ${counts.runtime} runtime script(s) source identifiers.sh`);
 
-const appimage = fs.readFileSync(path.join(ROOT, 'tools/build/appimage-oldest-lts.sh'), 'utf8');
+const appimage = fs.readFileSync(
+	path.join(ROOT, 'tools/build/linux/appimage/appimage-oldest-lts.sh'),
+	'utf8'
+);
 const mounts = [...appimage.matchAll(/-v "\$PROJECT_ROOT:\/src(:ro)?"/g)];
 assert.equal(
 	mounts.length,

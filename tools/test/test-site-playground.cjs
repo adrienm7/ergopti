@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/product/products.cjs');
-const { aliases } = require('../build/build-site-islands.cjs');
+const { aliases } = require('../build/site/build-site-islands.cjs');
 
 /** The layout the page starts with. */
 const START = `${products.name('layout', 'slug')}_plus`;

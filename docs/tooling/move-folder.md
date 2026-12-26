@@ -23,7 +23,7 @@ The dry run (the default) prints each move and the files it would rewrite.
 1. refuses when a folder it moves has staged or unstaged changes;
 2. lets a root or anchor listed in `remote_contracts` (installed apps or a
    pasted command fetch it from GitHub) move, and then runs
-   `tools/build/build-remote-mirrors.cjs`, which keeps an exact copy of it at
+   `tools/build/mounts/build-remote-mirrors.cjs`, which keeps an exact copy of it at
    every frozen path until the D8 window closes (`--allow-remote-break` skips
    the mirrors: only the CI drill does, in a scratch copy);
 3. refuses when another id inside the moved folder is spelt literally rather

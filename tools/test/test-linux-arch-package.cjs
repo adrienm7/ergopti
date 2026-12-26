@@ -23,7 +23,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
 const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
-const recipe = path.join(ROOT, 'tools/build/PKGBUILD');
+const recipe = path.join(ROOT, 'tools/build/linux/PKGBUILD');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-arch-package-'));
 const failures = [];
 function check(name, callback) {
@@ -47,7 +47,7 @@ try {
 	const build = path.join(scratch, 'build');
 	const assembled = spawnSync(
 		bashExecutable(),
-		[path.join(ROOT, 'tools/build/build-linux-driver.sh'), '--skip-smoke'],
+		[path.join(ROOT, 'tools/build/linux/build-linux-driver.sh'), '--skip-smoke'],
 		{
 			cwd: ROOT,
 			env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: build },
@@ -111,7 +111,7 @@ try {
 		fs.writeFileSync(path.join(prefix, relative), '');
 	}
 	fs.copyFileSync(
-		path.join(ROOT, 'tools/build/templates/linux-portable-runtime-env.sh'),
+		path.join(ROOT, 'tools/build/linux/templates/linux-portable-runtime-env.sh'),
 		path.join(build, 'linux/network-runtime-env.sh')
 	);
 	// The recipe with its application metadata filled, as the release renders
@@ -119,7 +119,9 @@ try {
 	const metadataRecipe = path.join(scratch, 'PKGBUILD');
 	fs.writeFileSync(
 		metadataRecipe,
-		require('../build/render-arch-pkgbuild.cjs').renderMetadata(fs.readFileSync(recipe, 'utf8'))
+		require('../build/linux/render-arch-pkgbuild.cjs').renderMetadata(
+			fs.readFileSync(recipe, 'utf8')
+		)
 	);
 	const staged = spawnSync(
 		bashExecutable(),
@@ -169,7 +171,7 @@ try {
 		assert.equal(fs.existsSync(path.join(library, 'tests')), false, 'tests are not installed');
 	});
 	check('arch-recipe-renders-from-the-tarball-identity', () => {
-		const renderer = require('../build/render-arch-pkgbuild.cjs');
+		const renderer = require('../build/linux/render-arch-pkgbuild.cjs');
 		const template = fs.readFileSync(recipe, 'utf8');
 		const rendered = renderer.render(template, { version: '1.2.3', sha256: 'a'.repeat(64) });
 		assert.match(rendered, /^pkgver=1\.2\.3$/m);
@@ -621,7 +623,10 @@ try {
 			);
 			return pipeline.runOf(found.find((candidate) => candidate.name === name).body).join('\n');
 		};
-		const recipeText = fs.readFileSync(path.join(ROOT, rel('tools.build', 'PKGBUILD')), 'utf8');
+		const recipeText = fs.readFileSync(
+			path.join(ROOT, rel('tools.build', 'linux/PKGBUILD')),
+			'utf8'
+		);
 		const pkgname = /^pkgname=(\S+)$/m.exec(recipeText)[1];
 		const runner = path.join(scratch, 'smoke-runner');
 		const recipe = path.join(runner, 'arch-recipe');

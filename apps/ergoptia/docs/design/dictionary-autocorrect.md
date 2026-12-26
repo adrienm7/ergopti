@@ -36,7 +36,7 @@ files gives the attribution CC BY-SA requires.
 
 ## Format and load cost
 
-`tools/build/build-dictionaries.cjs` writes one UTF-8 text file per language
+`tools/build/generators/build-dictionaries.cjs` writes one UTF-8 text file per language
 (`.txt`: the Windows bundle drops `*.tsv`). Everything that does not depend on
 what the user types is decided at build time:
 

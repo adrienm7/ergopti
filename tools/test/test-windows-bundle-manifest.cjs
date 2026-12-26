@@ -5,7 +5,7 @@
  * MODULE: Windows Bundle Completeness Gate
  * DESCRIPTION:
  * The compiled Ergoptia.exe reads its data files from the zip that
- * tools/build/build_static_bundle.py assembles from windows_bundle_manifest.json,
+ * tools/build/release/build_static_bundle.py assembles from windows_bundle_manifest.json,
  * while a source run reads the checkout. A file the manifest leaves out therefore
  * breaks only the shipped exe, and no source-run test can see it. This gate asks
  * the builder for the exact selection CI embeds and fails when a path the Windows
@@ -47,8 +47,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
-const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
+const BUILDER = path.join(ROOT, 'tools', 'build', 'release/build_static_bundle.py');
+const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows/windows_bundle_manifest.json');
 const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
 const DRIVER_REL = repoPaths.rel('ergoptia.windows');
 // The app folder holds the driver folder; the gate names it through the driver's id.
@@ -249,7 +249,7 @@ function builderContract() {
 		])
 			write(rel, '{}');
 		const list = (manifest) => {
-			write('tools/build/windows_bundle_manifest.json', JSON.stringify(manifest));
+			write('tools/build/windows/windows_bundle_manifest.json', JSON.stringify(manifest));
 			return runBuilder(['--repo-root', fixture, '--list']);
 		};
 		const ok = list(manifestWith({}));

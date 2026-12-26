@@ -146,8 +146,8 @@ function runControls(scratch) {
 		}
 		// Exercise the real closed pin reader and both consumers, including malformed
 		// contracts. The independent retained-product hash fence stays immutable.
-		const pinFile = path.join(ROOT, 'tools/build/native-source-pins.json');
-		const reader = path.join(ROOT, 'tools/build/read-native-source-pin.py');
+		const pinFile = path.join(ROOT, 'tools/build/macos/native-source-pins.json');
+		const reader = path.join(ROOT, 'tools/build/macos/read-native-source-pin.py');
 		const pins = JSON.parse(fs.readFileSync(pinFile, 'utf8'));
 		const readPin = (script, section, field) =>
 			spawnSync('python3', [script, section, field], { encoding: 'utf8', timeout: HANG_BOUND_MS });
@@ -161,12 +161,15 @@ function runControls(scratch) {
 			}
 		}
 		const productFence = fs.readFileSync(
-			path.join(ROOT, 'tools/build/owned_runtime_product_build.py'),
+			path.join(ROOT, 'tools/build/remap-runtime/product/owned_runtime_product_build.py'),
 			'utf8'
 		);
 		assert.ok(productFence.includes(`LUA_ARCHIVE_SHA256 = "${pins.lua54.sha256}"`));
 		assert.ok(productFence.includes(`lua-${pins.lua54.version}/src`));
-		const mac = fs.readFileSync(path.join(ROOT, 'tools/build/bundle-macos-luasocket.sh'), 'utf8');
+		const mac = fs.readFileSync(
+			path.join(ROOT, 'tools/build/macos/bundle-macos-luasocket.sh'),
+			'utf8'
+		);
 		const preparation = fs.readFileSync(helper, 'utf8');
 		assert.ok(mac.includes('read-native-source-pin.py'));
 		assert.ok(preparation.includes('read-native-source-pin.py'));

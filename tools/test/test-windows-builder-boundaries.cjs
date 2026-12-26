@@ -21,7 +21,9 @@ const path = require('node:path');
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_DIR = path.join(REPO_ROOT, 'tools', 'build');
 
-const builders = fs.readdirSync(BUILD_DIR).filter((name) => name.endsWith('.ps1'));
+const builders = fs
+	.readdirSync(BUILD_DIR, { recursive: true })
+	.filter((name) => name.endsWith('.ps1'));
 assert.ok(builders.length >= 3, 'the builder census must find the native builders');
 
 let pushes = 0;
@@ -55,7 +57,10 @@ for (const name of builders) {
 }
 assert.ok(versionComparisons >= 5, 'the census must see the builders checking their versions');
 
-const navOwner = fs.readFileSync(path.join(BUILD_DIR, 'build_windows_nav_owner.ps1'), 'utf8');
+const navOwner = fs.readFileSync(
+	path.join(BUILD_DIR, 'windows/build_windows_nav_owner.ps1'),
+	'utf8'
+);
 const schemaGuard = navOwner.match(/^\s*if \((.*schema_version.*)\) \{$/m);
 assert.ok(schemaGuard, 'the provenance schema guard must exist');
 

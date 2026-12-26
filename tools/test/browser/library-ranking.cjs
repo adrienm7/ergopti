@@ -19,7 +19,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../../lib/paths.cjs');
-const { FILE, PAGE, libraryRanking } = require('../../build/site-library-ranking.cjs');
+const { FILE, PAGE, libraryRanking } = require('../../build/site/site-library-ranking.cjs');
 
 const PANEL_KEY = 'ergopti.layout_analysis.panel.v1';
 

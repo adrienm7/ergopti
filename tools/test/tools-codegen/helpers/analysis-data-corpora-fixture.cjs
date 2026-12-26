@@ -192,7 +192,7 @@ function catalogue(entries, results, status = 'ship') {
 			'../../lib/host/derived-cache.cjs': {
 				derived: (name, inputs) => results[JSON.parse(inputs[1]).id]
 			},
-			'../../build/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }
+			'../../build/site/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }
 		}
 	});
 	return plain(api.buildCorpora({}, {}));

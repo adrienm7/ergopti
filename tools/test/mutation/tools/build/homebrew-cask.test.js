@@ -31,7 +31,7 @@ import {
 
 const repoPaths = require('#paths');
 const CASK = source('homebrew-cask.cjs');
-const CASK_REL = repoPaths.rel('tools.build', 'homebrew-cask.cjs');
+const CASK_REL = repoPaths.rel('tools.build', 'macos/release/homebrew-cask.cjs');
 const realRead = fs.readFileSync;
 /** File suffix to replacement text, applied to reads. */
 const replaced = new Map();

@@ -26,7 +26,10 @@ const YAML = require('yaml');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PACKAGER = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), 'utf8');
+const PACKAGER = fs.readFileSync(
+	path.join(ROOT, 'tools/build/linux/build-linux-flatpak.sh'),
+	'utf8'
+);
 // The pipeline's view, with the steps of the shared build action inlined in
 // the package-linux job that runs them.
 const WORKFLOW = YAML.parse(require('./ci-pipeline.cjs').file('.github/workflows/ci-linux.yml'));
@@ -80,7 +83,7 @@ assert.match(restore.uses, /^actions\/cache\/restore@/);
 assert.match(save.uses, /^actions\/cache\/save@/);
 assert.equal(save.with.key, '${{ steps.flatpak-builder-cache.outputs.cache-primary-key }}');
 for (const input of [
-	'tools/build/build-linux-flatpak.sh',
+	'tools/build/linux/build-linux-flatpak.sh',
 	'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
 	'tools/codegen/network/codegen-linux-native-runtime.cjs'
 ]) {

@@ -16,7 +16,7 @@
  *
  * ROOT CAUSE ENCODED:
  * The bundle must mirror the repo layout exactly: the payload manifest
- * (tools/build/macos-bundle-manifest.json, staged by build_macos_app.sh into
+ * (tools/build/macos/macos-bundle-manifest.json, staged by build_macos_app.sh into
  * Contents/Resources/apps) maps the driver to apps/ergoptia/src/macos and
  * _shared to apps/ergoptia/src/_shared, and main.swift points MJConfigDir at
  * the same path. This guard fails if either reverts to the legacy drivers/
@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const os = require('node:os');
-const Archives = require('../build/macos-release-archives.cjs');
+const Archives = require('../build/macos/release/macos-release-archives.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 // The app folder and its name below the bundle's static root, from the manifest.
@@ -41,8 +41,8 @@ const { shared } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-const build = read('tools/build/build_macos_app.sh');
-const manifest = JSON.parse(read('tools/build/macos-bundle-manifest.json'));
+const build = read('tools/build/macos/build_macos_app.sh');
+const manifest = JSON.parse(read('tools/build/macos/macos-bundle-manifest.json'));
 const swift = read('apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift');
 
 const errors = [];
@@ -147,7 +147,7 @@ assert(
 	'The full build retains the nested application signature preflight'
 );
 const producerCall =
-	'\tnode "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"';
+	'\tnode "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"';
 assert(
 	mainBody.includes(producerCall),
 	'The full build must invoke the real dual archive producer'
@@ -637,7 +637,7 @@ const {
 } = require('./fixtures/archive-contract-filesystem.cjs');
 verifyArchiveFilesystemModel(os.tmpdir());
 const ContractFilesystem = new ArchiveContractFilesystem(os.tmpdir());
-const ProducerPath = path.join(ROOT, 'tools', 'build', 'macos-release-archives.cjs');
+const ProducerPath = path.join(ROOT, 'tools', 'build', 'macos/release/macos-release-archives.cjs');
 verifyArchiveProducerContracts(
 	ContractFilesystem,
 	loadArchiveProducer(ProducerPath, ContractFilesystem)

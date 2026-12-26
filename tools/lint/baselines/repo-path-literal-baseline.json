@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2173,
-		"total": 9967,
-		"slash": 8542,
-		"hop": 931,
+		"files": 2172,
+		"total": 9955,
+		"slash": 8537,
+		"hop": 924,
 		"piecewise": 455,
 		"backslash": 39
 	},
@@ -1421,9 +1421,6 @@
 		"apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
-			"slash": 3
-		},
 		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.pin.json": {
 			"slash": 4
 		},
@@ -2564,123 +2561,6 @@
 			"hop": 1,
 			"slash": 4
 		},
-		"tools/build/add-linux-legacy-update-probes.sh": {
-			"slash": 2
-		},
-		"tools/build/appimage-distro-check.sh": {
-			"slash": 1
-		},
-		"tools/build/appimage-distro-sweep.sh": {
-			"slash": 2
-		},
-		"tools/build/appimage-oldest-lts.sh": {
-			"hop": 1,
-			"slash": 10
-		},
-		"tools/build/automation_query_ci_publisher.py": {
-			"slash": 7
-		},
-		"tools/build/build-dictionaries.cjs": {
-			"piecewise": 2,
-			"slash": 6
-		},
-		"tools/build/build-domain.cjs": {
-			"hop": 1,
-			"slash": 13
-		},
-		"tools/build/build-features-manifest.js": {
-			"hop": 1,
-			"slash": 17
-		},
-		"tools/build/build-layouts-index.cjs": {
-			"slash": 4
-		},
-		"tools/build/build-linux-appimage.sh": {
-			"hop": 1,
-			"slash": 5
-		},
-		"tools/build/build-linux-bundle-archive.sh": {
-			"slash": 1
-		},
-		"tools/build/build-linux-driver.sh": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/build/build-linux-flatpak.sh": {
-			"hop": 1,
-			"slash": 9
-		},
-		"tools/build/build-lua-export-host.cjs": {
-			"piecewise": 2,
-			"slash": 3
-		},
-		"tools/build/build-macos-managed-ollama.py": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/build/build-menu-manifest.js": {
-			"slash": 6
-		},
-		"tools/build/build-proxy-relay.sh": {
-			"slash": 3
-		},
-		"tools/build/build_changelog.py": {
-			"hop": 1
-		},
-		"tools/build/build_installed_source_module.py": {
-			"slash": 1
-		},
-		"tools/build/build_installed_source_module_test.py": {
-			"slash": 1
-		},
-		"tools/build/build_macos_app.sh": {
-			"hop": 1,
-			"slash": 14
-		},
-		"tools/build/build_static_bundle.py": {
-			"slash": 8
-		},
-		"tools/build/build_windows_keyboard_layout.ps1": {
-			"backslash": 4,
-			"slash": 4
-		},
-		"tools/build/build_windows_lua_export.ps1": {
-			"backslash": 4,
-			"slash": 1
-		},
-		"tools/build/build_windows_nav_owner.ps1": {
-			"backslash": 3,
-			"slash": 4
-		},
-		"tools/build/build_windows_network_pac.ps1": {
-			"backslash": 6
-		},
-		"tools/build/build_windows_proxy_relay.ps1": {
-			"slash": 3
-		},
-		"tools/build/build_windows_screen_vision.ps1": {
-			"backslash": 2,
-			"slash": 2
-		},
-		"tools/build/build_windows_script_assemblies.ps1": {
-			"backslash": 1,
-			"slash": 3
-		},
-		"tools/build/check-appimage-update.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/build/check-elf-glibc-ceiling.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/build/check-elf-needed-closure.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/build/check_layout_extension_payload.py": {
-			"slash": 1
-		},
 		"tools/build/core_sdk/generate_installed_cli_source.py": {
 			"slash": 5
 		},
@@ -2729,195 +2609,310 @@
 		"tools/build/core_sdk/source/src/share/remap_runtime_installed_configuration.hpp": {
 			"slash": 1
 		},
-		"tools/build/create_macos_signing_identity.sh": {
-			"slash": 1
-		},
-		"tools/build/gen-all.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/build/gen-metrics-category-aliases.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/build/gen-process-prediction-corpus.lua": {
-			"slash": 3
-		},
-		"tools/build/generate_appcast.sh": {
-			"slash": 1
-		},
-		"tools/build/generate_vhd_daemon_report_reference.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/build/homebrew-cask.cjs": {
-			"hop": 1,
-			"piecewise": 1,
+		"tools/build/generators/build-dictionaries.cjs": {
+			"piecewise": 2,
 			"slash": 6
 		},
-		"tools/build/import-corpus-texts.cjs": {
-			"slash": 1
-		},
-		"tools/build/import-count-tables.cjs": {
-			"slash": 1
-		},
-		"tools/build/import-genkey-layouts.cjs": {
-			"slash": 4
-		},
-		"tools/build/import-kalamine-layouts.cjs": {
+		"tools/build/generators/build-domain.cjs": {
 			"hop": 1,
-			"slash": 8
-		},
-		"tools/build/import-keycraft-layouts.cjs": {
-			"slash": 5
-		},
-		"tools/build/import-kla-layouts.cjs": {
-			"slash": 4
-		},
-		"tools/build/import-menu-fonts.py": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/build/import-xkb-layouts.cjs": {
-			"slash": 6
-		},
-		"tools/build/karabiner_manifest.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/launcher_localizations.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/linux-release-aliases.cjs": {
-			"slash": 2
-		},
-		"tools/build/macos-bundle-payload.cjs": {
-			"slash": 4
-		},
-		"tools/build/macos-dev-source-guard.cjs": {
-			"slash": 1
-		},
-		"tools/build/macos-release-aliases.cjs": {
-			"slash": 3
-		},
-		"tools/build/macos-release-archives.cjs": {
-			"slash": 1
-		},
-		"tools/build/macos-release-publication.cjs": {
-			"hop": 1
-		},
-		"tools/build/owned_runtime_helper_compile_check.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/owned_runtime_install_acceptance.sh": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/owned_runtime_product_build.py": {
-			"slash": 7
-		},
-		"tools/build/owned_runtime_product_build_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/pin-ollama-release.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/prepare_network_pac_sources.py": {
-			"slash": 11
-		},
-		"tools/build/release-channel.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 4
-		},
-		"tools/build/remap_runtime_artifact.py": {
-			"slash": 3
-		},
-		"tools/build/remap_runtime_artifact_test.py": {
-			"hop": 1,
-			"slash": 12
-		},
-		"tools/build/remap_runtime_auth_transport.py": {
 			"slash": 13
 		},
-		"tools/build/remap_runtime_build.py": {
-			"slash": 27
-		},
-		"tools/build/remap_runtime_build_test.py": {
-			"hop": 5,
-			"slash": 28
-		},
-		"tools/build/remap_runtime_idle_test.py": {
-			"slash": 1
-		},
-		"tools/build/remap_runtime_patch.py": {
-			"hop": 7,
-			"slash": 112
-		},
-		"tools/build/remap_runtime_publish.py": {
+		"tools/build/generators/build-features-manifest.js": {
 			"hop": 1,
-			"slash": 3
-		},
-		"tools/build/remap_runtime_publish_test.py": {
-			"hop": 1
-		},
-		"tools/build/remap_runtime_queue_test.py": {
-			"slash": 2
-		},
-		"tools/build/remap_runtime_sdk_test.py": {
-			"hop": 6,
 			"slash": 17
 		},
-		"tools/build/remap_runtime_source.py": {
-			"slash": 103
+		"tools/build/generators/build-layouts-index.cjs": {
+			"slash": 4
 		},
-		"tools/build/remap_runtime_vhd_transport.py": {
-			"slash": 1
+		"tools/build/generators/build-menu-manifest.js": {
+			"slash": 6
 		},
-		"tools/build/render-appimage-libc-preflight.cjs": {
+		"tools/build/generators/gen-all.cjs": {
+			"hop": 1,
+			"piecewise": 1,
+			"slash": 2
+		},
+		"tools/build/generators/gen-metrics-category-aliases.cjs": {
 			"hop": 1,
 			"slash": 4
 		},
-		"tools/build/render-arch-pkgbuild.cjs": {
+		"tools/build/generators/gen-process-prediction-corpus.lua": {
 			"slash": 3
 		},
-		"tools/build/stage-linux-network-runtime.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/build/stage-linux-private-runtime.sh": {
-			"slash": 2
-		},
-		"tools/build/stage-macos-managed-ollama-catalogue.py": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/build/stage-macos-managed-ollama-inputs.py": {
-			"hop": 1
-		},
-		"tools/build/tag-hotstring-conflicts.cjs": {
+		"tools/build/generators/tag-hotstring-conflicts.cjs": {
 			"piecewise": 2,
 			"slash": 5
 		},
-		"tools/build/update-asset-signature.cjs": {
-			"hop": 1,
-			"slash": 7
+		"tools/build/imports/import-corpus-texts.cjs": {
+			"slash": 1
 		},
-		"tools/build/verify-macos-managed-ollama-publication.py": {
+		"tools/build/imports/import-count-tables.cjs": {
+			"slash": 1
+		},
+		"tools/build/imports/import-genkey-layouts.cjs": {
+			"slash": 4
+		},
+		"tools/build/imports/import-kalamine-layouts.cjs": {
+			"hop": 1,
+			"slash": 8
+		},
+		"tools/build/imports/import-keycraft-layouts.cjs": {
+			"slash": 5
+		},
+		"tools/build/imports/import-kla-layouts.cjs": {
+			"slash": 4
+		},
+		"tools/build/imports/import-menu-fonts.py": {
+			"hop": 1,
+			"piecewise": 1,
+			"slash": 1
+		},
+		"tools/build/imports/import-xkb-layouts.cjs": {
+			"slash": 6
+		},
+		"tools/build/linux/add-linux-legacy-update-probes.sh": {
+			"slash": 2
+		},
+		"tools/build/linux/appimage/appimage-distro-check.sh": {
+			"slash": 1
+		},
+		"tools/build/linux/appimage/appimage-distro-sweep.sh": {
+			"slash": 2
+		},
+		"tools/build/linux/appimage/appimage-oldest-lts.sh": {
+			"hop": 1,
+			"slash": 10
+		},
+		"tools/build/linux/appimage/build-linux-appimage.sh": {
+			"slash": 5
+		},
+		"tools/build/linux/appimage/check-appimage-update.cjs": {
+			"hop": 1,
+			"slash": 3
+		},
+		"tools/build/linux/appimage/render-appimage-libc-preflight.cjs": {
+			"hop": 1,
+			"slash": 4
+		},
+		"tools/build/linux/build-linux-bundle-archive.sh": {
+			"slash": 1
+		},
+		"tools/build/linux/build-linux-driver.sh": {
+			"hop": 1,
+			"slash": 4
+		},
+		"tools/build/linux/build-linux-flatpak.sh": {
+			"hop": 1,
+			"slash": 9
+		},
+		"tools/build/linux/build-lua-export-host.cjs": {
+			"piecewise": 2,
+			"slash": 3
+		},
+		"tools/build/linux/check-elf-glibc-ceiling.cjs": {
+			"hop": 1,
+			"slash": 3
+		},
+		"tools/build/linux/check-elf-needed-closure.cjs": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/build/linux/linux-release-aliases.cjs": {
+			"slash": 2
+		},
+		"tools/build/linux/network-runtime/stage-linux-network-runtime.py": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/build/linux/render-arch-pkgbuild.cjs": {
+			"slash": 3
+		},
+		"tools/build/linux/stage-linux-private-runtime.sh": {
+			"slash": 2
+		},
+		"tools/build/macos/build_macos_app.sh": {
+			"hop": 1,
+			"slash": 14
+		},
+		"tools/build/macos/karabiner_manifest.py": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/build/macos/launcher_localizations.py": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/build/macos/macos-bundle-payload.cjs": {
+			"slash": 4
+		},
+		"tools/build/macos/macos-dev-source-guard.cjs": {
+			"slash": 1
+		},
+		"tools/build/macos/managed-ollama/build-macos-managed-ollama.py": {
+			"hop": 1,
+			"slash": 3
+		},
+		"tools/build/macos/managed-ollama/pin-ollama-release.cjs": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py": {
+			"hop": 1,
+			"slash": 4
+		},
+		"tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py": {
+			"hop": 1
+		},
+		"tools/build/macos/managed-ollama/verify-macos-managed-ollama-publication.py": {
 			"hop": 2,
 			"slash": 1
 		},
-		"tools/build/windows_keyboard_layout_package/install.cmd": {
+		"tools/build/macos/release/create_macos_signing_identity.sh": {
 			"slash": 1
 		},
-		"tools/build/write_build_stamp.sh": {
+		"tools/build/macos/release/generate_appcast.sh": {
+			"slash": 1
+		},
+		"tools/build/macos/release/homebrew-cask.cjs": {
+			"hop": 1,
+			"piecewise": 1,
 			"slash": 6
+		},
+		"tools/build/macos/release/macos-release-aliases.cjs": {
+			"slash": 3
+		},
+		"tools/build/macos/release/macos-release-archives.cjs": {
+			"slash": 1
+		},
+		"tools/build/macos/release/macos-release-publication.cjs": {
+			"hop": 1
+		},
+		"tools/build/release/build-proxy-relay.sh": {
+			"slash": 3
+		},
+		"tools/build/release/build_changelog.py": {
+			"hop": 1
+		},
+		"tools/build/release/build_static_bundle.py": {
+			"slash": 8
+		},
+		"tools/build/release/check_layout_extension_payload.py": {
+			"slash": 1
+		},
+		"tools/build/release/prepare_network_pac_sources.py": {
+			"slash": 11
+		},
+		"tools/build/release/release-channel.cjs": {
+			"hop": 1,
+			"piecewise": 1,
+			"slash": 4
+		},
+		"tools/build/release/update-asset-signature.cjs": {
+			"hop": 1,
+			"slash": 7
+		},
+		"tools/build/release/write_build_stamp.sh": {
+			"slash": 6
+		},
+		"tools/build/remap-runtime/artifact/remap_runtime_artifact.py": {
+			"slash": 3
+		},
+		"tools/build/remap-runtime/artifact/remap_runtime_publish.py": {
+			"hop": 1,
+			"slash": 3
+		},
+		"tools/build/remap-runtime/artifact/tests/remap_runtime_artifact_test.py": {
+			"slash": 12
+		},
+		"tools/build/remap-runtime/artifact/tests/remap_runtime_publish_test.py": {
+			"hop": 1
+		},
+		"tools/build/remap-runtime/product/owned_runtime_helper_compile_check.py": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/build/remap-runtime/product/owned_runtime_install_acceptance.sh": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/build/remap-runtime/product/owned_runtime_product_build.py": {
+			"slash": 7
+		},
+		"tools/build/remap-runtime/product/tests/owned_runtime_product_build_test.py": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/build/remap-runtime/publisher/automation_query_ci_publisher.py": {
+			"slash": 7
+		},
+		"tools/build/remap-runtime/publisher/build_installed_source_module.py": {
+			"slash": 1
+		},
+		"tools/build/remap-runtime/publisher/tests/build_installed_source_module_test.py": {
+			"slash": 1
+		},
+		"tools/build/remap-runtime/remap_runtime_auth_transport.py": {
+			"slash": 13
+		},
+		"tools/build/remap-runtime/remap_runtime_build.py": {
+			"slash": 27
+		},
+		"tools/build/remap-runtime/remap_runtime_patch.py": {
+			"hop": 2,
+			"slash": 112
+		},
+		"tools/build/remap-runtime/source/remap_runtime_source.py": {
+			"slash": 103
+		},
+		"tools/build/remap-runtime/tests/remap_runtime_build_test.py": {
+			"hop": 5,
+			"slash": 28
+		},
+		"tools/build/remap-runtime/tests/remap_runtime_idle_test.py": {
+			"slash": 1
+		},
+		"tools/build/remap-runtime/tests/remap_runtime_queue_test.py": {
+			"slash": 2
+		},
+		"tools/build/remap-runtime/tests/remap_runtime_sdk_test.py": {
+			"hop": 6,
+			"slash": 17
+		},
+		"tools/build/remap-runtime/virtual-device/generate_vhd_daemon_report_reference.py": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/build/remap-runtime/virtual-device/remap_runtime_vhd_transport.py": {
+			"slash": 1
+		},
+		"tools/build/windows/build_windows_keyboard_layout.ps1": {
+			"backslash": 4,
+			"slash": 4
+		},
+		"tools/build/windows/build_windows_lua_export.ps1": {
+			"backslash": 4,
+			"slash": 1
+		},
+		"tools/build/windows/build_windows_nav_owner.ps1": {
+			"backslash": 3,
+			"slash": 4
+		},
+		"tools/build/windows/build_windows_network_pac.ps1": {
+			"backslash": 6
+		},
+		"tools/build/windows/build_windows_proxy_relay.ps1": {
+			"slash": 3
+		},
+		"tools/build/windows/build_windows_screen_vision.ps1": {
+			"backslash": 2,
+			"slash": 2
+		},
+		"tools/build/windows/build_windows_script_assemblies.ps1": {
+			"backslash": 1,
+			"slash": 3
+		},
+		"tools/build/windows/windows_keyboard_layout_package/install.cmd": {
+			"slash": 1
 		},
 		"tools/ci/drills/rename-drill.cjs": {
 			"slash": 2
@@ -5751,7 +5746,7 @@
 			"slash": 7
 		},
 		"tools/test/test-linux-nix-native.cjs": {
-			"slash": 16
+			"slash": 15
 		},
 		"tools/test/test-linux-package-layout.cjs": {
 			"hop": 1,
@@ -6991,7 +6986,7 @@
 		"tools/test/test-updater-constants-single-source.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 6
+			"slash": 5
 		},
 		"tools/test/test-updater-copy-before-consent.cjs": {
 			"hop": 1,

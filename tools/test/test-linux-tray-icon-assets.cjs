@@ -64,11 +64,13 @@ try {
 	const logo = fs.readFileSync(path.join(ROOT, PAIRS[0][0]));
 	fs.mkdirSync(path.join(sandbox, '_shared', 'tray', 'data'), { recursive: true });
 	fs.writeFileSync(path.join(sandbox, '_shared', 'tray', 'data', 'ergopti_tray.png'), logo);
-	for (const format of ['deb', 'rpm', 'appimage']) {
-		const source = fs.readFileSync(
-			repoPaths.abs('tools.build', `build-linux-${format}.sh`),
-			'utf8'
-		);
+	const builders = {
+		deb: 'build-linux-deb.sh',
+		rpm: 'build-linux-rpm.sh',
+		appimage: 'appimage/build-linux-appimage.sh'
+	};
+	for (const [format, builder] of Object.entries(builders)) {
+		const source = fs.readFileSync(repoPaths.abs('tools.build', 'linux', builder), 'utf8');
 		const section = source.match(
 			/^# (?:\d+\. )?(?:Placeholder|Application) icon\n(?:# -+\n)?([\s\S]*?)(?=\n# -{10,})/m
 		);

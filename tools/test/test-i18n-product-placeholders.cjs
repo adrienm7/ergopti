@@ -175,12 +175,16 @@ const PATH_ONLY = {
 	'{APP.windows}/updater/ui/changelog/init.ahk':
 		'hands the folder to the page, whose i18n.js fills',
 	'{APP.windows}/updater/ui/update_check.ahk': 'hands the folder to the page, whose i18n.js fills',
-	[`${repoPaths.rel('tools.build')}/add-linux-legacy-update-probes.sh`]:
+	[`${repoPaths.rel('tools.build')}/linux/add-linux-legacy-update-probes.sh`]:
 		'copies the folder into a package',
-	[`${repoPaths.rel('tools.build')}/build-linux-appimage.sh`]: 'copies the folder into a package',
-	[`${repoPaths.rel('tools.build')}/build-linux-driver.sh`]: 'copies the folder into a package',
-	[`${repoPaths.rel('tools.build')}/gen-metrics-category-aliases.cjs`]: 'reads keys, not texts',
-	[`${repoPaths.rel('tools.build')}/generators.cjs`]: 'declares the folder as a generator input',
+	[`${repoPaths.rel('tools.build')}/linux/appimage/build-linux-appimage.sh`]:
+		'copies the folder into a package',
+	[`${repoPaths.rel('tools.build')}/linux/build-linux-driver.sh`]:
+		'copies the folder into a package',
+	[`${repoPaths.rel('tools.build')}/generators/gen-metrics-category-aliases.cjs`]:
+		'reads keys, not texts',
+	[`${repoPaths.rel('tools.build')}/generators/generators.cjs`]:
+		'declares the folder as a generator input',
 	[`${repoPaths.rel('tools.codegen')}/menu/codegen-linux-menu-icons.cjs`]:
 		'reads the flags, not texts',
 	[`${repoPaths.rel('tools')}/diagnostics/macos/windows/macos_metrics_apps_page.py`]:
@@ -215,7 +219,7 @@ const NAMES_FOLDER =
 // A package source the app reads through a module mount (restructure plan
 // section 9.12) is the same file as its mount, so it takes its mount's entry.
 const MOUNT_OF = new Map(
-	require('../build/build-module-mounts.cjs')
+	require('../build/mounts/build-module-mounts.cjs')
 		.mountFiles()
 		.map((file) => [file.source, file.mount])
 );

@@ -86,7 +86,7 @@ PE comparison of v1.0.0, v1.0.3 and v1.0.4 (7-Zip PE resource listing):
    `LegalCopyright` in `ErgoptiPlus.ahk` (or as Ahk2Exe options in `ci-windows.yml`). This
    gives a proper identity instead of the bare runtime defaults.
 3. **Make `ergopti_network_pac.exe` reproducible.** Link it with `/Brepro` (and no random PDB GUID)
-   in `tools/build/build_windows_network_pac.ps1`, so that unchanged sources keep a known hash.
+   in `tools/build/windows/build_windows_network_pac.ps1`, so that unchanged sources keep a known hash.
 4. **Long term: code signing.** SignPath Foundation (checklist item 132). Corporate engines trust a
    signed publisher far more than a new unsigned hash. This is the only fix for candidate 2.
 
@@ -226,11 +226,11 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
   in `tools/ci/security/windows-exe-av-surface.json`) went from 18 (21 measured) to 10. The gate counts every
   occurrence of the word in a shipped text member, comments and `-AssemblyName` loads included,
   while binary members (`.dll`, `.exe`, `.cs`) are not scanned. The screen vision worker no longer
-  compiles its C# on start: `tools/build/build_windows_screen_vision.ps1` compiles
+  compiles its C# on start: `tools/build/windows/build_windows_screen_vision.ps1` compiles
   `windows/native/ergopti_screen_vision_*.cs` with the .NET Framework 4 `csc.exe` (C# 5, the
   compiler Windows PowerShell 5.1 used) into the untracked `vendor/ergopti_screen_vision.dll`,
   which every Windows CI job that runs the AHK suites or writes the bundle builds first and which
-  the bundle requires (`built_by` in `tools/build/windows_bundle_manifest.json`). The workers load
+  the bundle requires (`built_by` in `tools/build/windows/windows_bundle_manifest.json`). The workers load
   framework assemblies by strong name (`[Reflection.Assembly]::Load`) and prebuilt files with
   `LoadFrom`. The 10 left are `-TypeDefinition` P/Invoke stages of the network, updater,
   diagnostics and Ollama workers; moving them into prebuilt assemblies the same way is the next
@@ -238,7 +238,7 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
 - Done (2026-12-04, maintainer decision): those 10 stages are prebuilt too, so the bundle's
   `Add-Type` and `DllImport` ceilings are 0. Each former block is a source of
   `windows/shortcuts/native/script_assemblies` (listed by its `assemblies.json`), compiled by
-  `tools/build/build_windows_script_assemblies.ps1` with the same compiler into one assembly per
+  `tools/build/windows/build_windows_script_assemblies.ps1` with the same compiler into one assembly per
   block, beside the script that loads it with `LoadFrom` (one assembly per block keeps each
   script's « define the type when absent » contract, which some tests use to put a double first).
   The outputs are untracked `built_by` assets of the bundle, built in every CI job that builds the

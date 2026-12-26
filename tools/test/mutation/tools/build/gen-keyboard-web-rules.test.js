@@ -112,8 +112,8 @@ function generator(over = {}, options = {}) {
 		...options,
 		modules: {
 			fs,
-			'../lib/repo-paths.cjs': fakeRepoPaths,
-			'../lib/paths.cjs': fakePaths,
+			'../../lib/repo-paths.cjs': fakeRepoPaths,
+			'../../lib/paths.cjs': fakePaths,
 			[P.typing]: over.typing ?? typingModule()
 		}
 	});
@@ -134,7 +134,7 @@ const header = (out, sources) =>
 		BAR,
 		'// AUTO-GENERATED — do not edit manually',
 		...sources.map((s) => `// Source: ${s.slice('/repo/'.length)}`),
-		`// Run: node tools.build/${NAME}`,
+		`// Run: node tools.build/site/${NAME}`,
 		BAR,
 		'',
 		''

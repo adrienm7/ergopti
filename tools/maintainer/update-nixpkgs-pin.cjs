@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const CHANNEL = 'https://channels.nixos.org/nixos-unstable';
-const PIN = path.join(__dirname, '..', 'build', 'nix', 'nixpkgs-pin.json');
+const PIN = path.join(__dirname, '..', 'build', 'linux', 'nix', 'nixpkgs-pin.json');
 
 async function main() {
 	// The channel address answers with a redirect to its current release.

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The shipped PowerShell workers never compile C# at run time: each former
  * Add-Type block is a source of windows/shortcuts/native/script_assemblies, built by
- * tools/build/build_windows_script_assemblies.ps1 into the assembly its script
+ * tools/build/windows/build_windows_script_assemblies.ps1 into the assembly its script
  * loads from beside it (assemblies.json). This test keeps the four owners of
  * that contract in step: the scripts load exactly their assemblies and compile
  * nothing, the outputs are git-ignored build products the Windows bundle
@@ -25,7 +25,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const { MANIFEST, SOURCE_DIR } = require('./lib/script-assembly.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILDER = 'tools/build/build_windows_script_assemblies.ps1';
+const BUILDER = 'tools/build/windows/build_windows_script_assemblies.ps1';
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
 assert.equal(MANIFEST.schema, 1);
@@ -62,7 +62,7 @@ for (const [script, names] of byScript) {
 
 // 2. The outputs are build products: git-ignored, required by the bundle from
 // this builder, and shipped at the path their script loads them from.
-const bundle = JSON.parse(read('tools/build/windows_bundle_manifest.json'));
+const bundle = JSON.parse(read('tools/build/windows/windows_bundle_manifest.json'));
 for (const item of MANIFEST.assemblies) {
 	const ignored = spawnSync('git', ['-C', ROOT, 'check-ignore', '-q', item.output]);
 	assert.equal(ignored.status, 0, `${item.output} is git-ignored`);
@@ -95,7 +95,8 @@ for (const workflow of [
 	'.github/workflows/windows-test-replay.yml'
 ]) {
 	const text = read(workflow);
-	const vision = text.split('run: ./tools/build/build_windows_screen_vision.ps1').length - 1;
+	const vision =
+		text.split('run: ./tools/build/windows/build_windows_screen_vision.ps1').length - 1;
 	const scripts = text.split(`run: ./${BUILDER}`).length - 1;
 	assert.ok(vision > 0, `${workflow} builds the screen vision assembly`);
 	assert.equal(

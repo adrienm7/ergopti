@@ -43,7 +43,10 @@ test('a complete manifest parses, with its optional keys', () => {
 });
 
 test('the manifest location and glob helper are exported', () => {
-	assert.equal(payload.MANIFEST_REL, repoPaths.rel('tools.build', 'macos-bundle-manifest.json'));
+	assert.equal(
+		payload.MANIFEST_REL,
+		repoPaths.rel('tools.build', 'macos/macos-bundle-manifest.json')
+	);
 	assert.equal(payload.globToRegExp('a/*').test('a/b'), true);
 });
 

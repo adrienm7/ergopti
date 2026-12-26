@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux AppImage Needed-Library Closure
  * DESCRIPTION:
- * Pins tools/build/check-elf-needed-closure.cjs: every library a bundled ELF
+ * Pins tools/build/linux/check-elf-needed-closure.cjs: every library a bundled ELF
  * file needs is in the image or on the documented recipient list, an unbundled
  * dependency fails, and the build and the install job both run the check.
  *
@@ -28,8 +28,8 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const Closure = require('../build/check-elf-needed-closure.cjs');
-const Ceiling = require('../build/check-elf-glibc-ceiling.cjs');
+const Closure = require('../build/linux/check-elf-needed-closure.cjs');
+const Ceiling = require('../build/linux/check-elf-glibc-ceiling.cjs');
 
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const data = JSON.parse(fs.readFileSync(Closure.RECIPIENT_LIBRARIES, 'utf8'));
@@ -309,7 +309,7 @@ if (gcc.status === 0 && readelf.status === 0) {
 	fs.unlinkSync(path.join(image, 'usr/lib/libergoptifixture.so.7'));
 	const cli = spawnSync(
 		process.execPath,
-		[path.join(ROOT, 'tools/build/check-elf-needed-closure.cjs'), image],
+		[path.join(ROOT, 'tools/build/linux/check-elf-needed-closure.cjs'), image],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(cli.status, 1);
@@ -321,8 +321,8 @@ if (gcc.status === 0 && readelf.status === 0) {
 }
 
 // 5. Wiring: the build and the install job run the check.
-const builder = read('tools/build/build-linux-appimage.sh');
-assert.match(builder, /\nnode "\$SCRIPT_DIR\/check-elf-needed-closure\.cjs" "\$APPDIR"\n/);
+const builder = read('tools/build/linux/appimage/build-linux-appimage.sh');
+assert.match(builder, /\nnode "\$SCRIPT_DIR\/\.\.\/check-elf-needed-closure\.cjs" "\$APPDIR"\n/);
 assert.ok(
 	builder.indexOf('check-elf-glibc-ceiling.cjs" "$APPDIR"') <
 		builder.indexOf('check-elf-needed-closure.cjs" "$APPDIR"'),
@@ -330,14 +330,14 @@ assert.ok(
 );
 const workflow = read('.github/workflows/ci-linux.yml');
 assert.ok(
-	workflow.includes('node tools/build/check-elf-needed-closure.cjs squashfs-root pkg'),
+	workflow.includes('node tools/build/linux/check-elf-needed-closure.cjs squashfs-root pkg'),
 	'the install job checks the extracted image and the packages'
 );
 assert.ok(
-	workflow.includes('bash tools/build/appimage-distro-sweep.sh "$(find pkg -name'),
+	workflow.includes('bash tools/build/linux/appimage/appimage-distro-sweep.sh "$(find pkg -name'),
 	'the install job launches the image on the distribution matrix, Alpine refusal included'
 );
-assert.match(read('tools/build/appimage-distro-sweep.sh'), /alpine:latest/);
+assert.match(read('tools/build/linux/appimage/appimage-distro-sweep.sh'), /alpine:latest/);
 const readme = read('apps/ergoptia/src/linux/README.md');
 assert.match(
 	readme,

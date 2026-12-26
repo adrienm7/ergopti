@@ -742,7 +742,7 @@ description_key = "menu.hotstrings.reminder_mode"
 
 # « Je tape aussi en » (maintainer decision of 2026-12-04): the languages the
 # user also types. A bundled entry whose `conflicts` tag (the languages in which
-# a word fires it, written by tools/build/tag-hotstring-conflicts.cjs) meets
+# a word fires it, written by tools/build/generators/tag-hotstring-conflicts.cjs) meets
 # them never fires nor previews: `diner` → `dîner` stays off for a user who
 # types English too. Empty by default (nothing excluded). The enum_values are
 # the languages the tags can name, one per word list of

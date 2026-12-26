@@ -49,7 +49,7 @@ function mounts({ root = '/nowhere', manifest = { ids: {} }, git = noGit, main =
 					return git(...args);
 				}
 			},
-			'../lib/repo-paths.cjs': {
+			'../../lib/repo-paths.cjs': {
 				REPO_ROOT: root,
 				manifest,
 				resolveIds: (given) => given.ids

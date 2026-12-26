@@ -7,7 +7,7 @@
 			"ordinal": 43,
 			"name": "domain pipeline (manifest, parity, ports, schema, read-sites, drift)",
 			"cmd": "node",
-			"args": ["tools/test/run-writer-in-private-copy.cjs", "build-domain.cjs"],
+			"args": ["tools/test/run-writer-in-private-copy.cjs", "generators/build-domain.cjs"],
 			"repro": "npm run build:domain"
 		},
 		{

@@ -47,7 +47,7 @@ const { translatedReadme } = require('../../lib/modules/readme-translation.cjs')
 const { loadModules } = require('../../lib/modules/modules.cjs');
 const { gitPaths } = require('../../lib/host/git-paths.cjs');
 const { loadInventory } = require('../../test/lib/js-feature-inventory.cjs');
-const { loadFeatureModel } = require('../../build/build-features-manifest.js');
+const { loadFeatureModel } = require('../../build/generators/build-features-manifest.js');
 const {
 	project,
 	readSources,

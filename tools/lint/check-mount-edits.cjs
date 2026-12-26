@@ -30,7 +30,7 @@
 
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { mountList } = require('../build/build-module-mounts.cjs');
+const { mountList } = require('../build/mounts/build-module-mounts.cjs');
 
 const BACKPORT_TOOL = repoPaths.rel('tools', 'dev', 'coordinator', 'backport-mount-edits.cjs');
 /** The index holds every tracked path once: about 2 MB today. */

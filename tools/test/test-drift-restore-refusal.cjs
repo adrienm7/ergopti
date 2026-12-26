@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const registry = require('../build/generators.cjs');
+const registry = require('../build/generators/generators.cjs');
 const sourcePath = path.join(__dirname, 'test-features-manifest-no-drift.cjs');
 const source = fs.readFileSync(sourcePath, 'utf8');
 const root = path.resolve(__dirname, '..', '..');
@@ -68,8 +68,8 @@ for (const mode of [
 		require(name) {
 			if (name === 'fs') return io;
 			if (name === 'path') return path;
-			if (name === '../build/generators.cjs') return registry;
-			if (name === '../build/run-generator.cjs')
+			if (name === '../build/generators/generators.cjs') return registry;
+			if (name === '../build/generators/run-generator.cjs')
 				return {
 					runGenerator() {
 						generated = true;

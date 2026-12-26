@@ -88,7 +88,7 @@ function host(over = {}) {
 			modules: {
 				'node:fs': fs,
 				'node:child_process': { spawnSync: spawn },
-				'../lib/paths.cjs': { REPO_ROOT: '/repo', shared: () => '/repo/shared' }
+				'../../lib/paths.cjs': { REPO_ROOT: '/repo', shared: () => '/repo/shared' }
 			}
 		});
 	return { attempt, fs, calls, console, process };

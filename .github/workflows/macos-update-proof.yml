@@ -24,10 +24,10 @@ on:
       # BEGIN GENERATED path filter: macos-update-proof
       - 'packages/services/updater/**'
       - 'apps/ergoptia/src/macos/launcher/**'
-      - 'tools/build/add-macos-published-update-probes.sh'
-      - 'tools/build/build_macos_app.sh'
-      - 'tools/build/macos-release-*.cjs'
-      - 'tools/build/macos-update-identity.*'
+      - 'tools/build/macos/release/add-macos-published-update-probes.sh'
+      - 'tools/build/macos/build_macos_app.sh'
+      - 'tools/build/macos/release/macos-release-*.cjs'
+      - 'tools/build/macos/release/macos-update-identity.*'
       - 'tools/diagnostics/macos/update/**'
       - 'tools/diagnostics/updates/published_releases.py'
       - '.github/workflows/macos-update-proof.yml'
@@ -131,9 +131,9 @@ jobs:
           published="$RUNNER_TEMP/published"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
               --pattern "$ARCHIVE" --pattern "_$ARCHIVE.sig" --dir "$published"
-          node tools/build/macos-update-identity.cjs archives "$published"
+          node tools/build/macos/release/macos-update-identity.cjs archives "$published"
           ditto -x -k "$published/$ARCHIVE" "$RUNNER_TEMP/unpacked"
-          node tools/build/macos-update-identity.cjs app "$RUNNER_TEMP/unpacked/${ARCHIVE%.zip}"
+          node tools/build/macos/release/macos-update-identity.cjs app "$RUNNER_TEMP/unpacked/${ARCHIVE%.zip}"
 
       - name: Install the Sparkle signing tool
         env:

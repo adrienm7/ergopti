@@ -16,7 +16,7 @@ import loader from '../lib/load.cjs';
 const { load } = loader;
 
 test('a header line without a separator is never taken for a field', () => {
-	const { renameZsync } = load('build/linux-release-aliases.cjs').exports;
+	const { renameZsync } = load('build/linux/linux-release-aliases.cjs').exports;
 	const zsync = Buffer.from('Filename: a\nURL: a\nURLx\n\nbody');
 	assert.equal(renameZsync(zsync, 'b').toString(), 'Filename: b\nURL: b\nURLx\n\nbody');
 });

@@ -96,7 +96,7 @@ async function run({
 		fs.chmodSync(work, 0o700);
 		const snapshot = path.join(work, 'source');
 		const inputs = [
-			'tools/build/stage-linux-network-runtime.py',
+			'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
 			'tools/lib/host/git_bash.py',
 			'tools/__init__.py',
 			'tools/test/run-linux-managed-http-phase.py',
@@ -128,12 +128,15 @@ async function run({
 		fs.writeFileSync(path.join(bin, 'bash'), bash.bytes, { flag: 'wx', mode: 0o700 });
 		const env = { ...environment, PYTHONDONTWRITEBYTECODE: '1', LC_ALL: 'C.UTF-8' };
 		const worker = path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py');
-		const owner = path.join(snapshot, 'tools/build/stage-linux-network-runtime.py');
+		const owner = path.join(
+			snapshot,
+			'tools/build/linux/network-runtime/stage-linux-network-runtime.py'
+		);
 		const phases = [
 			[
 				'crypto',
 				'tools/test/fixtures/linux-explicit-crypto-staging.py',
-				'tools/build/stage-linux-network-runtime.py'
+				'tools/build/linux/network-runtime/stage-linux-network-runtime.py'
 			],
 			[
 				'parents',
@@ -186,7 +189,9 @@ async function run({
 				label: kind,
 				worker,
 				owner,
-				ownerSha: identities.get('tools/build/stage-linux-network-runtime.py'),
+				ownerSha: identities.get(
+					'tools/build/linux/network-runtime/stage-linux-network-runtime.py'
+				),
 				kind: 'command',
 				budgetMs: kind === 'snapshot' ? 60000 : 30000,
 				gateDeadline: deadline

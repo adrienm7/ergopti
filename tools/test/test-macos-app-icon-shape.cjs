@@ -28,7 +28,7 @@ const zlib = require('zlib');
 const { GRID, MARGIN } = require('../codegen/app/codegen-macos-app-icon.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'build_macos_app.sh');
+const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh');
 const MASTER_REL = require('../lib/repo-paths.cjs').rel(
 	'site_img',
 	'logo',

@@ -110,11 +110,11 @@ rm -rf "${PHYS_HOME}/ergopti"
 . "${SRC}/tools/lib/_generated/paths.env"
 # The folder that holds the driver, the shared tree and the extensions side by side.
 TREES="${P_ERGOPTIA_LINUX%/*}"
-mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
+mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build/linux"
 cp -r "${SRC}/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${PHYS_HOME}/ergopti/"
-cp "${SRC}/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
+cp "${SRC}/tools/build/linux/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/linux/"
 chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
 if as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "${RECEIPTS}/install.log" 2>&1; then
 	ok "install.sh exited 0 with a reachable user manager"

@@ -115,17 +115,17 @@ test -z "${ERGOPTI_LITERAL_NATIVE_MODULES:-}"
         if path.is_symlink():
             path.unlink()
     shutil.copy2(
-        repo / "tools/build/templates/linux-portable-runtime-env.sh",
+        repo / "tools/build/linux/templates/linux-portable-runtime-env.sh",
         driver / "network-runtime-env.sh",
     )
     run(
         [
             "node",
-            repo / "tools/build/render-appimage-libc-preflight.cjs",
+            repo / "tools/build/linux/appimage/render-appimage-libc-preflight.cjs",
             driver / "libc-preflight.sh",
         ]
     )
-    builder = (repo / "tools/build/build-linux-appimage.sh").read_text()
+    builder = (repo / "tools/build/linux/appimage/build-linux-appimage.sh").read_text()
     apprun = builder.split("cat > \"$APPDIR/AppRun\" << 'APPRUN_EOF'\n", 1)[1].split(
         "\nAPPRUN_EOF", 1
     )[0]

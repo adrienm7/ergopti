@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import loader from './lib/tool-loader.cjs';
-import kla from '../../../../build/import-kla-layouts.cjs';
+import kla from '../../../../build/imports/import-kla-layouts.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { loadTool, memoryFs } = loader;
@@ -286,7 +286,7 @@ test('nothing runs on require, and the command needs a checkout', () => {
 	const idle = load(CHECKOUT, { argv: [DIR] });
 	assert.deepEqual([idle.memory.written, idle.out], [[], []]);
 	const usage = {
-		message: `usage: node ${repoPaths.rel('tools.build', 'import-genkey-layouts.cjs')} <checkout of semilin/genkey>`
+		message: `usage: node ${repoPaths.rel('tools.build', 'imports/import-genkey-layouts.cjs')} <checkout of semilin/genkey>`
 	};
 	assert.throws(() => load(CHECKOUT, { main: true }), usage);
 	assert.throws(() => load({}, { argv: [DIR], main: true }), usage);

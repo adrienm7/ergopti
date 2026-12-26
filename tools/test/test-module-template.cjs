@@ -22,8 +22,8 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules, repositoryFiles } = require('../lib/modules/modules.cjs');
 const products = require('../lib/product/products.cjs');
-const { mountFiles } = require('../build/build-module-mounts.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const template = require('../lib/modules/module-template.cjs');
 
 const LEDGER = require('./module-template-ledger.json');

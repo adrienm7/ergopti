@@ -146,7 +146,7 @@ function collectSectionPaths(node, parts, out) {
 	}
 }
 
-// Same pre-process as tools/build/build-features-manifest.js: rewrite the nested
+// Same pre-process as tools/build/generators/build-features-manifest.js: rewrite the nested
 // [[features.X.Y]] blocks into a flat [[entries]] AoT carrying a path_prefix so
 // the TOML parser yields independent entries instead of sub-AoTs. Returns the
 // set of all resolvable menu target paths: leaf feature paths AND section paths.
@@ -348,7 +348,7 @@ function checkChoiceProjection() {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-menu-choice-'));
 	try {
 		for (const relativePath of [
-			'tools/build/build-menu-manifest.js',
+			'tools/build/generators/build-menu-manifest.js',
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
@@ -388,7 +388,7 @@ function checkChoiceProjection() {
 		const original = combinedCompilerSource();
 		const execute = (source) => {
 			writeCompilerSources(fixture, source);
-			return spawnSync(process.execPath, ['tools/build/build-menu-manifest.js'], {
+			return spawnSync(process.execPath, ['tools/build/generators/build-menu-manifest.js'], {
 				cwd: fixture,
 				encoding: 'utf8'
 			});
@@ -5759,10 +5759,10 @@ console.log(
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-inert-caption-'));
 	try {
 		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), { recursive: true });
-		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
+		fs.mkdirSync(path.join(fixture, 'tools/build/generators'), { recursive: true });
 		fs.copyFileSync(
-			path.join(REPO_ROOT, 'tools/build/build-menu-manifest.js'),
-			path.join(fixture, 'tools/build/build-menu-manifest.js')
+			path.join(REPO_ROOT, 'tools/build/generators/build-menu-manifest.js'),
+			path.join(fixture, 'tools/build/generators/build-menu-manifest.js')
 		);
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
 			recursive: true
@@ -5797,7 +5797,7 @@ console.log(
 			.join('');
 		const compile = (text) => {
 			writeCompilerSources(fixture, text);
-			return spawnSync(process.execPath, ['tools/build/build-menu-manifest.js'], {
+			return spawnSync(process.execPath, ['tools/build/generators/build-menu-manifest.js'], {
 				cwd: fixture,
 				encoding: 'utf8'
 			});
@@ -6246,10 +6246,10 @@ console.log(
 		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), {
 			recursive: true
 		});
-		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
+		fs.mkdirSync(path.join(fixture, 'tools/build/generators'), { recursive: true });
 		fs.copyFileSync(
-			path.join(REPO_ROOT, 'tools/build/build-menu-manifest.js'),
-			path.join(fixture, 'tools/build/build-menu-manifest.js')
+			path.join(REPO_ROOT, 'tools/build/generators/build-menu-manifest.js'),
+			path.join(fixture, 'tools/build/generators/build-menu-manifest.js')
 		);
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
 			recursive: true
@@ -6283,7 +6283,7 @@ console.log(
 				)
 				.join('');
 			writeCompilerSources(fixture, original + addition + extra);
-			return spawnSync(process.execPath, ['tools/build/build-menu-manifest.js'], {
+			return spawnSync(process.execPath, ['tools/build/generators/build-menu-manifest.js'], {
 				cwd: fixture,
 				encoding: 'utf8'
 			});
@@ -8685,7 +8685,7 @@ console.log(
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti command prefix '));
 	try {
 		for (const rel of [
-			'tools/build/build-menu-manifest.js',
+			'tools/build/generators/build-menu-manifest.js',
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
@@ -8745,7 +8745,7 @@ console.log(
 		const canonical = combinedCompilerSource();
 		const compile = (rows) => {
 			writeCompilerSources(fixture, canonical + toml(rows));
-			return spawnSync(process.execPath, ['tools/build/build-menu-manifest.js'], {
+			return spawnSync(process.execPath, ['tools/build/generators/build-menu-manifest.js'], {
 				cwd: fixture,
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS

@@ -354,10 +354,12 @@ for (const rel of LUA_DISCOVERY_OWNERS) {
 
 // ─── 4. The Windows bundler ships the tree ───────────────────────────────────
 
-const bundler = read('tools/build/build_static_bundle.py');
-const bundleManifest = read('tools/build/windows_bundle_manifest.json');
+const bundler = read('tools/build/release/build_static_bundle.py');
+const bundleManifest = read('tools/build/windows/windows_bundle_manifest.json');
 if (!bundler || !bundleManifest) {
-	errors.push('tools/build/build_static_bundle.py or windows_bundle_manifest.json is unreadable.');
+	errors.push(
+		'tools/build/release/build_static_bundle.py or windows_bundle_manifest.json is unreadable.'
+	);
 } else {
 	const trees = JSON.parse(bundleManifest).include.filter((entry) =>
 		/(?:^|\/)extensions$/.test(entry.source)

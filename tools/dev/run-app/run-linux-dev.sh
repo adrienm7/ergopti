@@ -61,7 +61,7 @@ fi
 if [ "$native_stale" = true ]; then
 	log "Building the native archive backend into $NATIVE_LIBRARY..."
 	stage="$(mktemp -d)"
-	if ! bash "$REPO_ROOT/tools/build/build-linux-native-output.sh" \
+	if ! bash "$REPO_ROOT/tools/build/linux/build-linux-native-output.sh" \
 		--source-directory "$NATIVE_SOURCE" --output-directory "$stage"; then
 		rm -rf "$stage"
 		fail "The native archive backend did not build (a C compiler and libc headers are required)."

@@ -25,7 +25,7 @@ because `tools/test/test-manifest-parity.cjs` cross-checks it between the two
 generated files — its regex parsers require the field to be present to match a
 section/feature block at all, so removing it here would break that shared
 parity-testing path. See the generator's own comment in
-`tools/build/build-features-manifest.js` (`renderLuaManifest`) for the same
+`tools/build/generators/build-features-manifest.js` (`renderLuaManifest`) for the same
 rationale (F-LOW-15).
 
 ## Why no `prompt_builder.lua`?

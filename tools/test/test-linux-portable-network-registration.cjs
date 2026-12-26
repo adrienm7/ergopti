@@ -82,10 +82,10 @@ for (const platform of ['darwin', 'win32']) {
 const gate = 'linux-portable-network-native';
 for (const source of [
 	'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
-	'tools/build/build-linux-appimage.sh',
-	'tools/build/build-linux-flatpak.sh',
-	'tools/build/stage-linux-network-runtime.py',
-	'tools/build/templates/linux-portable-runtime-env.sh',
+	'tools/build/linux/appimage/build-linux-appimage.sh',
+	'tools/build/linux/build-linux-flatpak.sh',
+	'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
+	'tools/build/linux/templates/linux-portable-runtime-env.sh',
 	'tools/codegen/network/codegen-linux-native-runtime.cjs',
 	'tools/test/test-linux-portable-network-runtime.cjs',
 	'tools/test/run-linux-portable-network-native.cjs',

@@ -32,10 +32,10 @@ const postcss = require('postcss');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('#paths');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const { compactSource } = require('../build/compact-bundle-sources.cjs');
+const { compactSource } = require('../build/release/compact-bundle-sources.cjs');
 
-const BUILDER = repoPaths.abs('tools.build', 'build_static_bundle.py');
-const MANIFEST_REL = repoPaths.rel('tools.build', 'windows_bundle_manifest.json');
+const BUILDER = repoPaths.abs('tools.build', 'release/build_static_bundle.py');
+const MANIFEST_REL = repoPaths.rel('tools.build', 'windows/windows_bundle_manifest.json');
 const OUTPUT_LIMIT = 64 * 1024 * 1024;
 const NOTICE = /copyright|licen[cs]e|spdx|©/i;
 

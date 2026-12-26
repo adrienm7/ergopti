@@ -135,7 +135,7 @@ corpora.
   speed, and Windows.Media.Ocr through one long-lived bridge so the engine is
   created once. The C# (`windows/native/ergopti_screen_vision_*.cs`) is
   compiled at build time into `vendor/ergopti_screen_vision.dll` by
-  `tools/build/build_windows_screen_vision.ps1`; the worker loads it and never
+  `tools/build/windows/build_windows_screen_vision.ps1`; the worker loads it and never
   compiles at run time. A source run on Windows runs that builder once after a
   checkout or a change to the C# sources; without the assembly the service
   refuses with `capture_unavailable` and logs the missing file.

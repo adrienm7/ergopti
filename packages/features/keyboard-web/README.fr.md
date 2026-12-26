@@ -103,18 +103,18 @@ repeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });
 
 ## Données
 
-<!-- translates: 084ce68142fa -->
+<!-- translates: 3b9e4029c4b9 -->
 
 Aucune n’est écrite à la main. Le dossier `_generated/web/` contient les projections que lit le
 navigateur à la place des fichiers TOML et Lua et des scripts classiques que lisent les pilotes :
 
-- `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`) : le catalogue des délimiteurs
+- `keyboard_data.js` (`tools/build/site/gen-keyboard-web-rules.cjs`) : le catalogue des délimiteurs
   (`Terminators.spec.js`), les valeurs par défaut et les types de pointeur de CapsWord
   (`manifest.toml`) et la déclaration du délai (`value_schema.json`). S’y ajoutent les listes de
   touches (`caps_word_auto_off.lua`) et les familles de la touche magique (`magic_key.json`).
 - `text_rules.js` (même générateur) : `isWordChar` et `layoutMagicChar` de l’analyseur
   (`shortcut_typing.js`), dont le code source est repris mot pour mot.
-- `nav_layers.js` (`tools/build/gen-keyboard-web-layers.cjs`) : `layers.recommended.toml`, résolu
+- `nav_layers.js` (`tools/build/site/gen-keyboard-web-layers.cjs`) : `layers.recommended.toml`, résolu
   pour chaque système par `keymap-layers.cjs`, avec le groupe et la clé de libellé de chaque action.
 
 ## Tests
@@ -148,13 +148,13 @@ généré correspond à son générateur et à ses sources.
 
 ## Comment ajouter…
 
-<!-- translates: 6f60b676cd2c -->
+<!-- translates: 0d44f1a82f26 -->
 
 - **Un délimiteur, une valeur par défaut de CapsWord ou une famille de la touche magique** :
   modifier la source commune (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), puis
-  lancer `node tools/build/gen-keyboard-web-rules.cjs`.
+  lancer `node tools/build/site/gen-keyboard-web-rules.cjs`.
 - **Une touche ou une action de couche** : modifier `layers.recommended.toml` ou
-  `layer_actions.toml`, puis lancer `node tools/build/gen-keyboard-web-layers.cjs`.
+  `layer_actions.toml`, puis lancer `node tools/build/site/gen-keyboard-web-layers.cjs`.
 - **Une touche ou un événement de pointeur du navigateur** : compléter `BROWSER_KEY_NAMES` ou les
   tables de pointeur dans `src/web/caps_word.js`. Le module refuse de se charger quand il manque à ses
   tables un type déclaré ou une touche de la liste.

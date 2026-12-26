@@ -27,7 +27,7 @@
 ;
 ; NOTE on AHK source encoding (discovered while writing the v2 test suite,
 ; 2026-05-22): the generated ``features_manifest.ahk`` is emitted by
-; ``tools/build/build-features-manifest.js`` with UTF-8 BOM + LF — both are
+; ``tools/build/generators/build-features-manifest.js`` with UTF-8 BOM + LF — both are
 ; required. AHK v2 silently aborts mid-file parsing on encoding drift
 ; (missing BOM or mixed line endings), which surfaces as
 ; mysterious partial test registration with no error message. If the

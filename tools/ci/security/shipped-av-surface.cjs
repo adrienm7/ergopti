@@ -243,7 +243,7 @@ function tracked(root, paths = []) {
 
 /** The Windows bundle: build_static_bundle.py --list, the bundle's own resolver. */
 function windowsFiles(root) {
-	const builder = path.join(root, 'tools', 'build', 'build_static_bundle.py');
+	const builder = path.join(root, 'tools', 'build', 'release/build_static_bundle.py');
 	// python3 first (ubuntu CI), then the Windows launcher and python; a
 	// candidate counts once --version runs (Windows' Store alias does not).
 	const python = [
@@ -267,7 +267,7 @@ function windowsFiles(root) {
 
 /** The macOS app: the stager's own payload resolution. */
 function macosFiles(root) {
-	const Payload = require(path.join(root, 'tools', 'build', 'macos-bundle-payload.cjs'));
+	const Payload = require(path.join(root, 'tools', 'build', 'macos/macos-bundle-payload.cjs'));
 	const manifest = Payload.loadManifest(root);
 	return Payload.resolvePayload(manifest, Payload.trackedFiles(root, manifest)).files.map(
 		(file) => file.source
@@ -281,7 +281,7 @@ function macosFiles(root) {
  */
 function linuxFiles(root) {
 	const script = fs
-		.readFileSync(path.join(root, 'tools', 'build', 'build-linux-driver.sh'), 'utf8')
+		.readFileSync(path.join(root, 'tools', 'build', 'linux/build-linux-driver.sh'), 'utf8')
 		.replace(/\\\n/g, ' ');
 	const variables = {
 		LINUX_SRC: 'apps/ergoptia/src/linux',

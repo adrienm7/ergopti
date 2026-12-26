@@ -1163,7 +1163,7 @@ for (const [guard, application] of [
 	const macosSmokeStep = releaseStep(guard, MACOS_BOX);
 	if (macosSmokeStep === null) continue;
 	for (const token of [
-		`node ${repoPaths.rel('tools.build')}/macos-release-archives.cjs --ci-install`,
+		`node ${repoPaths.rel('tools.build')}/macos/release/macos-release-archives.cjs --ci-install`,
 		`python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos-release-launch.py ${application}`
 	]) {
 		if (!macosSmokeStep.includes(token)) {
@@ -2117,7 +2117,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		loadArchiveProducer,
 		verifyArchiveFilesystemModel
 	} = require('./fixtures/archive-contract-filesystem.cjs');
-	const producerPath = path.resolve(__dirname, '../build/macos-release-archives.cjs');
+	const producerPath = path.resolve(__dirname, '../build/macos/release/macos-release-archives.cjs');
 	const defaultsBytes = fs.readFileSync(
 		require('../lib/paths.cjs').shared('updater/data/defaults.json'),
 		'utf8'
@@ -2404,13 +2404,15 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 // PUBLIC_MACOS_PUBLICATION_WIRING_BEGIN
 // Fresh signing/feed/cask consumers all invoke the one canonical publication owner.
 {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	const job = pipeline.job('package-macos');
 	const signer = pipeline
 		.runOf(pipeline.step(job, 'Sign declared archives with Sparkle EdDSA key'))
 		.join('\n');
 	if (
-		!signer.includes(`node ${repoPaths.rel('tools.build')}/macos-release-publication.cjs sign`) ||
+		!signer.includes(
+			`node ${repoPaths.rel('tools.build')}/macos/release/macos-release-publication.cjs sign`
+		) ||
 		!signer.includes('build/macos "$SIGN_UPDATE" /tmp/sparkle_priv.key')
 	)
 		errors.push(
@@ -2427,7 +2429,9 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		errors.push('the exact signing receipt and declared fragments must reach release preflight');
 	const cask = pipeline.step(pipeline.job('release'), 'Publish Homebrew cask');
 	if (
-		!cask.includes(`node ${repoPaths.rel('tools.build')}/macos-release-publication.cjs download`) ||
+		!cask.includes(
+			`node ${repoPaths.rel('tools.build')}/macos/release/macos-release-publication.cjs download`
+		) ||
 		!cask.includes('"$tap" "$archive"')
 	)
 		errors.push('the cask must receive the actual admitted published archive name and hash');
@@ -2495,7 +2499,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			Object.create(null)
 		];
 		for (const name of ['macos-release-archives.cjs', 'macos-release-publication.cjs']) {
-			const filename = path.join(root, `${repoPaths.rel('tools.build')}`, name);
+			const filename = path.join(root, `${repoPaths.rel('tools.build')}/macos/release`, name);
 			const source = fs.readFileSync(filename, 'utf8');
 			function fault(primary, closure, readRefused, closeRefused, validation = false) {
 				let opens = 0;
@@ -2599,7 +2603,10 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	const os = require('node:os');
 	const { Module, createRequire } = require('node:module');
 	const privateRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-cleanup-'));
-	const filename = path.join(root, `${repoPaths.rel('tools.build')}/macos-release-archives.cjs`);
+	const filename = path.join(
+		root,
+		`${repoPaths.rel('tools.build')}/macos/release/macos-release-archives.cjs`
+	);
 	const source = fs.readFileSync(filename, 'utf8');
 	const helperSource = fs.readFileSync(
 		path.join(root, `${repoPaths.rel('tools.lib')}/host/owned-descriptor-read.cjs`),
@@ -2710,7 +2717,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			'<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict/></plist>\n'
 		);
 		// ...and one without a required build output of the payload manifest.
-		const payload = require('../build/macos-bundle-payload.cjs');
+		const payload = require('../build/macos/macos-bundle-payload.cjs');
 		for (const entry of payload.loadManifest(require('../lib/repo-paths.cjs').REPO_ROOT).external) {
 			if (entry.condition !== undefined) continue;
 			const output = path.join(

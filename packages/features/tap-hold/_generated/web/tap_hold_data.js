@@ -10,7 +10,7 @@
 // - apps/ergoptia/src/_shared/tap_hold/data/one_shot_shift.json
 // - apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json
 // - apps/ergoptia/src/linux/tap_hold/engine/engine.lua
-// Run: node tools/build/gen-tap-hold-web-data.cjs
+// Run: node tools/build/site/gen-tap-hold-web-data.cjs
 // ==========================================
 
 // The shared tap-hold data the drivers read, projected for the browser engine.

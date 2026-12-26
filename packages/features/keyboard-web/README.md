@@ -154,14 +154,14 @@ repeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });
 None hand-edited. `_generated/web/` holds the projections the browser reads
 instead of the TOML, Lua and classic scripts the drivers read:
 
-- `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the
+- `keyboard_data.js` (`tools/build/site/gen-keyboard-web-rules.cjs`): the
   delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer
   kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the
   lists of keys (`caps_word_auto_off.lua`) and the magic key families
   (`magic_key.json`).
 - `text_rules.js` (same generator): the analyzer's `isWordChar` and
   `layoutMagicChar` (`shortcut_typing.js`), their source text verbatim.
-- `nav_layers.js` (`tools/build/gen-keyboard-web-layers.cjs`):
+- `nav_layers.js` (`tools/build/site/gen-keyboard-web-layers.cjs`):
   `layers.recommended.toml` resolved per OS by `keymap-layers.cjs`, with each
   action's group and label key.
 
@@ -194,9 +194,9 @@ generated file to its generator and sources.
 
 - **A delimiter, a CapsWord default or a magic key family**: change the shared
   source (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), then run
-  `node tools/build/gen-keyboard-web-rules.cjs`.
+  `node tools/build/site/gen-keyboard-web-rules.cjs`.
 - **A layer binding or action**: edit `layers.recommended.toml` or
-  `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.
+  `layer_actions.toml`, then run `node tools/build/site/gen-keyboard-web-layers.cjs`.
 - **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer
   maps in `src/web/caps_word.js`. The module refuses to load when its maps miss a
   declared kind or a listed key.

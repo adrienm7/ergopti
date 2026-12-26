@@ -50,7 +50,7 @@ function check(name, fn) {
 // Registered generator outputs project the manifests (the repository paths
 // table names the registry folder because the paths manifest defines it).
 const GENERATED = new Set(
-	require('../build/generators.cjs')
+	require('../build/generators/generators.cjs')
 		.allOutputs()
 		.map((rel) => path.join(require('#paths').REPO_ROOT, rel))
 );
@@ -396,7 +396,7 @@ check(
 // A registry id is also a file name on every OS, so each place that accepts
 // one must accept exactly what the index builder lets into the registry.
 check("every copy of the registry id rule is the index builder's", () => {
-	const { ID_RE } = require('../build/build-layouts-index.cjs');
+	const { ID_RE } = require('../build/generators/build-layouts-index.cjs');
 	const canonical = ID_RE.source;
 	assert.ok(/^\^.+\$$/.test(canonical), `the builder's id rule ${canonical} is not anchored`);
 	const copies = {
@@ -460,7 +460,10 @@ check("every copy of the registry user agent is the shared client's", () => {
 // the same path and refuse to build without the files the emulation reads.
 check('the compiled Windows driver ships the registry folder the Ergopti emulation reads', () => {
 	const manifest = JSON.parse(
-		fs.readFileSync(path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json'), 'utf8')
+		fs.readFileSync(
+			path.join(ROOT, 'tools', 'build', 'windows/windows_bundle_manifest.json'),
+			'utf8'
+		)
 	);
 	const trees = manifest.include.map((entry) => [entry.source, entry.dest]);
 	assert.ok(trees.length >= 5, `found only ${trees.length} bundle include entries`);
@@ -496,7 +499,10 @@ check('the compiled Windows driver ships the registry folder the Ergopti emulati
 // (modules/keymap/layout_registry.lua: <shared>/../../../<folder>), so the
 // build must copy it there and refuse to build without its index.
 check('the packaged macOS app ships the registry folder the layout manager reads', () => {
-	const script = fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8');
+	const script = fs.readFileSync(
+		path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh'),
+		'utf8'
+	);
 	const fn = /^bundle_layout_registry\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(fn, 'build_macos_app.sh defines no bundle_layout_registry()');
 	const assemble = /^assemble_app\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
@@ -520,7 +526,7 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 			fs.writeFileSync(path.join(source, registry.index_file), JSON.stringify({ layouts }));
 		const checker = require('../lib/repo-paths.cjs').rel(
 			'tools.build',
-			'check_layout_extension_payload.py'
+			'release/check_layout_extension_payload.py'
 		);
 		fs.mkdirSync(path.join(fixture, 'repo', path.dirname(checker)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, checker), path.join(fixture, 'repo', checker));

@@ -1390,12 +1390,9 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			{ ...startup, generated: startup.generated + '\nExtraStartupAuthority := true\n' }
 		]
 	];
+	const projectionImport = /^import startupProjection from .*$/m.exec(startup.generator)[0];
 	const generatorControls = [
-		[
-			'withdraw actual import',
-			"import startupProjection from '../lib/menu/codegen-startup-tray.cjs';",
-			"// import startupProjection from '../lib/menu/codegen-startup-tray.cjs';"
-		],
+		['withdraw actual import', projectionImport, `// ${projectionImport}`],
 		[
 			'dead generator statement',
 			'const startupAhk = startupProjection.render(parsed.menu, startupPolicy, startupLocales);',

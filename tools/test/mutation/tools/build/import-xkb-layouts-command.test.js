@@ -373,7 +373,7 @@ test('the command needs the folder of the sources', () => {
 		const { load, table } = setup();
 		assert.equal(
 			load(argv).failure.message,
-			`usage: node ${repoPaths.rel('tools.build', 'import-xkb-layouts.cjs')} <folder of the sources> [--check]`
+			`usage: node ${repoPaths.rel('tools.build', 'imports/import-xkb-layouts.cjs')} <folder of the sources> [--check]`
 		);
 		assert.deepEqual(table.writes, []);
 	}

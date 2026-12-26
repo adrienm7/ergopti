@@ -25,7 +25,7 @@ const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const root = path.resolve(__dirname, '..', '..');
 const workflow = pipeline.text();
 const buildScript = fs.readFileSync(
-	path.join(root, 'tools', 'build', 'build_macos_app.sh'),
+	path.join(root, 'tools', 'build', 'macos/build_macos_app.sh'),
 	'utf8'
 );
 const launcherSource = fs.readFileSync(
@@ -85,11 +85,11 @@ if (channelAssignments.some((value) => value !== channelExpression)) {
 // result, so the bundle, the appcast, the Windows stamp and the published feed
 // cannot disagree.
 const planMeta = pipeline.step(pipeline.job('validate'), 'Compute tag and version');
-const channelRule = 'channel="$(node tools/build/release-channel.cjs "$tag")"';
+const channelRule = 'channel="$(node tools/build/release/release-channel.cjs "$tag")"';
 if (!planMeta.includes(channelRule) || !planMeta.includes('emit channel "$channel"')) {
 	errors.push('plan must resolve the update channel through the registry and emit it');
 }
-if (workflow.split('node tools/build/release-channel.cjs "$tag"').length !== 2) {
+if (workflow.split('node tools/build/release/release-channel.cjs "$tag"').length !== 2) {
 	errors.push('the registry channel resolution must exist once in the pipeline, in plan');
 }
 
@@ -300,7 +300,7 @@ if (!/git -C "\$worktree" push origin "HEAD:refs\/heads\/\$\{branch\}"/.test(fee
 	!feedPublishStep.includes(
 		'raw.githubusercontent.com/${GITHUB_REPOSITORY}/${branch}/${target}?'
 	) ||
-	!feedPublishStep.includes('node tools/build/release-channel.cjs feeds "$TAG"')
+	!feedPublishStep.includes('node tools/build/release/release-channel.cjs feeds "$TAG"')
 ) {
 	errors.push(
 		'publication verification must read the same raw branch URL stamped into SUFeedURL, for every feed the registry names'
@@ -328,7 +328,7 @@ try {
 
 	const generated = spawnSync(
 		bashExecutable(),
-		[bashPath(path.join(root, 'tools', 'build', 'generate_appcast.sh'))],
+		[bashPath(path.join(root, 'tools', 'build', 'macos/release/generate_appcast.sh'))],
 		{
 			encoding: 'utf8',
 			env: {
@@ -378,7 +378,7 @@ try {
 {
 	const assert = require('node:assert/strict');
 	const crypto = require('node:crypto');
-	const Publication = require('../build/macos-release-publication.cjs');
+	const Publication = require('../build/macos/release/macos-release-publication.cjs');
 	const policy = Publication.bindings();
 	const archiveRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-publication-'));
 	let cases = 0;
@@ -675,7 +675,7 @@ try {
 		verifyArchiveFilesystemModel(os.tmpdir());
 		const model = new ArchiveContractFilesystem(os.tmpdir());
 		const owner = loadPublicationProducer(
-			path.resolve(__dirname, '../build/macos-release-publication.cjs'),
+			path.resolve(__dirname, '../build/macos/release/macos-release-publication.cjs'),
 			model
 		);
 		const owned = model.mkdtempSync(path.join(os.tmpdir(), 'sparkle-link-contract-'));
@@ -1044,7 +1044,7 @@ process.exit(0);
 				(process.env.NODE_OPTIONS || '') +
 				' --require ' +
 				JSON.stringify(shim.replaceAll('\\', '/'));
-		const owner = require.resolve('../build/macos-release-publication.cjs');
+		const owner = require.resolve('../build/macos/release/macos-release-publication.cjs');
 		const target = path.join(directory, 'cli-download');
 		const success = spawnSync(
 			process.execPath,
@@ -1244,7 +1244,10 @@ try {
 	assert.match(fixture, /"GH_OWNER=" \+ identity.owner, "GH_REPO=" \+ identity.name/);
 	assert.match(fixture, /"FixtureArchiveOrigin": identity.archiveOrigin/);
 	assert.match(fixture, /details\["origin"\] as\? String, identity.archiveOrigin/);
-	assert.match(fixture, /"tools\/build\/macos-release-publication\.cjs"\)\.path, "appcast"/);
+	assert.match(
+		fixture,
+		/"tools\/build\/macos\/release\/macos-release-publication\.cjs"\)\.path, "appcast"/
+	);
 	assert.match(fixture, /let refusedFeed = try generatedFeed\(foreignArchives/);
 	assert.match(fixture, /let acceptedFeed = try generatedFeed\(archives/);
 	assert.match(fixture, /"sign", foreignArchives.path, signer, foreignKeyFile.path/);
@@ -2311,8 +2314,8 @@ try {
 	const canonical = JSON.parse(fs.readFileSync(path.join(root, defaultsRelative), 'utf8')).github;
 	try {
 		for (const relative of [
-			'tools/build/launcher_localizations.py',
-			repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
+			'tools/build/macos/launcher_localizations.py',
+			repoPaths.rel('tools.build', 'release/release-minimum-system.cjs'),
 			repoPaths.rel('updater', 'data/minimum_system.json'),
 			'apps/ergoptia/src/_shared/core/text/data/identifiers.sh',
 			'apps/ergoptia/src/macos/ai/engine/network-retry.sh',
@@ -2410,8 +2413,8 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const childProcess = require('node:child_process');
-	const archivesPath = require.resolve('../build/macos-release-archives.cjs');
-	const aliasesPath = require.resolve('../build/macos-release-aliases.cjs');
+	const archivesPath = require.resolve('../build/macos/release/macos-release-archives.cjs');
+	const aliasesPath = require.resolve('../build/macos/release/macos-release-aliases.cjs');
 	const archives = require(archivesPath);
 	const realSpawn = childProcess.spawnSync;
 	const realCreate = archives.createArchives;

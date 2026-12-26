@@ -417,12 +417,16 @@ const thirdPartySeen = new Set();
 let packagingFilesScanned = 0;
 let packagingUrlsChecked = 0;
 
-for (const entry of fs.readdirSync(PACKAGING_DIR, { withFileTypes: true })) {
-	if (!entry.isFile()) continue;
+// core_sdk/ is a vendored source tree with its own addresses.
+const packaging = fs
+	.readdirSync(PACKAGING_DIR, { recursive: true, withFileTypes: true })
+	.filter((entry) => entry.isFile())
+	.filter((entry) => !entry.parentPath.startsWith(path.join(PACKAGING_DIR, 'core_sdk')));
+for (const entry of packaging) {
 	// Shell packagers plus the extensionless Arch recipe.
 	if (!/\.(sh|cjs|js|py)$/.test(entry.name) && entry.name !== 'PKGBUILD') continue;
 
-	const full = path.join(PACKAGING_DIR, entry.name);
+	const full = path.join(entry.parentPath, entry.name);
 	// A shell recipe spells the host through identifiers.sh: judge the URL it builds.
 	const raw = fs.readFileSync(full, 'utf8');
 	const src = entry.name.endsWith('.sh') ? expandIdentifiers(raw) : raw;
@@ -437,7 +441,7 @@ for (const entry of fs.readdirSync(PACKAGING_DIR, { withFileTypes: true })) {
 			continue;
 		}
 		fail(
-			`tools/build/${entry.name}: github.com/${slug} does not match ` +
+			`${path.relative(ROOT, full)}: github.com/${slug} does not match ` +
 				`defaults.json github.owner/repo (${owner}/${repo}). If it identifies ` +
 				`this project, point it at ${owner}/${repo}; if it is a third-party ` +
 				`dependency the package builds from, declare it in THIRD_PARTY_SOURCES ` +

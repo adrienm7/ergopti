@@ -321,9 +321,9 @@ function receivePublishedPac(checkout, sourcePins, producerOutcome) {
 		'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.c',
 		'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.h',
 		'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac.c',
-		'tools/build/build_windows_nav_owner.ps1',
-		'tools/build/build_windows_network_pac.ps1',
-		'tools/build/prepare_network_pac_sources.py'
+		'tools/build/windows/build_windows_nav_owner.ps1',
+		'tools/build/windows/build_windows_network_pac.ps1',
+		'tools/build/release/prepare_network_pac_sources.py'
 	];
 	demand(
 		JSON.stringify(prepared.inputs) === JSON.stringify(sourceFiles),

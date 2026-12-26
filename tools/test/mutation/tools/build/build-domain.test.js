@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Domain Build Pipeline Mutation Suite
  * DESCRIPTION:
- * Runs {tools.build}/build-domain.cjs with a fake child_process and filesystem:
+ * Runs {tools.build}/generators/build-domain.cjs with a fake child_process and filesystem:
  * every step's command, the drift and existence checks, and the exact report
  * and exit code. No script is ever spawned.
  * ==============================================================================
@@ -98,7 +98,7 @@ function run({ step = {}, drift = [], missing = [], gitThrows = false } = {}) {
 				}
 			},
 			'./run-generator.cjs': { generatorEnvironment: () => ENV },
-			'../lib/host/git-bash.cjs': { bashExecutable: () => '/fake/bash' }
+			'../../lib/host/git-bash.cjs': { bashExecutable: () => '/fake/bash' }
 		}
 	});
 	return { out: tool.out, exit: tool.exit, calls, checked };
@@ -137,7 +137,7 @@ test('each step spawns its npm script, the last one the Linux build', () => {
 	);
 	assert.deepEqual(calls[13], [
 		'/fake/bash',
-		[repoPaths.rel('tools.build', 'build-linux-driver.sh'), '--skip-smoke'],
+		[repoPaths.rel('tools.build', 'linux/build-linux-driver.sh'), '--skip-smoke'],
 		{ cwd: ROOT, encoding: 'utf8', timeout: 60000 }
 	]);
 });

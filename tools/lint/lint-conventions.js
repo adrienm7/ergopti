@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import repoPaths from '#paths';
 import hexColours from './hex-colours.cjs';
-import moduleMounts from '../build/build-module-mounts.cjs';
+import moduleMounts from '../build/mounts/build-module-mounts.cjs';
 const { expand: repoExpand } = repoPaths;
 const { mountList } = moduleMounts;
 // The tracked paths of the repository do not fit the default 1 MiB.

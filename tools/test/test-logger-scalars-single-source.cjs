@@ -67,7 +67,7 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const LogVocabulary = require('../lib/drivers/log-vocabulary-scan.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

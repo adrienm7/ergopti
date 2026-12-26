@@ -7,7 +7,7 @@
 --- _shared/updater/data/asset_signing.json, with OpenSSL's ECDSA P-256
 --- verification. The signed record binds the asset name, its size and its SHA-256
 --- (the digest the updater already computes over the exact bytes it installs), so
---- this module never re-reads the archive. tools/build/update-asset-signature.cjs
+--- this module never re-reads the archive. tools/build/release/update-asset-signature.cjs
 --- signs; the shared vectors (tests/corpus/updater/asset_signature_vectors.json)
 --- are replayed by every verifier.
 ---

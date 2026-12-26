@@ -30,7 +30,10 @@ const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
 try {
 	// Debian calls postinst for rollback and triggers as well as configuration.
 	{
-		const builder = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-deb.sh'), 'utf8');
+		const builder = fs.readFileSync(
+			path.join(ROOT, 'tools/build/linux/build-linux-deb.sh'),
+			'utf8'
+		);
 		const match =
 			/cat > "\$DEB_ROOT\/DEBIAN\/postinst" << 'POSTINST_EOF'\n([\s\S]*?)\nPOSTINST_EOF/.exec(
 				builder
@@ -1288,7 +1291,10 @@ else echo "users input uinput"; fi`
 	// Replay each native packager's actual autostart transformation and send
 	// the resulting desktop Exec arguments through the shipped launcher.
 	for (const kind of ['deb', 'rpm']) {
-		const builder = fs.readFileSync(path.join(ROOT, `tools/build/build-linux-${kind}.sh`), 'utf8');
+		const builder = fs.readFileSync(
+			path.join(ROOT, `tools/build/linux/build-linux-${kind}.sh`),
+			'utf8'
+		);
 		// The entry comes from the shared producer with the packager's own
 		// arguments (tools/lib/product/app-metadata.cjs desktop-entry).
 		const producer = builder.match(

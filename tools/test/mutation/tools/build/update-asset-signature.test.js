@@ -20,8 +20,8 @@ import harness from './lib/linux-release-harness.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const require = createRequire(import.meta.url);
-const { BUILD, load, tmp } = harness;
-const signing = require(path.join(BUILD, 'update-asset-signature.cjs'));
+const { buildFile, load, tmp } = harness;
+const signing = require(buildFile('update-asset-signature.cjs'));
 
 const PAIR = signing.generateKeyPair();
 const OTHER = signing.generateKeyPair();

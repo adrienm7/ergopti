@@ -4,8 +4,8 @@
 
 A built app carries ``managed_ollama_release.json`` inside its sealed bundle:
 the release pipeline builds the native Ollama asset with
-tools/build/build-macos-managed-ollama.py, generates the catalogue with
-tools/build/stage-macos-managed-ollama-catalogue.py and never commits either.
+tools/build/macos/managed-ollama/build-macos-managed-ollama.py, generates the catalogue with
+tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py and never commits either.
 The developer app runs the Python and the shared data of this clone, so its
 owned Ollama install found no catalogue and refused with
 OLLAMA_MANAGED_CATALOGUE_MISSING. Copying the catalogue of a published release
@@ -57,8 +57,8 @@ CHANNELS = SHARED + "/updater/data/channels.json"
 IDENTIFIERS = SHARED + "/core/text/data/identifiers.json"
 POLICY_SOURCE = SHARED + "/ai/adapters/python/managed_ollama_runtime.py"
 OUTPUT = SHARED + "/ai/data/managed_ollama_release.json"
-PRODUCER = "tools/build/build-macos-managed-ollama.py"
-GENERATOR = "tools/build/stage-macos-managed-ollama-catalogue.py"
+PRODUCER = "tools/build/macos/managed-ollama/build-macos-managed-ollama.py"
+GENERATOR = "tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py"
 CATALOGUE = "managed_ollama_release.json"
 HOSTS = {"arm64": "macos-arm64", "x86_64": "macos-amd64"}
 # The Go settings that would let a toolchain or module download skip the Go

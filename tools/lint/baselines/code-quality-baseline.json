@@ -12953,83 +12953,83 @@
 		"tools/bench/linux-input-dispatch.lua": {
 			"duplicate_block": 1
 		},
-		"tools/build/bench-hotstring.cjs": {
+		"tools/build/generators/bench-hotstring.cjs": {
 			"long_function": 1
 		},
-		"tools/build/build-dictionaries.cjs": {
+		"tools/build/generators/build-dictionaries.cjs": {
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"tools/build/build-features-manifest.js": {
+		"tools/build/generators/build-features-manifest.js": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_file": 5,
 			"long_function": 1
 		},
-		"tools/build/build-layouts-index.cjs": {
+		"tools/build/generators/build-layouts-index.cjs": {
 			"complex_function": 4,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"tools/build/build-menu-manifest.js": {
+		"tools/build/generators/build-menu-manifest.js": {
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"tools/build/check-appimage-update.cjs": {
+		"tools/build/linux/appimage/check-appimage-update.cjs": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/build/check-elf-needed-closure.cjs": {
+		"tools/build/linux/check-elf-needed-closure.cjs": {
 			"complex_function": 2
 		},
-		"tools/build/generators.cjs": {
+		"tools/build/generators/generators.cjs": {
 			"long_file": 3
 		},
-		"tools/build/import-corpus-texts.cjs": {
+		"tools/build/imports/import-corpus-texts.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
-		"tools/build/import-count-tables.cjs": {
+		"tools/build/imports/import-count-tables.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_file": 4
 		},
-		"tools/build/import-genkey-layouts.cjs": {
+		"tools/build/imports/import-genkey-layouts.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/build/import-kalamine-layouts.cjs": {
+		"tools/build/imports/import-kalamine-layouts.cjs": {
 			"complex_function": 1,
 			"long_file": 4
 		},
-		"tools/build/import-kla-layouts.cjs": {
+		"tools/build/imports/import-kla-layouts.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"tools/build/import-xkb-layouts.cjs": {
+		"tools/build/imports/import-xkb-layouts.cjs": {
 			"complex_function": 2,
 			"long_file": 2
 		},
-		"tools/build/macos-release-archives.cjs": {
+		"tools/build/macos/release/macos-release-archives.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/build/macos-release-publication.cjs": {
+		"tools/build/macos/release/macos-release-publication.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/build/pin-ollama-release.cjs": {
+		"tools/build/macos/managed-ollama/pin-ollama-release.cjs": {
 			"complex_function": 1
 		},
-		"tools/build/publish-linux-rpm.cjs": {
+		"tools/build/linux/publish-linux-rpm.cjs": {
 			"complex_function": 1
 		},
-		"tools/build/publish-verified-release.cjs": {
+		"tools/build/release/publish-verified-release.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/build/tag-hotstring-conflicts.cjs": {
+		"tools/build/generators/tag-hotstring-conflicts.cjs": {
 			"complex_function": 1
 		},
 		"tools/ci/scope/change-impact.cjs": {

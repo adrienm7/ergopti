@@ -29,7 +29,7 @@
  * 5. The tag families the release workflow publishes each belong to exactly one
  *    channel, and that channel's github_prerelease flag is the one CI sets. The
  *    workflow stamps the channel the registry gives the tag
- *    (tools/build/release-channel.cjs), never one derived from that flag, and
+ *    (tools/build/release/release-channel.cjs), never one derived from that flag, and
  *    each channel's appcast carries the name the workflow publishes.
  * 6. Ratchet: the sources that decide or display channels never quote a
  *    channel id or alias in code; they read the registry.
@@ -55,7 +55,7 @@ const DEV_SERIES_PATH = path.join(
 	ROOT,
 	require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh')
 );
-const RELEASE_CHANNEL_TOOL = path.join(ROOT, 'tools', 'build', 'release-channel.cjs');
+const RELEASE_CHANNEL_TOOL = path.join(ROOT, 'tools', 'build', 'release/release-channel.cjs');
 // The one expression every release step reads the published channel from.
 const pipeline = require('./ci-pipeline.cjs');
 const CALLER_CHANNEL_OUTPUT = '${{ needs.validate.outputs.channel }}';
@@ -429,7 +429,7 @@ function checkWorkflowFamilies(channels) {
 
 /**
  * The release workflow names the channel of the release it publishes through
- * the registry: validate asks tools/build/release-channel.cjs which
+ * the registry: validate asks tools/build/release/release-channel.cjs which
  * channel owns the new tag, and every stamp (the Windows bundle, the macOS
  * bundle, its appcast and the feed branch) reads that one output. The workflow
  * used to turn GitHub's prerelease flag into "dev" or "main" in five places, so
@@ -444,7 +444,7 @@ function checkWorkflowChannelSource() {
 		'validate must publish its channel'
 	);
 	expect(
-		meta.includes('channel="$(node tools/build/release-channel.cjs "$tag")"'),
+		meta.includes('channel="$(node tools/build/release/release-channel.cjs "$tag")"'),
 		'validate must resolve the release tag through the registry'
 	);
 	expect(
@@ -500,7 +500,7 @@ function checkWorkflowChannelSource() {
 function checkReleaseChannelTool(channels) {
 	const run = (args) =>
 		spawnSync(process.execPath, [RELEASE_CHANNEL_TOOL, ...args], { encoding: 'utf8' });
-	expect(fs.existsSync(RELEASE_CHANNEL_TOOL), 'tools/build/release-channel.cjs must exist');
+	expect(fs.existsSync(RELEASE_CHANNEL_TOOL), 'tools/build/release/release-channel.cjs must exist');
 	if (!fs.existsSync(RELEASE_CHANNEL_TOOL)) return;
 	const families = workflowTagFamilies();
 	expect(families.length > 0, 'the release tool check needs the workflow tag families');

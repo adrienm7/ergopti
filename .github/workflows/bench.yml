@@ -92,7 +92,7 @@ jobs:
       - name: Reproduce the tracked DLL
         shell: pwsh
         run: |
-          ./tools/build/build_windows_nav_owner.ps1 -UpdateTracked
+          ./tools/build/windows/build_windows_nav_owner.ps1 -UpdateTracked
           git diff --exit-code --stat
           if ($LASTEXITCODE -ne 0) { throw 'This toolset does not give the tracked bytes.' }
 
@@ -109,7 +109,7 @@ jobs:
           $target.Dispose()
           git apply --index $patch
           if ($LASTEXITCODE -ne 0) { throw 'The patch does not apply.' }
-          ./tools/build/build_windows_nav_owner.ps1 -UpdateTracked
+          ./tools/build/windows/build_windows_nav_owner.ps1 -UpdateTracked
           $built = Join-Path $env:RUNNER_TEMP 'native-dll'
           New-Item -ItemType Directory $built | Out-Null
           git diff --name-only | ForEach-Object { Write-Host $_; Copy-Item $_ $built }
@@ -259,10 +259,10 @@ jobs:
       - name: Build what the archive embeds
         shell: pwsh
         run: |
-          ./tools/build/build_windows_screen_vision.ps1
-          ./tools/build/build_windows_script_assemblies.ps1
+          ./tools/build/windows/build_windows_screen_vision.ps1
+          ./tools/build/windows/build_windows_script_assemblies.ps1
           $bundle = Join-Path $env:RUNNER_TEMP 'static_bundle.zip'
-          python tools/build/build_static_bundle.py --output $bundle
+          python tools/build/release/build_static_bundle.py --output $bundle
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "ERGOPTI_STATIC_BUNDLE=$bundle" >> $env:GITHUB_ENV
 

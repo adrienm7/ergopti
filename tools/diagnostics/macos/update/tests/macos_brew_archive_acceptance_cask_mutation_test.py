@@ -191,7 +191,8 @@ class BundleTests(Temporary):
                         children.calls[0][0],
                         [
                             "/n/node",
-                            "/repo/" + rel("tools.build", "macos-release-archives.cjs"),
+                            "/repo/"
+                            + rel("tools.build", "macos/release/macos-release-archives.cjs"),
                             str(app),
                             str(app.parent / "archives"),
                         ],
@@ -235,7 +236,13 @@ class BundleTests(Temporary):
         first = children.calls[0][0]
         self.assertEqual(
             first[2:],
-            ["/repo/" + rel("tools.build", "homebrew-cask.cjs"), "v3", real, ZIP, str(tap)],
+            [
+                "/repo/" + rel("tools.build", "macos/release/homebrew-cask.cjs"),
+                "v3",
+                real,
+                ZIP,
+                str(tap),
+            ],
         )
         self.assertIn("owner.renderCask(", Path(first[1]).read_text())
         self.assertEqual(

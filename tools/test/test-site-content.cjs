@@ -204,12 +204,12 @@ for (const [rel, text, generator] of [
 	const file = path.join(ROOT, rel);
 	assert.ok(
 		fs.existsSync(file),
-		`${rel} is missing; run node ${repoPaths.rel('tools.codegen', generator)}`
+		`${rel} is missing; run node ${repoPaths.rel('tools.codegen', 'site', generator)}`
 	);
 	assert.equal(
 		fs.readFileSync(file, 'utf8'),
 		text,
-		`${rel} is stale; run node ${repoPaths.rel('tools.codegen', generator)}`
+		`${rel} is stale; run node ${repoPaths.rel('tools.codegen', 'site', generator)}`
 	);
 }
 

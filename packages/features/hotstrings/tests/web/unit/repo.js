@@ -47,7 +47,9 @@ const require = createRequire(path.join(repositoryRoot(), 'package.json'));
 const repoPaths = require('#paths');
 
 /** The generator, as CommonJS. */
-export const generator = require(repoPaths.abs('tools.build', 'gen-hotstrings-web-catalogue.cjs'));
+export const generator = require(
+	repoPaths.abs('tools.build', 'site/gen-hotstrings-web-catalogue.cjs')
+);
 
 /** The projection folder. */
 export const CATALOGUE_DIR = generator.OUT_DIR;

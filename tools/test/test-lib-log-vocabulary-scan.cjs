@@ -23,7 +23,7 @@ const path = require('node:path');
 
 // The mounts of a planted tree, in place of the repository's own.
 let mounts = [];
-const mountModule = require.resolve('../build/build-module-mounts.cjs');
+const mountModule = require.resolve('../build/mounts/build-module-mounts.cjs');
 require(mountModule);
 require.cache[mountModule].exports = {
 	mountFiles: (names, root) => {

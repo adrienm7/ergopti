@@ -70,21 +70,21 @@ runs:
   steps:
     - name: Build and test native navigation event owner
       shell: pwsh
-      run: ./tools/build/build_windows_nav_owner.ps1
+      run: ./tools/build/windows/build_windows_nav_owner.ps1
 
     # The screen vision worker loads this assembly; nothing compiles C# at
     # run time (tools/ci/security/windows-exe-av-surface.json). The AHK suites and the
     # static bundle both need it, and it is not tracked.
     - name: Build the screen vision assembly
       shell: pwsh
-      run: ./tools/build/build_windows_screen_vision.ps1
+      run: ./tools/build/windows/build_windows_screen_vision.ps1
 
     # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
     # Ollama assemblies), built here instead of compiled by Add-Type at run time
     # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
     - name: Build the script assemblies
       shell: pwsh
-      run: ./tools/build/build_windows_script_assemblies.ps1
+      run: ./tools/build/windows/build_windows_script_assemblies.ps1
 
     # The Lua and AutoHotkey ports replay the shared auto-click corpus in their
     # suites; this replays it through the compiled C# matcher the worker
@@ -100,7 +100,7 @@ runs:
     # installer, and its tray row opens this asset's download instead.
     - name: Build the Ergopti keyboard layout DLLs
       shell: pwsh
-      run: ./tools/build/build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/src/windows/build/Ergopti_windows_layout.zip
+      run: ./tools/build/windows/build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/src/windows/build/Ergopti_windows_layout.zip
 
     - name: Install and probe the Ergopti keyboard layout
       shell: pwsh
@@ -113,7 +113,7 @@ runs:
 
     - name: Build and test native full-URL PAC evaluator
       shell: pwsh
-      run: ./tools/build/build_windows_network_pac.ps1 -Publish
+      run: ./tools/build/windows/build_windows_network_pac.ps1 -Publish
 
     # The layout editor window's export step host (windows/shortcuts/native/ergopti_lua_export.c)
     # built from the pinned Lua archive and self-tested; not published into the
@@ -121,7 +121,7 @@ runs:
     # through the same path as the PAC evaluator's.
     - name: Build and self-test the Lua export host
       shell: pwsh
-      run: ./tools/build/build_windows_lua_export.ps1
+      run: ./tools/build/windows/build_windows_lua_export.ps1
 
     - name: Retain the Lua export host and its source identity
       uses: actions/upload-artifact@v4
@@ -149,7 +149,7 @@ runs:
 
     - name: Prove the bundled proxy relay reproduces from its sources
       shell: pwsh
-      run: ./tools/build/build_windows_proxy_relay.ps1 -Verify
+      run: ./tools/build/windows/build_windows_proxy_relay.ps1 -Verify
 
     - name: Install Node dependencies
       run: npm ci
@@ -160,7 +160,7 @@ runs:
       shell: bash
 
     - name: Build static asset bundle
-      run: python tools/build/build_static_bundle.py
+      run: python tools/build/release/build_static_bundle.py
       shell: bash
 
     # The shipped Ergopti pack's suffixes, magic-key replacement, rolls and
@@ -168,13 +168,13 @@ runs:
     # one missing, so the exe would boot without them. The same check as the
     # macOS and Linux builds, on the archive the exe embeds.
     - name: Verify the layout extension hotstring payload
-      run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "apps/ergoptia/src/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
+      run: python tools/build/release/check_layout_extension_payload.py packages/layout/layouts/catalog/common "apps/ergoptia/src/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
       shell: bash
 
     # The exe stores the archive as it is: a better deflate of the same members is
     # 0.8 MB less to download and extracts with the same System32 tar.exe.
     - name: Recompress the static bundle
-      run: python tools/build/recompress_zip.py
+      run: python tools/build/release/recompress_zip.py
       shell: bash
 
     - name: Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL
@@ -542,7 +542,7 @@ runs:
         UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}
       run: |
         set -euo pipefail
-        node tools/build/update-asset-signature.cjs release-sign apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
+        node tools/build/release/update-asset-signature.cjs release-sign apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
 
     - name: Rename the keyboard layout for upload
       shell: bash

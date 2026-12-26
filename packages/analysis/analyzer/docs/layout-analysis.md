@@ -32,12 +32,12 @@ the engine's own `layoutFromComposerSource`.
 The library imports four collections (`sources` in `layout_library.json`):
 Oxeylyzer's, cmini's and genkey's layouts as alphabetic blocks (`keys`, base
 characters of the three letter rows), which the codegen completes with the US
-number row and Shift pairs (`tools/build/import-genkey-layouts.cjs <genkey
+number row and Shift pairs (`tools/build/imports/import-genkey-layouts.cjs <genkey
 checkout>` re-encodes genkey's files through the Studio's `fromGenkey`, and
 lists its generation template, a file with a key off the three rows and each
 duplicate in `not_imported`), and Keyboard Layout Analyzer's built-in layouts as whole
 layouts (`rows`, every key and level its file states), taken as they are.
-`tools/build/import-kla-layouts.cjs <KLA checkout>` re-encodes KLA's files
+`tools/build/imports/import-kla-layouts.cjs <KLA checkout>` re-encodes KLA's files
 through the Studio's own reader (`fromKla`). A file is left out, and listed in
 `not_imported` with its reason, when it has characters on keys the library's
 keyboards have no code for (a modifier key other than the optional keys and
@@ -68,7 +68,7 @@ its ErgoDox outer keys have no code (they count as unsupported). An
 alphabetic block may state its space key (the space on a thumb key); the
 codegen then adds no space bar.
 
-`tools/build/import-kalamine-layouts.cjs <folder of checkouts> [--check]`
+`tools/build/imports/import-kalamine-layouts.cjs <folder of checkouts> [--check]`
 re-encodes the Ergo-L family (the Ergo-L repository's keymaps and the
 earlier versions its history keeps, Erglace, Ergaie and Colemak French
 Touch from their authors' repositories) through the Studio's
@@ -1263,7 +1263,7 @@ Shipped as of 2026-11-14:
   _Effi Briest_ (Fontane) and _Die Verwandlung_ (Kafka), in Spanish _Don
   Quijote_ (Cervantes) and _Marianela_ (Pérez Galdós), in Italian _Le avventure
   di Pinocchio_ (Collodi) and _Ricordi d'infanzia e di scuola_ (De Amicis), all
-  in the public domain. `tools/build/import-corpus-texts.cjs` rebuilds each from
+  in the public domain. `tools/build/imports/import-corpus-texts.cjs` rebuilds each from
   the ebook pinned by SHA-256 in `packages/analysis/corpus/catalog/common/text_sources.json`, with one
   stripping rule (the work between the START and END markers, LF line ends,
   blank edges and a closing « End of Project Gutenberg » line removed,
@@ -1314,7 +1314,7 @@ Shipped as of 2026-11-14:
   the Comparer, the analysis panel and the Optimiser show. Each table is
   0.3 to 0.8 MB of JSON, and its generated `corpus_<id>.js` is loaded only
   when its corpus is chosen.
-  `tools/build/import-count-tables.cjs` rebuilds them from the archives pinned
+  `tools/build/imports/import-count-tables.cjs` rebuilds them from the archives pinned
   by SHA-256 in `packages/analysis/corpus/catalog/common/count_table_sources.json` (a tar.gz is read
   in Node: Git for Windows' tar takes « C:\ » for a remote host), with the
   engine's own counting rules. It first repairs the UTF-8 a crawled page decoded as

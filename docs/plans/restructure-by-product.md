@@ -243,7 +243,7 @@ that the would-be diff touches only the manifest, the moved files, the
 
 A job that proves the principle on every run rather than once:
 
-1. Copy the checkout to a scratch folder (`tools/build/copy-tracked-tree.cjs`
+1. Copy the checkout to a scratch folder (`tools/build/mounts/copy-tracked-tree.cjs`
    already does this) and `git init` it so `git mv` works.
 2. `move-path.cjs --plan` with every root mapped to a throwaway name
    (`src/zz_site_<run id>`, `src/zz_ergoptia_<run id>`, …), `--apply`.
@@ -326,7 +326,7 @@ Options:
 | D. Generated static dir                                | One explicit public map; URLs independent of repository layout; excludes tests | One build step; dev needs a refresh path.                                                                                                                                                |
 
 Recommended: D, with C's dev middleware driven by the same map.
-`tools/build/build-site-static.cjs` assembles `.site-static/` (gitignored)
+`tools/build/site/build-site-static.cjs` assembles `.site-static/` (gitignored)
 from `manifest/paths.json` `public` (URL prefix, source anchor, include and
 exclude globs) and `apps/site/src/web/static/`; `kit.files.assets` points there and
 `kit.files.src` to `apps/site/src/web` (both options exist in SvelteKit 3.1.1).
@@ -945,7 +945,7 @@ macOS from a Linux change.
 **The mechanism.** `manifest/paths.json` lists `mounts`. Each one names a
 `to` folder in the app tree and the package folders (`from`) whose files it
 receives, merged (`src/common/` and `src/web/` land side by side, so the
-relative links stay as they were). `tools/build/build-module-mounts.cjs`
+relative links stay as they were). `tools/build/mounts/build-module-mounts.cjs`
 writes exact bytes and modes, removes any other file from a mount folder,
 and refuses two sources naming one file, a missing source or a source inside
 a mount. A `from` that is one file is copied to `to` itself and owns only

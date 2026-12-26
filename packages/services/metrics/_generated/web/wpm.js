@@ -3,7 +3,7 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Source: packages/services/metrics/src/web/metrics_wpm.js
-// Run: node tools/build/gen-metrics-web-recorder-timings.cjs
+// Run: node tools/build/site/gen-metrics-web-recorder-timings.cjs
 // ==========================================
 
 // A classic script's top-level var is a global of the page (and of a vm context).

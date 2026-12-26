@@ -19,9 +19,9 @@ import sys
 import tempfile
 import types
 
-LEGACY_SHA = "3dd868b443ddf28506b9668e6c472c2fc3234bb188600b4fe001ae268867dac7"
-BUNDLE_BUILDER = "tools/build/build_static_bundle.py"
-BUNDLE_MANIFEST = "tools/build/windows_bundle_manifest.json"
+LEGACY_SHA = "8ae31c1de1ac6d0cea27534363c6cc3d9e602e115d7b8f4aac0b695bedecb85a"
+BUNDLE_BUILDER = "tools/build/release/build_static_bundle.py"
+BUNDLE_MANIFEST = "tools/build/windows/windows_bundle_manifest.json"
 WIN = "apps/ergoptia/src/windows/"
 SHARED = "apps/ergoptia/src/_shared/"
 # The actual -Publish owner overwrites precisely these paths before the cohorts.
@@ -46,12 +46,12 @@ BUILD_INPUTS = {
     "package-lock.json",
     BUNDLE_BUILDER,
     BUNDLE_MANIFEST,
-    "tools/build/build-features-manifest.js",
+    "tools/build/generators/build-features-manifest.js",
     "tools/lib/paths.cjs",
     "tools/lib/features/configuration-scopes.cjs",
-    "tools/build/build_windows_nav_owner.ps1",
-    "tools/build/build_windows_network_pac.ps1",
-    "tools/build/prepare_network_pac_sources.py",
+    "tools/build/windows/build_windows_nav_owner.ps1",
+    "tools/build/windows/build_windows_network_pac.ps1",
+    "tools/build/release/prepare_network_pac_sources.py",
     SHARED + "core/network/data/linux_native_runtime.json",
     SHARED + "core/network/data/pac_helpers.js",
 }

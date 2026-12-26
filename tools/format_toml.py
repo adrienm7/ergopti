@@ -540,7 +540,7 @@ _HS_CONFLICTS_TAIL = re.compile(r',\s*conflicts = \[("[a-z]{2}"(?:, "[a-z]{2}")*
 def _hs_check_conflicts(parsed: dict) -> None:
     """Refuse a `conflicts` tag outside its canonical spelling.
 
-    tools/build/tag-hotstring-conflicts.cjs owns the tag: the last member of the
+    tools/build/generators/tag-hotstring-conflicts.cjs owns the tag: the last member of the
     entry, codes sorted and unique. Every loader reads it in any position, but a
     second spelling would make the tagger's --check gate and this formatter
     disagree about the same line, so the formatter refuses it instead of
@@ -555,7 +555,7 @@ def _hs_check_conflicts(parsed: dict) -> None:
             if not tail or codes != sorted(set(codes)):
                 raise ValueError(
                     f'[[{section}]] "{trigger}": conflicts must be the last member, sorted'
-                    " (run node tools/build/tag-hotstring-conflicts.cjs)"
+                    " (run node tools/build/generators/tag-hotstring-conflicts.cjs)"
                 )
 
 

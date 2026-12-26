@@ -5,7 +5,7 @@
  * MODULE: Linux AppImage Container PATH Test
  * DESCRIPTION:
  * The AppImage is built in the oldest supported LTS container
- * (tools/build/appimage-oldest-lts.sh), and stage-linux-network-runtime.py
+ * (tools/build/linux/appimage/appimage-oldest-lts.sh), and stage-linux-network-runtime.py
  * takes the owned programs (luajit, curl, sqlite3, openssl, zstd) from that
  * container's PATH. The build used to mount the runner's whole node prefix,
  * /usr/local on a GitHub runner, and front its bin/ on that PATH: the runner's
@@ -24,7 +24,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 
-const SCRIPT = path.join(REPO_ROOT, 'tools', 'build', 'appimage-oldest-lts.sh');
+const SCRIPT = path.join(REPO_ROOT, 'tools', 'build', 'linux/appimage/appimage-oldest-lts.sh');
 
 /** The section of a script between two markers, both required. */
 function section(text, start, end) {

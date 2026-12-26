@@ -371,7 +371,7 @@ function edited(source, statement, into) {
 	for (const source of [null, 'const = 1', '']) assert.equal(startup.generatorHook(source), false);
 	const dropped = [
 		...generator.matchAll(
-			/^(?:import .*from '(?:smol-toml|fs|\.\.\/lib\/(?:paths|menu\/codegen-startup-tray)\.cjs)'|const (?:MANIFEST_PATH|MENU_SOURCE_PATH|OUT_PATH) =.*|build\(\)|\t(?:projectChoices|validate(?:GreyedRows|ChildTemplates|ProviderStatus)|writeFileSync|console\.log)\(.*);$/gm
+			/^(?:import .*from '(?:smol-toml|fs|(?:\.\.\/)+lib\/(?:paths|menu\/codegen-startup-tray)\.cjs)'|const (?:MANIFEST_PATH|MENU_SOURCE_PATH|OUT_PATH) =.*|build\(\)|\t(?:projectChoices|validate(?:GreyedRows|ChildTemplates|ProviderStatus)|writeFileSync|console\.log)\(.*);$/gm
 		)
 	];
 	assert.ok(dropped.length >= 14, String(dropped.length));

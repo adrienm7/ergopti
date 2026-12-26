@@ -75,18 +75,21 @@ export function loadBuilder({
 			fs,
 			path: path.posix,
 			url,
-			'../lib/paths.cjs': { shared: (...parts) => ['/shared', ...parts].join('/') },
-			'../lib/features/configuration-scopes.cjs': {
+			'../../lib/paths.cjs': { shared: (...parts) => ['/shared', ...parts].join('/') },
+			'../../lib/features/configuration-scopes.cjs': {
 				normalizeScopes: (scopes) => ({ normalized: scopes })
 			},
-			'../lib/_generated/config_keys.cjs': {
+			'../../lib/_generated/config_keys.cjs': {
 				KEY: {
 					LAYOUT_ERGOPTI_VARIANT: 'layout.ergopti_variant',
 					SHORTCUTS_KEYBOARD: 'shortcuts.keyboard'
 				}
 			},
-			'../lib/features/config-template-projection.cjs': { ...ConfigTemplate, ...template },
-			'../lib/features/feature-family-rule.cjs': { ...familyRule, familyRuleViolations: violations }
+			'../../lib/features/config-template-projection.cjs': { ...ConfigTemplate, ...template },
+			'../../lib/features/feature-family-rule.cjs': {
+				...familyRule,
+				familyRuleViolations: violations
+			}
 		},
 		globals: { console, process: { argv } }
 	});
@@ -94,4 +97,4 @@ export function loadBuilder({
 }
 
 /** The arguments of a direct run of the builder. */
-export const DIRECT_RUN = ['node', `${FAKE_BUILD}/../build/${NAME}`];
+export const DIRECT_RUN = ['node', `${FAKE_BUILD}/../generators/${NAME}`];

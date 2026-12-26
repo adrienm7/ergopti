@@ -11,7 +11,7 @@ The site is the public face of the project at its `CNAME` domain: the layout
 pages, the app's presentation and installation pages, the Lab pages that frame
 the shared UI, the benchmarks and the downloads. It is web-only, so all its
 code sits in `src/web/`. It reads, never owns, the layout sources, the app's
-shared UI, the corpus and the benchmarks: `tools/build/build-site-static.cjs`
+shared UI, the corpus and the benchmarks: `tools/build/site/build-site-static.cjs`
 assembles them into the public tree from the `public` map of
 `manifest/paths.json`, so their URLs survive a folder move.
 

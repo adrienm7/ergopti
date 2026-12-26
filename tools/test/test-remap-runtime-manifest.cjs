@@ -24,13 +24,13 @@
  * 2. All Or Nothing: the runtime fields are either all null (not built yet) or
  *    all present. Nothing else may be null.
  * 3. Cross-Pinned Driver: the VirtualHIDDevice pin must equal the digest the
- *    runtime build tooling (tools/build/remap_runtime_source.py) verifies.
+ *    runtime build tooling (tools/build/remap-runtime/source/remap_runtime_source.py) verifies.
  * 4. Pinned Capture Requirement: the capture verifies the launcher it starts
  *    against `capture.requirement`, which is the designated requirement the
  *    stable self-signed identity gives the launcher (the release build log
  *    prints it). It names the launcher bundle identifier of identifiers.json
  *    and one certificate leaf, and is never null again.
- * 5. The packager that writes the runtime pin (tools/build/remap_runtime_publish.py)
+ * 5. The packager that writes the runtime pin (tools/build/remap-runtime/artifact/remap_runtime_publish.py)
  *    runs its own suite here, so a non-reproducible artifact fails this gate.
  * ==============================================================================
  */
@@ -43,7 +43,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST = path.join(ROOT, 'apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json');
 const VALIDATOR = path.join(ROOT, 'apps/ergoptia/src/macos/keyboard/adapters/runtime/manifest.lua');
-const BUILD_SOURCE = path.join(ROOT, 'tools/build/remap_runtime_source.py');
+const BUILD_SOURCE = path.join(ROOT, 'tools/build/remap-runtime/source/remap_runtime_source.py');
 
 // The fields that exist only after the hosted build has produced and signed the artifact.
 const UNBUILT_RUNTIME = [
@@ -55,8 +55,11 @@ const UNBUILT_RUNTIME = [
 ];
 const UNBUILT = new Set(UNBUILT_RUNTIME);
 const IDENTIFIERS = path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json');
-const PUBLISH_TEST = path.join(ROOT, 'tools/build/remap_runtime_publish_test.py');
-const PUBLISHER = path.join(ROOT, 'tools/build/remap_runtime_publish.py');
+const PUBLISH_TEST = path.join(
+	ROOT,
+	'tools/build/remap-runtime/artifact/tests/remap_runtime_publish_test.py'
+);
+const PUBLISHER = path.join(ROOT, 'tools/build/remap-runtime/artifact/remap_runtime_publish.py');
 
 /**
  * Reads the dotted field paths from the Lua validator.

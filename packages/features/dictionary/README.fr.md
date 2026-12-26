@@ -36,14 +36,14 @@ applications où l’utilisateur ne veut aucune correction.
 
 ## Données
 
-<!-- translates: f87a82f45458 -->
+<!-- translates: 08f4de72c7c2 -->
 
 - `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par
   les trois pilotes.
 - `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.
 - `catalog/common/excluded_apps.json` : les applications où la couche se tait.
 - `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La
-  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et
+  commande `node tools/build/generators/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et
   `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.
 
 ## Tests
@@ -62,9 +62,9 @@ s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: f84a08dd9123 -->
+<!-- translates: d3956a8b2dfc -->
 
 - Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à
-  `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.
+  `tools/build/generators/build-dictionaries.cjs` à la lire, puis reconstruire.
 - Une règle : modifier ensemble `src/common/engine/` et `src/windows/engine/dictionary.ahk`, avec ses cas dans
   `tests/common/unit/dictionary_vectors.json`.

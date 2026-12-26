@@ -87,7 +87,7 @@ function counting() {
 	const sizes = [];
 	const tool = loadTool(TOOL, {
 		stubs: {
-			'../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
+			'../../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				wordListCounts(list, output) {
 					assert.equal(output, 'o');
 					sizes.push(list.split('\n').length);

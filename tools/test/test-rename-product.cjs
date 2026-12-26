@@ -137,7 +137,7 @@ const history = repoPaths.manifest.history.map((glob) => globToRegExp(repoPaths.
 assert(!holders.some((rel) => history.some((re) => re.test(rel))), 'history is not rewritten');
 // A package holder ships through its module mount: the copy is rewritten with
 // it, or the app tree keeps the old name after a rename (rename drill, 2026-12-20).
-const { mountFiles, mountList } = require('../build/build-module-mounts.cjs');
+const { mountFiles, mountList } = require('../build/mounts/build-module-mounts.cjs');
 const mountedHolders = mountFiles(mountList()).filter(({ source }) => holders.includes(source));
 assert(mountedHolders.length > 0, 'some literal holder ships through a module mount');
 for (const { source, mount } of mountedHolders)

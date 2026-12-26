@@ -53,7 +53,7 @@ function findPackages(directory, childEnv = env) {
 }
 try {
 	assert.equal(process.platform, 'linux', 'RPM package staging requires Linux');
-	success(bash(path.join(ROOT, 'tools/build/build-linux-driver.sh')));
+	success(bash(path.join(ROOT, 'tools/build/linux/build-linux-driver.sh')));
 	const bin = path.join(scratch, 'bin');
 	fs.mkdirSync(bin);
 	// These programs model only RPM's native build/query boundary. The actual
@@ -92,7 +92,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
 		PATH: bin + path.delimiter + env.PATH,
 		ERGOPTI_RPM_TEST_DIAGNOSTIC: '1'
 	};
-	const producer = path.join(ROOT, 'tools/build/build-linux-rpm.sh');
+	const producer = path.join(ROOT, 'tools/build/linux/build-linux-rpm.sh');
 	// The genuine runtime is staged and admitted on the oldest supported LTS by
 	// the AppImage stager; the packager only carries that prefix.
 	const producerLog = path.join(scratch, 'native-producers.log');
@@ -171,7 +171,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
 	const staged = success(bash(producer, ['--skip-rpm'], modelEnv));
 	assert.deepEqual(
 		fs.readFileSync(path.join(BUILD, 'rpm/publish-linux-rpm.cjs')),
-		fs.readFileSync(path.join(ROOT, 'tools/build/publish-linux-rpm.cjs')),
+		fs.readFileSync(path.join(ROOT, 'tools/build/linux/publish-linux-rpm.cjs')),
 		'prepared manual builds must carry the canonical publisher bytes'
 	);
 	const command = staged.stdout.match(/^  (rpmbuild .+)$/m)?.[1];
@@ -195,7 +195,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
 
 	// Import after the behavioral producer regression: the old implementation
 	// fails by choosing debug output, rather than merely lacking this new module.
-	const { publishRpmPackage } = require('../build/publish-linux-rpm.cjs');
+	const { publishRpmPackage } = require('../build/linux/publish-linux-rpm.cjs');
 	let cases = 0;
 	function fixture(label, records) {
 		const base = path.join(scratch, label);

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The shipped PowerShell workers load C# assemblies built at build time
  * (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json, built
- * by tools/build/build_windows_script_assemblies.ps1). A test that runs a
+ * by tools/build/windows/build_windows_script_assemblies.ps1). A test that runs a
  * worker from a copied folder copies the worker's assemblies with it, and a
  * test that needs a test double inside that C# builds the double from a
  * patched copy of the source into its own folder, never into the checkout.
@@ -64,7 +64,9 @@ function copyAssemblies(names, directory) {
 	for (const name of names) {
 		const built = path.join(ROOT, entry(name).output);
 		if (!fs.existsSync(built))
-			throw new Error(`${built} is not built: run tools/build/build_windows_script_assemblies.ps1`);
+			throw new Error(
+				`${built} is not built: run tools/build/windows/build_windows_script_assemblies.ps1`
+			);
 		fs.copyFileSync(built, path.join(directory, name));
 	}
 }

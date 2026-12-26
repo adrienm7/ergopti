@@ -7,7 +7,7 @@
 // Source: apps/ergoptia/src/_shared/settings/data/value_schema/value_schema.json
 // Source: apps/ergoptia/src/_shared/keyboard/engine/caps_word_auto_off.lua
 // Source: packages/features/hotstrings/catalog/common/magic_key.json
-// Run: node tools/build/gen-keyboard-web-rules.cjs
+// Run: node tools/build/site/gen-keyboard-web-rules.cjs
 // ==========================================
 
 // The hotstring delimiter catalogue in menu order ({ separator: true } between

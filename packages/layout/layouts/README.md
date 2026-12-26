@@ -161,7 +161,7 @@ released before the move: the maintainer dropped the earlier paths' mirrors on
   each Ergopti version exported for Keyboard Layout Analyzer, served by the site
   under `/layouts/`.
 - `catalog/platforms/macos/bundles/`: the released macOS keyboard-layout
-  bundles (written by `tools/build/generate_macos_keylayouts.py`, one
+  bundles (written by `tools/build/generators/generate_macos_keylayouts.py`, one
   `Ergopti_vX.Y.Z.bundle` per version, zipped in `zipped_bundles/`). The macOS
   build packages the newest one, and the Linux XKB generator converts them.
 - `catalog/platforms/macos/archive/`: the frozen .keylayout files of older
@@ -183,7 +183,7 @@ through entries of the public map of `manifest/paths.json`.
 - `_generated/web/emulation_data.js`: the macOS keycode table, the physical-key
   rows, the `[layout]` defaults and the catalogue the web adapter reads. It is
   generated from `_shared/layouts/data/`, the features manifest and
-  `catalog/common/index.json` by `node tools/build/gen-layouts-web-emulation-data.cjs`
+  `catalog/common/index.json` by `node tools/build/site/gen-layouts-web-emulation-data.cjs`
   (`npm run gen`). Do not edit it.
 
 ## What the browser cannot run
@@ -229,7 +229,7 @@ anything installed for a given platform.
 - How to add a layout whose licence refuses commercial use: the same, with
   `distribution = "download"` in its `meta.toml`. The app then lists it and downloads it on request, its
   author and licence shown first; no installer holds it, nor does this package. Such a layout ships
-  its `LICENSE` and `NOTICE`, and `tools/build/check_layout_extension_payload.py` refuses a built app that has it.
+  its `LICENSE` and `NOTICE`, and `tools/build/release/check_layout_extension_payload.py` refuses a built app that has it.
 - How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,
   then rebuild the `.keylayout` with `node tools/layout-source.cjs`.
 - How to publish a KLA export: add the JSON file to

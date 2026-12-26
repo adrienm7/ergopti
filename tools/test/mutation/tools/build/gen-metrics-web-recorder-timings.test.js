@@ -44,7 +44,7 @@ const TEXT = [
 	'// ==========================================',
 	'// AUTO-GENERATED — do not edit manually',
 	'// Source: shared/core/timing/data/constants.toml [keystats]',
-	`// Run: node tools.build/${NAME}`,
+	`// Run: node tools.build/site/${NAME}`,
 	'// ==========================================',
 	'',
 	'// The typing timings the web recorder shares with the drivers, in milliseconds.',
@@ -65,7 +65,7 @@ const WPM_TEXT = [
 	'// ==========================================',
 	'// AUTO-GENERATED — do not edit manually',
 	'// Source: metrics/src/web/metrics_wpm.js',
-	`// Run: node tools.build/${NAME}`,
+	`// Run: node tools.build/site/${NAME}`,
 	'// ==========================================',
 	'',
 	WPM_CODE.trim(),
@@ -82,7 +82,7 @@ function generator({ wpm = `/**\n * Notes.\n */\n${WPM_CODE}\n`, ...options } = 
 	const fs = fakeFs({ [SOURCE]: toml(VALUES), [WPM_SOURCE]: wpm });
 	const loaded = load(NAME, {
 		...options,
-		modules: { fs, '../lib/repo-paths.cjs': fakeRepoPaths, '../lib/paths.cjs': fakePaths }
+		modules: { fs, '../../lib/repo-paths.cjs': fakeRepoPaths, '../../lib/paths.cjs': fakePaths }
 	});
 	return { ...loaded, fs, api: loaded.exports };
 }

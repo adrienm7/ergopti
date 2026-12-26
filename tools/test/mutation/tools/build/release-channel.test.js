@@ -59,14 +59,14 @@ test('an unowned tag fails on stderr only', (t) => {
 });
 
 test('a wrong argument count or an empty tag prints the usage', (t) => {
-	const usage = `usage: node ${repoPaths.rel('tools.build', 'release-channel.cjs')} <tag>\n`;
+	const usage = `usage: node ${repoPaths.rel('tools.build', 'release/release-channel.cjs')} <tag>\n`;
 	for (const args of [[], [''], ['v1.0.0', 'v1.0.1']])
 		assert.deepEqual(run(t, args), { status: 1, stdout: '', stderr: usage });
 	for (const args of [['feeds'], ['feeds', '']])
 		assert.deepEqual(run(t, args), {
 			status: 1,
 			stdout: '',
-			stderr: `usage: node ${repoPaths.rel('tools.build', 'release-channel.cjs')} feeds <tag> [<listed tag>...]\n`
+			stderr: `usage: node ${repoPaths.rel('tools.build', 'release/release-channel.cjs')} feeds <tag> [<listed tag>...]\n`
 		});
 });
 

@@ -88,7 +88,7 @@ HS_EntryPattern(CapturedKeys) {
 		; The other results of a template entry and how one is taken (results.ahk).
 		. '|alternatives\s*=\s*\[\s*(?:"' . StrBody . '"\s*(?:,\s*"' . StrBody . '"\s*)*,?\s*)?\]|pick\s*=\s*"' . StrBody . '"'
 		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false)'
-		; A bundled entry's language tag (tools/build/tag-hotstring-conflicts.cjs),
+		; A bundled entry's language tag (tools/build/generators/tag-hotstring-conflicts.cjs),
 		; read by HS_EntryLineConflicts.
 		. '|conflicts\s*=\s*\[\s*(?:"[a-z]{2}"\s*(?:,\s*"[a-z]{2}"\s*)*)?\])'
 	Skip := '\{\s*(?:' . Member . '\s*,\s*)*?'

@@ -34,8 +34,8 @@ const { OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 
 const { execFileSync } = require('node:child_process');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
-const { GENERATORS } = require('../build/generators.cjs');
-const { mountList, mountFiles, writeMounts } = require('../build/build-module-mounts.cjs');
+const { GENERATORS } = require('../build/generators/generators.cjs');
+const { mountList, mountFiles, writeMounts } = require('../build/mounts/build-module-mounts.cjs');
 const CODEGEN = repoPaths.rel('tools.codegen', 'repository/codegen-repo-paths.cjs');
 const APP_DIRS_CODEGEN = repoPaths.rel('tools.codegen', 'app/codegen-app-dirs.cjs');
 const SKILLS_SYNC = repoPaths.rel('tools', 'agents', 'sync-skills.cjs');

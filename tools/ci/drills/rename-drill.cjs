@@ -54,7 +54,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { scannedFiles, readText } = require('../../lib/quality/literal-ratchet.cjs');
 const { makeCounter } = require('../../test/test-repo-path-literals.cjs');
-const { allOutputs } = require('../../build/generators.cjs');
+const { allOutputs } = require('../../build/generators/generators.cjs');
 
 /** The Node gates run in the moved copy: fast, and each reads the manifest. */
 const FAST_SUBSET = [
@@ -90,10 +90,14 @@ function driverId(os) {
  */
 const PLATFORM_GATES = {
 	windows: [
-		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_nav_owner.ps1']],
-		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_screen_vision.ps1']],
-		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_script_assemblies.ps1']],
-		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_network_pac.ps1', '-Publish']],
+		['tools.build', 'pwsh', ['-NoProfile', '-File', 'windows/build_windows_nav_owner.ps1']],
+		['tools.build', 'pwsh', ['-NoProfile', '-File', 'windows/build_windows_screen_vision.ps1']],
+		['tools.build', 'pwsh', ['-NoProfile', '-File', 'windows/build_windows_script_assemblies.ps1']],
+		[
+			'tools.build',
+			'pwsh',
+			['-NoProfile', '-File', 'windows/build_windows_network_pac.ps1', '-Publish']
+		],
 		// Every #Include resolves and every test registers, then the source-scanning group runs.
 		[driverId('windows'), '{ahk}', ['/ErrorStdOut', 'tests/run_all.ahk', '--dry-run']],
 		[driverId('windows'), '{ahk}', ['/ErrorStdOut', 'tests/run_all.ahk', '--module=meta']]

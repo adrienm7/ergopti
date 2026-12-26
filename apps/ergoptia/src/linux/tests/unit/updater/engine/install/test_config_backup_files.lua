@@ -729,14 +729,15 @@ helpers.describe("installer-native-exit-receipt", function()
 			-- collaborators replaced; the real tar and admission owner remain.
 			local scripts = root .. "/scripts"
 			assert(uv.fs_mkdir(scripts, 448))
+			assert(uv.fs_mkdir(root .. "/release", 448))
 			helpers.assert_true(Shell.run("mkdir -p -- " .. Shell.quote(root .. "/AppDir/usr/lib/ergopti")))
 			Fixture.write(root .. "/AppDir/usr/lib/ergopti/network-runtime-env.sh", "runtime fixture\n")
-			Fixture.write(scripts .. "/write_build_stamp.sh", "#!/bin/bash\nexit 0\n")
+			Fixture.write(root .. "/release/write_build_stamp.sh", "#!/bin/bash\nexit 0\n")
 			Fixture.write(scripts .. "/add-linux-legacy-update-probes.sh", "#!/bin/bash\nexit 0\n")
 			Fixture.write(scripts .. "/stage-linux-private-runtime.sh", "#!/bin/bash\nmkdir -p -- \"$2\"\n")
 			-- The names are at stake, not the size: « fast » needs gzip alone, where a
 			-- release also needs libdeflate, which no test machine has to have.
-			local builder = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "build-linux-bundle-archive.sh")
+			local builder = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "linux/build-linux-bundle-archive.sh")
 			assert(uv.fs_copyfile(builder, scripts .. "/builder.sh"))
 			helpers.assert_true(Shell.run("ERGOPTI_PACKAGE_COMPRESSION=fast ERGOPTI_LINUX_BUILD_DIR=" .. Shell.quote(root) .. " bash " .. Shell.quote(scripts .. "/builder.sh") .. " bundle.tar.gz >/dev/null"))
 			local accepted, reason = Installer.DEFAULT_OPS.validate_archive(archive)

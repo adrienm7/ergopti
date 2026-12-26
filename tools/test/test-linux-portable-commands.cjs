@@ -184,8 +184,8 @@ const MATRIX_JSON = '.github/linux-install-matrix.json';
 const DISTRO_PREP = 'tools/test/prepare-linux-distro-unit.sh';
 const CI_LINUX = '.github/workflows/ci-linux.yml';
 const INSTALLER = `${LINUX_DIR}/install.sh`;
-const DEB_RECIPE = 'tools/build/build-linux-deb.sh';
-const RPM_RECIPE = 'tools/build/build-linux-rpm.sh';
+const DEB_RECIPE = 'tools/build/linux/build-linux-deb.sh';
+const RPM_RECIPE = 'tools/build/linux/build-linux-rpm.sh';
 const DISTRO_RUNNER = 'tools/test/run-linux-distro-unit.sh';
 
 // Where a program may be launched. "driver" is a user's machine (the driver, the

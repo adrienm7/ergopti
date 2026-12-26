@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; « Je tape aussi en » and « Ne plus jamais corriger ce mot » (maintainer
 ; decisions of 2026-12-04). A bundled entry carries `conflicts = ["en", …]`,
-; the languages in which a word fires it (tools/build/tag-hotstring-conflicts.cjs).
+; the languages in which a word fires it (tools/build/generators/tag-hotstring-conflicts.cjs).
 ; The user lists the languages they also type (hotstrings.typed_languages),
 ; globally and per executable (hotstrings.typed_languages_apps), and an entry
 ; whose tag meets the list in force never fires nor previews, unless the words

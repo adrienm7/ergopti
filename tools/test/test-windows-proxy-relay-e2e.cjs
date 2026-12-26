@@ -456,7 +456,7 @@ async function main() {
 	else {
 		if (!fs.existsSync(relayPath))
 			missing.push(
-				`${RELAY_NAME} is not bundled: run tools/build/build_windows_proxy_relay.ps1 -Publish`
+				`${RELAY_NAME} is not bundled: run tools/build/windows/build_windows_proxy_relay.ps1 -Publish`
 			);
 		if (!findGo())
 			missing.push(

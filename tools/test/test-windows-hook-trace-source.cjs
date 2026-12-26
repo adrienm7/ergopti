@@ -477,7 +477,7 @@ const source = {
 	ownedTest: read(NATIVE + 'terminal_capture_owned_test.c'),
 	adapter: read('apps/ergoptia/src/windows/ai/adapters/nav_event_owner.ahk'),
 	custodyAdapter: read('apps/ergoptia/src/windows/core/ui/adapters/terminal_output_custody.ahk'),
-	builder: read('tools/build/build_windows_nav_owner.ps1'),
+	builder: read('tools/build/windows/build_windows_nav_owner.ps1'),
 	runner: read('tools/test/run-nav-event-owner-portable.cjs'),
 	harness: read('apps/ergoptia/src/windows/tests/hardware/group7_hook_trace.ahk'),
 	supervisor: read('tools/diagnostics/windows/run-windows-group7-trace.ps1')

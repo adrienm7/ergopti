@@ -88,7 +88,7 @@ guest 'apt-get update -qq'
 
 # Only what the installer and the scenarios read from a checkout.
 tar -C "${REPO_ROOT}" -czf src.tgz apps/ergoptia/src/linux apps/ergoptia/src/_shared \
-	packages/layout/layouts/catalog/common package.json tools/build/build-linux-native-output.sh tools/control
+	packages/layout/layouts/catalog/common package.json tools/build/linux/build-linux-native-output.sh tools/control
 scp "${SSH_OPTS[@]}" -P "${SSH_PORT}" src.tgz root@127.0.0.1:/root/src.tgz
 guest 'rm -rf /src && mkdir /src && tar -xzf /root/src.tgz -C /src'
 

@@ -102,7 +102,7 @@ class Bindings(unittest.TestCase):
         self.assertEqual(
             arguments[3:],
             [
-                str(root / rel("tools.build", "macos-release-archives.cjs")),
+                str(root / rel("tools.build", "macos/release/macos-release-archives.cjs")),
                 str(root / rel("ergoptia.shared", "updater/data/defaults.json")),
             ],
         )

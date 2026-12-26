@@ -71,7 +71,7 @@ source "${SRC_DRIVER}/install/messages.sh"
 
 # A release tarball carries the private runtime prefix every package runs
 # (linux/runtime: LuaJIT, luv, luafilesystem, luaposix, curl, sqlite3, openssl,
-# zstd; tools/build/build-linux-bundle-archive.sh). Its environment puts those
+# zstd; tools/build/linux/build-linux-bundle-archive.sh). Its environment puts those
 # first for every probe below, so none of them is installed from the host, and
 # the copy of the driver tree installs the runtime with it. A checkout has
 # none and keeps the host packages (a source install, logged by the daemon).
@@ -1230,7 +1230,7 @@ NATIVE_OUTPUT_STAGE=""
 NATIVE_OUTPUT_SOURCE="${SRC_DRIVER}/bin/libergopti_archive_publication.so"
 IFS= read -r -d '' NATIVE_OUTPUT_REPO < <(CDPATH= cd -Pe -- "${SRC_DRIVER}/../../../.." && printf '%s\0' "$PWD")
 if [ "$SRC_DRIVER" = "${NATIVE_OUTPUT_REPO}/apps/ergoptia/src/linux" ]; then
-	NATIVE_OUTPUT_BUILD="${NATIVE_OUTPUT_REPO}/tools/build/build-linux-native-output.sh"
+	NATIVE_OUTPUT_BUILD="${NATIVE_OUTPUT_REPO}/tools/build/linux/build-linux-native-output.sh"
 	[ -f "$NATIVE_OUTPUT_BUILD" ] && [ ! -L "$NATIVE_OUTPUT_BUILD" ] || {
 		ergopti_msg install.native_helper_unavailable >&2
 		exit 1
@@ -1374,10 +1374,10 @@ done
 # A git checkout carries no build stamp, so the installed daemon reported its
 # commit as unknown in every diagnostic. Its copy is stamped with the commit of
 # the checkout it was installed from, marked as a checkout copy so it stays a
-# local version (tools/build/write_build_stamp.sh write-checkout); the receipt
+# local version (tools/build/release/write_build_stamp.sh write-checkout); the receipt
 # owns that file like the payload. A release bundle ships its own stamp.
 CHECKOUT_ROOT="$(cd -- "${DRIVERS_ROOT}/../../.." && pwd -P)"
-CHECKOUT_STAMP_WRITER="${CHECKOUT_ROOT}/tools/build/write_build_stamp.sh"
+CHECKOUT_STAMP_WRITER="${CHECKOUT_ROOT}/tools/build/release/write_build_stamp.sh"
 if [ -f "$CHECKOUT_STAMP_WRITER" ] \
 	&& [ "$(git -C "$CHECKOUT_ROOT" rev-parse --show-toplevel 2>/dev/null)" = "$CHECKOUT_ROOT" ]; then
 	SOURCE_STAMP="$(bash "$CHECKOUT_STAMP_WRITER" path "$SRC_SHARED")" || exit 1

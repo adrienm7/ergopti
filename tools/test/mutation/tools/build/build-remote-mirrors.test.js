@@ -43,12 +43,12 @@ function mirrors({ manifest = MANIFEST, tracked = [], files = {}, main = false }
 		console,
 		modules: {
 			'node:fs': fs,
-			'../lib/repo-paths.cjs': {
+			'../../lib/repo-paths.cjs': {
 				REPO_ROOT: '/repo',
 				manifest,
 				resolveIds: (given) => given.ids
 			},
-			'../lib/host/git-paths.cjs': {
+			'../../lib/host/git-paths.cjs': {
 				gitPaths: (...args) => {
 					asked.push(args);
 					return tracked;

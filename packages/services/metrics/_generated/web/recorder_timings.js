@@ -3,7 +3,7 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Source: apps/ergoptia/src/_shared/core/timing/data/constants.toml [keystats]
-// Run: node tools/build/gen-metrics-web-recorder-timings.cjs
+// Run: node tools/build/site/gen-metrics-web-recorder-timings.cjs
 // ==========================================
 
 // The typing timings the web recorder shares with the drivers, in milliseconds.

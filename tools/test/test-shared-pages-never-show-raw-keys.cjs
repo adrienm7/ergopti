@@ -367,7 +367,7 @@ if (linuxShow && !/build_app_html\([^)]*catalogue\)/.test(linuxShow))
 	fail('Linux: webview_manager.show() no longer hands build_app_html the locale catalogue');
 
 // The macOS app payload ships what a page needs to be translated
-const payload = require(path.join(ROOT, 'tools', 'build', 'macos-bundle-payload.cjs'));
+const payload = require(path.join(ROOT, 'tools', 'build', 'macos/macos-bundle-payload.cjs'));
 const manifest = payload.loadManifest(ROOT);
 const shipped = new Set(
 	payload.resolvePayload(manifest, payload.trackedFiles(ROOT, manifest)).files.map((f) => f.target)

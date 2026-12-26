@@ -423,7 +423,7 @@ function repository(name, tags) {
 	for (const relative of [
 		PLAN_SCRIPT,
 		SERIES_SCRIPT,
-		repoPaths.rel('tools.build', 'release-channel.cjs'),
+		repoPaths.rel('tools.build', 'release/release-channel.cjs'),
 		// The plan finds the actions folder through the paths manifest.
 		repoPaths.rel('tools.lib', 'repo-paths.cjs'),
 		repoPaths.MANIFEST_REL,

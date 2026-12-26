@@ -96,7 +96,7 @@ download, which rewrites a folder of texts for Ergopti+ shortcuts.
   refuses a file with no entry and an entry with no file.
 - `catalog/common/text_sources.json` and
   `catalog/common/count_table_sources.json`: the SHA-256 pins the importers
-  (`tools/build/import-corpus-texts.cjs`, `tools/build/import-count-tables.cjs`)
+  (`tools/build/imports/import-corpus-texts.cjs`, `tools/build/imports/import-count-tables.cjs`)
   check before they write a text or a count table.
 
 ## Tests
@@ -121,9 +121,9 @@ codegen (`npm run gen`).
   status, then list it in `corpora.json` and run `npm run gen`.
 - A Project Gutenberg or Wikisource text: pin it in
   `catalog/common/text_sources.json` and run
-  `node tools/build/import-corpus-texts.cjs --only <output>`.
+  `node tools/build/imports/import-corpus-texts.cjs --only <output>`.
 - A count table: pin its archive in `catalog/common/count_table_sources.json`,
   with its output in `catalog/languages/<language>/frequency/<source>/`, and
-  run `node tools/build/import-count-tables.cjs`.
+  run `node tools/build/imports/import-count-tables.cjs`.
 - A language: create `catalog/languages/<language>/` and add its name to
   `LANGUAGES` in `src/common/index.js`.

@@ -18,7 +18,7 @@ const python = candidates.find(
 if (!python) throw new Error('Python is required to verify Karabiner package identity');
 const result = spawnSync(
 	python,
-	['-m', 'unittest', 'discover', '-s', 'tools/build', '-p', 'karabiner_*_test.py'],
+	['-m', 'unittest', 'discover', '-s', 'tools/build/macos', '-p', 'karabiner_*_test.py'],
 	{
 		cwd: root,
 		stdio: 'inherit',

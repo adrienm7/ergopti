@@ -19,7 +19,7 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 SOURCE_COMMIT = "2476d5ead197abe04629651028f83d48dc75d2b2"
 SOURCE_FILES = (
-    "tools/build/build-macos-managed-ollama.py",
+    "tools/build/macos/managed-ollama/build-macos-managed-ollama.py",
     "apps/ergoptia/src/_shared/core/network/native/go/native_http/transport.go",
     "apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response.go",
     "apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response_test.go",

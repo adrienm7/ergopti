@@ -391,7 +391,7 @@ input}`, the registries' `source_export_step`, `_shared/layouts/engine/composer/
   `luaExportResult`), and the page builds the same files from that result. The Windows host takes the
   same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/shortcuts/native/ergopti_lua_export.c`
   (only the base, string, table, math and utf8 libraries; its own `require` reads text modules of `_shared` only),
-  built from the pinned lua.org archive (`ergopti_lua_export.pin.json`) by `tools/build/build_windows_lua_export.ps1`
+  built from the pinned lua.org archive (`ergopti_lua_export.pin.json`) by `tools/build/windows/build_windows_lua_export.ps1`
   and committed in `vendor/` with its identity (`ergopti_lua_export.json`). The AutoHotkey host offers `lua_export`
   only when that executable's SHA-256 matches its identity, stages the input in a private file, runs the step for at
   most `source.export_step_timeout_ms` of the layout defaults and answers `luaExportResult`; until the executable is

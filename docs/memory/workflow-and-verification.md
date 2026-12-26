@@ -500,7 +500,7 @@ A page test whose scenarios each open their own page runs them over one browser
 per core with `runScenarios` (`tools/test/lib/browser-scenarios.cjs`); read its
 printed times first, since one scenario that walks every locale alone sets the
 length of the run. Registered generators start through
-`tools/build/run-generator.cjs`, which writes a file only when it changes. An
+`tools/build/generators/run-generator.cjs`, which writes a file only when it changes. An
 identity taken from `PATH` must leave out what Git and npm prepend: the pre-push
 hook sees another `PATH` than the shell that pushed. A CI job that needs the
 history for its commits fetches it with `--filter=blob:none` (104 to 13 s), and

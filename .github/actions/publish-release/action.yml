@@ -97,7 +97,7 @@ runs:
             exit 1
         fi
 
-    # The release's software bill of materials (tools/build/build-sbom.cjs),
+    # The release's software bill of materials (tools/build/release/build-sbom.cjs),
     # built from the committed lockfiles and vendor manifest, so it needs no
     # network. It fails the job before the preflight when it cannot write
     # the file, so no release is published without it.
@@ -106,7 +106,7 @@ runs:
       env:
         VERSION: ${{ inputs.version }}
         SBOM_ASSET: ergoptia-sbom.cdx.json
-      run: node tools/build/build-sbom.cjs --version "$VERSION" --out "release-assets/$SBOM_ASSET"
+      run: node tools/build/release/build-sbom.cjs --version "$VERSION" --out "release-assets/$SBOM_ASSET"
 
     # Before the first side effect. The asset half is the real guard: the
     # release attaches whatever the lanes uploaded, so a lane that skipped a
@@ -205,7 +205,7 @@ runs:
         # PAR-30: once asset_signing.json names the update signing key (or
         # requires signatures), an asset without its detached signature would
         # publish a release the updaters refuse or cannot check.
-        signing=$(node tools/build/update-asset-signature.cjs expects-signatures)
+        signing=$(node tools/build/release/update-asset-signature.cjs expects-signatures)
         if [ "$signing" = "yes" ]; then
             signed=()
             if has windows; then signed+=(Ergoptia.exe.sig ErgoptiPlus.exe.sig); fi
@@ -300,8 +300,8 @@ runs:
         # Only a fresh publication requires the new producer's complete signed
         # set. Historical published releases retain their attached feed.
         if [ "$create_release" = true ] && has macos; then
-            node tools/build/macos-release-publication.cjs validate release-assets
-            python3 tools/build/verify-macos-managed-ollama-publication.py \
+            node tools/build/macos/release/macos-release-publication.cjs validate release-assets
+            python3 tools/build/macos/managed-ollama/verify-macos-managed-ollama-publication.py \
                 --assets release-assets --tag "$TAG" \
                 --version "${TAG#v}" --channel "$CHANNEL"
         fi
@@ -373,7 +373,7 @@ runs:
         # The minimum system stands in the notes from the first second the
         # release is public: an app that checks before the full body is written
         # must not offer it to a computer it does not run on.
-        minimum_system=$(node tools/build/release-minimum-system.cjs line)
+        minimum_system=$(node tools/build/release/release-minimum-system.cjs line)
         flags=("--notes" "$minimum_system"$'\n\n'"${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}")
         case "$PRERELEASE" in
             true) flags+=("--prerelease") ;;
@@ -391,7 +391,7 @@ runs:
 
         node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null
         node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null
-        node tools/build/publish-verified-release.cjs \
+        node tools/build/release/publish-verified-release.cjs \
             "$TAG" "$GITHUB_REPOSITORY" "${assets[@]}"
 
     # Skipped only when the preflight found a newer release of this channel:
@@ -433,7 +433,7 @@ runs:
         while read -r _ ref; do
             if [ -n "$ref" ]; then listed+=("${ref#refs/tags/}"); fi
         done <<< "$refs"
-        resolved=$(node tools/build/release-channel.cjs feeds "$TAG" "${listed[@]}")
+        resolved=$(node tools/build/release/release-channel.cjs feeds "$TAG" "${listed[@]}")
         targets=()
         while read -r target; do
             if [ -n "$target" ]; then targets+=("$target"); fi
@@ -461,7 +461,7 @@ runs:
         # target feed. A feed also keeps the newest earlier item of each lower
         # minimum system, for the Macs the new release no longer runs on.
         for target in "${targets[@]}"; do
-            node tools/build/release-minimum-system.cjs merge "$feed" "$worktree/$target" "$worktree/$target"
+            node tools/build/release/release-minimum-system.cjs merge "$feed" "$worktree/$target" "$worktree/$target"
             git -C "$worktree" add -- "$target"
         done
         if ! git -C "$worktree" diff --cached --quiet; then
@@ -512,17 +512,17 @@ runs:
             exit 0
         fi
         download="$RUNNER_TEMP/homebrew-asset"
-        selected=$(node tools/build/macos-release-publication.cjs download \
+        selected=$(node tools/build/macos/release/macos-release-publication.cjs download \
             "$GITHUB_REPOSITORY" "$TAG" "$download")
         archive=$(node -e 'const value=JSON.parse(process.argv[1]); process.stdout.write(value.name)' "$selected")
         sha=$(node -e 'const value=JSON.parse(process.argv[1]); process.stdout.write(value.sha256)' "$selected")
 
         tap="$RUNNER_TEMP/homebrew-tap"
         git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/${TAP_REPOSITORY}.git" "$tap"
-        cask=$(node tools/build/homebrew-cask.cjs "$TAG" "$sha" "$tap" "$archive")
+        cask=$(node tools/build/macos/release/homebrew-cask.cjs "$TAG" "$sha" "$tap" "$archive")
         # The tokens a product rename replaced move to the current ones on
         # brew upgrade (cask_renames.json, empty output when there is none).
-        renames=$(node tools/build/homebrew-cask.cjs --renames "$tap")
+        renames=$(node tools/build/macos/release/homebrew-cask.cjs --renames "$tap")
         git -C "$tap" config user.name "github-actions[bot]"
         git -C "$tap" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git -C "$tap" add -- "$cask" ${renames:+"$renames"}
@@ -552,8 +552,8 @@ runs:
         # is not yet present in the shallow clone.
         git fetch --tags --quiet
         # The body is public: prove attribution and session links are stripped first.
-        python3 -m unittest discover -s tools/build -p 'build_changelog_test.py'
-        python3 tools/build/build_changelog.py > "$RUNNER_TEMP/changelog.md"
+        python3 -m unittest discover -s tools/build/release -p 'build_changelog_test.py'
+        python3 tools/build/release/build_changelog.py > "$RUNNER_TEMP/changelog.md"
         echo "Changelog written ($(wc -l < "$RUNNER_TEMP/changelog.md") lines)."
 
     - name: Write release body with platform sections
@@ -583,10 +583,10 @@ runs:
             *) echo "::error::fast is '$FAST', expected true or false."; exit 1 ;;
         esac
         body_file="$(mktemp)"
-        cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"
+        cask="$(node tools/build/macos/release/homebrew-cask.cjs --token "$CHANNEL")"
         # Read by the installed apps before they offer this release; its form is
         # fixed (_shared/updater/data/minimum_system.json).
-        minimum_system="$(node tools/build/release-minimum-system.cjs line)"
+        minimum_system="$(node tools/build/release/release-minimum-system.cjs line)"
         # The downloads come first and the changelog last, folded. A "skip to
         # downloads" link could not work: the releases list page truncates long
         # notes (the anchor after the changelog was not there), and from the

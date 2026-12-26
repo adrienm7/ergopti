@@ -23,7 +23,7 @@ const ONE = { script: 'codegen/one.cjs', outputs: ['out/one.lua', 'out/shared.lu
 const TWO = { script: 'build/two.js', note: 'runs last', outputs: ['out/two.js'] };
 const ON_DISK = [
 	`${FAKE_TOOLS}/codegen/one.cjs`,
-	`${FAKE_BUILD}/two.js`,
+	`${FAKE_TOOLS}/build/two.js`,
 	'/repo/out/one.lua',
 	'/repo/out/shared.lua',
 	'/repo/out/two.js'
@@ -155,7 +155,7 @@ test('a failure with one stream missing still shows the other', () => {
 
 test('a declared output nothing produced fails the run once, naming each file', () => {
 	const disk = ON_DISK.filter((target) => !/shared\.lua|two\.js$/.test(target));
-	disk.push(`${FAKE_BUILD}/two.js`);
+	disk.push(`${FAKE_TOOLS}/build/two.js`);
 	const { exits, lines } = runAll({ disk });
 	assert.deepEqual(exits, [1]);
 	assert.deepEqual(lines.slice(2), [
@@ -178,7 +178,7 @@ function launcher(dirname = FAKE_BUILD) {
 		modules: {
 			'node:path': path,
 			'node:child_process': { execFileSync: (...args) => calls.push(args) },
-			'../lib/repo-paths.cjs': { REPO_ROOT: '/repo' }
+			'../../lib/repo-paths.cjs': { REPO_ROOT: '/repo' }
 		},
 		globals: { process: { execPath: '/bin/node', env: { HOME: '/me' } } }
 	});

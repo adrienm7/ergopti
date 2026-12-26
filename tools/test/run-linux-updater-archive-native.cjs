@@ -178,14 +178,14 @@ function executable(name, environment) {
 }
 /** The files a run copies from the checked repository before it trusts any. */
 const OWNER_INPUTS = [
-	'tools/build/stage-linux-network-runtime.py',
+	'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
 	'tools/lib/host/git_bash.py',
 	'tools/test/run-linux-managed-http-phase.py',
 	'tools/__init__.py',
 	'tools/test/prepare-linux-updater-archive-snapshot.py',
 	'tools/lib/host/git-bash.cjs',
 	'package.json',
-	'tools/build/write_build_stamp.sh'
+	'tools/build/release/write_build_stamp.sh'
 ];
 async function run({
 	root = ROOT,
@@ -372,7 +372,7 @@ async function run({
 		const buildEnv = { ...env };
 		// A private source-validation build uses actual admitted repository metadata,
 		// never a fabricated release or handwritten stamp. Explicit CI release input wins.
-		const versionInputs = ['package.json', 'tools/build/write_build_stamp.sh'];
+		const versionInputs = ['package.json', 'tools/build/release/write_build_stamp.sh'];
 		const versionCurrent = () => {
 			for (const relative of versionInputs) {
 				for (const base of [root, ownerRoot, clone]) {
@@ -419,7 +419,7 @@ async function run({
 		versionCurrent();
 		const built = await child(
 			bash,
-			[path.join(clone, 'tools/build/build-linux-driver.sh')],
+			[path.join(clone, 'tools/build/linux/build-linux-driver.sh')],
 			buildEnv,
 			clone,
 			'command',
@@ -454,7 +454,7 @@ async function run({
 					version_source: versionSource,
 					bash_sha256: bashSha,
 					builder_sha256: hash(
-						fs.readFileSync(path.join(clone, 'tools/build/build-linux-driver.sh'))
+						fs.readFileSync(path.join(clone, 'tools/build/linux/build-linux-driver.sh'))
 					),
 					backend_sha256: hash(fs.readFileSync(backend)),
 					payload_inventory_sha256: inventory,

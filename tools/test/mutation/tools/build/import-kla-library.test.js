@@ -269,7 +269,7 @@ test('the command needs a KLA checkout', () => {
 		const { load, table } = setup({ 'standard.demo': kla('a') });
 		assert.equal(
 			load(argv).failure.message,
-			`usage: node ${repoPaths.rel('tools.build', 'import-kla-layouts.cjs')} <checkout of patorjk/keyboard-layout-analyzer>`
+			`usage: node ${repoPaths.rel('tools.build', 'imports/import-kla-layouts.cjs')} <checkout of patorjk/keyboard-layout-analyzer>`
 		);
 		assert.deepEqual(table.writes, []);
 	}

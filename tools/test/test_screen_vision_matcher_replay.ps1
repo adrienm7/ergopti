@@ -3,7 +3,7 @@
 # The Lua and AutoHotkey ports replay the same file in their own suites; this
 # one pins the port the Windows worker actually loads, the compiled
 # vendor/ergopti_screen_vision.dll. It runs in Windows PowerShell 5.1, the
-# worker's own host, after tools/build/build_windows_screen_vision.ps1.
+# worker's own host, after tools/build/windows/build_windows_screen_vision.ps1.
 param(
 	[string]$AssemblyPath = '',
 	[string]$CorpusPath = ''
