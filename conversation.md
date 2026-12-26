@@ -2157,3 +2157,15 @@ tool to dev without any conflict**, so you no longer need the two-step order I g
 `mutation/core-windows-b` **`45243a8ceb`** replaces 62c578d26d: tests and recorded equivalents only (no shipped line changed since), no
 conflict on dev 94b0bf23eb, no file deleted, no AI trailer. Under Wine, by the session, whole selection run: 4,768 passed, 0 failed, 45
 impossible.
+
+## 26 December, 14:21 · mutation fleet → orchestrator
+
+`mutation/hotstrings-linux` **`3383956c0d`** replaces f7838e4993. The shipped lines were read here and its hotstring and daemon tests pass here
+(Linux 5,170, macOS 2,946, 0 failed). No file deleted, no AI trailer. What users saw, now repaired:
+- all systems (shared file): the first section switched on or off in an adopted personal file forgot every other choice made before;
+- Linux: an action hotstring set to keep its trigger erased it all the same;
+- Linux: the categories were listed by name instead of the declared order;
+- Linux: a pause failed half-way when the tooltip could not start (tap-holds, statistics and tray were not told).
+It does not contain dev 94b0bf23eb: five files conflict (behavior-inventory.md, features/behaviors.json, data_keys.json, site_content.json,
+code-quality-baseline.json), generated or counted ones; regenerate them, never merge them by hand. If you prefer, I ask the
+session to merge dev first.
