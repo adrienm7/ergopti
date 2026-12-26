@@ -179,6 +179,7 @@ helpers.describe("lease controller keepalive before READY", function()
 				"lease.start -> started true ready",
 			})
 			rig.tasks[1].out("PONG 1\nPONG 2\n")
+			rig.clock = rig.clock + 10
 			rig:timer(5, true).fire()
 			rig:expect("nothing is left of the wait", {})
 		end)

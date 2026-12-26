@@ -32,6 +32,15 @@ local OWNERS = {
 		retire = function(_, controller) controller.pause() end,
 	},
 	{
+		label = "Lease heartbeat retry timer", delay = 1,
+		arm = function(rig)
+			rig:ready()
+			rig:fire(5)
+			rig.tasks[1].out("PING_FAILED 1\n")
+		end,
+		retire = function(_, controller) controller.stop() end,
+	},
+	{
 		label = "Lease keepalive timer", delay = 5,
 		arm = function(rig, controller)
 			controller.start()
@@ -120,6 +129,20 @@ helpers.describe("lease controller refused cancellation", function()
 			{ "stop", function(controller) controller.stop() end, 4 },
 			{ "stop_exact", function(controller) controller.stop_exact("no token") end, 1 },
 			{ "stop_exact of the live one", function(controller) controller.stop_exact(Rig.TOKENS.A) end, 5 },
+			{ "refused launch", function(controller, rig)
+				controller.stop()
+				rig.tasks[1].out("STOPPED\n")
+				rig.start_answers = { false }
+				controller.start()
+			end, 8 },
+			{ "acknowledged pause", function(controller, rig)
+				controller.pause()
+				rig.tasks[1].out("PAUSED\n")
+			end, 4 },
+			{ "answered ping", function(controller, rig)
+				controller.refresh_liveness()
+				rig.tasks[1].out("PONG 1\n")
+			end, 3 },
 			{ "worker failure", function(_, rig) rig.tasks[1].out("HELLO\n") end, 2 },
 		}) do
 			Rig.run_ready(function(rig, controller)

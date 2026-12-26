@@ -168,3 +168,47 @@ helpers.describe("lease controller status after an end", function()
 		end)
 	end)
 end)
+
+
+
+
+
+helpers.describe("lease controller fence of another generation", function()
+	helpers.it("settles no stop that did not cover the unproven generation", function()
+		Rig.run_ready(function(rig, controller)
+			rig:ready()
+			controller.stop("first", rig:client("first"))
+			rig:ready()
+			rig.tasks[2].out("HELLO\n")
+			rig.timer_faults["after 1s"] = "uncommitted"
+			rig:forget()
+			rig.tasks[3].exit(1, "", "busy")
+			rig:expect("the first stop still waits for its own worker", {
+				"error | B | exit 1 | busy", "after 1s", "cancel 1s", "error | B | invalid handle",
+				"error | B | 1 attempt(s) | fallback-retry-unavailable",
+			})
+			rig.tasks[1].out("STOPPED\n")
+			rig:expect("and hears its own proof", {
+				"cancel 7s", "close 1", "lease.phase -> phase fencing A", "lease.stop -> first true stopped",
+			})
+		end)
+	end)
+
+	helpers.it("believes a last revoker that succeeded inside a start reported as refused", function()
+		Rig.run_ready(function(rig, controller)
+			rig:ready()
+			rig.tasks[1].out("HELLO\n")
+			rig.tasks[2].exit(1, "", "busy")
+			rig:fire(1)
+			rig.tasks[3].exit(1, "", "busy")
+			rig:forget()
+			rig.start_answers = { function() rig.tasks[4].exit(0, "", ""); return false end }
+			rig:fire(1)
+			rig:expect("the proven fence is not reported as exhausted", {
+				"warn | A | HELLO", "spawn 4 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A",
+				"info | A", "lease.phase -> phase failed A", "error | A | retrying",
+			})
+			helpers.assert_eq(controller.token(), B, "a new lease is allowed")
+		end)
+	end)
+end)
