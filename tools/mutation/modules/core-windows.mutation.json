@@ -2169,6 +2169,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if !(Data is Map) || Data.Get(\"schema_version\", 0) != 1 || Data.Get(\"default\", 0) !== \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A declaration without « default » is refused either way: no number is the empty text. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
 			"source": "if !ProxyOverride_IsSealed(Stored)",
 			"original": "!ProxyOverride_IsSealed(Stored)",
 			"replacement": "(false)",
@@ -2194,6 +2201,13 @@
 			"original": "&&",
 			"replacement": "||",
 			"reason": "The encryption gives an envelope or nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value stands for a missing member and only its type is asked for: 0 and 1 are both numbers."
 		},
 		{
 			"file": "{ergoptia.windows}/core/network/adapters/wifi_probe.ahk",
