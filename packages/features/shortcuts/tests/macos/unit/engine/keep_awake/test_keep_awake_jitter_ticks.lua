@@ -62,6 +62,15 @@ helpers.describe("keep-awake jitter ticks", function()
 		end
 	end)
 
+	helpers.it("jitters around the origin recorded at the start, not where the pointer drifted", function()
+		Desk.with({}, function(desk)
+			start(desk)
+			desk.pointer = { x = 502, y = 402 }
+			desk:fire(1)
+			helpers.assert_eq(last_move(desk), { x = 500 - JITTER, y = 400 - JITTER })
+		end)
+	end)
+
 	helpers.it("keeps the pointer inside the screen it is on", function()
 		local screen = frame(100, 200, 50, 40)
 		for _, case in ipairs({

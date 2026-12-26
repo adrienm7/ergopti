@@ -28,6 +28,16 @@ helpers.describe("shortcut eventtap owners", function()
 		end)
 	end)
 
+	helpers.it("ignores a key delivered before the tap is proven live", function()
+		local plan = {}
+		Desk.with({ tap_plans = { plan } }, function(desk)
+			plan.deliver_on_start = desk:event({ keycode = 18 })
+			bind(desk, function() return function() end end)
+			helpers.assert_eq(plan.early_answer, false)
+			helpers.assert_eq(#desk.queue, 0)
+		end)
+	end)
+
 	helpers.it("keeps an unsettled tap silent and reports why it remains", function()
 		for name, plan in pairs({
 			stop_false = { stop_false = true },

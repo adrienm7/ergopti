@@ -84,6 +84,7 @@ helpers.describe("keep-awake session", function()
 				desk.system.stop_awake()
 				helpers.assert_eq(desk.passive, { { kind = "awake", ms = 90000 } }, name)
 				helpers.assert_eq(desk.focus, { { app = "Editor", ms = 90000 } }, name)
+				helpers.assert_eq(desk:log_text("warn"), "", name)
 			end)
 		end
 	end)
@@ -265,6 +266,15 @@ helpers.describe("keep-awake across a driver pause", function()
 			off(desk)
 			helpers.assert_eq(desk.system.resume_awake(), true)
 			helpers.assert_eq(desk.system.is_awake_active(), false, "that pause is spent")
+		end)
+	end)
+
+	helpers.it("settles a pause with nothing on at once, leaving an inert timer for later", function()
+		Desk.with({}, function(desk)
+			on(desk)
+			desk.timers[1].refuse = true
+			helpers.assert_eq(off(desk), false)
+			helpers.assert_eq(desk.system.pause_awake(), true, "nothing was on: nothing to suspend")
 		end)
 	end)
 

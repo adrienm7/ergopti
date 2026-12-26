@@ -29,6 +29,7 @@ local function ends(fields, options)
 		consumed, forwarded = desk.taps[1].callback(desk:event(built))
 		desk:run_deferred()
 		ended = desk.system.is_awake_active() == false
+		assert(desk:log_text("error") == "", desk:log_text("error"))
 		assert(desk.consumer == "shortcuts.keep_awake")
 	end)
 	return ended, consumed, forwarded
@@ -91,6 +92,7 @@ helpers.describe("keep-awake input watcher", function()
 			jitter_other = moved(500 - JITTER, 400 + JITTER),
 			unreadable_position = function(desk) return { type = desk.types.mouseMoved, raise_pos = true } end,
 			bad_position = function(desk) return { type = desk.types.mouseMoved, pos = "elsewhere" } end,
+			numeric_position = function(desk) return { type = desk.types.mouseMoved, pos = 5 } end,
 			no_x = function(desk) return { type = desk.types.mouseMoved, pos = { y = 0 } } end,
 			no_y = function(desk) return { type = desk.types.mouseMoved, pos = { x = 0 } } end,
 			owned = { metadata = { owner = "ergopti" } },
@@ -132,6 +134,7 @@ helpers.describe("keep-awake input watcher", function()
 			helpers.assert_eq(ended, false)
 			helpers.assert_eq(consumed, true)
 			helpers.assert_true(forwarded == case.forwarded)
+			if forwarded then helpers.assert_nil(forwarded._consume_original, "only events are handed on") end
 		end
 	end)
 

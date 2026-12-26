@@ -115,6 +115,7 @@ local function native_tap(desk, types, callback)
 	local tap = { types = types, callback = callback, enabled = false, stops = 0, plan = plan }
 	function tap:start()
 		self.enabled = plan.enabled ~= false
+		if plan.deliver_on_start then plan.early_answer = callback(plan.deliver_on_start) end
 		return self
 	end
 	function tap:stop()
