@@ -69,6 +69,9 @@ global _HsEdWeb_OpenMode := "menu"
 ; The hotstring palette's New (filled) or Edit (by trigger) for the next
 ; opening, as the JSON the page's openIntent reads; "" when none.
 global _HsEdWeb_PendingIntentJs := ""
+; Whether the last save of the page now open is not on the disk: refused, or still
+; waiting behind another writer. The page has already forgotten the draft it came from.
+global _HsEdWeb_SavePending := false
 
 
 
@@ -356,7 +359,8 @@ _HsEdWeb_SessionCall(SessionEpoch, Callback, Params*) {
 }
 
 _HsEdWeb_PushInitData() {
-	global _HsEdWeb_WebView, _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch
+	global _HsEdWeb_WebView, _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, _HsEdWeb_SavePending
+	_HsEdWeb_SavePending := false
 	if !IsSet(_HsEdWeb_WebView) || !IsObject(_HsEdWeb_WebView)
 		return false
 	View := _HsEdWeb_WebView
@@ -459,13 +463,15 @@ _HsEdWeb_DeferredSaveCompleted(OpeningSource, Added, CommitResult) {
 		_HsEdWeb_ReportSaveFailure()
 		return
 	}
+	global _HsEdWeb_SavePending := false
 	try LoggerSuccess("HsEditor",
 		"Deferred personal hotstrings saved and reloaded.")
 	_HsEdWeb_EnableAdded(Added)
 }
 
 _HsEdWeb_Save(Data) {
-	global _HsEdWeb_OpeningSource
+	global _HsEdWeb_OpeningSource, _HsEdWeb_SavePending
+	_HsEdWeb_SavePending := true
 	OpeningSource := _HsEdWeb_OpeningSource
 	if !_PersonalTomlOpeningSessionCurrent(OpeningSource) {
 		_HsEdWeb_ShowSaveFailure()
@@ -500,6 +506,7 @@ _HsEdWeb_Save(Data) {
 	}
 	if !_PersonalTomlOpeningSessionCurrent(OpeningSource)
 		return
+	_HsEdWeb_SavePending := false
 	try LoggerSuccess("HsEditor", "Personal hotstrings saved and reloaded.")
 	_HsEdWeb_EnableAdded(Added)
 }
@@ -621,6 +628,7 @@ _HsEdWeb_StoreReadJs(Path) {
 }
 
 _HsEdWeb_StoreWrite(Data, Path := "") {
+	global _HsEdWeb_SavePending
 	Content := (Data is Map) ? Data.Get("content", "") : ""
 	if !(Content is String) || Content == "" {
 		try LoggerWarn("HsEditor", "A write of the editor's drafts and versions without its text was refused.")
@@ -628,11 +636,57 @@ _HsEdWeb_StoreWrite(Data, Path := "") {
 	}
 	if Path == ""
 		Path := _HsEdWeb_StorePath()
+	Present := FSReadWithStatus(Path)
+	if _HsEdWeb_SavePending && Present["status"] == FS_STATUS_OK
+		Content := _HsEdWeb_KeepDrafts(Present["content"], Content)
 	; Staged beside the file, then moved over it: a crash leaves one whole text.
-	if FSWriteIfUnchanged(Path, Content, FSReadWithStatus(Path))["committed"]
+	if FSWriteIfUnchanged(Path, Content, Present)["committed"]
 		return true
 	try LoggerError("HsEditor", "The editor's drafts and versions could not be written.")
+	; The page has closed its form and lists the draft already.
+	_HsEdWeb_Eval("showAlert(" . _HsEdWeb_JsStr(t("editor.hotstrings.save_error")) . ")")
 	return false
+}
+
+; The drafts file the page asks to write, holding again every draft of the present
+; one that the new text drops. The page forgets a draft as soon as it has sent its
+; save; used while that save is not written, the only copy stays. The shared Lua
+; editor does the same (keep_drafts).
+; @param Current {String} The present drafts file.
+; @param Proposed {String} The text the page sends.
+; @returns {String} Proposed itself when it drops nothing or either is no drafts file.
+_HsEdWeb_KeepDrafts(Current, Proposed) {
+	try {
+		Before := _HsEdWeb_DraftsOf(Current, &_Unused), After := _HsEdWeb_DraftsOf(Proposed, &List)
+	} catch
+		return Proposed
+	Present := Map(), Drafts := "", Restored := false
+	for Draft in After {
+		Present[_HsEdWeb_DraftIdentity(Draft)] := true
+		Drafts .= "," . Draft["text"]
+	}
+	for Draft in Before {
+		if Present.Has(_HsEdWeb_DraftIdentity(Draft))
+			continue
+		Drafts .= "," . Draft["text"], Restored := true
+	}
+	if !Restored
+		return Proposed
+	return SubStr(Proposed, 1, List["start"] - 1) . "[" . SubStr(Drafts, 2) . "]" . SubStr(Proposed, List["start"] + List["length"])
+}
+
+; The drafts of a drafts file, each with its own text; List is where they stand.
+; Throws for a text that is no drafts file.
+_HsEdWeb_DraftsOf(Text, &List) {
+	List := JsonObjectMemberSpans(Text)["drafts"]
+	return JsonArrayElementSpans(List["text"])
+}
+
+; A draft is the same one when it was made at the same time in the same section.
+_HsEdWeb_DraftIdentity(Draft) {
+	Value := Draft["value"]
+	try return Value["at"] . "`n" . Value["section"]
+	return Draft["text"]
 }
 
 ; S16 asks before overwriting.

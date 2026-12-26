@@ -1312,6 +1312,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/ui/test_editor_openings.ahk
 #Include unit/hotstrings/ui/test_editor_interruptions.ahk
 #Include unit/hotstrings/ui/test_editor_messages.ahk
+#Include unit/hotstrings/ui/test_editor_drafts.ahk
 #Include unit/hotstrings/ui/test_personal_editor_page.ahk
 #Include unit/hotstrings/ui/test_personal_info_page.ahk
 #Include unit/hotstrings/ui/test_menu_delays.ahk

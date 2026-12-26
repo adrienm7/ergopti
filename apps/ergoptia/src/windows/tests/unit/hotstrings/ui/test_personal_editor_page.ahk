@@ -378,7 +378,7 @@ _PEP_Files() {
 		AssertTrue(_HsEdWeb_StoreWrite(Map("content", "drafts")) == false, "a write that failed says so")
 		for Data in [5, Map("content", 5), Map("content", ""), Map("text", "x")]
 			AssertTrue(_HsEdWeb_StoreWrite(Data) == false)
-		AssertEqual("error|warned|warned|warned|warned", _HUI_Join(Told))
+		AssertEqual('error|showAlert("[editor.hotstrings.save_error]")|warned|warned|warned|warned', _HUI_Join(Told))
 	}
 	_PEP_WithEditor(Told, Body, Extra)
 }
