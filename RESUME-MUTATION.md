@@ -1,10 +1,11 @@
 # Resuming the mutation campaign
 
-Written 26 December, 23:54 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 26 December, 23:57 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
 
+- The pre-push hook compares a new branch with all of dev: `metrics-macos` and `metrics-windows` need about an hour for their first push; until then they exist only in their container.
 - The Node lane repair (a test that uses `vm` never gets the mutant) is awaited from `tools-maintainer-mutation`; it goes to dev first, then the `web-*` and Node lots measure.
 - `swift` never goes to dev before the test on a real Mac.
 - `tools-build-node` starts after `keyboard-languages` has landed on dev.
@@ -23,6 +24,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-macos-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/keyboard-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
+| `mutation/tap-hold-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/web-dialogs-tests` | 26/12 23:29 | 22 | `7f5eae9e57` | test(ui): register the dialog page tests |
 | `mutation/web-hotstring-editor-tests` | 26/12 23:37 | 46 | `adf303848d` | test(editor): register the remaining hotstring editor checks |
 | `mutation/web-imports-palette-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
