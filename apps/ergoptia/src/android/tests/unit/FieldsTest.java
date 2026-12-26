@@ -351,6 +351,24 @@ public class FieldsTest extends Bench {
 		}
 	}
 
+	/** An emoji is a step of its own: Undo takes it alone, and gives back what it replaced. */
+	@Test
+	public void undoneEmoji() {
+		open();
+		k.emoji("😀");
+		k.tool(0);
+		eq("");
+		k.act("redo");
+		eq("😀");
+		write("un");
+		k.emoji("😁");
+		write("x");
+		k.tool(0);
+		eq("😀un😁");
+		k.tool(0);
+		eq("😀un");
+	}
+
 	KeyEvent pressed(int code, int scan, int meta) {
 		return new KeyEvent(0, 0, 0, code, 0, meta, 1, scan);
 	}

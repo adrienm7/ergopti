@@ -1838,7 +1838,9 @@ public class Clavier
 		last = null;
 		view.buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 		InputConnection c = field();
-		if (c != null) c.commitText(e, 1);
+		if (c == null) return;
+		if (!secret) history.before(c, History.OTHER, SystemClock.uptimeMillis());
+		c.commitText(e, 1);
 	}
 
 	@Override
