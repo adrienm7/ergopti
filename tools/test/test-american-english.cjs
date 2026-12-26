@@ -10,7 +10,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const {
+	addedLines,
 	americanized,
 	britishOf,
 	isForUsers,
@@ -116,6 +118,32 @@ const KEPT = {
 	'a/locales/en.json': '{ "k": "leave words such as “theatre” unchanged" }'
 };
 for (const [file, text] of Object.entries(KEPT)) assert.deepEqual(britishOf(file, text), [], file);
+
+// A merge adds the lines neither side holds: those the merged branch wrote are its own.
+withScratchRepository(({ root, git, write, commit }) => {
+	const plant = (...lines) => write('a.md', `${lines.join('\n')}\n`);
+	const added = () => {
+		git('add', '-A');
+		return [...addedLines('a.md', root)];
+	};
+	git('checkout', '-q', '-b', 'dev');
+	plant('one', 'two', 'three', 'four');
+	commit('start');
+	git('checkout', '-q', '-b', 'lot');
+	plant('one', 'two', 'three', 'four', 'of the lot');
+	commit('the lot');
+	git('checkout', '-q', 'dev');
+	plant('of dev', 'one', 'two', 'three', 'four');
+	commit('dev moves');
+	git('checkout', '-q', 'lot');
+	git('merge', '-q', '--no-commit', '--no-ff', 'dev');
+	assert.deepEqual(added(), [], 'a line of either side is refused');
+	plant('of dev', 'one', 'by the merge', 'two', 'three', 'four', 'of the lot');
+	assert.deepEqual(added(), [3], 'a line the merge writes is not read');
+	commit('merge');
+	plant('of dev', 'one', 'by the merge', 'two', 'three', 'four', 'of the lot', 'after');
+	assert.deepEqual(added(), [8], 'a line an ordinary commit adds is not read');
+});
 
 // The list holds words both spellings share for neither.
 for (const word of ['analyses', 'exercise', 'four', 'controlled', 'promise', 'dialogue', 'your'])
