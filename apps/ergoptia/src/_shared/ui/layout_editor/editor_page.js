@@ -2429,11 +2429,13 @@ var LayoutEditorPage = (function () {
 							.filter((c) => c.checked)
 							.map((c) => c.value);
 						const id = idInput.value.trim();
+						const before = doc();
 						apply(
 							(d) => LayoutEditorModel.addLayer(d, id, required, []),
 							step('edit_history.step.add_level', { level: id })
 						);
-						if (doc().layers.some((l) => l.id === id)) showLayer(id);
+						// A refused addition (an id already taken) changes nothing shown.
+						if (doc() !== before) showLayer(id);
 					}
 				})
 			]);
