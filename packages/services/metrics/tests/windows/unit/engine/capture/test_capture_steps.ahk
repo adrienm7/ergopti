@@ -20,4 +20,4 @@ Test("Capture steps: a clipboard capture that fails at its last step observes no
 Test("Capture steps: the category store follows its file, spelling included (capture-steps)",
 	ChildCases_Run.Bind("categories\category_model_body.ahk", 2))
 Test("Capture steps: the application editor takes back its own question only (capture-steps)",
-	ChildCases_Run.Bind("categories\editor_steps_body.ahk", 2))
+	ChildCases_Run.Bind("categories\editor_steps_body.ahk", 3))

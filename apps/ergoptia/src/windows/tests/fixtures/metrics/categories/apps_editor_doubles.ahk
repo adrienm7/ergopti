@@ -26,7 +26,9 @@ class KLAppCatConst {
 
 ; The page: its address, and what happens when it is read for the Nth time.
 class Page {
-	reads := 0, at := 0, then := 0, url := "file://apps"
+	reads := 0, at := 0, then := 0, url := "file://apps", asked := 0, lost := 0
+	; Whether another thread has not closed it yet: it does at the check of the page numbered "lost".
+	Open() => !this.lost || ++this.asked < this.lost
 	Source {
 		get {
 			this.reads += 1
@@ -49,7 +51,7 @@ class Dialog extends Gui {
 }
 
 t(Key) => InStr(Key, "chooser_placeholder") || InStr(Key, "score_prompt") ? "[" . Key . " %s]" : "[" . Key . "]"
-KLWV_IsCurrent(Which, Epoch) => Which == "apps" && Epoch == Child.answers.Get("epoch", 3)
+KLWV_IsCurrent(Which, Epoch) => Which == "apps" && Epoch == Child.answers.Get("epoch", 3) && View.Open()
 KLWV_ClaimFullBuild(Entry) => Called("claim")
 KLWV_OnFullBuildTerminal(Args*) => Called("built", Args*)
 KLPF_RequestBuild(Which, Root, Kind, Epoch, Callback) => (Child.answers["terminal"] := Callback, Called("build", Which, Root, Kind, Epoch))

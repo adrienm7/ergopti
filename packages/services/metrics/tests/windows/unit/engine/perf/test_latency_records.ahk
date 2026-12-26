@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/metrics/child_cases.ahk
+
 #Include %A_ScriptDir%/support/metrics/perf_home.ahk
 
 ; What is kept of a segment: "count slow ge1 ge5 ge10 ge50 min max", to 0.1 ms.
@@ -70,10 +72,11 @@ _PHB_Unset(Which) {
 }
 Test("Latency records: a slow segment is told, every one is counted (latency-segment)", PerfHome_Run.Bind(_PHB_Segment))
 
-_PHB_Refusal(Callback) {
+; The message of a refusal of exactly this kind.
+_PHB_Refusal(Callback, Kind := "ValueError") {
 	try Callback()
-	catch ValueError as Err
-		return Err.Message
+	catch Error as Err
+		return (Type(Err) == Kind ? "" : Type(Err) . " ") . Err.Message
 	return ""
 }
 _PHB_Limit(Home) {
@@ -89,6 +92,9 @@ _PHB_Limit(Home) {
 			AssertEqual("[logger] hotpath_statistics_interval_ms must be positive, got " . Value . ". 0", _PHB_Refusal(HotPath_StartStatistics) . " " . Home.Stats.Started)
 		}
 		AssertEqual(Saved["logger"]["hotpath_slow_ms"], _HOTPATH_SLOW_MS, "the last good one stays")
+		_TimingsCache := Map("logger", Map("hotpath_statistics_interval_ms", 1))
+		HotPath_StartStatistics()
+		AssertTrue(HotPath_StopStatistics(), "one millisecond is the shortest")
 	} finally _TimingsCache := Saved
 }
 Test("Latency records: the limit is the one the three systems share (latency-limit)", PerfHome_Run.Bind(_PHB_Limit))
@@ -132,6 +138,12 @@ _PHB_Steps(Home) {
 	HotPath_BreakdownMark("early", HotPath_Now(), Marks)
 	AssertEqual("2 none", Marks.Length . " " . _PHB_Sample(Home, "Substep.early"))
 	AssertThrows(() => HotPath_BreakdownDetail(0)), AssertThrows(() => _HotPathBreakdown([], "other"))
+	AssertEqual("Hot-path breakdown requires an owned marks array.", _PHB_Refusal(() => HotPath_BreakdownDetail(0), "TypeError"))
+	AssertEqual("Unknown hot-path breakdown operation.", _PHB_Refusal(() => _HotPathBreakdown([], "other")))
+	Marks := []
+	loop 25
+		AssertEqual("", _HotPathBreakdown(Marks, "mark"), "only the end of a whole answers a text")
+	AssertEqual(" ", SubStr(HotPath_BreakdownDetail(Marks), 1, 1), "a step without a name is told without one")
 }
 Test("Latency records: a whole tells its steps (latency-steps)", PerfHome_Run.Bind(_PHB_Steps))
 
@@ -147,7 +159,7 @@ Test("Latency records: a whole tells its steps (latency-steps)", PerfHome_Run.Bi
 
 _PHB_Kept(Home) {
 	for Wrong in [0, -1, "4", 1.5]
-		AssertThrows(HotPathLatencyStatistics.Call.Bind(HotPathLatencyStatistics, Wrong))
+		AssertEqual("Latency statistics limit must be a positive integer", _PHB_Refusal(HotPathLatencyStatistics.Call.Bind(HotPathLatencyStatistics, Wrong)))
 	AssertEqual("128 1", HotPathLatencyStatistics().Limit . " " . HotPathLatencyStatistics(1).Limit)
 	loop 8
 		HotPath_RecordLatency("l" . A_Index, 0.5, 5)
@@ -170,7 +182,7 @@ _PHB_Minute(Home) {
 	AssertEqual("1  0", Home.Stats.Stats.Series.Count . " " . PerfHome_Logged(Home) . " " . HotPath_StopStatistics(), "nothing before the start")
 	HotPath_StartStatistics()
 	AssertEqual("INFO Latency statistics started (interval=" . TimingsGet("logger", "hotpath_statistics_interval_ms") . " ms, labels=8). 1", PerfHome_Logged(Home) . " " . Home.Stats.Started)
-	AssertThrows(HotPath_StartStatistics)
+	AssertEqual("Latency statistics already started", _PHB_Refusal(HotPath_StartStatistics, "Error"))
 	HotPath_RecordLatency("a", 60, 5), HotPath_RecordLatency("b", 1, 5), Home.Stats.Stats.Refused := 3
 	HotPath_Now(), HotPath_Now(), PerfHome_Logged(Home)
 	HotPath_FlushStatistics()
@@ -186,6 +198,9 @@ _PHB_Minute(Home) {
 	Home.Stats.Stats.Refused := 1
 	HotPath_FlushStatistics()
 	AssertContains(PerfHome_Logged(Home), "WARNING Latency statistics refused 1 samples")
+	HotPath_RecordLatency("a", 0.5, 5), HotPath_FlushStatistics()
+	Text := PerfHome_Logged(Home)
+	AssertEqual("1 0", (InStr(Text, "INFO Latency 'a': count=1") > 0) . " " . InStr(Text, "refused"), "nothing refused, nothing said of it")
 	AssertEqual("1 0 0", HotPath_StopStatistics() . " " . Home.Stats.Started . " " . Home.Stats.Timer)
 	AssertTrue(RegExMatch(PerfHome_Logged(Home), "INFO Latency statistics stopped\.$"))
 }
@@ -249,6 +264,7 @@ Test("Latency records: a stage is timed, counted and told (latency-stages)", Per
 
 _PHB_Counters(Home) {
 	AssertEqual("| a=1|a=1 b=2 c=3", "|" . PerfCountersText(Map()) . " " . PerfCountersText(Map("a", 1)) . "|" . PerfCountersText(Map("c", 3, "b", 2, "a", 1)))
+	AssertEqual("a=1 B=2 c=3", PerfCountersText(Map("B", 2, "a", 1, "c", 3)), "in the order of names, capitals or not")
 	AssertEqual("x|y", _PerfJoin(["x", "y"]))
 	loop 192
 		PerfCount("c" . A_Index, 2)
@@ -276,6 +292,8 @@ _PHB_Published(Home) {
 		AssertEqual("8 1", Lines.Length . " " . RegExMatch(Lines[8], "^INFO Process state: working_set_mb=[\d.]+ peak_working_set_mb=[\d.]+ private_mb=[\d.]+ handles=\d+ gdi_objects=\d+ user_objects=\d+\. Log volume over 0 s: \w+=\d+.*\.$"), Lines[8])
 		AssertEqual("0 0", Home.Counters.Counts.Count . " " . Home.Counters.Refused)
 		AssertTrue(Home.Counters.WindowStartMs >= Before && Home.Counters.WindowStartMs <= After, "the next window starts now")
+		Home.Counters.Refused := 1, PerfCounters_Flush()
+		AssertContains(PerfHome_Logged(Home), "WARNING Interval counters refused 1 increment(s)")
 		PerfCount("a"), Began := A_TickCount - 65000, Home.Counters.WindowStartMs := Began
 		PerfCounters_Flush()
 		After := A_TickCount
@@ -292,3 +310,4 @@ _PHB_Published(Home) {
 	}
 }
 Test("Latency records: the counted operations are told by owner (latency-published)", PerfHome_Run.Bind(_PHB_Published))
+Test("Latency records: exact times, with no driver around the profiler (latency-alone)", ChildCases_Run.Bind("perf\profiler_alone_body.ahk", 6))

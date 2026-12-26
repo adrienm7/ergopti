@@ -28,4 +28,14 @@ Case_NoWindow() {
 	Same("window +OwnerN title", Calls())
 }
 
-Child_RunCases(Reset, Case_OwnRequest, Case_NoWindow)
+; Another thread closes the page after it was read, just before the step that writes.
+Case_ClosedBetween() {
+	Reset(), View.lost := 3
+	Same("0  0", _KLWAE_Refresh(Entry, 3, Request) . " " . Calls() . " " . Entry.Has("full_build_done"), "no new image is asked for a page that is gone")
+	Reset(), View.lost := 3
+	Window := Dialog(), Calls()
+	Same("0 0 0", _KLWAE_TrackPicker(Entry, 3, Request, Window, Map("name", "list")) . " " . Request.Has("native_gui") . " " . Request.Has("receipt"))
+	Window.Destroy()
+}
+
+Child_RunCases(Reset, Case_OwnRequest, Case_NoWindow, Case_ClosedBetween)
