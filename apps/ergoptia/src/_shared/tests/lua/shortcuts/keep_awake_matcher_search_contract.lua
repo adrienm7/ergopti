@@ -190,11 +190,25 @@ local function answers(helpers)
 		helpers.assert_eq(place(match), "2,0", "and it is found")
 	end)
 
-	helpers.it("matcher: a template whose halved picture is flat is answered, not raised", function()
-		local dither = picture(12, 12, function(x, y) return (x + y) % 2 == 0 and 40 or 200 end)
-		local image = paste(picture(30, 20, flat), dither, 5, 3)
-		local ok = pcall(Matcher.find, image, dither, options())
-		helpers.assert_eq(ok, true, "no error from a fine dither pattern")
+	helpers.it("matcher: a template the coarse pass cannot see is refused with its reason", function()
+		-- A 1 px dither averages to one gray once halved, so an exact copy was
+		-- silently never found; searching it at full size would break the tick.
+		local function dither(side)
+			return picture(side, side, function(x, y) return (x + y) % 2 == 0 and 40 or 200 end)
+		end
+		local large = dither(12)
+		local image = paste(picture(30, 20, flat), large, 5, 3)
+		local match, reason = Matcher.find(image, large, options())
+		helpers.assert_nil(match, "not searched")
+		helpers.assert_eq(reason, "template_uniform", "and says why")
+		local ok, refusal = Matcher.check_template(large, 6)
+		helpers.assert_eq(tostring(ok) .. " " .. tostring(refusal), "false template_uniform", "refused at import")
+		local small = dither(8)
+		helpers.assert_eq(Matcher.check_template(small, 6), true, "one too small to be halved is accepted")
+		helpers.assert_eq(place(Matcher.find(paste(picture(30, 20, flat), small, 5, 3), small, options())), "5,3",
+			"and found at full size")
+		local _, other = Matcher.find(picture(30, 20, flat), large, options({ scales = { 1, 1.25 } }))
+		helpers.assert_nil(other, "a scale that could be searched gives no verdict on the template")
 	end)
 
 	helpers.it("matcher: a flat screen scores nothing even under a very low threshold", function()
