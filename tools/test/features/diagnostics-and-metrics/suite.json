@@ -1115,6 +1115,30 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-rest-rows.cjs"],
 			"repro": "node tools/test/test-mutation-metrics-table-rest-rows.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-cards-distance",
+			"ordinal": 1261,
+			"name": "Typing Metrics Finger Distance Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-cards-distance.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-cards-distance.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-cards-ergonomics",
+			"ordinal": 1262,
+			"name": "Typing Metrics Ergonomic Bigrams",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-cards-ergonomics.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-cards-ergonomics.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-request",
+			"ordinal": 1263,
+			"name": "Typing Metrics Range Request Delay",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-request.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-request.cjs"
 		}
 	]
 }
