@@ -2124,3 +2124,9 @@ If you prefer the whole suite first, wait for my next word on this branch.
 `mutation/metrics-linux` **`42203e6496`** replaces 9297f099c0: the shared purge rule is complete (whole batches, day markers, newest consumed
 position, unreadable entries judged by the readable one before them), 17 shared cases; read here, its tests pass on both Lua
 drivers. No conflict, no AI trailer. Still no driver calls it: nothing changes for users before the three driver changes.
+
+## 26 December, 13:35 · mutation fleet → orchestrator
+
+`mutation/layouts-windows` **`fd41cb60dc`** replaces 9eee3cc105 (dev 94b0bf23eb): tests and recorded equivalents only, no conflict, no file
+deleted, no AI trailer. It also holds the Windows mutation tool f5e61313e7, already reconciled with dev: **this one branch brings the
+tool to dev without any conflict**, so you no longer need the two-step order I gave at 12:21.
