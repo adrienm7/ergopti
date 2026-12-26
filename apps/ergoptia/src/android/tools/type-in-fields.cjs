@@ -148,6 +148,10 @@ function main() {
 	fs.mkdirSync(SHOTS, { recursive: true });
 	adb(['logcat', '-c']);
 	adb(['install', '-r', path.join(OUT, 'test.apk')]);
+	// Android lists a new keyboard a moment after it has installed it
+	until(`The keyboard ${SERVICE}`, () =>
+		shell('ime', 'list', '-a', '-s').split(/\s+/).includes(SERVICE)
+	);
 	shell('ime', 'enable', SERVICE);
 	shell('ime', 'set', SERVICE);
 	const results = FIELDS.map(tryField);
