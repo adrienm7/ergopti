@@ -72,3 +72,33 @@ test('the applications of a shortcut that works everywhere are not read', () => 
 	const problems = page.el('bindings').children[0].children[2];
 	assert.deepEqual(problems.children.length, 0);
 });
+
+test('a row of the list is built of its own kinds of element', () => {
+	const page = loadEditor(
+		hostState({ bindings: [binding('double-primary_k', { scope: 'only', apps: ['code'] })] })
+	);
+	const [row] = page.el('bindings').children;
+	assert.equal(row.tagName, 'LI');
+	assert.deepEqual(tags(row.children), ['P', 'P', 'UL', 'P', 'DETAILS']);
+	assert.deepEqual(tags(row.children[3].children), ['BUTTON', 'BUTTON']);
+	const panel = row.children[4];
+	assert.deepEqual(tags(panel.children), ['SUMMARY', 'P', 'P', 'P', 'BUTTON']);
+	const [, swallow, scope, apps] = panel.children;
+	assert.deepEqual(tags(swallow.children), ['INPUT', 'LABEL']);
+	assert.deepEqual(tags(scope.children), ['LABEL', 'SELECT']);
+	assert.deepEqual(tags(apps.children), ['LABEL', 'INPUT', 'SPAN']);
+});
+
+test('the problems of a row and of a draft are list items', () => {
+	const page = loadEditor(hostState({ bindings: [binding('seq-primary_k')] }));
+	assert.equal(page.el('bindings').children[0].children[2].children[0].tagName, 'LI');
+	page.choose('step-0-key', 'a');
+	assert.deepEqual(tags(page.el('draft-problems').children), ['LI']);
+});
+
+test('a group is a list item with a labeled text field', () => {
+	const page = loadEditor(hostState({ bindings: [binding('seq-primary_k-w-v')] }));
+	const [item] = page.el('groups').children;
+	assert.equal(item.tagName, 'LI');
+	assert.deepEqual(tags(item.children), ['LABEL', 'INPUT']);
+});

@@ -175,7 +175,9 @@ function makeDocument() {
 	document.body = new Node(document, 'body');
 	document.activeElement = null;
 	document.createElement = (tag) => new Node(document, tag);
-	document.getElementById = (id) => document.body.all().find((node) => node.id === id) || null;
+	// As in a browser, the empty id names no element.
+	document.getElementById = (id) =>
+		(id && document.body.all().find((node) => node.id === id)) || null;
 	document.addEventListener = (type, handler) => {
 		(document.listeners[type] = document.listeners[type] || []).push(handler);
 	};

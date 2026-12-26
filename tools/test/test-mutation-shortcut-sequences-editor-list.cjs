@@ -225,6 +225,7 @@ test('a shortcut switched off keeps no problem, no options, and can be switched 
 		line.actions.map((button) => button.textContent),
 		[T('shortcut_sequences.editor.choose'), T('shortcut_sequences.editor.switch_on')]
 	);
+	assert.equal(line.actions[1].id, 'binding-0-toggle');
 	line.actions[1].fire('click');
 	assert.deepEqual(page.last(), { session, action: 'restore', trigger: 'double-shift' });
 });
@@ -353,7 +354,10 @@ test('saving sends the applications typed, trimmed and without blanks', () => {
 		apps: ['code', 'vim']
 	});
 	form.scope.value = 'all';
+	form.apps.value = '';
+	const count = page.messages.length;
 	form.save.fire('click');
+	assert.equal(page.messages.length, count + 1, 'everywhere needs no application');
 	assert.deepEqual(plain(page.last().apps), []);
 });
 

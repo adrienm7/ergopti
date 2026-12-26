@@ -289,6 +289,13 @@ test('problems already in the list are not repeated in the draft', () => {
 	assert.deepEqual(draft(page), { text: times(`${CTRL} + K`, 2), problems: [], choosable: true });
 });
 
+test('a shipped chord the system keeps is not said to stop working', () => {
+	const shipped = binding('double-meta_l', { shipped: true, changed: false });
+	const page = show({ bindings: [shipped] });
+	composeDoubleK(page);
+	assert.deepEqual(draft(page), { text: times(`${CTRL} + K`, 2), problems: [], choosable: true });
+});
+
 test('a chord the system keeps warns but can still be chosen', () => {
 	const page = show({ platform: 'linux' });
 	role(page, 0, 'meta');
@@ -324,6 +331,8 @@ test('a new state of the host keeps the kind and the draft', () => {
 	page.send(hostState());
 	assert.equal(page.el('kind').value, 'sequence');
 	assert.equal(page.el('kind').children.length, 6);
+	assert.equal(page.el('step-0-primary').checked, true, 'the steps composed are kept');
+	assert.equal(page.el('step-1-key').value, 'w');
 	assert.equal(draft(page).text, `${CTRL} + K, W`);
 });
 
@@ -337,6 +346,13 @@ test('a new language redraws the kinds and keeps the one chosen', () => {
 	page.document.fire('i18n:applied');
 	assert.equal(page.el('kind').value, 'release');
 	assert.equal(page.el('kind').children[5].textContent, 'Relâcher deux touches');
+});
+
+test('a new language redraws the list too', () => {
+	const page = show({ bindings: [binding('double-shift', { action: 'none', shipped: true })] });
+	page.window._i18n_strings = { ...STRINGS, 'menu.agent.off': 'Désactivé' };
+	page.document.fire('i18n:applied');
+	assert.equal(page.el('bindings').children[0].children[1].textContent, 'Désactivé');
 });
 
 test('a language applied before the host answers draws nothing', () => {
