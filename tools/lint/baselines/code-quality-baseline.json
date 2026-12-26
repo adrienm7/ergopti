@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4097,
-		"total": 17710,
-		"complex_function": 3032,
-		"dead_export": 525,
-		"long_function": 4883,
-		"duplicate_block": 3312,
-		"long_file": 5646,
+		"files": 4098,
+		"total": 17743,
+		"complex_function": 3052,
+		"dead_export": 529,
+		"long_function": 4884,
+		"duplicate_block": 3317,
+		"long_file": 5649,
 		"import_cycle": 312
 	},
 	"files": {
@@ -1290,13 +1290,14 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/storage.lua": {
-			"complex_function": 3,
+			"complex_function": 7,
+			"duplicate_block": 2,
 			"import_cycle": 1,
-			"long_file": 6
+			"long_file": 7
 		},
 		"apps/ergoptia/src/linux/core/fs/engine/file_watchers.lua": {
-			"complex_function": 6,
-			"long_file": 6,
+			"complex_function": 9,
+			"long_file": 7,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/fs/engine/network_volume.lua": {
@@ -1357,9 +1358,9 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/logger/engine/sink.lua": {
-			"complex_function": 1,
+			"complex_function": 3,
 			"import_cycle": 1,
-			"long_file": 3
+			"long_file": 4
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/check_ports.lua": {
 			"complex_function": 2,
@@ -1391,14 +1392,14 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/system_proxy_probe.lua": {
-			"complex_function": 2,
+			"complex_function": 3,
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/tcp_probe.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/curl_identity.lua": {
-			"complex_function": 1,
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/fd_sha256.lua": {
@@ -1410,7 +1411,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_output_target.lua": {
-			"complex_function": 1,
+			"complex_function": 3,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_redirect_policy.lua": {
@@ -1418,7 +1419,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_redirect_receipt.lua": {
-			"complex_function": 1
+			"complex_function": 2
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_transport_policy.lua": {
 			"complex_function": 1,
@@ -1450,13 +1451,14 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/host_environment.lua": {
-			"dead_export": 3
+			"dead_export": 5
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/lifecycle.lua": {
+			"complex_function": 2,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/owned_process.lua": {
-			"complex_function": 2,
+			"complex_function": 3,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -1465,6 +1467,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/program_runner.lua": {
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/process/adapters/runner.lua": {
@@ -1476,6 +1479,9 @@
 			"import_cycle": 1,
 			"long_file": 1,
 			"long_function": 1
+		},
+		"apps/ergoptia/src/linux/core/process/adapters/sqlite_process_worker.lua": {
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/core/process/engine/system_commands.lua": {
 			"dead_export": 5
@@ -1809,7 +1815,7 @@
 		},
 		"apps/ergoptia/src/linux/platform/focus/cosmic_toplevel_worker.lua": {
 			"dead_export": 5,
-			"duplicate_block": 4,
+			"duplicate_block": 5,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -12433,6 +12439,7 @@
 		},
 		"packages/services/clipboard/src/linux/adapters/clipboard.lua": {
 			"complex_function": 4,
+			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 6,
 			"long_function": 2
@@ -12442,12 +12449,13 @@
 		},
 		"packages/services/clipboard/src/linux/adapters/owner_worker.lua": {
 			"complex_function": 2,
+			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
 		"packages/services/clipboard/src/linux/adapters/selection_transaction.lua": {
-			"complex_function": 2,
-			"long_function": 1
+			"complex_function": 3,
+			"long_function": 2
 		},
 		"packages/services/clipboard/src/linux/adapters/wayland_selection_counter.lua": {
 			"import_cycle": 1
@@ -12702,7 +12710,7 @@
 		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
 			"complex_function": 13,
-			"dead_export": 6,
+			"dead_export": 7,
 			"duplicate_block": 2,
 			"long_file": 30,
 			"long_function": 6

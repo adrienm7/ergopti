@@ -29,7 +29,7 @@ const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
 /** The word engine of the dictionary module, that the application compiles with its own sources. */
-const ENGINE = repoPaths.abs('dictionary.package', 'src/android/engine');
+const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 'engine');
 const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
 
