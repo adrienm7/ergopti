@@ -339,7 +339,7 @@ function aProductRenameRunsItsGates(work) {
 	assert.ok(!fs.existsSync(path.join(path.dirname(done.scratch), path.basename(archived))));
 	const after = moved + GATES.product.linux.length;
 	assert.deepEqual(done.calls.slice(after).map(gitOf), [
-		'git add -A -- . :(exclude)node_modules',
+		'git add -A',
 		'git commit -q -m drill renamed',
 		`git archive --format=tar -o ${emitted} HEAD`
 	]);
