@@ -147,7 +147,7 @@ _MBPT_ChildSource(Directory) {
 	Routes := 0
 	for Line in StrSplit(Prefix, "`n") {
 		if RegExMatch(Line, "^#Include\s+(.+)$", &Include) {
-			Path := _MBPT_AbsoluteFile(SupportDir . "\" . Include[1])
+			Path := _MBPT_AbsoluteFile(RegExMatch(Include[1], "i)^[a-z]:\\") ? Include[1] : SupportDir . "\" . Include[1])
 			if StrCompare(Path, Diagnostic.Original, false) == 0 {
 				Path := Diagnostic.Private
 				Routes += 1
