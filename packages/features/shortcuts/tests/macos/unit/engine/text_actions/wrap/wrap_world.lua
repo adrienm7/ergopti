@@ -145,6 +145,7 @@ local function scheduler_port(world)
 			handle = { timer = {}, observers = {} } }
 		local handled, value = script(world, "after", timer)
 		if handled then return value, false end
+		timer.due = world.now + delay
 		world.timers[#world.timers + 1] = timer
 		return timer.handle, true
 	end
@@ -175,12 +176,12 @@ local function scheduler_port(world)
 		return list
 	end
 
-	--- Fires the oldest armed timer, advancing the clock by its delay.
+	--- Fires the oldest armed timer, advancing the clock to its deadline.
 	--- @return number delay The delay it was armed with.
 	function world.fire()
 		local timer = world.armed()[1]
 		assert(timer, "no armed timer")
-		world.now = world.now + timer.delay + 0.001
+		world.now = math.max(world.now, timer.due + 0.001)
 		settle(timer.handle)
 		timer.callback()
 		return timer.delay
