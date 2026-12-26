@@ -2363,7 +2363,7 @@ file	line	state	operator	original	replacement
 {tools.build}/core_sdk/receive_core_sdk.py	408	uncovered	arithmetic	/	*
 {tools.build}/core_sdk/receive_core_sdk.py	408	uncovered	string	"scripts/update_version.py"	""
 {tools.build}/core_sdk/receive_core_sdk.py	409	uncovered	arithmetic	/	*
-{tools.build}/core_sdk/receive_core_sdk.py	409	uncovered	string	"vendor/duktape-src"	""
+{tools.build}/core_sdk/receive_core_sdk.py	409	uncovered	string	"vendor/duktape-{src}"	""
 {tools.build}/core_sdk/receive_core_sdk.py	410	uncovered	statement	phase("duktape-generate", [tools["xcodegen"], "generate"], duktape)	pass
 {tools.build}/core_sdk/receive_core_sdk.py	410	uncovered	string	"duktape-generate"	""
 {tools.build}/core_sdk/receive_core_sdk.py	410	uncovered	string	"xcodegen"	""
@@ -2375,7 +2375,7 @@ file	line	state	operator	original	replacement
 {tools.build}/core_sdk/receive_core_sdk.py	412	uncovered	arithmetic	/	*
 {tools.build}/core_sdk/receive_core_sdk.py	412	uncovered	string	"build/Release/libduktape.a"	""
 {tools.build}/core_sdk/receive_core_sdk.py	413	uncovered	arithmetic	/	*
-{tools.build}/core_sdk/receive_core_sdk.py	413	uncovered	string	"src/bin/cli"	""
+{tools.build}/core_sdk/receive_core_sdk.py	413	uncovered	string	"{src}/bin/cli"	""
 {tools.build}/core_sdk/receive_core_sdk.py	414	uncovered	statement	phase("installed-cli-generate", [tools["xcodegen"], "generate"], cli)	pass
 {tools.build}/core_sdk/receive_core_sdk.py	414	uncovered	string	"installed-cli-generate"	""
 {tools.build}/core_sdk/receive_core_sdk.py	414	uncovered	string	"xcodegen"	""
@@ -2448,7 +2448,7 @@ file	line	state	operator	original	replacement
 {tools.build}/core_sdk/receive_core_sdk.py	464	uncovered	statement	attempt.products.append(\n            ("console", str(console_product.path), source.digest(console_product.data))\n        )	pass
 {tools.build}/core_sdk/receive_core_sdk.py	465	uncovered	string	"console"	""
 {tools.build}/core_sdk/receive_core_sdk.py	467	uncovered	arithmetic	/	*
-{tools.build}/core_sdk/receive_core_sdk.py	467	uncovered	string	"src/apps/CoreService"	""
+{tools.build}/core_sdk/receive_core_sdk.py	467	uncovered	string	"{src}/{apps}/CoreService"	""
 {tools.build}/core_sdk/receive_core_sdk.py	468	uncovered	statement	phase(\n            "core-observer-generate",\n            [tools["xcodegen"], "generate", "--spec", "observer-project.yml"],\n            project,\n        )	pass
 {tools.build}/core_sdk/receive_core_sdk.py	469	uncovered	string	"core-observer-generate"	""
 {tools.build}/core_sdk/receive_core_sdk.py	470	uncovered	string	"xcodegen"	""
@@ -2607,9 +2607,9 @@ file	line	state	operator	original	replacement
 {tools.build}/core_sdk/sdk_source.py	369	survived	number	1	2
 {tools.build}/generate_vhd_daemon_report_reference.py	27	survived	string	'  "'	""
 {tools.build}/generate_vhd_daemon_report_reference.py	45	survived	condition	__name__ == "__main__"	True
-{tools.build}/import-menu-fonts.py	33	survived	statement	sys.path.insert(0, str(REPO_ROOT / "tools" / "lib" / "_generated"))	pass
+{tools.build}/import-menu-fonts.py	33	survived	statement	sys.path.insert(0, str(REPO_ROOT / "{tools}" / "lib" / "_generated"))	pass
 {tools.build}/import-menu-fonts.py	33	survived	number	0	1
-{tools.build}/import-menu-fonts.py	33	survived	string	"tools"	""
+{tools.build}/import-menu-fonts.py	33	survived	string	"{tools}"	""
 {tools.build}/import-menu-fonts.py	33	survived	string	"lib"	""
 {tools.build}/import-menu-fonts.py	33	survived	string	"_generated"	""
 {tools.build}/karabiner_manifest.py	54	survived	number	1	2
