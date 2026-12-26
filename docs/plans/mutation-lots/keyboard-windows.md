@@ -10,17 +10,19 @@ Measured by coverage and mutation under Wine with every unit test file that name
 
 `tests/unit/` paths below are under `apps/ergoptia/src/windows/`. To measure again, get the campaign tool as the rules say and run `tools/mutation/modules/<lot>-windows.mutation.json`.
 
+Scores are a first measure with `--quick --mutant-budget=20`, and without these test files, too slow to replay per mutant: `core/lifecycle/engine/reload/test_suspend_prefetch_receipt.ahk`, `core/ui/webview/test_editor_early_show_owner.ahk`, `core/ui/webview/test_error_dialog_startup_owner.ahk`, `core/ui/webview/test_model_browser_close_pause_owner.ahk`, `core/ui/webview/test_prompt_startup_owner.ahk`, `diagnostics/adapters/crash_report/test_screenshot_layered_native.ahk`, `gestures/engine/test_cycle_pause_owner.ahk`, `gestures/engine/test_keywatcher_owner.ahk`, `gestures/engine/test_pause_admission.ahk`, `gestures/engine/test_system_action_inflight_lifecycle.ahk`, `gestures/engine/test_system_action_lifecycle_timer.ahk`, `gestures/engine/test_user_command_lifecycle_owner.ahk`, `layouts/engine/emulation/test_number_row_native_hkl.ahk`, `layouts/engine/registry/test_rows_policy.ahk`, `platform/input/test_one_shot_rearm_admission.ahk`, `platform/input/test_suppressive_capture_settlement.ahk`, `settings/engine/persistence/test_feature_state_boot.ahk`, `test_config_scope_manifest.ahk` (below `tests/unit/`). A survivor may therefore be killed by one of them: run it before writing a test. A score counts killed over killed, survived and unreached; mutants not judged are left out of it, and those a budget never ran are not listed in the TSV.
+
 The files of `engine/keys/` for one physical key declare hotkeys at load, and no unit test includes them. A test must load such a file where its hotkeys cannot reach the user's keyboard (a child script with faked tap-hold owners), then call the file's handlers and criteria; do not move code in the source only to make it testable without saying so.
 
 | File                                         | Mutants | Score        | Survivors | No test reaches | Not judged | Functions no test enters | Unit test files reaching it |
 | -------------------------------------------- | ------- | ------------ | --------- | --------------- | ---------- | ------------------------ | --------------------------- |
 | `engine/keys/constants.ahk`                  | 2364    | not measured | -         | 3               | 2361       | 2/96                     | 56                          |
-| `engine/keys/combinations.ahk`               | 2114    | not measured | -         | 68              | 2046       | 7/102                    | 21                          |
+| `engine/keys/combinations.ahk`               | 2114    | 83.1 %       | 224       | 68              | 385        | 7/102                    | 21                          |
 | `engine/wrap_symbols_config.ahk`             | 1323    | not measured | -         | 27              | 1296       | 4/51                     | 9                           |
 | `engine/layers/loader.ahk`                   | 1110    | not measured | -         | 43              | 1067       | 1/28                     | 6                           |
-| `engine/star_slot.ahk`                       | 1056    | not measured | -         | 46              | 1010       | 3/32                     | 31                          |
+| `engine/star_slot.ahk`                       | 1056    | 50.4 %       | 456       | 46              | 36         | 3/32                     | 31                          |
 | `shortcuts/capsword_auto_off.ahk`            | 804     | not measured | -         | 0               | 804        | 0/48                     | 37                          |
-| `engine/suppressive_inputhook_ownership.ahk` | 455     | not measured | -         | 0               | 455        | 0/17                     | 7                           |
+| `engine/suppressive_inputhook_ownership.ahk` | 455     | 100.0 %      | 0         | 0               | 339        | 0/17                     | 7                           |
 | `engine/layers/nav_layer_table.ahk`          | 322     | not measured | -         | 3               | 319        | 2/14                     | 3                           |
 | `keyboard/ui/keyboard_map_window.ahk`        | 298     | not measured | -         | 77              | 221        | 8/20                     | 1                           |
 | `engine/layers/nav_layer_helpers.ahk`        | 294     | not measured | -         | 5               | 289        | 5/16                     | 8                           |
@@ -29,37 +31,37 @@ The files of `engine/keys/` for one physical key declare hotkeys at load, and no
 | `engine/tap_keys.ahk`                        | 221     | not measured | -         | 14              | 207        | 2/13                     | 4                           |
 | `engine/layers/chord.ahk`                    | 212     | not measured | -         | 28              | 184        | 2/6                      | 10                          |
 | `engine/layers/nav_layer_save.ahk`           | 211     | not measured | -         | 5               | 206        | 1/9                      | 1                           |
-| `engine/keys/lalt.ahk`                       | 201     | not measured | -         | 201             | 0          | 6/6                      | 0                           |
-| `engine/keys/rctrl.ahk`                      | 176     | not measured | -         | 176             | 0          | 7/7                      | 0                           |
-| `engine/one_shot_shift.ahk`                  | 172     | not measured | -         | 172             | 0          | 4/4                      | 0                           |
+| `engine/keys/lalt.ahk`                       | 201     | 0.0 %        | 0         | 201             | 0          | 6/6                      | 0                           |
+| `engine/keys/rctrl.ahk`                      | 176     | 0.0 %        | 0         | 176             | 0          | 7/7                      | 0                           |
+| `engine/one_shot_shift.ahk`                  | 172     | 0.0 %        | 0         | 172             | 0          | 4/4                      | 0                           |
 | `engine/slot_roles.ahk`                      | 148     | not measured | -         | 0               | 148        | 0/6                      | 24                          |
-| `engine/keys/lshift_lctrl.ahk`               | 136     | not measured | -         | 136             | 0          | 7/7                      | 0                           |
+| `engine/keys/lshift_lctrl.ahk`               | 136     | 0.0 %        | 0         | 136             | 0          | 7/7                      | 0                           |
 | `engine/layers/sticky_modifiers.ahk`         | 134     | not measured | -         | 85              | 49         | 1/3                      | 6                           |
-| `engine/keys/tab.ahk`                        | 124     | not measured | -         | 124             | 0          | 3/3                      | 0                           |
-| `engine/keys/space.ahk`                      | 111     | not measured | -         | 111             | 0          | 6/6                      | 0                           |
+| `engine/keys/tab.ahk`                        | 124     | 0.0 %        | 0         | 124             | 0          | 3/3                      | 0                           |
+| `engine/keys/space.ahk`                      | 111     | 0.0 %        | 0         | 111             | 0          | 6/6                      | 0                           |
 | `engine/keys/copilot/copilot_chord.ahk`      | 106     | not measured | -         | 0               | 106        | 0/5                      | 1                           |
 | `engine/multi_tap.ahk`                       | 101     | not measured | -         | 0               | 101        | 0/7                      | 4                           |
 | `shortcuts/capsword_touch.ahk`               | 98      | not measured | -         | 5               | 93         | 1/7                      | 9                           |
 | `engine/wrap_pair.ahk`                       | 78      | not measured | -         | 19              | 59         | 1/2                      | 1                           |
-| `engine/keys/capslock.ahk`                   | 75      | not measured | -         | 75              | 0          | 7/7                      | 0                           |
+| `engine/keys/capslock.ahk`                   | 75      | 0.0 %        | 0         | 75              | 0          | 7/7                      | 0                           |
 | `engine/capsword_state.ahk`                  | 69      | not measured | -         | 0               | 69         | 0/8                      | 1                           |
 | `engine/keys/altgr_criteria.ahk`             | 52      | not measured | -         | 0               | 52         | 0/7                      | 8                           |
 | `engine/script_altgr_hotkeys.ahk`            | 52      | not measured | -         | 13              | 39         | 1/4                      | 1                           |
-| `engine/keys/rshift.ahk`                     | 49      | not measured | -         | 49              | 0          | 3/3                      | 0                           |
-| `engine/keys/enter.ahk`                      | 42      | not measured | -         | 42              | 0          | 2/2                      | 0                           |
-| `engine/keys/copilot/copilot.ahk`            | 41      | not measured | -         | 41              | 0          | 2/2                      | 0                           |
-| `engine/keys/backspace.ahk`                  | 36      | not measured | -         | 36              | 0          | 2/2                      | 0                           |
-| `engine/keys/delete.ahk`                     | 36      | not measured | -         | 36              | 0          | 2/2                      | 0                           |
-| `engine/keys/escape.ahk`                     | 36      | not measured | -         | 36              | 0          | 2/2                      | 0                           |
-| `adapters/tap_dance_keys.ahk`                | 33      | not measured | -         | 33              | 0          | 0/0                      | 0                           |
-| `engine/keys/context_menu.ahk`               | 33      | not measured | -         | 33              | 0          | 2/2                      | 0                           |
-| `engine/keys/altgr.ahk`                      | 31      | not measured | -         | 31              | 0          | 3/3                      | 0                           |
+| `engine/keys/rshift.ahk`                     | 49      | 0.0 %        | 0         | 49              | 0          | 3/3                      | 0                           |
+| `engine/keys/enter.ahk`                      | 42      | 0.0 %        | 0         | 42              | 0          | 2/2                      | 0                           |
+| `engine/keys/copilot/copilot.ahk`            | 41      | 0.0 %        | 0         | 41              | 0          | 2/2                      | 0                           |
+| `engine/keys/backspace.ahk`                  | 36      | 0.0 %        | 0         | 36              | 0          | 2/2                      | 0                           |
+| `engine/keys/delete.ahk`                     | 36      | 0.0 %        | 0         | 36              | 0          | 2/2                      | 0                           |
+| `engine/keys/escape.ahk`                     | 36      | 0.0 %        | 0         | 36              | 0          | 2/2                      | 0                           |
+| `adapters/tap_dance_keys.ahk`                | 33      | 0.0 %        | 0         | 33              | 0          | 0/0                      | 0                           |
+| `engine/keys/context_menu.ahk`               | 33      | 0.0 %        | 0         | 33              | 0          | 2/2                      | 0                           |
+| `engine/keys/altgr.ahk`                      | 31      | 0.0 %        | 0         | 31              | 0          | 3/3                      | 0                           |
 | `shared/layers/script_chord_hint.ahk`        | 31      | not measured | -         | 0               | 31         | 0/1                      | 1                           |
-| `engine/keys/win.ahk`                        | 30      | not measured | -         | 30              | 0          | 3/3                      | 0                           |
-| `adapters/home_row_keys.ahk`                 | 22      | not measured | -         | 22              | 0          | 3/3                      | 0                           |
-| `engine/layers/nav_layer.ahk`                | 7       | not measured | -         | 7               | 0          | 0/0                      | 0                           |
-| `engine/keys/combination_keys.ahk`           | 4       | not measured | -         | 4               | 0          | 1/1                      | 0                           |
-| `shortcuts/capsword.ahk`                     | 3       | not measured | -         | 3               | 0          | 3/3                      | 0                           |
+| `engine/keys/win.ahk`                        | 30      | 0.0 %        | 0         | 30              | 0          | 3/3                      | 0                           |
+| `adapters/home_row_keys.ahk`                 | 22      | 0.0 %        | 0         | 22              | 0          | 3/3                      | 0                           |
+| `engine/layers/nav_layer.ahk`                | 7       | 0.0 %        | 0         | 7               | 0          | 0/0                      | 0                           |
+| `engine/keys/combination_keys.ahk`           | 4       | 0.0 %        | 0         | 4               | 0          | 1/1                      | 0                           |
+| `shortcuts/capsword.ahk`                     | 3       | 0.0 %        | 0         | 3               | 0          | 3/3                      | 0                           |
 
 Paths are below `packages/features/keyboard/src/windows/`, or below `apps/ergoptia/src/windows/` when they start with `keyboard/`.
 

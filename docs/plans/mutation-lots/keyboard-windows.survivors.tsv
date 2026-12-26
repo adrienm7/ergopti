@@ -342,6 +342,101 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/windows/engine/keys/combination_keys.ahk	167	uncovered	statement	KeyCombinationFireHotkey()	
 {keyboard.package}/src/windows/engine/keys/combination_keys.ahk	177	uncovered	boolean	false	true
 {keyboard.package}/src/windows/engine/keys/combination_keys.ahk	179	uncovered	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	84	not judged	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	106	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	127	survived	condition	!(PairId is String)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	128	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	131	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	133	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	138	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	140	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	148	survived	condition	!(Value is String) || Value == ""	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	148	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	148	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	149	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	151	survived	string	"none"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	180	survived	assignment	ScanNames[KeyId] := Name	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	183	survived	assignment	_KeyCombinationScanNames := ScanNames	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	185	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	186	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	188	survived	statement	LoggerInfo("KeyCombinations", "Key combinations read: {1} tap slot(s), {2} hold slot(s).", Taps.Count, Holds.Count)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	189	survived	statement	KeyCombinationChordsReadConfig(Cache)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	202	survived	condition	(Section == KEY_COMBINATION_TAP_SECTION)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	202	survived	condition	(Section == KEY_COMBINATION_TAP_SECTION)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	202	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	204	survived	condition	(Entry["default"] != KEY_COMBINATION_NONE)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	205	survived	string	"id"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	205	survived	string	"default"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	212	survived	condition	Warn	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	212	survived	condition	Warn	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	213	survived	statement	LoggerWarn("KeyCombinations", "[{1}] '{2}' names no pair of tap-hold keys — ignored.", Section, PairId)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	217	survived	condition	Target.Has(PairId)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	225	survived	condition	Warn	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	225	survived	condition	Warn	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	226	survived	statement	LoggerWarn("KeyCombinations", "[{1}] '{2}' holds unknown value '{3}' — left empty.", Section, PairId, Value)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	227	survived	condition	Target.Has(PairId)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	249	survived	statement	KeyCombinationSyncHotkeys()	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	250	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	260	not judged	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	260	not judged	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	260	not judged	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	261	not judged	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	261	not judged	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	261	not judged	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	292	survived	return	0	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	292	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	293	survived	condition	!(_KeyCombinationHotkeysOn is Map)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	293	survived	condition	!(_KeyCombinationHotkeysOn is Map)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	293	survived	negation	!	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	296	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	297	survived	string	"On"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	303	survived	condition	_KeyCombinationHotkeysOn.Has(ScanName) && _KeyCombinationHotkeysOn[ScanName] == Want	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	303	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	307	survived	assignment	_KeyCombinationHotkeysOn[ScanName] := Want	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	308	survived	comparison	+=	-=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	308	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	312	survived	condition	Switched && LoggerIsDebugEnabled()	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	312	survived	condition	Switched && LoggerIsDebugEnabled()	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	312	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	313	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	315	survived	comparison	+=	-=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	315	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	315	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	316	survived	statement	LoggerDebug("KeyCombinations", "Pair hotkeys switched on {1} key(s): {2} on, {3} off.",\n\t\t\tSwitched, OnCount, _KeyCombinationHotkeysOn.Count - OnCount)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	317	survived	arithmetic	-	+
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	319	survived	return	Switched	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	326	survived	condition	(Value == KEY_COMBINATION_NONE)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	341	survived	condition	(First == Second)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	397	survived	condition	!IsSet(CategoryEnabled) || !(CategoryEnabled is Map)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	397	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	398	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	408	survived	condition	(KeyId == "left_ctrl")	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	408	survived	condition	(KeyId == "left_ctrl")	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	408	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	408	survived	string	"left_ctrl"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	409	survived	return	TapHoldUserLCtrlHeld() ? true : false	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	410	survived	condition	!IsSet(_KeyCombinationScanNames) || !_KeyCombinationScanNames.Has(KeyId)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	410	survived	condition	!IsSet(_KeyCombinationScanNames) || !_KeyCombinationScanNames.Has(KeyId)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	410	survived	negation	!	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	410	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	410	survived	negation	!	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	411	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	412	survived	return	KS_IsDown(_KeyCombinationScanNames[KeyId]) ? true : false	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	422	survived	condition	!IsSet(_KeyCombinationKeysByScanName) || !(HotkeyName is String)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	422	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	423	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	435	survived	return	Second != "" && (KeyCombinationChordOwns(Second) || KeyCombinationOwns(Second))	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	435	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	435	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	435	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	443	survived	condition	(Second == "")	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	443	survived	condition	(Second == "")	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	443	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	443	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	444	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	446	survived	return	Chord != "" ? Chord : KeyCombinationFire(Second)	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	446	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	446	survived	string	""	"mutated"
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	454	uncovered	condition	!IsSet(_KeyCombinationScanNames) || !_KeyCombinationScanNames.Has(KeyId)	(true)
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	454	uncovered	condition	!IsSet(_KeyCombinationScanNames) || !_KeyCombinationScanNames.Has(KeyId)	(false)
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	454	uncovered	negation	!	
@@ -350,6 +445,68 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	455	uncovered	return	0	""
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	455	uncovered	number	0	1
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	456	uncovered	return	KS_PressSequence(_KeyCombinationScanNames[KeyId])	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	469	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	469	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	471	survived	condition	!IsSet(_KeyCombinationFirstKeys) || !_KeyCombinationFirstKeys.Has(Second)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	471	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	472	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	475	survived	condition	!IsObject(PressSequenceFn)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	489	survived	condition	Held.Length == 1	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	496	survived	comparison	<	<=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	498	survived	assignment	EarliestSequence := Sequence	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	511	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	517	survived	condition	!IsSet(_KeyCombinationTaken) || !IsSet(_KeyCombinationHandled)\n\t\t|| !IsSet(_KeyCombinationPressAssignments) || !IsSet(KeyCombinationTaps)\n\t\t|| !IsSet(KeyCombinationHolds)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	517	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	518	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	518	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	519	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	520	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	531	survived	condition	_KeyCombinationPressAssignments.Has(Second)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	556	survived	condition	!IsSet(_KeyCombinationPressAssignments) || !_KeyCombinationPressAssignments.Has(Second)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	556	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	557	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	576	survived	string	"own_modifier"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	578	survived	string	"own_layer"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	579	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	579	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	579	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	579	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	579	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	579	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	579	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	580	survived	string	"run_tap"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	581	survived	string	"take_first"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	582	survived	return	Ports	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	589	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	591	survived	condition	!(Ports is Map)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	608	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	613	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	620	survived	condition	(Tap == KEY_COMBINATION_NONE)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	621	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	633	survived	condition	(ModKey == "")	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	633	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	634	survived	statement	LoggerError("KeyCombinations", "Pair '{1}' names a hold that resolves to no key: '{2}'.", PairId, Hold)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	635	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	647	survived	number	1000	1001
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	667	survived	statement	TapHoldMarkPressTakenByCombination(First)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	668	survived	statement	TapHoldTrackActivityCancel(Second, TAPHOLD_CANCEL_BY_OTHER_KEY)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	669	survived	statement	_TapHoldRollResolve("hold", First)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	669	survived	string	"hold"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	670	survived	condition	IsSet(TapDanceInterrupt)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	689	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	689	survived	string	"one_shot_shift"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	693	survived	condition	IsSet(TapDanceHeldKeys)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	693	survived	condition	IsSet(TapDanceHeldKeys)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	694	survived	statement	Held.Push(TapDanceHeldKeys(First)*)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	696	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	720	survived	condition	A_IsSuspended || LayerEnabled || _TH_LayerOwner != Owner	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	720	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	720	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	722	survived	condition	IsObject(Owner) && (!TapHoldOwnerCurrent(Owner) || Owner.Closed)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	722	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	731	survived	condition	(Index > Names.Length)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	731	survived	comparison	>	>=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	734	survived	number	1	2
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	754	uncovered	number	0	1
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	756	uncovered	condition	!(KeyCombinationParsePair(PairId) is Map)	(true)
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	756	uncovered	condition	!(KeyCombinationParsePair(PairId) is Map)	(false)
@@ -365,6 +522,80 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	765	uncovered	statement	LoggerInfo("KeyCombinations", "Pair '{1}' tap → '{2}', live.", PairId, ActionName)	
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	766	uncovered	return	MenuFollowLiveChange("KeyCombinations", RebuildFn)	""
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	766	uncovered	string	"KeyCombinations"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	775	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	775	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	778	survived	string	"Unknown key combination."	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	778	survived	sign	-	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	778	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	780	survived	string	"Unknown key combination hold."	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	780	survived	sign	-	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	780	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	785	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	785	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	786	survived	string	"the hold of key combination '"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	786	survived	string	"'"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	786	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	786	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	788	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	789	survived	statement	LoggerInfo("KeyCombinations", "Pair '{1}' hold → '{2}', live.", PairId, HoldId)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	790	survived	string	"KeyCombinations"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	798	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	798	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	800	survived	condition	!(KeyCombinationParsePair(PairId) is Map)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	801	survived	string	"Unknown key combination."	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	801	survived	sign	-	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	801	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	804	survived	string	"mod_combos.config."	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	804	survived	string	"combo"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	810	survived	statement	_KeyCombinationPublishSlots(Taps, Holds)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	811	survived	return	_KeyCombinationChordsSwap(ChordState)	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	813	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	813	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	814	survived	string	"key combination '"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	814	survived	string	"'"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	814	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	814	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	815	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	816	survived	statement	LoggerInfo("KeyCombinations", "Pair '{1}' cleared, live.", PairId)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	817	survived	string	"KeyCombinations"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	826	survived	condition	(ManifestFindEntryByPath(KEY_COMBINATION_TAP_SECTION . "." . PairId) is Map)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	826	survived	condition	(ManifestFindEntryByPath(KEY_COMBINATION_TAP_SECTION . "." . PairId) is Map)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	826	survived	string	"."	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	860	survived	string	"path"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	861	survived	string	"key_combinations"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	863	survived	condition	Receipt["status"] == "committed"	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	863	survived	condition	Receipt["status"] == "committed"	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	863	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	863	survived	string	"committed"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	864	survived	statement	LoggerInfo("KeyCombinations", "Key combinations scope '{1}' applied live, without a reload.", Mode)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	865	survived	statement	MenuFollowLiveChange("KeyCombinations", OwnedOptions.Get("rebuild", 0))	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	865	survived	string	"KeyCombinations"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	865	survived	string	"rebuild"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	865	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	878	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	879	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	890	survived	assignment	_KeyCombinationChordsEnabled := Enabled	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	891	survived	statement	_KeyCombinationChordsSwap(ChordState)	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	894	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	905	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	909	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	918	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	919	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	928	survived	assignment	Table := _TOML_DocumentLookup(Stored, [ConfigLeaf.MOD_COMBOS, "config"])	
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	928	survived	string	"config"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	929	survived	string	"value"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	929	survived	number	0	1
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	929	survived	string	"value"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	930	survived	condition	(KeyCombinationParsePair(PairId) is Map)	(true)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	930	survived	condition	(KeyCombinationParsePair(PairId) is Map)	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	931	survived	string	"mod_combos.config."	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	931	survived	string	"combo"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	931	survived	number	1	2
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	950	survived	condition	(Action == KEY_COMBINATION_NONE || !GESTURE_ACTIONS.Has(Action))	(false)
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	950	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	951	survived	return	t("dialog.action_picker.disabled")	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	951	survived	string	"dialog.action_picker.disabled"	""
+{keyboard.package}/src/windows/engine/keys/combinations.ahk	960	survived	return	t("tap_hold.hold.none")	""
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	1087	uncovered	string	"tap"	""
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	1089	uncovered	boolean	false	true
 {keyboard.package}/src/windows/engine/keys/combinations.ahk	1090	uncovered	string	"hold"	""
@@ -1789,6 +2020,223 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/windows/engine/script_altgr_hotkeys.ahk	64	uncovered	string	"slot"	""
 {keyboard.package}/src/windows/engine/script_altgr_hotkeys.ahk	64	uncovered	string	"criterion"	""
 {keyboard.package}/src/windows/engine/script_altgr_hotkeys.ahk	65	uncovered	assignment	_ScriptAltGrChordRows := Plan	
+{keyboard.package}/src/windows/engine/star_slot.ahk	33	survived	condition	!(Root is String) || Root == ""	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	33	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	33	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	34	survived	string	"The physical registry requires its actual shared source root."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	39	survived	condition	!(Registry is Map) || !(Registry.Get("keys", 0) is Map)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	39	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	39	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	40	survived	string	"The ★ key slot requires the actual key registry."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	46	survived	condition	!RegExMatch(Scan, "i)^SC([0-9a-f]{3})$")	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	46	survived	string	"i)^SC([0-9a-f]{3})$"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	47	survived	string	"The physical key registry contains an invalid Windows identity."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	63	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	63	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	64	survived	condition	!_StarSlotGeneration(Generation) || !(Hkl is Integer)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	64	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	65	survived	string	"The ★ key slot's native probing requires exact source inputs."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	66	survived	condition	!IsSet(Keycodes)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	66	survived	condition	!IsSet(Keycodes)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	66	survived	negation	!	
+{keyboard.package}/src/windows/engine/star_slot.ahk	67	survived	assignment	Keycodes := StarSlotPhysicalCatalogue()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	68	survived	condition	!(Keycodes is Map) || !(Keycodes.Get("keys", 0) is Array)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	68	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	68	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	69	survived	string	"The ★ key slot's native probing requires the physical registry."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	71	survived	string	"hkl"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	74	survived	string	"Call"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	78	survived	string	"The physical registry contains an invalid native scan."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	81	survived	condition	HasMethod(EffectiveFn, "Call")	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	83	survived	condition	!IsObject(Output) || !Output.HasOwnProp("Count") || !Output.HasOwnProp("Text")	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	83	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	83	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	84	survived	string	"The physical source owner returned invalid tap evidence."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	85	survived	condition	Output.Count == 0	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	89	survived	comparison	>	>=
+{keyboard.package}/src/windows/engine/star_slot.ahk	89	survived	comparison	>	<=
+{keyboard.package}/src/windows/engine/star_slot.ahk	89	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	89	survived	comparison	<	<=
+{keyboard.package}/src/windows/engine/star_slot.ahk	89	survived	comparison	<	>=
+{keyboard.package}/src/windows/engine/star_slot.ahk	89	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	96	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	96	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	101	survived	string	"win:"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	101	survived	string	"SC{:03X}"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	116	survived	string	"legacy"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	117	survived	string	"ordinary_handles"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	117	survived	string	"ordinary_physical"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	117	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	string	"source_signature"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	string	"hkl"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	string	"decision"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	118	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	125	survived	condition	State["initialized"]	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	126	survived	string	"Ordinary keyboard registration cannot mutate an initialized Win broker."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	127	survived	condition	SubStr(Slot, 1, 5) == "meta_" && Handle != ""	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	127	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	127	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	139	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	141	survived	condition	State["initialized"] || !HasMethod(Callback, "Call")	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	141	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	142	survived	string	"A layout fallback requires an unstarted Win broker and its actual callback."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	143	survived	assignment	Scan := StarSlotNormalizeScan(Scan, IsSet(Keycodes) ? Keycodes : StarSlotPhysicalCatalogue())	
+{keyboard.package}/src/windows/engine/star_slot.ahk	144	survived	condition	!State["layouts"].Has(Scan)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	147	survived	condition	Existing["criterion"] == Criterion	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	147	survived	condition	Existing["criterion"] == Criterion	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	147	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	148	survived	assignment	Existing["callback"] := Callback	
+{keyboard.package}/src/windows/engine/star_slot.ahk	148	survived	string	"callback"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	152	survived	statement	State["layouts"][Scan].Push(Map("callback", Callback, "criterion", Criterion))	
+{keyboard.package}/src/windows/engine/star_slot.ahk	152	survived	string	"callback"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	158	survived	string	"A physical shortcut requires an actual native scan identity."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	160	survived	condition	Numeric <= 0 || Numeric > 0x1FF	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	160	survived	comparison	<=	<
+{keyboard.package}/src/windows/engine/star_slot.ahk	160	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	160	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	160	survived	comparison	>	>=
+{keyboard.package}/src/windows/engine/star_slot.ahk	160	survived	number	0x1FF	512
+{keyboard.package}/src/windows/engine/star_slot.ahk	161	survived	string	"A physical shortcut scan is outside the native identity range."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	168	survived	string	"The physical shortcut scan is not present in the actual key registry."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	192	survived	string	"An existing physical Win assignment must name an actual unacquired key."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	207	survived	condition	State["initialized"]	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	208	survived	string	"An ordinary Win slot requires an unstarted broker."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	211	survived	condition	State["ordinary_physical"].Has(Canonical)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	214	survived	string	"action"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	220	survived	condition	State["initialized"] || !HasMethod(Callback, "Call")	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	220	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	221	survived	string	"A legacy Win shortcut requires an unstarted broker and its actual callback."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	229	survived	comparison	+=	-=
+{keyboard.package}/src/windows/engine/star_slot.ahk	229	survived	number	1	2
+{keyboard.package}/src/windows/engine/star_slot.ahk	235	not judged	return	Map("master", IsCategoryGated("Shortcuts") ? true : false,\n\t\t"paused", StarSlotPaused(),\n\t\t"inhibited", (SIHO_HasActive() || (IsSet(LayerEnabled) && LayerEnabled) || !_EmitReachedScreen()) ? true : false)	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	235	not judged	string	"master"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	235	not judged	string	"Shortcuts"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	236	not judged	string	"paused"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	237	not judged	string	"inhibited"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	237	not judged	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	237	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	237	not judged	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	237	not judged	negation	!	
+{keyboard.package}/src/windows/engine/star_slot.ahk	249	survived	number	3	4
+{keyboard.package}/src/windows/engine/star_slot.ahk	250	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	251	survived	condition	TapId != "" && TapHoldIsActive(TapHold, TapId)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	251	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	251	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	251	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	252	survived	return	{ Count: 0, Text: "" }	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	252	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	252	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	256	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	256	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	257	survived	condition	Edge != ""	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	258	survived	return	{ Count: StrLen(Edge), Text: Edge }	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	259	survived	condition	!Probe.Has("effective_number_row")	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	259	survived	string	"effective_number_row"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	261	survived	condition	Probe["effective_number_row"] == "digits"	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	261	survived	condition	Probe["effective_number_row"] == "digits"	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	261	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	261	survived	string	"digits"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	condition	Numeric >= 0x02 && Numeric <= 0x0B	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	condition	Numeric >= 0x02 && Numeric <= 0x0B	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	comparison	>=	>
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	comparison	>=	<
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	number	0x02	3
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	comparison	<=	<
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	comparison	<=	>
+{keyboard.package}/src/windows/engine/star_slot.ahk	262	survived	number	0x0B	12
+{keyboard.package}/src/windows/engine/star_slot.ahk	263	survived	return	{ Count: 1, Text: Numeric == 0x0B ? "0" : String(Numeric - 1) }	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	263	survived	number	1	2
+{keyboard.package}/src/windows/engine/star_slot.ahk	263	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	263	survived	number	0x0B	12
+{keyboard.package}/src/windows/engine/star_slot.ahk	263	survived	string	"0"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	263	survived	arithmetic	-	+
+{keyboard.package}/src/windows/engine/star_slot.ahk	263	survived	number	1	2
+{keyboard.package}/src/windows/engine/star_slot.ahk	264	survived	condition	!KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	264	survived	condition	!KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	264	survived	negation	!	
+{keyboard.package}/src/windows/engine/star_slot.ahk	266	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	266	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	267	survived	condition	Swapped != ""	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	268	survived	return	{ Count: StrLen(Swapped), Text: Swapped }	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	270	survived	condition	_KLE_BaseCriterion(Scan, false) && KLE_KeyCodes.Has(Scan)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	270	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	270	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	271	survived	assignment	Shift := false	
+{keyboard.package}/src/windows/engine/star_slot.ahk	271	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	272	survived	condition	Probe["effective_number_row"] == "symbols" && NumberRowSymbolsCapable(false)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	272	survived	condition	Probe["effective_number_row"] == "symbols" && NumberRowSymbolsCapable(false)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	272	survived	string	"effective_number_row"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	272	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	272	survived	string	"symbols"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	272	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	272	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	273	survived	assignment	Level := NumberRowSymbolsLevel(Numeric, false)	
+{keyboard.package}/src/windows/engine/star_slot.ahk	273	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	274	survived	condition	Level["supported"]	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	274	survived	condition	Level["supported"]	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	274	survived	string	"supported"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	275	survived	string	"shift"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	277	survived	assignment	Step := Keylayout_Step(KLE_Model, KEYLAYOUT_NEUTRAL_STATE,\n\t\t\tKLE_LevelIndex[_KLE_ComboKey(Shift, false, false)], KLE_KeyCodes[Scan])	
+{keyboard.package}/src/windows/engine/star_slot.ahk	278	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	278	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	return	{ Count: Step["Next"] != "" && Step["Next"] != KEYLAYOUT_NEUTRAL_STATE ? -1 : StrLen(Step["Output"]),\n\t\t\tText: Step["Output"] }	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	string	"Next"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	string	"Next"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	sign	-	
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	number	1	2
+{keyboard.package}/src/windows/engine/star_slot.ahk	279	survived	string	"Output"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	280	survived	string	"Output"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	282	survived	condition	Features["layout"][ConfigLeaf.ERGOPTI_BASE] && LayoutRowIsEmulated(Scan)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	282	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	285	survived	condition	Row != ""	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	289	survived	condition	Probe["base_dead_keys"].Has(Scan)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	290	survived	sign	-	
+{keyboard.package}/src/windows/engine/star_slot.ahk	290	survived	number	1	2
+{keyboard.package}/src/windows/engine/star_slot.ahk	294	survived	condition	Base.Has(Numeric)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	296	survived	string	"alt"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	296	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	296	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	296	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	305	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	314	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	316	survived	condition	!(Present is Map)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	318	survived	return	0	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	318	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	321	survived	condition	!(Source is Map)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	322	survived	return	0	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	322	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	323	survived	string	"get_layout"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	324	survived	condition	!HasMethod(Resolver, "Call")	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	325	survived	string	"The ordinary Win source identity could not be resolved."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	327	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	329	survived	condition	SubStr(Slot, 1, 5) != "meta_" || !KeyboardShortcutAssignments.Has(Slot)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	329	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	332	survived	condition	!Chord["ok"]	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	335	survived	condition	!(Key is Map) || Key["implicit_modifiers"] != ""	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	335	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	337	survived	condition	!((Key["axis"] == "vk" && Key["code"] == SourceVk)\n\t\t\t\t|| (Key["axis"] == "sc" && Key["code"] == Source["native_code"]))	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	337	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	338	survived	string	"axis"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	338	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	338	survived	string	"sc"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	338	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	338	survived	string	"code"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	338	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	338	survived	string	"native_code"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	342	survived	condition	!(Selected is Map) || Key["axis"] == "sc"	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	342	survived	string	"axis"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	342	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	342	survived	string	"sc"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	343	survived	string	"axis"	""
 {keyboard.package}/src/windows/engine/star_slot.ahk	353	uncovered	assignment	Layout := Features["layout"]	
 {keyboard.package}/src/windows/engine/star_slot.ahk	353	uncovered	string	"layout"	""
 {keyboard.package}/src/windows/engine/star_slot.ahk	354	uncovered	return	Layout[ConfigLeaf.ERGOPTI_BASE] . "|" . Layout[ConfigLeaf.DIRECT_ACCESS_DIGITS]\n\t\t. "|" . Layout[ConfigLeaf.EMULATED_LAYOUT] . "|" . KLE_Id	""
@@ -1835,6 +2283,379 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/windows/engine/star_slot.ahk	379	uncovered	string	"action"	""
 {keyboard.package}/src/windows/engine/star_slot.ahk	379	uncovered	string	"id"	""
 {keyboard.package}/src/windows/engine/star_slot.ahk	380	uncovered	return	Admission	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	386	survived	string	"none"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	394	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	416	survived	condition	!State["initialized"] || A_IsSuspended	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	416	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	417	survived	return	0	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	417	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	419	survived	condition	Admission["master"] && !Admission["inhibited"] && State["ordinary_physical"].Has(Scan)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	419	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	419	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	422	survived	string	"slot"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	425	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	426	survived	string	"SC{:03X}"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	426	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	426	survived	string	"native_code"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	426	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	condition	Scan == SourceScan && Admission["master"] && !Admission["inhibited"]\n\t\t\t&& _StarSlotSourceIsCurrent()	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	condition	Scan == SourceScan && Admission["master"] && !Admission["inhibited"]\n\t\t\t&& _StarSlotSourceIsCurrent()	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	string	"master"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	negation	!	
+{keyboard.package}/src/windows/engine/star_slot.ahk	427	survived	string	"inhibited"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	428	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	429	survived	assignment	Claim := State["ordinary_claim"]	
+{keyboard.package}/src/windows/engine/star_slot.ahk	429	survived	string	"ordinary_claim"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	430	survived	condition	(Claim is Map) && _StarSlotArmedAction(Claim["slot"]) != "none"	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	430	survived	condition	(Claim is Map) && _StarSlotArmedAction(Claim["slot"]) != "none"	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	430	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	430	survived	string	"slot"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	430	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	430	survived	string	"none"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	431	survived	return	Map("kind", "ordinary", "slot", Claim["slot"])	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	431	survived	string	"kind"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	431	survived	string	"ordinary"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	431	survived	string	"slot"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	431	survived	string	"slot"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	433	survived	condition	Admission["master"] && !Admission["inhibited"] && State["legacy"].Has(Scan)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	433	survived	negation	!	
+{keyboard.package}/src/windows/engine/star_slot.ahk	434	survived	return	Map("kind", "legacy", "callback", State["legacy"][Scan])	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	434	survived	string	"kind"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	434	survived	string	"legacy"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	434	survived	string	"callback"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	434	survived	string	"legacy"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	435	survived	condition	Scan == SourceScan && StarSlotCanDeliver(Decision, _StarSlotDeliveryState())	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	435	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	435	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	436	survived	return	Map("kind", "contextual", "decision", Decision)	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	436	survived	string	"kind"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	436	survived	string	"contextual"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	436	survived	string	"decision"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	438	survived	condition	!HasMethod(Fallback["criterion"], "Call") || Fallback["criterion"].Call()	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	438	survived	condition	!HasMethod(Fallback["criterion"], "Call") || Fallback["criterion"].Call()	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	438	survived	negation	!	
+{keyboard.package}/src/windows/engine/star_slot.ahk	438	survived	string	"criterion"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	438	survived	string	"Call"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	438	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	438	survived	string	"criterion"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	439	survived	return	Map("kind", "layout", "callback", Fallback["callback"])	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	439	survived	string	"kind"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	439	survived	string	"layout"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	439	survived	string	"callback"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	439	survived	string	"callback"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	441	survived	return	0	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	441	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	447	survived	condition	State["configuration_generation"] != ConfigurationGeneration || State["source_generation"] != SourceGeneration	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	447	survived	string	"source_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	447	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	449	survived	return	_StarSlotBrokerWinner(Scan) is Map	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	454	not judged	assignment	State := StarSlotState()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	455	not judged	condition	State["configuration_generation"] != ConfigurationGeneration || State["source_generation"] != SourceGeneration	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	455	not judged	condition	State["configuration_generation"] != ConfigurationGeneration || State["source_generation"] != SourceGeneration	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	455	not judged	string	"configuration_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	455	not judged	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	455	not judged	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	455	not judged	string	"source_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	455	not judged	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	458	not judged	condition	!(Winner is Map)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	458	not judged	condition	!(Winner is Map)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	458	not judged	negation	!	
+{keyboard.package}/src/windows/engine/star_slot.ahk	460	not judged	string	"kind"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	461	not judged	string	"ordinary"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	461	not judged	string	"slot"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	462	not judged	string	"contextual"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	463	not judged	string	"decision"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	464	not judged	statement	RunKeyboardShortcutAction(StarSlot()["id"])	
+{keyboard.package}/src/windows/engine/star_slot.ahk	464	not judged	string	"id"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	465	not judged	string	"callback"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	475	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	478	survived	condition	State["initialized"]	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	479	survived	string	"The physical Win broker is already initialized."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	480	survived	condition	State["native_handles"].Count || State["ordinary_restore"].Count	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	480	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	480	survived	string	"ordinary_restore"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	482	survived	statement	LoggerStart("StarSlot", "Acquiring the shared physical shortcut cohort…")	
+{keyboard.package}/src/windows/engine/star_slot.ahk	483	survived	assignment	State["hkl"] := KS_ResolveKeyboardLayout()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	483	survived	string	"hkl"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	484	survived	string	"source_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	484	survived	comparison	+=	-=
+{keyboard.package}/src/windows/engine/star_slot.ahk	484	survived	number	1	2
+{keyboard.package}/src/windows/engine/star_slot.ahk	485	survived	assignment	State["source_signature"] := _StarSlotSourceSignature()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	485	survived	string	"source_signature"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	486	survived	assignment	Keycodes := StarSlotPhysicalCatalogue(), Known := Map()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	487	survived	string	"keys"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	488	survived	assignment	Known[Key["code"]] := true	
+{keyboard.package}/src/windows/engine/star_slot.ahk	488	survived	string	"code"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	488	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	489	survived	assignment	Source := _StarSlotCurrentSource(State["source_generation"], Keycodes, State["hkl"])	
+{keyboard.package}/src/windows/engine/star_slot.ahk	489	survived	string	"source_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	489	survived	string	"hkl"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	490	survived	assignment	Selected := StarSlotSelectSource(Source, Known)	
+{keyboard.package}/src/windows/engine/star_slot.ahk	491	survived	assignment	State["ordinary_claim"] := _StarSlotExplicitClaim(Selected["source"], State["hkl"], Present)	
+{keyboard.package}/src/windows/engine/star_slot.ahk	491	survived	string	"ordinary_claim"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	491	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	491	survived	string	"hkl"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	492	survived	assignment	Claims := Map()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	493	survived	condition	Selected["source"] is Map	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	493	survived	condition	Selected["source"] is Map	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	493	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	494	survived	assignment	Identity := Selected["source"]["identity"]	
+{keyboard.package}/src/windows/engine/star_slot.ahk	494	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	494	survived	string	"identity"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	495	survived	assignment	Scan := Format("SC{:03X}", Selected["source"]["native_code"])	
+{keyboard.package}/src/windows/engine/star_slot.ahk	495	survived	string	"SC{:03X}"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	495	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	495	survived	string	"native_code"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	496	survived	condition	State["ordinary_claim"] is Map	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	496	survived	condition	State["ordinary_claim"] is Map	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	496	survived	string	"ordinary_claim"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	497	survived	string	"ordinary_claim"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	498	survived	condition	State["legacy"].Has(Scan)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	498	survived	condition	State["legacy"].Has(Scan)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	498	survived	string	"legacy"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	499	survived	string	"legacy"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	499	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	501	survived	assignment	Slot := StarSlot()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	502	survived	assignment	State["decision"] := StarSlotResolve(Map("default_action", ManifestDefaultFor(Slot["path"]),\n\t\t"stored_action", KeyboardShortcutAssignments.Get(Slot["id"], ManifestDefaultFor(Slot["path"])),\n\t\t"is_action", (Id) => GESTURE_ACTIONS.Has(Id), "source", Source,\n\t\t"known_codes", Known, "explicit_claims", Claims,\n\t\t"configuration_generation", State["configuration_generation"], "admission", _StarSlotAdmission()))	
+{keyboard.package}/src/windows/engine/star_slot.ahk	502	survived	string	"decision"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	502	survived	string	"default_action"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	502	survived	string	"path"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	503	survived	string	"stored_action"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	503	survived	string	"id"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	503	survived	string	"path"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	504	survived	string	"is_action"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	504	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	505	survived	string	"known_codes"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	505	survived	string	"explicit_claims"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	506	survived	string	"configuration_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	506	survived	string	"configuration_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	506	survived	string	"admission"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	507	survived	assignment	Scans := Map()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	508	survived	string	"layouts"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	509	survived	assignment	Scans[Scan] := true	
+{keyboard.package}/src/windows/engine/star_slot.ahk	509	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	510	survived	string	"legacy"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	511	survived	assignment	Scans[Scan] := true	
+{keyboard.package}/src/windows/engine/star_slot.ahk	511	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	512	survived	string	"ordinary_physical"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	513	survived	condition	Assignment["action"] != "none"	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	513	survived	condition	Assignment["action"] != "none"	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	513	survived	string	"action"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	513	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	513	survived	string	"none"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	514	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	516	survived	condition	Selected["source"] is Map	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	516	survived	condition	Selected["source"] is Map	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	516	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	517	survived	assignment	Scans[Format("SC{:03X}", Selected["source"]["native_code"])] := true	
+{keyboard.package}/src/windows/engine/star_slot.ahk	517	survived	string	"SC{:03X}"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	517	survived	string	"source"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	517	survived	string	"native_code"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	517	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	518	survived	assignment	OrdinaryHandles := []	
+{keyboard.package}/src/windows/engine/star_slot.ahk	519	survived	assignment	Claim := State["ordinary_claim"]	
+{keyboard.package}/src/windows/engine/star_slot.ahk	519	survived	string	"ordinary_claim"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	520	survived	condition	Claim is Map	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	520	survived	condition	Claim is Map	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	521	survived	string	"slots"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	522	survived	condition	State["ordinary_handles"].Has(SlotId)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	522	survived	condition	State["ordinary_handles"].Has(SlotId)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	522	survived	string	"ordinary_handles"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	523	survived	string	"ordinary_handles"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	526	survived	statement	StarSlotAcquireCohort(Scans, OrdinaryHandles, State["native_handles"], Map(\n\t\t"reserve", (Scan) => HotkeyRegistrarReservePhysicalBroker("Cmd+" . Scan,\n\t\t\t_StarSlotBrokerDispatch.Bind(Scan, State["configuration_generation"], State["source_generation"]),\n\t\t\t"keyboard-win-broker", HotkeyRegistrarResolvedNativeDescriptor("#" . Scan),\n\t\t\t_StarSlotBrokerCriterion.Bind(Scan, State["configuration_generation"], State["source_generation"])),\n\t\t"activate", _HotkeyRegistrarActivate, "retire", HotkeyRegistrarUnbind,\n\t\t"set_enabled", HotkeyRegistrarSetEnabled), State["ordinary_restore"])	
+{keyboard.package}/src/windows/engine/star_slot.ahk	526	survived	string	"native_handles"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	527	survived	string	"reserve"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	527	survived	string	"Cmd+"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	528	survived	string	"configuration_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	528	survived	string	"source_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	529	survived	string	"keyboard-win-broker"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	529	survived	string	"#"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	530	survived	string	"configuration_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	530	survived	string	"source_generation"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	531	survived	string	"activate"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	531	survived	string	"retire"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	532	survived	string	"set_enabled"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	532	survived	string	"ordinary_restore"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	535	survived	assignment	State["initialized"] := true	
+{keyboard.package}/src/windows/engine/star_slot.ahk	535	survived	string	"initialized"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	535	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	536	survived	assignment	Decision := State["decision"]	
+{keyboard.package}/src/windows/engine/star_slot.ahk	536	survived	string	"decision"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	537	survived	statement	LoggerSuccess("StarSlot", "Physical shortcut cohort acquired ({1} variant(s), contextual action: {2}{3}).",\n\t\tState["native_handles"].Count, Decision["action"], Decision["active"] ? "" : ", inactive: " . Decision["reason"])	
+{keyboard.package}/src/windows/engine/star_slot.ahk	539	survived	return	State["native_handles"].Count	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	539	survived	string	"native_handles"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	554	survived	condition	!(Handles is Map) || !(RestoreDebt is Map)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	554	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	555	survived	string	"The physical broker requires explicit native and personal custody maps."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	559	survived	condition	!Ports.Has(Name) || !HasMethod(Ports[Name], "Call")	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	559	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	560	survived	string	"The physical broker requires its exact registrar ports."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	566	survived	string	"The physical Win broker refused native acquisition: "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	572	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	580	survived	string	"The physical Win broker refused native activation: "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	584	survived	condition	Resolution["status"] != "settled"	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	584	survived	string	"settled"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	590	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	603	survived	condition	!(Handles is Map) || !(RestoreDebt is Map) || !(Ports is Map)	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	603	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	603	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	604	survived	string	"Cohort compensation requires its exact custody and native ports."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	606	survived	condition	!Ports.Has(Name) || !HasMethod(Ports[Name], "Call")	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	606	survived	comparison	||	&&
+{keyboard.package}/src/windows/engine/star_slot.ahk	607	survived	string	"Cohort compensation requires its exact native owners."	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	616	survived	string	"retire "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	618	survived	statement	Debt.Push("retire " . Scan . ": " . Refusal.Message)	
+{keyboard.package}/src/windows/engine/star_slot.ahk	618	survived	string	"retire "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	618	survived	string	": "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	629	survived	string	"restore "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	631	survived	statement	Debt.Push("restore " . Handle . ": " . Refusal.Message)	
+{keyboard.package}/src/windows/engine/star_slot.ahk	631	survived	string	"restore "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	631	survived	string	": "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	636	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	638	survived	comparison	==	!==
+{keyboard.package}/src/windows/engine/star_slot.ahk	638	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	638	survived	string	""	"mutated"
+{keyboard.package}/src/windows/engine/star_slot.ahk	638	survived	string	"; "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	660	survived	assignment	Ports := IsSet(Ports) ? Ports : Map()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	663	survived	condition	!State["native_handles"].Count && !State["ordinary_restore"].Count	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	663	survived	comparison	&&	||
+{keyboard.package}/src/windows/engine/star_slot.ahk	665	survived	statement	LoggerError("StarSlot", "The physical Win broker still owns a cohort it could not settle.")	
+{keyboard.package}/src/windows/engine/star_slot.ahk	666	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	672	survived	condition	State["ordinary_handles"].Has(SlotId)	(true)
+{keyboard.package}/src/windows/engine/star_slot.ahk	673	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	681	survived	condition	Settled["status"] != "settled"	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	684	survived	assignment	State["ordinary_restore"][Handle] := true	
+{keyboard.package}/src/windows/engine/star_slot.ahk	684	survived	string	"ordinary_restore"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	684	survived	boolean	true	false
+{keyboard.package}/src/windows/engine/star_slot.ahk	685	survived	statement	LoggerError("StarSlot", "The previous Win cohort could not be retired: {1}.", Settled["detail"])	
+{keyboard.package}/src/windows/engine/star_slot.ahk	688	survived	assignment	State["ordinary_physical"] := Map()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	688	survived	string	"ordinary_physical"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	689	survived	assignment	State["ordinary_handles"] := Map()	
+{keyboard.package}/src/windows/engine/star_slot.ahk	689	survived	string	"ordinary_handles"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	690	survived	assignment	State["ordinary_claim"] := 0	
+{keyboard.package}/src/windows/engine/star_slot.ahk	690	survived	string	"ordinary_claim"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	690	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	691	survived	assignment	State["decision"] := 0	
+{keyboard.package}/src/windows/engine/star_slot.ahk	691	survived	string	"decision"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	691	survived	number	0	1
+{keyboard.package}/src/windows/engine/star_slot.ahk	696	survived	statement	LoggerError("StarSlot", "The Win cohort could not be acquired again: {1}.", Err.Message)	
+{keyboard.package}/src/windows/engine/star_slot.ahk	697	survived	boolean	false	true
+{keyboard.package}/src/windows/engine/star_slot.ahk	705	survived	return	State["initialized"] && Hkl != State["hkl"]	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	705	survived	comparison	!=	=
+{keyboard.package}/src/windows/engine/star_slot.ahk	705	survived	string	"hkl"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	711	survived	string	" + "	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	720	survived	string	"dialog.action_picker.disabled"	""
+{keyboard.package}/src/windows/engine/star_slot.ahk	722	survived	condition	(Decision is Map) && Decision["reason"] != ""	(false)
+{keyboard.package}/src/windows/engine/star_slot.ahk	722	survived	string	"reason"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	246	not judged	assignment	Text := Hook.Input, EndKey := Hook.EndKey	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	247	not judged	assignment	Result := { Kind: "invalid", Text: "", Name: "", Reason: "incomplete-scalar" }	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	247	not judged	string	"invalid"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	247	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	247	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	247	not judged	string	"incomplete-scalar"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	248	not judged	condition	Hook.EndReason == "Timeout"	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	248	not judged	condition	Hook.EndReason == "Timeout"	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	248	not judged	comparison	==	!==
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	248	not judged	string	"Timeout"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	249	not judged	assignment	Result.Kind := "timeout"	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	249	not judged	string	"timeout"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	250	not judged	assignment	Result.Reason := Text == "" ? "" : "incomplete-timeout"	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	250	not judged	comparison	==	!==
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	250	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	250	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	250	not judged	string	"incomplete-timeout"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	251	not judged	return	Result	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	253	not judged	condition	Hook.EndReason != "EndKey"	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	253	not judged	condition	Hook.EndReason != "EndKey"	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	253	not judged	comparison	!=	=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	253	not judged	string	"EndKey"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	254	not judged	assignment	Result.Reason := "unexpected-end-reason"	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	254	not judged	string	"unexpected-end-reason"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	255	not judged	return	Result	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	257	not judged	condition	StrLen(EndKey) > 1	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	257	not judged	condition	StrLen(EndKey) > 1	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	257	not judged	comparison	>	>=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	257	not judged	comparison	>	<=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	257	not judged	number	1	2
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	259	not judged	string	"{"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	259	not judged	string	"}"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	260	not judged	condition	Name != "" && EndKey = Name	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	260	not judged	condition	Name != "" && EndKey = Name	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	260	not judged	comparison	!=	=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	260	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	260	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	260	not judged	comparison	=	!=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	261	not judged	assignment	Result.Kind := "control", Result.Name := EndKey	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	261	not judged	string	"control"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	262	not judged	assignment	Result.Reason := Text == "" ? "" : "incomplete-control-prefix"	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	262	not judged	comparison	==	!==
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	262	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	262	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	262	not judged	string	"incomplete-control-prefix"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	263	not judged	return	Result	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	266	not judged	assignment	Result.Reason := "unknown-end-key"	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	266	not judged	string	"unknown-end-key"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	267	not judged	return	Result	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	269	not judged	condition	StrLen(EndKey) != 1	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	269	not judged	condition	StrLen(EndKey) != 1	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	269	not judged	comparison	!=	=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	269	not judged	number	1	2
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	270	not judged	return	Result	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	271	not judged	assignment	Unit := NumGet(StrPtr(EndKey), 0, "UShort")	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	271	not judged	number	0	1
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	271	not judged	string	"UShort"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	condition	Text == "" && Unit > 0 && !(Unit >= 0xD800 && Unit <= 0xDFFF)	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	condition	Text == "" && Unit > 0 && !(Unit >= 0xD800 && Unit <= 0xDFFF)	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	==	!==
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	>	>=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	>	<=
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	number	0	1
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	negation	!	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	>=	>
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	>=	<
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	number	0xD800	55297
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	<=	<
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	comparison	<=	>
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	272	not judged	number	0xDFFF	57344
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	273	not judged	assignment	Result.Kind := "text", Result.Text := EndKey, Result.Reason := ""	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	273	not judged	string	"text"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	273	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	274	not judged	return	Result	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	condition	StrLen(Text) == 1 && Unit >= 0xDC00 && Unit <= 0xDFFF	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	condition	StrLen(Text) == 1 && Unit >= 0xDC00 && Unit <= 0xDFFF	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	comparison	==	!==
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	number	1	2
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	comparison	>=	>
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	comparison	>=	<
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	number	0xDC00	56321
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	comparison	<=	<
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	comparison	<=	>
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	276	not judged	number	0xDFFF	57344
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	277	not judged	assignment	High := NumGet(StrPtr(Text), 0, "UShort")	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	277	not judged	number	0	1
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	277	not judged	string	"UShort"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	condition	High >= 0xD800 && High <= 0xDBFF	(true)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	condition	High >= 0xD800 && High <= 0xDBFF	(false)
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	comparison	>=	>
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	comparison	>=	<
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	number	0xD800	55297
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	comparison	&&	||
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	comparison	<=	<
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	comparison	<=	>
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	278	not judged	number	0xDBFF	56320
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	279	not judged	assignment	Result.Kind := "text", Result.Text := Text . EndKey, Result.Reason := ""	
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	279	not judged	string	"text"	""
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	279	not judged	string	""	"mutated"
+{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk	281	not judged	return	Result	""
 {keyboard.package}/src/windows/engine/tap_keys.ahk	129	uncovered	assignment	Action := TapKeyAssignments.Get(Id, "none")	
 {keyboard.package}/src/windows/engine/tap_keys.ahk	129	uncovered	string	"none"	""
 {keyboard.package}/src/windows/engine/tap_keys.ahk	130	uncovered	condition	TAP_KEY_SCANCODES[Id] == Scan && Action != "none" && GESTURE_ACTIONS.Has(Action)	(true)
