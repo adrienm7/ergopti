@@ -26,10 +26,10 @@ function expectedDialog() {
 		`      input type="file" id="${id}" multiple${folder ? ' webkitdirectory' : ''} hidden aria-label="${text(label)}"`;
 	return [
 		'div class="overlay on" id="import-modal"',
-		'  section class="modal import-modal" role="dialog" aria-modal="true" aria-labeledby="import-title"',
+		'  section class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title"',
 		`    h2 id="import-title" | ${text('import.title')}`,
 		`    p class="import-intro" | ${text('import.intro')}`,
-		'    section id="import-detected" class="import-detected" aria-labeledby="import-detected-title" hidden',
+		'    section id="import-detected" class="import-detected" aria-labelledby="import-detected-title" hidden',
 		'    div id="import-drop" class="import-drop"',
 		`      p | ${text('import.drop')}`,
 		'      div class="import-actions"',
@@ -74,7 +74,7 @@ async function checkClosing() {
 	page.open();
 	await page.press(text('common.close'));
 	assert.deepEqual(page.record.closed, ['import-modal']);
-	assert.equal(page.doc.activeElement, page.opener);
+	assert.ok(page.doc.activeElement === page.opener);
 
 	page.open();
 	assert.equal(page.all('.overlay').length, 1, 'the dialog is built once');
@@ -85,7 +85,7 @@ async function checkClosing() {
 	assert.equal(page.record.closed.length, 1, 'none of those closes it');
 	await inside.dispatch('keydown', { key: 'Escape', isComposing: false, keyCode: 27 });
 	assert.equal(page.record.closed.length, 2);
-	assert.equal(page.doc.activeElement, page.opener);
+	assert.ok(page.doc.activeElement === page.opener);
 	assert.deepEqual(page.record.saves, []);
 }
 
@@ -135,7 +135,7 @@ async function checkDetected() {
 		`      ${BUTTON(SMALL, ` aria-label="${text('import.detected.copy_path')} ${name}"`)} | ${text('import.detected.copy_path')}`
 	];
 	assert.deepEqual(page.outline(section), [
-		'section id="import-detected" class="import-detected" aria-labeledby="import-detected-title"',
+		'section id="import-detected" class="import-detected" aria-labelledby="import-detected-title"',
 		`  h3 id="import-detected-title" | ${text('import.detected.title')}`,
 		`  p | ${text('import.detected.hint')}`,
 		'  ul',
@@ -165,7 +165,7 @@ async function checkCopyWithoutClipboard() {
 	assert.deepEqual(page.doc.copied, [DETECTED[0].path]);
 	assert.equal(attributes, 'textarea class="theme-sr-only" aria-hidden="true"');
 	assert.equal(fields(), before, 'the field is taken away');
-	assert.equal(page.doc.activeElement, copy, 'the focus is back on the button');
+	assert.ok(page.doc.activeElement === copy, 'the focus is back on the button');
 	assert.equal(page.status(), text('import.detected.path_copied'));
 
 	page.doc.execCommandWorks = false;

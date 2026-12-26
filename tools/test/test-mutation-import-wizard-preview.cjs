@@ -164,7 +164,7 @@ async function checkGroup() {
 	const table = lines.findIndex((line) => line.includes('import-table-wrap'));
 	const head = lines.slice(0, table).filter((line) => !line.startsWith('      option'));
 	assert.deepEqual(head, [
-		'section class="import-group" aria-labeledby="import-title-0"',
+		'section class="import-group" aria-labelledby="import-title-0"',
 		'  header class="import-group-head"',
 		'    h3 id="import-title-0" | e.json',
 		`    label for="import-format-0" | ${text('import.format_label')}`,
