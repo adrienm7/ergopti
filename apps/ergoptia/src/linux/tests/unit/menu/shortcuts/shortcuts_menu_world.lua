@@ -282,7 +282,7 @@ local function facade(w)
 			local replaced = w.templates[key]
 			if replaced ~= nil then return replaced() end
 			-- The commands follow the menu key, or the row id of a single row.
-			w.commands[key] = select(name == "template_rows" and 1 or 2, ...)
+			w.commands[key], w.getters[key] = select(name == "template_rows" and 1 or 2, ...)
 			return real[name](key, ...)
 		end
 	end
@@ -369,7 +369,7 @@ end
 --- @return table world
 local function new_world(options)
 	local w = { calls = {}, lines = {}, asked = {}, errors = {}, notices = {}, slots = {}, contexts = {}, categories = {},
-		commands = {}, providers = {}, groups = {}, templates = options.templates or {}, redraws = 0, modules = {} }
+		commands = {}, getters = {}, providers = {}, groups = {}, templates = options.templates or {}, redraws = 0, modules = {} }
 	function w.note(text) w.calls[#w.calls + 1] = text end
 	for _, group in ipairs({ engines(w), caps_word(w), windows(w), { [RENDERER] = facade(w) } }) do
 		for name, double in pairs(group) do w.modules[name] = double end

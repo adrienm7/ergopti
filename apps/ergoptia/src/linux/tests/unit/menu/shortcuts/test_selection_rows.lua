@@ -128,6 +128,18 @@ helpers.describe("CapsWord row (Linux)", function()
 		end
 	end)
 
+	helpers.it("names what is wrong when the manifest declares an operation the driver does not own", function()
+		for key, message in pairs({ selection_case_commands = "Selection case command has no native owner",
+			selection_helper_commands = "Selection helper command has no native owner" }) do
+			World.open(nil, function(w)
+				local manifest = w.modules["menu.engine.manifest_menu"]
+				local declared = manifest.get_array
+				manifest.get_array = function(name) return name == key and { { id = "unknown" } } or declared(name) end
+				helpers.assert_contains(helpers.assert_throws(w.build), message)
+			end)
+		end
+	end)
+
 	helpers.it("keeps the other rows when one declaration is withdrawn", function()
 		local none = function() return nil end
 		for key, lost in pairs({ selection_caps_word_control = 1, selection_case_commands = 3,

@@ -68,6 +68,9 @@ helpers.describe("shortcuts submenu contents (Linux)", function()
 			local built = w.menu.build(w.ctx)
 			helpers.assert_eq(type(built), "table")
 			helpers.assert_eq(next(built), nil, "a withdrawn notice draws nothing")
+			w.templates.linux_shortcuts_absent_rows = function() return { {} } end
+			w.build()
+			helpers.assert_contains(w.logged("warn"), "List 'linux_shortcuts_absent_rows' produced a row with no label")
 		end)
 	end)
 end)
@@ -83,6 +86,14 @@ helpers.describe("shortcuts submenu states (Linux)", function()
 		end
 	end)
 
+	helpers.it("draws a manifest reduced to one row", function()
+		World.open({ setup = function(_, modules)
+			modules["menu.engine.manifest_menu"].build = function() return { { title = "Only row" } } end
+		end }, function(w)
+			helpers.assert_eq(w.titles(w.rows), "Only row")
+		end)
+	end)
+
 	helpers.it("shows the state each count and tick is read from", function()
 		World.open({ setup = function(w, modules)
 			w.chords_on, w.pairs_on = false, false
@@ -92,6 +103,9 @@ helpers.describe("shortcuts submenu states (Linux)", function()
 			helpers.assert_eq(w.find(T("menu.shortcuts.key_combinations") .. " (7)").checked, false)
 			helpers.assert_eq(w.find(T("menu.shortcuts.script_shortcuts") .. " (2)").checked, false)
 			helpers.assert_eq(w.titles(w.find(T("menu.shortcuts.personal") .. " (1)").menu), "One*\nTwo")
+			for _, getters in ipairs({ w.contexts.shortcuts_menu.state_getters, w.getters.shortcut_wrap_frame }) do
+				helpers.assert_eq(getters.shortcut_count_present(), true, "a counted submenu says its count is known")
+			end
 			helpers.assert_eq(w.count_ctx, w.ctx, "the pairs are counted over the daemon's own context")
 			w.modules["shortcuts.engine.script_chords"].get_action = function() return nil end
 			helpers.assert_eq(w.contexts.shortcuts_menu.state_getters.script_control_total(), 0, "a slot without an action is not one")
@@ -112,6 +126,7 @@ helpers.describe("shortcuts submenu states (Linux)", function()
 		World.open(nil, function(w)
 			local notice = T("shortcut_sequences.editor.layout_switch.both")
 			helpers.assert_eq(w.met, "release pairs", "the bound pairs are what is compared")
+			helpers.assert_eq(w.providers.shortcuts_menu.shortcut_sequences_notices(), {})
 			helpers.assert_nil(w.find(notice))
 			w.layout_switch = true
 			w.build()
