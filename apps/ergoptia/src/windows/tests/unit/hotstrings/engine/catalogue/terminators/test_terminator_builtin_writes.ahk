@@ -151,6 +151,43 @@ _HTBW_Refused() {
 }
 Test("delimiter writes: a refused write leaves the engine as it was (terminator-builtin-writes)", _HTBW_Refused)
 
+; What the engine, the menu and the file hold of the shipped delimiters.
+_HTBW_Held() {
+	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS, _HotstringsTerminatorRecords, ConfigurationFile
+	Text := HSE_WORD_TERMINATORS . "|" . HSE_CONSUMED_DELIMITERS . "|" . FSReadUtf8Exact(ConfigurationFile)
+	for Key, State in _HotstringsTerminatorRecords.Builtin
+		Text .= "|" . Key . State.Enabled . State.Consume
+	for Leaf in ["enabled", "consume"]
+		for Key, Value in _HotstringsTerminatorRecords.Stored[Leaf]
+			Text .= "|" . Leaf . Key . Value
+	return Text
+}
+
+; Each command of the menu over choices of the user's own, with a save that is
+; refused, by its answer or by an error.
+_HTBW_MenuRefused() {
+	Extra := "[hotstrings.terminator_states]`ncomma = false`n[hotstrings.terminator_consume]`nstar = false`n"
+	_HTBS_Run("menu-refused", Extra, Body)
+	Body() {
+		global _HSDT_NotifyCalls
+		Acts := Map("a switch", _HS_DelimToggleEntry.Bind("comma"), "a consumption", _HS_DelimToggleConsume.Bind("star", "Star"),
+			"all on", _HS_DelimSetAll.Bind(true), "the reset", _HS_DelimReset)
+		Before := _HTBW_Held()
+		for Name, Act in Acts
+			for Writer in [_HSDT_FalseWriter, (*) => _HOR_Throw()] {
+				_HSDT_ResetFakes()
+				AssertFalse(Act.Call(Writer, _HSDT_Notify), Name)
+				AssertExact(Before, _HTBW_Held(), Name . ": the engine, the menu and the file agree")
+				AssertEqual(0, _HSDT_NotifyCalls, Name . ": nothing says it was saved")
+			}
+		for Name, Act in Acts {
+			AssertTrue(Act.Call(0, _HSDT_Notify), Name . " once the file can be written")
+			AssertFalse(_HTBW_Held() == Before, Name), Before := _HTBW_Held()
+		}
+	}
+}
+Test("delimiter writes: a menu command that cannot be saved changes nothing (terminator-builtin-writes)", _HTBW_MenuRefused)
+
 _HTBW_UnreadableLists() {
 	for Extra in ["hotstrings = 5`n", "[hotstrings]`nterminators = 5`n", "[hotstrings]`nterminator_states = 5`n"]
 		_HTR_WithRuntime(Body.Bind(Extra))
