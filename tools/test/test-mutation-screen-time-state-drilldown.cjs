@@ -213,6 +213,13 @@ assert.match(
 	/<strong>5<\/strong> <small><\/small>/
 );
 assert.match(tiles({ time_ms: 30000, chars: 0 }), /<strong>0<\/strong> <small><\/small>/);
+const none = tiles({ time_ms: 30000, chars: 0, session_longest_ms: 0 });
+assert.ok(none.includes(figure('Caractères', '0', '')), 'no density without a character');
+assert.ok(none.includes(figure('Séances', '0', '')), 'no longest session without a session');
+const unwritten = fixture();
+unwritten.show({ A: { chars: 0 } });
+unwritten.open('A');
+assert.match(unwritten.text('app_modal_assist'), /Hotstrings : 0 car\. \(0,0%\)/);
 assert.match(tiles({ time_ms: 30000, chars: 1 }), /2 car\.\/min/);
 assert.match(tiles({ time_ms: 30000, typing_time: 30000 }), /100,0 % du temps/);
 assert.match(tiles({ chars: 1, bs_total: 1 }), /100,0 % de retours/);
