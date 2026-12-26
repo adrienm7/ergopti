@@ -1,0 +1,187 @@
+package keyboard;
+
+import android.app.*;
+import android.content.*;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+import org.junit.*;
+import org.robolectric.*;
+import org.robolectric.shadows.*;
+
+/** Drives the pages of the settings as a finger does: each switch, slider, line and choice, with the keyboard open. */
+public abstract class Options extends Bench {
+
+	Reglages a;
+	SharedPreferences p;
+
+	void open(int width) {
+		start(width);
+		p = Store.prefs(k);
+		a = page();
+		settle(a);
+	}
+
+	void settle(Reglages a) {
+		ShadowLooper.idleMainLooper();
+		lay();
+	}
+
+	/** What the page in sight lets a finger press, from top to bottom. */
+	List<View> pressed(View w) {
+		List<View> l = new ArrayList<>();
+		if (w.getVisibility() != View.VISIBLE || w instanceof KeyboardView) return l;
+		if (w.hasOnClickListeners() || w instanceof SeekBar) l.add(w);
+		else if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) l.addAll(
+			pressed(((ViewGroup) w).getChildAt(i))
+		);
+		return l;
+	}
+
+	List<View> body() throws Exception {
+		java.lang.reflect.Field f = Reglages.class.getDeclaredField("body");
+		f.setAccessible(true);
+		return pressed((View) f.get(a));
+	}
+
+	/** What a row says, for the failures. */
+	static String words(View w) {
+		if (w instanceof TextView) return "" + ((TextView) w).getText();
+		if (!(w instanceof ViewGroup)) return "" + w.getContentDescription();
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) b.append(words(((ViewGroup) w).getChildAt(i))).append(' ');
+		return b.toString().trim();
+	}
+
+	static Switch inside(View w) {
+		if (w instanceof Switch) return (Switch) w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			Switch s = inside(((ViewGroup) w).getChildAt(i));
+			if (s != null) return s;
+		}
+		return null;
+	}
+
+	AlertDialog dialog() {
+		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+		return d != null && d.isShowing() ? d : null;
+	}
+
+	/** Whatever was chosen, the keyboard shows its keys and still writes. */
+	void works(String where) throws Exception {
+		settle(a);
+		Assert.assertTrue(where, v.getHeight() > 0);
+		v.draw(new android.graphics.Canvas(sheet()));
+		Board b = (Board) g("board");
+		for (Board.Key q : b.keys)
+			Assert.assertTrue(
+				where + ": key " + q.kind + " " + q.code + " stands outside",
+				q.x > -.01f && q.x + q.w < b.width + .01f && q.y > -.01f && q.y + q.h < b.height() + .01f
+			);
+		k.f.e.clear();
+		k.value("a");
+		Assert.assertTrue(where, k.f.e.toString().equalsIgnoreCase("a"));
+		k.f.e.clear();
+	}
+
+	private android.graphics.Bitmap paper;
+
+	android.graphics.Bitmap sheet() {
+		if (paper == null) paper = android.graphics.Bitmap.createBitmap(200, 200, android.graphics.Bitmap.Config.ARGB_8888);
+		return paper;
+	}
+
+	/** Presses everything of one page, then puts the settings back. */
+	void page(int i) throws Exception {
+		a.show(i);
+		settle(a);
+		int count = body().size();
+		Assert.assertTrue(Reglages.PAGES[i], i == Reglages.PRIVACY || count > 0);
+		for (int n = 0; n < count; n++) {
+			List<View> all = body();
+			if (n >= all.size()) break;
+			View w = all.get(n);
+			String where = Reglages.PAGES[i] + " / " + words(w);
+			Map<String, ?> before = new HashMap<>(p.getAll());
+			Switch s = inside(w);
+			if (w instanceof SeekBar) slide((SeekBar) w, where);
+			else if (s != null) {
+				boolean on = s.isChecked();
+				w.performClick();
+				Assert.assertNotEquals(where, on, s.isChecked());
+				Assert.assertNotEquals(where + " is not kept", before, p.getAll());
+			} else {
+				w.performClick();
+				settle(a);
+				while (dialog() != null) choose(where, before);
+			}
+			works(where);
+			// The page asked Android for a file: the user comes back without one.
+			ShadowActivity.IntentForResult asked = Shadows.shadowOf(a).getNextStartedActivityForResult();
+			if (asked != null) a.onActivityResult(asked.requestCode, Activity.RESULT_CANCELED, null);
+			restore(before);
+		}
+	}
+
+	private void restore(Map<String, ?> before) {
+		SharedPreferences.Editor e = p.edit().clear();
+		for (Map.Entry<String, ?> x : before.entrySet()) {
+			Object o = x.getValue();
+			if (o instanceof Boolean) e.putBoolean(x.getKey(), (Boolean) o);
+			else if (o instanceof Integer) e.putInt(x.getKey(), (Integer) o);
+			else if (o instanceof Long) e.putLong(x.getKey(), (Long) o);
+			else e.putString(x.getKey(), (String) o);
+		}
+		e.commit();
+		settle(a);
+	}
+
+	private void slide(SeekBar b, String where) throws Exception {
+		for (int at : new int[] { 0, b.getMax() }) {
+			// As a finger does: only what the user moves is kept.
+			android.os.Bundle to = new android.os.Bundle();
+			to.putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, at);
+			Map<String, ?> before = new HashMap<>(p.getAll());
+			int was = b.getProgress();
+			b.performAccessibilityAction(android.R.id.accessibilityActionSetProgress, to);
+			Assert.assertEquals(where, at, b.getProgress());
+			if (was != at) Assert.assertNotEquals(where + " is not kept", before, p.getAll());
+			works(where + " at " + at);
+		}
+	}
+
+	private final Set<String> actions = new HashSet<>();
+
+	/** Every line of a list of choices, each kept; the buttons of any other window. */
+	private void choose(String where, Map<String, ?> before) throws Exception {
+		AlertDialog d = dialog();
+		ListView l = d.getListView();
+		if (l == null) {
+			Button yes = d.getButton(DialogInterface.BUTTON_POSITIVE);
+			(yes != null && yes.getVisibility() == View.VISIBLE ? yes : d.getButton(DialogInterface.BUTTON_NEGATIVE)).performClick();
+			settle(a);
+			if (dialog() == d) d.dismiss();
+			return;
+		}
+		int lines = l.getAdapter().getCount();
+		int tried = 0;
+		Set<Object> kept = new HashSet<>();
+		// The gestures and the layers offer the same actions on every row: the first row tries them all.
+		boolean seen = lines == Gestes.IDS.length && !actions.add(where.split(" / ")[0]);
+		for (int i = 0; i < lines; i += seen ? lines / 3 : 1) {
+			tried++;
+			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
+			settle(a);
+			if (dialog() != null && dialog() != d) dialog().dismiss();
+			kept.add(new HashMap<>(p.getAll()));
+			works(where + " / line " + i);
+		}
+		// Two lines that keep the same thing are one too many; the first may be what was there.
+		Assert.assertTrue(where + ": " + tried + " lines keep " + kept.size() + " settings", kept.size() >= tried - 1);
+		d.dismiss();
+	}
+
+	void pages(int from, int to) throws Exception {
+		for (int i = from; i < to; i++) page(i);
+	}
+}
