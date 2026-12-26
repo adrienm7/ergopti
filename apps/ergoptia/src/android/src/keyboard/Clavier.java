@@ -112,8 +112,9 @@ public class Clavier
 			!"captureSeen".equals(key)
 		) {
 			changed = true;
-			if (key != null && key.startsWith("words")) words();
-			if ("clipDays".equals(key)) clips.save();
+			// No key: everything was put back at once.
+			if (key == null || key.startsWith("words")) words();
+			if (key == null || key.equals("clipDays")) clips.save();
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
 				words();
