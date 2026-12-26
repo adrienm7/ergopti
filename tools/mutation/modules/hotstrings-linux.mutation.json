@@ -562,6 +562,349 @@
 			"original": "type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ~= \"string\"",
 			"replacement": "false",
 			"reason": "Every pair raises the count, and the next loop needs a string at each of 1 to count: any stray key or other value leaves a hole there, so nil is returned all the same."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "local _scope_owner_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the epoch is only compared with an earlier copy of itself, never with 0"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if _on_change then pcall(_on_change) end",
+			"original": "_on_change",
+			"replacement": "true",
+			"reason": "pcall(nil) returns false without raising; tried init without a callback then reload"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "return { unjudged = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "an unjudged and a nil-sections record are both answered 'not retired'"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "local document = TomlCodec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "tried an absent config: decode('mutated') yields a table with no hotstrings key, as decode('') does"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not addressable(id) or not (PersonalFiles.components(id) and type(section) == \"string\" and section ~= \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "tried section \"\" on a personal file: its manifest default is false, as the guard answers"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if type(m.group) == \"string\" then seen[m.group] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the seen table is only counted by its keys"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if value == nil then return GLOBAL_DEFAULT_DELAY end",
+			"original": "value == nil",
+			"replacement": "false",
+			"reason": "Preferences.get answers the manifest default when the leaf is absent, never nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if value == nil then return GLOBAL_DEFAULT_DELAY end",
+			"original": "GLOBAL_DEFAULT_DELAY",
+			"replacement": "nil",
+			"reason": "Preferences.get answers the manifest default when the leaf is absent, never nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "local _override_source = { status = \"error\" }",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "every reader treats 'error' and '' alike before a load; load_overrides resets it first"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_common_override_admitted = migrated.common_admitted ~= false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "common_admitted=false only when the TOML does not decode, and Overrides.parse then raises before this line"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "for category in pairs(previous) do categories[category] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is only iterated by key"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "for category in pairs(overrides) do categories[category] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is only iterated by key"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "for section in pairs(before.sections or {}) do sections[section] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is only iterated by key"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "for section in pairs(candidate.sections or {}) do sections[section] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is only iterated by key"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if PersonalFiles.components(category) or Extensions.parse_category_key(category) then return nil end",
+			"original": "PersonalFiles.components(category) or Extensions.parse_category_key(category)",
+			"replacement": "false",
+			"reason": "tried personal ids and extension keys: section_default_delay answers nil for them anyway"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if PersonalFiles.components(category) or Extensions.parse_category_key(category) then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tried personal ids and extension keys: section_default_delay answers nil for them anyway"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_resolve_cache = {}",
+			"original": "_resolve_cache = {}",
+			"replacement": "do end",
+			"reason": "Preferences.set bumps the generation, which already drops the memo on the next resolve"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "entry.sections = entry.sections or {}",
+			"original": "entry.sections = entry.sections or {}",
+			"replacement": "do end",
+			"reason": "copy_overrides and the new-entry literal always give a sections table"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if value ~= nil and (type(value) ~= \"number\" or value ~= value or value < 0 or value == math.huge) then",
+			"original": "value ~= nil and (type(value) ~= \"number\" or value ~= value or value < 0 or value == math.huge)",
+			"replacement": "false",
+			"reason": "tried string, NaN, -1, inf: is_delay already refused every value this guard would refuse"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if value ~= nil and (type(value) ~= \"number\" or value ~= value or value < 0 or value == math.huge) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tried string, NaN, -1, inf: is_delay already refused every value this guard would refuse"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if value ~= nil and (type(value) ~= \"number\" or value ~= value or value < 0 or value == math.huge) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tried string, NaN, -1, inf: is_delay already refused every value this guard would refuse"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if value ~= nil and (type(value) ~= \"number\" or value ~= value or value < 0 or value == math.huge) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tried string, NaN, -1, inf: is_delay already refused every value this guard would refuse"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "Logger.error(LOG, \"set_override(): a delay is a non-negative number of seconds.\")",
+			"original": "Logger.error(LOG, \"set_override(): a delay is a non-negative number of seconds.\")",
+			"replacement": "do end",
+			"reason": "unreachable: is_delay already refused every value this guard would refuse"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: is_delay already refused every value this guard would refuse"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if entry.sections then entry.sections[section] = nil end",
+			"original": "entry.sections",
+			"replacement": "true",
+			"reason": "copy_overrides always gives a sections table"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_scope_owner, _scope_inverse_sources = nil, nil",
+			"original": "_scope_owner, _scope_inverse_sources = nil, nil",
+			"replacement": "do end",
+			"reason": "init returns early while a scope owner is set, and inverse sources are cleared with it"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
+			"original": "not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\"",
+			"replacement": "false",
+			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if #only == #entry.only_sections then",
+			"original": "#only == #entry.only_sections",
+			"replacement": "false",
+			"reason": "the rebuilt entry has the same four fields as the original one"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "local relative = path:sub(#root + 1):gsub(\"^/+\", \"\")",
+			"original": "\"^/+\"",
+			"replacement": "\"\"",
+			"reason": "components are split on [^/]+, so a leading slash changes nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if bundled then",
+			"original": "bundled",
+			"replacement": "true",
+			"reason": "the line above asserts bundled is set"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "discover_personal(path, _config_dir:gsub(\"/+$\", \"\"))",
+			"original": "\"/+$\"",
+			"replacement": "\"\"",
+			"reason": "tried a folder with a trailing slash: unstripped or stripped, the split components are the same"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if bundled then",
+			"original": "bundled",
+			"replacement": "true",
+			"reason": "an assert above guarantees bundled is set"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_config_dir:gsub(\"/+$\", \"\") .. \"/personal_hotstrings.toml\")",
+			"original": "\"/+$\"",
+			"replacement": "\"\"",
+			"reason": "a doubled slash opens the same primary file"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "assert(inventory, \"personal source adoption refused: \" .. tostring(refusal))",
+			"original": "assert(inventory, \"personal source adoption refused: \" .. tostring(refusal))",
+			"replacement": "do end",
+			"reason": "unreachable: stage refuses only malformed input, and records, choices and primary path are built here"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "assert(inventory, \"personal source adoption refused: \" .. tostring(refusal))",
+			"original": "\"personal source adoption refused: \"",
+			"replacement": "\"\"",
+			"reason": "unreachable: stage refuses only malformed input, and records, choices and primary path are built here"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "record.admitted, record.exclusive, record.reason = false, false, \"unavailable-owner\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "exclusive and reason are never read once admitted is false"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "record.admitted, record.exclusive, record.reason = false, false, \"unavailable-owner\"",
+			"original": "\"unavailable-owner\"",
+			"replacement": "\"\"",
+			"reason": "exclusive and reason are never read once admitted is false"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if keep == nil then",
+			"original": "keep == nil",
+			"replacement": "true",
+			"reason": "recomputing the cached group choice gives the same answer"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "groups_on[m.group] = keep",
+			"original": "groups_on[m.group] = keep",
+			"replacement": "do end",
+			"reason": "the cache only avoids recomputing the same group choice"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not addressable(m.group) then unaddressable[m.group] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is only iterated by key"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if checked == nil then",
+			"original": "checked == nil",
+			"replacement": "true",
+			"reason": "recomputing the cached section choice gives the same answer"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "sections_on[key] = checked",
+			"original": "sections_on[key] = checked",
+			"replacement": "do end",
+			"reason": "the cache only avoids recomputing the same section choice"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_toml_paths = staged_paths",
+			"original": "_toml_paths = staged_paths",
+			"replacement": "do end",
+			"reason": "_toml_paths is never read, only snapshotted and compared for identity beside the other images"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "local results = { n = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the table is overwritten by capture before it is read"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "or _engine ~= debt.engine then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the engine only changes through init (refused while the scope is held), and the transaction owner cannot differ from a scope owner that is still the debt's"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "local parts = KeyPath.parse(row.section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "tried a dotted and a legacy personal section: the writer writes the same bytes"
 		}
 	]
 }
