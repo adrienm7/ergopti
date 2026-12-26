@@ -319,7 +319,34 @@ _KLPF_StageIsLeft(Path, OwnerPid, OwnerId) {
 ; the history or turns the metrics off: these files hold typed words.
 KLPF_InitializeCleanup() {
 	return KLPF_ReapOrphanRangeStages() && KLPF_ReapOrphanRangeMounts() && KLPF_ReapOrphanPrefetchStages()
-		&& KLPF_ReapOrphanPrivateReads()
+		&& KLPF_ReapOrphanPrivateReads() && KL_Transfer_ReapLeft()
+}
+
+; Removes what an unfinished write left beside the copies of one store, when nobody can
+; finish it: the next write of the same copy may never come.
+; @param metrics_dir {String} Absolute metrics store directory.
+KLPF_ReapLeftCopies(metrics_dir) {
+	for Path in [KLR_StudioSnapshotPath(metrics_dir), KLR_CachePath(metrics_dir), KLPF_RebuildProgressPath(metrics_dir),
+			KLPF_PrefetchPath("typing", metrics_dir), KLPF_PrefetchPath("apps", metrics_dir),
+			KLPF_PartialSnapshotPath("typing", metrics_dir), KLPF_PartialSnapshotPath("apps", metrics_dir)]
+		_KLPF_DropLeftWrites(Path)
+}
+
+; @returns {Boolean} False while another process may still be writing one, or one is held.
+_KLPF_DropLeftWrites(Path) {
+	Gone := true
+	SplitPath(Path, &Name)
+	loop files Path . ".*", "F" {
+		if !RegExMatch(SubStr(A_LoopFileName, StrLen(Name) + 1),
+				"^\.(?:([1-9]\d{0,9})-\d+\.tmp|stage\.([1-9]\d{0,9})\.\d+(?:-journal|-wal|-shm)?)$", &Owner)
+			continue
+		Window := Integer(Owner[1] . Owner[2])
+		; This driver finishes or removes its own.
+		if Window = A_ScriptHwnd
+			continue
+		Gone := KL_LeftFiles_WriterIsGone(Window) && FSDelete(A_LoopFileFullPath) && Gone
+	}
+	return Gone
 }
 
 KLPF_ReapOrphanRangeMounts(Directory := A_Temp) {
@@ -2124,8 +2151,7 @@ KLPF_ForgetPurged(metrics_dir, KeepImage := false) {
 		KLPF_InitializeCleanup()
 		Forget(Path, DeleteFn := FSDelete) => KLPF_DeletePrivateStage(Path, _KLPF_DeleteOnceIdle.Bind(Jobs, Saves, DeleteFn))
 		Forget(KLR_StudioSnapshotPath(metrics_dir), (*) => KLR_StudioSnapshotRetire(metrics_dir))
-		if !KeepImage
-				Forget(KLR_CachePath(metrics_dir), (*) => KLR_CacheRetire(metrics_dir))
+		Forget(KLR_CachePath(metrics_dir), (*) => KeepImage || KLR_CacheRetire(metrics_dir))
 		KLPF_MANIFEST_CACHE := unset
 		Forget(KLPF_RebuildProgressPath(metrics_dir))
 		for which in ["typing", "apps"] {
@@ -2148,7 +2174,8 @@ _KLPF_DeleteOnceIdle(Jobs, Saves, DeleteFn, Path) {
 		for Generation in Saves
 				if KLPFWorker.settling.Has(Generation)
 						return false
-		return DeleteFn.Call(Path)
+		Deleted := DeleteFn.Call(Path)
+		return _KLPF_DropLeftWrites(Path) && Deleted
 }
 
 ; Turn one rebuild report into the progress document the page displays. The

@@ -131,7 +131,7 @@ KL_Transfer_Devices(MetricsDir) {
 ; Runs Body(Work) over a new folder of this account and always removes it.
 ; @returns What Body returned, or "" with a reason when it threw.
 _KL_Transfer_WithWork(Body, &Reason) {
-	Work := AppFoldersRoot() . "transfer-" . KL_Vault_Hex(CryptoRandomBytes(8))
+	Work := AppFoldersRoot() . "transfer-" . ProcessExist() . "-" . KL_Vault_Hex(CryptoRandomBytes(8))
 	Reason := ""
 	try {
 		DirCreate(Work)
@@ -142,6 +142,37 @@ _KL_Transfer_WithWork(Body, &Reason) {
 		return ""
 	} finally {
 		KL_TransferFiles_RemoveFolder(Work)
+	}
+}
+
+; Removes the work folders of drivers that were stopped in the middle of a transfer:
+; they hold the ledgers and the archive in clear. A name without a process was given by
+; a version that did not write it, and no such driver runs beside this one.
+KL_Transfer_ReapLeft() {
+	loop files AppFoldersRoot() . "transfer-*", "D" {
+		if InStr(A_LoopFileAttrib, "L") || !RegExMatch(A_LoopFileName, "^transfer-(?:([1-9]\d{0,9})-)?[0-9a-f]{16}$", &Owner)
+			continue
+		if Owner[1] = "" || KL_LeftFiles_OwnerIsGone(A_LoopFileFullPath, Integer(Owner[1]))
+			KLPF_DeletePrivateStage(A_LoopFileFullPath, _KL_Transfer_DropWork)
+	}
+	return true
+}
+
+; One attempt: what is held is tried again later.
+_KL_Transfer_DropWork(Work) {
+	if DirExist(Work)
+		DirDelete(Work, true)
+	return true
+}
+
+; Removes the folders an import that was cut left beside the devices. The metrics folder
+; may be synchronized, and another computer may be importing: only an old one is left.
+KL_Transfer_ReapImports(MetricsDir) {
+	static LEFT_AFTER_DAYS := 1
+	loop files MetricsDir . "\.*.importing", "D" {
+		if InStr(A_LoopFileAttrib, "L") || DateDiff(A_Now, A_LoopFileTimeModified, "Days") < LEFT_AFTER_DAYS
+			continue
+		KLPF_DeletePrivateStage(A_LoopFileFullPath, _KL_Transfer_DropWork)
 	}
 }
 

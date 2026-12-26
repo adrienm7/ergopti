@@ -48,6 +48,10 @@ StopTimers() => KL_TimerGroupStop(Keystats, ["_initial_ingest_timer", "_ingest_t
 Case_NewComputer() {
 	Folder := Closed_()
 	Child.answers["categories-ready"] := 0
+	Cut := Folder . "\.device-a.importing", Running := Folder . "\.device-b.importing"
+	for Import in [Cut, Running]
+		DirCreate(Import), FileAppend("typed", Import . "\data.sql")
+	FileSetTime("20250101", Cut, "M", "D")
 	Keystats.health_events_session := 4, Keystats.health_privacy_hits := 5, Keystats._shutting_down := true, KLW.batch := 5
 	Same(true, KL_Init(Folder))
 	Id := Keystats.device_id
@@ -63,6 +67,8 @@ Case_NewComputer() {
 	Same("1 0 0 0 6 1 " . KL_Today(), Keystats.initialized . " " . Keystats._shutting_down . " " . Keystats.health_events_session . " "
 		. Keystats.health_privacy_hits . " " . Keystats.lifecycle_generation . " " . Keystats.next_event_id . " " . Keystats.today_log_date)
 	Same("categories-ready, categories-init store, span KL.IngestTick", Calls())
+	Same(Folder, LeftCopiesOf, "what an unfinished write left beside the copies is looked for")
+	Same("- D", (FileExist(Cut) || "-") . " " . FileExist(Running), "an import that was cut goes, one that may still run stays")
 	Same("111 0", HasTimers() . " " . Keystats._ingest_deferred)
 	Same(true, KLW.batch is Map)
 	Same(0, A_IsCritical)

@@ -126,6 +126,11 @@ KL_Roi_Start() => Called("roi-start")
 KL_Roi_Stop() => Called("roi-stop")
 KLPF_CancelAll() => Called("prefetch-stop")
 KLPF_InitializeCleanup() => Called("leftovers")
+global LeftCopiesOf := ""
+KLPF_ReapLeftCopies(Folder) {
+	global LeftCopiesOf := Folder
+}
+KLPF_DeletePrivateStage(Path, DeleteFn) => DeleteFn.Call(Path)
 
 KLWV_NotifyIngest(Args*) => Called("notify", Args*)
 KLWV_RecordCommittedIngest(Args*) => Called("committed", Args*)
