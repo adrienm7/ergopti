@@ -669,7 +669,7 @@ _HS_DelimAddCustom() {
 	BtnOK := G.Add("Button", "xm y+10 w80 Default", t("button.ok"))
 
 	; Result holder — set by OK handler, read after WaitClose
-	Result := { OK: false }
+	Result := { Char: "", Consume: false, OK: false }
 
 	BtnOK.OnEvent("Click", (*) => _HS_DelimGuiSubmit(G, EditCtrl, ChkCtrl, Result))
 	G.OnEvent("Close", (*) => G.Destroy())
@@ -684,8 +684,9 @@ _HS_DelimAddCustom() {
 	try WinWaitClose("ahk_id " . DialogHwnd)
 	finally _HS_DelimAddGui := ""
 
-	if !Result.OK
+	if (!Result.OK or Result.Char == "") {
 		return false
+	}
 	return _HS_DelimAddRecordCommit(Result.Char, Result.Consume)
 }
 
