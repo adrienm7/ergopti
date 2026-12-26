@@ -19,8 +19,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.20.0** (emoji picker included), then the clipboard manager of `android-alpha`: copied
-      texts with several styles, pins, and a search by date, hour and app.
+- [ ] **Land the phone keyboard 0.21.0** (emoji picker and clipboard manager included).
+- [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
+      a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
+      thousand copies.
+- [ ] **Bring back the lint and CI commits of `android-alpha`** (`0f92e5c158`, `a6fc43daf1`, still in its history).
 - [ ] **More languages in the word engine:** German first, then Spanish, Italian, Portuguese and Dutch. Afterwards, one
       learning core shared by the phone and the computers.
 - [ ] **Land `v2-reorg-tools-7`** (it holds ranges 5 and 7) after a complete CI run on the three systems, then split
