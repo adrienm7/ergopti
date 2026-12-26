@@ -19,6 +19,7 @@ return {
 	"tests.unit.keyboard.tap_hold.test_manager_captures",
 	"tests.unit.keyboard.tap_hold.test_manager_contracts",
 	"tests.unit.keyboard.tap_hold.test_manager_publication",
+	"tests.unit.keyboard.tap_hold.test_manager_queries",
 	"tests.unit.keyboard.tap_hold.test_manager_tap_actions",
 	"tests.unit.keyboard.tap_hold.test_shared_contracts",
 	"tests.unit.keyboard.tap_hold.test_writer_outcomes",
