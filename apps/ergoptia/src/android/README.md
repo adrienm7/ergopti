@@ -28,14 +28,15 @@ the Internet (`Web`): it is off until the user turns it on, and sends nothing be
 - `tools/make-assets.mjs` writes the layouts and hotstrings from the shared data;
   `tools/build-apk.cjs` builds and signs the APK.
 - `tests/unit/EngineCheck.java` compares the engine with the web engine and lays out
-  every layout; `KeyboardTest.java` and the other `*Test.java` run the keyboard under
-  Robolectric. `GuardTest.java` holds what it keeps private and what it does with broken files,
-  silent sites and refusals.
+  every layout; each `*Test.java` runs the keyboard under Robolectric for one subject,
+  over the bench they share (`Bench.java`). A new file of that name joins the run by itself.
+  `GuardTest.java` holds what it keeps private and what it does with broken files, silent
+  sites and refusals.
 
 ## Build and test
 
 `npm run test:android` builds the app with a throwaway key, runs every suite over that
-build and holds their coverage to `tests/coverage.json`, which only rises
+build, one worker per core, and holds their coverage to `tests/coverage.json`, which only rises
 (`npm run test:android -- --raise`). `npm run test:android -- --classes` also prints
 what each class still lacks, and `node_modules/.cache/android-coverage/index.html` shows
 it line by line. It needs the Ubuntu packages listed in

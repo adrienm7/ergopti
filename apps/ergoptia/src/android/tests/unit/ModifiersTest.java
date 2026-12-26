@@ -27,7 +27,7 @@ public class ModifiersTest {
 		OPEN = "w700dp-h780dp-night-420dpi";
 	private static final String[] NAMES = { "Échap", "Tab", "Ctrl", "Alt", "gauche", "haut", "bas", "droite" };
 
-	private final KeyboardTest t = new KeyboardTest();
+	private final Bench t = new Bench() {};
 	/** What the application received: « +CTRL_LEFT^ » for a key pressed with Ctrl, « - » for one released. */
 	private final List<String> sent = new ArrayList<String>();
 
@@ -38,7 +38,7 @@ public class ModifiersTest {
 
 	private void start(int width) throws Exception {
 		t.start(width);
-		t.k.f = new KeyboardTest.Fake(new View(t.k)) {
+		t.k.f = new Bench.Fake(new View(t.k)) {
 			@Override
 			public boolean sendKeyEvent(KeyEvent e) {
 				sent.add(

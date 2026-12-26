@@ -1,0 +1,48 @@
+package keyboard;
+
+import java.io.IOException;
+import java.nio.file.*;
+import org.junit.runner.*;
+import org.junit.runner.notification.*;
+
+/**
+ * One worker of the suites. Every worker is given the same names in the same order and takes the next one nobody took,
+ * by creating its file in the queue; it then writes there how many tests ran. The runner reads those files: a suite
+ * without its count was lost.
+ *
+ * USAGE: Suites (queue folder) (class name)...
+ */
+public final class Suites {
+
+	private Suites() {}
+
+	public static void main(String[] a) throws Exception {
+		Path queue = Paths.get(a[0]);
+		int failed = 0;
+		for (int i = 1; i < a.length; i++) {
+			Path mine = queue.resolve(a[i]);
+			try {
+				Files.createFile(mine);
+			} catch (FileAlreadyExistsException taken) {
+				continue;
+			}
+			failed += run(a[i], mine);
+		}
+		// Robolectric leaves threads behind that would keep the worker alive.
+		System.exit(failed > 0 ? 1 : 0);
+	}
+
+	private static int run(String name, Path mine) throws ClassNotFoundException, IOException {
+		JUnitCore core = new JUnitCore();
+		core.addListener(
+			new RunListener() {
+				public void testFailure(Failure f) {
+					System.out.println("FAILED " + f.getTestHeader() + "\n" + f.getTrimmedTrace());
+				}
+			}
+		);
+		Result r = core.run(Class.forName("keyboard." + name));
+		Files.write(mine, (r.getRunCount() + " " + r.getFailureCount() + " " + r.getIgnoreCount() + " " + r.getRunTime()).getBytes("UTF-8"));
+		return r.getFailureCount();
+	}
+}
