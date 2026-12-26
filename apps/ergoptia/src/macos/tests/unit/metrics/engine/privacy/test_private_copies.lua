@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Regression - copies of a purged or unrecorded history stay on disk
 --- DESCRIPTION:
---- The dashboards, Ergopti Studio and an old cache keep copies of the typing
+--- The dashboards, the Studio and an old cache keep copies of the typing
 --- history beside the store. A purge removed only what the open page asked for,
 --- a killed process left its half-written files for good, and a build started
 --- before a purge saved the purged figures again.

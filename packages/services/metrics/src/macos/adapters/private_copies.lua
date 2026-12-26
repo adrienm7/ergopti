@@ -4,7 +4,7 @@
 --- MODULE: Private Copies of the Typing History (macOS)
 --- DESCRIPTION:
 --- The files that hold typed words or usage history beside the store: the two
---- dashboards' saved snapshots, Ergopti Studio's saved read, the files a killed
+--- dashboards' saved snapshots, the Studio's saved read, the files a killed
 --- process left half written, and the kept copies of an older cache.
 ---
 --- FEATURES & RATIONALE:
