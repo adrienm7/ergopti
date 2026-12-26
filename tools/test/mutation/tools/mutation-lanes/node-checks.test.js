@@ -138,3 +138,19 @@ test('two scripts naming each other end the walk, and a long name is read whole'
 		[`${long}.cjs`, 'other.cjs']
 	);
 });
+
+test('a test file a registered check already starts with a flag is not added again', () => {
+	const files = suite([{ args: ['--test', 'tools/test/lot/one.test.mjs'] }]);
+	const found = inTree(files, (root) => nodeChecks(root, ['tools/test/lot/one.test.mjs']));
+	assert.deepEqual(
+		found.map(({ name }) => name),
+		['--test tools/test/lot/one.test.mjs']
+	);
+});
+
+test('a name at the very start of a file is read whole', () => {
+	assert.deepEqual(reaching({ 'target.cjs': '', 'list.cjs': 'target.cjs' }), [
+		'list.cjs',
+		'target.cjs'
+	]);
+});
