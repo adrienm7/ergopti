@@ -182,6 +182,545 @@
 			"reason": "Replacing the marker with itself gives the same text."
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok_kl then keystats = nil end",
+			"original": "not ok_kl",
+			"replacement": "false",
+			"reason": "a failed require leaves an error string, whose function fields read as nil; fired a hotstring with statistics unavailable"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok_kl then keystats = nil end",
+			"original": "keystats = nil",
+			"replacement": "do end",
+			"reason": "a failed require leaves an error string, whose function fields read as nil; fired a hotstring with statistics unavailable"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return InitGuard.ready(Logger, LOG, _state and _registry and _llm, func_name, \"M.init()\", \"dependencies not initialized\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "init sets the three dependencies together, so either operator agrees; asked entries before and after wiring"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if outcome[1] ~= true or outcome[2] ~= true then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a failed protected call always answers a string, never true; raised inside a deferred terminal replacement"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if status ~= \"complete\" or _state ~= preview_state or _llm ~= preview_llm",
+			"original": "or",
+			"replacement": "and",
+			"reason": "state and bridge cannot change after wiring; ran the completion after a refused second init and a new generation"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "terminator_spec.min_delay = type(order_delay) == \"number\" and order_delay > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "an order delay of zero gives a floor of zero either way; tried delays 0, -1 and 0.5"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if replay_owner then pcall(TerminatorReplay.cancel_prepared, replay_owner) end",
+			"original": "replay_owner",
+			"replacement": "true",
+			"reason": "the replay module answers false for a nil owner and does nothing; refused replacements without an end character"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if text == \"\" then return 0, \"\", \"\", 0 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the order delay is read only with an end character, which an undo has none of; undid a repeat"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok_utf8 then prev_off = nil end",
+			"original": "not ok_utf8",
+			"replacement": "false",
+			"reason": "offset from a character boundary never raises; tried buffers of stray continuation bytes"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok_utf8 then prev_off = nil end",
+			"original": "prev_off = nil",
+			"replacement": "do end",
+			"reason": "offset from a character boundary never raises; tried buffers of stray continuation bytes"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return prev_off and buffer:sub(prev_off, trigger_start_byte - 1) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "offset backward from past the first byte always answers a position; tried buffers of stray continuation bytes"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if m.source_trigger ~= nil then LanguageFilter.note_fired(m) end",
+			"original": "m.source_trigger ~= nil",
+			"replacement": "true",
+			"reason": "the language filter itself returns at once without a source trigger; fired entries without one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "is_noop = false",
+			"original": "is_noop = false",
+			"replacement": "do end",
+			"reason": "the fourth result is a literal false on that path and the flag is read no further; tried go to go{Tab}"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "is_noop = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the fourth result is a literal false on that path and the flag is read no further; tried go to go{Tab}"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not mapping.group then return true end",
+			"original": "not mapping.group",
+			"replacement": "false",
+			"reason": "indexing the groups with nil reads nil, which also means enabled; fired entries with no group"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if type(mapping) ~= \"table\" or type(buffer) ~= \"string\" or type(chars) ~= \"string\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the buffer is always a string and no terminator matches a number, boolean or table; passed all three as characters"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if body_bytes > 0 and #claimed - body_bytes >= 0 and #claimed - body_bytes <= 4",
+			"original": "-",
+			"replacement": "+",
+			"reason": "an empty or too short claim never equals the typed body; tried claims of 0 to 7 bytes against short buffers"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if explicit_magic and extra_bs_bytes > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "with no spacing byte the direct match only sets the spacing to zero again; tried colon with and without a space"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if explicit_magic and extra_bs_bytes > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "with no spacing byte the direct match only sets the spacing to zero again; tried colon with and without a space"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if #buffer > chars_bytes then",
+			"original": "#buffer > chars_bytes",
+			"replacement": "true",
+			"reason": "spacing bytes exist only when the buffer is longer than the typed character; tried colon alone and after a space"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if #buffer > chars_bytes then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "spacing bytes exist only when the buffer is longer than the typed character; tried colon alone and after a space"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if #buffer <= effective_chars_bytes then return nil end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a body of no bytes matches no trigger, as the early return says; tried the colon as the whole buffer"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "covers          = mapping.tlen + text_utils.utf8_len(chars) + (extra_bs_bytes > 0 and 1 or 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the spacing byte count is 0, 2 or 3, so both bounds agree; tried ordinary and no-break spaces"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "resolution.winner = first.eff_plain and first or nil",
+			"original": "resolution.winner = first.eff_plain and first or nil",
+			"replacement": "do end",
+			"reason": "the first attempt is the winner when it writes and a mask stops the list; resolved a masked and a writing longer entry"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok or not off then return false end",
+			"original": "not ok or not off",
+			"replacement": "false",
+			"reason": "the buffer of a matched entry is never empty, so the offset is always found; held and fired final entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok or not off then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the buffer of a matched entry is never empty, so the offset is always found; held and fired final entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok or not off then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the buffer of a matched entry is never empty, so the offset is always found; held and fired final entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return text_utils.trig_lower(m.trigger) .. \"\\0\" .. (m.auto and \"auto\" or \"end\")",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "the two completion kinds stay distinct with any one of these parts removed; chained same-trigger auto and end entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return text_utils.trig_lower(m.trigger) .. \"\\0\" .. (m.auto and \"auto\" or \"end\")",
+			"original": "\"auto\"",
+			"replacement": "\"\"",
+			"reason": "the two completion kinds stay distinct with any one of these parts removed; chained same-trigger auto and end entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return text_utils.trig_lower(m.trigger) .. \"\\0\" .. (m.auto and \"auto\" or \"end\")",
+			"original": "\"end\"",
+			"replacement": "\"\"",
+			"reason": "the two completion kinds stay distinct with any one of these parts removed; chained same-trigger auto and end entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if ok and off then return off end",
+			"original": "ok and off",
+			"replacement": "true",
+			"reason": "offset of the last character never raises on a string; chained outputs ending in a stray byte"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if ok and off then return off end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "offset of the last character never raises on a string; chained outputs ending in a stray byte"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "local reference = last > 1 and last_cp_start(vbuf:sub(1, last - 1)) or 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a one-character buffer yields no earlier character either way; chained a one-character output"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if tail and _registry.is_terminator(tail) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the carried end character is always a terminator or nil; ran chains with and without one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "is_end = true, reference = prev }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no reader of a cascade step uses this field; ran end-character chains"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "event_on_screen = event_on_screen, nbsp_stripped = spec.nbsp_stripped, replacement = \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a template reads neither the planned text nor its final flag; fired text and key templates on space and magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "final_result = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a template reads neither the planned text nor its final flag; fired text and key templates on space and magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if _over or m.waited or not (m.action or m.template or m.plain_repl ~= m.repl) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a waited entry only fires once no longer one is possible, and letters under a screen already refuse a wait; ran both"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "trig_len    = text_utils.utf8_len(typed)",
+			"original": "trig_len    = text_utils.utf8_len(typed)",
+			"replacement": "do end",
+			"reason": "over a shorter hotstring the erase count is replaced and this length is read no further; rewrote with both paths"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not is_ignored and trig_len < char_len then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the prefix is empty when the event is exactly the trigger; tried events of 1 to 9 characters"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok or event_start == nil or event_start > tstart_byte then return false end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the prefix is empty when the event is exactly the trigger; tried events of 1 to 9 characters"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if m.action then",
+			"original": "m.action",
+			"replacement": "true",
+			"reason": "without an erase choice the action plan builds the same immediate plan; fired plain and chained entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "event_text = ok_event and event_start and active_buffer:sub(event_start) or \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an event longer than the text is refused above unless on screen, where its text is unused; tried lengths 1 to 9"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a match without output is always an unchanged one, so this branch is never reached; ran matches and non-matches"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "nbsp_stripped = extra_bs_bytes > 0, event_text = chars, terminator = chars, consume_term = consume_term,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the spacing byte count is 0, 2 or 3, so both bounds agree; tried ordinary and no-break spaces"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "trig_len      = text_utils.utf8_len(typed_trigger)",
+			"original": "trig_len      = text_utils.utf8_len(typed_trigger)",
+			"replacement": "do end",
+			"reason": "over a shorter hotstring the erase count is replaced and this length is read no further; rewrote with both paths"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "event_on_screen = is_ignored == true, nbsp_stripped = extra_bs_bytes > 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the spacing byte count is 0, 2 or 3, so both bounds agree; tried ordinary and no-break spaces"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "event_on_screen = is_ignored == true, nbsp_stripped = extra_bs_bytes > 0, event_text = chars,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the spacing byte count is 0, 2 or 3, so both bounds agree; tried ordinary and no-break spaces"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "local extra_count = extra_bs_bytes > 0 and 1 or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the spacing byte count is 0, 2 or 3, so both bounds agree; tried ordinary and no-break spaces"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if buf_len <= char_len then return false end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a buffer of the key alone has no earlier character to repeat; tried the magic key alone"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok_magic then magic_offset = nil end",
+			"original": "magic_offset = nil",
+			"replacement": "do end",
+			"reason": "offset counted from the end never raises; tried stray bytes before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not magic_offset then",
+			"original": "not magic_offset",
+			"replacement": "false",
+			"reason": "a buffer longer than the key in characters always has that offset; tried doubled keys and stray bytes"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "Logger.warn(LOG, \"try_repeat_feature: utf8.offset returned nil — skipping.\")",
+			"original": "Logger.warn(LOG, \"try_repeat_feature: utf8.offset returned nil — skipping.\")",
+			"replacement": "do end",
+			"reason": "a buffer longer than the key in characters always has that offset; tried doubled keys and stray bytes"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not ok_last then last_char_offset = nil end",
+			"original": "not ok_last",
+			"replacement": "false",
+			"reason": "offset of the last character never raises; tried stray bytes before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not last_char_offset then return false end",
+			"original": "not last_char_offset",
+			"replacement": "false",
+			"reason": "text before the key is never empty once the length check passed; tried one and two characters before it"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not last_char_offset then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "text before the key is never empty once the length check passed; tried one and two characters before it"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if last_char == \"\" or last_char:match(\"^%s$\") then return false end",
+			"original": "last_char == \"\" or last_char:match(\"^%s$\")",
+			"replacement": "false",
+			"reason": "a space is no hotstring word character and is refused below too; tried spaces before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if last_char == \"\" or last_char:match(\"^%s$\") then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a space is no hotstring word character and is refused below too; tried spaces before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if last_char == \"\" or last_char:match(\"^%s$\") then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a space is no hotstring word character and is refused below too; tried spaces before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if before_last ~= \"\" then",
+			"original": "before_last ~= \"\"",
+			"replacement": "true",
+			"reason": "an empty earlier text yields no predecessor either way; tried one letter before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if before_last ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the placeholder is not one word character, so the repeat is refused the same; tried c before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "local pred_char   = pred_offset and before_last:sub(pred_offset) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the placeholder is not one word character, so the repeat is refused the same; tried c before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if pred_char == \"\" or not text_utils.is_hotstring_word_char(pred_char)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the placeholder is not one word character, so the repeat is refused the same; tried c before the magic key"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "terminator = chars, consume_terminator = false, final_result = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the plan's final flag is unread, the call passes its own; sent a correction with its end character"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if replayed then",
+			"original": "replayed",
+			"replacement": "true",
+			"reason": "a correction never consumes its end character, so it is always replayed; sent one after a word"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "LlmContext.replace_tail(_state, correction.erase + char_len, injection.text .. (replayed or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a correction never consumes its end character, so it is always replayed; sent one after a word"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if not chars_is_terminator then return false end",
+			"original": "not chars_is_terminator",
+			"replacement": "false",
+			"reason": "the end-character path itself refuses a character that is no terminator; typed letters over end entries"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if before_end <= 0 then return false end",
+			"original": "before_end <= 0",
+			"replacement": "false",
+			"reason": "with nothing before the end character the offset finds nothing and returns; typed terminators alone"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if before_end <= 0 then return false end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "with nothing before the end character the offset finds nothing and returns; typed terminators alone"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "repl = (m.plain_repl == m.repl and waiting.plain or m.repl) .. after:gsub(\"[{}]\", { [\"{\"] = \"{{}\", [\"}\"] = \"{}}\" }),",
+			"original": "\"{\"",
+			"replacement": "\"\"",
+			"reason": "escaping only one kind of brace gives the same literal tokens; tokenized eleven brace mixes both ways"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "repl = (m.plain_repl == m.repl and waiting.plain or m.repl) .. after:gsub(\"[{}]\", { [\"{\"] = \"{{}\", [\"}\"] = \"{}}\" }),",
+			"original": "\"}\"",
+			"replacement": "\"\"",
+			"reason": "escaping only one kind of brace gives the same literal tokens; tokenized eleven brace mixes both ways"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "local fired, reason = arbitrate(chars, char_len, is_ignored, delay_gate, waiting and waiting.covered or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every trigger and event holds at least one character, so covering 1 filters nothing; ran arbitrations"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "local char_len = 1  -- ASCII fallback; accurate enough for the E2E corpus",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the count differs only for an empty string, which matches nothing; tried empty, one and many characters"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if ok_len and type(n) == \"number\" and n > 0 then char_len = n end",
+			"original": "ok_len and type(n) == \"number\" and n > 0",
+			"replacement": "true",
+			"reason": "the count differs only for an empty string, which matches nothing; tried empty, one and many characters"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if ok_len and type(n) == \"number\" and n > 0 then char_len = n end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the count differs only for an empty string, which matches nothing; tried empty, one and many characters"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if ok_len and type(n) == \"number\" and n > 0 then char_len = n end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the count differs only for an empty string, which matches nothing; tried empty, one and many characters"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if ok_len and type(n) == \"number\" and n > 0 then char_len = n end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the count differs only for an empty string, which matches nothing; tried empty, one and many characters"
+		},
+		{
 			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
 			"source": "local _look = { app = nil, ref = nil, tracker = nil, timer = nil, generation = 0 }",
 			"original": "0",
