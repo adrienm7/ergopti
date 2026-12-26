@@ -52,6 +52,48 @@ local function building_cases(helpers)
 			helpers.assert_nil(built(built()))
 		end)
 
+		helpers.it("binds no writer over a borrowed identity that is not an object", function()
+			for _, key in ipairs({ "capture.identity", "clock.identity" }) do
+				for _, identity in ipairs({ "token", setmetatable({}, {}) }) do
+					local w = World.new({ port = { [key] = function() return identity end } })
+					helpers.assert_eq(w.state(), "refused", key)
+					helpers.assert_nil(w.calls["configuration.bind"], key)
+				end
+			end
+		end)
+
+		helpers.it("ends on a receipt delivered after the last writer is bound", function()
+			local receive, token, calls, inner = nil, nil, 0, nil
+			local w = World.new({ edit = function(d)
+				local bind, current = d.binders.pause, d.capture.current
+				d.binders.pause = function(owner, capacity, deliver, refuse)
+					local given, reason, scope = bind(owner, capacity, deliver, refuse)
+					receive, token = deliver, given
+					return given, reason, scope
+				end
+				d.capture.current = function(capture)
+					if receive then
+						calls = calls + 1
+						-- The second question after that binding comes from the history's first receipt.
+						if calls == 2 then
+							inner = receive({ kind = "physical_lifecycle", domain = "pause", source = "resume", stage = "boundary",
+								allowed = false, complete = false, fields_complete = false, revision = 2, at = 5000 }, token)
+						end
+					end
+					return current(capture)
+				end
+			end })
+			helpers.assert_eq({ inner, w.state(), w.reason() }, { false, "refused", "History source receipt failed" })
+		end)
+
+		helpers.it("refuses a receipt signed by no object while its writer is bound", function()
+			local w = World.new({ port = { ["pause.bind"] = function(_, _, receive)
+				receive({ kind = "physical_lifecycle", domain = "pause" }, "token")
+				return nil
+			end } })
+			helpers.assert_eq(w.reason(), "History source receipt failed")
+		end)
+
 		helpers.it("says that the lifecycle writers were refused", function()
 			local w = World.new()
 			helpers.assert_eq(w.lifecycle("engine", "start", "boundary", { kind = "other" }), false)
@@ -116,10 +158,9 @@ local function retirement_cases(helpers)
 				w.grant()
 				w.coordinator.stop()
 				local asked = 0
+				-- Acknowledged once, then taken back.
 				w.port[key] = function()
 					asked = asked + 1
-					-- A detach is refused the first time only, an acknowledgement every time after it.
-					if key == "engine.detach" then return asked > 1 end
 					return asked == 1
 				end
 				helpers.assert_eq(w.coordinator.retired(), false, key)

@@ -1197,6 +1197,587 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "with no subscription the writer is called directly, bridged or not"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(depth <= 4, \"History bootstrap nesting exhausted\")",
+			"original": "\"History bootstrap nesting exhausted\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(value) == \"number\" or type(value) == \"boolean\" or type(value) == \"string\", \"Invalid history receipt scalar\")",
+			"original": "\"Invalid history receipt scalar\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if type(value) == \"string\" then assert(#value <= History.MAX_TEXT_BYTES, \"History bootstrap text exhausted\") end",
+			"original": "\"History bootstrap text exhausted\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(value), \"Invalid history bootstrap alias\")",
+			"original": "\"Invalid history bootstrap alias\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(budget.remaining >= 0 and (type(key) == \"string\" and #key <= History.MAX_TEXT_BYTES or integer(key)), \"History bootstrap copy exhausted\")",
+			"original": "\"History bootstrap copy exhausted\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "life.bind_detach(function() life.detach(); return true end)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "nothing reads this answer: the coordinator detaches its own subscription and then asks whether it is retired"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local active, building, busy, finished = true, true, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the flag is assigned before its first read"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local retirement_reentered, hint_registered = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the flag is assigned before its first read"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "life.revoke()",
+			"original": "life.revoke()",
+			"replacement": "do end",
+			"reason": "current() tests the coordinator own flag first, and its subscription is detached before it can retire"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if conjunction then conjunction.stop() end",
+			"original": "conjunction",
+			"replacement": "false",
+			"reason": "an ended coordinator passes no receipt on, and conjunction.detach() stops it before retirement"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if conjunction then conjunction.stop() end",
+			"original": "conjunction.stop()",
+			"replacement": "do end",
+			"reason": "an ended coordinator passes no receipt on, and conjunction.detach() stops it before retirement"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not active or not own_current(owner, life_token) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the subscription is revoked with the flag, and every caller of current() also tests the flag or fails on its own"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not active or not own_current(owner, life_token) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription is revoked with the flag, and every caller of current() also tests the flag or fails on its own"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History clock owner unavailable\")",
+			"original": "assert(current(), \"History clock owner unavailable\")",
+			"replacement": "do end",
+			"reason": "both callers have just checked current(), with no foreign code in between"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History clock owner unavailable\")",
+			"original": "\"History clock owner unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and integer(at) and current(), reason or \"History observation clock unavailable\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and integer(at) and current(), reason or \"History observation clock unavailable\")",
+			"original": "\"History observation clock unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "and state.observation_complete == true and state.qualification == \"observed\" and state.settled == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the conjunction validated that a report is observed exactly when its fields are complete and settled"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = lifecycle_at, complete = known and engine_ready and system_ready,",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the history reads \"complete\" only for an allowed record, which already implies it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "\"Invalid actual pause writer receipt\")",
+			"original": "\"Invalid actual pause writer receipt\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(record.complete) == \"boolean\" and type(record.fields_complete) == \"boolean\", \"Unknown pause writer completion\")",
+			"original": "\"Unknown pause writer completion\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local allowed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "an incomplete record denies whatever this says"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "and type(record.settled) == \"boolean\" and integer(record.transition_generation), \"Invalid actual pause release fields\")",
+			"original": "\"Invalid actual pause release fields\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(source and rawequal(source.token, token), \"History source receipt identity changed\")",
+			"original": "\"History source receipt identity changed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History source owner unavailable before receipt\")",
+			"original": "\"History source owner unavailable before receipt\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "every refused receipt has revoked the coordinator already, so the answer is false either way"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"original": "\"History source refused or revoked receipt\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(token), \"Missing source-minted history token\")",
+			"original": "\"Missing source-minted history token\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(binding_name == name and #queue < capacity, \"History bootstrap reentry or exhaustion\")",
+			"original": "\"History bootstrap reentry or exhaustion\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(not busy, \"History coordinator reentered\")",
+			"original": "\"History coordinator reentered\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not building then busy = false end",
+			"original": "not building",
+			"replacement": "true",
+			"reason": "nothing that reads the flag can be reached while the coordinator is being built"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "return active and ok and result == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "while the coordinator is active the operation succeeded and answered true, and an ended one raised"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "\"engine\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "\"system\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "\"lifecycle\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "\"lifecycle\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if scope == nil then return end",
+			"original": "scope == nil",
+			"replacement": "false",
+			"reason": "a binder without a scope fails the initialisation either way, with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(ports.token) and rawequal(ports.identity(owner), ports.token), \"History binding identity changed\")",
+			"original": "\"History binding identity changed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"original": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"replacement": "do end",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"original": "\"History borrowed identities unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before source acquisition\")",
+			"original": "assert(current(), \"History revoked before source acquisition\")",
+			"replacement": "do end",
+			"reason": "the check after the previous binding, or before the first, already covered this"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before source acquisition\")",
+			"original": "\"History revoked before source acquisition\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and plain(token) and bindings[name] and current(), reason or \"History source acquisition failed\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and plain(token) and bindings[name] and current(), reason or \"History source acquisition failed\")",
+			"original": "\"History source acquisition failed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = first, complete = false, allowed = false }), \"Initial capture denial refused\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "one of the two flags alone still denies: the history needs both"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = first, complete = false, allowed = false }), \"Initial capture denial refused\")",
+			"original": "\"Initial capture denial refused\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "building, busy = false, true",
+			"original": "building, busy = false, true",
+			"replacement": "do end",
+			"reason": "a receipt then fails the bootstrap test instead of the reentry test, with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "building, busy = false, true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a receipt then fails the bootstrap test instead of the reentry test, with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "queue = {}",
+			"original": "queue = {}",
+			"replacement": "do end",
+			"reason": "the queue is only read while building, which is over"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before context projection\")",
+			"original": "assert(current(), \"History revoked before context projection\")",
+			"replacement": "do end",
+			"reason": "the last dispatch or observation just checked current(), with no foreign code in between"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before context projection\")",
+			"original": "\"History revoked before context projection\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"replacement": "do end",
+			"reason": "an ended coordinator or a missing context fails the lines below with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an ended coordinator or a missing context fails the lines below with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "\"History accepted context unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(capture.admitted) == \"function\", \"Missing actual baseline admission adapter\")",
+			"original": "assert(type(capture.admitted) == \"function\", \"Missing actual baseline admission adapter\")",
+			"replacement": "do end",
+			"reason": "calling a missing adapter raises in the same pcall"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(capture.admitted) == \"function\", \"Missing actual baseline admission adapter\")",
+			"original": "\"Missing actual baseline admission adapter\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and current(), \"History capture changed during admission observation\")",
+			"original": "assert(active and current(), \"History capture changed during admission observation\")",
+			"replacement": "do end",
+			"reason": "sample() below asks current() again before any other foreign answer is used"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and current(), \"History capture changed during admission observation\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "sample() below asks current() again before any other foreign answer is used"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and current(), \"History capture changed during admission observation\")",
+			"original": "\"History capture changed during admission observation\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(observed ~= nil, \"Actual baseline admission is incomplete\")",
+			"original": "assert(observed ~= nil, \"Actual baseline admission is incomplete\")",
+			"replacement": "do end",
+			"reason": "a missing admission is not a text, which the next line refuses"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(observed ~= nil, \"Actual baseline admission is incomplete\")",
+			"original": "\"Actual baseline admission is incomplete\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(observed) == \"string\" and #observed > 0, \"Invalid actual capture admission\")",
+			"original": "\"Invalid actual capture admission\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(admission == nil, \"Actual baseline admission replayed\")",
+			"original": "\"Actual baseline admission replayed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(capture.admitted(capture_token) == observed and active and current(), \"History baseline changed during observation\")",
+			"original": "\"History baseline changed during observation\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = at, complete = true, allowed = true }), \"Observed capture admission refused\")",
+			"original": "\"Observed capture admission refused\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History context owner unavailable\")",
+			"original": "\"History context owner unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(decision) and current(), \"History projection refused or revoked\")",
+			"original": "\"History projection refused or revoked\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not active or not ok then return { allowed = false } end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a read that ends the coordinator also fails its own current() check, so both hold together"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History baseline owner unavailable\")",
+			"original": "\"History baseline owner unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "return active and ok and accepted == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "while the coordinator is active the operation succeeded and answered true, and an ended one raised"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if type(operation) ~= \"function\" then return false end",
+			"original": "type(operation) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of something that is no function answers false, as this test does"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "busy = true",
+			"original": "busy = true",
+			"replacement": "do end",
+			"reason": "nothing that reads the flag can be reached before line 257 sets it again"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "busy = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "nothing that reads the flag can be reached before line 257 sets it again"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History source owner unavailable before receipt\")",
+			"original": "assert(current(), \"History source owner unavailable before receipt\")",
+			"replacement": "do end",
+			"reason": "the history asks current() itself for every record, so a lost owner revokes all the same"
 		}
 	]
 }

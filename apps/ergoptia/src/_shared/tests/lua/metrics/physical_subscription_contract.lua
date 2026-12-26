@@ -162,6 +162,8 @@ local function source_cases(helpers)
 				capability.on_retired(owner, token, listener)
 			end
 			helpers.assert_eq(told, 1)
+			-- A compiled trace holds the functions it ran as constants.
+			if type(jit) == "table" then jit.flush() end
 			collectgarbage("collect")
 			collectgarbage("collect")
 			helpers.assert_nil(kept[1], "the subscription keeps no listener it has told")
