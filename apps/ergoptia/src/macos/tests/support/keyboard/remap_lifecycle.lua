@@ -34,7 +34,8 @@ local PORT_MODULES = {
 		"clear_recovery_observer" } },
 	["keyboard.adapters.karabiner.lease_controller"] = { "lease", { "init", "status", "token", "stop",
 		"stop_exact", "pause", "resume", "resume_prepared", "unregister_guardian", "start_paused", "refresh_liveness",
-		"open_guardian_settings", "guardian_registration_required", "probe_guardian_status" } },
+		"open_guardian_settings", "guardian_registration_required", "register_guardian",
+		"probe_guardian_status" } },
 	["keyboard.adapters.runtime.managed_rule_removal"] = { "rules", { "remove_managed_rules" } },
 	["keyboard.engine.runtime.watchers"] = { "watchers", { "start_input_source_watcher",
 		"stop_input_source_watcher", "start_gesture_watcher", "stop_gesture_watcher",
@@ -116,6 +117,7 @@ local function healthy_answers(world)
 		["lease.unregister_guardian"] = function(on_done) on_done(true, "unregistered"); return true end,
 		["lease.guardian_registration_required"] = function() return false end,
 		["lease.probe_guardian_status"] = function() return { terminate = function() return true end } end,
+		["lease.register_guardian"] = function() return { terminate = function() return true end } end,
 		["rules.remove_managed_rules"] = function() return true, "removed", 1 end,
 		["watchers.start_gesture_watcher"] = function() return { id = "gesture" } end,
 		["timer.after"] = arm_timer,
@@ -393,6 +395,18 @@ function M.retain_layout(world)
 	world.layout_timers[armed + 1].callback()
 	helpers.assert_eq(#world.layout_timers, armed + 1, "a lease in transition retains the layout")
 	world.phase = phase
+end
+
+--- Starts turning the integration off behind an installer that has not stopped.
+--- @param engine table
+--- @param world table
+--- @return table record What the request's caller was told.
+function M.wait_for_installer(engine, world)
+	M.load_onboarding(world, function(on_done) world.installer_stopped = on_done; return true end)
+	local record, callback = M.recorder()
+	helpers.assert_eq(engine.set_enabled(false, callback), true)
+	helpers.assert_eq(#record, 0, "the switch waits for the installer")
+	return record
 end
 
 --- Loses the lease, so a bounded recovery is armed.
