@@ -2713,16 +2713,19 @@ end
 function M.get_category_order()
 	local declared, seen, ordered = {}, {}, {}
 
-	local ok_paths, Paths = pcall(require, "core.fs.engine.paths")
-	if ok_paths then
-		local ok_read, parsed = pcall(function()
-			return require("core.text.engine.toml.reader").parse(Paths.shared("hotstrings/data/catalogue/_index.toml"))
-		end)
-		local menu = ok_read and type(parsed) == "table" and parsed.sections
-			and parsed.sections.menu or nil
-		if type(menu) == "table" and type(menu.categories_order) == "table" then
-			declared = menu.categories_order
-		end
+	-- The index is plain TOML: the hotstring file reader only knows sections of
+	-- entries, and read no list from it.
+	local ok_read, index = pcall(function()
+		local fh = assert(RegularFile.open_source(Paths.shared("hotstrings/data/catalogue/_index.toml")))
+		local raw = fh:read("*a")
+		fh:close()
+		return TomlCodec.decode(raw)
+	end)
+	local menu = ok_read and type(index) == "table" and index.menu or nil
+	if type(menu) == "table" and type(menu.categories_order) == "table" then
+		declared = menu.categories_order
+	else
+		Logger.warn(LOG, "The hotstring index declares no readable category order; the categories are listed by name.")
 	end
 
 	for _, id in ipairs(declared) do

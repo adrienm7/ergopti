@@ -1,0 +1,194 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.linux}/ergopti_hotstrings.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/lifecycle/**/*.lua"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "keystats.cancel_hold_intervals()",
+			"original": "keystats.cancel_hold_intervals()",
+			"replacement": "do end",
+			"reason": "the pause listener, run right after this reset, cancels the hold intervals again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if paused then keystats.cancel_hold_intervals() end",
+			"original": "paused",
+			"replacement": "false",
+			"reason": "the reset callback already canceled the hold intervals on the same pause"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if paused then keystats.cancel_hold_intervals() end",
+			"original": "keystats.cancel_hold_intervals()",
+			"replacement": "do end",
+			"reason": "the reset callback already canceled the hold intervals on the same pause"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if keystats.is_context_protected(app, _polled_window.title or \"\") ~= false then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the title of a window with no title matches no private-window marker either way"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if secure_focus_guard.blocks_text() then keystats.discard_roi(); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no caller reads publish_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "or keystats.is_unrecorded_app(context.app_id) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no caller reads publish_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no caller reads publish_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return admitted",
+			"original": "admitted",
+			"replacement": "nil",
+			"reason": "no caller reads refresh_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "input_capture_gate ~= nil",
+			"replacement": "false",
+			"reason": "main() runs once per process and input_capture_gate is nil until it assigns it: the guard is unreachable"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "error(\"input capture gate already initialised\")",
+			"replacement": "do end",
+			"reason": "unreachable guard: main() runs once per process"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "\"input capture gate already initialised\"",
+			"replacement": "\"\"",
+			"reason": "message of an unreachable guard"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "{ trigger = MagicKey.get(), expander_gap_ms = (engine:tail_timing_receipt(2) or {}).expander_gap_ms,",
+			"original": "2",
+			"replacement": "3",
+			"reason": "a repeat needs two word characters before the magic key, so both counts are within the buffer and give the same expander gap"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local queued_input, expansion_committed = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every path with a result assigns expansion_committed; without one there is no queued input to replay"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "utf8.len(result.trigger or \"\") or #(result.trigger or \"\"),",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the '#' fallback runs only on invalid UTF-8, which the catalogue decoder refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "utf8.len(result.replacement or \"\") or #(result.replacement or \"\"),",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the '#' fallback runs only on invalid UTF-8, which the catalogue decoder refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "expansion_committed = ok_run and outcome.ok == true",
+			"original": "expansion_committed = ok_run and outcome.ok == true",
+			"replacement": "do end",
+			"reason": "a template result's follow-up and the not-committed branch both reset the engine as 'gone', and the queued replay also runs for result.template"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not expansion_committed",
+			"replacement": "true",
+			"reason": "_undoable was cleared at the top of this keystroke and keys typed during the template are queued, so it is already nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not expansion_committed",
+			"replacement": "false",
+			"reason": "same: _undoable is already nil on this path"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not",
+			"replacement": "",
+			"reason": "same: _undoable is already nil on this path"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "_undoable = nil",
+			"replacement": "do end",
+			"reason": "same: _undoable is already nil on this path"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "backspace_count is always a number (the debug line just above formats it with %d), so the fallback is never read"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "_undoable = nil",
+			"original": "_undoable = nil",
+			"replacement": "do end",
+			"reason": "only the committed branch sets _undoable after the keystroke cleared it, so it is already nil here"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local candidates, over = {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "'over' is read only after rows exist; with hotstrings off the list is empty and the function returns first"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local magic_next = over > 0 and candidates[1].by_magic",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "with over == 0 the first row is an own or dynamic row, which never carries by_magic"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if prediction_engine or (dyn_hotstrings and dyn_hotstrings.is_enabled()) then",
+			"original": "prediction_engine or (dyn_hotstrings and dyn_hotstrings.is_enabled())",
+			"replacement": "true",
+			"reason": "the widened block only reads the buffer; both consumers are guarded again inside it"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "engine:reset(nil, nil, \"keep\", \"gone\")",
+			"original": "\"keep\"",
+			"replacement": "\"\"",
+			"reason": "the reset is followed by forget_ai_context, which resets the AI context again"
+		}
+	]
+}

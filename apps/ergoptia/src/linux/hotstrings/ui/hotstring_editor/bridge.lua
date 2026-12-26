@@ -96,9 +96,8 @@ local _pending_intent = nil
 local _writer, _reader = nil, nil
 local _opening = nil
 
--- Whether the last save of the current page was refused. The page's shortcut
--- auto-close sends `close` right after `save` without reading its answer, so
--- closing then would destroy the only copy of the draft.
+-- Whether the current page's last save was refused: its auto-close sends `close`
+-- right after `save` unread, so closing then would destroy the only copy of the draft.
 local _save_refused = false
 
 --- @return table|nil
@@ -869,6 +868,8 @@ function M.on_message(payload, state, context)
 		end,
 		personal_path = function() return personal_path(state) end,
 		save_title = function() return i18n_label("editor.hotstrings.export") end,
+		save_refused = function() return _save_refused end,
+		store_failed = function() M.show_alert(i18n_label("editor.hotstrings.save_error"), context) end,
 	}), action, data) then return nil end
 
 	if action == "close" then
