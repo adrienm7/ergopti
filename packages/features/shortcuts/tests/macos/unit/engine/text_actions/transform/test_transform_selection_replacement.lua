@@ -180,7 +180,9 @@ helpers.describe("text transform: pasting nothing", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("text transform: pasting nothing, part 2", function()
 	helpers.it("aborts on an unreadable selection", function()
 		Fixture.run(function(f)
 			f.text.toggle_uppercase()

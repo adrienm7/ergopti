@@ -39,22 +39,25 @@ local function grace(owner_fields)
 		settle = function() world.settles = world.settles + 1 end,
 	}
 	require("shortcuts.engine.actions.text_transform_grace").install(owner, ports)
-	--- @return table Both results of one quiesce, absent ones included.
-	function world.quiesce()
-		return table.pack(owner.on_quiesce(owner))
-	end
-	function world.assert_waiting(label)
-		local result = world.quiesce()
-		helpers.assert_eq(result[1], true, label)
-		helpers.assert_eq(result[2], false, label)
-	end
-	function world.assert_free(label)
-		local result = world.quiesce()
-		helpers.assert_eq(result.n, 1, label)
-		helpers.assert_eq(result[1], false, label)
-		helpers.assert_nil(owner.transform_restore_after, label)
-	end
 	return world
+end
+
+--- @return table Both results of one quiesce, absent ones included.
+local function quiesce(world)
+	return table.pack(world.owner.on_quiesce(world.owner))
+end
+
+local function assert_waiting(world, label)
+	local result = quiesce(world)
+	helpers.assert_eq(result[1], true, label)
+	helpers.assert_eq(result[2], false, label)
+end
+
+local function assert_free(world, label)
+	local result = quiesce(world)
+	helpers.assert_eq(result.n, 1, label)
+	helpers.assert_eq(result[1], false, label)
+	helpers.assert_nil(world.owner.transform_restore_after, label)
 end
 
 helpers.describe("transform grace: nothing handed off", function()
@@ -62,7 +65,7 @@ helpers.describe("transform grace: nothing handed off", function()
 		for index, deadline in ipairs({ false, -1, 0 }) do
 			local world = grace({ transform_restore_after = deadline or nil })
 			world.owner.timers[1] = { id = 1 }
-			world.assert_free("deadline case " .. index)
+			assert_free(world, "deadline case " .. index)
 			helpers.assert_eq(#world.cancelled, 0)
 			helpers.assert_eq(world.natives, 0)
 			helpers.assert_eq(#world.scheduled, 0)
@@ -72,12 +75,12 @@ helpers.describe("transform grace: nothing handed off", function()
 	helpers.it("waits for a native payload that refuses to stop, then retries", function()
 		local tx = {}
 		local world = grace({ synthetic_pending = true, synthetic_tx = tx })
-		world.assert_waiting("first")
-		world.assert_waiting("second")
+		assert_waiting(world, "first")
+		assert_waiting(world, "second")
 		helpers.assert_eq(world.natives, 2)
 		helpers.assert_true(world.native_tx == tx)
 		world.native_stops = true
-		world.assert_free("stopped payload")
+		assert_free(world, "stopped payload")
 		helpers.assert_eq(#world.scheduled, 0)
 	end)
 end)
@@ -88,7 +91,7 @@ helpers.describe("transform grace: after the paste handoff", function()
 		local grace_entry = { id = 9 }
 		world.owner.timers = { [1] = { id = 1 }, [2] = { id = 2 }, [3] = { id = 3 }, [9] = grace_entry }
 		world.owner.transform_grace_entry = grace_entry
-		world.assert_waiting("armed grace")
+		assert_waiting(world, "armed grace")
 		table.sort(world.cancelled)
 		helpers.assert_eq(world.cancelled, { 1, 2, 3 }, "the grace timer itself survives")
 		helpers.assert_eq(world.owner.completion_only, true)
@@ -105,15 +108,15 @@ helpers.describe("transform grace: after the paste handoff", function()
 			local world = grace({ transform_restore_after = 1.4 })
 			world.clock = 1
 			world.armed, world.registers = shape.armed, shape.registers
-			world.assert_waiting(shape.name)
-			world.assert_waiting(shape.name)
+			assert_waiting(world, shape.name)
+			assert_waiting(world, shape.name)
 			helpers.assert_eq(#world.scheduled, 1, shape.name)
 			helpers.assert_true(math.abs(world.scheduled[1].delay - 0.4) < 1e-9, shape.name)
 			helpers.assert_true(world.owner.transform_grace_entry == world.scheduled[1].entry, shape.name)
 			world.scheduled[1].callback()
 			helpers.assert_eq(world.settles, 1)
 			world.clock = 1.4
-			world.assert_free(shape.name)
+			assert_free(world, shape.name)
 		end
 	end)
 
@@ -121,9 +124,9 @@ helpers.describe("transform grace: after the paste handoff", function()
 		for _, returns_entry in ipairs({ true, false }) do
 			local world = grace({ transform_restore_after = 0.4 })
 			world.armed, world.returns_entry = false, returns_entry
-			world.assert_waiting("refused")
+			assert_waiting(world, "refused")
 			helpers.assert_nil(world.owner.transform_grace_entry)
-			world.assert_waiting("refused again")
+			assert_waiting(world, "refused again")
 			helpers.assert_eq(#world.scheduled, 2)
 		end
 	end)
@@ -132,36 +135,38 @@ helpers.describe("transform grace: after the paste handoff", function()
 		local world = grace({ transform_restore_after = 0.4 })
 		world.owner.timers = { [1] = { id = 1 } }
 		world.refuse[1] = true
-		world.assert_waiting("refused timer")
-		world.assert_waiting("refused timer again")
+		assert_waiting(world, "refused timer")
+		assert_waiting(world, "refused timer again")
 		helpers.assert_eq(#world.scheduled, 0)
 		helpers.assert_eq(#world.cancelled, 2)
 		helpers.assert_nil(world.owner.completion_only)
 		world.refuse[1] = nil
-		world.assert_waiting("stopped")
+		assert_waiting(world, "stopped")
 		helpers.assert_eq(#world.scheduled, 1)
 	end)
 
 	helpers.it("owes no delay without a borrowed clipboard or time left", function()
 		local unowned = grace({ transform_restore_after = 0.4, clipboard_owned = false })
-		unowned.assert_free("unowned clipboard")
+		assert_free(unowned, "unowned clipboard")
 		local elapsed = grace({ transform_restore_after = 0, synthetic_pending = true })
 		elapsed.native_stops = true
-		elapsed.assert_free("elapsed delay")
+		assert_free(elapsed, "elapsed delay")
 		helpers.assert_eq(#elapsed.scheduled, 0)
 		local never = grace({ synthetic_pending = true })
 		never.native_stops = true
-		never.assert_free("no handoff")
+		assert_free(never, "no handoff")
 		helpers.assert_eq(#never.scheduled, 0)
 	end)
+end)
 
+helpers.describe("transform grace: after the paste handoff, part 2", function()
 	helpers.it("settles again for a later handoff after it was free", function()
 		local world = grace({ transform_restore_after = 0.4 })
 		world.owner.transform_restore_after = 0
 		world.owner.synthetic_pending, world.native_stops = true, true
-		world.assert_free("first handoff")
+		assert_free(world, "first handoff")
 		world.owner.transform_restore_after = 0.4
-		world.assert_waiting("second handoff")
+		assert_waiting(world, "second handoff")
 		helpers.assert_eq(#world.scheduled, 1)
 	end)
 
@@ -169,8 +174,8 @@ helpers.describe("transform grace: after the paste handoff", function()
 		local world = grace({ transform_restore_after = 0.4 })
 		world.owner.timers = { [1] = { id = 1 } }
 		local inner
-		world.on_cancel = function() inner = inner or world.quiesce() end
-		world.assert_waiting("outer")
+		world.on_cancel = function() inner = inner or quiesce(world) end
+		assert_waiting(world, "outer")
 		helpers.assert_eq(inner[1], true)
 		helpers.assert_eq(inner[2], false)
 		helpers.assert_eq(#world.cancelled, 1, "the inner call cancels nothing")

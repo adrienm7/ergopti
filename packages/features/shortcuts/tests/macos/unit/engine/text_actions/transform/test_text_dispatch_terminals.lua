@@ -114,7 +114,9 @@ helpers.describe("text dispatch: one owned transaction", function()
 			helpers.assert_eq(run.reports[1], { "cancelled", case.expected }, case.name)
 		end
 	end)
+end)
 
+helpers.describe("text dispatch: one owned transaction, part 2", function()
 	helpers.it("cancels and keeps waiting when the admission or seal is refused", function()
 		local cases = {
 			{ faults = {}, build = function() return false end, failure = "text native payload admission was refused" },

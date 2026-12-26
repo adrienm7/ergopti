@@ -81,7 +81,9 @@ helpers.describe("text transform: refused admission", function()
 			helpers.assert_eq(f.text.toggle_uppercase(), true)
 		end)
 	end)
+end)
 
+helpers.describe("text transform: refused admission, part 2", function()
 	helpers.it("releases a transform whose failsafe timer is refused", function()
 		Fixture.run(function(f)
 			f.refused_delays[f.FAILSAFE] = true
@@ -95,23 +97,25 @@ helpers.describe("text transform: refused admission", function()
 	end)
 end)
 
+--- One refusal per stage, with how the run reaches it.
+local REFUSALS = {
+	{ stage = "clipboard clear", arrange = function(f) f.clear_raises = true end, started = false },
+	{ stage = "selection copy dispatch", arrange = function(f) f.emit_mode = "false" end, started = false },
+	{ stage = "selection copy timer", arrange = function(f) f.refused_delays[f.COPY] = true end,
+		run = function(f) f.complete() end },
+	{ stage = "selection copy dispatch", run = function(f) f.complete("failed") end },
+	{ stage = "paste timer", arrange = function(f) f.refused_delays[f.PASTE] = true end,
+		run = function(f) f.advance("read", "ab") end },
+	{ stage = "clipboard write", arrange = function(f) f.write_mode = "false" end,
+		run = function(f) f.advance("read", "ab") end },
+	{ stage = "clipboard write", arrange = function(f) f.write_mode = "raise" end,
+		run = function(f) f.advance("read", "ab") end },
+	{ stage = "ownership timeout", run = function(f) f.complete(); f.fire(f.FAILSAFE) end,
+		detail = true },
+}
+
 helpers.describe("text transform: a refused stage gives the clipboard back", function()
-	local cases = {
-		{ stage = "clipboard clear", arrange = function(f) f.clear_raises = true end, started = false },
-		{ stage = "selection copy dispatch", arrange = function(f) f.emit_mode = "false" end, started = false },
-		{ stage = "selection copy timer", arrange = function(f) f.refused_delays[f.COPY] = true end,
-			run = function(f) f.complete() end },
-		{ stage = "selection copy dispatch", run = function(f) f.complete("failed") end },
-		{ stage = "paste timer", arrange = function(f) f.refused_delays[f.PASTE] = true end,
-			run = function(f) f.advance("read", "ab") end },
-		{ stage = "clipboard write", arrange = function(f) f.write_mode = "false" end,
-			run = function(f) f.advance("read", "ab") end },
-		{ stage = "clipboard write", arrange = function(f) f.write_mode = "raise" end,
-			run = function(f) f.advance("read", "ab") end },
-		{ stage = "ownership timeout", run = function(f) f.complete(); f.fire(f.FAILSAFE) end,
-			detail = true },
-	}
-	for index, case in ipairs(cases) do
+	for index, case in ipairs(REFUSALS) do
 		helpers.it(case.stage .. " (case " .. index .. ")", function()
 			Fixture.run(function(f)
 				if case.arrange then case.arrange(f) end
@@ -180,7 +184,9 @@ helpers.describe("text transform: a refused stage gives the clipboard back", fun
 			end)
 		end
 	end)
+end)
 
+helpers.describe("text transform: a refused stage gives the clipboard back, part 2", function()
 	helpers.it("ends when the clipboard restore timer is refused", function()
 		Fixture.run(function(f)
 			f.text.toggle_uppercase()
