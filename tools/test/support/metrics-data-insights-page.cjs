@@ -64,7 +64,7 @@ function firstCells(page, id) {
 
 /** The interface text of a typing key. */
 function label(page, key) {
-	return page.context._t(`ui_typing.${key}`);
+	return page.context._t(['ui_typing', key].join('.'));
 }
 
 module.exports = { insightsPage, shown, card, head, firstCells, label };
