@@ -134,6 +134,9 @@ _THHR_LettersAtOnce() {
 		["a quick second tap", ["prior_idle_ms", 0], ["down F 0", "up F 50 | F -F", "down F 224 | F | F letter quick_tap 0"]],
 		["a modifier of the user's own", [], ["held on 0", "down F 10 | F | F letter modifier_held 0"]],
 		["the other hand's hold", [], ["down F 0", "tick 200 | +ctrl | F modifier delay 200", "down J 300 | J | J letter shortcut 0"]],
+		["a letter beside it", [], ["down F 0", "down R 50 | F R | F letter same_hand 50"]],
+		["a home row key beside it, tapped", [], ["down F 0", "down D 50 | | ",
+			"up D 90 | F D -D | F letter same_hand 90, D letter typing 0"]],
 		["an armed one-shot", [], ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?", "layer off 30",
 			"down J 900 | +ctrl J | J letter one_shot 0"]],
 		["the home row modifiers off", ["tap_hold", false], ["down F 0 | F | ", "up F 30 | -F"]],
@@ -279,6 +282,27 @@ _THHR_LostReleases() {
 }
 Test("home row machine: a release that never came is made good (home-row-lost-release)", _THHR_LostReleases)
 
+; Each row: what is forgotten, the steps before Forget, those after it.
+_THHR_Forgotten() {
+	Rows := [
+		["a hold, a letter that waits and a release behind it", ["down F 0", "tick 200 | +ctrl", "down D 300", "up R 320"],
+			["up F 330", "up D 340", "down R 350 | (R)", "up R 360 | (-R)", "down F 1000", "tick 1200 | +ctrl", "up F 2000 | -ctrl?"]],
+		["a letter just typed", ["down F 0", "up F 40 | F -F"], ["down F 60 | | ", "up F 90 | F -F"]],
+		["an armed one-shot", ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?", "layer off 30"], ["down U 900 | (U)"]],
+	]
+	for Row in Rows {
+		Host := _THHR_PlayHost()
+		Machine := HomeRowMachine(_THHR_PlaySettings(), Host)
+		AssertEqual("", _THHR_PlaySteps(Machine, Host, Row[2], Row[1]))
+		Host.Out := ""
+		Machine.Forget()
+		AssertEqual("", Host.Out, Row[1] . ": nothing is sent")
+		AssertTrue(Machine.IsIdle(), Row[1] . ": nothing is left to decide")
+		AssertEqual("", _THHR_PlaySteps(Machine, Host, Row[3], Row[1]))
+	}
+}
+Test("home row machine: what is forgotten sends nothing, then or later (home-row-forget)", _THHR_Forgotten)
+
 
 
 
@@ -310,15 +334,15 @@ _THHR_RefusedSettings() {
 		for Value in ["", 1.5, -1]
 			Rows.Push([Name, Value, "Home row modifiers need " . Name . " in whole ms."])
 	for Row in Rows {
-		Settings := _THHR_PlaySettings(Row[1], Row[2]), Told := "nothing", Line := 0, Asked := 0
+		Settings := _THHR_PlaySettings(Row[1], Row[2]), Told := "nothing", Place := "", Asked := 0
 		try {
 			Asked := A_LineNumber + 1
 			HomeRowMachine(Settings, _THHR_PlayHost())
 		} catch ValueError as Refusal {
-			Told := Refusal.Message, Line := Refusal.Line
+			Told := Refusal.Message, Place := Refusal.What . ":" . Refusal.Line
 		}
 		AssertEqual(Row[3], Told, Row[1] . " = '" . Row[2] . "'")
-		AssertEqual(Asked, Line, "the error points at who gave the settings")
+		AssertEqual("HomeRowMachine.Prototype.__New:" . Asked, Place, "the error points at who gave the settings")
 		Settings.Delete(Row[1])
 		AssertThrows(() => HomeRowMachine(Settings, _THHR_PlayHost()), Row[1] . " left out")
 	}
