@@ -274,3 +274,72 @@ helpers.describe("a quit beside a regeneration someone else asked for", function
 		end)
 	end)
 end)
+
+helpers.describe("an answer that comes twice or too late for the file still owed", function()
+	helpers.it("a rollback refused before it answered does not end the next one", function()
+		with_owed_disable(function(world, answers)
+			local held
+			world.remap.regenerate = function(on_done) held = on_done; return false end
+			restore(world)
+			local late = held
+			world.remap.regenerate = function(on_done) held = on_done; return true end
+			world.remap.retry_settings_recovery()
+			world.calls.stop_callback(true, "stopped")
+			late(true, "late")
+			assert_owed(world, answers)
+			held(true, "ready")
+			assert_refused(world, answers)
+		end)
+	end)
+
+	helpers.it("a rollback that failed cannot succeed afterwards", function()
+		with_owed_disable(function(world, answers)
+			restore(world)
+			world.rollbacks[1](false, "deploy-failed")
+			world.rollbacks[1](true, "ready")
+			assert_owed(world, answers)
+		end)
+	end)
+
+	helpers.it("a stop, once refused, counts no more, for the rollback as for a quit", function()
+		for _, asks in ipairs({ function(world) world.remap.retry_settings_recovery() end, quit }) do
+			with_owed_disable(function(world, answers)
+				restore(world)
+				world.rollbacks[1](false, "deploy-failed")
+				local stop, held = world.lease.stop, nil
+				world.lease.stop = function(_, on_done) held = on_done; return false end
+				asks(world)
+				local late = held
+				world.lease.stop = stop
+				asks(world)
+				late(true, "late")
+				helpers.assert_eq(#world.rollbacks, 1)
+				assert_owed(world, answers)
+				local pending = world.calls.stop_callback
+				pending(false, "revoker-lost")
+				pending(true, "stopped")
+				helpers.assert_eq(#world.rollbacks, 1)
+				assert_owed(world, answers)
+			end)
+		end
+	end)
+end)
+
+helpers.describe("the rules a quit cut short", function()
+	helpers.it("do not start from the late answer of their rollback", function()
+		World.with_world({}, function(world)
+			world.script_saves({ { false, { path = "/remap/tap_hold.toml", candidate = "OFF",
+				source = { status = "ok", content = "ON" } } } })
+			world.inverse.restores = true
+			world.remap.set_enabled(false)
+			world.calls.finish_stop(true)
+			helpers.assert_eq(world.calls.start_paused, 1, "the reproduction must start the rollback")
+			quit(world)
+			world.calls.finish_stop(true)
+			helpers.assert_eq(world.remap.has_pending_settings_save(), false)
+			world.calls.deliver_ready()
+			helpers.assert_eq(world.calls.lease_bound_starts, 0)
+			helpers.assert_eq(world.calls.resume_prepared or 0, 0)
+		end)
+	end)
+end)

@@ -83,6 +83,46 @@ helpers.describe("an answer of the rules to a refused disable", function()
 	end)
 end)
 
+helpers.describe("a step of a disable that answers no and is refused too", function()
+	--- Turns the switch off with one lease step replaced, and counts the rollbacks.
+	local function rollbacks_when(step, answer)
+		local rollbacks = 0
+		World.with_world({}, function(world)
+			world.remap.regenerate = function() rollbacks = rollbacks + 1; return true end
+			world.lease[step] = answer
+			world.remap.set_enabled(false)
+			if step ~= "stop" then world.calls.stop_callback(true, "stopped") end
+			helpers.assert_eq(world.remap.get_enabled(), true, step)
+		end)
+		return rollbacks
+	end
+
+	helpers.it("brings the rules back once", function()
+		helpers.assert_eq(rollbacks_when("stop", function(_, on_done) on_done(false, "revoker-lost"); return false end), 1)
+		helpers.assert_eq(rollbacks_when("unregister_guardian", function(on_done)
+			on_done(false, "partial-removal")
+			return false
+		end), 1)
+	end)
+
+	helpers.it("a late answer of the guardian does not complete the next disable", function()
+		World.with_world({ unregister_mode = "async" }, function(world)
+			local rollbacks = {}
+			world.remap.regenerate = function(on_done) rollbacks[#rollbacks + 1] = on_done; return true end
+			world.remap.set_enabled(false)
+			world.calls.stop_callback(true, "stopped")
+			local late = world.calls.unregister_callback
+			late(false, "partial-removal")
+			rollbacks[1](true, "ready")
+			world.remap.set_enabled(false)
+			late(true, "unregistered")
+			helpers.assert_eq(world.remap.get_enabled(), true)
+			helpers.assert_eq(world.calls.save, 0)
+			helpers.assert_eq(world.remap.has_pending_settings_save(), true)
+		end)
+	end)
+end)
+
 helpers.describe("a quit during an enable whose rules never answer", function()
 	--- Saves the choice of an enable whose regeneration answers nobody.
 	local function with_silent_rules(body)
