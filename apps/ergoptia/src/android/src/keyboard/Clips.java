@@ -12,8 +12,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -136,12 +134,38 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 			}
 		} catch (IOException e) {
 			Log.w("Clavier", "clipboard history", e);
+			recover();
 		} catch (JSONException e) {
-			Log.w("Clavier", "clipboard history", e);
+			// The message of this error quotes the whole file.
+			Log.w("Clavier", "clipboard history unreadable");
+			recover();
 		}
 		trim();
 		sweep();
 	}
+
+	/** The list cannot be read: the screenshots tell their time by their names, and are kept. */
+	private void recover() {
+		all.clear();
+		File[] files = pictures(c).listFiles();
+		if (files == null) return;
+		for (File f : files) {
+			String n = f.getName();
+			if (!n.matches("capture-\\d{1,18}\\.[a-z]+")) continue;
+			Clip k = new Clip();
+			k.at = Long.parseLong(n.substring(n.indexOf('-') + 1, n.indexOf('.')));
+			k.picture = n;
+			k.mime = n.endsWith("jpg") ? "image/jpeg" : n.endsWith("webp") ? "image/webp" : "image/png";
+			all.add(k);
+		}
+		Collections.sort(all, LAST_FIRST);
+	}
+
+	private static final Comparator<Clip> LAST_FIRST = new Comparator<Clip>() {
+		public int compare(Clip a, Clip b) {
+			return Long.compare(b.at, a.at);
+		}
+	};
 
 	/** Deletes the screenshots that no line names any more; a deletion that can be undone still needs its own. */
 	private void sweep() {
@@ -207,12 +231,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 			);
 		File part = new File(c.getFilesDir(), "presse-papiers.part");
 		try {
-			Writer w = new OutputStreamWriter(new FileOutputStream(part), "UTF-8");
-			try {
-				w.write(a.toString());
-			} finally {
-				w.close();
-			}
+			Store.write(part, a.toString());
 			if (!part.renameTo(file(c))) Log.w("Clavier", "clipboard history not saved");
 		} catch (IOException e) {
 			Log.w("Clavier", "clipboard history", e);
@@ -237,14 +256,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 	/** Puts back what was removed, at its place in time. */
 	void restore(List<Clip> l) {
 		all.addAll(l);
-		Collections.sort(
-			all,
-			new Comparator<Clip>() {
-				public int compare(Clip a, Clip b) {
-					return Long.compare(b.at, a.at);
-				}
-			}
-		);
+		Collections.sort(all, LAST_FIRST);
 		save();
 	}
 

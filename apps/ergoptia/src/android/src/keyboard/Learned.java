@@ -140,7 +140,8 @@ final class Learned {
 		} catch (IOException e) {
 			Log.w("Clavier", "learned words", e);
 		} catch (JSONException e) {
-			Log.w("Clavier", "learned words", e);
+			// The message of this error quotes the whole file.
+			Log.w("Clavier", "learned words unreadable");
 		}
 	}
 
