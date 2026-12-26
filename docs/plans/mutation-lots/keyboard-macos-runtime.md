@@ -4,13 +4,14 @@ Key event runtime and the keyboard menus. Branch `mutation/keyboard-macos-runtim
 
 ## Work to do
 
-1444 of 11546 mutants judged: 65.4 % killed, 498 survived, 1 unreached.
+2612 of 11546 mutants judged: 71.1 % killed, 755 survived, 1 unreached.
 
-Measured on a uniform 1/8 sample (`--shard=1/8`), which reached every file, plus
-a full-file run of the files the table shows as fully judged. Elsewhere a score
-is that of the sampled mutants; expect about eight times as many survivors in the
-whole file. The TSV lists the survivors seen; run your own files with `--file=`
-to get all of theirs. The configuration runs `tests/unit/keyboard/**`
+Measured on a uniform 1/8 sample (`--shard=1/8`), which reached every file, then
+on `config.lua` as a whole: 1,352 of its 1,471 mutants, the last 119 not measured.
+Elsewhere a score is that of the sampled mutants; expect about eight times as
+many survivors in the whole file, and about seven eighths of each file is not
+measured. The TSV lists the survivors seen; run your own files with `--file=` to
+get all of theirs. The configuration runs `tests/unit/keyboard/**`
 and the unit tests elsewhere that name these modules. Paths below use the
 placeholders of `manifest/paths.json`.
 
@@ -43,6 +44,7 @@ Six agents, each with its own source files and new test files under
    - `deploy_owned_config`, `deploy_string`, `deploy_file`: each failure leaves the previous file and says why.
 4. **Settings** (`config.lua`, `defaults.lua`, `keyboard_rules.lua`, `capsword_rule.lua`,
    `action_catalogue.lua`; imitate `config/test_config.lua` and `config/test_document_preservation.lua`).
+   - `config.lua` has nearly all its survivors listed in the TSV (289): start from them.
    - `save_user_config`: each refusal leaves tap_hold.toml and config.toml untouched and is reported.
    - An invalid timing or boolean falls back to the neutral value and names the file and key.
    - A rule limited to one keyboard carries its device condition, and comes before the general one.
@@ -77,7 +79,7 @@ No bug is suspected from this measurement.
 | `{keyboard.package}/src/macos/engine/runtime/generator.lua`               |   3767 |    471 |  70 % |      143 |         0 |
 | `{keyboard.package}/src/macos/engine/runtime/onboarding.lua`              |   1650 |    206 |  49 % |      105 |         0 |
 | `{keyboard.package}/src/macos/engine/runtime/watchers.lua`                |   1602 |    201 |  53 % |       93 |         1 |
-| `{keyboard.package}/src/macos/engine/runtime/config.lua`                  |   1471 |    184 |  83 % |       32 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/config.lua`                  |   1471 |   1352 |  79 % |      289 |         0 |
 | `{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua` |    674 |     84 |  42 % |       49 |         0 |
 | `{keyboard.package}/src/macos/engine/runtime/install_progress.lua`        |    248 |     31 |  71 % |        9 |         0 |
 | `{ergoptia.macos}/keyboard/ui/runtime_install_progress.lua`               |    227 |     28 |  50 % |       14 |         0 |

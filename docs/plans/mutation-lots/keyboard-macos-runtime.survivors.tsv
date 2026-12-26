@@ -36,33 +36,290 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/engine/runtime/component_update.lua	57	survived	logic	and	or
 {keyboard.package}/src/macos/engine/runtime/component_update.lua	66	survived	boolean	false	true
 {keyboard.package}/src/macos/engine/runtime/component_update.lua	77	survived	statement	Logger.info(LOG, "Offering the keyboard component update to %s (%s component found).", version, leftover)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	61	survived	string	"karabiner"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	75	survived	string	"ok"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	75	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/runtime/config.lua	75	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	76	survived	statement	Logger.warn(LOG, "The preferences did not adopt the tap-hold rows written to '%s'.", path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	90	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	96	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/config.lua	117	survived	condition	left == nil and right == nil	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	117	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	122	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	122	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	123	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	137	survived	condition	status ~= "ok"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	138	survived	statement	Logger.error(LOG, "Cannot read '%s' for the tap-hold rows; treating the remap settings as unavailable.", path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	139	survived	return	nil, source	nil
 {keyboard.package}/src/macos/engine/runtime/config.lua	142	survived	condition	not ok or type(document) ~= "table"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	142	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	143	survived	statement	Logger.error(LOG, "Cannot parse '%s' as TOML — refusing the tap-hold rows it holds.", path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	144	survived	return	nil, source	nil
 {keyboard.package}/src/macos/engine/runtime/config.lua	169	survived	condition	type(model.tap_holds) == "table"	true
 {keyboard.package}/src/macos/engine/runtime/config.lua	192	survived	string	"a binding is a table of actions; the neutral one is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	193	survived	string	"a remap dictionary is not an array; the neutral state is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	204	survived	condition	declaration ~= nil	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	206	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/config.lua	210	survived	string	"%s is refused (%s, %s..%s); the canonical default is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	211	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	211	survived	string	"not_integer"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	211	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	215	survived	condition	called and require("core.text.engine.number_policy").within_timer_ceiling(value)   and value > 0 and value % 1 == 0	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	215	survived	condition	called and require("core.text.engine.number_policy").within_timer_ceiling(value)   and value > 0 and value % 1 == 0	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	215	survived	logic	and	or
 {keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	comparison	>	<=
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	arithmetic	%	*
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	return	value, false	nil
+{keyboard.package}/src/macos/engine/runtime/config.lua	216	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	217	survived	statement	Outdated.report_in_file(path, { section_name, key },   "a timing is a finite positive whole number of milliseconds; the canonical default is used", Logger)	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	218	survived	string	"a timing is a finite positive whole number of milliseconds; the canonical default is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	219	survived	return	default, true	nil
+{keyboard.package}/src/macos/engine/runtime/config.lua	219	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	231	survived	string	"a one-shot timeout is 0 (no time limit) or a positive whole number of milliseconds; the canonical default is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	245	survived	string	"a lone modifier tap window is 0 or a positive whole number of milliseconds; the canonical default is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	266	survived	string	"a chord switch is boolean; its absent state is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	275	survived	string	"a key-combinations switch is boolean; its absent state is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	283	survived	string	"a tap-hold switch is boolean; the neutral state is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	291	survived	string	"a combination symmetry switch is boolean; the canonical default is used"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	334	survived	string	"the retired integration key is ignored; integration_enabled owns consent"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	367	survived	statement	Logger.error(LOG, "Cannot read Karabiner user config; treating it as unavailable "    .. "(failure content withheld).")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	382	survived	condition	not fh	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	383	survived	statement	Logger.error(LOG, "Cannot open file '%s'.", path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	387	survived	statement	fh:close()	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	391	survived	condition	type(data) ~= "table"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	392	survived	statement	Logger.error(LOG, "Cannot decode JSON from '%s': %s.", path, tostring(decode_err or data))	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	392	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	428	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	428	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	431	survived	statement	Logger.warn(LOG, "Action registry unavailable — aliased labels stay in their catalogue language.")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	434	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	436	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	442	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/config.lua	443	survived	condition	StickyLabel.is_sticky(action.id)	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	444	survived	assignment	translated = StickyLabel.label(action.id, key, "macos", i18n.get)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	448	survived	assignment	localised = localised + 1	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	448	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/runtime/config.lua	448	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/config.lua	452	survived	statement	Logger.debug(LOG, "Localised %d of %d action label(s) from the shared registry.", localised, #actions)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	453	survived	return	localised	nil
+{keyboard.package}/src/macos/engine/runtime/config.lua	464	survived	condition	type(action.modifiers) ~= "table" or #action.modifiers == 0	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	465	survived	statement	error("remap action " .. tostring(action.id) .. " declares no modifier", 2)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	465	survived	string	"remap action "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	465	survived	string	" declares no modifier"	""
 {keyboard.package}/src/macos/engine/runtime/config.lua	465	survived	number	2	3
+{keyboard.package}/src/macos/engine/runtime/config.lua	485	survived	condition	type(action.hold_layer) ~= "string" or action.hold_layer == ""	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	485	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	485	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/config.lua	486	survived	statement	error("remap action " .. tostring(action.id) .. " declares no layer", 2)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	486	survived	string	"remap action "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	486	survived	string	" declares no layer"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	486	survived	number	2	3
+{keyboard.package}/src/macos/engine/runtime/config.lua	490	survived	condition	type(text) ~= "string" or text == ""	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	490	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	490	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/config.lua	491	survived	statement	error("remap action " .. tostring(action.id) .. ": " .. key .. " has no text", 2)	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	491	survived	string	"remap action "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	491	survived	string	": "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	491	survived	string	" has no text"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	491	survived	number	2	3
+{keyboard.package}/src/macos/engine/runtime/config.lua	507	survived	condition	type(action.key_name) ~= "string" or not KeyNames.canonical(action.key_name)	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	508	survived	statement	error("remap action " .. tostring(action.id) .. " names no known key", 2)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	508	survived	string	"remap action "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	508	survived	string	" names no known key"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	508	survived	number	2	3
+{keyboard.package}/src/macos/engine/runtime/config.lua	512	survived	string	" "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	527	survived	condition	type(action.category) ~= "string" or not action.category:match("^[a-z_]+$")	false
 {keyboard.package}/src/macos/engine/runtime/config.lua	527	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	527	survived	string	"^[a-z_]+$"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	528	survived	statement	error("remap action " .. tostring(action.id) .. ": category " .. tostring(action.category)      .. " is not a category id", 2)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	528	survived	string	"remap action "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	528	survived	string	": category "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	529	survived	string	" is not a category id"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	529	survived	number	2	3
+{keyboard.package}/src/macos/engine/runtime/config.lua	538	survived	condition	not catalogue_path	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	539	survived	condition	_chord_catalogue == nil	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	540	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	546	survived	condition	type(modifiers) ~= "table" or type(keys) ~= "table"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	546	survived	logic	or	and
 {keyboard.package}/src/macos/engine/runtime/config.lua	565	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	567	survived	condition	key_def.karabiner_key	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	573	survived	assignment	action.logical_char = key_def.id	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	574	survived	assignment	action.karabiner_modifiers = karabiner_modifiers	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	611	survived	statement	Logger.error(LOG, "resolve_layout_actions(): expected a table — nothing resolved.")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	625	survived	assignment	product = product or Layout.default_virtual_keyboard_product()	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	627	survived	assignment	stage_started = Phases.now()	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	633	survived	condition	type(mods) == "table" and #mods > 0	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	633	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/runtime/config.lua	644	survived	statement	Logger.debug(LOG, "Resolved %d logical-char action(s) to key codes.", resolved)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	654	survived	statement	M.resolve_layout_actions(_cached_actions)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	655	survived	statement	Logger.debug(LOG, "Re-resolved %d cached action(s) for the current layout.",    #_cached_actions)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	661	survived	condition	not list	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	662	survived	statement	Logger.error(LOG, "Cannot load actions — module will be non-functional.")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	673	survived	statement	Logger.error(LOG, "Cannot load actions: %s.", catalogue_err)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	679	survived	statement	Logger.info(LOG, "Loaded %d action(s) from actions.json.", #list)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	688	survived	condition	not list	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	689	survived	statement	Logger.error(LOG, "Cannot load tap_hold_keys — module will be non-functional.")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	692	survived	statement	Logger.info(LOG, "Loaded %d configurable tap / hold key(s).", #list)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	701	survived	condition	not list	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	702	survived	statement	Logger.error(LOG, "Cannot load mod_combos — module will be non-functional.")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	705	survived	statement	Logger.info(LOG, "Loaded %d modifier combo(s).", #list)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	722	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/config.lua	723	survived	string	""	"mutated"
 {keyboard.package}/src/macos/engine/runtime/config.lua	729	survived	statement	Logger.debug(LOG, "Non-canonical combo: '%s' (reverse of '%s').",     combo_def.id, seen[pair_rev])	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	731	survived	condition	not seen[pair_fwd]	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	739	survived	statement	Logger.debug(LOG, "Non-canonical combos computed: %d.", count)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	762	survived	condition	recommended and not d	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	762	survived	negation	not	
+{keyboard.package}/src/macos/engine/runtime/config.lua	763	survived	statement	Logger.warn(LOG, "No default entry for key '%s' in the shared tap-hold defaults (defaults.toml) — using none/none.", key_def.id)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	771	survived	condition	recommended and not d	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	771	survived	condition	recommended and not d	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	771	survived	logic	and	or
 {keyboard.package}/src/macos/engine/runtime/config.lua	771	survived	negation	not	
+{keyboard.package}/src/macos/engine/runtime/config.lua	772	survived	statement	Logger.warn(LOG, "No default entry for combo '%s' in the shared tap-hold defaults (defaults.toml) — using none/none/none.", combo_def.id)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	777	survived	number	3	4
+{keyboard.package}/src/macos/engine/runtime/config.lua	838	survived	condition	not data	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	839	survived	string	"read_error"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	849	survived	condition	config_part == nil	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	849	survived	return	nil, "error"	nil
+{keyboard.package}/src/macos/engine/runtime/config.lua	849	survived	string	"error"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	850	survived	assignment	source.config = config_source	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	852	survived	condition	next(config_part) == nil	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	856	survived	statement	Logger.info(LOG, "No tap_hold.toml yet — the config.toml rows apply over the defaults.")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	857	survived	assignment	data = {}	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	867	survived	statement	Logger.error(LOG, "[%s] in '%s' is not a table — refusing the unsafe user config.",    INTEGRATION_SECTION, user_config_path)	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	901	survived	statement	report_retired_integration(integration, user_config_path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	933	survived	string	"[tap_holds.config]"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	944	survived	string	"[mod_combos.config]"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	951	survived	statement	Logger.info(LOG, "Migrating combo '%s' from legacy string format.", id)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	973	survived	condition	not known[id]	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	974	survived	statement	Outdated.report_in_file(user_config_path, { section, "config", tostring(id) },      "no entry of this build's catalogue has this id")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	974	survived	string	"config"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	975	survived	string	"no entry of this build's catalogue has this id"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	976	survived	assignment	config[id] = nil	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	993	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	993	survived	string	"number"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	993	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	993	survived	arithmetic	/	*
 {keyboard.package}/src/macos/engine/runtime/config.lua	993	survived	number	1000	1001
+{keyboard.package}/src/macos/engine/runtime/config.lua	993	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	996	survived	string	"a key's delay is refused (%s, %s..%s s); the key follows the global delay"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1003	survived	string	"a timing needs its owning section"	""
 {keyboard.package}/src/macos/engine/runtime/config.lua	1023	survived	condition	categories ~= nil and type(categories) ~= "table"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1023	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/runtime/config.lua	1023	survived	assignment	categories = nil	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1027	survived	statement	Logger.info(LOG, "User config loaded (Ergopti uses Karabiner: %s).", tostring(integration_enabled))	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1028	survived	string	"absent"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1028	survived	string	"absent"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1053	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1062	survived	statement	assert(type(intent) == "table" and getmetatable(intent) == nil and type(intent.leaves) == "table",   "remap leaf intent must be a plain { leaves = ... } table")	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	1062	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1062	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1063	survived	string	"remap leaf intent must be a plain { leaves = ... } table"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1064	survived	string	"remap leaf intent has an unknown field"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1067	survived	string	"remap leaf intent names each leaf with true"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1069	survived	string	"remap leaf intent names a leaf this owner does not write: "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1093	survived	statement	assert(expected_source == nil or (not overwrite_corrupt and type(expected_source) == "table"   and (expected_source.status == "absent" or (expected_source.status == "ok"    and type(expected_source.content) == "string"))), "invalid remap source precondition")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1093	survived	logic	and	or
 {keyboard.package}/src/macos/engine/runtime/config.lua	1094	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1095	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1095	survived	string	"invalid remap source precondition"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1097	survived	string	"a reset already owns every remap leaf"	""
 {keyboard.package}/src/macos/engine/runtime/config.lua	1106	survived	condition	config_part == nil	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1107	survived	statement	Logger.error(LOG, "Refusing to save the remap settings: the config.toml beside '%s' is unsafe — settings NOT saved.",    user_config_path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1111	survived	condition	expected_source and expected_source.config and (expected_source.config.status ~= config_source.status   or (config_source.status == "ok" and expected_source.config.content ~= config_source.content))	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1112	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	1112	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	1112	survived	string	"ok"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1113	survived	statement	Logger.error(LOG, "Refusing to overwrite '%s': it changed after its backup — settings NOT saved.",    config_source.path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1115	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	1123	survived	statement	Logger.error(LOG, "Refusing to overwrite '%s': it changed after its backup — settings NOT saved.",     user_config_path)	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	1127	survived	condition	source_status == "error"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1127	survived	string	"error"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1128	survived	statement	Logger.error(LOG, "Refusing to overwrite the unsafe user config at '%s' — settings NOT saved.",     user_config_path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1132	survived	condition	source_status == "ok"	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	1142	survived	statement	Logger.warn(LOG, "Rewriting the unparseable user config at '%s'; its exact bytes are in the scope backup.",      user_config_path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1152	survived	assignment	shared_file.model[Keyboards.SECTION] = shared_file.document[Keyboards.SECTION]	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1154	survived	condition	not shared_file.writable	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1155	survived	statement	Logger.error(LOG, "Refusing to overwrite '%s': it was saved by a newer build or its version is unusable — settings NOT saved.",       user_config_path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1162	survived	condition	source_status ~= "absent"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1163	survived	statement	Logger.error(LOG, "Refusing to overwrite user config at '%s' after an unclassified read.",     user_config_path)	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	1165	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	1171	survived	condition	source_status ~= "ok" and source_status ~= "absent"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1172	survived	statement	Logger.error(LOG, "Refusing to repair unreadable user config at '%s'.", user_config_path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1173	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	1177	survived	condition	source_status == "ok"	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	1194	survived	statement	assert(type(parent[key]) == "table" and not (document_shapes and document_shapes.arrays[parent[key]]),     "owned remap table conflicts with a scalar or array")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1194	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1195	survived	string	"owned remap table conflicts with a scalar or array"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1207	survived	string	"candidate has no explicit repair owner for "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1208	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	1219	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	1227	survived	statement	assert(type(id) == "string" and type(values) == "table", "invalid remap binding candidate")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1227	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1227	survived	string	"invalid remap binding candidate"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1234	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1234	survived	string	"string"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1236	survived	string	"table"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1237	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/config.lua	1237	survived	logic	and	or
 {keyboard.package}/src/macos/engine/runtime/config.lua	1241	survived	statement	Outdated.report_in_file(user_config_path, { section, "config", id },       (preserve_array and OUTDATED_ARRAY_REASON        or OUTDATED_BINDING_REASON), Logger)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1245	survived	string	"timeout_ms"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1247	survived	string	"candidate has no explicit repair owner for "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1248	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	1254	survived	string	"timeout_ms"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1263	survived	statement	assert(type(id) == "string" and type(values) == "table", "invalid remap binding candidate")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1263	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/config.lua	1263	survived	string	"invalid remap binding candidate"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1265	survived	string	"timeout_ms"	""
 {keyboard.package}/src/macos/engine/runtime/config.lua	1273	survived	statement	Outdated.report_in_file(user_config_path, segments,     OUTDATED_ARRAY_REASON, Logger)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1276	survived	string	"candidate has no explicit repair owner for "	""
 {keyboard.package}/src/macos/engine/runtime/config.lua	1277	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	1282	survived	statement	report_retired_integration(integration, user_config_path)	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1286	survived	string	"the Karabiner integration switch must be a boolean"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1291	survived	statement	assert(type(state.close_other_instances) == "boolean", "the close consent must be a boolean")	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1291	survived	string	"the close consent must be a boolean"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1298	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	1300	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	1301	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	1310	survived	condition	state.sticky_timeout_ms ~= nil and not OneShotTimeout.is_valid(state.sticky_timeout_ms)	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1310	survived	comparison	~=	==
 {keyboard.package}/src/macos/engine/runtime/config.lua	1311	survived	assignment	candidate_refusal = "candidate has an invalid " .. ConfigKeys.KEY.TAP_HOLDS_STICKY_TIMEOUT_MS	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1311	survived	string	"candidate has an invalid "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1312	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	1318	survived	assignment	candidate_refusal = "candidate has an invalid " .. ConfigKeys.KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1318	survived	string	"candidate has an invalid "	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1319	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	1326	survived	condition	next(tap_holds.config) == nil	false
 {keyboard.package}/src/macos/engine/runtime/config.lua	1326	survived	assignment	tap_holds.config = nil	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1328	survived	assignment	document.tap_holds = nil	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1331	survived	condition	state.key_combinations_enabled ~= nil    or type(document[ConfigKeys.KEY.CATEGORY_ENABLED]) == "table"	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	1332	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	1332	survived	string	"table"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1336	survived	condition	next(categories) == nil	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1336	survived	assignment	document[ConfigKeys.KEY.CATEGORY_ENABLED] = nil	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1341	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/config.lua	1342	survived	string	"hold"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1342	survived	string	"combo"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1349	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/config.lua	1356	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/config.lua	1360	survived	string	"hold"	""
 {keyboard.package}/src/macos/engine/runtime/config.lua	1360	survived	string	"combo"	""
+{keyboard.package}/src/macos/engine/runtime/config.lua	1362	survived	condition	next(mod_combos.config) == nil	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1362	survived	assignment	mod_combos.config = nil	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1364	survived	condition	next(mod_combos) == nil	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1364	survived	assignment	document.mod_combos = nil	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1385	survived	condition	prepared ~= true or type(config_candidate) ~= "string"	false
+{keyboard.package}/src/macos/engine/runtime/config.lua	1385	survived	logic	or	and
 {keyboard.package}/src/macos/engine/runtime/config.lua	1386	survived	statement	Logger.error(LOG, "The tap-hold rows of '%s' cannot be prepared (%s) — settings NOT saved.",     config_source.path, tostring(prepare_detail))	do end
+{keyboard.package}/src/macos/engine/runtime/config.lua	1388	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/config.lua	1391	survived	logic	or	and
 {keyboard.package}/src/macos/engine/runtime/config.lua	1394	survived	string	"function"	""
 {keyboard.package}/src/macos/engine/runtime/config.lua	1396	survived	statement	Logger.error(LOG, "Cannot publish the tap-hold rows to '%s' — settings NOT saved.", config_source.path)	do end
 {keyboard.package}/src/macos/engine/runtime/config.lua	1398	survived	logic	or	and
