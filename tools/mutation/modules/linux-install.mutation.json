@@ -321,6 +321,55 @@
 			"original": " || return 1",
 			"replacement": "",
 			"reason": "An unreadable file leaves an empty first digest, which the second one never equals."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "done 2>/dev/null <\"$1\" || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Its only caller runs it left of ||, where errexit is off, and reads nothing of this status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "done 2>/dev/null <\"$1\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Its only caller runs it left of ||, where errexit is off, and reads nothing of this status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "kill -TERM \"${holders[@]}\" 2>/dev/null || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The function runs left of ||, where errexit is off: a refused signal is then caught by the lock wait."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "kill -TERM \"${holders[@]}\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The function runs left of ||, where errexit is off: a refused signal is then caught by the lock wait."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "bash \"$DRIVER_ROOT/install/compositor_focus.sh\" install \"$DRIVER_ROOT\" 9>&- || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit ignores a failure left of && as it does left of ||."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "bash \"$DRIVER_ROOT/install/start_at_login.sh\" migrate 9>&- || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit ignores a failure left of && as it does left of ||."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "&& exec \"$BASH\" \"$DRIVER_ROOT/install/startup/public_names.sh\" rename \"${DRIVER_ROOT%/lib/ergopti/linux}\" \"$names_config\" ) 9>&- || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit ignores a failure left of && as it does left of ||."
 		}
 	]
 }

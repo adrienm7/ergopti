@@ -34,7 +34,6 @@ SERVICE_MODE=false
 AUTOSTART=false
 if [ "${1:-}" = --service ]; then SERVICE_MODE=true; shift; fi
 if [ "${1:-}" = --session-start ]; then
-	SESSION_START=true
 	AUTOSTART=true
 	shift
 	# The native autostart entry already carries --tray. Avoid duplicating it
@@ -61,7 +60,8 @@ if [ "${ERGOPTI_PORTABLE_LAUNCH:-}" = 1 ]; then PORTABLE_LAUNCH=true; fi
 # An App Cloner clone of this application keeps its own folders, which the unit
 # does not have: it runs from here too, and never restarts the original's unit.
 APP_CLONE="${ERGOPTI_APP_CLONE:-}"
-if "$DAEMON_LAUNCH" && "$SESSION_START" && ! "$SERVICE_MODE" && ! "$PORTABLE_LAUNCH" && [ -z "$APP_CLONE" ] \
+# A bare --tray, the only request below, is a daemon launch and a session start.
+if ! "$SERVICE_MODE" && ! "$PORTABLE_LAUNCH" && [ -z "$APP_CLONE" ] \
 	&& [ "$#" -eq 1 ] && [ "$1" = --tray ] && command -v systemctl >/dev/null 2>&1 \
 	&& systemctl --user show-environment >/dev/null 2>&1; then
 	# A standalone installation that public_names.sh has not renamed yet has its
@@ -211,7 +211,7 @@ ergopti_restart_lock_holders() {
 		[ "$fd" -ef "$lock_path" ] || continue
 		pid="${fd#/proc/}"
 		pid="${pid%%/*}"
-		if [ "$pid" != "$$" ] && [ "$pid" != "${BASHPID:-$$}" ]; then holders+=("$pid"); fi
+		if [ "$pid" != "$$" ]; then holders+=("$pid"); fi
 	done
 	if [ "${#holders[@]}" -eq 0 ]; then return 1; fi
 	for pid in "${holders[@]}"; do
@@ -236,7 +236,7 @@ ergopti_restart_lock_holders() {
 # @param $1 The localized sentence.
 ergopti_refuse_launch() {
 	printf '%s\n' "$1" >&2
-	if [ ! -t 2 ] && [ -x /usr/bin/notify-send ]; then
+	if [ ! -t 2 ]; then
 		/usr/bin/timeout 5 /usr/bin/notify-send --app-name=Ergoptia --icon=ergoptia -- Ergoptia "$1" \
 			9>&- >/dev/null 2>&1 || true
 	fi

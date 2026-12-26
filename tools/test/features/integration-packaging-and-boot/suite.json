@@ -515,6 +515,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-setup-permissions.cjs"],
 			"repro": "npm run test:linux-setup-permissions"
+		},
+		{
+			"id": "linux-launcher-start",
+			"ordinal": 1152,
+			"name": "Linux launcher hands the bare tray request to the unit and takes the lock from no other application",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-launcher-start.cjs"],
+			"repro": "npm run test:linux-launcher-start"
+		},
+		{
+			"id": "linux-launcher-permissions",
+			"ordinal": 1153,
+			"name": "Linux launcher asks for input groups once and tells the daemon what is missing",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-launcher-permissions.cjs"],
+			"repro": "npm run test:linux-launcher-permissions"
 		}
 	]
 }
