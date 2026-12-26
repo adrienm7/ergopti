@@ -85,16 +85,18 @@ function load({ transport = 'slot', observer = true, post } = {}) {
 		fs.readFileSync(shared('ui', 'metrics_typing', 'hotstring_usage.js'), 'utf8'),
 		context
 	);
+	return handle(context, { elements, posted, errors, renders, observers, timers });
+}
+
+/** What a test reads and does on a loaded page. */
+function handle(context, parts) {
+	const { posted, observers, timers } = parts;
 	const plain = (value) =>
 		JSON.parse(typeof value === 'string' ? value : JSON.stringify(value ?? null));
 	const delays = () => [...timers.values()].map((timer) => timer.delay).sort((a, b) => a - b);
 	return {
 		context,
-		elements,
-		posted,
-		errors,
-		renders,
-		observers,
+		...parts,
 		delays,
 		plain,
 		state: () => context.run('_hotstring_usage.state'),

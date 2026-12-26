@@ -203,29 +203,16 @@ const PC = {
 	54: 'alt_gr',
 	61: 'context_menu'
 };
-const MAC = {
-	36: 'enter',
-	48: 'tab',
-	49: 'space',
-	51: 'backspace',
-	53: 'escape',
-	54: 'right_command',
-	55: 'cmd',
-	56: 'shift',
-	57: 'caps_lock',
-	58: 'option',
-	59: 'ctrl',
-	60: 'right_shift',
-	61: 'right_option',
-	62: 'right_ctrl',
-	63: 'fn',
-	76: 'enter',
-	115: 'home',
-	116: 'page_up',
-	117: 'delete',
-	119: 'end_key',
-	121: 'page_down'
-};
+// A Mac's special keys, as « code:name ».
+const MAC = Object.fromEntries(
+	(
+		'36:enter 48:tab 49:space 51:backspace 53:escape 54:right_command 55:cmd 56:shift ' +
+		'57:caps_lock 58:option 59:ctrl 60:right_shift 61:right_option 62:right_ctrl ' +
+		'63:fn 76:enter 115:home 116:page_up 117:delete 119:end_key 121:page_down'
+	)
+		.split(' ')
+		.map((pair) => pair.split(':'))
+);
 const name = page.name_keycode_layout;
 const given = { 0: 'q' };
 for (const [meta, ids, platform] of [

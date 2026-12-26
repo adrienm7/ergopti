@@ -112,6 +112,19 @@ function box(title, { block = true } = {}) {
 	});
 }
 
+/** A browser observer of one kind, which records what it watches. */
+function observerStub(kind, observers) {
+	return class {
+		constructor(callback) {
+			this.callback = callback;
+		}
+		observe(target, options) {
+			assert.ok(target, `a ${kind} observer watches a node`);
+			observers.push({ kind, target, options, callback: this.callback });
+		}
+	};
+}
+
 /**
  * Loads the real script in a page of its own.
  * @param {object} [options] - { ids, boxes, chart }.
@@ -133,16 +146,7 @@ function load({ ids = {}, boxes = [], chart = true } = {}) {
 		getElementById: (id) => elements[id] ?? null,
 		querySelectorAll: (selector) => (selector === '.ekpi-table-wrap' ? boxes : [])
 	});
-	const observer = (kind) =>
-		class {
-			constructor(callback) {
-				this.callback = callback;
-			}
-			observe(target, options) {
-				assert.ok(target, `a ${kind} observer watches a node`);
-				observers.push({ kind, target, options, callback: this.callback });
-			}
-		};
+	const observer = (kind) => observerStub(kind, observers);
 	const state = { wired: null, shown: 'overview', tooltip: false, appearance: null };
 	const context = vm.createContext({
 		document,

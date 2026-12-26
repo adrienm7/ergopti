@@ -30,7 +30,7 @@ function load(locale = 'fr', chart = undefined) {
 		Intl,
 		app_state: { time_series: {} },
 		number_locale: () => locale,
-		_t: (key) => `<${key.replace('ui_typing.', '')}>`,
+		_t: (key) => `<${key.slice(key.indexOf('.') + 1)}>`,
 		...(chart ? { Chart: chart } : {})
 	});
 	for (const file of [['metrics_calendar.js'], ['metrics_typing', 'time_axis.js']])

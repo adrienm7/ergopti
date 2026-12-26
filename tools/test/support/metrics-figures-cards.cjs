@@ -1,5 +1,6 @@
+// tools/test/support/metrics-figures-cards.cjs
+
 /**
- * tools/test/support/metrics-figures-cards.cjs
  * ==============================================================================
  * MODULE: Screen-Time Figures Fixture
  * DESCRIPTION:
