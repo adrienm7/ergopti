@@ -38,6 +38,16 @@ helpers.describe("capture calendar: refusals", function()
 		helpers.assert_contains(reason, "without a native midnight")
 	end)
 
+	helpers.it("calendar-refusal: one instant cannot lie on two days", function()
+		local Calendar = helpers.fresh_module(MODULE)
+		local wall = os.time({ year = 2026, month = 3, day = 10, hour = 12 }) * 1000
+		local reason = refusal(function()
+			Calendar.boundaries({ date = "2026-03-10", wall_ms = wall, mono_ms = 0 },
+				{ date = "2026-03-11", wall_ms = wall, mono_ms = 1 }, function() end)
+		end)
+		helpers.assert_contains(reason, "without a native midnight")
+	end)
+
 	helpers.it("calendar-refusal: a store needs the application constructor", function()
 		helpers.assert_contains(refusal(function() helpers.fresh_module(MODULE).new() end), "app constructor")
 	end)
