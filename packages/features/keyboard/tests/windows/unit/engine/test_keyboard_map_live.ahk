@@ -47,7 +47,7 @@ _KMV_Pairs() {
 		AssertEqual("caps_lock+space copy`ncaps_lock+space opens nav`nspace+caps_lock hold:ctrl", _KMV_Sorted("pair"),
 			"each order of two keys has its tap and its hold, a key alone has none"),
 		AssertEqual(1, StrSplit(_KMV_Rows("chord"), "`n").Length, "two keys pressed together are one setting"),
-		AssertContains(_KMV_Rows("chord"), " enter")))
+		AssertEqual("caps_lock+space enter", _KMV_Rows("chord"), "shown under the order that owns it")))
 }
 
 _KMV_Sorted(Family) => Sort(_KMV_Rows(Family))
