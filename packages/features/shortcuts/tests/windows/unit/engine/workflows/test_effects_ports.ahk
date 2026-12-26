@@ -35,18 +35,18 @@ _A5P_Ok(Port, Args*) {
 	return Answers[1][1]
 }
 
-; Every log line Body writes.
+; Every log line Body writes, none folded into an earlier identical one.
 _A5P_Log(Body) {
-	global LOGGER_MIN_LEVEL, _LOGGER_TEST_SINK
+	global LOGGER_MIN_LEVEL, _LOGGER_TEST_SINK, _LOGGER_REPEAT_ENABLED, _LOGGER_DEDUP_KEY
 	Lines := []
-	Level := LOGGER_MIN_LEVEL, Sink := _LOGGER_TEST_SINK
+	Level := LOGGER_MIN_LEVEL, Sink := _LOGGER_TEST_SINK, Repeat := _LOGGER_REPEAT_ENABLED
 	try {
-		LOGGER_MIN_LEVEL := "DEBUG"
+		LOGGER_MIN_LEVEL := "DEBUG", _LOGGER_REPEAT_ENABLED := false, _LOGGER_DEDUP_KEY := ""
 		_LoggerRefreshFastFlags()
 		LoggerSetTestSink((Line) => Lines.Push(Line))
 		Body.Call()
 	} finally {
-		LOGGER_MIN_LEVEL := Level, _LOGGER_TEST_SINK := Sink
+		LOGGER_MIN_LEVEL := Level, _LOGGER_TEST_SINK := Sink, _LOGGER_REPEAT_ENABLED := Repeat
 		_LoggerRefreshFastFlags()
 	}
 	Text := ""
@@ -55,9 +55,10 @@ _A5P_Log(Body) {
 	return Text
 }
 
-; Waits until Ready answers true, for at most two seconds.
+; Waits until Ready answers true; the bound only ends a real hang.
 _A5P_Wait(Ready) {
-	Deadline := A_TickCount + 2000
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !Ready.Call() && A_TickCount < Deadline
 		Sleep(10)
 	return Ready.Call()
@@ -78,12 +79,13 @@ _A5P_Timer() {
 	Cancel := _WorkflowAfter(30, () => Fired.Push("b"))
 	_WorkflowAfter(0, () => Fired.Push("zero"))
 	Cancel.Call()
-	AssertTrue(_A5P_Wait(() => Fired.Length >= 2), "a timer fires, also one of no duration")
-	Sleep(80)
+	; A later timer marks the moment by which the canceled one would have fired.
+	_WorkflowAfter(80, () => Fired.Push("later"))
+	AssertTrue(_A5P_Wait(() => Fired.Length >= 3), "a timer fires, also one of no duration")
 	Seen := ""
 	for Name in Fired
 		Seen .= Name . ","
-	AssertEqual("zero,a,", Seen, "each fires once and a canceled one never")
+	AssertEqual("zero,a,later,", Seen, "each fires once and a canceled one never")
 }
 Test("workflow ports: a wait fires once and can be canceled (a5-ports)", _A5P_Timer)
 
@@ -230,6 +232,14 @@ _A5P_Clipboard() {
 }
 Test("workflow ports: the clipboard steps write and read the clipboard (a5-ports)", _A5P_Clipboard)
 
+; The buttons of the recorded down and double-click messages.
+_A5P_Clicks(Messages) {
+	Buttons := []
+	for Msg in Messages
+		Buttons.Push((Msg == 0x201 || Msg == 0x203) ? "left" : "right")
+	return Buttons
+}
+
 _A5P_Pointer() {
 	Saved := MCGetPos()
 	Window := Gui("+AlwaysOnTop -Caption -DPIScale", "a5 workflow pointer")
@@ -240,7 +250,7 @@ _A5P_Pointer() {
 		WinActivate(Window.Hwnd)
 		for Msg in [0x201, 0x203, 0x204, 0x206]
 			OnMessage(Msg, Note)
-		Sleep(100)
+		AssertTrue(_A5P_Wait(() => WinActive("ahk_id " . Window.Hwnd) != 0), "the test window is in front")
 		WinGetClientPos(&X, &Y, , , Window.Hwnd)
 		AssertEqual(1, _A5P_Ok(_WorkflowMouseMove, X + 11, Y + 22))
 		AssertEqual(X + 11, MCGetPos()["x"], "the pointer goes where the step says")
@@ -248,15 +258,15 @@ _A5P_Pointer() {
 		AssertEqual(1, _A5P_Ok(_WorkflowMouseClick, X + 50, Y + 60, "left", 1))
 		AssertEqual(X + 50, MCGetPos()["x"], "a click moves there first")
 		AssertEqual(Y + 60, MCGetPos()["y"])
-		AssertTrue(_A5P_Wait(() => Seen.Length >= 1), "the window got the click")
-		Sleep(100)
-		AssertEqual(1, Seen.Length, "once")
-		Seen.Length := 0
-		Sleep(600)
 		AssertEqual(1, _A5P_Ok(_WorkflowMouseClick, X + 90, Y + 90, "right", 2))
-		AssertTrue(_A5P_Wait(() => Seen.Length >= 2), "two right clicks")
-		for Msg in Seen
-			AssertTrue(Msg == 0x204 || Msg == 0x206, "of the asked button")
+		; Input arrives in order: once this last click is seen, the others all are.
+		AssertEqual(1, _A5P_Ok(_WorkflowMouseClick, X + 140, Y + 140, "left", 1))
+		AssertTrue(_A5P_Wait(() => _A5P_Clicks(Seen).Length >= 2 && _A5P_Clicks(Seen)[-1] == "left"),
+			"the window got the clicks")
+		All := ""
+		for Button in _A5P_Clicks(Seen)
+			All .= Button . ","
+		AssertEqual("left,right,right,left,", All, "each click once, or twice, of the asked button")
 		Answer := []
 		Log := _A5P_Log(() => Answer.Push(_A5P_Ok(_WorkflowMouseClick, X + 1, Y + 1, {}, 1)))
 		AssertEqual(0, Answer[1], "a click that cannot be made is a failed step")
