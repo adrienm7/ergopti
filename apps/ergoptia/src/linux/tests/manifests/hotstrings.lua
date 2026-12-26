@@ -45,4 +45,8 @@ return {
 	"tests.unit.hotstrings.engine.expander.test_output_keys",
 	"tests.unit.hotstrings.engine.expander.test_programmable_runtime",
 	"tests.unit.hotstrings.engine.expander.test_commit_owners",
+	"tests.unit.hotstrings.engine.engine.test_engine_shared_path",
+	"tests.unit.hotstrings.engine.engine.test_engine_typed_word",
+	"tests.unit.hotstrings.engine.injector.test_output_transaction_guards",
+	"tests.unit.hotstrings.engine.injector.test_output_transaction_custody",
 }

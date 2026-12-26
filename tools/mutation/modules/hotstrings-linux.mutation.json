@@ -16,5 +16,90 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
+			"source": "assert(type(Codec.decode(bytes or \"\")) == \"table\", \"hotstring configuration is malformed\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both texts decode to an empty table, so an absent configuration reads the same either way."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
+			"source": "table.sort(groups, function(left, right) return left.id < right.id end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Category ids are unique table keys, so < and <= order them identically."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
+			"source": "local segments = KeyPath.parse(row.section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The section text comes from KeyPath.render, which quotes any segment holding a colon: the flag changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
+			"source": "assert(segments, \"scope row has an invalid table path: \" .. tostring(row.section))",
+			"original": "assert(segments, \"scope row has an invalid table path: \" .. tostring(row.section))",
+			"replacement": "do end",
+			"reason": "A rendered section always parses back, and an id with a space is refused earlier by the manifest, so the guard is never reached."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
+			"source": "assert(segments, \"scope row has an invalid table path: \" .. tostring(row.section))",
+			"original": "\"scope row has an invalid table path: \"",
+			"replacement": "\"\"",
+			"reason": "A rendered section always parses back, and an id with a space is refused earlier by the manifest, so the guard is never reached."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
+			"source": "for _, segments in ipairs(Terminators.builtin_state_leaves(Codec.decode(source.content or \"\"))) do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both texts decode to an empty table, so there are no delimiter leaves either way."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/selected_output.lua",
+			"source": "if not plan.plan then return false end",
+			"original": "not plan.plan",
+			"replacement": "false",
+			"reason": "With no plan view, ipairs(plan.plan) raises inside the same pcall, so preparation is refused and the stage closed either way."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/selected_output.lua",
+			"source": "receipt, route = seal, \"clipboard\"",
+			"original": "\"clipboard\"",
+			"replacement": "\"\"",
+			"reason": "The route is only ever compared with \"native\", so any other text takes the clipboard path."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/engine.lua",
+			"source": "typed_word:leave(\"\", true, \"unsure\", nil)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TypedWord:leave never reads cut when the text is empty and the caret is \"unsure\" (tried kept word + reset \"gone\" + more typing: identical)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/output_transaction.lua",
+			"source": "wire(down_stack[index], VALUE_UP, \"synthetic cleanup key-up\", true)",
+			"original": "\"synthetic cleanup key-up\"",
+			"replacement": "\"\"",
+			"reason": "A key still down has already set the failure at line 174 or earlier, and neither string is a physical-modifier phase, so it is never recorded or branched on."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/output_transaction.lua",
+			"source": "down_stack = {}",
+			"original": "down_stack = {}",
+			"replacement": "do end",
+			"reason": "finished is already true, so no later emit or finish reads down_stack."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/output_transaction.lua",
+			"source": "physical_modifiers = {}",
+			"original": "physical_modifiers = {}",
+			"replacement": "do end",
+			"reason": "finished is already true, so no later neutralize or finish reads physical_modifiers."
+		}
+	]
 }
