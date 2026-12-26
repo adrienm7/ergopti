@@ -1,0 +1,51 @@
+[
+	{
+		"file": "lib/components/site/LinuxChooser.svelte",
+		"source": "<p class=\"small\" role=\"status\" data-shown={t('download.linux.shown', { name: '%' })}></p>",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "download.linux.shown writes its % literally in en.json and fr.json and has no {name} slot, so the variables are never read."
+	},
+	{
+		"file": "lib/components/site/LinuxChooser.svelte",
+		"source": "<p class=\"small\" role=\"status\" data-shown={t('download.linux.shown', { name: '%' })}></p>",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "download.linux.shown has no {name} slot in en.json nor fr.json, so the value of name is never read."
+	},
+	{
+		"file": "routes/(site)/[[lang=language]]/lab/+layout.svelte",
+		"source": "const isCurrent = ({ name, parts = [] }) =>",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The added part names no route, so ROUTES[it] is undefined and isAt() of an address string against undefined is false: the current tool is unchanged."
+	},
+	{
+		"file": "routes/+layout.svelte",
+		"source": "{#if data.counter && !Object.hasOwn(LEGACY_PAGES, page.route.id ?? '')}",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "The fallback is only looked up among LEGACY_PAGES, whose keys all start with a slash: neither the empty string nor the mutant is one."
+	},
+	{
+		"file": "lib/islands/playground/Playground.svelte",
+		"source": "const catalogueFiles = import.meta.glob(['#hotstrings-catalogue/*.json', '!**/labels.json'], {",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "a JSON module also exports each of its top keys by name, and the loader reads those keys only, so the module reads as its default does"
+	},
+	{
+		"file": "lib/islands/playground/Playground.svelte",
+		"source": "import: 'default'",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "a JSON module also exports each of its top keys by name, and the loader reads those keys only, so the module reads as its default does"
+	},
+	{
+		"file": "lib/islands/playground/Playground.svelte",
+		"source": "const turn = ++build;",
+		"mutator": "UpdateOperator",
+		"replacement": "--build",
+		"reason": "a turn number is only compared for equality, and counting down keeps them distinct"
+	}
+]

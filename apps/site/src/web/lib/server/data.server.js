@@ -161,7 +161,8 @@ export function betterOn(corpusId, metric, ids) {
 	const value = (id) => results.find((r) => r.layout === id).metrics[metric];
 	const sign = better === 'lower' ? 1 : -1;
 	const best = [...ids].sort((a, b) => sign * (value(a) - value(b)))[0];
-	if (best === LAYOUT) return null;
+	// A level layout does not beat ours, even when it is listed first.
+	if (value(best) === value(LAYOUT)) return null;
 	return {
 		other: byId(metrics.layouts, best).name,
 		theirs: value(best),

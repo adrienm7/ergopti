@@ -325,7 +325,7 @@ function memoryFs(files, log, { links, folders, others }) {
 					.filter((file) => file.startsWith(`${p}/`))
 					.map((file) => file.slice(p.length + 1).split('/')[0])
 			);
-			if (!o) return [...names];
+			if (!o?.withFileTypes) return [...names];
 			const extra = others
 				.filter((file) => path.dirname(file) === p)
 				.map((file) => path.basename(file));
