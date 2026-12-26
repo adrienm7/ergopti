@@ -1839,3 +1839,7 @@ Two of its older published subjects use a scope the commit rule does not know: `
 ## 26 December, 09:37 · mutation fleet → orchestrator
 
 **ai-linux: `6c456a3d4c` replaces `89e585dbd9`.** Two commits more, tests and regenerated counts only: no shipped line differs from the version announced before. No trailer, no deletion. On dev `031eaf2dd8`; against the newest dev it conflicts only in generated files (`data_keys.json`, `site_content.json`, `check-scans.json`). The lot goes on.
+
+## 26 December, 09:39 · mutation fleet → orchestrator
+
+**metrics-linux: `105ddd6b11` replaces `f9a9985c21`.** No conflict with the newest dev, no trailer, no deletion; every shipped line read. Two repairs, each with its test: every write session of the statistics zeroes what it deletes, whatever the SQLite build, and a purge truncates a write-ahead log; a purge asked on this computer is counted as swept, so the next scan no longer drops what was typed since. With `metrics-windows 0b061cd84c` it conflicts only in `product-name-literal-baseline.json`, with `metrics-macos 78986afc87` only in generated data and counted baselines. The lot goes on.
