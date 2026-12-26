@@ -99,6 +99,8 @@ helpers.describe("stopping a query (macOS)", function()
 			task.terminate = function() task.stops = task.stops + 1; task.physical = true; return true end
 			helpers.assert_eq({ handle.terminate() }, { true, "settled" })
 			helpers.assert_eq({ outcome.calls, outcome.success, outcome.reason }, { 1, false, "query_refused" })
+			helpers.assert_eq({ handle.terminate() }, { true, "settled" })
+			helpers.assert_eq(task.stops, 1, "a settled query has nothing left to stop")
 			helpers.assert_eq(handle.start(), false)
 			helpers.assert_eq(task.starts, 0)
 			local stops = task.stops
@@ -198,16 +200,18 @@ helpers.describe("the settlement of a query (macOS)", function()
 		end)
 	end)
 
-	helpers.it("drops the reply of a helper that is gone at the end", function()
-		Fixture.with(function(f)
-			f.wires.WIRE = f.packet()
-			local handle, outcome = f.revalidate()
-			handle.start()
-			f.tasks[1].emit(GOOD, "")
-			f.files[Fixture.HELPER] = nil
-			f.tasks[1].exit(0)
-			helpers.assert_eq({ outcome.calls, outcome.reason }, { 1, "query_refused" })
-		end)
+	helpers.it("drops the reply when the helper or the tool is gone at the end", function()
+		for _, path in ipairs({ Fixture.HELPER, Fixture.CLI }) do
+			Fixture.with(function(f)
+				f.wires.WIRE = f.packet()
+				local handle, outcome = f.revalidate()
+				handle.start()
+				f.tasks[1].emit(GOOD, "")
+				f.files[path] = nil
+				f.tasks[1].exit(0)
+				helpers.assert_eq({ outcome.calls, outcome.reason }, { 1, "query_refused" }, path)
+			end)
+		end
 	end)
 end)
 
@@ -253,6 +257,16 @@ helpers.describe("the consumer of a stored shortcut (macOS)", function()
 				helpers.assert_eq(f.tasks[1].starts, 0, path)
 			end)
 		end
+	end)
+
+	helpers.it("is refused for a replaced tool, even one put back while it is asked", function()
+		Fixture.with(function(f)
+			local tool = f.files[Fixture.CLI]
+			local handle = f.revalidate(function() f.files[Fixture.CLI] = tool; return true end)
+			f.files[Fixture.CLI] = Fixture.file({ ino = 99 })
+			helpers.assert_eq(handle.start(), false)
+			helpers.assert_eq(f.tasks[1].starts, 0)
+		end)
 	end)
 
 	helpers.it("is told of a changed library as of any refusal", function()
