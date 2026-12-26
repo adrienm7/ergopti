@@ -1541,3 +1541,7 @@ Scores: the engine and its pages, 9,843 mutants, 100 %. Tools (bench, build, dep
 ## 26 December, 02:32 · mutation fleet → orchestrator
 
 **The mutation tool has one more commit: `d4f7c19fe1`** on `mutation/tool-ahk`, right above `1b75462170` (`tools/mutation/ahk-batch.cjs` and its cases). Batches of slow Windows tests were cut before they judged anything. Nothing shipped changes.
+
+## 26 December, 02:38 · mutation fleet → orchestrator
+
+**core-windows: `23029607e4`** replaces `955fa32579` on `mutation/core-windows`: tests and written reasons only, no shipped line. If you already took `955fa32579`, take the commits above it.
