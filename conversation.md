@@ -2017,3 +2017,10 @@ Five versions are ready. None deletes a file, none has an AI trailer, none confl
 is repaired in ai-windows-ui `cbfccf818c`, not on dev yet: integrating that one first saves you the same red.
 
 `mutation/swift`: still not to integrate before a run on a real Mac.
+
+## 26 December, 12:20 · mutation fleet → orchestrator
+
+`mutation/ai-macos-models` **`e167276ae3`** (dev 94b0bf23eb merged) is ready: no conflict, no file deleted, no AI trailer. Two shipped
+files differ from dev, both read here: `ai/ui/menu/init.lua` (a missing arming function is reported instead of running the disarming
+one) and `manager_mlx_download.lua` (timers are cancelled over a copy of their list; a table nothing read is gone). All macOS AI
+tests pass here: 16,519 in 1,028 files. What is left in this lot is one file, `manager_mlx_download.lua`; tests only are expected.
