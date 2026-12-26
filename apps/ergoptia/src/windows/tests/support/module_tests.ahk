@@ -105,6 +105,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions/transactions_retained.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
+		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
 		Names["unit/ai/actions/test_agent_action_validation.ahk"] := true
 		Names["unit/ai/actions/test_agent_ai_off.ahk"] := true
@@ -967,14 +968,23 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/composer/test_keylayout_canonical_form.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_canonical_source.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_emulation.ahk"] := true
+		Names["unit/layouts/engine/composer/test_keylayout_owner_withdrawal.ahk"] := true
+		Names["unit/layouts/engine/composer/test_keylayout_reset_observer_refusals.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_native_hkl.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_send_behaviour.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_symbols.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_pause_layout_switch.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_pause_layout_switch_behaviour.ahk"] := true
+		Names["unit/layouts/engine/emulation/test_pause_layout_switch_edges.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_quick_picker.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_altgr_binding_source.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_catalogue_edges_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_catalogue_index_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_catalogue_install_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_catalogue_refresh_edges.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_custody_acquisition_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_custody_claim_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_custody_retry_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_criteria_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_model_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_output_behaviour.ahk"] := true
@@ -982,6 +992,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/keylayout/test_keylayout_source_driver_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_typing_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_layout_extension_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_registry_request_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_registry_transfer_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_catalogue.ahk"] := true
 		Names["unit/layouts/engine/registry/test_catalogue_refresh_owner.ahk"] := true
@@ -1015,30 +1026,52 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/registry/test_tables.ahk"] := true
 		Names["unit/layouts/engine/registry/test_watch.ahk"] := true
 		Names["unit/layouts/engine/registry/test_watch_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_accented_shortcuts_criterion.ahk"] := true
+		Names["unit/layouts/engine/test_accented_shortcuts_emit_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_digit_row_bindings.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_game_chat_keys_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_vision_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_keys.ahk"] := true
 		Names["unit/layouts/engine/test_game_keys_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_layout_behaviour.ahk"] := true
+		Names["unit/layouts/engine/test_layout_edges_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_shortcut_layout.ahk"] := true
 		Names["unit/layouts/engine/test_system_layout_install.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_actions_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_check_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_check_command_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_check_records_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_check_window_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_reads_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_reports_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_source_checks_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_source_reports_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_exact_names_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_kbd_register_core_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_kbd_register_entry_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_kbd_register_outcome_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_layout_manager_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_layout_manager_pages_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_letter_case_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_source_store_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_source_store_operations_behaviour.ahk"] := true
 		Names["unit/layouts/test_active_layout_rows.ahk"] := true
+		Names["unit/layouts/test_keyboard_layout_load_behaviour.ahk"] := true
 		Names["unit/layouts/test_keyboard_layout_switch.ahk"] := true
+		Names["unit/layouts/test_keyboard_layout_switch_reports_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_adapters_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_elevated_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_native_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_ports_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_views_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_closing_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_opening_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_requests_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_menu_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_menu_choices_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_registry_default_transport_behaviour.ahk"] := true
 		Names["unit/layouts/test_typing_trainer_window.ahk"] := true
 		Names["unit/metrics/adapters/test_apps_dom_native.ahk"] := true
 		Names["unit/metrics/adapters/test_live_restart_native.ahk"] := true
@@ -1605,6 +1638,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_retained.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_action_validation.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_ai_off.ahk
@@ -2467,14 +2501,23 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_form.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_source.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_emulation.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_owner_withdrawal.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_reset_observer_refusals.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_native_hkl.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_send_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_symbols.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch_edges.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_quick_picker.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_altgr_binding_source.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_edges_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_index_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_install_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_catalogue_refresh_edges.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_acquisition_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_claim_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_retry_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_criteria_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_model_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_output_behaviour.ahk
@@ -2482,6 +2525,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_source_driver_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_typing_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_layout_extension_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_registry_request_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_registry_transfer_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_catalogue.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_catalogue_refresh_owner.ahk
@@ -2515,30 +2559,52 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_tables.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_watch.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_watch_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_criterion.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_emit_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_digit_row_bindings.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_keys_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_vision_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_keys.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_keys_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_layout_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_layout_edges_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_shortcut_layout.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_system_layout_install.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_actions_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_command_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_records_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_check_window_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_reads_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_source_checks_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_source_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_exact_names_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_core_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_entry_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_outcome_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_layout_manager_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_layout_manager_pages_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_letter_case_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_source_store_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_source_store_operations_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_active_layout_rows.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_load_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_switch.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_switch_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_adapters_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_elevated_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_native_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_ports_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_views_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_closing_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_opening_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_requests_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_menu_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_menu_choices_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_registry_default_transport_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_typing_trainer_window.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/adapters/test_apps_dom_native.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/adapters/test_live_restart_native.ahk

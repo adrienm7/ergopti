@@ -11,8 +11,9 @@
  * 1. The required score is 100 % and is written nowhere else: no module can
  *    lower it.
  * 2. An equivalent mutant is named one by one with the reason nothing can
- *    observe it. An entry matching no surviving mutant fails the run, so the
- *    list never hides a test that came later.
+ *    observe it; « occurrence » counts from 1 those that look alike. An entry
+ *    matching no surviving mutant fails the final run, so the list never hides a
+ *    test that came later.
  * 3. The files live together in the modules folder beside this one rather than at each
  *    module root: a driver folder is shipped to users as it stands.
  * ==============================================================================
@@ -70,9 +71,12 @@ function readConfig(file) {
 	});
 	const equivalents = (raw.equivalents || []).map((entry, index) => {
 		const at = `${where} equivalent ${index + 1}`;
-		onlyKeys(entry, ['file', 'source', 'original', 'replacement', 'reason'], at);
+		onlyKeys(entry, ['file', 'source', 'original', 'replacement', 'occurrence', 'reason'], at);
 		for (const key of ['file', 'source', 'original', 'replacement', 'reason'])
 			if (typeof entry[key] !== 'string') throw new Error(`${at}: "${key}" is required`);
+		const { occurrence = 1 } = entry;
+		if (!Number.isSafeInteger(occurrence) || occurrence < 1)
+			throw new Error(`${at}: "occurrence" counts from 1`);
 		if (entry.reason.length < MIN_REASON) throw new Error(`${at}: the reason explains nothing`);
 		return { ...entry, file: expand(entry.file) };
 	});
