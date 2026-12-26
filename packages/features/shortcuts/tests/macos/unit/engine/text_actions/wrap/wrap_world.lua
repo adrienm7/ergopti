@@ -275,13 +275,8 @@ local function add_emission_ports(input, world)
 	end
 end
 
-local function synthetic_port(world)
-	local input = {}
-	local function finish(tx, status)
-		if tx.done then return end
-		tx.done = true
-		if tx.on_complete then tx.on_complete(tx, status) end
-	end
+--- The ports that open, observe and end one transaction.
+local function add_transaction_ports(input, world, finish)
 	function input.begin(name, _, publication)
 		local handled, value = script(world, "begin")
 		if handled then return value end
@@ -314,6 +309,16 @@ local function synthetic_port(world)
 		finish(tx, "cancelled")
 		return true
 	end
+end
+
+local function synthetic_port(world)
+	local input = {}
+	local function finish(tx, status)
+		if tx.done then return end
+		tx.done = true
+		if tx.on_complete then tx.on_complete(tx, status) end
+	end
+	add_transaction_ports(input, world, finish)
 	add_emission_ports(input, world)
 	function input.defer_after_callback(label, callback)
 		local handled, value = script(world, "defer", callback)
