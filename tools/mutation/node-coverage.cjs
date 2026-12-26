@@ -10,9 +10,9 @@
  * FEATURES & RATIONALE:
  * 1. A script a check copied to a temporary folder counts as the repository's
  *    own when the name and the end of the path agree, unless it is shorter.
- * 2. A script executed by a process where the module hook never saw it (read
- *    and evaluated, or started without the environment) is marked: its mutant
- *    must be written to the disk to be seen.
+ * 2. The sandbox's own file evaluated from a shorter text (a loader that drops
+ *    the first line) still counts. Its offsets no longer match the file, so
+ *    the whole file counts as executed.
  * 3. A sandbox may compile a script with a line of its own at the end. V8 then
  *    reports a longer text, whose first ranges are still the script's.
  * ==============================================================================
@@ -23,8 +23,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
-
-const PROCESS_ID = /^coverage-(\d+)-/;
 
 /** Marks what one script's functions executed, inner ranges last. */
 function paint(executed, functions) {
@@ -44,7 +42,10 @@ function intervals(executed) {
 	return found;
 }
 
-/** Finds the repository file an executed script is, with its length, or null. */
+/**
+ * Finds the repository file an executed script is, with its length, or null.
+ * `whole` says the offsets of the report cannot be placed in the file.
+ */
 function scriptOwner(root, files) {
 	const byName = new Map();
 	for (const file of files) {
@@ -58,17 +59,15 @@ function scriptOwner(root, files) {
 			lengths.set(file, fs.readFileSync(path.join(root, file), 'utf8').length);
 		return lengths.get(file);
 	};
-	return (script, length) => {
+	return (script, length, sandbox) => {
 		const candidates = byName.get(path.basename(script)) || [];
 		const own = candidates.find((file) => path.join(root, file) === script);
 		const owner = own || candidates.find((file) => script.endsWith(`${path.sep}${file}`));
-		return owner && length >= lengthOf(owner) ? { file: owner, length: lengthOf(owner) } : null;
+		if (!owner) return null;
+		const whole = length < lengthOf(owner);
+		if (whole && script !== path.join(sandbox, owner)) return null;
+		return { file: owner, length: lengthOf(owner), whole };
 	};
-}
-
-/** The rows « process, script » the module hook wrote. */
-function hookedScripts(log) {
-	return new Set(fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n') : []);
 }
 
 /** The scripts one process executed, as V8 reports them. */
@@ -81,31 +80,31 @@ function scriptsOf(file) {
 
 /**
  * Reads the coverage of one check.
- * @param {{folder: string, log: string, owner: Function}} options The V8 folder, the hook's log and the owner finder.
- * @returns {Record<string, {ranges: number[][], disk: boolean}>} By repository path.
+ * @param {{folder: string, owner: Function, root: string}} options The V8 folder, the owner finder and the sandbox the check ran in.
+ * @returns {Record<string, {ranges: number[][]}>} By repository path.
  */
-function readNodeCoverage({ folder, log, owner }) {
+function readNodeCoverage({ folder, owner, root }) {
 	const found = new Map();
-	const hooked = hookedScripts(log);
 	if (!fs.existsSync(folder)) return {};
+	// V8 reports resolved paths, and the temporary folder can be behind a link.
+	const sandbox = fs.realpathSync(root);
 	// A check that tightens its umask leaves reports its owner cannot read.
 	fs.chmodSync(folder, 0o700);
 	for (const name of fs.readdirSync(folder)) {
-		const [, id] = PROCESS_ID.exec(name);
 		for (const { url, functions } of scriptsOf(path.join(folder, name))) {
-			const script = owner(fileURLToPath(url), functions[0].ranges[0].endOffset);
+			const script = owner(fileURLToPath(url), functions[0].ranges[0].endOffset, sandbox);
 			if (!script) continue;
-			const { file, length } = script;
+			const { file, length, whole } = script;
 			const executed = new Uint8Array(length);
-			paint(executed, functions);
-			const entry = found.get(file) || { executed: new Uint8Array(length), disk: false };
-			executed.forEach((value, index) => (entry.executed[index] |= value));
-			entry.disk ||= !hooked.has(`${id}\t${url}`);
+			if (whole) executed.fill(1);
+			else paint(executed, functions);
+			const entry = found.get(file) || new Uint8Array(length);
+			executed.forEach((value, index) => (entry[index] |= value));
 			found.set(file, entry);
 		}
 	}
 	return Object.fromEntries(
-		[...found].map(([file, { executed, disk }]) => [file, { ranges: intervals(executed), disk }])
+		[...found].map(([file, executed]) => [file, { ranges: intervals(executed) }])
 	);
 }
 

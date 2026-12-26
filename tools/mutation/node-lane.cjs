@@ -10,8 +10,9 @@
  * FEATURES & RATIONALE:
  * 1. Each check runs once under V8 coverage first; a mutant then runs only the
  *    checks that execute its place, the quickest and deadliest first.
- * 2. The mutant is served by a module hook, and written to the sandbox's disk
- *    only for a check that executes the script without loading it.
+ * 2. The mutant is written to the sandbox's disk, for a check that reads the
+ *    script and evaluates it, and served by a module hook, for a check that
+ *    loads a mount or a copy of it.
  * 3. A check longer than the ceiling is not run. A survivor such a check could
  *    still kill names it, so its verdict is never taken for the whole suite's.
  * 4. No check judges before it passed without any mutant in this very run.
@@ -113,12 +114,13 @@ class NodeLane {
 	/** Runs one check under coverage; null when it is red. */
 	async cover(check, worker) {
 		const folder = path.join(this.base, `coverage-${worker}`);
-		const log = path.join(this.base, `loaded-${worker}`);
-		for (const old of [folder, log]) fs.rmSync(old, { recursive: true, force: true });
-		const extra = { NODE_V8_COVERAGE: folder, ERGOPTI_MUTATION_LOADED: log };
+		fs.rmSync(folder, { recursive: true, force: true });
+		const extra = { NODE_V8_COVERAGE: folder };
 		const sandbox = this.sandboxes[worker];
 		const result = await sandbox.run(check.args, extra, this.ceilingMs * MEASURE_FACTOR);
-		const scripts = result.timedOut ? {} : readNodeCoverage({ folder, log, owner: this.owner });
+		const scripts = result.timedOut
+			? {}
+			: readNodeCoverage({ folder, owner: this.owner, root: sandbox.root });
 		sandbox.clean();
 		const files = [...new Set([check.script, ...Object.keys(scripts)])];
 		const entry = {
@@ -163,19 +165,21 @@ class NodeLane {
 		return Math.max(this.minTimeoutMs, this.checks.get(name).ms * TIMEOUT_FACTOR);
 	}
 
-	/** Runs one check against a mutant, on disk when the hook cannot reach it. */
+	/**
+	 * Runs one check against a mutant. The disk holds it too: a check may read a
+	 * script and evaluate it, even one it has also loaded.
+	 */
 	async attack(name, sandbox, mutant, served) {
-		const { args, scripts } = this.checks.get(name);
+		const { args } = this.checks.get(name);
 		const text = applyMutant(mutant.source, mutant);
-		const disk = mutant.paths.some((file) => scripts[file]?.disk);
 		const write = (content) => {
 			for (const file of mutant.paths) fs.writeFileSync(path.join(sandbox.root, file), content);
 		};
-		if (disk) write(text);
+		write(text);
 		try {
 			return await sandbox.run(args, { ERGOPTI_MUTATION_SERVED: served }, this.timeout(name));
 		} finally {
-			if (disk) write(mutant.source);
+			write(mutant.source);
 		}
 	}
 
