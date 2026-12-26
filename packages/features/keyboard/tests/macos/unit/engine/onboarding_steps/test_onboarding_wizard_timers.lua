@@ -382,6 +382,27 @@ helpers.describe("karabiner wizard timers: callbacks", function()
 			helpers.assert_eq(depth, 2)
 			helpers.assert_eq(world.notices, { WAITING, { KEY .. "ext_activated", "success" } })
 			helpers.assert_eq(world.calls.timers[1].cancelled, true)
+			helpers.assert_eq(#world.calls.timers, 2, "one continuation")
+			helpers.assert_eq(world.checks, 1)
+			world.calls.timers[2].callback()
+			helpers.assert_eq(world.checks, 2, "the second answer does not lose the continuation")
+		end)
+	end)
+
+	helpers.it("still tries to cancel a wait that ended twice", function()
+		waiting(function(world, scheduler)
+			local depth = 0
+			world.onboarding.is_sysext_activated = function()
+				depth = depth + 1
+				if depth == 1 then world.calls.timers[1].callback() end
+				return true
+			end
+			world.wizard()
+			scheduler.cancel = function() return false end
+			world.calls.timers[1].callback()
+			local logged = errors(world)
+			helpers.assert_eq(logged[#logged], "poll_until duplicate terminal" .. PENDING .. "false.")
+			helpers.assert_eq(#world.calls.timers, 1)
 		end)
 	end)
 

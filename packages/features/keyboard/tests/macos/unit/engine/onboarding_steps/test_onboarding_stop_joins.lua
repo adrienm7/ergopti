@@ -34,6 +34,28 @@ helpers.describe("karabiner install stop: settled", function()
 		end)
 	end)
 
+	helpers.it("answers nobody when it is given no function to call", function()
+		World.run({}, function(world)
+			helpers.assert_eq(world.onboarding.stop("later"), true)
+			helpers.assert_eq(world.lines, {})
+		end)
+	end)
+
+	helpers.it("tells two installs apart in the log", function()
+		World.run({}, function(world)
+			local first = World.advance(world, "download")
+			world.onboarding.stop()
+			first:complete(15, "", "")
+			first:complete(15, "", "")
+			local second = World.advance(world, "download")
+			second:complete(22, "", "")
+			second:complete(22, "", "")
+			local warnings = World.level(world.lines, "warn")
+			helpers.assert_eq(#warnings, 2)
+			helpers.assert_true(warnings[1] ~= warnings[2], warnings[1])
+		end)
+	end)
+
 	helpers.it("waits for the running stage to exit, then tells the install and every caller", function()
 		for _, case in ipairs({
 			{ "download", "stale download completion" }, { "checksum", "stale checksum completion" },
