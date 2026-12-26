@@ -730,4 +730,16 @@ public class GuardTest {
 			left.get(w)
 		);
 	}
+
+	/** The access to some photos is named beside the full one, so that Android never gives one for the other. */
+	@Test
+	public void somePhotosAreNotAllPhotos() throws Exception {
+		String[] asked = Captures.asked();
+		Assert.assertEquals(Captures.PERMISSION, asked[0]);
+		Assert.assertEquals(2, asked.length);
+		for (String p : asked) Assert.assertTrue(p, manifest().contains("\"" + p + "\""));
+		Store.prefs(t.k).edit().putBoolean("captures", true).commit();
+		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(asked[1]);
+		Assert.assertFalse(Captures.allowed(t.k));
+	}
 }

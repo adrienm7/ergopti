@@ -37,6 +37,16 @@ final class Captures {
 	static final String PERMISSION =
 		Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_IMAGES" : Manifest.permission.READ_EXTERNAL_STORAGE;
 
+	/**
+	 * What to ask for. Since Android 14 the second one must be named, or a choice of some photos would pass for a full
+	 * access that Android then takes back.
+	 */
+	static String[] asked() {
+		return Build.VERSION.SDK_INT >= 34
+			? new String[] { PERMISSION, "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" }
+			: new String[] { PERMISSION };
+	}
+
 	private final Context c;
 	private final Host host;
 	private final Handler hand = new Handler();

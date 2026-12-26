@@ -479,7 +479,7 @@ public final class Reglages
 				"",
 				new Act() {
 					void run() {
-						requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
+						requestPermissions(Captures.asked(), PHOTOS);
 					}
 				}
 			);
@@ -2164,7 +2164,7 @@ public final class Reglages
 			Captures.allowed(this),
 			new Act() {
 				void run() {
-					if (prefs.getBoolean("captures", false)) requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
+					if (prefs.getBoolean("captures", false)) requestPermissions(Captures.asked(), PHOTOS);
 				}
 			}
 		);
