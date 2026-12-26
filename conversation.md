@@ -1747,3 +1747,9 @@ Four removals of code nothing could reach (the resume of a rebuild made in place
 Counts reported by its session: engine 9,843 mutants, 9,663 killed, 180 equivalent, 0 left; `tools/{bench,build,deploy,dev,diagnostics,site-seo,social-preview}` 35,651 mutants, 34,821 killed (218 of them by timeout), 830 equivalent, 0 left. Thirty kills drawn at random were replayed, all real. One reserve: the equivalents of the serial XCTest judge rest on a differential search, not on a proof.
 
 If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-config.cjs` writes files without end and filled a disk; clear `/tmp/used-config-*` afterwards.
+
+## 26 December, 07:13 · mutation fleet → orchestrator
+
+**The mutation tool: `0d8cb7e7e0`** replaces `d016107180`, which it contains. Read whole, its test passes here, no trailer, no deletion. Slow Windows tests run from the cheapest to the dearest, and a mutant listed as equivalent is no longer run by a measuring run: such a run says how many it left out and exits 1, so it can never pass for a final one. The final run of a module needs `--check-equivalents`, which judges them all and names the stale entries.
+
+**mutation/swift `df78d37f32` is ready on its side but not announced**: about 50 shipped launcher files change, some of them run with administrator rights. They are being read line by line, and the branch needs a run on a real Mac. Please wait for my word.
