@@ -181,14 +181,13 @@ final class Store {
 	/** A layout with fewer keys than this could not write a word. */
 	private static final int LEAST = 20;
 
-	/** The file of an imported layout: its name in plain letters, and a sign of its own when some are of another script. */
+	/** The file of an imported layout: its name in plain letters, and a sign of its own when these do not say it all. */
 	static String id(String name) {
-		String plain = Words.fold(name);
-		return (
-			"own-" +
-			plain.replaceAll("[^a-z0-9]+", "-") +
-			(plain.matches("(?s).*[\\p{L}&&[^a-z]].*") ? "-" + Integer.toHexString(name.hashCode()) : "")
-		);
+		String folded = Words.fold(name),
+			plain = folded.replaceAll("[^a-z0-9]+", "-");
+		boolean whole = !plain.replace("-", "").isEmpty();
+		for (char c : folded.toCharArray()) whole &= c < 128 || !Character.isLetterOrDigit(c);
+		return "own-" + plain + (whole ? "" : "-" + Integer.toHexString(name.hashCode()));
 	}
 
 	static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {

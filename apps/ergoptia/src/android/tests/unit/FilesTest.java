@@ -50,6 +50,23 @@ public class FilesTest extends Bench {
 		return "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<!DOCTYPE keyboard SYSTEM \"file://x.dtd\">\n" + body;
 	}
 
+	/** Two layouts are two files, whatever the writing of their names. */
+	@Test
+	public void namesOfLayouts() throws Exception {
+		Set<String> ids = new HashSet<>();
+		String[] names = { "Русская", "العربية", "日本語", "Ελληνικά", "Ma disposition", "Ma-disposition 2", "😀", "--", "Cle\u0301", "\u0301" };
+		for (String n : names) {
+			String id = Store.importLayout(app(), "", utf(layout(n, "é")));
+			Assert.assertTrue(id, id.matches("own-[a-z0-9-]*"));
+			Assert.assertTrue(n + " takes the place of another layout: " + id, ids.add(id));
+		}
+		Set<String> found = new HashSet<>();
+		for (Store.Item t : Store.items(app())) if (ids.contains(t.id)) found.add(t.name);
+		Assert.assertEquals(new HashSet<>(Arrays.asList(names)), found);
+		// The same one again replaces itself.
+		Assert.assertFalse(ids.add(Store.importLayout(app(), "", utf(layout("Русская", "à")))));
+	}
+
 	/** Brings a damaged file; what goes wrong is told once for all of them. */
 	private void refused(Reglages a, int request, byte[] file, Map<String, ?> before, List<String> wrong) {
 		String said;
