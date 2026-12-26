@@ -110,6 +110,19 @@ test('a dirty source refuses the split', (t) => {
 	);
 });
 
+test('a taken place refuses the split before the first file moves', (t) => {
+	refused(
+		t,
+		['--map', 'two.tsv', '--apply'],
+		'split-folder: kit/two/b.cjs already exists.\n',
+		(repo) =>
+			repo.put({
+				'two.tsv': 'kit/a.cjs\tkit/one/a.cjs\nkit/b.cjs\tkit/two/b.cjs\n',
+				'kit/two/b.cjs': 'untracked\n'
+			})
+	);
+});
+
 test('a command line the splitter cannot follow is refused', (t) => {
 	for (const [args, message] of [
 		[[], 'Give either --map or --range.'],
@@ -210,4 +223,11 @@ test('on Windows the map given by its drive path is never rewritten', () => {
 	const run = onWindows(rows, ['--map', 'C:\\repo\\map.tsv', '--apply']);
 	assert.deepEqual(run.console.err, []);
 	assert.deepEqual(Object.keys(run.written), []);
+});
+
+test('a rename that only changes the case is not taken for a taken place', () => {
+	const rows = 'kit/a.cjs\tkit/A.cjs\n';
+	const run = onWindows(rows, ['--map', 'C:\\repo\\map.tsv', '--apply']);
+	assert.deepEqual(run.console.err, []);
+	assert.deepEqual(run.calls.at(-1), ['mv', '--', 'kit/a.cjs', 'kit/A.cjs']);
 });
