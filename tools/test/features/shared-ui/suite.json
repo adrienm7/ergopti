@@ -1289,6 +1289,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-editor-package.cjs"],
 			"repro": "npm run test:editor-package"
+		},
+		{
+			"id": "web-dialogs-pages",
+			"ordinal": 1203,
+			"name": "the shared dialog pages answer the user and their host as their tests say",
+			"cmd": "npm",
+			"args": ["run", "test:web-dialogs-pages"],
+			"repro": "npm run test:web-dialogs-pages"
 		}
 	]
 }
