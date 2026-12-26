@@ -68,19 +68,24 @@ local function action_ids(state)
 	return ids
 end
 
---- Asks the user for a file to read or to write.
+-- What each file dialog of the editor is titled, and the files it shows.
+local DIALOGS = {
+	export = { title = "workflows.editor.export", filter = "*.json", save = true },
+	json = { title = "workflows.editor.import", filter = "*.json", save = false },
+	png = { title = "workflows.editor.add_image", filter = "*.png", save = false },
+}
+
+--- Asks the user for a file to read or to write, starting in the home folder.
 --- @param state table
---- @param save boolean
---- @param default_name string|nil
---- @param pattern string The file filter ("*.json", "*.png").
---- @param title_key string The locale key of the dialog's title.
+--- @param dialog table One of DIALOGS.
+--- @param default_name string|nil The name an export proposes.
 --- @return string|nil path
-local function pick_file(state, save, default_name, pattern, title_key)
-	local shell = dependency(state, "shell", "core.process.adapters.shell_runner")
-	local i18n = dependency(state, "i18n", "core.i18n.engine.i18n")
-	local start = require("settings.engine.paths").home() .. "/" .. (default_name or "")
-	local chosen, why = require("apps.ui.chooser").pick_path(shell, i18n.get(title_key), false, start, state.modal,
-		{ save = save, filter = pattern })
+local function pick_file(state, dialog, default_name)
+	local folder = require("settings.engine.paths").home() .. "/"
+	local chosen, why = require("apps.ui.chooser").pick_path(
+		dependency(state, "shell", "core.process.adapters.shell_runner"),
+		dependency(state, "i18n", "core.i18n.engine.i18n").get(dialog.title),
+		false, folder .. (default_name or ""), state.modal, dialog)
 	if not chosen then Logger.info(LOG, "No workflow file chosen: %s.", tostring(why)) end
 	return chosen
 end
@@ -113,11 +118,8 @@ local function host_for(state)
 				require("menu.ui.builder.dialogs").show_error, done)
 		end,
 		menu_items = function() return require("menu.ui.command").rows() end,
-		save_path = function(default_name) return pick_file(state, true, default_name, "*.json", "workflows.editor.export") end,
-		open_path = function(kind)
-			if kind == "png" then return pick_file(state, false, nil, "*.png", "workflows.editor.add_image") end
-			return pick_file(state, false, nil, "*.json", "workflows.editor.import")
-		end,
+		save_path = function(default_name) return pick_file(state, DIALOGS.export, default_name) end,
+		open_path = function(kind) return pick_file(state, DIALOGS[kind == "png" and "png" or "json"]) end,
 		read_file = function(path)
 			local body, status = FileSystem.read_with_status(path)
 			if status ~= "ok" then return nil end
