@@ -41,8 +41,10 @@ class KLLedgerPurge {
 	static STAGE_SUFFIX := ".purging"
 	; Letters read at once while a former purge is looked for.
 	static SCAN_CHARS := 1048576
-	; What the header of a transaction says of today.log: the place it was read to.
+	; What the comment lines say of today.log: the place a transaction read it to, and a
+	; change of day, after which the places start from zero again.
 	static PLACE := "-- === ingest batch [^\n]*\(offset \d+ -> (\d{1,18}),"
+	static NEW_DAY := "-- === day rollover "
 	static active := false
 	; The folder to clean with the metrics off, when Keystats names none.
 	static metrics_dir := ""
@@ -241,12 +243,12 @@ _KL_LedgerPurge_Done(Said) {
 ; ===================================
 
 ; What the rule needs to know of a history before its first statement is judged: its own
-; newest purge, of which one row stays, and the newest place of today.log it was read to,
-; whose transaction stays even empty. Both can be said twice: the last one counts.
-; @returns {Object} Instant and Rows; Place and Batches. "" and 0 when there is none.
+; newest purge, of which one row stays (the last of Rows equal ones), and which transaction
+; tells the newest place of today.log: the furthest one of the newest day, kept even empty.
+; @returns {Object} Instant and Rows, "" and 0 when there is none; Batch, its number, or 0.
 _KL_LedgerPurge_Look(Path) {
 	static ACTION := "'" . KLMaintenance.TOMBSTONE_ACTION . "'", INSERT := KL_MIG_INSERT_PREFIX . "events_system "
-	Seen := {Instant: "", Rows: 0, Place: "", Batches: 0}
+	Seen := {Instant: "", Rows: 0, Batch: 0}, Place := -1, Batches := 0
 	Reader := FSOpenReadStrict(Path), Text := ""
 	try {
 		loop {
@@ -269,10 +271,15 @@ _KL_LedgerPurge_Look(Path) {
 				At += StrLen(ACTION)
 			}
 			At := 1
-			while At := RegExMatch(Part, KLLedgerPurge.PLACE, &Found, At) {
-				if Seen.Place == "" || Integer(Found[1]) >= Seen.Place
-					Seen.Batches := Seen.Place == Integer(Found[1]) ? Seen.Batches + 1 : 1, Seen.Place := Integer(Found[1])
+			while At := RegExMatch(Part, KLLedgerPurge.PLACE . "|" . KLLedgerPurge.NEW_DAY, &Found, At) {
 				At += Found.Len[0]
+				if Found[1] == "" {
+					Place := -1
+					continue
+				}
+				Batches += 1
+				if Integer(Found[1]) >= Place
+					Seen.Batch := Batches, Place := Integer(Found[1])
 			}
 			if Chunk == ""
 				return Seen
@@ -347,7 +354,7 @@ class KLLedgerPurgeRows {
 	; @param Asked {String} The latest purge known, of this device or another.
 	; @param Own {Object} What _KL_LedgerPurge_Look answered for this history.
 	__New(Asked, Own) {
-		this.Purge := StrSplit(Asked, "|"), this.Own := Own, this.Rows := Own.Rows, this.Batches := Own.Batches
+		this.Purge := StrSplit(Asked, "|"), this.Own := Own, this.Rows := Own.Rows, this.Batches := 0
 		; The BEGIN whose rows are being read, and those that stay so far.
 		this.Opening := "", this.Batch := ""
 		; Whether the last row that could be read is later than every purge: one that cannot
@@ -376,17 +383,19 @@ class KLLedgerPurgeRows {
 	}
 
 	; What follows the last statement: a write that was cut, or comment lines. A change of day
-	; stays only with the transaction after it.
+	; with nothing after it says that today.log starts from zero, and stays.
 	End(Rest) {
-		if this.Started && !this.Later
-			return "`n"
-		return this.Opening . this.Batch . RegExReplace(Rest, "m)^-- === day rollover .*$")
+		if !this.Started || this.Later
+			return this.Opening . this.Batch . Rest
+		Days := "", At := 1
+		while At := RegExMatch(Rest, "m)^" . KLLedgerPurge.NEW_DAY . ".*$", &Day, At)
+			Days .= "`n" . Day[0], At += Day.Len[0]
+		return Days . "`n"
 	}
 
 	; Whether the transaction being read tells the newest place of today.log.
 	IsPlace() {
-		return RegExMatch(this.Opening, KLLedgerPurge.PLACE, &Found) && Integer(Found[1]) = this.Own.Place
-			&& !(this.Batches -= 1)
+		return RegExMatch(this.Opening, KLLedgerPurge.PLACE) && (this.Batches += 1) = this.Own.Batch
 	}
 
 	Stays(Statement, Word) {

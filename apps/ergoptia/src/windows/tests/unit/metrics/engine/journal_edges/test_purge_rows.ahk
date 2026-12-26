@@ -133,6 +133,21 @@ _PGRW_Entry(Number, Entry, Linux) {
 		Fields.Push("utc_offset_min", Entry.Get("utc_offset_min", 0))
 	return ReaderLedger_Insert("events_typing", Fields*)
 }
+; today.log starts from zero each day: the newest place is the one of the newest day.
+_PGRW_Places(Home) {
+	Batch(From, To, Name) => "`n-- === ingest batch " . Name . " (offset " . From . " -> " . To . ", 1 entry(ies)) ===`nBEGIN TRANSACTION;`n"
+		. _PGRW_Row(1, "09:00:00.000") . "`nCOMMIT;`n"
+	Day := "`n-- === day rollover 2025-12-31 -> 2026-01-01 ===`n"
+	Kept := _PGRW_Left(Batch(0, 900, "first") . Day . Batch(0, 40, "second") . Batch(40, 40, "third"))
+	AssertEqual("0 0 1 0", InStr(Kept, "first") . " " . InStr(Kept, "second") . " " . (InStr(Kept, "third") > 0) . " " . InStr(Kept, "INSERT"),
+		"not the furthest of an older day; the last of two that say the same")
+	Kept := _PGRW_Left(Batch(0, 40, "first") . Day . Batch(0, 40, "second"))
+	AssertEqual("0 1 1", InStr(Kept, "first") . " " . (InStr(Kept, "second") > 0) . " " . (InStr(Kept, "day rollover") > 0), "the same place of two days")
+	Kept := _PGRW_Left(Batch(0, 900, "first") . Day)
+	AssertTrue(InStr(Kept, "-- === day rollover 2025-12-31 -> 2026-01-01 ===`n") > 0, "a day that has just begun is still said")
+}
+Test("Purge of the rows: the newest place of the journal stays (purge-rows)", JournalHome_Run.Bind(_PGRW_Places))
+
 Test("Purge of the rows: the cases every driver replays (purge-rows)", JournalHome_Run.Bind(_PGRW_Vectors))
 
 _PGRW_SetAside(Home) {
