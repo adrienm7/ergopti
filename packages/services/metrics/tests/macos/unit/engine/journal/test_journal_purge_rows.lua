@@ -84,3 +84,44 @@ helpers.describe("rows of a batch with a purge", function()
 		end
 	end)
 end)
+
+helpers.describe("what memory holds when a purge arrives", function()
+	--- The accounting state after typing one word some times and using a trigger.
+	local function typed(repeats)
+		local Roi = require("metrics.engine.privacy.trigger_roi")
+		local state = Roi.new(0, true)
+		local context = { app = "Editor", window = 1, title = "", timestamp = 1 }
+		local function type_word()
+			assert(Roi.text(state, "forgotten ", context, function() return false end))
+		end
+		for _ = 1, repeats do type_word() end
+		assert(Roi.hotstring(state, "ab", "abcdef", false, 0, "Editor", 1))
+		return state, Roi, type_word
+	end
+
+	--- The rows the state still hands over, by their kinds.
+	local function handed(state, Roi)
+		local kinds = {}
+		assert(Roi.finish(state, "Editor", 2))
+		assert(Roi.drain(state, function(event) kinds[#kinds + 1] = event.type return true end))
+		return kinds
+	end
+
+	helpers.it("is forgotten: open words, repeats, trigger uses, totals and queued rows", function()
+		local threshold = require("metrics.engine.privacy.roi_policy_core").repeat_threshold
+		local state, Roi, type_word = typed(threshold)
+		local resets = 0
+		PurgeRows.forget_memory({ reset_ngram_ctx = function() resets = resets + 1 end }, state)
+		helpers.assert_eq(resets, 1)
+		for _ = 1, threshold - 1 do type_word() end
+		helpers.assert_eq(handed(state, Roi), {}, "nothing from before the purge is written after it")
+		type_word()
+		helpers.assert_eq(handed(state, Roi), { "new_trigger_candidate" }, "what is typed since counts from zero")
+	end)
+
+	helpers.it("is only the open words when capture never started", function()
+		local resets = 0
+		PurgeRows.forget_memory({ reset_ngram_ctx = function() resets = resets + 1 end }, nil)
+		helpers.assert_eq(resets, 1)
+	end)
+end)

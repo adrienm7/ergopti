@@ -20,10 +20,7 @@ local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
 --- @param roi table|nil The trigger accounting state, when capture ever started.
 function M.forget_memory(aggregator, roi)
 	aggregator.reset_ngram_ctx()
-	if not roi then return end
-	TriggerRoi.discard(roi)
-	roi.words, roi.word_count, roi.last_use, roi.pending = {}, 0, {}, {}
-	roi.saved, roi.fired = 0, 0
+	if roi then TriggerRoi.forget(roi) end
 end
 
 --- @param entries table Items read from today.log, each with its entry.
