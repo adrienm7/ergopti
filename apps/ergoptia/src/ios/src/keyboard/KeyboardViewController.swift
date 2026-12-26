@@ -46,6 +46,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	/// Reads the settings and the data they choose, and builds the screen.
 	private func load() {
+		let started = ProcessInfo.processInfo.systemUptime
 		do {
 			let settings = try Store.settings(Store.catalog())
 			settingsDate = Store.settingsDate
@@ -54,6 +55,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), words: words, target: target)
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 		} catch {
+			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
 			fatalError("the keyboard cannot read its data: \(error)")
 		}
 		// Read after the first drawing: the emojis are not needed to type.
@@ -61,6 +63,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
 		build()
+		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
 	}
 
 	private func offerEmojis() {
@@ -115,6 +118,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		if Store.settingsDate != settingsDate { load() }
 		start()
 		keepClip()
+		Store.log.notice("shown on \(self.view.bounds.width) points, \(self.height.constant) high")
 	}
 
 	override func viewWillDisappear(_ animated: Bool) {
@@ -136,7 +140,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	override func traitCollectionDidChange(_ previous: UITraitCollection?) {
 		super.traitCollectionDidChange(previous)
-		guard previous?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
+		guard model != nil, previous?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
 		let look = look
 		(keys.look, bar.look) = (look, look)
 		view.backgroundColor = UIColor(look.palette.back)
@@ -146,6 +150,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	/// Releases what a page can read again: over its limit, iOS ends a keyboard without a word.
 	override func didReceiveMemoryWarning() {
 		super.didReceiveMemoryWarning()
+		guard model != nil else { return }
 		if model.page != .emojis {
 			emojis = nil
 			model.typist.emojisNamed = nil

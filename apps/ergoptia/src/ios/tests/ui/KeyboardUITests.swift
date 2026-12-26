@@ -11,7 +11,19 @@ final class KeyboardUITests: XCTestCase {
 
 	override func setUp() async throws {
 		continueAfterFailure = false
+		KeyboardUITests.keepTheScreenKeyboard()
 		app.launch()
+	}
+
+	/// The tests connect the keyboard of the Mac, and iOS would then fold away the one on the screen.
+	/// No public setting prevents it in a simulator; the name is checked, so that a later iOS says so.
+	private static func keepTheScreenKeyboard() {
+		let name = "automaticMinimizationEnabled"
+		guard let kind = NSClassFromString("UIKeyboardImpl") as? NSObject.Type,
+			let keyboard = kind.perform(NSSelectorFromString("sharedInstance"))?.takeUnretainedValue() as? NSObject,
+			keyboard.responds(to: NSSelectorFromString("setAutomaticMinimizationEnabled:"))
+		else { return XCTFail("iOS no longer has \(name)") }
+		keyboard.setValue(false, forKey: name)
 	}
 
 	private func picture(_ name: String) {

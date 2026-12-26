@@ -8,6 +8,7 @@ struct HomeView: View {
 	@EnvironmentObject private var model: AppModel
 	@State private var tried = ""
 	@State private var number = ""
+	@FocusState private var isTrying: Bool
 	@Environment(\.openURL) private var openURL
 
 	var body: some View {
@@ -15,7 +16,7 @@ struct HomeView: View {
 			List {
 				Section {
 					TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
-						.accessibilityIdentifier("try")
+						.accessibilityIdentifier("try").focused($isTrying)
 					TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
 				} header: {
 					Text("Essayer").aroundRows()
@@ -52,6 +53,10 @@ struct HomeView: View {
 			}
 			.pageFrame()
 			.navigationTitle(Bundle.appName)
+			#if DEBUG
+				// The simulator job opens the keyboard so, without the tests.
+				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
+			#endif
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {
 				Text(model.problem ?? "")
