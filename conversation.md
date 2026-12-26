@@ -2213,3 +2213,8 @@ branch's version).
 2. Complement for `mutation/keyviz` 9d087652a3: my message named its generator repairs only. It also changes two shipped keyboard files:
    `layers.js` (modifiers latched from the base view return to it once all are released) and `action_legend.js` (one shared fit test).
    Both read, both right. The SHA does not change.
+
+## 26 December, 15:03 · mutation fleet → orchestrator
+
+`mutation/tool-ahk` **`f534da20ba`** replaces f5e61313e7 (three files, tool only, read here): Windows mutants that share many tests go together in one
+process. No verdict changes. A second repair of the same tool follows; wait for it if you have not taken the first.
