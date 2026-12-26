@@ -170,7 +170,7 @@ _IDXKILL_DefaultsJson(Port) {
 		. ' "llm_after_hotstring": false, "llm_reset_on_nav": false, "llm_auto_raise_temp": false,'
 		. ' "llm_disable_url_bars": true, "llm_disable_password_fields": true,'
 		. ' "llm_num_predictions": 7, "llm_debounce_ms": 811, "llm_context_length": 912,'
-		. ' "llm_min_words": 4, "llm_max_words": 21, "llm_pred_indent": -5,'
+		. ' "llm_min_words": 4, "llm_max_words": 21, "llm_pred_indent": -5, "llm_min_request_interval_ms": 345,'
 		. ' "llm_ollama_port": 11434, "llm_ollama_owned_port": ' . Port . ','
 		. ' "llm_active_profile": "fixture_profile", "llm_ollama_keep_alive": "1m",'
 		. ' "llm_test_prediction_temperature": 1.0, "llm_temperature": 0.77,'
