@@ -1996,6 +1996,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-run-timing.cjs"],
 			"repro": "npm run test:ci-run-timing"
+		},
+		{
+			"id": "tools-ci-ci-windows-test-replay",
+			"ordinal": 1155,
+			"name": "Windows test replay selection, receipts and whole replay",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-windows-test-replay.cjs"],
+			"repro": "npm run test:ci-windows-test-replay"
 		}
 	]
 }

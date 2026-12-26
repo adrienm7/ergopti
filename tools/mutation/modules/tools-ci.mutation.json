@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-windows-test-replay.cjs",
 				"{tools.test}/test-managed-ollama-no-cloud.cjs",
 				"{tools.test}/test-ahk-e2e-manifest.cjs",
 				"{tools.test}/test-native-http-clock-evidence.cjs",
@@ -1281,6 +1282,90 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "if (typeof from !== 'string' || typeof to !== 'string') return null;",
+			"original": "typeof from !== 'string' || typeof to !== 'string'",
+			"replacement": "false",
+			"reason": "The API answers a time as text or null, and a missing one parses to no number, which the next line reads as unknown."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "if (typeof from !== 'string' || typeof to !== 'string') return null;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The API answers a time as text or null, and a missing one parses to no number, which the next line reads as unknown."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "const key = [job.name, job.started_at, job.completed_at].join('\\u0000');",
+			"original": "'\\u0000'",
+			"replacement": "''",
+			"reason": "Times have a fixed format, so the joined key stays unambiguous without a separator."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "const lane = job.name.includes(' / ') ? job.name.split(' / ')[0] : job.name;",
+			"original": "job.name.includes(' / ')",
+			"replacement": "true",
+			"reason": "A name without a slash separator splits into itself."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "const lane = job.name.includes(' / ') ? job.name.split(' / ')[0] : job.name;",
+			"original": "' / '",
+			"replacement": "''",
+			"reason": "A name without a slash separator splits into itself."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
+			"original": "*",
+			"replacement": "/",
+			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "if (!/^[1-9][0-9]*$/.test(runId || '') || !/^[\\w.-]+\\/[\\w.-]+$/.test(repository || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A missing value is refused by the pattern, and so is the stand-in text."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "if (!/^[1-9][0-9]*$/.test(runId || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A missing value is refused by the pattern, and so is the stand-in text."
+		},
+		{
+			"file": "{tools}/ci/run-timing.cjs",
+			"source": "append: (file, text) => require('node:fs').appendFileSync(file, text, 'utf8'),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Text is appended as UTF-8 by default."
+		},
+		{
+			"file": "{tools}/ci/site-deploy-admission.cjs",
+			"source": "for (let page = 1; page <= MAX_RECORDS / API_PAGE_SIZE; page++) {",
+			"original": "/",
+			"replacement": "*",
+			"reason": "A larger page bound is never reached: the count checks end the census first."
 		}
 	]
 }

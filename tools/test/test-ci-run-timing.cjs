@@ -135,6 +135,8 @@ function theJobsAreReadToTheEnd() {
 		]).length,
 		1
 	);
+	// A short page is not the last one: only an empty page or the full count ends it.
+	assert.equal(seen.length, 2);
 	assert.equal(seen[0], `repos/${REPOSITORY}/actions/runs/7/jobs?filter=all&per_page=30&page=1`);
 	assert.throws(() => read([{ total_count: 1 }]), /^Error: The jobs answer has no job list\.$/);
 }
@@ -163,12 +165,14 @@ function aSummaryNeedsItsRun() {
 }
 
 /** Answers the command's `gh api` calls with one page read from a file. */
-const FAKE_GH = `require('node:child_process').execFileSync = (file, args) => {
+const FAKE_GH = `require('node:child_process').execFileSync = (file, args, options) => {
 	const fs = require('node:fs');
 	fs.appendFileSync(process.env.GH_LOG, [file, ...args].join(' ') + '\\n');
 	const answer = fs.readFileSync(process.env.GH_ANSWER, 'utf8');
 	if (answer.startsWith('refuse'))
 		throw Object.assign(new Error('gh: Forbidden (HTTP 403)\\nmore'), { status: 1, stderr: 'gh: Forbidden (HTTP 403)' });
+	if (Buffer.byteLength(answer) > (options.maxBuffer ?? 1 << 20))
+		throw Object.assign(new Error('spawnSync gh ENOBUFS'), { code: 'ENOBUFS' });
 	return answer;
 };\n`;
 
@@ -215,11 +219,13 @@ function theCommandPrintsOrSummarizes(work) {
 	};
 	assert.equal(summarized(['--step-summary']), 40);
 	assert.equal(summarized(['--step-summary', '--top', '2']), 2);
+	assert.equal(summarized(['--top', '3', '--step-summary']), 3);
 	assert.match(fs.readFileSync(log, 'utf8'), /repos\/owner\/repo\/actions\/runs\/9\/jobs/);
 	const unread = run(['--step-summary'], null);
 	assert.equal(unread.status, 0, unread.stderr);
 	assert.match(unread.stdout, /^::warning title=CI timing::.+could not be read: .*403/);
 	assert.ok(!unread.stdout.includes('more'));
+	assert.doesNotMatch(unread.stdout, /could not be read: Error:/);
 	assert.match(fs.readFileSync(summaryFile, 'utf8'), /^## CI timing\n\n.+could not be read: /);
 	for (const args of [[], ['x'], ['0'], ['--top', '2', '7'], ['7', '--top', '0'], ['7', '--top']]) {
 		const refused = run(args, RUN);
