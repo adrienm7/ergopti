@@ -54,6 +54,17 @@ _WKA_OtherHooks(Rig) {
 }
 Test("keep-awake: only the session's own observer cancels it", _WKA_With.Bind(_WKA_OtherHooks))
 
+; Only a real input hook carries a key, so only it is excused by a modifier.
+_WKA_OtherObserver(Rig) {
+	global ActivitySimulation, AwakeInputHook
+	_WKA_Running(Rig)
+	Rig.Held := "Ctrl"
+	AwakeCancelOnKeypress(AwakeInputHook)
+	AssertFalse(ActivitySimulation)
+}
+Test("keep-awake: the session's observer cancels it whatever is held when it is no key hook",
+	_WKA_With.Bind(_WKA_OtherObserver))
+
 ; A key seen by a real input hook, never started, with a modifier held or not.
 _WKA_Key(Held, VirtualKey, ScanCode, Cancels, Rig) {
 	global ActivitySimulation, AwakeInputHook

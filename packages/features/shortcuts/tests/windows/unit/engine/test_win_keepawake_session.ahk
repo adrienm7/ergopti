@@ -211,6 +211,35 @@ _WKA_StartWithoutNotice(Rig) {
 }
 Test("keep-awake: a start stands when its notice cannot be shown", _WKA_With.Bind(_WKA_StartWithoutNotice))
 
+_WKA_StartForgetsTheLastMove(Rig) {
+	global ActivitySimulation
+	_WKA_Running(Rig)
+	SimulateActivity()
+	StopActivitySimulation(false)
+	Rig.X := 2000
+	AssertEqual(true, StartActivitySimulation())
+	Rig.Events := []
+	SimulateActivity()
+	AssertTrue(ActivitySimulation, "the new session's first tick stops nothing")
+	AssertTrue(InStr(Rig.Text(), "move ") > 0, Rig.Text())
+}
+Test("keep-awake: a new start does not compare with the previous session's pointer",
+	_WKA_With.Bind(_WKA_StartForgetsTheLastMove))
+
+; The session's length is read from the 64-bit tick, which does not wrap.
+_WKA_StartReadsTheWideTick(Rig) {
+	Types := []
+	Tick(ReturnType := "none") {
+		Types.Push(ReturnType)
+		return Rig.Now
+	}
+	NativeCalls_With([["Kernel32\GetTickCount64", Tick]], StartActivitySimulation)
+	AssertEqual(1, Types.Length)
+	AssertEqual("Int64", Types[1])
+}
+Test("keep-awake: a start notes its time on the clock that never wraps",
+	_WKA_With.Bind(_WKA_StartReadsTheWideTick))
+
 _WKA_StartSuspended(Rig) {
 	global ActivitySimulation
 	Suspend(true)
@@ -281,7 +310,7 @@ _WKA_Stop(Rig) {
 	_WKA_Running(Rig)
 	AssertEqual(true, StopActivitySimulation())
 	AssertEqual(false, ActivitySimulation)
-	Assert(!IsObject(AwakeInputHook))
+	AssertEqual("", AwakeInputHook)
 	Expected := _WKA_Disarmed()
 	Expected.Push("hook stop critical=1", "log info shortcuts", "credit 1500", _WKA_EndNotice())
 	AssertEqual(_WKA_List(Expected), Rig.Text())
