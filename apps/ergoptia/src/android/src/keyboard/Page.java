@@ -220,11 +220,9 @@ abstract class Page extends LinearLayout {
 		}
 	}
 
-	/** What floats over the page, with an edge that parts it from what it covers. */
+	/** What floats over the page: the dark fill of the command keys parts it from the cards it covers. */
 	static GradientDrawable floating(Palette colors, float dp) {
-		GradientDrawable g = Ui.shape(colors.special, 12 * dp);
-		g.setStroke((int) (1.5f * dp), Palette.readable(colors.dim, colors.special, Palette.SIGN));
-		return g;
+		return colors.edged(colors.special, 12 * dp, dp);
 	}
 
 	/** Puts something in front of a part of the page, over all of it. */

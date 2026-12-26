@@ -1274,7 +1274,7 @@ public final class Reglages
 		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
 		ui.card(
 			"Aspect des suggestions",
-			"★ devant une hotstring : cette touche l’écrit. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui."
+			"★ devant une hotstring : cette touche l’écrit tout de suite. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui."
 		);
 		ui.choice(
 			"Suggestion seule",

@@ -954,20 +954,20 @@ final class KeyboardView extends View {
 			float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
 			boolean copied = e.hint.equals(Icons.CLIPS);
 			if (copied) pic = 24 * dp;
-			// A hotstring wears the colors of the star key and what is left to type for it; what Space will write, those of
-			// Enter and the sign of Space. What was typed is only recalled when the user asks for it.
-			boolean magic = e.left != null;
+			// Only the hotstring that the star key writes right now wears its colors and its sign; what Space will write, those
+			// of Enter and the sign of Space. What was typed is only recalled when the user asks for it.
+			boolean magic = e.starred();
 			int back = magic ? (star.bare ? colors.special : star.fill) : e.sure ? colors.enter : colors.key,
 				ink = magic ? star.ink : e.sure ? colors.enterInk : colors.ink;
-			boolean recalled = magic && prefs().getBoolean("tipInput", false);
+			boolean recalled = e.left != null && prefs().getBoolean("tipInput", false);
 			if (e.sure) pic = 20 * dp;
-			String from = recalled ? e.hint + "  →  " : magic && !e.left.isEmpty() ? e.left + "  " : "",
+			String from = recalled ? e.hint + "  →  " : magic ? e.left + "  " : "",
 				s = cut(e.label, 210 * dp);
 			float fw = p.measureText(from),
 				lw = p.measureText(s),
 				sw = fw + lw + 24 * dp + pic;
 			// The hotstrings stand apart from the other suggestions.
-			if (prior != null && magic != (prior.left != null)) x += 10 * dp;
+			if (prior != null && (e.left != null) != (prior.left != null)) x += 10 * dp;
 			prior = e;
 			if (x + sw > gearBox.left) break;
 			if (center) x = Math.max(x, Math.min((w - sw) / 2, gearBox.left - sw));
@@ -1015,7 +1015,7 @@ final class KeyboardView extends View {
 
 	/** What a suggestion is and what writes it, for a screen reader. */
 	private static String spoken(Tip t) {
-		if (t.left != null) return "Hotstring : " + t.label + (t.left.isEmpty() ? "" : ", touche " + t.left);
+		if (t.left != null) return "Hotstring : " + t.label + (t.starred() ? ", touche " + t.left : "");
 		return (t.sure ? "Correction, avec Espace : " : "Suggestion : ") + t.label;
 	}
 

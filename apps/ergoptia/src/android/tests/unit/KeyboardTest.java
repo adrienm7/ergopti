@@ -588,6 +588,41 @@ public class KeyboardTest {
 		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().matches("bonjour j.étais "));
 	}
 
+	/** The cursor put back in a word offers what it could be; a corrected word gives back what was typed. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void touchedWord() throws Exception {
+		start(1170);
+		ready();
+		Assert.assertEquals("bonjour toi ", after("bonjourtoi "));
+
+		after("la maison est la");
+		k.f.setSelection(6, 6);
+		k.onUpdateSelection(0, 0, 6, 6, -1, -1);
+		Assert.assertFalse(bar(), v.tips.isEmpty());
+		Assert.assertFalse(bar(), bar().contains(":maison;"));
+		lay();
+		shot(fr, "touched");
+		String first = v.tips.get(0).label;
+		v.tips.get(0).run();
+		eq("la " + first + " est la");
+
+		after("un cote de");
+		k.f.setSelection(5, 5);
+		k.onUpdateSelection(0, 0, 5, 5, -1, -1);
+		Assert.assertTrue(bar(), bar().contains(":côté;"));
+
+		after("la maisno est");
+		eq("la maison est");
+		android.text.style.SuggestionSpan[] marks = k.f.e.getSpans(0, 9, android.text.style.SuggestionSpan.class);
+		Assert.assertEquals("maisno", marks[0].getSuggestions()[0]);
+		k.f.setSelection(6, 6);
+		k.onUpdateSelection(0, 0, 6, 6, -1, -1);
+		Assert.assertEquals("« maisno »", v.tips.get(0).label);
+		v.tips.get(0).run();
+		eq("la maisno est");
+	}
+
 	/** The line around a key is lighter on a dark theme and darker on a light one, unless the settings say otherwise. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -634,7 +669,8 @@ public class KeyboardTest {
 		ready();
 		chars("ct");
 		Assert.assertEquals("c'était", v.tips.get(0).label.replace('’', '\''));
-		Assert.assertEquals("★", v.tips.get(0).left);
+		Assert.assertTrue(v.tips.get(0).starred());
+		Assert.assertFalse("one more letter comes before the star", v.tips.get(1).starred());
 		Assert.assertFalse(v.tips.get(0).sure);
 		lay();
 		shot(fr, "tip_hotstring");

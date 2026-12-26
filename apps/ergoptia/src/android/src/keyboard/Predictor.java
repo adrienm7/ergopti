@@ -171,6 +171,13 @@ final class Predictor {
 		return r;
 	}
 
+	/** What the word that ends this text could have been. */
+	List<String> alternatives(String before, int count) {
+		List<String> r = new ArrayList<String>();
+		if (engine != null) for (String s : engine.alternatives(context(before), count)) r.add(mark(s, before));
+		return r;
+	}
+
 	private static boolean ligated(String word) {
 		return word.toLowerCase(Locale.ROOT).indexOf('œ') >= 0;
 	}

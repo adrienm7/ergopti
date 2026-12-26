@@ -57,11 +57,11 @@ cost_apostrophe = 2
 # Where the finger fell, when it is known: a letter costs this for each square
 # of a key width its centre is further from the touch than the typed one is.
 cost_touch_square = 9
-# A missing space, or a key beside the space bar typed instead of it. Each part
+# A missing space, or a key beside the space bar typed instead of it: each part
 # has at least this many letters and this score.
 cost_space = 10
-min_part_length = 2
 min_part_score = 45
+min_part_length = 2
 
 [learning]
 # A word or a pair is used once it was typed this many times.
@@ -118,6 +118,11 @@ sentences = 2000
 key_word_min_length = 4
 
 [languages.fr]
+# When no other mistake explains the letters: what a missing space costs then,
+# and the least each of the two words scores alone. French seldom writes two
+# words as one, so such letters are parted even when the pair is seldom seen
+# (« desbananes »); English joins them freely (« earthlike »).
+glued = { cost_space = -12, min_part_score = 38 }
 # How often a context, and a word after it, must have been seen to be kept.
 # Occurrences count with the weight of their text (context_sources.json).
 pairs = { min_context = 5, min_count = 7 }
@@ -132,6 +137,7 @@ elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "qu
 stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni", "ziri"]
 
 [languages.en]
+glued = { cost_space = 10, min_part_score = 45 }
 pairs = { min_context = 5, min_count = 3 }
 triples = { min_context = 20, min_count = 4 }
 chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]

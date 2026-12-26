@@ -158,6 +158,7 @@ public class Clavier
 		siteField = Mails.site(a);
 		plain = !siteField && !mailField && (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0;
 		refused.clear();
+		mended.clear();
 		learns = (a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
 		int c = a.inputType & InputType.TYPE_MASK_CLASS,
 			v = a.inputType & InputType.TYPE_MASK_VARIATION;
@@ -270,10 +271,10 @@ public class Clavier
 		return Character.isLetterOrDigit(text.codePointAt(0)) || "'’-".contains(text) ? History.LETTER : History.SPACE;
 	}
 
-	private void put(int remove, String text) {
+	private void put(int remove, CharSequence text) {
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
-		remember(kind(remove, text));
+		remember(kind(remove, text.toString()));
 		c.beginBatchEdit();
 		if (remove > 0) c.deleteSurroundingText(remove, 0);
 		c.commitText(text, 1);
@@ -679,6 +680,7 @@ public class Clavier
 		);
 		int most = Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
+		if (touched(l, most)) return;
 		if (mails) for (final String s : Mails.suggest(Store.prefs(this), w, mailField, most))
 			l.add(
 				new Tip("", s, null) {
@@ -738,6 +740,53 @@ public class Clavier
 		l.addAll(!fixed.isEmpty() && fixed.get(0).sure ? start : Math.min(l.size(), first), fixed);
 	}
 
+	/** The cursor put back inside a word, or on one that Space corrected: offers what the word could be instead. */
+	private boolean touched(List<Tip> l, int most) {
+		InputConnection c = getCurrentInputConnection();
+		if (c == null || !knownWords || !plain) return false;
+		CharSequence s = c.getSelectedText(0),
+			t = c.getTextAfterCursor(40, 0);
+		String b = before(),
+			a = t == null ? "" : t.toString();
+		int n = 0;
+		while (n < a.length() && Character.isLetter(a.charAt(n))) n++;
+		final int right = n;
+		final String head = words.word(b),
+			whole = head + a.substring(0, n);
+		if ((s != null && s.length() > 0) || head.isEmpty()) return false;
+		final String typed = mended.get(whole);
+		if (n == 0 && (typed == null || a.isEmpty())) return false;
+		if (typed != null) l.add(
+			new Tip("", "« " + typed + " »", null) {
+				public void run() {
+					refuse(typed);
+					instead(head.length(), right, typed);
+				}
+			}
+		);
+		for (final String x : words.alternatives(b + a.substring(0, n), 2 * most))
+			if (!x.equals(typed)) l.add(
+				new Tip("", x, null) {
+					public void run() {
+						instead(head.length(), right, x);
+					}
+				}
+			);
+		return true;
+	}
+
+	/** Writes a word in the place of the one around the cursor. */
+	private void instead(int left, int right, String text) {
+		last = null;
+		InputConnection c = getCurrentInputConnection();
+		remember(kind(left, text));
+		c.beginBatchEdit();
+		c.deleteSurroundingText(left, right);
+		c.commitText(text, 1);
+		c.endBatchEdit();
+		done();
+	}
+
 	private static boolean offered(List<Tip> l, String s) {
 		for (Tip t : l) if (t.label.equalsIgnoreCase(s)) return true;
 		return false;
@@ -754,6 +803,8 @@ public class Clavier
 	/** The words given back by Backspace in this field: never corrected twice. */
 	private final java.util.Set<String> refused = new java.util.HashSet<String>();
 	private Hotstrings.Edit corrected;
+	/** What Space corrected in this field, with what was typed. */
+	private final java.util.Map<String, String> mended = new java.util.HashMap<String, String>();
 	private boolean knownWords;
 
 	/** The end of the text that may be corrected, or an empty word. */
@@ -787,9 +838,22 @@ public class Clavier
 		Hotstrings.Edit e = new Hotstrings.Edit();
 		e.insert = good + ch;
 		e.restore = w + ch;
-		put(w.length(), e.insert);
+		// The application underlines it for a while, when its field can.
+		android.text.SpannableString marked = new android.text.SpannableString(e.insert);
+		marked.setSpan(
+			new android.text.style.SuggestionSpan(
+				this,
+				new String[] { w },
+				android.text.style.SuggestionSpan.FLAG_AUTO_CORRECTION
+			),
+			0,
+			good.length(),
+			android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+		);
+		put(w.length(), marked);
 		if (learns) learn(before.substring(0, before.length() - w.length()) + good);
 		last = corrected = e;
+		mended.put(good, w);
 		lastAt = SystemClock.uptimeMillis();
 		return true;
 	}

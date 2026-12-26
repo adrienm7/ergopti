@@ -78,11 +78,9 @@ public final class WordEngine {
 	private final int costMissing;
 	private final int costOther;
 	private final int costUnfinished;
-	private final int costSpace;
 	private final int costApostrophe;
 	private final int costTouchSquare;
 	private final int minPartLength;
-	private final int minPartScore;
 	private final int minWordLength;
 	private final int minLengthAccent;
 	private final int foreignAccent;
@@ -120,11 +118,9 @@ public final class WordEngine {
 		costMissing = rules.number("correction.cost_missing");
 		costOther = rules.number("correction.cost_other");
 		costUnfinished = rules.number("correction.cost_unfinished");
-		costSpace = rules.number("correction.cost_space");
 		costApostrophe = rules.number("correction.cost_apostrophe");
 		costTouchSquare = rules.number("correction.cost_touch_square");
 		minPartLength = rules.number("correction.min_part_length");
-		minPartScore = rules.number("correction.min_part_score");
 		minWordLength = rules.number("correction.min_word_length");
 		minLengthAccent = rules.number("correction.min_length_accent");
 		foreignAccent = rules.number("correction.accent_foreign");
@@ -509,7 +505,7 @@ public final class WordEngine {
 	}
 
 	/** The best and second-best answers, to refuse a guess between two. */
-	private static final class Contest {
+	private static class Contest {
 		String word;
 		String shown;
 		Kind kind;
@@ -527,6 +523,49 @@ public final class WordEngine {
 				score = value;
 			} else second = Math.max(second, value);
 		}
+	}
+
+	/** Every answer of a contest, not its winner alone. */
+	private static final class Listing extends Contest {
+		final Offers offers = new Offers();
+
+		@Override
+		void add(String candidate, String display, Kind reason, int value) {
+			if (reason != null) offers.add(candidate, display, value);
+		}
+	}
+
+	/**
+	 * What a word already written could have been, best first: its other accents, then the words a mistake away.
+	 * Unlike a correction, it answers for a right word too: the user asked.
+	 */
+	public List<String> alternatives(Context context, int count) {
+		if (count < 1) throw new IllegalArgumentException("alternatives wanted: " + count);
+		List<String> chosen = new ArrayList<String>();
+		String typed = letters.toLower(context.typed);
+		Letters.Shape shape = letters.shape(context.typed);
+		if (typed == null || typed.isEmpty() || shape == Letters.Shape.MIXED) return chosen;
+		String plain = letters.fold(typed);
+		Map<String, Integer> learnedAfter = user.after(context.second);
+		Listing accents = new Listing();
+		Listing mistakes = new Listing();
+		for (Vocabulary vocabulary : languages) {
+			Place place = new Place(vocabulary, context, learnedAfter);
+			compareSameLetters(place, plain, accents);
+			compareAccents(place, typed, plain, accents);
+			if (typed.length() < minWordLength) continue;
+			compareEdits(place, typed, shape != Letters.Shape.LOWER, null, mistakes);
+			if (!isRight(typed, shape)) compareSplits(place, context, typed, true, mistakes);
+		}
+		for (Listing listing : new Listing[] { accents, mistakes }) {
+			for (Map.Entry<String, Suggestion> entry : listing.offers.ranked()) {
+				Suggestion offer = entry.getValue();
+				String text = letters.write(offer.text, shape);
+				if (chosen.size() == count || (listing == mistakes && offer.score < minScore)) break;
+				if (!text.equals(context.typed) && !chosen.contains(text)) chosen.add(text);
+			}
+		}
+		return chosen;
 	}
 
 	/**
@@ -559,8 +598,16 @@ public final class WordEngine {
 			Place place = new Place(vocabulary, context, learnedAfter);
 			compareSameLetters(place, plain, contest);
 			compareEdits(place, typed, shape != Letters.Shape.LOWER, touches, contest);
-			compareSplits(place, context, typed, contest);
+			compareSplits(place, context, typed, false, contest);
 			compareUnfinished(place, typed, contest);
+		}
+		if (contest.score < minScore) {
+			contest = new Contest();
+			for (Vocabulary vocabulary : languages) {
+				Place place = new Place(vocabulary, context, learnedAfter);
+				compareSplits(place, context, typed, true, contest);
+				compareUnfinished(place, typed, contest);
+			}
 		}
 		if (contest.kind == null || contest.score < minScore) return null;
 		boolean close = contest.second != NEVER
@@ -666,30 +713,36 @@ public final class WordEngine {
 		}
 	}
 
-	/** Two words typed without their space, or with a key beside the space bar. */
-	private void compareSplits(Place place, Context context, String typed, Contest contest) {
+	/**
+	 * Two words typed without their space, or with a key beside the space bar.
+	 * @param glued Whether nothing else explains the letters, which makes two words of them likelier.
+	 */
+	private void compareSplits(Place place, Context context, String typed, boolean glued, Contest contest) {
 		KeyNeighbours near = neighbours;
 		for (int cut = 1; cut < typed.length(); cut++) {
 			String head = typed.substring(0, cut);
-			split(place, context, head + Letters.APOSTROPHE, typed.substring(cut), "", contest);
-			if (cut < minPartLength) continue;
-			if (typed.length() - cut >= minPartLength) split(place, context, head, typed.substring(cut), " ", contest);
+			split(place, context, head + Letters.APOSTROPHE, typed.substring(cut), "", glued, contest);
+			// « qu » never stands alone: « quil » is « qu’il ».
+			if (cut < minPartLength || place.vocabulary.placeOf(head + Letters.APOSTROPHE) >= 0) continue;
+			if (typed.length() - cut >= minPartLength) split(place, context, head, typed.substring(cut), " ", glued, contest);
 			if (typed.length() - cut - 1 >= minPartLength && near.besideSpace(typed.charAt(cut))) {
-				split(place, context, head, typed.substring(cut + 1), " ", contest);
+				split(place, context, head, typed.substring(cut + 1), " ", glued, contest);
 			}
 		}
 	}
 
-	private void split(Place place, Context context, String head, String tail, String between, Contest contest) {
+	private void split(Place place, Context context, String head, String tail, String between, boolean glued,
+			Contest contest) {
 		Vocabulary vocabulary = place.vocabulary;
 		int first = vocabulary.placeOf(head);
 		int second = vocabulary.placeOf(tail);
 		if (first < 0 || second < 0) return;
 		boolean spaced = !between.isEmpty();
-		if (spaced && (vocabulary.alone(first) < minPartScore || vocabulary.alone(second) < minPartScore)) return;
+		String group = glued ? "languages." + vocabulary.language + ".glued" : "correction";
+		if (spaced && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
 		int after = new Place(vocabulary, new Context(context.second, head, ""), user.after(head)).score(second);
 		// Both scores are per billion: together they count that twice.
-		int score = place.score(first) + after - CERTAIN_SCORE - (spaced ? costSpace : costApostrophe);
+		int score = place.score(first) + after - CERTAIN_SCORE - (spaced ? rules.number(group + ".cost_space") : costApostrophe);
 		contest.add(head + between + tail, vocabulary.shown(first) + between + vocabulary.shown(second), Kind.SPLIT, score);
 	}
 }

@@ -19,8 +19,17 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.21.0** (emoji picker and clipboard manager included).
-- [ ] **Phone keyboard, approved by the maintainer on 2026-12-26, one at a time in this order:** - [ ] Touch a word already written to see its corrections and its accented forms. - [ ] Underline a corrected word for a moment; a touch gives back what was typed. - [ ] A long press on a suggestion forgets it for good. - [ ] Create a hotstring from the keyboard: select a text, press the star key, choose the abbreviation. - [ ] A missing space: « bonjourtoi » gives « bonjour toi ». - [ ] Change the selection: capitals, small letters, « guillemets », without accents, without extra spaces. - [ ] Paste without formatting, and paste several copies in a row. - [ ] One-handed and floating keyboard, above all for the unfolded screen. - [ ] Learn where this user touches each key and shift the areas, the drawing unchanged. - [ ] A layout and a set of aids remembered per application. - [ ] An optional row with Ctrl, Alt, Esc and Tab. - [ ] Training: show the hotstring that would have served and the keys it saves.
+- [ ] **Land the phone keyboard 0.23.1** (emoji picker and clipboard manager included).
+- [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
+- [ ] Keyboard: a long press on a suggestion forgets it for good.
+- [ ] Keyboard: create a hotstring from the keyboard: select a text, press the star key, choose the abbreviation.
+- [ ] Keyboard: change the selection: capitals, small letters, « guillemets », without accents, without extra spaces.
+- [ ] Keyboard: paste without formatting, and paste several copies in a row.
+- [ ] Keyboard: one-handed and floating keyboard, above all for the unfolded screen.
+- [ ] Keyboard: learn where this user touches each key and shift the areas, the drawing unchanged.
+- [ ] Keyboard: a layout and a set of aids remembered per application.
+- [ ] Keyboard: an optional row with Ctrl, Alt, Esc and Tab.
+- [ ] Keyboard: training: show the hotstring that would have served and the keys it saves.
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
