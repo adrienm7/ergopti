@@ -53,6 +53,8 @@ function measure() {
 		...['-classpath', classpath(needed, api, CLASSES), path.join('tests', 'bench', 'Bench.java')]
 	]);
 	run('java', [
+		// Without this the compiler leaves out some objects, or not, as the load of the machine lets it: no count would hold.
+		'-XX:-DoEscapeAnalysis',
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
 		...[`-Dbench.out=${RESULT}`, '-cp', classpath(BENCH, CLASSES, needed, api)],
 		...['org.junit.runner.JUnitCore', 'keyboard.Bench']
