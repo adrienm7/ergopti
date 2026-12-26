@@ -27,14 +27,12 @@ local Paths = require("settings.engine.paths")
 
 local LOG = "metrics.engine.left_files"
 
-local WORK_PREFIX = "transfer-"
-
 --- The name of a new work folder of this process.
 --- @param suffix string Random hexadecimal text.
 --- @return string name
 function M.work_folder_name(suffix)
 	local pid, start = require("core.lifecycle.engine.stage_owner").identity()
-	return string.format("%s%s-%s-%s", WORK_PREFIX, pid, start, suffix)
+	return string.format("transfer-%s-%s-%s", pid, start, suffix)
 end
 
 --- Whether a cache entry is a work folder no running process owns.

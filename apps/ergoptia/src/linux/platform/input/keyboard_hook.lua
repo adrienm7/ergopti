@@ -1926,21 +1926,13 @@ local function _dispatch_post_remap(ev, source)
 	if capture_err then
 		_xkb_failed("XKB capture failed (code=%d value=%d) — %s.", ev.code, ev.value, tostring(capture_err))
 	elseif ev.value == InputEvent.VALUE_DOWN and not role_failed then
-		-- A press asks XKB both questions: answered, XKB is back.
-		_xkb_answered()
+		_xkb_answered() -- A press asks XKB both questions: answered, XKB is back.
 	end
 
-	-- The F24 the home row and the tap-hold engine tap before a lone Alt or Super
-	-- goes up is for the desktop alone. Told of it, the statistics counted a key
-	-- nobody pressed, its hold, and a shortcut with the modifier still down.
-	if ev.remapped and not ev.original_owner and ev.code == EvdevCodes.KEY_F24 then
-		_forward_raw(ev, source)
-		return
-	end
-
-	-- Publish physical identity before any interpretation branch can return.
-	-- Down and up are both exposed so consumers can choose their metric; repeat is
-	-- not a new physical transition. This includes modifiers and CapsLock.
+	-- The mask F24 tapped before a lone Alt or Super goes up is the desktop's: nobody pressed it.
+	if ev.remapped and not ev.original_owner and ev.code == EvdevCodes.KEY_F24 then return _forward_raw(ev, source) end
+	-- Publish physical identity before any interpretation branch can return, down and up,
+	-- modifiers and CapsLock included: a repeat is not a new physical transition.
 	if _on_physical and ev.value ~= InputEvent.VALUE_REPEAT and ev.code > 0 then
 		local called, _, retired = _call_callback("physical-key callback", _on_physical,
 			ev.code, EvdevCodes.key_name(ev.code), char, ev.value, source)
