@@ -199,6 +199,22 @@ class Custody(Phases):
                 self.setUp()
                 self.changed("identity_changed", action)
 
+    def test_the_folders_above_each_credential_must_stay_the_same(self):
+        for name, file_name in (("keychain", "signing.keychain"), ("public_leaf", "leaf.cer")):
+            with self.subTest(name=name):
+                self.setUp()
+                folder = self.base / "apart"
+                path = folder / file_name
+                put(path, getattr(self, name).read_bytes(), getattr(self, name).stat().st_mode)
+                setattr(self, name, path)
+
+                def moved(folder=folder, path=path):
+                    folder.rename(self.base / "old")
+                    folder.mkdir()
+                    os.rename(self.base / "old" / path.name, path)
+
+                self.changed("identity_changed", moved)
+
     def test_a_retained_compilation_input_must_stay_current(self):
         self.changed(
             "source_identity", lambda: (self.source_root / "input.txt").write_bytes(b"edited")

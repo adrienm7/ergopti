@@ -103,13 +103,32 @@ class Files(Copying):
         self.assertEqual(self.sign(before=start).signing.status, "prepared_signed_snapshot")
 
     def test_an_impossible_write_count_is_refused(self):
+        def nothing_once():
+            answered = []
+
+            def act(usual, descriptor, data):
+                if not answered:
+                    answered.append(True)
+                    return 0
+                return usual(descriptor, data)
+
+            return act
+
+        def more_than_the_rest(usual, descriptor, data):
+            if len(data) > 100:
+                return usual(descriptor, data[:100])
+            usual(descriptor, data)
+            return len(data) + 1
+
         for name, act in (
-            ("nothing", lambda usual, fd, data: 0),
+            ("nothing", nothing_once()),
             ("more than asked", lambda usual, fd, data: len(data) + 1),
+            ("more than the rest", more_than_the_rest),
         ):
             with self.subTest(name=name):
                 self.setUp()
-                self.copy_refused("write", self.writing(CORE_PRIMARY, act))
+                put(self.stage / STAGED["core"] / CORE_RESOURCE[len(CORE) + 1 :], b"r" * 150, 0o644)
+                self.copy_refused("write", self.writing(CORE_RESOURCE, act))
 
     def test_large_members_are_written_in_bounded_pieces(self):
         pieces = []
@@ -166,6 +185,7 @@ class Files(Copying):
                     return changing
 
                 self.copy_refused("fchmod", stand_in)
+                self.assertEqual((self.tree / CLI).stat().st_size, 0, "nothing was written")
 
     def test_a_folder_that_moves_between_two_files_is_refused(self):
         def swap(target):
