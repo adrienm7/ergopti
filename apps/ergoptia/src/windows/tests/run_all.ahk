@@ -1299,6 +1299,9 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/ui/test_personal_info_page.ahk
 #Include unit/hotstrings/ui/test_menu_delays.ahk
 #Include unit/hotstrings/ui/test_menu_families.ahk
+#Include unit/hotstrings/ui/test_menu_rows.ahk
+#Include unit/hotstrings/ui/test_menu_personal.ahk
+#Include unit/hotstrings/ui/test_menu_extensions.ahk
 #Include unit/hotstrings/ui/test_hotstring_editor_shortcut.ahk
 #Include unit/hotstrings/engine/catalogue/test_caret_word.ahk
 #Include unit/hotstrings/engine/catalogue/test_typed_word.ahk
