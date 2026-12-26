@@ -118,6 +118,9 @@ helpers.describe("navigation layer wheel: start and stop", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("navigation layer wheel: a kept tap and a script pause", function()
 	helpers.it("refuses to start over a kept tap the layer no longer wants", function()
 		with_wheel(function(wheel, ctx)
 			helpers.assert_eq(wheel.start(), true)
