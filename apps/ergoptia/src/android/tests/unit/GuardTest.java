@@ -336,4 +336,48 @@ public class GuardTest {
 		field(TEXT, 0);
 		Assert.assertEquals("[eve@example.org]", Mails.known(Store.prefs(t.k)).toString());
 	}
+
+	// ----- Voice -----
+
+	/** Gives the phone an engine that listens. */
+	private Dictee listens() throws Exception {
+		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Dictee.PERMISSION);
+		ComponentName engine = new ComponentName("org.voice", "org.voice.Engine");
+		ShadowPackageManager p = Shadows.shadowOf(t.k.getPackageManager());
+		p.addServiceIfNotPresent(engine);
+		p.addIntentFilterForService(engine, new IntentFilter("android.speech.RecognitionService"));
+		return (Dictee) part("dictee");
+	}
+
+	/** The voice goes to another application: never from a password field, and never without a word about which one. */
+	@Test
+	public void voiceStaysWhereItIsAsked() throws Exception {
+		Dictee d = listens();
+		field(PASSWORD, 0);
+		t.k.voice();
+		Assert.assertFalse(d.on());
+		field(TEXT, 0);
+		t.k.voice();
+		Assert.assertTrue(d.on());
+		java.lang.reflect.Field engine = Dictee.class.getDeclaredField("engine");
+		engine.setAccessible(true);
+		engine.set(d, Dictee.LOCAL);
+		d.onError(12);
+		Assert.assertTrue("Android's engine takes over", d.on());
+		Assert.assertTrue(part("notice").toString(), part("notice").toString().contains("Internet"));
+	}
+
+	/** An engine that answers late does not open the microphone again. */
+	@Test
+	public void lateErrorsAreIgnored() throws Exception {
+		Dictee d = listens();
+		field(TEXT, 0);
+		t.k.voice();
+		java.lang.reflect.Field engine = Dictee.class.getDeclaredField("engine");
+		engine.setAccessible(true);
+		engine.set(d, Dictee.LOCAL);
+		t.k.onFinishInputView(true);
+		d.onError(12);
+		Assert.assertFalse(d.on());
+	}
 }
