@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
-const { Document, Event, EventTarget, parse } = require('./comparer-dom.cjs');
+const { Document, Element, Event, EventTarget, parse } = require('./comparer-dom.cjs');
 const { Text } = require('./comparer-dom-nodes.cjs');
 const { Range, Selection } = require('./mutation-editor-tools-selection.cjs');
 
@@ -40,6 +40,16 @@ if (!Object.getOwnPropertyDescriptor(Text.prototype, 'length'))
 			return this.data.length;
 		}
 	});
+
+// The page divides by a row's height to know how many rows fill the window: a
+// shown element has one, as in a browser.
+const ROW_HEIGHT = 40;
+Object.defineProperty(Element.prototype, 'offsetHeight', {
+	configurable: true,
+	get() {
+		return this.rendered ? ROW_HEIGHT : 0;
+	}
+});
 
 /** Reads and compiles a script once. */
 function script(file) {
