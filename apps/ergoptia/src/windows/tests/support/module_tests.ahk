@@ -1472,6 +1472,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/view_edges/test_page_limits.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_receivers.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_steps.ahk"] := true
+		Names["unit/metrics/engine/view_edges/test_reset_retry.ahk"] := true
 		Names["unit/metrics/engine/walker/test_character_counts.ahk"] := true
 		Names["unit/metrics/engine/walker/test_typing_chain.ahk"] := true
 		Names["unit/metrics/engine/walker/test_typing_counters.ahk"] := true
@@ -3143,6 +3144,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_receivers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_steps.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_reset_retry.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_character_counts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_typing_chain.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_typing_counters.ahk

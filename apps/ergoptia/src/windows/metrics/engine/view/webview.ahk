@@ -714,6 +714,7 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 												-KLWV.FULL_BUILD_DELAY_MS)
 						}
 		case "request_refresh":
+			KLWV_ClaimFullBuild(entry)
 			KLPF_RequestBuild(which, entry["metrics_dir"], "full", Epoch,
 				KLWV_OnFullBuildTerminal.Bind(which, Epoch, 0))
 		case "range":
@@ -785,7 +786,9 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 						; Before the rebuild: its publication must find the Reset settled.
 						KLWV_SendCacheReset(which, Epoch, ResetId, true)
 						; Projection runs in a detached worker; a late pre-clear result is
-						; fenced by the generation held by KLPF_RequestBuild.
+						; fenced by the generation held by KLPF_RequestBuild. Its failure is
+						; one of today's rows, not of the last whole read: it is tried again.
+						KLWV_ClaimFullBuild(entry)
 						KLPF_RequestBuild(which, entry["metrics_dir"], "full", Epoch,
 								KLWV_OnFullBuildTerminal.Bind(which, Epoch, 0))
 		}
