@@ -17,5 +17,182 @@
 				"{ergoptia.macos}/tests/unit/platform/system/test_physical_history_context.lua"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rows.lua",
+			"source": "and (purged_at == nil or item.entry.timestamp > purged_at) then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two differ only when a purge row's instant equals the one already held, and holding it again changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "local _append_boundary_required = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is written again by every successful open before anything reads it, on a torn and on an unopened journal too."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "local _seal_sequence = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the origin of the counter changes; two rows sealed at one clock reading still get different IV inputs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "_seal_sequence = _seal_sequence + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A counter stepping down or by two is as unique as one stepping up by one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "_seal_sequence = _seal_sequence + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A counter stepping down or by two is as unique as one stepping up by one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "iv_id = function(field) return token .. \":\" .. field end,",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "The token ends in digits and field names start with letters, so dropping the separator cannot make two inputs collide."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "_append_end = nil",
+			"original": "_append_end = nil",
+			"replacement": "do end",
+			"reason": "The handle is gone, so the next open assigns the end offset before it is read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "_append_boundary_required = false",
+			"original": "_append_boundary_required = false",
+			"replacement": "do end",
+			"reason": "The closed handle forces a reopen, which assigns the flag again before it is read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "_append_boundary_required = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The closed handle forces a reopen, which assigns the flag again before it is read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "_append_boundary_required = false",
+			"original": "_append_boundary_required = false",
+			"replacement": "do end",
+			"reason": "Every successful open assigns the flag before an append reads it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
+			"source": "_append_boundary_required = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every successful open assigns the flag before an append reads it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if close_ok and (close_result == true or close_result == sqlite3.OK) then return true, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller reads the second answer only when the first one says the close failed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if not closed and retryable then _startup_db_debt = db end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "They differ only for a consumed handle, and that handle already refuses every later open and close."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if #offset_statements > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The list of statements is empty or holds the added column and its dropped triggers, never exactly one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "_exec_startup_sql(db, \"BEGIN IMMEDIATE;\\n\" .. table.concat(offset_statements, \"\\n\") .. \"\\nCOMMIT;\",",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Every statement of the list ends with a semicolon, so joining them without a newline runs the same script."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _db == db then _db = nil end",
+			"original": "_db == db",
+			"replacement": "true",
+			"reason": "The handle is the startup debt only while no handle is published, so clearing it changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
+			"original": "_startup_db_debt == db",
+			"replacement": "true",
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
+			"original": "_startup_db_debt == db",
+			"replacement": "false",
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
+			"original": "_startup_db_debt = nil",
+			"replacement": "do end",
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
+			"original": "_startup_db_debt == db",
+			"replacement": "true",
+			"reason": "The startup debt is this handle or nothing at that point."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if closed or not retryable then _startup_db_debt = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "They differ only for a consumed handle, which the terminal debt already keeps from every reader."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if not text_id or not json_id then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both ids depend only on the event id being exact, so they are missing together."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "elseif not inexact then rows[#rows + 1] = { id = id, values = values } end",
+			"original": "not inexact",
+			"replacement": "true",
+			"reason": "The batch answers nothing once one row was inexact, so the rows kept after it are discarded anyway."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _db:exec(table.concat(statements, \"\\n\")) ~= sqlite3.OK then",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Every UPDATE of the batch ends with a semicolon, so joining them without a newline runs the same script."
+		}
 	]
 }
