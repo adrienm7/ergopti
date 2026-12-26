@@ -25,12 +25,25 @@ _CRDW_Publish(Path, Text) {
 	FileMove(Pending, Path)
 }
 
+; Takes the clipboard. Only the test's own lock is a refusal, in its boundary mode: a
+; program of the desktop that reads the clipboard at that instant is outwaited.
+_CRDW_Open(Mode) {
+	Started := DllCall("Kernel32\GetTickCount64", "UInt64")
+	loop {
+		if DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int")
+			return true
+		if Mode == "boundary" || DllCall("Kernel32\GetTickCount64", "UInt64") - Started >= 15000
+			return false
+		Sleep(10)
+	}
+}
+
 _CRDW_Main() {
 	Root := A_Args[1], Mode := A_Args[2], Foreign := A_Args[3]
 	Held := false
 	try {
 		if Mode == "busy" {
-			Held := DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int") != 0
+			Held := _CRDW_Open(Mode)
 			_CRDW_Require(Held, "the independent incumbent must hold its own native lock")
 		}
 		_CRDW_Publish(Root . "\ready", "ready")
@@ -42,8 +55,7 @@ _CRDW_Main() {
 			Held := false
 			Receipt := "released"
 		} else {
-			Opened := DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int") != 0
-			if Opened {
+			if _CRDW_Open(Mode) {
 				_CRDW_Require(DllCall("User32\CloseClipboard", "Int"), "the writer must release its probe")
 				A_Clipboard := Foreign
 				Receipt := "copied"

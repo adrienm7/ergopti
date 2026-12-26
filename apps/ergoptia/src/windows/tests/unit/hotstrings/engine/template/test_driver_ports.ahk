@@ -109,10 +109,13 @@ _TDP_BurstIsHiddenThenShown() {
 		AssertEqual("hotstring", Owner["source"])
 		AssertTrue(Owner["private"], "and never write a value it read")
 		AssertTrue(_HsTplSendKeys(false, "x"))
-		AssertFalse(Keystats.synth_owners[Keystats.synth_owners.Length]["private"], "a plain text is no secret")
+		Plain := Keystats.synth_owners[Keystats.synth_owners.Length]
+		AssertFalse(Plain["private"], "a plain text is no secret")
 		Sleep(HSE_SUPPRESS_RELEASE_DELAY_MS + 60)
 		AssertEqual(0, _PrefixWatcherSuppressed, "the suggestions read again once the keys are out")
-		AssertEqual(Owners, Keystats.synth_owners.Length, "and so do the statistics")
+		; Its own two are looked for: one of an earlier test may expire meanwhile.
+		for Left in Keystats.synth_owners
+			AssertTrue(Left != Owner && Left != Plain, "and so do the statistics")
 	}
 }
 Test("template ports: a burst is hidden from the suggestions and the statistics (template-driver-ports)",

@@ -6,12 +6,14 @@
  * DESCRIPTION:
  * After a complete run of CI, runs once more the jobs no hosted runner took. In
  * six of seven runs of 2026-12-21 and 22 GitHub had no arm64 Mac for at least
- * one job: it was cancelled after 15 minutes without a single step, its lane
+ * one job: it was canceled after 15 minutes without a single step, its lane
  * was red whatever the code did, and no later run could be narrowed.
  *
  * FEATURES & RATIONALE:
- * 1. Only a job GitHub itself declares not acquired qualifies: cancelled, no
- *    step, and that annotation. A job that ran and failed is never run again.
+ * 1. Only a job that ran nothing of ours qualifies: GitHub declares it not acquired
+ *    (canceled, no step, and that annotation), or its checkout failed, so that it
+ *    never received the code (maintainer, 2026-12-26: a network cut of GitHub had
+ *    held a prerelease back). A job whose own steps ran and failed never is.
  * 2. Three times at most, half an hour apart (maintainer, 2026-12-23): half the
  *    Apple silicon jobs were refused that day, and a machine is no likelier the
  *    minute after a refusal. Each job has its own count, so nothing loops.
@@ -47,11 +49,14 @@ const { readGitHubApi } = require('./github-api-read.cjs');
 const Handoff = require('./managed-ollama-handoff.cjs');
 
 const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
+// The step that brings the code, and the one GitHub runs before it.
+const CHECKOUT = /^Run actions\/checkout@/;
+const SET_UP = 'Set up job';
 // Jobs that run whatever happened before them and only report it.
 const REPORTS =
 	/ \/ (?:Verdict \((?:All mandatory results|Apple silicon|Not proven on Apple silicon)\)|Verify all lanes and original plan)$/;
 const GREEN = new Set(['success', 'skipped', 'neutral']);
-// How a run ends once it has tested the code; a cancelled one has not.
+// How a run ends once it has tested the code; a canceled one has not.
 const FINISHED = new Set(['success', 'failure']);
 
 // The complete run itself; the others start for the files they name.
@@ -95,20 +100,32 @@ function receivesMissingBuild(job, unstarted) {
 	});
 }
 
+/**
+ * Whether a job ended before it held the code: its checkout is the first step that
+ * failed, and nothing but GitHub's own preparation came before.
+ */
+function neverReceivedTheCode({ conclusion, steps }) {
+	if (conclusion !== 'failure') return false;
+	const [first] = steps.filter(({ name }) => name !== SET_UP);
+	return first !== undefined && CHECKOUT.test(first.name) && first.conclusion === 'failure';
+}
+
 /** How often a job was refused after its first try, by this or another re-run. */
 const triesOf = (job, refusals) => refusals.get(job.name).size - 1;
 
 /**
- * Whether GitHub never started a job. A later attempt lists the jobs it did not
+ * Whether GitHub never started a job, or never gave it the code. A later attempt lists the jobs it did not
  * run as copies, under new ids, maybe without their annotation, but with their
  * end time: that is how a refusal already read is recognized, and counted once.
  * @param {Map<string, Set<string>>} refusals End times by job name; completed here.
  */
 function neverStarted(job, annotationsOf, refusals) {
-	if (job.conclusion !== 'cancelled' || job.steps.length > 0) return false;
+	const isWithoutCode = neverReceivedTheCode(job);
+	if (!isWithoutCode && (job.conclusion !== 'cancelled' || job.steps.length > 0)) return false;
 	const known = refusals.get(job.name) ?? new Set();
 	if (known.has(job.completed_at)) return true;
-	if (!annotationsOf(job).some((message) => NOT_ACQUIRED.test(message))) return false;
+	if (!isWithoutCode && !annotationsOf(job).some((message) => NOT_ACQUIRED.test(message)))
+		return false;
 	refusals.set(job.name, known.add(job.completed_at));
 	return true;
 }
@@ -129,7 +146,7 @@ function planRerun(run, newer, jobs, annotationsOf, refusals) {
 		return none(`the run ended as ${run.conclusion}`);
 	const red = jobs.filter((job) => !GREEN.has(job.conclusion) && !REPORTS.test(job.name));
 	const unstarted = red.filter((job) => neverStarted(job, annotationsOf, refusals));
-	if (unstarted.length === 0) return none('every job got a runner');
+	if (unstarted.length === 0) return none('every job got a runner and the code');
 	if (newer.some((one) => one.id > run.id && FINISHED.has(one.conclusion)))
 		return none('a newer push has tested the same files', unstarted);
 	const maySpend = (job) => triesOf(job, refusals) < MAX_RERUNS;
