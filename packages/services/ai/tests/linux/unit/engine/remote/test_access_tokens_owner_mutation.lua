@@ -30,15 +30,16 @@ local UNKNOWN = "the token exchange transport state is unknown"
 
 --- An owner over scripted ports, and everything those ports were given.
 --- @param set table|nil Ports to replace.
---- @return table owner, table seen { now, posts, logs, notified, decoded, ticks }
+--- @return table owner, table seen { now, epoch, posts, logs, notified, decoded, ticks }
 local function scripted(set)
-	local seen = { now = 1000, posts = {}, logs = {}, notified = {}, decoded = {}, ticks = {} }
+	local seen = { now = 1000, epoch = 0, posts = {}, logs = {}, notified = {}, decoded = {}, ticks = {} }
 	local logger = {}
 	for _, level in ipairs({ "start", "success", "error" }) do
 		logger[level] = function(...) seen.logs[#seen.logs + 1] = { level, ... } end
 	end
 	local ports = {
 		now = function() return seen.now end,
+		epoch = function() return seen.epoch end,
 		decode = function(text)
 			seen.decoded[#seen.decoded + 1] = text
 			return Json.decode(text)
@@ -86,7 +87,7 @@ helpers.describe("Access token owner: ports and slots", function()
 	helpers.it("names the port it lacks", function()
 		local function noop() end
 		local function ports(set)
-			local all = { now = noop, decode = noop, post = noop, schedule = noop, notify = noop, logger = {}, tag = "t" }
+			local all = { now = noop, epoch = noop, decode = noop, post = noop, schedule = noop, notify = noop, logger = {}, tag = "t" }
 			for name, value in pairs(set) do all[name] = value end
 			return all
 		end
@@ -95,7 +96,7 @@ helpers.describe("Access token owner: ports and slots", function()
 			return helpers.assert_throws(function() AccessTokens.new(given) end):match("[^:]*$"):match("^ ?(.*)$")
 		end
 		helpers.assert_eq(refusal("ports"), "access tokens need their ports")
-		for _, name in ipairs({ "now", "decode", "post", "schedule", "notify" }) do
+		for _, name in ipairs({ "now", "epoch", "decode", "post", "schedule", "notify" }) do
 			helpers.assert_eq(refusal(ports({ [name] = "no function" })), "access tokens need the port " .. name)
 		end
 		for _, set in ipairs({ { logger = false }, { tag = false } }) do
@@ -449,11 +450,8 @@ helpers.describe("Access token owner: the signature schedule", function()
 		local key = Json.encode({ type = "service_account", client_email = "sa@p1.example",
 			private_key = "-----BEGIN PRIVATE KEY-----\n" .. pem_body .. "\n-----END PRIVATE KEY-----\n" })
 		local owner, seen = scripted()
-		local real_time = os.time
-		os.time = function() return 1700000001 end
-		local ok, err = pcall(owner.refresh, "p", auth, key)
-		os.time = real_time
-		if not ok then error(err, 0) end
+		seen.epoch = 1700000001
+		owner.refresh("p", auth, key)
 		helpers.assert_eq(#seen.ticks, 1, "one slice, then the event loop")
 		helpers.assert_eq(#seen.posts, 0)
 		local ran = 0

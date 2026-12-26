@@ -548,6 +548,7 @@
 				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
 				"packages/layout/format/tests/common/unit/*.test.cjs",
 				"packages/layout/generator/tests/common/unit/*.test.cjs",
+				"packages/layout/generator/tests/windows/unit/*.test.cjs",
 				"packages/services/ai/tests/common/integration/*.test.js",
 				"packages/services/i18n/tests/common/unit/*.test.js"
 			],

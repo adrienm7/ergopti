@@ -52,12 +52,11 @@ local STAR_KEY = "star"
 -- ===================================
 
 --- The most section ids one request may name (_shared/hotstrings/data/studio_hotstrings.json).
+--- @param read_shared function The driver's reader: read_shared(relative) -> text or nil, absolute path.
 --- @return integer max_sections
-local function max_candidates()
-	local path = require("core.fs.engine.paths").shared(LIMITS_PATH)
-	local file = assert(io.open(path, "rb"), "the Studio hotstrings limits are unreadable: " .. tostring(path))
-	local raw = file:read("*a")
-	file:close()
+local function max_candidates(read_shared)
+	local raw, path = read_shared(LIMITS_PATH)
+	assert(raw, "the Studio hotstrings limits are unreadable: " .. tostring(path))
 	local limits = Json.decode_shared(path, raw)
 	local max = type(limits) == "table" and limits.max_sections or nil
 	assert(type(max) == "number" and max >= 1 and max % 1 == 0, "the Studio hotstrings bound is not a whole number")
@@ -66,9 +65,10 @@ end
 
 --- The candidate ids, checked.
 --- @param candidates any
+--- @param read_shared function As max_candidates takes it.
 --- @return table|nil list
-local function checked_candidates(candidates)
-	if type(candidates) ~= "table" or #candidates > max_candidates() then return nil end
+local function checked_candidates(candidates, read_shared)
+	if type(candidates) ~= "table" or #candidates > max_candidates(read_shared) then return nil end
 	local list = {}
 	for index = 1, #candidates do
 		local id = candidates[index]
@@ -159,12 +159,13 @@ end
 ---   gate: the group and the section on); personal_sources() -> { {group, path} };
 ---   parse(path) -> document, committed (the shared TOML reader); tiers (the
 ---   priority tiers, Priority.DEFAULT_TIERS when nil); terminators { defs(),
----   enabled(key), consume(key) }; cascade_max_arrows() -> integer.
+---   enabled(key), consume(key) }; cascade_max_arrows() -> integer;
+---   read_shared(relative) -> text or nil, absolute path (a file of the shared tree).
 --- @return boolean ok
 --- @return table|string answer_or_code { sections, personal, terminators, cascade_max_arrows }.
 --- @return string|nil detail
 function M.read(candidates, ports)
-	local list = checked_candidates(candidates)
+	local list = checked_candidates(candidates, ports.read_shared)
 	if not list then return false, M.CODES.request_invalid, "the section ids are invalid" end
 	local ok, result = pcall(function()
 		local sections = {}

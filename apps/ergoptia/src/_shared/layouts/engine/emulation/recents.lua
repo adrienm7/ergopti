@@ -12,7 +12,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One length: emulation.recent_count of _shared/layouts/data/defaults.json,
----    read here, never a literal in a driver.
+---    generated into emulation_defaults.lua, never a literal in a driver.
 --- 2. « None » is never recorded: it is always the first row of the menu, so a
 ---    recent slot spent on it would hide a layout.
 --- 3. The menu always shows the layout in force: it leads the quick choices
@@ -22,27 +22,14 @@
 
 local M = {}
 
+local Defaults = require("layouts.engine.emulation.emulation_defaults")
+
 local ID_PATTERN = "^[a-z][a-z0-9_]*$"
--- The length, read once: the defaults file ships with the app.
-local _count = nil
 
 --- How many recent layouts the menu offers.
 --- @return number count A whole number of at least one.
 function M.count()
-	if _count ~= nil then return _count end
-	local Paths = require("core.fs.engine.paths")
-	local path = Paths.shared("layouts/data/defaults.json")
-	local handle = io.open(path, "rb")
-	if not handle then error("The layout defaults are unreadable: " .. tostring(path)) end
-	local text = handle:read("*a")
-	handle:close()
-	local decoded = require("core.text.engine.json").decode(text)
-	local count = type(decoded) == "table" and type(decoded.emulation) == "table" and decoded.emulation.recent_count
-	if type(count) ~= "number" or count ~= math.floor(count) or count < 1 then
-		error("_shared/layouts/data/defaults.json declares no whole emulation.recent_count of at least 1.")
-	end
-	_count = count
-	return count
+	return Defaults.recent_count
 end
 
 --- Validates a stored list: distinct layout ids, « None » excluded.

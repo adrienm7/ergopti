@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2174,
-		"total": 9977,
+		"total": 9976,
 		"slash": 8542,
 		"hop": 940,
-		"piecewise": 456,
+		"piecewise": 455,
 		"backslash": 39
 	},
 	"files": {
@@ -116,69 +116,6 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/data/defaults.json": {
-			"slash": 6
-		},
-		"apps/ergoptia/src/_shared/layouts/data/ergopti_shortcut_letters.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/data/game_keys.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/data/keycodes/hid_usages.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/data/keycodes/key_names.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/data/keycodes/keyboard_forms.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/data/layer_actions.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/data/layers.recommended.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/data/mac_keycodes.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/data/windows_system_layout.json": {
-			"slash": 5
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout_rows.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/source_export.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_corpus_text.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_store.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/xkb_converter.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/manager_bridge.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/registry_core.lua": {
-			"slash": 3
 		},
 		"apps/ergoptia/src/_shared/menu/data/menu.toml": {
 			"slash": 6
@@ -585,15 +522,6 @@
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/user_layout_installer.py": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/linux/layouts/engine/emulation/x11_layout_reapply.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/keyboard_layout_scope.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/registry.lua": {
-			"slash": 4
-		},
 		"apps/ergoptia/src/linux/menu/engine/row_icons.lua": {
 			"slash": 1
 		},
@@ -911,12 +839,6 @@
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/registry.lua": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/rows_build.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
 			"slash": 1
 		},
@@ -1067,12 +989,6 @@
 		"apps/ergoptia/src/macos/tests/unit/diagnostics/ui/healthcheck/test_unavailable.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/composer/test_keylayout_rows.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_rows_build.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/tests/unit/menu/ui/about/test_log_level_emojis.lua": {
 			"slash": 1
 		},
@@ -1171,21 +1087,6 @@
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/catalogue.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry.ahk": {
-			"slash": 4
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/ergopti.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/system_layout_install.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
 			"slash": 2
@@ -1430,15 +1331,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/unit/core/ui/tooltip/test_tint_contract.ahk": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_catalogue.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_composer_host.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_composer_source.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/tests/unit/platform/input/test_keyboard_hook_guard.ahk": {
 			"slash": 1
@@ -1992,9 +1884,6 @@
 		"packages/layout/generator/src/common/kbd-dll/emit-c.cjs": {
 			"slash": 2
 		},
-		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
-			"slash": 3
-		},
 		"packages/layout/generator/src/common/kbd-dll/model.cjs": {
 			"slash": 1
 		},
@@ -2025,6 +1914,9 @@
 		"packages/layout/generator/src/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
 			"slash": 1
 		},
+		"packages/layout/generator/src/windows/kbd-dll/installer.cjs": {
+			"slash": 3
+		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"slash": 1
 		},
@@ -2038,6 +1930,114 @@
 			"slash": 3
 		},
 		"packages/layout/layouts/catalog/common/index.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/defaults.json": {
+			"slash": 6
+		},
+		"packages/layout/layouts/src/common/data/ergopti_shortcut_letters.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/game_keys.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/keycodes/hid_usages.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/keycodes/key_names.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/keycodes/keyboard_forms.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/keycodes/physical_keys.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/layer_actions.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/layers.recommended.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/mac_keycodes.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/windows_system_layout.json": {
+			"slash": 5
+		},
+		"packages/layout/layouts/src/common/engine/composer/composer.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/keylayout.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/keylayout_rows.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/source_export.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_corpus_text.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_store.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/xkb_converter.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/layers/layers.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/manager_bridge.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/registry/registry_core.lua": {
+			"slash": 3
+		},
+		"packages/layout/layouts/src/linux/engine/emulation/x11_layout_reapply.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/linux/engine/keyboard_layout_scope.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/registry.lua": {
+			"slash": 4
+		},
+		"packages/layout/layouts/src/macos/engine/registry/registry.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/macos/engine/registry/rows_build.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/catalogue.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
+			"slash": 4
+		},
+		"packages/layout/layouts/src/windows/engine/registry/ergopti.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/system_layout_install.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/composer/test_keylayout_rows.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_rows_build.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_catalogue.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_host.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_source.ahk": {
 			"slash": 1
 		},
 		"packages/services/ai/catalog/common/backends.json": {
@@ -3242,7 +3242,7 @@
 			"slash": 2
 		},
 		"tools/codegen/codegen-windows-keyboard-layout.cjs": {
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/codegen/codegen-workflow-path-filters.cjs": {

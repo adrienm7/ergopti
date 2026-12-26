@@ -292,6 +292,8 @@ M._default_deps = default_deps
 local _entries = RegistryEntries.install(M, {
 	store = Store, read_shared_json = read_shared_json, logger = Logger, tag = LOG, platform = PLATFORM,
 	settings = function() return M.settings() end,
+	shared_root = function() return require("core.fs.engine.paths").shared_root() end,
+	getenv = os.getenv,
 	default_deps = default_deps,
 	scope = function(deps) return deps end,
 	config_dir = function() return ConfigPaths.get_config_dir() end,

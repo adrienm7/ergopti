@@ -208,7 +208,7 @@ helpers.describe("dynamic date calendar observation", function()
 	helpers.it("keeps the shared long-date expansion and previews on one calendar instant", function()
 		helpers.with_stub_scope({ "dynamic_hotstrings" }, function()
 			local engine = require("hotstrings.engine.dynamic.core")
-			engine.reset_rules(); engine.register_date_rules("\\")
+			engine.reset_rules(); engine.register_date_rules("\\", function() return os.date("*t") end)
 			local old_date, old_time = os.date, os.time
 			local boundary = old_time({ year = 2024, month = 12, day = 31, hour = 23, min = 59, sec = 59 })
 			local calls = 0
@@ -221,7 +221,7 @@ helpers.describe("dynamic date calendar observation", function()
 				local match = assert(engine.match_buffer("date", "dynamic", nil, true))
 				helpers.assert_eq(match.result, "mardi 31 décembre 2024")
 				calls = 0
-				local dates = engine.today_date_strings()
+				local dates = engine.today_date_strings(function() return os.date("*t") end)
 				helpers.assert_eq(dates.iso, "2024_12_31")
 				helpers.assert_eq(dates.fr, "31/12/2024")
 				helpers.assert_eq(dates.long_fr, "mardi 31 décembre 2024")

@@ -30,7 +30,7 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-windows-keyboard-layout.c
 const DATA = `${repoPath('{ergoptia.shared}')}/layouts/data`;
 const LAYOUT = `${repoPath('{layouts.registry}')}/demo`;
 const GENERATOR = `${repoPath('{generator}')}/src/common`;
-const NATIVE = `${repoPath('{ergoptia.windows}')}/layouts/native`;
+const NATIVE = `${repoPath('{layouts}')}/_generated/windows/native`;
 const SKIP = process.platform === 'win32' && 'the stand-in Lua runtime is a shell script';
 
 const STUB_GENERATOR = `
@@ -175,7 +175,7 @@ test('the command writes the DLL sources and no .klc by default', { skip: SKIP }
 	assert.equal(result.status, 0, result.stderr);
 	assert.deepEqual(fs.readdirSync(repo.path(NATIVE)), ['demo_dll.c', 'demo_dll.h']);
 	assert.equal(repo.read(`${NATIVE}/demo_dll.h`), 'header');
-	assert.match(result.stdout, /wrote 2 files to .*windows\/layouts\/native\n/);
+	assert.match(result.stdout, /wrote 2 files to .*_generated\/windows\/native\n/);
 	assert.doesNotMatch(result.stdout, /\.klc/);
 });
 

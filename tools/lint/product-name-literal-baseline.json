@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2315,
-		"total": 13306,
-		"app": 12733,
+		"files": 2314,
+		"total": 13293,
+		"app": 12720,
 		"reverse_dns": 224,
 		"lab": 349
 	},
@@ -144,51 +144,6 @@
 		"apps/ergoptia/src/_shared/diagnostics/data/recent_issues.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/layouts/data/defaults.json": {
-			"app": 2,
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/data/ergopti_shortcut_letters.json": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/source_store.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_corpus_text.lua": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_store.lua": {
-			"lab": 18
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/xkb_converter.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"app": 8
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
-			"app": 7
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/editor.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/preset.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layout/pause_switch_policy.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/manager_bridge.lua": {
-			"app": 1,
-			"lab": 13
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/entries.lua": {
-			"lab": 3
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/registry_core.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/_shared/menu/data/menu.toml": {
 			"app": 4,
 			"lab": 3
@@ -221,7 +176,7 @@
 			"app": 16
 		},
 		"apps/ergoptia/src/_shared/settings/data/features/linux_evidence.json": {
-			"app": 230
+			"app": 218
 		},
 		"apps/ergoptia/src/_shared/settings/data/features/manifest.schema.json": {
 			"app": 1
@@ -659,15 +614,6 @@
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/xkb_files_installer_legacy.py": {
 			"app": 2
 		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/registry.lua": {
-			"lab": 5
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/system_install.lua": {
-			"app": 4
-		},
 		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
 			"app": 1,
 			"lab": 3
@@ -1055,19 +1001,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/diagnostics/ui/test_window_title.lua": {
 			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_input_source_switch.lua": {
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_emulation.lua": {
-			"app": 5
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_registry.lua": {
-			"app": 6,
-			"lab": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_system_install.lua": {
-			"app": 9
 		},
 		"apps/ergoptia/src/linux/tests/unit/menu/about/test_about_menu_uninstall.lua": {
 			"app": 1
@@ -1502,16 +1435,6 @@
 		"apps/ergoptia/src/macos/launcher/fr.ergopti.ergoptia.remap-guardian.plist": {
 			"app": 3,
 			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/layouts/engine/input_sources.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/registry.lua": {
-			"app": 3,
-			"lab": 5
 		},
 		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
 			"app": 1,
@@ -1968,28 +1891,6 @@
 		"apps/ergoptia/src/macos/tests/unit/diagnostics/ui/test_log_export.lua": {
 			"app": 14
 		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_catalogue.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_emulation.lua": {
-			"app": 9
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_registry.lua": {
-			"app": 12,
-			"lab": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_bounded_mutations.lua": {
-			"app": 9
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_setlayout_return.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_version_gt.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/test_installed_physical_source.lua": {
-			"app": 7
-		},
 		"apps/ergoptia/src/macos/tests/unit/menu/ui/about/test_quit_layout.lua": {
 			"app": 1
 		},
@@ -2194,28 +2095,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/accented_shortcuts.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry.ahk": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/layout.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/altgr.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/ergopti.ahk": {
-			"app": 23
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/poll_helper.ahk": {
-			"app": 6
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/shift_caps.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
@@ -2719,43 +2598,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/unit/diagnostics/ui/test_field_report.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk": {
-			"app": 8
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/composer/test_keylayout_canonical_source.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/composer/test_keylayout_emulation.ahk": {
-			"app": 9
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/emulation/test_number_row_symbols.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/emulation/test_pause_layout_switch.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/emulation/test_quick_picker.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_composer_host.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_composer_source.ahk": {
-			"app": 2,
-			"lab": 6
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_digit_row_probe.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_manager_host.ahk": {
-			"app": 20
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_source_store.ahk": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_supersession.ahk": {
-			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/unit/menu/builder/test_reload_replay.ahk": {
 			"app": 1
@@ -3455,6 +3297,164 @@
 		},
 		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
+		},
+		"packages/layout/layouts/src/common/data/defaults.json": {
+			"app": 2,
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/data/ergopti_shortcut_letters.json": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/source_store.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_corpus_text.lua": {
+			"app": 1,
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_store.lua": {
+			"lab": 18
+		},
+		"packages/layout/layouts/src/common/engine/composer/xkb_converter.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/emulation/menu.lua": {
+			"app": 8
+		},
+		"packages/layout/layouts/src/common/engine/emulation/settings.lua": {
+			"app": 7
+		},
+		"packages/layout/layouts/src/common/engine/layers/editor.lua": {
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/engine/layers/preset.lua": {
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/engine/layout/pause_switch_policy.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/manager_bridge.lua": {
+			"app": 1,
+			"lab": 13
+		},
+		"packages/layout/layouts/src/common/engine/registry/entries.lua": {
+			"lab": 3
+		},
+		"packages/layout/layouts/src/common/engine/registry/registry_core.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/emulation.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/registry.lua": {
+			"lab": 5
+		},
+		"packages/layout/layouts/src/linux/engine/registry/system_install.lua": {
+			"app": 4
+		},
+		"packages/layout/layouts/src/macos/adapters/installed_physical_source.lua": {
+			"app": 3
+		},
+		"packages/layout/layouts/src/macos/engine/input_sources.lua": {
+			"app": 6
+		},
+		"packages/layout/layouts/src/macos/engine/registry/registry.lua": {
+			"app": 3,
+			"lab": 5
+		},
+		"packages/layout/layouts/src/windows/engine/accented_shortcuts.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
+			"app": 1,
+			"lab": 1
+		},
+		"packages/layout/layouts/src/windows/engine/layout.ahk": {
+			"app": 3
+		},
+		"packages/layout/layouts/src/windows/engine/registry/altgr.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/src/windows/engine/registry/ergopti.ahk": {
+			"app": 23
+		},
+		"packages/layout/layouts/src/windows/engine/registry/poll_helper.ahk": {
+			"app": 6
+		},
+		"packages/layout/layouts/src/windows/engine/registry/shift_caps.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_input_source_switch.lua": {
+			"reverse_dns": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_emulation.lua": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_registry.lua": {
+			"app": 6,
+			"lab": 2
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_system_install.lua": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_catalogue.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_emulation.lua": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_registry.lua": {
+			"app": 12,
+			"lab": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_bounded_mutations.lua": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_setlayout_return.lua": {
+			"app": 3
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_version_gt.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/test_installed_physical_source.lua": {
+			"app": 7
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_altgr_characterization.ahk": {
+			"app": 8
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_source.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_emulation.ahk": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_symbols.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/emulation/test_quick_picker.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_host.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_source.ahk": {
+			"app": 2,
+			"lab": 6
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_digit_row_probe.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_manager_host.ahk": {
+			"app": 20
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_source_store.ahk": {
+			"lab": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_supersession.ahk": {
+			"app": 2
 		},
 		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
@@ -4427,9 +4427,6 @@
 			"lab": 1
 		},
 		"tools/codegen/codegen-windows-app-icons.cjs": {
-			"app": 1
-		},
-		"tools/codegen/codegen-windows-keyboard-layout.cjs": {
 			"app": 1
 		},
 		"tools/codegen/gen-architecture-diagram.cjs": {

@@ -51,9 +51,9 @@ One source, the features manifest:
 | `hotstrings.disabled_apps`      | array of identities        | `[]`          |
 
 A code is a W3C `KeyboardEvent.code` of
-`_shared/layouts/data/keycodes/physical_keys.json`, named after its QWERTY
+`packages/layout/layouts/src/common/data/keycodes/physical_keys.json`, named after its QWERTY
 place (`KeyT`, `Slash`), from the vocabulary of the `chat` section of
-`_shared/layouts/data/game_keys.json` (letters, digits, QWERTY signs, Enter,
+`packages/layout/layouts/src/common/data/game_keys.json` (letters, digits, QWERTY signs, Enter,
 NumpadEnter, Tab, Space, F1 to F12; never Escape, which always cancels). The
 prompt accepts the labels a person reads (`Enter, T, /`). The game list stays
 `layout.game_keys_apps`: its chat keys are a sibling map, so the released
@@ -71,8 +71,8 @@ layout, so no per-game « letters » switch is built; the row stays greyed with
 
 ## Shared logic
 
-`_shared/layouts/engine/emulation/game_chat.lua` (macOS, Linux) and its twin
-`windows/layouts/engine/keylayout/game_chat.ahk` replay
+`packages/layout/layouts/src/common/engine/emulation/game_chat.lua` (macOS, Linux) and its twin
+`packages/layout/layouts/src/windows/engine/keylayout/game_chat.ahk` replay
 `_shared/tests/corpus/layouts/game_chat_vectors.json`: prompt parsing and
 formatting, settings resolution, a game's keys, the state machine and the gates.
 
@@ -138,7 +138,7 @@ lost: the chat opened with the mouse, or closed by the game itself.
   (`platform_reason.game_chat_vision_fullscreen`), the macOS Screen Recording
   permission, a native Wayland window. The chat key keeps working alone.
 
-Policy: `_shared/layouts/engine/emulation/game_chat_vision.lua` and its twin
-`windows/layouts/engine/keylayout/game_chat_vision.ahk`, pinned by
+Policy: `packages/layout/layouts/src/common/engine/emulation/game_chat_vision.lua` and its twin
+`packages/layout/layouts/src/windows/engine/keylayout/game_chat_vision.ahk`, pinned by
 `_shared/tests/corpus/layouts/game_chat_vision_vectors.json`; the screen's
 verdict enters the state machine as `GameChat.vision(visible)`.

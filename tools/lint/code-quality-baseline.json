@@ -1,14 +1,14 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4102,
-		"total": 17885,
+		"files": 4099,
+		"total": 17877,
 		"complex_function": 3086,
 		"dead_export": 540,
 		"long_function": 4909,
-		"duplicate_block": 3321,
+		"duplicate_block": 3317,
 		"long_file": 5713,
-		"import_cycle": 316
+		"import_cycle": 312
 	},
 	"files": {
 		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
@@ -306,129 +306,6 @@
 			"complex_function": 1,
 			"duplicate_block": 2,
 			"long_file": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/catalogue.lua": {
-			"complex_function": 2,
-			"dead_export": 2,
-			"long_file": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/check_core.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua": {
-			"complex_function": 3,
-			"dead_export": 4,
-			"duplicate_block": 2,
-			"long_file": 3,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/extension.lua": {
-			"complex_function": 1,
-			"dead_export": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout.lua": {
-			"complex_function": 4,
-			"duplicate_block": 1,
-			"long_file": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout_emulation.lua": {
-			"complex_function": 3,
-			"long_file": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/keylayout_rows.lua": {
-			"complex_function": 2,
-			"long_file": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/source_emulation.lua": {
-			"complex_function": 4,
-			"long_file": 3,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/source_export.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/source_store.lua": {
-			"complex_function": 3,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_corpus_text.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_store.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/xkb_converter.lua": {
-			"complex_function": 6,
-			"long_file": 6
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat.lua": {
-			"complex_function": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat_vision.lua": {
-			"complex_function": 2,
-			"dead_export": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_keys.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"complex_function": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/picker_session.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/recents.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/reload.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua": {
-			"complex_function": 6,
-			"long_file": 3
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/preset.lua": {
-			"dead_export": 2,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layout/number_row_native.lua": {
-			"complex_function": 2,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layout/number_row_policy.lua": {
-			"complex_function": 3
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layout/rows_policy.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/manager_bridge.lua": {
-			"complex_function": 1,
-			"dead_export": 4,
-			"long_file": 5,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/entries.lua": {
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/registry_core.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/store.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/utils.lua": {
-			"complex_function": 1,
-			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/menu/engine/frames/magic_frame.lua": {
 			"complex_function": 2
@@ -1628,86 +1505,6 @@
 		},
 		"apps/ergoptia/src/linux/keyboard/ui/menu_key_combinations.lua": {
 			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/input_source_switch.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/keyboard_layout.lua": {
-			"complex_function": 3,
-			"import_cycle": 1,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/x11_keymap_watch_worker.lua": {
-			"dead_export": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua": {
-			"complex_function": 11,
-			"import_cycle": 1,
-			"long_file": 13,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua": {
-			"complex_function": 23,
-			"long_file": 12,
-			"long_function": 7
-		},
-		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_live.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_preferences.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/emulation/x11_layout_reapply.lua": {
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/game_keys_focus.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_file": 2
-		},
-		"apps/ergoptia/src/linux/layouts/engine/hyprland_reload_watch.lua": {
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/kde_layout_watch.lua": {
-			"dead_export": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/keyboard_layout_scope.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/managed_python.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua": {
-			"complex_function": 1,
-			"duplicate_block": 2,
-			"import_cycle": 1,
-			"long_file": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/emulation_preferences.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/registry.lua": {
-			"complex_function": 2,
-			"duplicate_block": 4,
-			"import_cycle": 1,
-			"long_file": 14,
-			"long_function": 5
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/system_install.lua": {
-			"dead_export": 3,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/xkb_keymap.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
 			"complex_function": 1,
@@ -3022,84 +2819,6 @@
 		"apps/ergoptia/src/linux/tests/unit/diagnostics/ui/test_window_title.lua": {
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_input_source_switch.lua": {
-			"long_file": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_keyboard_layout_sources.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_keyboard_layout_terminal_plan_observation.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_keyboard_layout_xkb_keymap_parsing.lua": {
-			"duplicate_block": 1,
-			"long_file": 4,
-			"long_function": 4
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_number_row_native_levels_row_owner.lua": {
-			"complex_function": 1,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_number_row_native_levels_shared_typed_facts.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_shortcut_keys_follow_layout.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_xkb_capture_direct_sources_retain.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_xkb_capture_exact_evdev_event.lua": {
-			"long_file": 2,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_xkb_capture_semantic_controls.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_xkb_fixture_secondary_ownership.lua": {
-			"duplicate_block": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/emulation/test_pause_layout_switch.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/emulation/test_x11_layout_reapply.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_channel.lua": {
-			"duplicate_block": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_emulation.lua": {
-			"duplicate_block": 2,
-			"long_file": 2,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_registry.lua": {
-			"complex_function": 1,
-			"duplicate_block": 8,
-			"long_file": 10,
-			"long_function": 5
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_selection_owner.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_store.lua": {
-			"duplicate_block": 3,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_system_install.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/test_hyprland_reload_watch.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/test_managed_python.lua": {
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/test_composer_check_window.lua": {
-			"duplicate_block": 4,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/linux/tests/unit/menu/about/test_about_menu_uninstall.lua": {
 			"duplicate_block": 1,
 			"long_file": 3,
@@ -4174,52 +3893,6 @@
 		},
 		"apps/ergoptia/src/macos/keyboard/ui/virtual_hid_update.lua": {
 			"dead_export": 1
-		},
-		"apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua": {
-			"complex_function": 1,
-			"dead_export": 1,
-			"import_cycle": 1,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/layouts/adapters/keyboard_source_probe.lua": {
-			"complex_function": 4,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/emulation/number_row_live.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/input_sources.lua": {
-			"complex_function": 6,
-			"long_file": 11,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/layouts/engine/pending_layout_activation.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/probe_leftovers.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua": {
-			"complex_function": 2,
-			"duplicate_block": 2,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/emulation_preferences.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/registry.lua": {
-			"complex_function": 3,
-			"duplicate_block": 2,
-			"import_cycle": 1,
-			"long_file": 9,
-			"long_function": 4
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/rows_build.lua": {
-			"complex_function": 1,
-			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
 			"complex_function": 2,
@@ -5935,71 +5608,6 @@
 		},
 		"apps/ergoptia/src/macos/tests/unit/harness/test_runtime_source_native_paths.lua": {
 			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_catalogue.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_channel.lua": {
-			"duplicate_block": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_emulation.lua": {
-			"duplicate_block": 1,
-			"long_file": 2,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_registry.lua": {
-			"duplicate_block": 17,
-			"long_file": 10,
-			"long_function": 4
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_rows_build.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_sources_cache.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_store.lua": {
-			"duplicate_block": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_game_chat_mode.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_bounded_mutations.lua": {
-			"long_file": 5,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_cache_authority.lua": {
-			"duplicate_block": 4,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_probe_task_pin.lua": {
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_refresh_throttle.lua": {
-			"duplicate_block": 4,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_setlayout_return.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_pending_layout_activation.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_probe_leftovers.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_studio_corpus_text.lua": {
-			"duplicate_block": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/test_ergotype_window.lua": {
-			"dead_export": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/test_installed_physical_source.lua": {
-			"long_file": 1,
-			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/menu/engine/test_badge_centre.lua": {
 			"duplicate_block": 1
@@ -9836,10 +9444,6 @@
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
-			"long_file": 2,
-			"long_function": 2
-		},
 		"packages/layout/generator/src/common/kbd-dll/klc.cjs": {
 			"complex_function": 1,
 			"long_function": 2
@@ -9866,6 +9470,10 @@
 		"packages/layout/generator/src/common/windows-keyboard-layout.cjs": {
 			"complex_function": 2,
 			"long_file": 6,
+			"long_function": 2
+		},
+		"packages/layout/generator/src/windows/kbd-dll/installer.cjs": {
+			"long_file": 2,
 			"long_function": 2
 		},
 		"packages/layout/keyviz/src/common/geometries/ergonomic.js": {
@@ -9898,6 +9506,387 @@
 		"packages/layout/keyviz/src/web/mount.js": {
 			"long_file": 3,
 			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/catalogue.lua": {
+			"complex_function": 2,
+			"dead_export": 2,
+			"long_file": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/check_core.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/composer.lua": {
+			"complex_function": 3,
+			"dead_export": 4,
+			"duplicate_block": 2,
+			"long_file": 3,
+			"long_function": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/extension.lua": {
+			"complex_function": 1,
+			"dead_export": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/keylayout.lua": {
+			"complex_function": 4,
+			"duplicate_block": 1,
+			"long_file": 2,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua": {
+			"complex_function": 3,
+			"long_file": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/keylayout_rows.lua": {
+			"complex_function": 2,
+			"long_file": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/source_emulation.lua": {
+			"complex_function": 4,
+			"long_file": 3,
+			"long_function": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/source_export.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/source_store.lua": {
+			"complex_function": 3,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_corpus_text.lua": {
+			"complex_function": 2,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_store.lua": {
+			"complex_function": 2,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/xkb_converter.lua": {
+			"complex_function": 6,
+			"long_file": 6
+		},
+		"packages/layout/layouts/src/common/engine/emulation/game_chat.lua": {
+			"complex_function": 2
+		},
+		"packages/layout/layouts/src/common/engine/emulation/game_chat_vision.lua": {
+			"complex_function": 2,
+			"dead_export": 2
+		},
+		"packages/layout/layouts/src/common/engine/emulation/game_keys.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/emulation/menu.lua": {
+			"complex_function": 2
+		},
+		"packages/layout/layouts/src/common/engine/emulation/picker_session.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/emulation/settings.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/layers/layers.lua": {
+			"complex_function": 6,
+			"long_file": 3
+		},
+		"packages/layout/layouts/src/common/engine/layers/preset.lua": {
+			"dead_export": 2,
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/common/engine/layout/number_row_native.lua": {
+			"complex_function": 2,
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/common/engine/layout/number_row_policy.lua": {
+			"complex_function": 3
+		},
+		"packages/layout/layouts/src/common/engine/layout/rows_policy.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/manager_bridge.lua": {
+			"complex_function": 1,
+			"dead_export": 4,
+			"long_file": 5,
+			"long_function": 2
+		},
+		"packages/layout/layouts/src/common/engine/registry/entries.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/registry/registry_core.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/registry/store.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/common/engine/utils.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/adapters/input_source_switch.lua": {
+			"complex_function": 1,
+			"import_cycle": 1,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/adapters/keyboard_layout.lua": {
+			"complex_function": 3,
+			"import_cycle": 1,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/adapters/x11_keymap_watch_worker.lua": {
+			"dead_export": 1
+		},
+		"packages/layout/layouts/src/linux/adapters/xkb_capture.lua": {
+			"complex_function": 11,
+			"import_cycle": 1,
+			"long_file": 13,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/adapters/xkb_source_probe.lua": {
+			"complex_function": 23,
+			"long_file": 12,
+			"long_function": 7
+		},
+		"packages/layout/layouts/src/linux/engine/emulation/number_row_live.lua": {
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/linux/engine/emulation/number_row_preferences.lua": {
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/linux/engine/emulation/x11_layout_reapply.lua": {
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/engine/game_keys_focus.lua": {
+			"complex_function": 1,
+			"import_cycle": 1,
+			"long_file": 2
+		},
+		"packages/layout/layouts/src/linux/engine/hyprland_reload_watch.lua": {
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/engine/kde_layout_watch.lua": {
+			"dead_export": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/engine/keyboard_layout_scope.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/engine/managed_python.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/emulation.lua": {
+			"complex_function": 1,
+			"duplicate_block": 2,
+			"import_cycle": 1,
+			"long_file": 2,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/emulation_preferences.lua": {
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/registry.lua": {
+			"complex_function": 2,
+			"duplicate_block": 4,
+			"import_cycle": 1,
+			"long_file": 14,
+			"long_function": 5
+		},
+		"packages/layout/layouts/src/linux/engine/registry/system_install.lua": {
+			"dead_export": 3,
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/linux/engine/xkb_keymap.lua": {
+			"dead_export": 1
+		},
+		"packages/layout/layouts/src/macos/adapters/installed_physical_source.lua": {
+			"complex_function": 1,
+			"dead_export": 1,
+			"import_cycle": 1,
+			"long_file": 1,
+			"long_function": 2
+		},
+		"packages/layout/layouts/src/macos/adapters/keyboard_source_probe.lua": {
+			"complex_function": 4,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/macos/engine/emulation/number_row_live.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/macos/engine/input_sources.lua": {
+			"complex_function": 6,
+			"long_file": 11,
+			"long_function": 2
+		},
+		"packages/layout/layouts/src/macos/engine/pending_layout_activation.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/macos/engine/probe_leftovers.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/macos/engine/registry/emulation.lua": {
+			"complex_function": 2,
+			"duplicate_block": 2,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"packages/layout/layouts/src/macos/engine/registry/emulation_preferences.lua": {
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/macos/engine/registry/registry.lua": {
+			"complex_function": 3,
+			"duplicate_block": 2,
+			"import_cycle": 1,
+			"long_file": 9,
+			"long_function": 4
+		},
+		"packages/layout/layouts/src/macos/engine/registry/rows_build.lua": {
+			"complex_function": 1,
+			"long_function": 2
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_input_source_switch.lua": {
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_keyboard_layout_sources.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_keyboard_layout_terminal_plan_observation.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_keyboard_layout_xkb_keymap_parsing.lua": {
+			"duplicate_block": 1,
+			"long_file": 4,
+			"long_function": 4
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_number_row_native_levels_row_owner.lua": {
+			"complex_function": 1,
+			"long_function": 3
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_number_row_native_levels_shared_typed_facts.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_shortcut_keys_follow_layout.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_xkb_capture_direct_sources_retain.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_xkb_capture_exact_evdev_event.lua": {
+			"long_file": 2,
+			"long_function": 2
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_xkb_capture_semantic_controls.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/emulation/test_pause_layout_switch.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/emulation/test_x11_layout_reapply.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_channel.lua": {
+			"duplicate_block": 2
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_emulation.lua": {
+			"duplicate_block": 2,
+			"long_file": 2,
+			"long_function": 2
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_registry.lua": {
+			"complex_function": 1,
+			"duplicate_block": 8,
+			"long_file": 10,
+			"long_function": 5
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_selection_owner.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_store.lua": {
+			"duplicate_block": 3,
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_system_install.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/test_hyprland_reload_watch.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/test_managed_python.lua": {
+			"long_function": 2
+		},
+		"packages/layout/layouts/tests/linux/unit/test_composer_check_window.lua": {
+			"duplicate_block": 4,
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_catalogue.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_channel.lua": {
+			"duplicate_block": 2
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_emulation.lua": {
+			"duplicate_block": 1,
+			"long_file": 2,
+			"long_function": 3
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_registry.lua": {
+			"duplicate_block": 17,
+			"long_file": 10,
+			"long_function": 4
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_rows_build.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_sources_cache.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_store.lua": {
+			"duplicate_block": 2,
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_game_chat_mode.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_bounded_mutations.lua": {
+			"long_file": 5,
+			"long_function": 3
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_cache_authority.lua": {
+			"duplicate_block": 4,
+			"long_function": 3
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_probe_task_pin.lua": {
+			"long_function": 2
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_refresh_throttle.lua": {
+			"duplicate_block": 4,
+			"long_function": 3
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_setlayout_return.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_pending_layout_activation.lua": {
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_probe_leftovers.lua": {
+			"duplicate_block": 1,
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_studio_corpus_text.lua": {
+			"duplicate_block": 2
+		},
+		"packages/layout/layouts/tests/macos/unit/test_ergotype_window.lua": {
+			"dead_export": 2,
+			"long_function": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/test_installed_physical_source.lua": {
+			"long_file": 1,
+			"long_function": 2
 		},
 		"packages/services/ai/src/common/engine/agent/agent.lua": {
 			"complex_function": 3,
@@ -10013,8 +10002,7 @@
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/settings/profile_selector.lua": {
-			"complex_function": 1,
-			"duplicate_block": 2
+			"complex_function": 1
 		},
 		"packages/services/ai/src/linux/engine/agent/connectors.lua": {
 			"complex_function": 4,

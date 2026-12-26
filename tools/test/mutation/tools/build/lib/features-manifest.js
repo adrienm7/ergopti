@@ -14,6 +14,7 @@ import url from 'node:url';
 import * as toml from 'smol-toml';
 
 import ConfigTemplate from '../../../../../lib/config-template-projection.cjs';
+import luaText from '../../../../../lib/lua-literal.cjs';
 import familyRule from '../../../../../lib/feature-family-rule.cjs';
 import { FAKE_BUILD, fakeConsole, fakeTextFs, loadScript } from './load-script.js';
 
@@ -35,7 +36,6 @@ const NAMES = [
 	'unavailableFor',
 	'ahkLiteral',
 	'renderAhkManifest',
-	'luaLiteral',
 	'luaManifestModel',
 	'renderLuaManifest',
 	'sharedLuaRow',
@@ -83,6 +83,7 @@ export function loadBuilder({
 					SHORTCUTS_KEYBOARD: 'shortcuts.keyboard'
 				}
 			},
+			'../lib/lua-literal.cjs': luaText,
 			'../lib/config-template-projection.cjs': { ...ConfigTemplate, ...template },
 			'../lib/feature-family-rule.cjs': { ...familyRule, familyRuleViolations: violations }
 		},

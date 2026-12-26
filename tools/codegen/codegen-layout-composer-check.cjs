@@ -22,12 +22,21 @@
 const fs = require('fs');
 const path = require('path');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { loadComposer } = require('../lib/layout-composer.cjs');
 
 // config-key-literal-ok: a folder name that happens to spell a leaf
-const CHECK_DIR = shared('layouts', 'data', 'composer_check');
+const CHECK = 'composer_check';
+const CHECK_DIR = shared('layouts', 'data', CHECK);
 const DECLARATION_PATH = path.join(CHECK_DIR, 'composition.json');
-const OUT_PATH = path.join(CHECK_DIR, 'composed.keylayout');
+const OUT_PATH = repoPaths.abs(
+	'layouts',
+	'_generated',
+	'common',
+	'data',
+	CHECK,
+	'composed.keylayout'
+);
 
 /**
  * Compiles the check declaration.
@@ -47,6 +56,7 @@ function buildSource() {
  */
 function main() {
 	console.log('codegen:layout-composer-check — compiling the check composition…');
+	fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
 	fs.writeFileSync(OUT_PATH, buildSource());
 	console.log(`codegen:layout-composer-check — wrote ${OUT_PATH}`);
 }

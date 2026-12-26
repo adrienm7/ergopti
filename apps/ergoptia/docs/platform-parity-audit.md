@@ -671,7 +671,7 @@ behaviors cannot be discovered reliably from a manifest alone.
   app descriptions. Files with matching names are leads, not proof of parity.
 
 The layer editor has an additional canonical vocabulary:
-`_shared/layouts/data/layer_actions.toml`. Its actions, modifier restrictions, input
+`packages/layout/layouts/src/common/data/layer_actions.toml`. Its actions, modifier restrictions, input
 source kinds and parameters are included in the generated action inventory as
 `layers.*`. Mouse-button sources exclude Linux, repeat counts are Windows-only,
 and Fn and Spotlight belong to macOS. The source explains each restriction.

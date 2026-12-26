@@ -3,18 +3,17 @@
 --- ==============================================================================
 --- MODULE: What The Prediction Parser Reads And Requires
 --- DESCRIPTION:
---- The parser reads its work limits from a shared policy file and splits texts with
+--- The parser takes its work limits from the generated tables and splits texts with
 --- the UTF-8 library of the interpreter, or with its own when that one is missing
---- or partial. The cases pin the file it reads, the values it refuses, the library
---- it chooses, and that a failing library never lets another text through.
+--- or partial. The cases pin the limits it applies, the library it chooses, and
+--- that a failing library never lets another text through.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Report = require("tests.support.ai.engine.parser_report")
 
-local JSON        = "core.text.engine.json"
-local NATIVE_PATH = "core.fs.engine.native_path"
-local COMPAT      = "core.lifecycle.engine.compat.utf8"
+local TABLES = "ai.engine.tables_data"
+local COMPAT = "core.lifecycle.engine.compat.utf8"
 
 -- Refusals the parser reported since the last call to load_parser().
 local _refusals = {}
@@ -55,24 +54,24 @@ end
 
 
 
--- =====================================
--- =====================================
--- ======= 1/ Shared Policy File =======
--- =====================================
--- =====================================
+-- ==============================
+-- ==============================
+-- ======= 1/ Work Limits =======
+-- ==============================
+-- ==============================
 
---- Runs one untagged prediction on a fresh parser with a decoded policy.
---- @param policy any What the policy file decodes to.
+--- Runs one untagged prediction on a fresh parser with its own limits.
+--- @param policy table The limits.
 --- @param text string Text before the caret.
 --- @param block string Reply.
 --- @return table|nil result
 local function predict_with(policy, text, block)
-	return with_modules({ [JSON] = { decode = function() return policy end } }, function()
+	return with_modules({ [TABLES] = { parser_limits = function() return policy end } }, function()
 		return load_parser().process_prediction(text, text, block)
 	end)
 end
 
-helpers.describe("parser dependencies: values of the policy", function()
+helpers.describe("parser dependencies: work limits", function()
 	helpers.it("applies the limits it reads", function()
 		local policy = { max_operand_bytes = 2, max_grid_cells = 3 }
 		helpers.assert_eq(predict_with(policy, "a", "bc").to_type, " bc")
@@ -81,71 +80,8 @@ helpers.describe("parser dependencies: values of the policy", function()
 		helpers.assert_eq(predict_with({ max_operand_bytes = 1, max_grid_cells = 2 }, "a", "b").to_type, " b")
 	end)
 
-	for _, name in ipairs({ "max_operand_bytes", "max_grid_cells" }) do
-		for _, value in ipairs({ 0, 1.5, -1, math.huge, "64", false }) do
-			helpers.it("refuses " .. tostring(value) .. " as " .. name, function()
-				local policy = { max_operand_bytes = 64, max_grid_cells = 64 }
-				policy[name] = value
-				helpers.assert_eq(raised(function() predict_with(policy, "a", "b") end),
-					"invalid shared parser limit: " .. name)
-			end)
-		end
-	end
-
-	helpers.it("refuses a policy that is not an object or not readable", function()
-		helpers.assert_eq(raised(function() predict_with(12, "a", "b") end),
-			"shared parser resource policy must be an object")
-		helpers.assert_eq(raised(function() predict_with(nil, "a", "b") end),
-			"invalid shared parser resource policy")
-	end)
-end)
-
-helpers.describe("parser dependencies: file of the policy", function()
-	helpers.it("reads the whole file once and closes it", function()
-		local real_open, handles, texts = io.open, {}, {}
-		local Json = require(JSON)
-		local double = { decode = function(text) texts[#texts + 1] = text; return Json.decode(text) end }
-		local parser = load_parser()
-		io.open = function(path, mode)
-			local handle, reason = real_open(path, mode)
-			handles[#handles + 1] = { handle = handle, path = path, mode = mode }
-			return handle, reason
-		end
-		local ok, failure = pcall(with_modules, { [JSON] = double }, function()
-			parser.process_prediction("a", "a", "b")
-			parser.process_prediction("a", "a", "c")
-		end)
-		io.open = real_open
-		helpers.assert_true(ok, tostring(failure))
-		helpers.assert_eq(#handles, 1)
-		helpers.assert_eq(handles[1].mode, "rb")
-		helpers.assert_eq(handles[1].path:match("[^/]+$"), "parser_limits.json")
-		helpers.assert_eq(io.type(handles[1].handle), "closed file")
-		helpers.assert_eq(#texts, 1)
-		helpers.assert_eq(Json.decode(texts[1]), { max_operand_bytes = 4096, max_grid_cells = 262144 })
-	end)
-
-	helpers.it("names what is missing to find the file", function()
-		helpers.assert_eq(raised(function()
-			with_modules({ [NATIVE_PATH] = { dirname = function() return nil end } }, function()
-				load_parser().process_prediction("a", "a", "b")
-			end)
-		end), "parser source directory is unavailable")
-		helpers.assert_contains(raised(function()
-			with_modules({ [NATIVE_PATH] = { dirname = function() return "/nonexistent" end } }, function()
-				load_parser().process_prediction("a", "a", "b")
-			end)
-		end), "/nonexistent/")
-	end)
-
-	helpers.it("refuses to run from a source that has no file", function()
-		local path = debug.getinfo(load_parser().process_prediction, "S").source:sub(2)
-		local file = assert(io.open(path, "rb"))
-		local source = file:read("*a")
-		file:close()
-		local detached = assert(loadstring(source, "=detached"))()
-		helpers.assert_eq(raised(function() detached.process_prediction("a", "a", "b") end),
-			"parser resource policy requires its shipped source location")
+	helpers.it("ships the limits of parser_limits.json", function()
+		helpers.assert_eq(require(TABLES).parser_limits(), { max_operand_bytes = 4096, max_grid_cells = 262144 })
 	end)
 end)
 

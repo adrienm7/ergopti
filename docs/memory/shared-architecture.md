@@ -686,7 +686,7 @@ never the per-session HKL). A config copied between OS therefore names a
 layout the other driver does not list; the switch then logs a refusal and the
 picker shows the raw id. `""` is « no change ». Which event selects which
 target (a quit uses the pause one, only an exact `true` enables) is
-`_shared/layouts/engine/layout/pause_switch_policy.lua` and its AHK twin, both pinned by
+`packages/layout/layouts/src/common/engine/layout/pause_switch_policy.lua` and its AHK twin, both pinned by
 `_shared/tests/corpus/layouts/pause_switch_vectors.json`; change the corpus
 first. A reload, a signal or a logoff is not a quit and never switches. A start
 applies `startup_event(paused)` once on every driver, unless a pause transition
@@ -863,13 +863,13 @@ every manifest path out of `tap_holds.keys`.
 ### project-the-nav-layer-comes-with-its-key
 
 An absent or empty layers.toml binds no key on every driver, and no loader
-falls back to `_shared/layouts/data/layers.recommended.toml` (the W1 neutral
+falls back to `packages/layout/layouts/src/common/data/layers.recommended.toml` (the W1 neutral
 install). Importing Ergopti's recommended key whose hold enters that layer
 (Windows/Linux `hold_layer = "nav"`, macOS hold `layer`) must therefore bring
 the layer along, or the key enters an empty layer: the first-run wizard's
 Tap-Holds import and the Tap-Holds « Restore recommended values » (so the
 global restore too) create layers.toml with the preset's exact bytes, only
-while it is absent (`_shared/layouts/engine/layers/preset.lua`; Windows
+while it is absent (`packages/layout/layouts/src/common/engine/layers/preset.lua`; Windows
 `TapHoldLayerImportImage`, in the same transition cohort). An existing file,
 even empty or unreadable, is the user's and is never replaced; a refused
 import or restore removes only the file it created. Windows threads the

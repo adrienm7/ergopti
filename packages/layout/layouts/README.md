@@ -64,7 +64,7 @@ website serves the KLA exports of `catalog/platforms/web/`.
 
 With `src/web/`, a page types a registry layout in the browser. It is the port of
 the drivers' keylayout emulation. That is
-`_shared/layouts/engine/composer/keylayout_emulation.lua` on macOS and Linux, and
+`packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua` on macOS and Linux, and
 its AutoHotkey twin on Windows. The shared keystroke corpus holds the three alike. Reading and validating the
 Ergopti source format belongs to `@ergopti/format`. Turning a layout into
 `.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`.
@@ -182,7 +182,7 @@ through entries of the public map of `manifest/paths.json`.
   the registry: the apps do not offer it. Do not edit it.
 - `_generated/web/emulation_data.js`: the macOS keycode table, the physical-key
   rows, the `[layout]` defaults and the catalogue the web adapter reads. It is
-  generated from `_shared/layouts/data/`, the features manifest and
+  generated from `packages/layout/layouts/src/common/data/`, the features manifest and
   `catalog/common/index.json` by `node tools/build/gen-layouts-web-emulation-data.cjs`
   (`npm run gen`). Do not edit it.
 
