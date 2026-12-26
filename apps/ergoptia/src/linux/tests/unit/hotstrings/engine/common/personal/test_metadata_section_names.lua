@@ -53,7 +53,9 @@ helpers.describe("personal metadata: a section the editor named", function()
 		local plan = Metadata.prepare(content, "words", "delay", nil)
 		helpers.assert_contains(plan and plan.content or content, 'words = "Mots"')
 	end)
+end)
 
+helpers.describe("personal metadata: the table that receives the name", function()
 	local EMPTY_TABLE = '[_meta.sections.words]'
 	local BODY = '[[words]]\n"a" = { output = "b" }\n'
 

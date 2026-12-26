@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4098,
-		"total": 17743,
-		"complex_function": 3052,
-		"dead_export": 529,
+		"files": 4095,
+		"total": 17738,
+		"complex_function": 3050,
+		"dead_export": 526,
 		"long_function": 4884,
 		"duplicate_block": 3317,
 		"long_file": 5649,
@@ -11149,12 +11149,6 @@
 		"packages/features/hotstrings/src/common/category_glyph.lua": {
 			"complex_function": 1
 		},
-		"packages/features/hotstrings/src/common/delay_resolver.lua": {
-			"dead_export": 1
-		},
-		"packages/features/hotstrings/src/common/dynamic/core.lua": {
-			"dead_export": 1
-		},
 		"packages/features/hotstrings/src/common/dynamic/user_code_core.lua": {
 			"complex_function": 3,
 			"long_function": 1
@@ -11165,9 +11159,6 @@
 		},
 		"packages/features/hotstrings/src/common/dynamic/user_scope.lua": {
 			"complex_function": 2
-		},
-		"packages/features/hotstrings/src/common/dynamic/user_source.lua": {
-			"dead_export": 1
 		},
 		"packages/features/hotstrings/src/common/extensions.lua": {
 			"complex_function": 3
@@ -11214,7 +11205,7 @@
 			"long_function": 3
 		},
 		"packages/features/hotstrings/src/common/template/regex.lua": {
-			"complex_function": 4,
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"packages/features/hotstrings/src/common/template/renderer.lua": {
