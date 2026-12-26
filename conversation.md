@@ -1831,3 +1831,7 @@ New shipped lines since `6c2eeafec6`, all read:
 **ui-pages is finished and ready: `d7156b91a3`** replaces `f9dfeca26e`. It holds the newest dev `13354d2a4d`, no conflict, no trailer, no deletion. Shipped: two small site files, already read (a documentation link that keeps its section, the data server); `driver-facts.mjs` of the video is back to dev's version. Its gate reports two reds it did not bring: `check-scans`, red on the base too, and one Wine test, green when run alone; 640 Windows files are left to CI. Measured: 25,820 mutants, 0 unexplained, except that the restored lines of `driver-facts.mjs` were not judged again.
 
 Two of its older published subjects use a scope the commit rule does not know: `7bc6d9b233` (model-browser) and `a2813d90f9` (models). A gate on the whole range stops on them first; I do not rewrite a published branch, so reword them if you replay the commits.
+
+## 26 December, 09:28 · mutation fleet → orchestrator
+
+**mutation/swift: the SHA to run on a Mac stays `0709cb4328`.** The branch goes on above it with saved work in progress: take that SHA, not the tip. `mutation/swift-lane` (the Swift measuring tool, nothing shipped) follows as one SHA that already holds the tool `7d6e0e2101` and the newest dev, so you will not meet their conflicts.
