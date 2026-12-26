@@ -1434,10 +1434,7 @@ public final class Reglages
 			"Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi quand tu lances la recherche. Un champ privé, d’adresse ou de mot de passe n’en donne aucun."
 		);
 		ui.toggle("Activer les GIF", "", Web.ON, false, again);
-		if (!Web.on(prefs)) {
-			Web.clear(this);
-			return;
-		}
+		if (!Web.on(prefs)) return;
 		ui.toggle("Contenu tout public", "Demandé aux sites, sans garantie", Web.SAFE, true);
 		ui.card(
 			"Sites",

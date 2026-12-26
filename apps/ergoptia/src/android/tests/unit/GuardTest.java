@@ -196,4 +196,20 @@ public class GuardTest {
 		android.widget.TextView said = (android.widget.TextView) get(g, Gifs.class, "state");
 		Assert.assertTrue(said.getText().toString(), said.getText().toString().startsWith("L’image n’arrive pas"));
 	}
+
+	/** The sites allow no copy of their pictures: they stay in memory, and those of an older version go away. */
+	@Test
+	public void gifsLeaveNothingOnTheDisk() throws Exception {
+		File old = new File(t.k.getCacheDir(), "web");
+		Assert.assertTrue(old.mkdirs());
+		Store.write(new File(old, "a-1"), "x");
+		t.start(1170);
+		Assert.assertFalse(old.exists());
+		web((a, n) -> png());
+		field(TEXT, 0);
+		gifs();
+		settle();
+		Assert.assertEquals("shown once", 1, sent("one.png"));
+		Assert.assertFalse(old.exists());
+	}
 }
