@@ -81,10 +81,11 @@ for group in "${missing_groups[@]}"; do
 	else addgroup -S "$group"; fi
 done
 install -d /etc/udev/rules.d /etc/modules-load.d
-if [ ! -e /etc/udev/rules.d/99-ergopti-uinput.rules ] && [ ! -L /etc/udev/rules.d/99-ergopti-uinput.rules ]; then
+# A dangling link was refused above, so an absent file is no link either.
+if [ ! -e /etc/udev/rules.d/99-ergopti-uinput.rules ]; then
 	install -m 644 "$SCRIPT_DIR/uinput/99-ergopti-uinput.rules" /etc/udev/rules.d/99-ergopti-uinput.rules
 fi
-if [ ! -e /etc/modules-load.d/ergopti-uinput.conf ] && [ ! -L /etc/modules-load.d/ergopti-uinput.conf ]; then
+if [ ! -e /etc/modules-load.d/ergopti-uinput.conf ]; then
 	install -m 644 "$SCRIPT_DIR/uinput/ergopti-uinput.conf" /etc/modules-load.d/ergopti-uinput.conf
 fi
 

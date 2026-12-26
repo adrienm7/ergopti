@@ -507,6 +507,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-desktop-entry.cjs"],
 			"repro": "npm run test:linux-desktop-entry"
+		},
+		{
+			"id": "linux-setup-permissions",
+			"ordinal": 1151,
+			"name": "Linux permission setup enrolls desktop sessions only and keeps the administrator's files",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-setup-permissions.cjs"],
+			"repro": "npm run test:linux-setup-permissions"
 		}
 	]
 }
