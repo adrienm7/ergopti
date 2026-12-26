@@ -51,6 +51,7 @@ final class Keylayout {
 			.replaceFirst("(?s)<!DOCTYPE[^>]*>", "")
 			.replaceAll("&#x0{0,3}(?:[01]?[0-9A-Fa-f]|7[Ff]);", "")
 			.replaceFirst("encoding=\"[^\"]*\"", "encoding=\"UTF-8\"");
+		if (deep(s) > DEEPEST) throw new IOException("Fichier illisible : trop de niveaux");
 		Document d;
 		try {
 			d = DocumentBuilderFactory.newInstance()
@@ -73,6 +74,7 @@ final class Keylayout {
 				for (Element q : list(m, "key")) keys.put(number(q, "code"), q);
 			}
 		}
+		if (list(root, "layout").isEmpty()) throw new IOException("Ce fichier ne contient aucune disposition");
 		Element first = list(root, "layout").get(0),
 			mods = null;
 		for (Element m : list(root, "modifierMap"))
@@ -125,6 +127,24 @@ final class Keylayout {
 			.put("source", "Importée")
 			.put("rows", rows)
 			.put("dead", dead);
+	}
+
+	/** A layout has five levels; beyond this, reading the file would fill the stack. */
+	private static final int DEEPEST = 32;
+
+	/** The levels of a file: what opens, less what closes. */
+	private static int deep(String xml) {
+		int now = 0,
+			most = 0;
+		for (int i = xml.indexOf('<'); i >= 0 && i + 1 < xml.length(); i = xml.indexOf('<', i + 1)) {
+			char c = xml.charAt(i + 1);
+			if (c == '/') now--;
+			else if (Character.isLetter(c)) {
+				int end = xml.indexOf('>', i);
+				if (end < 0 || xml.charAt(end - 1) != '/') most = Math.max(most, ++now);
+			}
+		}
+		return most;
 	}
 
 	private static int number(Element e, String a) throws IOException {
