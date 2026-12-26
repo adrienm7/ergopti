@@ -8,7 +8,9 @@
 
 return {
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_text_target_contract",
+	"tests.unit.shortcuts.keyboard.test_accented_shortcuts_writes",
 	"tests.unit.shortcuts.keyboard.test_config_load_owner",
+	"tests.unit.shortcuts.keyboard.test_star_key_source_custody",
 	"tests.unit.shortcuts.lifecycle.test_keep_awake_mode",
 	"tests.unit.shortcuts.lifecycle.test_personal_source_refusals",
 	"tests.unit.shortcuts.lifecycle.test_sequences_start_ports",
@@ -27,6 +29,7 @@ return {
 	"tests.unit.shortcuts.sequences.test_sequence_check",
 	"tests.unit.shortcuts.sequences.test_sequence_config",
 	"tests.unit.shortcuts.sequences.test_sequence_display",
+	"tests.unit.shortcuts.sequences.test_sequence_grammar",
 	"tests.unit.shortcuts.sequences.test_sequence_release_owner",
 	"tests.unit.shortcuts.sequences.test_sequences_adapter_keys",
 }
