@@ -40,5 +40,10 @@ helpers.describe("Action catalogue index (action-catalogue-index)", function()
 	helpers.it("refuses a list with a hole in the middle", function()
 		-- The length of a list with a hole is either border: one of them is past it.
 		helpers.assert_eq(table.pack(Catalogue.index_by_id({ { id = "a" }, nil, { id = "c" } })), { nil, DENSE, n = 2 })
+		-- As many entries as the length says, one of them out of its place.
+		for _, key in ipairs({ 1.5, 0, 7 }) do
+			local actions = { { id = "a" }, nil, { id = "c" }, [key] = { id = "stray" } }
+			helpers.assert_eq(table.pack(Catalogue.index_by_id(actions)), { nil, DENSE, n = 2 }, "key " .. key)
+		end
 	end)
 end)
