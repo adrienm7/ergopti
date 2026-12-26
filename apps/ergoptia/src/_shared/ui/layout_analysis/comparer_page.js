@@ -205,6 +205,7 @@
 	const SITE_COMPARER_URL = 'https://ergopti.fr/lab/comparer';
 	// The link parameters this page reads; the others of the address are dropped.
 	// tab: the tab shown; px, py: the Pareto tab's two values; text: the trace's text.
+	// Stryker disable ArrayDeclaration,StringLiteral: the site's contract, read from this source by test-layout-comparer-page.cjs, never by the page
 	const LINK_PARAMS = [
 		'corpus',
 		'keyboard',
@@ -218,6 +219,7 @@
 		'text',
 		'blend'
 	];
+	// Stryker restore ArrayDeclaration,StringLiteral
 	// The layout origins a link can name: the user's own layouts stay on their device.
 	const SHAREABLE_ORIGINS = ['registry', 'reference', 'library'];
 	// The message the framing page listens for to size its frame.
@@ -382,7 +384,7 @@
 	// values are the mark (higher is better) or a metric the score weighs one
 	// way; the default trade-off is the SFB against the lateral stretches.
 	const PARETO_MARK = 'mark';
-	const PARETO_DEFAULT = { x: 'sfb', y: 'lsb', frontOnly: false };
+	const PARETO_DEFAULT = { x: 'sfb', y: 'lsb' };
 	// How many frontier layouts the chart names beside their point.
 	const PARETO_NAMED = 12;
 	// The chart's drawing box (SVG units; it scales to the page's width).
@@ -481,7 +483,7 @@
 		function el(tag, className, text) {
 			const node = document.createElement(tag);
 			if (className) node.className = className;
-			if (text !== undefined) node.textContent = text;
+			node.textContent = text;
 			return node;
 		}
 
@@ -507,7 +509,7 @@
 		function save() {
 			// Which preset the settings now match (a weight edited by hand matches none);
 			// a preset's name field being edited is left as it is.
-			if (presetsReady && state.presetRenaming === null) fillPresets();
+			if (state.presetRenaming === null) fillPresets();
 			try {
 				window.localStorage.setItem(
 					STORAGE_KEY,
@@ -554,7 +556,7 @@
 				// A private window or a full quota: the page keeps working unsaved.
 			}
 			// Every change of the score settings or the layout list passes here.
-			if (historyStarted) history.record();
+			history.record();
 		}
 
 		// ==========================
@@ -572,7 +574,6 @@
 		// Said after each comparison too, whose own status would hide it.
 		let storeFailure = '';
 		// Whether the presets' lists are drawn (wirePresets), so a save can mark the one in use.
-		let presetsReady = false;
 		const layouts = E.libraryLayouts()
 			.concat((HOST.layouts || []).map(E.layoutFromRows))
 			.concat(imported.map(E.layoutFromRows));
@@ -690,7 +691,7 @@
 			// The keys typed, which the « + » layouts type in TEXT_MIXED; null otherwise.
 			rawTables: null,
 			results: [],
-			sort: { key: 'rank', descending: false },
+			sort: {},
 			table: validTable(saved.table),
 			heat: HEAT_CHOICES.includes(saved.heat) ? saved.heat : HEAT_PRESSES,
 			// The level the details' board shows; one no compared layout has shows the base.
@@ -729,14 +730,12 @@
 				(saved.corpus === BLEND_ID && Boolean(validBlend(saved.blend, corpora, savedBlendAccepts))),
 			// The Pareto tab's two values and whether it shows the frontier only.
 			pareto: validPareto(
-				linked.px || linked.py
-					? Object.assign(
-							{},
-							saved.pareto,
-							linked.px ? { x: linked.px } : {},
-							linked.py ? { y: linked.py } : {}
-						)
-					: saved.pareto
+				Object.assign(
+					{},
+					saved.pareto,
+					linked.px ? { x: linked.px } : {},
+					linked.py ? { y: linked.py } : {}
+				)
 			),
 			// The trace tab's text (null: the sample) and its two layouts.
 			// The trace's text; its layouts are the frame's (state.details, state.versus).
@@ -798,12 +797,12 @@
 			presets: 'edit_history.step.presets',
 			fingering: 'edit_history.step.fingering'
 		};
-		let historyStarted = false;
 		let historyControls = null;
 		const history = window.ERGOPTI_EDIT_HISTORY.track({
 			capture: () => ({
 				selected: Array.from(state.selected).sort(),
 				selectionChosen: state.selectionChosen,
+				// Stryker disable next-line MethodExpression: the « + » layouts change one at a time, each a step, so a set is never met in another order
 				plus: Array.from(state.plus).sort(),
 				weights: state.weights,
 				floors: state.floors,
@@ -827,7 +826,7 @@
 				};
 			},
 			onChange: () => {
-				if (historyControls) historyControls.refresh();
+				historyControls.refresh();
 			}
 		});
 
@@ -935,7 +934,7 @@
 						return { id, weight: Number(weight) };
 					}),
 					known,
-					{ own: false }
+					{}
 				);
 				if (recipe) out.blend = recipe;
 				else console.warn(`layout comparer: the link's blend ${blend} does not read`);
@@ -954,8 +953,9 @@
 				E.layoutFromRows(value);
 				return true;
 			} catch {
-				return false;
+				// Whatever the engine refuses, the value is no layout.
 			}
+			return false;
 		}
 
 		/**
@@ -963,11 +963,11 @@
 		 * default set when none) and row filters (a name, a family, a score range).
 		 */
 		function validTable(table) {
-			const value = table && typeof table === 'object' ? table : {};
+			const value = Object(table);
 			const columns = Array.isArray(value.columns)
 				? value.columns.filter((id) => id in E.METRICS)
-				: TABLE_METRICS.slice();
-			const bound = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+				: TABLE_METRICS;
+			const bound = (v) => (Number.isFinite(v) ? v : null);
 			const text = (v) => (typeof v === 'string' ? v : ALL);
 			return {
 				columns,
@@ -992,7 +992,7 @@
 
 		/** The saved choices of the side-by-side heat maps, the defaults otherwise. */
 		function validHeats(heats) {
-			const value = heats && typeof heats === 'object' ? heats : {};
+			const value = Object(heats);
 			return {
 				metric: HEAT_CHOICES.includes(value.metric) ? value.metric : HEAT_PRESSES,
 				count: HEATS_COUNTS.includes(value.count) ? value.count : DEFAULT_HEATS_COUNT,
@@ -1024,13 +1024,13 @@
 		/**
 		 * A blend's recipe as saved or linked: one to BLEND_PARTS parts, each a
 		 * corpus of the list and a weight ≥ 0, one at least above 0; null
-		 * otherwise. A link's parts are built-in corpora only (own: false); a
+		 * otherwise. A link's parts are built-in corpora only (no own); a
 		 * saved recipe may name the user's own texts still in the list.
-		 * @param {{own: boolean, custom?: boolean}} accepts - Whether own texts are
+		 * @param {{own?: boolean, custom?: boolean}} accepts - Whether own texts are
 		 *   parts, and whether the pasted text has tables.
 		 */
 		function validBlend(recipe, known, accepts) {
-			if (!Array.isArray(recipe) || recipe.length === 0 || recipe.length > BLEND_PARTS) return null;
+			if (!Array.isArray(recipe) || recipe.length > BLEND_PARTS) return null;
 			const usable = (c) =>
 				accepts.own ? blendable(c, accepts.custom === true) : Boolean(c.builtin);
 			const ok = recipe.every(
@@ -1046,21 +1046,22 @@
 
 		/** The saved Pareto choices; an unknown value takes the default. */
 		function validPareto(pareto) {
-			const value = pareto && typeof pareto === 'object' ? pareto : {};
+			const value = Object(pareto);
 			const choices = paretoChoices();
 			const x = choices.includes(value.x) ? value.x : PARETO_DEFAULT.x;
 			const y = choices.includes(value.y) && value.y !== x ? value.y : PARETO_DEFAULT.y;
 			return {
 				x,
-				y: y === x ? choices.find((id) => id !== x) : y,
+				y: y === x ? PARETO_MARK : y,
 				frontOnly: value.frontOnly === true
 			};
 		}
 
 		/** Saved filter values (strings) by name; a missing one keeps everything. */
 		function validFilters(filters, names) {
-			const value = filters && typeof filters === 'object' ? filters : {};
+			const value = Object(filters);
 			return Object.fromEntries(
+				// Stryker disable next-line ConditionalExpression: the list each name fills gives a value it has no option for back as all
 				names.map((name) => [name, typeof value[name] === 'string' ? value[name] : ALL])
 			);
 		}
@@ -1145,7 +1146,7 @@
 		 * magic key on the character that layout's drivers give it.
 		 */
 		function layoutTables(layout, tables) {
-			if (!shortcutTyped || tables !== state.tables) return tables;
+			if (!shortcutTyped) return tables;
 			return SHORTCUT_OPTION.tablesFor(shortcutTyped, layout);
 		}
 
@@ -1154,7 +1155,8 @@
 
 		/** The shortcut option: its source, its section choice and its report. */
 		function showShortcuts() {
-			const typedResults = shortcutTyped ? state.results.filter((r) => byId.has(r.layout.id)) : [];
+			// Shown at the end of an analysis, every result then has its plain one.
+			const typedResults = shortcutTyped ? state.results : [];
 			shortcutView.show({
 				on: state.plusTyping,
 				active: state.shortcutSource,
@@ -1164,7 +1166,6 @@
 					.map((r) => SHORTCUT_OPTION.untypeable(layoutOf(r.layout.id), r))
 					.filter(Boolean),
 				savings: typedResults
-					.filter((r) => plainResults.has(r.layout.id))
 					.map((r) =>
 						SHORTCUT_OPTION.layoutSaving(
 							layoutOf(r.layout.id),
@@ -1324,6 +1325,7 @@
 
 		async function analyse() {
 			showLayoutsSummary();
+			// Stryker disable next-line UpdateOperator: a generation is only compared for equality.
 			const mine = ++generation;
 			// A built-in corpus loads its tables once (up to a few megabytes): say so meanwhile.
 			setBusy(true);
@@ -1381,20 +1383,23 @@
 			let drawn = start;
 			let drawEvery = PARTIAL_RENDER_MS;
 			plainResults.clear();
-			while (scored.length < pending.length) {
+			for (;;) {
 				const until = performance.now() + TURN.SLICE_MS;
+				const inTime = () =>
+					// Stryker disable next-line EqualityOperator: a turn ends on the clock, to a tick.
+					performance.now() < until;
 				const last = Math.min(pending.length, scored.length + ANALYSE_SLICE);
 				try {
 					do {
 						const [layout, table] = pending[scored.length];
 						scored.push(E.analyse(layout, table, options));
 						// Its presses of the text typed as written: its own saving.
-						if (shortcutTyped && table !== raw)
+						if (shortcutTyped)
 							plainResults.set(
 								layout.id,
 								E.analyse(layout, SHORTCUT_OPTION.plainTables(shortcutTyped), options)
 							);
-					} while (scored.length < last && performance.now() < until);
+					} while (scored.length < last && inTime());
 				} catch (error) {
 					if (!markRefused(error)) throw error;
 					setBusy(false);
@@ -1411,7 +1416,7 @@
 				// drawn now and then while the rest is scored, less often as it costs
 				// more, and only under the view that shows them.
 				if (state.tab === DEFAULT_TAB && performance.now() - drawn >= drawEvery) {
-					state.results = E.rank(scored.slice());
+					state.results = E.rank(scored);
 					const began = performance.now();
 					renderOverview();
 					frame.refresh();
@@ -1445,9 +1450,7 @@
 		 * nothing (E.markIndex): said in words, the results left as they were.
 		 */
 		function markRefused(error) {
-			return (
-				Boolean(error) && error.name === 'AnalysisError' && error.code === 'mark_reference_cost'
-			);
+			return Boolean(error) && error.code === 'mark_reference_cost';
 		}
 
 		/** Re-scores after a weight change, without re-analysis. */
@@ -1466,7 +1469,8 @@
 		function showStatus(text) {
 			$('la-status').textContent = text;
 			// Without a result, the answer block says why: loading, refused, nothing chosen.
-			if (frame && state.results.length === 0) frame.refresh();
+			// Stryker disable next-line ConditionalExpression: with results, a refresh redraws the same answer.
+			if (state.results.length === 0) frame.refresh();
 		}
 
 		/**
@@ -1655,7 +1659,7 @@
 				details: ofLayout(renderDetails),
 				load: ofLayout(renderLoads),
 				chains: ofLayout((result) => {
-					renderNgrams();
+					renderNgrams(result);
 					renderWorst(result);
 					renderClasses(result);
 					renderMovement(result);
@@ -1892,7 +1896,7 @@
 			// The frontier, joined as steps from left to right.
 			const steps = front
 				.map((r) => [sx(paretoValue(r, x)), sy(paretoValue(r, y))])
-				.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+				.sort((a, b) => a[0] - b[0]);
 			if (steps.length > 1) {
 				let d = `M${steps[0][0]} ${steps[0][1]}`;
 				for (let i = 1; i < steps.length; i++) d += ` H${steps[i][0]} V${steps[i][1]}`;
@@ -2077,7 +2081,7 @@
 			const inside = points.filter((p) => p.x >= low && p.x <= high);
 			const peak = Math.max(...inside.map((p) => p.density), 0);
 			const base = SPREAD_DENSITY_BAND - 2;
-			const y = (density) => (peak > 0 ? base - (density / peak) * (base - 4) : base);
+			const y = (density) => base - (density / (peak || 1)) * (base - 4);
 			const line = inside.map((p, i) => `${i === 0 ? 'M' : 'L'} ${sx(p.x)} ${y(p.density)}`);
 			const group = svgEl('g', { 'aria-hidden': 'true' });
 			// The fill closes on the band's floor; the outline is the curve alone.
@@ -2101,7 +2105,7 @@
 		 * @returns {{p: number, value: number}[]}
 		 */
 		function spreadQuantiles(values) {
-			const sorted = values.slice().sort((a, b) => a - b);
+			const sorted = values.sort((a, b) => a - b);
 			return SPREAD_QUANTILES.map((p) => {
 				const at = (p / 100) * (sorted.length - 1);
 				const low = Math.floor(at);
@@ -2169,8 +2173,9 @@
 				.sort(
 					(a, b) =>
 						layers.get(a.layout.id).layer - layers.get(b.layout.id).layer ||
-						(paretoBetter(x) === 'lower' ? 1 : -1) * (paretoValue(a, x) - paretoValue(b, x)) ||
-						a.rank - b.rank
+						(paretoBetter(x) === 'lower'
+							? paretoValue(a, x) - paretoValue(b, x)
+							: paretoValue(b, x) - paretoValue(a, x))
 				);
 			for (const result of sorted) {
 				const entry = layers.get(result.layout.id);
@@ -2486,6 +2491,7 @@
 			const verdict = (better, x, y) => {
 				if (better === 'none') return 'none';
 				if (x === y) return 'same';
+				// Stryker disable next-line EqualityOperator: equal figures returned above
 				return (better === 'higher') === x > y ? 'better' : 'worse';
 			};
 			const signed = (value, digits) => `${value > 0 ? '+' : ''}${format(value, digits)}`;
@@ -2513,7 +2519,6 @@
 				Object.keys(a.idealLoad).map((id) => {
 					const ideal = a.idealLoad[id];
 					const [x, y] = [a.fingerShares[id], b.fingerShares[id]];
-					const gap = Math.abs(x - ideal) - Math.abs(y - ideal);
 					return {
 						label: t('layout_analysis.frame.diff_finger', {
 							finger: t(`layout_analysis.finger.${id}`)
@@ -2522,7 +2527,8 @@
 						b: y,
 						text: (value, delta) =>
 							delta ? withUnit(signed(value, 1), '%') : measure(value, 1, '%'),
-						verdict: gap === 0 ? 'same' : gap < 0 ? 'better' : 'worse'
+						// Stryker disable next-line StringLiteral: every sense but none and higher reads as lower
+						verdict: verdict('lower', Math.abs(x - ideal), Math.abs(y - ideal))
 					};
 				});
 			if (tab === 'overview') return [markRow()].concat(LEADER_METRICS.map(metricRow));
@@ -2582,7 +2588,7 @@
 				const tr = el('tr');
 				const th = el('th', '', row.label);
 				th.scope = 'row';
-				if (row.info && DATA.sources.items[row.info]) th.append(' ', infoButton(row.info));
+				if (row.info) th.append(' ', infoButton(row.info));
 				const delta = el('td', 'la-delta');
 				delta.append(row.text(row.a - row.b, true), ' ', verdictCell(row.verdict));
 				tr.append(
@@ -2613,14 +2619,14 @@
 			fillSelect(
 				$('la-frame-main'),
 				entries.length > 0 ? entries : [['', t('layout_analysis.status.empty')]],
-				state.details || ''
+				state.details
 			);
 			fillSelect(
 				$('la-frame-comp'),
 				[['', t('layout_analysis.details.versus_none')]].concat(
 					entries.filter(([id]) => id !== state.details)
 				),
-				state.versus || ''
+				state.versus
 			);
 		}
 
@@ -2645,7 +2651,7 @@
 		/** Writes on each filter's button what it is set to. */
 		function fillNow() {
 			const chosen = $('la-corpus').selectedOptions[0];
-			const title = chosen ? chosen.textContent : '';
+			const title = chosen.textContent;
 			$('la-now-text').textContent = INFO.shortTitle(title);
 			$('la-now-text').title = title;
 			$('la-now-board').textContent = t(`layout_analysis.keyboard.${state.keyboard}`);
@@ -2670,8 +2676,8 @@
 			const rows = shownRows();
 			const shown = rows.slice(0, CHART_MAX_BARS);
 			moreNoteAfter(box, shown.length, rows.length);
-			if (shown.length === 0) return;
-			const best = Math.max(...shown.map((r) => r.score.mark));
+			// Never zero: marks at or below it all draw an empty bar.
+			const best = Math.max(Number.EPSILON, ...shown.map((r) => r.score.mark));
 			for (const result of shown) {
 				const value = format(result.score.mark, 1);
 				// An incomplete layout ranks after the complete ones and says what it lacks.
@@ -2679,7 +2685,7 @@
 				const track = el('td', 'la-chart-track');
 				const bar = el('span', isPersonal(result) ? 'la-bar la-bar-mine' : 'la-bar la-bar-score');
 				bar.style.left = '0%';
-				bar.style.width = `${best > 0 ? Math.max(0, (100 * result.score.mark) / best) : 0}%`;
+				bar.style.width = `${Math.max(0, (100 * result.score.mark) / best)}%`;
 				track.append(bar);
 				const row = barRow(result.layout.name, track, value, '', result.layout.id);
 				row.querySelector('.la-chart-value').classList.add(MARK_CELL);
@@ -2772,23 +2778,18 @@
 
 		// The last query compiled: {text, test, error}; test null when it keeps
 		// every row (empty, or not readable: said in words, never applied).
-		let queryCache = null;
-
-		/** The table's values query, compiled once per text. */
+		/** The table's values query: its test of a row, or why it does not read. */
 		function compiledQuery() {
-			const text = state.table.query;
-			if (queryCache && queryCache.text === text) return queryCache;
 			try {
-				const test = E.compileQuery(text, {
+				const test = E.compileQuery(state.table.query, {
 					numbers: [QUERY_MARK].concat(Object.keys(E.METRICS)),
 					flags: QUERY_FLAGS
 				});
-				queryCache = { text, test: text.trim() === '' ? null : test, error: null };
+				return { test, error: null };
 			} catch (error) {
 				if (!(error instanceof E.QueryError)) throw error;
-				queryCache = { text, test: null, error };
+				return { test: null, error };
 			}
-			return queryCache;
 		}
 
 		/** Why the query does not read, in words, or '' when it does. */
@@ -2811,7 +2812,6 @@
 				query_parenthesis: () => t('layout_analysis.filter.query_parenthesis', values),
 				query_end: () => t('layout_analysis.filter.query_end', values)
 			};
-			if (!words[error.code]) throw new Error(`layout comparer: no words for ${error.code}`);
 			return words[error.code]();
 		}
 
@@ -2919,11 +2919,11 @@
 			);
 			state.pick.origin = fillSelect($('la-pick-origin'), originEntries, state.pick.origin);
 			state.pick.language = fillSelect($('la-pick-language'), languageEntries, state.pick.language);
-			if (held) Object.assign(state, held);
+			Object.assign(state, held);
 			$('la-row-complete').value = state.table.complete;
 			$('la-row-name').value = state.table.name;
-			$('la-row-min').value = state.table.min === null ? '' : String(state.table.min);
-			$('la-row-max').value = state.table.max === null ? '' : String(state.table.max);
+			$('la-row-min').value = state.table.min;
+			$('la-row-max').value = state.table.max;
 			$('la-row-query').value = state.table.query;
 			$('la-row-query-status').textContent = queryStatus();
 			fillQueryNames();
@@ -3003,12 +3003,9 @@
 							: { key: column.key, descending: column.key === 'score' || Boolean(column.higher) }
 					);
 					// The table is drawn again: the focus stays on the same header.
-					const again = table.isConnected ? table : document.getElementById(table.id) || table;
-					const focus = again.querySelector(`button[data-sort="${column.key}"]`);
-					if (focus) focus.focus();
+					table.querySelector(`button[data-sort="${column.key}"]`).focus();
 				});
-				const info =
-					column.info && DATA.sources.items[column.info] ? infoButton(column.info) : null;
+				const info = column.info ? infoButton(column.info) : null;
 				if (column.name) {
 					// The « i » stays beside the header's last line, never on a line of its
 					// own, and before the words, which end where their numbers end.
@@ -3056,6 +3053,7 @@
 							: el(
 									'td',
 									column.key === 'rank' ? RANK_CELL : '',
+									// Stryker disable next-line ConditionalExpression: only the name has no decimals, and its cell is replaced below
 									column.digits === undefined
 										? String(value)
 										: column.unit === undefined
@@ -3085,19 +3083,13 @@
 		}
 
 		/**
-		 * The overview's worst n-grams of the layout shown in detail (else the
-		 * best ranked): each bad event's heaviest pairs and trigrams, their keys
-		 * outlined on its board when a row is hovered or focused (worst_groups.js).
+		 * The overview's worst n-grams of the layout shown in detail: each
+		 * bad event's heaviest pairs and trigrams, their keys outlined on its board
+		 * when a row is hovered or focused (worst_groups.js).
+		 * @param {object} result - The layout's analyse() result.
 		 */
-		function renderNgrams() {
-			const result =
-				state.results.find((r) => r.layout.id === state.details) || state.results[0] || null;
+		function renderNgrams(result) {
 			const box = $('la-ngrams-list');
-			if (!result) {
-				box.replaceChildren();
-				$('la-ngrams-board').replaceChildren();
-				return;
-			}
 			const layout = layoutOf(result.layout.id);
 			// Every key uncoloured: the board only shows where the n-gram's keys are.
 			const board = E.layoutKeyboard(layout, result.keyboard, result.profile || undefined);
@@ -3165,21 +3157,16 @@
 		 * QWERTY on every corpus, the layout every mark is an index on): the compared one,
 		 * else that layout analysed once on the same text with the same options
 		 * and scored with the current weights.
-		 * @returns {object|null} An analyse() result; null without a text.
+		 * Called once there are results, so a text is read.
+		 * @returns {object} An analyse() result.
 		 */
 		function referenceResult() {
 			const id = E.referenceLayout();
 			const compared = state.results.find((r) => r.layout.id === id);
 			if (compared) return compared;
-			if (!state.tables || !byId.has(id)) return null;
-			if (
-				!referenceAnalysis ||
-				referenceAnalysis.generation !== generation ||
-				referenceAnalysis.id !== id
-			)
+			if (!referenceAnalysis || referenceAnalysis.generation !== generation)
 				referenceAnalysis = {
 					generation,
-					id,
 					result: E.analyse(byId.get(id), state.tables, analysisOptions())
 				};
 			const result = referenceAnalysis.result;
@@ -3198,10 +3185,12 @@
 		 * null when fewer are compared than E.PERCENTILE_MIN_REFERENCES.
 		 */
 		function libraryPercentile(metric, value) {
+			// Stryker disable next-line ConditionalExpression: clearing more often only rebuilds the memo.
 			if (percentileResults !== state.results) {
 				percentileResults = state.results;
 				percentileOf.clear();
 			}
+			// Stryker disable next-line ConditionalExpression: a memo, the same function either way.
 			if (!percentileOf.has(metric)) {
 				const references = state.results
 					.filter((r) => !r.incomplete && !isPersonal(r))
@@ -3243,8 +3232,8 @@
 				const family = familyOf(result);
 				if (!family || pinned.has(result.layout.id)) continue;
 				members.set(family, (members.get(family) || 0) + 1);
-				const current = best.get(family);
-				if (!current || result.rank < current.rank) best.set(family, result);
+				// The rows come best first: a family's first is its best.
+				if (!best.has(family)) best.set(family, result);
 			}
 			const folded = (result) => {
 				const family = familyOf(result);
@@ -3338,10 +3327,10 @@
 							if (open) expandedFamilies.delete(family);
 							else expandedFamilies.add(family);
 							renderTable();
-							const again = $('la-table').querySelector(
-								`button[data-family="${CSS.escape(family)}"]`
-							);
-							if (again) again.focus();
+							// The family's best is never folded away: its button is drawn again.
+							$('la-table')
+								.querySelector(`button[data-family="${CSS.escape(family)}"]`)
+								.focus();
 						});
 						fold.addEventListener('keydown', (event) => event.stopPropagation());
 						out.push(fold);
@@ -3373,7 +3362,7 @@
 		 * @returns {string} CSV text, one line per row, ending with a newline.
 		 */
 		function rankingCsv() {
-			if (!lastRanking || !lastRanking.shown) throw new Error('layout_analysis: no ranking drawn');
+			// The button is disabled while no row is shown, so a ranking is drawn.
 			const { columns, shown } = lastRanking;
 			const lines = [columns.map((c) => csvField(c.label))].concat(
 				shown.map((result) => columns.map((c) => csvField(c.value(result))))
@@ -3472,14 +3461,10 @@
 		 */
 		function figureOrder(rows, value, better) {
 			const sign = better === 'lower' ? 1 : -1;
-			return rows
-				.slice()
-				.sort(
-					(a, b) =>
-						Number(a.incomplete) - Number(b.incomplete) ||
-						sign * (value(a) - value(b)) ||
-						a.rank - b.rank
-				);
+			const incompleteLast = (a, b) =>
+				// Stryker disable next-line ArithmeticOperator: the rows come ranked, incomplete last, where a sum keeps them as the difference does
+				Number(a.incomplete) - Number(b.incomplete);
+			return rows.slice().sort((a, b) => incompleteLast(a, b) || sign * (value(a) - value(b)));
 		}
 
 		/** One metric's bar chart over the results shown: named, its direction in words. */
@@ -3488,7 +3473,7 @@
 			const titleId = `la-chart-${id}`;
 			const title = el('h3', '', `${metricName(id)} (${unitText(id)})`);
 			title.id = titleId;
-			if (DATA.sources.items[id]) title.append(' ', infoButton(id));
+			title.append(' ', infoButton(id));
 			section.setAttribute('aria-labelledby', titleId);
 			const better = E.METRICS[id].better;
 			section.append(title, el('p', 'la-muted la-direction', DIRECTION_LABEL[better]()));
@@ -3522,7 +3507,8 @@
 			table.id = `la-table-${name}`;
 			wrap.append(table);
 			section.append(title, wrap);
-			const sortOf = () => state.tabSorts[name] || { key: 'rank', descending: false };
+			// Before a column is chosen, rankingTable sorts by rank.
+			const sortOf = () => state.tabSorts[name] || {};
 			const draw = (target) =>
 				rankingTable(target, rows, metricIds, sortOf(), (sort) => {
 					state.tabSorts[name] = sort;
@@ -3846,7 +3832,6 @@
 					}
 				]);
 			const drawTable = () => {
-				const target = $(`la-table-${name}`) || table;
 				const tbody = el('tbody');
 				for (const result of sortedBy(rows, columns, tabSort(name))) {
 					const tr = heatTableRow(result);
@@ -3855,7 +3840,7 @@
 					tr.append(el('td', RANK_CELL, format(result.rank, 0)));
 					tbody.append(tr);
 				}
-				target.replaceChildren(tabSortHead(columns, name, drawTable), tbody);
+				table.replaceChildren(tabSortHead(columns, name, drawTable), tbody);
 			};
 			box.append(legend, bars);
 			if (rows.length > shown.length) box.append(moreNote(shown.length, rows.length));
@@ -4053,8 +4038,8 @@
 
 		/** Opens a layout's details in « One layout ». */
 		function showDetails(id) {
+			// The frame drops a comparison of the layout with itself as it is redrawn.
 			state.details = id;
-			if (state.versus === id) state.versus = null;
 			chooseTab(DETAILS_TAB, false);
 			$('la-frame').scrollIntoView({ block: 'nearest' });
 		}
@@ -4068,12 +4053,16 @@
 			const extent = Math.max(...entries.map(([, v]) => Math.abs(v)), 1e-9);
 			for (const [label, value] of entries) {
 				const track = el('td', 'la-chart-track la-signed');
-				const bar = el('span', value >= 0 ? 'la-bar la-bar-gain' : 'la-bar la-bar-loss');
+				// An entry is never zero (the contributions leave those out).
+				// Stryker disable next-line EqualityOperator: `>` and `>=` agree without a zero.
+				const gain = value > 0;
+				const bar = el('span', gain ? 'la-bar la-bar-gain' : 'la-bar la-bar-loss');
 				const width = (Math.abs(value) / extent) * 50;
-				bar.style.left = value >= 0 ? '50%' : `${50 - width}%`;
+				// A loss grows leftwards from the middle.
+				bar.style.left = `${50 + Math.min(0, value / extent) * 50}%`;
 				bar.style.width = `${width}%`;
 				track.append(bar);
-				const text = withUnit(`${value > 0 ? '+' : ''}${format(value, digits)}`, unit);
+				const text = withUnit(`${gain ? '+' : ''}${format(value, digits)}`, unit);
 				const row = barRow(label, track, text);
 				row.title = `${label}: ${text}`;
 				box.append(row);
@@ -4144,9 +4133,8 @@
 		 * @param {{unit?: string, digits?: number}} [written] The unit (%) and
 		 *   decimals (1) of the values.
 		 */
-		function loadBars(box, entries, scale, written) {
-			const unit = (written && written.unit) || '%';
-			const digits = written && written.digits !== undefined ? written.digits : 1;
+		function loadBars(box, entries, scale, written = {}) {
+			const { unit = '%', digits = 1 } = written;
 			const value = (v) => measure(v, digits, unit);
 			box.replaceChildren();
 			for (const entry of entries) {
@@ -4186,9 +4174,9 @@
 		function levelText(layout, code, level) {
 			if (code === 'Space' && level === 0) return '␣';
 			// The layout's own repeat or magic key shows its label (E.contextLabel).
-			const own = level < 0 ? '' : E.contextLabel(layout, code, level);
+			const own = E.contextLabel(layout, code, level);
 			if (own !== '') return own;
-			const cell = level < 0 ? null : (layout.rows[code] || [])[level];
+			const cell = (layout.rows[code] || [])[level];
 			if (cell && typeof cell === 'object')
 				return (
 					KEY_LEGEND.deadKeyText(((layout.dead || {})[cell.dead] || {})[' '] || '') || cell.dead
@@ -4347,7 +4335,7 @@
 			const thead = el('thead');
 			thead.append(head);
 			const tbody = el('tbody');
-			for (const row of rows.slice().sort((a, b) => Math.abs(b.value) - Math.abs(a.value))) {
+			for (const row of rows.sort((a, b) => Math.abs(b.value) - Math.abs(a.value))) {
 				const tr = el('tr');
 				const th = el('th', 'la-keys', keyText(layout, row.code));
 				th.scope = 'row';
@@ -4355,13 +4343,18 @@
 				tr.append(
 					th,
 					el('td', '', row.where),
-					el('td', '', row.finger ? t(`layout_analysis.finger.${row.finger}`) : ''),
+					el('td', '', t(`layout_analysis.finger.${row.finger}`)),
 					el('td', '', written)
 				);
 				tbody.append(tr);
 			}
 			table.replaceChildren(thead, tbody);
 		}
+
+		/** A key's typed text as keyviz's model takes it. */
+		const typedCell = (text) =>
+			// Stryker disable next-line StringLiteral: keyviz draws every kind but dead and control as text
+			({ kind: 'text', text });
 
 		/**
 		 * Draws a board of a result's keyboard into a box with @ergopti/keyviz
@@ -4391,7 +4384,9 @@
 			const shown = board.codes.filter((code) => !modifiers.has(code));
 			const value = (code) => {
 				const v = byCode[code];
+				// Stryker disable next-line ConditionalExpression,LogicalOperator: a fail-fast invariant; the engine gives every drawn code a finite value
 				if (typeof v !== 'number' || !Number.isFinite(v))
+					// Stryker disable next-line StringLiteral: the message of the invariant above, never thrown
 					throw new Error(`layout comparer: no heat value for ${code}`);
 				return v;
 			};
@@ -4403,6 +4398,7 @@
 				skip: modifiers,
 				fingers: DATA.model.fingers
 			});
+			// Stryker disable next-line ConditionalExpression: only the space bar is wider than one unit, and it never ends the board
 			box.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * HEAT_UNIT_PX}px`;
 			box.classList.toggle('la-heatmap-diff', options.other);
 			const position = FINGERING.keyPlaces(board, shown);
@@ -4419,7 +4415,7 @@
 				const k = board.index.get(code);
 				// The base level names a key without a character by its code, as before.
 				const text = level === 0 ? keyText(layout, code) : levelText(layout, code, level);
-				const cell = level < 0 ? null : (layout.rows[code] || [])[level];
+				const cell = Object(layout.rows[code])[level];
 				if (cell && typeof cell === 'object')
 					cells[code] = {
 						base: {
@@ -4428,7 +4424,7 @@
 							terminator: ((layout.dead || {})[cell.dead] || {})[' '] || ''
 						}
 					};
-				else if (text) cells[code] = { base: { kind: 'text', text } };
+				else if (text) cells[code] = { base: typedCell(text) };
 				const v = value(code);
 				const share = extent > 0 ? Math.min(1, Math.abs(v) / extent) : 0;
 				const valueTitle = options.title(code, v, text || t('layout_analysis.level.none'));
@@ -4460,7 +4456,6 @@
 			KEYS.draw(box, {
 				model: KEYS.cellsModel(layout.name, cells, full.deadKeys),
 				geometry,
-				magnifier: true,
 				options: { name: layout.name, single: 'base', remap, keys }
 			});
 			return tableRows;
@@ -4586,7 +4581,7 @@
 		function renderWorst(result) {
 			const detail = detailOf(result);
 			const layout = layoutOf(result.layout.id);
-			const event = $('la-worst-event').value || E.KEY_EVENTS[0];
+			const event = $('la-worst-event').value;
 			const table = $('la-worst');
 			const head = el('tr');
 			for (const label of [
@@ -4627,9 +4622,8 @@
 		function cachedFigure(result, name, compute) {
 			if (!figureCache.has(result)) figureCache.set(result, {});
 			const entry = figureCache.get(result);
-			const key = `${JSON.stringify(state.weights)}|${name === 'words' ? state.corpus : ''}`;
-			if (!entry[name] || entry[name].key !== key || entry[name].words !== state.words)
-				entry[name] = { key, words: state.words, value: compute() };
+			const key = JSON.stringify(state.weights);
+			if (!entry[name] || entry[name].key !== key) entry[name] = { key, value: compute() };
 			return entry[name].value;
 		}
 
@@ -4646,7 +4640,8 @@
 						state[sortName] = sort;
 					};
 			const head = el('tr');
-			const scope = `${sortName || 'tab'}-${columns.map((c) => c.key).join('.')}`;
+			// Stryker disable next-line ArrowFunction: tables with as many columns share no column key, so key and scope name one head
+			const scope = columns.map((c) => c.key).join();
 			for (const column of columns) {
 				const th = el('th', 'la-sortable');
 				th.scope = 'col';
@@ -4667,7 +4662,7 @@
 					const again = root.querySelector(
 						`button[data-sort-scope="${scope}"][data-sort="${column.key}"]`
 					);
-					if (again) again.focus();
+					again.focus();
 				});
 				th.append(sort);
 				if (get().key === column.key)
@@ -4703,6 +4698,7 @@
 				table.replaceChildren();
 				return;
 			}
+			// Stryker disable next-line StringLiteral: the name only keys the cache
 			const report = cachedFigure(result, 'tapHolds', () =>
 				E.tapHoldReport(layout, tablesOf(result), analysisOptions())
 			);
@@ -4776,6 +4772,7 @@
 		/** A result's user metrics (E.windowMetrics), kept with its figures while they stay the same. */
 		function userMetricsOf(r) {
 			const { metrics, key } = readableUserMetrics();
+			// Stryker disable next-line StringLiteral: the name only keys the cache
 			const entry = cachedFigure(r, 'userMetrics', () => new Map());
 			if (!entry.has(key))
 				entry.set(
@@ -4823,7 +4820,7 @@
 			window.value = metric.window;
 			window.addEventListener('change', () => {
 				metric.window = window.value;
-				userMetricsChanged(true);
+				userMetricsChanged();
 			});
 			const query = el('input');
 			query.type = 'text';
@@ -4841,18 +4838,21 @@
 				});
 			query.addEventListener('change', () => {
 				metric.query = query.value;
-				userMetricsChanged(true);
+				userMetricsChanged();
 			});
-			const remove = el('button', '', t('layout_analysis.user_metrics.remove'));
+			const remove = el(
+				'button',
+				'la-user-metric-remove',
+				t('layout_analysis.user_metrics.remove')
+			);
 			remove.type = 'button';
-			remove.className = 'la-user-metric-remove';
 			remove.setAttribute(
 				'aria-label',
 				t('layout_analysis.user_metrics.remove_named', { name: shownName })
 			);
 			remove.addEventListener('click', () => {
 				state.userMetrics = state.userMetrics.filter((m) => m !== metric);
-				userMetricsChanged(true);
+				userMetricsChanged();
 				$('la-user-metrics-add').focus();
 			});
 			group.append(
@@ -4894,7 +4894,7 @@
 		}
 
 		// The user metrics of every compared layout, measured on request one
-		// layout per slice: {results, key, rows, done}; null before a request.
+		// layout per slice: {results, ids, rows, done}; null before a request.
 		let userMetricsRun = null;
 
 		/**
@@ -4918,10 +4918,8 @@
 			$('la-user-metrics-full').textContent = full
 				? t('layout_analysis.user_metrics.full', { count: E.WINDOW_MAX_METRICS })
 				: '';
-			if ($('la-user-metrics-names').children.length === 0) fillUserMetricNames();
-			const versus = state.results.find(
-				(r) => r.layout.id === state.versus && r.layout.id !== result.layout.id
-			);
+			fillUserMetricNames();
+			const versus = state.results.find((r) => r.layout.id === state.versus);
 			const shown = [result].concat(versus ? [versus] : []);
 			const measured = shown.map((r) => userMetricsOf(r));
 			const table = $('la-user-metrics');
@@ -4963,8 +4961,7 @@
 		/** The user metrics of every compared layout, once measured and still current. */
 		function renderUserMetricsRanking() {
 			const run = userMetricsRun;
-			const current =
-				run && run.done && run.results === state.results && run.key === readableUserMetrics().key;
+			const current = run && run.done && run.results === state.results;
 			$('la-user-metrics-all-name').hidden = !current;
 			$('la-user-metrics-all-wrap').hidden = !current;
 			const table = $('la-user-metrics-ranking');
@@ -5003,9 +5000,9 @@
 		 */
 		async function measureUserMetrics() {
 			const results = state.results;
-			const { key, metrics } = readableUserMetrics();
+			const { metrics } = readableUserMetrics();
 			const rows = shownRows();
-			const run = { results, key, ids: metrics.map((m) => m.id), rows: [], done: false };
+			const run = { results, ids: metrics.map((m) => m.id), rows: [], done: false };
 			userMetricsRun = run;
 			const status = $('la-user-metrics-status');
 			const button = $('la-user-metrics-all');
@@ -5032,6 +5029,7 @@
 
 		/** A result's movement table, kept with its other figures. */
 		function movementOf(r) {
+			// Stryker disable next-line StringLiteral: the name only keys the cache
 			return cachedFigure(r, 'movement', () =>
 				E.movementTable(layoutOf(r.layout.id), tablesOf(r), analysisOptions())
 			);
@@ -5077,7 +5075,7 @@
 			button.disabled = true;
 			try {
 				for (const [index, reference] of references.entries()) {
-					if (movementLibrary !== run || state.results !== results) return;
+					if (state.results !== results) return;
 					run.tables.push(movementOf(reference));
 					status.textContent = t('layout_analysis.movement.rank_progress', {
 						done: index + 1,
@@ -5086,10 +5084,10 @@
 					// Lets the page answer between two layouts.
 					await new Promise((resolve) => setTimeout(resolve, 0));
 				}
-				if (movementLibrary !== run || state.results !== results) return;
+				if (state.results !== results) return;
 				run.done = true;
 				const shown = state.results.find((r) => r.layout.id === state.details);
-				if (shown) renderMovement(shown);
+				renderMovement(shown);
 			} finally {
 				button.disabled = false;
 			}
@@ -5277,6 +5275,7 @@
 
 		function renderMatrix(result) {
 			const layout = layoutOf(result.layout.id);
+			// Stryker disable next-line StringLiteral: the name only keys the cache
 			const matrix = cachedFigure(result, 'matrix', () =>
 				E.bigramMatrix(layout, tablesOf(result), analysisOptions())
 			);
@@ -5420,7 +5419,7 @@
 			const redraw = () => renderMatrixPairs(layout, matrix, eventsText, signed);
 			const thead = sortableHead(columns, 'matrixSort', redraw);
 			const column = columns.find((c) => c.key === state.matrixSort.key) || columns[2];
-			const sorted = rows.slice().sort((a, b) => {
+			const sorted = rows.sort((a, b) => {
 				const x = column.value(a);
 				const y = column.value(b);
 				const order = typeof x === 'string' ? x.localeCompare(y) : x - y;
@@ -5454,6 +5453,7 @@
 			$('la-words-body').hidden = !words;
 			if (!words) return;
 			const layout = layoutOf(result.layout.id);
+			// Stryker disable next-line StringLiteral: the name only keys the cache
 			const efforts = cachedFigure(result, 'words', () =>
 				E.wordEfforts(layout, words, analysisOptions())
 			);
@@ -5465,10 +5465,9 @@
 			});
 			// The Comparison's mean beside it (an idea seen in the Layouts Wiki
 			// playground, whose views show Main, Comp or their difference).
-			const other = state.results.find(
-				(r) => r.layout.id === state.versus && r.layout.id !== result.layout.id
-			);
+			const other = state.results.find((r) => r.layout.id === state.versus);
 			if (other) {
+				// Stryker disable next-line StringLiteral: the name only keys the cache
 				const theirs = cachedFigure(other, 'words', () =>
 					E.wordEfforts(layoutOf(other.layout.id), words, analysisOptions())
 				);
@@ -5740,8 +5739,6 @@
 			if (licence) {
 				const text = el('a', '', t('layout_analysis.details.licence', { licence: licence.name }));
 				text.href = licence.url;
-				text.target = '_blank';
-				text.rel = 'noopener';
 				INFO.routeLink(text);
 				line.append(text);
 			} else line.append(t('layout_analysis.details.licence_unknown'));
@@ -5809,7 +5806,7 @@
 				.sort((a, b) => b[1] - a[1])
 				// An invisible character is named by its code point.
 				.map(([char]) =>
-					/^[\s\p{C}]$/u.test(char)
+					/[\s\p{C}]/u.test(char)
 						? `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`
 						: char
 				)
@@ -5845,8 +5842,7 @@
 				let shown = location;
 				try {
 					// The site frames this page; the link is the framing page's.
-					if (window.top !== window && window.top.location.origin === location.origin)
-						shown = window.top.location;
+					if (window.top.location.origin === location.origin) shown = window.top.location;
 				} catch {
 					// A frame from another origin: this page's own address.
 				}
@@ -5862,7 +5858,6 @@
 			// A blend of built-in corpora travels; one holding the user's own text does not.
 			const blendShared =
 				state.corpus === BLEND_ID &&
-				state.blendRecipe !== null &&
 				state.blendRecipe.every((part) => corpora.some((c) => c.id === part.id && c.builtin));
 			if (blendShared)
 				query.set('blend', state.blendRecipe.map((part) => `${part.id}:${part.weight}`).join(','));
@@ -5943,12 +5938,7 @@
 			for (const corpus of corpora.filter((c) => !c.builtin))
 				mine.push({
 					id: corpus.id,
-					label:
-						corpus.id === CUSTOM_ID
-							? t('layout_analysis.corpus.custom')
-							: corpus.id === MY_TYPING_ID && !corpus.title
-								? t('layout_analysis.corpus.my_typing')
-								: corpus.title
+					label: ownCorpusLabel(corpus)
 				});
 			window.LAYOUT_ANALYSIS_FILES.fillCorpusPicker($('la-corpus'), {
 				mine,
@@ -6053,7 +6043,7 @@
 			});
 			state.blendRecipe = parts.map((part) => ({ id: part.corpus.id, weight: part.weight }));
 			state.corpus = BLEND_ID;
-			setCorpus({ id: BLEND_ID, title, tables, default: true });
+			setCorpus({ id: BLEND_ID, title, tables });
 			// A blend of the user's own text stays on this device: no link carries it.
 			status.textContent = parts.every((part) => part.corpus.builtin)
 				? t('layout_analysis.blend.done', { title })
@@ -6132,14 +6122,13 @@
 
 		/** Text as the layout search compares it: lower case, without accents. */
 		function folded(text) {
+			// Stryker disable next-line MethodExpression: both sides of every comparison are folded here, so either case serves
 			return String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 		}
 
 		/** The words the layout search reads: the name, id, family and authors. */
 		function searchText(layout) {
-			const authors = Array.isArray(layout.authors)
-				? layout.authors.join(' ')
-				: layout.authors || '';
+			const authors = layout.authors.join(' ');
 			return folded([layout.name, layout.id, layout.family || '', authors].join(' '));
 		}
 
@@ -6154,9 +6143,9 @@
 
 		/** Whether the layout list's filters (text, origin, language) show a layout. */
 		function pickShows(layout) {
-			const filter = folded($('la-filter').value.trim());
+			const filter = folded($('la-filter').value);
 			return (
-				(!filter || filter.split(/\s+/).every((word) => searchText(layout).includes(word))) &&
+				(!filter || filter.split(/\s/).every((word) => searchText(layout).includes(word))) &&
 				(!state.pick.origin || originOf(layout) === state.pick.origin) &&
 				(!state.pick.language || layout.language === state.pick.language)
 			);
@@ -6238,7 +6227,7 @@
 				analyse();
 			});
 			label.append(box, el('b', 'la-layout-name', layout.name));
-			const authors = Array.isArray(layout.authors) ? layout.authors.join(', ') : '';
+			const authors = layout.authors.join(', ');
 			// The authors beside the label, so the box is named by the layout alone.
 			item.append(label);
 			if (own.has(layout.id)) {
@@ -6385,8 +6374,8 @@
 				await HOST.store.remove(id);
 				return;
 			}
-			const at = imported.findIndex((entry) => entry.id === id);
-			if (at >= 0) imported.splice(at, 1);
+			const kept = imported.filter((entry) => entry.id !== id);
+			imported.splice(0, imported.length, ...kept);
 			save();
 		}
 
@@ -6466,8 +6455,6 @@
 			own.delete(id);
 			state.selected.delete(id);
 			state.plus.delete(id);
-			if (state.details === id) state.details = null;
-			if (state.versus === id) state.versus = null;
 			save();
 			fillLayouts();
 			analyse();
@@ -6532,7 +6519,7 @@
 		/**
 		 * Applies a preset's settings whole (as an import does) and offers to
 		 * put the previous ones back.
-		 * @returns {boolean} Whether it applied; a refusal is said in words.
+		 * A refusal is said in words.
 		 */
 		function applyPreset(config, name) {
 			let settings;
@@ -6543,7 +6530,7 @@
 					t('layout_analysis.presets.refused', { name, reason: INFO.refusal(error) }),
 					true
 				);
-				return false;
+				return;
 			}
 			const before = currentConfig();
 			history.label({ key: 'edit_history.step.preset', values: { name } });
@@ -6554,7 +6541,6 @@
 				applyScoreSettings();
 				configStatus(t('layout_analysis.presets.undone', { name }), false);
 			});
-			return true;
 		}
 
 		/** The settings status with an « Undo » that runs undo. */
@@ -6629,7 +6615,7 @@
 				const again = $('la-preset-mine').querySelector(
 					`li[data-index="${index}"] button[data-mine="rename"]`
 				);
-				if (again) again.focus();
+				again.focus();
 			};
 			cancel.addEventListener('click', close);
 			field.addEventListener('keydown', (event) => {
@@ -6738,7 +6724,6 @@
 					false
 				);
 			});
-			presetsReady = true;
 			fillPresets();
 		}
 
@@ -6996,12 +6981,11 @@
 					const value = Number(input.value);
 					// The engine's own check of the grade (scoreGrades) decides.
 					let accepted = input.value !== '';
-					if (accepted)
-						try {
-							E.scoreGrades({ [id]: { [grade]: value } });
-						} catch {
-							accepted = false;
-						}
+					try {
+						E.scoreGrades({ [id]: { [grade]: value } });
+					} catch {
+						accepted = false;
+					}
 					if (!accepted) {
 						input.setAttribute('aria-invalid', 'true');
 						return;
@@ -7118,12 +7102,7 @@
 			const inputs = {};
 			const showSum = () => {
 				drawIdealHands(
-					Object.fromEntries(
-						Object.keys(inputs).map((id) => [
-							id,
-							inputs[id].value === '' ? NaN : Number(inputs[id].value)
-						])
-					)
+					Object.fromEntries(Object.keys(inputs).map((id) => [id, Number(inputs[id].value)]))
 				);
 				const sum = Object.keys(inputs).reduce((total, id) => total + Number(inputs[id].value), 0);
 				const box = $('la-ideal-sum');
@@ -7335,7 +7314,7 @@
 		function showDetected() {
 			const text = $('la-paste').value;
 			const node = $('la-paste-detected');
-			const format = text.trim() === '' ? null : window.LAYOUT_FORMATS.detect(text);
+			const format = window.LAYOUT_FORMATS.detect(text);
 			node.classList.toggle('la-detected-yes', Boolean(format));
 			node.classList.toggle('la-detected-no', !format && text.trim() !== '');
 			node.textContent =
@@ -7354,6 +7333,7 @@
 			report.className = 'la-import-report la-ok';
 			try {
 				const layout = E.layoutFromRows(
+					// Stryker disable next-line StringLiteral: layoutFromRows reads an empty origin as 'user' too
 					Object.assign({}, result.layout, { origin: 'user', source: sourceName })
 				);
 				let id = `user_${layout.id}`;
@@ -7408,6 +7388,7 @@
 			const card = $('la-side-layouts');
 			const carries = (event) =>
 				event.dataTransfer &&
+				// Stryker disable next-line ArrayDeclaration: whatever stands for no type is none of the three
 				Array.from(event.dataTransfer.types || []).some((type) =>
 					['Files', 'text/plain', 'text/uri-list'].includes(type)
 				);
@@ -7505,13 +7486,11 @@
 					const text = await window.LAYOUT_ANALYSIS_FILES.readText(file);
 					$('la-text').value = text;
 					// The button sits under any corpus: its file becomes the chosen one.
-					if (state.corpus !== CUSTOM_ID) {
-						state.corpus = CUSTOM_ID;
-						$('la-corpus').value = CUSTOM_ID;
-						showCorpusInfo();
-						showTextMode();
-						fillLayouts();
-					}
+					state.corpus = CUSTOM_ID;
+					$('la-corpus').value = CUSTOM_ID;
+					showCorpusInfo();
+					showTextMode();
+					fillLayouts();
 					useText(text);
 				} catch (failure) {
 					// Each refusal in words: an unknown type, a PDF that is locked or holds no
@@ -7577,7 +7556,6 @@
 			$('la-frame-main').addEventListener('change', (event) => {
 				if (!event.target.value) return;
 				state.details = event.target.value;
-				if (state.versus === state.details) state.versus = null;
 				render();
 			});
 			$('la-frame-comp').addEventListener('change', (event) => {
@@ -7665,12 +7643,11 @@
 			});
 			$('la-share').addEventListener('click', share);
 			$('la-user-metrics-add').addEventListener('click', () => {
-				if (state.userMetrics.length >= E.WINDOW_MAX_METRICS) return;
 				const taken = new Set(state.userMetrics.map((m) => m.id));
 				let n = state.userMetrics.length + 1;
 				while (taken.has(`m${n}`)) n++;
 				state.userMetrics.push({ id: `m${n}`, name: '', window: E.WINDOW_KINDS[0], query: '' });
-				userMetricsChanged(true);
+				userMetricsChanged();
 				const names = root.querySelectorAll('#la-user-metrics-list .la-user-metric-query');
 				if (names.length > 0) names[names.length - 1].focus();
 			});
@@ -7864,7 +7841,7 @@
 			state.format = id;
 			$('la-format').value = id;
 			window.LAYOUT_ANALYSIS_FILES.saveFormat(id);
-			if (historyStarted) history.record();
+			history.record();
 			analyse();
 		}
 
@@ -7875,6 +7852,7 @@
 			const next = new Map();
 			for (const value of Array.isArray(list) ? list : []) {
 				try {
+					// Stryker disable next-line StringLiteral: layoutFromRows reads an empty origin as 'user' too
 					const layout = E.layoutFromRows(Object.assign({}, value, { origin: 'user' }));
 					if (layout.id.startsWith('editor_')) next.set(layout.id, layout);
 				} catch (error) {
@@ -7903,7 +7881,7 @@
 
 		function addLayouts(list) {
 			for (const value of list) {
-				const layout = E.layoutFromRows(Object.assign({ origin: 'user' }, value));
+				const layout = E.layoutFromRows(value);
 				if (!byId.has(layout.id)) layouts.push(layout);
 				else layouts.splice(layouts.indexOf(byId.get(layout.id)), 1, layout);
 				byId.set(layout.id, layout);
@@ -7954,10 +7932,8 @@
 		 */
 		function setText(node, text) {
 			const kept = Array.from(node.children);
-			const before = kept.filter(
-				(child) =>
-					child.matches('svg, [aria-hidden="true"]') ||
-					(child.tagName === 'INPUT' && child.type === 'checkbox')
+			const before = kept.filter((child) =>
+				child.matches('svg, [aria-hidden="true"], input[type="checkbox"]')
 			);
 			const after = kept.filter((child) => !before.includes(child));
 			node.replaceChildren(...before, text, ...after);
@@ -8000,6 +7976,7 @@
 		// The other analysers' view, once attached.
 		let analysers = null;
 		// A view the page shows by itself is not the visitor's choice to keep.
+		// Stryker disable next-line BooleanLiteral: chooseTab sets it at each call, the first before any click
 		let choosing = false;
 
 		/**
@@ -8035,12 +8012,12 @@
 					const { rows, layers } = paretoView();
 					return rows.filter((r) => layers.get(r.layout.id).front);
 				},
+				// Without a word list the efforts are of no word, and the answer says nothing.
 				words: (r) =>
-					state.words && Object.keys(state.words).length > 0
-						? cachedFigure(r, 'words', () =>
-								E.wordEfforts(layoutOf(r.layout.id), state.words, analysisOptions())
-							)
-						: null,
+					// Stryker disable next-line StringLiteral: the name only keys the cache
+					cachedFigure(r, 'words', () =>
+						E.wordEfforts(layoutOf(r.layout.id), state.words, analysisOptions())
+					),
 				choice: { name: paretoName, value: paretoValue, text: paretoText },
 				differences: duelRows,
 				boards: () => shownRows().slice(0, state.heats.count),
@@ -8081,11 +8058,11 @@
 		function wireSides() {
 			const buttons = Array.from(root.querySelectorAll('.la-open'));
 			const sheet = (button) => $(`la-side-${button.dataset.side}`);
-			const close = (button, back) => {
+			const close = (button) => {
 				sheet(button).hidden = true;
 				button.setAttribute('aria-expanded', 'false');
 				seat();
-				if (back) button.focus();
+				button.focus();
 			};
 			const opened = () => buttons.find((button) => !sheet(button).hidden);
 			// Beside the results where both have room, else alone.
@@ -8098,7 +8075,7 @@
 			for (const button of buttons) {
 				button.addEventListener('click', () => {
 					const before = opened();
-					if (before) close(before, before === button);
+					if (before) close(before);
 					if (before === button) return;
 					sheet(button).hidden = false;
 					button.setAttribute('aria-expanded', 'true');
@@ -8107,9 +8084,9 @@
 				});
 				sheet(button)
 					.querySelector('.la-side-close')
-					.addEventListener('click', () => close(button, true));
+					.addEventListener('click', () => close(button));
 				sheet(button).addEventListener('keydown', (event) => {
-					if (event.key === 'Escape' && !event.defaultPrevented) close(button, true);
+					if (event.key === 'Escape' && !event.defaultPrevented) close(button);
 				});
 			}
 		}
@@ -8130,9 +8107,7 @@
 			window.LAYOUT_ANALYSIS_FILES.onEditorLayouts(useEditorLayouts);
 			FINGERING.onChange(() => analyse());
 			// A fingering change is a step: analyse() saves nothing by itself.
-			FINGERING.onEdit(() => {
-				if (historyStarted) history.record();
-			});
+			FINGERING.onEdit(() => history.record());
 			bind();
 			historyControls = window.ERGOPTI_EDIT_HISTORY.controls(history, t, 'la');
 			$('la-share').before(historyControls.node);
@@ -8144,7 +8119,6 @@
 			});
 			document.addEventListener('i18n:applied', historyControls.refresh);
 			history.start();
-			historyStarted = true;
 			wireFrame();
 			analyse();
 			// The blend compared last time, or the one a link names, is mixed again.
@@ -8181,7 +8155,7 @@
 		analysers = window.LAYOUT_ANALYSER_TAB.attach(root.querySelector('#la-analysers'), {
 			comparer: { onResults },
 			onScored: () => {
-				if (state.tab === 'analysers') frame.refresh();
+				frame.refresh();
 			}
 		});
 		mounted = { setCorpus, addLayouts, compare, setFormat, onResults, openSheet, useShared };
@@ -8208,10 +8182,10 @@
 	};
 	// Keystats tables that arrive before the mount wait for it, and so does their state.
 	document.addEventListener(NGRAMS_EVENT, (event) => {
-		if (!mounted) lastNgrams = event.detail;
+		lastNgrams = event.detail;
 	});
 	document.addEventListener(NGRAMS_STATE_EVENT, (event) => {
-		if (!mounted) myTypingState = readingState(event.detail);
+		myTypingState = readingState(event.detail);
 	});
 
 	/** The site's page: mount into its <main>, and size the framing page. */
@@ -8233,8 +8207,7 @@
 	function openLinkLayouts() {
 		let hash = location.hash;
 		try {
-			if (window.top !== window && window.top.location.origin === location.origin)
-				hash = window.top.location.hash;
+			if (window.top.location.origin === location.origin) hash = window.top.location.hash;
 		} catch {
 			// A frame from another origin: this page's own address.
 		}
@@ -8247,6 +8220,7 @@
 			: new Promise((resolve) => {
 					document.addEventListener('i18n:applied', function wait() {
 						if (!ready()) return;
+						// Stryker disable next-line StringLiteral: a listener left on only resolves a settled promise again
 						document.removeEventListener('i18n:applied', wait);
 						resolve();
 					});

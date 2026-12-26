@@ -40,7 +40,7 @@ window.LAYOUT_ANALYSIS_TABS = (function () {
 		};
 		return `<nav class="page-tabs" aria-labelledby="${prefix}-title">
 		<ul id="${prefix}-tabs">
-			${TABS.map(item).join('\n\t\t\t')}
+			${TABS.map(item).join('')}
 		</ul>
 	</nav>`;
 	};
