@@ -287,7 +287,7 @@ async function checkVerdicts() {
 	await checkComposing();
 	await checkKillStates();
 	await checkKeptCoverage();
-	checkModuleTests();
+	await checkModuleTests();
 	await checkAlone();
 	checkSilentTest();
 }

@@ -26,7 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
+const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { BatchJudge } = require('./ahk-batch.cjs');
@@ -137,9 +137,13 @@ class AhkLane {
 		return this.hashes.get(file);
 	}
 
-	/** The state a kill by a test of this file depends on; nothing for a file no longer there. */
+	/**
+	 * The state a kill by a test of this file depends on; nothing for a file no longer there.
+	 * One that moved beside its module since is the same test: the state tells whether it changed.
+	 */
 	killStateOf(file) {
-		return this.hashes.has(file) ? this.killStates(file) : undefined;
+		const at = this.hashes.has(file) ? file : keptPath(file);
+		return this.hashes.has(at) ? this.killStates(at) : undefined;
 	}
 
 	loads(list) {
