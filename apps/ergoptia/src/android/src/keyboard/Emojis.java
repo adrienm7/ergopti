@@ -209,6 +209,14 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 				}
 			}
 		);
+		// A tab moves the list without a word to the listener above: only the layout that follows tells.
+		list.addOnLayoutChangeListener(
+			new OnLayoutChangeListener() {
+				public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+					scrolled(list.getFirstVisiblePosition());
+				}
+			}
+		);
 		if (catalog.groups.size() != GROUPS.length) throw new IllegalStateException(catalog.groups.size() + " groups");
 		fill();
 	}
