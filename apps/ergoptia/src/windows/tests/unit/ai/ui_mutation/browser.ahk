@@ -20,3 +20,7 @@
 #Include browser/test_panel_actions.ahk
 #Include browser/test_panel_repair.ahk
 #Include browser/test_panel_models.ahk
+#Include browser/test_g8kill_panel.ahk
+#Include browser/test_g8kill_ledger.ahk
+#Include browser/test_g8kill_browser.ahk
+#Include browser/test_browser_message_without_action.ahk
