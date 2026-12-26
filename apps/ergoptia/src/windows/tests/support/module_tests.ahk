@@ -1538,6 +1538,8 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
 		Names["unit/shortcuts/engine/test_gesture_action_behaviors_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_gesture_action_routes_outcomes.ahk"] := true
+		Names["unit/shortcuts/engine/test_gesture_chords_outcomes.ahk"] := true
+		Names["unit/shortcuts/engine/test_gesture_ui_catalog_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets.ahk"] := true
 		Names["unit/shortcuts/engine/test_keepawake_end_notice.ahk"] := true
@@ -3244,6 +3246,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_gesture_action_behaviors_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_gesture_action_routes_outcomes.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_gesture_chords_outcomes.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_gesture_ui_catalog_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_end_notice.ahk
