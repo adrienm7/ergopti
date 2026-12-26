@@ -26,7 +26,7 @@ local LAZY = {
 	"gestures.engine.action_confirm", "gestures.engine.app_switch",
 	"gestures.engine.apple_shortcut_action", "gestures.engine.speech_actions",
 	"gestures.engine.user_actions", "hotstrings.engine.expander",
-	"hotstrings.engine.expander.control_sentinels", "hs.spaces",
+	"hotstrings.engine.expander.control_sentinels", "hotstrings.ui.hotstring_palette", "hs.spaces",
 	"keyboard.adapters.karabiner.ke_variables", "keyboard.adapters.karabiner.lease_controller",
 	"keyboard.engine", "keyboard.engine.runtime.watchers",
 	"menu.engine.item_ref", "menu.engine.manifest_menu", "menu.ui.init",
@@ -161,7 +161,7 @@ end
 --- @param world table
 --- @param action string
 --- @param module_name string The owner.
---- @param options table|nil { shapes = names of M.BROKEN to try, words, answer, level, silent }
+--- @param options table|nil { skip = a name of M.BROKEN, words, answer, silent, binding }
 function M.expect_refusals(world, action, module_name, options)
 	options = options or {}
 	for _, shape in ipairs(M.BROKEN) do
