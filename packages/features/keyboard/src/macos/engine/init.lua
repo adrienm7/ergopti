@@ -1696,9 +1696,15 @@ local function defer_lease_recovery_for_layout(recovery)
 		return
 	end
 	recovery.timer = nil
-	-- Arming reserves an attempt number; a layout deferral happens before that
-	-- attempt runs, so it must not consume the bounded failure budget.
-	recovery.attempt = math.max(0, recovery.attempt - 1)
+	if recovery.waiting_for_guardian then
+		-- This timer was the guardian poll, which reserved no attempt. Nothing is
+		-- asked anymore: left set, the flag would refuse the settled layout's restart.
+		recovery.waiting_for_guardian = false
+	else
+		-- Arming reserves an attempt number; a layout deferral happens before that
+		-- attempt runs, so it must not consume the bounded failure budget.
+		recovery.attempt = math.max(0, recovery.attempt - 1)
+	end
 	local ok, cancelled_or_err = pcall(TimerScheduler.cancel, timer)
 	if not ok or cancelled_or_err ~= true then
 		_lease_recovery_timer_cleanup_backlog[
