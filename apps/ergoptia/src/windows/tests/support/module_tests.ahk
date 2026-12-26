@@ -1539,6 +1539,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_ocr_capture.ahk"] := true
 		Names["unit/shortcuts/engine/test_open_target_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_conflict_rules.ahk"] := true
+		Names["unit/shortcuts/engine/test_physical_owner_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_slots_model.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
@@ -3224,6 +3225,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_ocr_capture.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_open_target_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_conflict_rules.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_owner_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_slots_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
