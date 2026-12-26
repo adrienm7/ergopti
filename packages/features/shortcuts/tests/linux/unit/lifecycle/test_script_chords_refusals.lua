@@ -175,7 +175,9 @@ helpers.describe("Linux script chords: refused changes", function()
 			helpers.assert_eq(Chords.apply_configuration(owner, state), true)
 		end)
 	end)
+end)
 
+helpers.describe("Linux script chords: pauses and reloads", function()
 	helpers.it("(mutation-chords) a state applied while paused keeps the chords of the file until the resume", function()
 		with_chords(nil, function(Chords, log)
 			log.paused = true

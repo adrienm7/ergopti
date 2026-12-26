@@ -82,7 +82,9 @@ helpers.describe("shortcut scope: the published file (Linux)", function()
 			helpers.assert_true(tostring(detail):find("keyboard group primary_ has no slot", 1, true) ~= nil, tostring(detail))
 		end)
 	end)
+end)
 
+helpers.describe("shortcut scope: publication refused and owners held (Linux)", function()
 	helpers.it("(mutation-scope) the pause-proof manager is off while the other owners change", function()
 		with_scope(function(scope, owners)
 			local seen

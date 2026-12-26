@@ -73,7 +73,9 @@ helpers.describe("shortcuts manager: taking the runtime", function()
 			helpers.assert_eq(world.logs, {})
 		end)
 	end)
+end)
 
+helpers.describe("shortcuts manager: the state its holder reads and applies", function()
 	helpers.it("snapshots and applies only for its owner", function()
 		persisted("[shortcuts]\nenabled = true\nwrap_text_if_selected = false\n[shortcuts.personal]\na = true\n",
 			function(_, manager)

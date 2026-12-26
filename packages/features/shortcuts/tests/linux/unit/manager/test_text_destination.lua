@@ -49,7 +49,9 @@ helpers.describe("shortcuts manager: retained text destination", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("shortcuts manager: the field a text action types into", function()
 	helpers.it("asks each check of the retained field apart", function()
 		Fixture.with(nil, function(world, manager)
 			local publication = manager.capture_text_destination()

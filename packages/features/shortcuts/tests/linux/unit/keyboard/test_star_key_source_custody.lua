@@ -92,7 +92,9 @@ helpers.describe("★ key source: what is asked and answered", function()
 			changed(Source.source(), "an observer that fails vouches for nothing")
 		end)
 	end)
+end)
 
+helpers.describe("★ key source: a withdrawn proof", function()
 	helpers.it("star-source-custody: a capture replaced or regrouped while reading withdraws the proof", function()
 		with_source(function(Source, native)
 			native.during = function() native.generation = native.generation + 1 end
@@ -207,7 +209,9 @@ helpers.describe("★ key source: registry and wiring", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("★ key source: wiring refusals", function()
 	helpers.it("star-source-custody: a second wiring is refused at the caller's line", function()
 		with_source(function(Source)
 			Source.init({})

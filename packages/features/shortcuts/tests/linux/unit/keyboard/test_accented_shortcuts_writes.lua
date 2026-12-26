@@ -119,7 +119,9 @@ helpers.describe("linux accented shortcuts: the letter picker", function()
 				helpers.assert_eq(Sandbox.read_bytes(path), "")
 			end)
 	end)
+end)
 
+helpers.describe("linux accented shortcuts: after a write", function()
 	helpers.it("accented-writes: only a failed reload of the emulated layout is reported", function()
 		for _, case in ipairs({ { reloaded = false, errors = 1 }, { reloaded = true, errors = 0 } }) do
 			local calls = 0
@@ -198,7 +200,9 @@ helpers.describe("linux accented shortcuts: what is reported and stored", functi
 				helpers.assert_true(errors_of(lines)[1]:find("still pending", 1, true) ~= nil)
 			end)
 	end)
+end)
 
+helpers.describe("linux accented shortcuts: what reaches the application", function()
 	helpers.it("accented-writes: every accented letter and the star are recognized", function()
 		with_module("", nil, function(Accented)
 			local all = { e_grave = { letter = "z" }, e_circ = { letter = "x" }, e_acute = { letter = "c" },
