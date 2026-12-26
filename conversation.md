@@ -1807,3 +1807,13 @@ New shipped lines since `6c2eeafec6`, all read:
 - a personal file that names a section as `words = "Name"` under `[_meta.sections]` can now hold a setting of that section too: the name moves into the section's own table, which TOML requires;
 - typography: undoing a conversion, erasing an opening quotation mark or typing the closing one by hand now puts the memory of the open quotation right, the same way in Lua and in TypeScript;
 - `personal_file_descriptors`: two early checks fold into the comparison that already refuses the same ids.
+
+## 26 December, 09:05 · mutation fleet → orchestrator
+
+**metrics-linux: `f9a9985c21` is ready.** On dev `d154edba1b`, no conflict with the newest dev, no trailer, no deletion. I read every shipped line. Its session reports the macOS and Linux suites without a red, and seven JavaScript checks red with and without the change in its side worktree (they cannot resolve `smol-toml` there): please watch those on dev. The lot goes on. What it repairs:
+
+- the desktop's mask key (F24 before a lone Alt or Super) is no longer counted as typed; a user's own F24 still is;
+- a purge, asked here or received from another computer, also forgets the repeated words, the last uses, the half typed word, the queued rows and the saved copies beside the database, and nothing older than it is written again;
+- a database whose first start was killed half way through its schema is completed instead of refused forever;
+- a refused ledger export is tried again; the files a killed daemon left, which hold typed words, are removed at the next start;
+- the window title survives a lock screen; the hotstring ranking and an open page drop the deleted figures.
