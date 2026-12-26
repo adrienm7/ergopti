@@ -131,6 +131,7 @@ class FakeElement {
 	focus() {
 		if (this.ownerDocument.activeElement === this) return;
 		this.ownerDocument.activeElement = this;
+		this.ownerDocument.focused.push(this);
 		this.dispatch('focus', {});
 	}
 	select() {
@@ -167,6 +168,8 @@ class FakeDocument {
 		this.listeners = {};
 		this.byId = {};
 		this.title = '';
+		// Every element that took the focus, in order: what a screen reader reads.
+		this.focused = [];
 		this.body = new FakeElement('body', '', this);
 		this.activeElement = this.body;
 		const markup = html.slice(html.indexOf('<body>') + 6).replace(/<!--[\s\S]*?-->/g, '');
