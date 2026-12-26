@@ -1,0 +1,25 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{shortcuts}/src/linux/**/*.lua", "{shortcuts}/src/common/engine/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/shortcuts/**/*.lua",
+				"{ergoptia.linux}/tests/unit/gestures/engine/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/scope/**/*.lua",
+				"{ergoptia.linux}/tests/unit/platform/system/vision/**/*.lua",
+				"{ergoptia.linux}/tests/unit/keyboard/tap_hold/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/ui/webview/test_keep_awake_*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{shortcuts}/src/common/engine/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/shortcuts/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_keep_awake_*.lua"
+			]
+		}
+	]
+}
