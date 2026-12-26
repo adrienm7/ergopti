@@ -56,7 +56,7 @@ helpers.describe("a purge whose rewrite is refused", function()
 			local refused = world.run({ refuse_replace = true, steps = { { "purge" } } })
 			helpers.assert_eq(#refused.replies, 1, "the page gets one answer")
 			local reply = refused.replies[1]
-			helpers.assert_true(not (reply.ok == true and reply.state == nil), "the purge is not reported finished")
+			helpers.assert_eq(reply, { ok = false, state = "recorded" }, "data.sql still holds the text")
 			local ledger_name = "by_device/" .. world.ids.a .. "/data.sql"
 			for _, name in ipairs(world.holding(PURGED)) do
 				helpers.assert_eq(name, ledger_name, "a copy of the text stays after the failure")

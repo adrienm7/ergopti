@@ -457,7 +457,7 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 		helpers.assert_true(advance ~= nil, "_advance_maintenance must be found")
 		-- The saved read leaves with the other private copies, before the purge is answered
 		local forget = advance:find("_forget_new_purge(db)", 1, true)
-		local answer = advance:find("_answer_purge(db, request, settled, removed)", 1, true)
+		local answer = advance:find("_answer_purge(db, request, settled,", 1, true)
 		helpers.assert_true(forget ~= nil and answer ~= nil and forget < answer,
 			"a committed purge is answered only after the private copies were removed")
 		local forgetting = manager:match("local function _forget_new_purge%(db%)(.-)\nend\n")

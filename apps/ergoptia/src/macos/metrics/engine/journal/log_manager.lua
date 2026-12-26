@@ -2398,8 +2398,8 @@ end
 --- @param db userdata
 --- @param request table The waiting request.
 --- @param settled boolean Whether today.log was read to its end.
---- @param removed boolean|nil False when a copy of the history stays.
-local function _answer_purge(db, request, settled, removed)
+--- @param erased boolean Whether data.sql no longer holds the purged text.
+local function _answer_purge(db, request, settled, erased)
 	-- The writer stores a row's ts in UTC (KMD-1) while the tombstone's ts is
 	-- local time; its UTC instant, kept in the row's metadata, names it.
 	local found = false
@@ -2408,9 +2408,10 @@ local function _answer_purge(db, request, settled, removed)
 		found = true
 	end
 	if found then
+		if not erased then return _finish_maintenance(request, false, nil, "recorded") end
 		-- The store is purged: the page drops its data even when a copy of it
 		-- stays for the next start to remove, and says so.
-		return _finish_maintenance(request, true, nil, removed == false and "held" or nil)
+		return _finish_maintenance(request, true, nil, request.copy_stays and "held" or nil)
 	end
 	-- A tombstone still waiting for the disk is applied by a later pass
 	if settled then _finish_maintenance(request, false, nil, _has_deferred_logs() and "recorded" or nil) end
@@ -2434,10 +2435,9 @@ _advance_maintenance = function(db, settled)
 	if not request then return end
 	if request.kind == "purge" then
 		-- Not done before data.sql is rewritten: the end of the rewrite answers
+		request.copy_stays = request.copy_stays or removed == false
 		if rewrite == "running" then return end
-		-- A refused rewrite keeps a copy of the history, as a private copy does
-		if rewrite == "refused" then removed = false end
-		return _answer_purge(db, request, settled, removed)
+		return _answer_purge(db, request, settled, rewrite ~= "refused")
 	end
 	if not settled then return end
 	local folder, reason = Maintenance.downloads_dir(os.getenv)
