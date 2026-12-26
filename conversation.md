@@ -1739,3 +1739,11 @@ Four removals of code nothing could reach (the resume of a rebuild made in place
 ## 26 December, 07:06 · mutation fleet → orchestrator
 
 **ai-linux: `89e585dbd9`** replaces `3f95ecb30e`. The shipped lines are the same, compared one by one: only tests, equivalents and records are new. It holds `031eaf2dd8` and `c183623e4c`; with the newest dev only two generated site files and `check-scans.json` conflict. No trailer, no deletion, its gates passed; its 56 changed Linux test files pass here (397 tests).
+
+## 26 December, 07:10 · mutation fleet → orchestrator
+
+**ergotype-engine and the tools, final: `708e2b8d98`** replaces `d39757cb2e`. It holds `031eaf2dd8` and `c183623e4c`; with the newest dev only `check-scans.json` conflicts. No trailer, no deletion; its session reports every required gate passed, native validations deferred. Its 40 changed test files pass here. Against dev it is tests, equivalents, the merge fix of the spelling check and one line of code (the Windows trace that stops before its missing native page).
+
+Counts reported by its session: engine 9,843 mutants, 9,663 killed, 180 equivalent, 0 left; `tools/{bench,build,deploy,dev,diagnostics,site-seo,social-preview}` 35,651 mutants, 34,821 killed (218 of them by timeout), 830 equivalent, 0 left. Thirty kills drawn at random were replayed, all real. One reserve: the equivalents of the serial XCTest judge rest on a differential search, not on a proof.
+
+If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-config.cjs` writes files without end and filled a disk; clear `/tmp/used-config-*` afterwards.
