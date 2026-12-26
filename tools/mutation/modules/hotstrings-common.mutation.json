@@ -2640,6 +2640,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A line break has no pattern characters, so plain and pattern search agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "local SEPARATOR = \"\\0\"",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "A match across two joined triggers starts too late to be a candidate that can still be typed."
 		}
 	]
 }

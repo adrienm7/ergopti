@@ -20,6 +20,10 @@ local M = {}
 local text_utils = require("core.text.engine.utils_core")
 local AppGate = require("hotstrings.engine.matcher.app_gate")
 
+-- Between two triggers of the searched text; no trigger holds it, so no match
+-- spans two of them.
+local SEPARATOR = "\0"
+
 -- French typography puts one of these before « ; : ! ? »: it opens the end
 -- character, so an end-character hotstring is still possible after it.
 local NO_BREAK_SPACES = { ["\194\160"] = true, ["\226\128\175"] = true }
@@ -36,9 +40,9 @@ local function index_of(catalogue, each)
 	each(function(mapping)
 		local text = text_utils.trig_fold(mapping.trigger)
 		folded[#folded + 1], starts[#starts + 1], mappings[#mappings + 1] = text, at, mapping
-		at = at + #text
+		at = at + #text + #SEPARATOR
 	end)
-	index = { text = table.concat(folded), folded = folded, starts = starts, mappings = mappings, found = {} }
+	index = { text = table.concat(folded, SEPARATOR), folded = folded, starts = starts, mappings = mappings, found = {} }
 	_indexes[catalogue] = index
 	return index
 end
