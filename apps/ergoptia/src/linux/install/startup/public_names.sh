@@ -90,7 +90,9 @@ digest_of() { local sum; sum="$("$tool_sha256sum" < "$1")" || return 1; printf '
 # ----- Admission: every file is known to be ours before any changes -----
 
 regular "$FORMER_COMMAND" && regular "$MANIFEST" || exit 0
-if present "$COMMAND" && ! { regular "$COMMAND" && [ "$(digest_of "$COMMAND")" = "$(digest_of "$FORMER_COMMAND")" ]; }; then
+# A digest that cannot be computed proves nothing: two of them are both empty.
+if present "$COMMAND" && ! { regular "$COMMAND" && own="$(digest_of "$COMMAND")" \
+	&& former="$(digest_of "$FORMER_COMMAND")" && [ "$own" = "$former" ]; }; then
 	record foreign-command "$COMMAND"; exit 78
 fi
 
@@ -116,11 +118,11 @@ renamed_unit() {
 add_unit=false
 if present "$FORMER_UNIT"; then
 	if ! regular "$FORMER_UNIT"; then record foreign-unit "$FORMER_UNIT"; exit 78; fi
-	mapfile -t exec_lines < <("$tool_grep" '^ExecStart=' "$FORMER_UNIT" || true)
+	mapfile -t exec_lines < <("$tool_grep" '^ExecStart=' "$FORMER_UNIT")
 	if [ "${#exec_lines[@]}" -ne 1 ]; then record foreign-unit "$FORMER_UNIT"; exit 78; fi
 	case "${exec_lines[0]}" in
 		"$former_exec"|"ExecStart=$FORMER_COMMAND --tray"|"ExecStart=$FORMER_COMMAND --service --tray") ;;
-		"${manual_exec:-no manual unit}") ;;
+		"$manual_exec") ;;
 		*) record foreign-unit "$FORMER_UNIT"; exit 78 ;;
 	esac
 	if ! present "$UNIT"; then
