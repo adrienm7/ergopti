@@ -169,6 +169,8 @@ _GShot_With(Body, Real := false) {
 	LoggerSetTestSink(ObjBindMethod(World, "Log"))
 	try Body.Call(World)
 	finally {
+		if _GestureRegionCapture is Map
+			GestureRegionCaptureFinish(_GestureRegionCapture["epoch"], "fixture end", true)
 		for Epoch, _ in _GestureDirectCaptures.Clone()
 			GestureDirectCaptureFinish(Epoch, false, "fixture end", true)
 		for _, Job in GestureScreenshotWorkerState.jobs.Clone()
