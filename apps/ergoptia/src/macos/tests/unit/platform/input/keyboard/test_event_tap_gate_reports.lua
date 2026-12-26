@@ -248,7 +248,9 @@ helpers.describe("event tap gate: its contract (event-tap-gate-reports)", functi
 			native:close()
 		end)
 	end)
+end)
 
+helpers.describe("event tap gate: its listeners and records (event-tap-gate-reports)", function()
 	helpers.it("never keeps a dropped tap, from the first load on", function()
 		with_gate(function(gate, logger, mac)
 			gate.close("boot")

@@ -115,7 +115,9 @@ helpers.describe("CapsWord touch: which trackpads are read (capsword-touch-reade
 			end, modules)
 		end
 	end)
+end)
 
+helpers.describe("CapsWord touch: a trackpad that refuses (capsword-touch-reader)", function()
 	helpers.it("reports each trackpad that refuses, releases it and reads the others", function()
 		local pads = {
 			{ id = 1, refused = function() error("no callback", 0) end }, { id = 2, refused = ignore },

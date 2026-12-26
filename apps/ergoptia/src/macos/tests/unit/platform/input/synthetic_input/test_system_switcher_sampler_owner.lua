@@ -131,7 +131,9 @@ helpers.describe("switcher sampler: starting the helper (system-switcher-sampler
 			eq(sampler.request(cap), true)
 		end)
 	end)
+end)
 
+helpers.describe("switcher sampler: a helper that does not start (system-switcher-sampler)", function()
 	helpers.it("frees the request when no process could be built", function()
 		local constructors = {
 			function() error("no task") end, function() return nil end, function() return false end,
@@ -243,7 +245,9 @@ helpers.describe("switcher sampler: the end of the helper (system-switcher-sampl
 			eq(world.task.terminations, 0, "a process that ended is not stopped")
 		end)
 	end)
+end)
 
+helpers.describe("switcher sampler: late and nested calls (system-switcher-sampler)", function()
 	helpers.it("ignores the late answer of a retired process", function()
 		with_sampler(function(world, sampler)
 			local first, second = {}, {}

@@ -185,7 +185,9 @@ helpers.describe("one-shot Shift: what a press owns (one-shot-edges)", function(
 			helpers.assert_eq(world.reported, { { " :", n = 1 } })
 		end)
 	end)
+end)
 
+helpers.describe("one-shot Shift: the keys it does not own (one-shot-edges)", function()
 	helpers.it("reads no key code for a repeat while no press is owned", function()
 		with_adapter({}, function(world)
 			local adapter = world.build()
