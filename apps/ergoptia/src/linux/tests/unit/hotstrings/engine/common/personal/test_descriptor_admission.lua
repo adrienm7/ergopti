@@ -28,7 +28,7 @@ helpers.describe("personal files: the backup copies writers leave (hotstrings-pe
 
 	helpers.it("loads a file whose name only looks like a copy", function()
 		for _, name in ipairs({ "a.backu2-3.toml", "a.backup-1x.toml", "a.backup-.toml", ".backup-1.toml",
-			".toml", "", "a.backup-1.txt" }) do
+			".toml", "", "dir/", "a.backup-1.txt" }) do
 			helpers.assert_eq(Files.is_backup(name), false, name)
 		end
 		helpers.assert_eq(Files.is_backup(nil), false)
@@ -58,7 +58,7 @@ helpers.describe("personal files: identities (hotstrings-personal)", function()
 	end)
 
 	helpers.it("refuses a component that is no filename", function()
-		for _, component in ipairs({ "", ".", "..", "a/b", "/b", "a\0b", "\255" }) do
+		for _, component in ipairs({ "", ".", "..", "a/b", "/b", "a\0b", "\0b", "\255" }) do
 			refused({ component, "c.toml" }, "invalid personal-file component")
 		end
 		refused({ 1, "c.toml" }, "invalid personal-file component")

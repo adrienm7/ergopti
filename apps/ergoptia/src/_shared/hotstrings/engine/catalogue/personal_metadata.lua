@@ -230,7 +230,7 @@ function M.prepare(content, section, field, value, legacy)
 		or (section ~= nil and (type(section) ~= "string" or section == "")) then return nil end
 	local source, pending = joined(content, section)
 	-- Clearing a setting of a section that has no table leaves the name alone.
-	if pending and value == nil then pending = nil else content = source end
+	if not (pending and value == nil) then content = source end
 	local parsed, committed = Reader.parse_text(content)
 	if committed ~= true or type(parsed) ~= "table" then return nil end
 	if section and type((parsed.sections or {})[section]) ~= "table" then return nil end

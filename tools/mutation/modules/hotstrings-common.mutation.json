@@ -2674,6 +2674,48 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Only controls, quotes and backslashes reach it, and code 32 is a space, which the pattern skips"
+		},
+		{
+			"file": "{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua",
+			"source": "local lower = (NativePath.basename(name) or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "basename answers nothing only for a name without a last part, and no fallback text ends in .toml: tried \"\" and \"dir/\""
+		},
+		{
+			"file": "{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua",
+			"source": "if #lower <= #EXTENSION or lower:sub(-#EXTENSION) ~= EXTENSION then return false end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A bare \".toml\" leaves an empty stem, which holds no backup infix: tried it"
+		},
+		{
+			"file": "{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua",
+			"source": "start, from = found, found + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The infix cannot start again one byte after itself, so both searches find the same matches"
+		},
+		{
+			"file": "{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua",
+			"source": "and not component:find(\"/\", 1, true) and not component:find(\"\\0\", 1, true), \"invalid personal-file component\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Neither the slash nor the NUL byte is magic in a Lua pattern: tried a component with each"
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "local parsed = KeyPath.header(trimmed:match(\"^(.-%])%s*#\") or trimmed, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "An array header is refused by the next line whatever its name reads as: tried [[a.b]] and [[\"q\"]]"
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "if not header then return content, false end",
+			"original": "content, false",
+			"replacement": "nil",
+			"reason": "The writer makes the table before the second call, and the first reads only whether it exists"
 		}
 	]
 }

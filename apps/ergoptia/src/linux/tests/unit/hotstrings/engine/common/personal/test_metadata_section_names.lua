@@ -53,4 +53,55 @@ helpers.describe("personal metadata: a section the editor named", function()
 		local plan = Metadata.prepare(content, "words", "delay", nil)
 		helpers.assert_contains(plan and plan.content or content, 'words = "Mots"')
 	end)
+
+	local EMPTY_TABLE = '[_meta.sections.words]'
+	local BODY = '[[words]]\n"a" = { output = "b" }\n'
+
+	local function saved(content, field, value)
+		local plan = assert(Metadata.prepare(content, "words", field, value))
+		helpers.assert_not_nil(Codec.decode(plan.content), "the saved file is TOML")
+		return Reader.parse_text(plan.content), plan.content
+	end
+
+	helpers.it("names an empty table of the section, not what follows it", function()
+		local content = '[_meta.sections]\nwords = "Mots"\n' .. EMPTY_TABLE .. "\n" .. BODY
+		local parsed = saved(content, "priority", 3)
+		helpers.assert_eq(parsed.meta.sections.words.description, "Mots")
+		helpers.assert_eq(parsed.meta.sections.words.priority, 3)
+	end)
+
+	helpers.it("names a table written last, without a final newline", function()
+		local content = BODY .. '[_meta.sections]\nwords = "Mots"\n' .. EMPTY_TABLE
+		local parsed = saved(content, "priority", 3)
+		helpers.assert_eq(parsed.meta.sections.words.description, "Mots")
+		helpers.assert_eq(parsed.meta.sections.words.priority, 3)
+	end)
+
+	helpers.it("clears a setting of a file that names the section twice", function()
+		local content = file('words = "Old"', EMPTY_TABLE .. '\ndescription = "Kept"\ndelay = 2\n')
+		local parsed = saved(content, "delay", nil)
+		helpers.assert_eq(parsed.meta.sections.words.description, "Kept")
+		helpers.assert_nil(parsed.meta.sections.words.delay)
+	end)
+
+	helpers.it("takes no description from a line above the first table", function()
+		local parsed = saved('description = "Root"\n' .. file('words = "Mots"'), "delay", 2)
+		helpers.assert_eq(parsed.meta.sections.words.description, "Mots")
+	end)
+
+	helpers.it("moves a name written between single quotes", function()
+		local parsed = saved(file("'words' = \"Mots\""), "delay", 2)
+		helpers.assert_eq(parsed.meta.sections.words.description, "Mots")
+	end)
+
+	helpers.it("refuses a file whose top already holds the section's key", function()
+		local content = 'words = "Root"\n' .. file("")
+		helpers.assert_nil((Metadata.prepare(content, "words", "delay", 2)))
+	end)
+
+	helpers.it("offers no control for bytes it was not given", function()
+		for field, unavailable in pairs(Metadata.readonly_fields(nil, "words")) do
+			helpers.assert_eq(unavailable, true, field)
+		end
+	end)
 end)
