@@ -18,7 +18,7 @@ local A, B = Rig.TOKENS.A, Rig.TOKENS.B
 helpers.describe("lease controller callers", function()
 	helpers.it("answers each caller of a start once, even when the lease fails later", function()
 		Rig.run_ready(function(rig, controller)
-			for _, name in ipairs({ "first", "second", "third" }) do controller.start(rig:client(name)) end
+			for _, name in ipairs({ "first", "second", "third", "fourth" }) do controller.start(rig:client(name)) end
 			rig:forget()
 			rig.tasks[1].out("READY\nHELLO\n")
 			rig:forget()
