@@ -2,35 +2,50 @@
 
 Linux shortcuts and the shared shortcut rules. Branch `mutation/shortcuts-lua`. Tests: linux; common files in both Lua lanes. Rules: [README.md](README.md).
 
-## State on 26 December, 23:15 UTC
+## State on 26 December, 23:57 UTC
 
 Branch `mutation/shortcuts-lua-tests` (the branch name below is the older one).
 
-- **Tests written and committed, not yet measured:** every file of
-  `common/engine/sequences/` and `common/engine/keep_awake/`; Linux
-  `sequences.lua`, `keep_awake.lua`, `scope.lua`, `script_chords.lua`,
-  `personal_shortcuts.lua`, `timed_pause_owner.lua`, `sequences_start.lua`.
-- **Under way:** `manager.lua`, `keyboard_shortcuts.lua`, `tap_keys.lua`,
-  `accented_shortcuts.lua`, `star_key_source.lua`, `config_load.lua`, the files
-  directly in `common/engine/`.
-- **No file is finished:** none has a full run taken after its tests. The only
-  full report is `linux/sequences.lua` before its tests: 70.48 % (148 of 210).
+**Tests are written and committed for every file of the lot.** What is left is
+the official measurement, then killing what it still shows.
+
+Scores by hand-run mutant loops (own tests of each owner only, not
+`tools/mutation/run.cjs`):
+
+| Files                                                 | Survivors, all held equivalent unless said    |
+| ----------------------------------------------------- | --------------------------------------------- |
+| `linux/manager.lua`                                   | 36 of 1451 (97.52 %)                          |
+| `linux/keyboard_shortcuts.lua`                        | 72 of 1305                                    |
+| `linux/tap_keys.lua`                                  | 30                                            |
+| `linux/accented_shortcuts.lua`, `star_key_source.lua` | 2 and 1                                       |
+| `linux/config_load.lua`                               | 0                                             |
+| `common/sequences/*`                                  | 48 of 1925 (2 were the scoped bug, now fixed) |
+| `common/keep_awake/*`                                 | about 40, mostly `auto_click_matcher.lua`     |
+| the files directly in `common/engine/`                | equivalents only                              |
+| the other `linux/` files                              | checked on the one-in-eight sample only       |
+
+- **Official figures:** only `linux/sequences.lua`, before its tests: 70.48 %.
+- **Equivalents** are not yet in the configuration: measure first, then add them
+  with their reason.
 - **Fixed here, each with a test seen red:** a lone modifier tap ignored after a
   pause (`55741b5c`, Linux); keep-awake left off after a second pause during the
   cleanup of the first (`5864ad59`, Linux); a sequence scoped to one application
   never firing when a longer one of another application shares its prefix
-  (`4cdb8512`, both Lua drivers).
-- **Under way:** a keep-awake image target whose halved picture is uniform is
-  never found (`auto_click_matcher.lua`; the Windows twin looks alike).
+  (`4cdb8512`, both Lua drivers); a keep-awake image target that no scale can
+  search now says so (`4adad769`, both); the keep-awake child run with `sh` and
+  `cat` looked up in `PATH` (`db498722`, Linux).
 - **For other lots, by reading:** the modifier tap on macOS
   (`engine/sequences.lua`) and Windows (`sequences/runtime.ahk`); the scoped
   sequence in Windows `sequences/engine.ahk` and in the page script
-  `_shared/ui/shortcut_sequences_engine.js`.
-- **Linux tests** are listed by hand-off script in
-  `apps/ergoptia/src/linux/tests/manifests/shortcuts_contracts.lua`: add each new
-  one there.
-- **Measure** one file (about 5 mutants a second on four free cores, several
-  hours for the lot):
+  `_shared/ui/shortcut_sequences_engine.js`; the unsearchable target in
+  `auto_click_matcher.ahk`.
+- **Not judged:** a queued ordinary or ★ chord is refused when `opts.admission`
+  was replaced after its claim, a physical-key chord is judged by the current
+  reader.
+- **Linux tests** must be listed in
+  `apps/ergoptia/src/linux/tests/manifests/shortcuts_contracts.lua`.
+- **Measure** one file at a time, small files first (about 5 mutants a second on
+  four free cores, several hours for the lot):
   `node tools/mutation/run.cjs tools/mutation/modules/shortcuts-lua.mutation.json --file=packages/features/shortcuts/src/<file> --report=<outside the checkout>/<name>.json`
 
 ## Work to do
