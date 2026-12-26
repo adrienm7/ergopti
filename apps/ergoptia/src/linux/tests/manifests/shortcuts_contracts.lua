@@ -39,6 +39,7 @@ return {
 	"tests.unit.shortcuts.sequences.test_sequence_config",
 	"tests.unit.shortcuts.sequences.test_sequence_display",
 	"tests.unit.shortcuts.sequences.test_sequence_driver",
+	"tests.unit.shortcuts.sequences.test_sequence_editor_refusals",
 	"tests.unit.shortcuts.sequences.test_sequence_engine",
 	"tests.unit.shortcuts.sequences.test_sequence_grammar",
 	"tests.unit.shortcuts.sequences.test_sequence_release_owner",
