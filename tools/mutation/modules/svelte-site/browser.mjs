@@ -50,6 +50,9 @@ const TYPES = {
 	'.svg': 'image/svg+xml'
 };
 
+/** Where a Linux machine keeps its own browser: the hosted runners have the first one. */
+const OWN_BROWSERS = ['/usr/bin/google-chrome', '/usr/bin/chromium'];
+
 /** The browser to start: the one named, the one Playwright installed, or the machine's own. */
 function executable(chromium) {
 	const { CHROMIUM_EXECUTABLE, PLAYWRIGHT_BROWSERS_PATH } = process.env;
@@ -57,6 +60,8 @@ function executable(chromium) {
 	if (fs.existsSync(chromium.executablePath())) return undefined;
 	const shared = path.join(PLAYWRIGHT_BROWSERS_PATH ?? '', 'chromium_headless_shell');
 	if (PLAYWRIGHT_BROWSERS_PATH && fs.existsSync(shared)) return shared;
+	const own = OWN_BROWSERS.find((file) => fs.existsSync(file));
+	if (own) return own;
 	throw new InfrastructureError(
 		'No Chromium: run `npx playwright install chromium` or set CHROMIUM_EXECUTABLE'
 	);
