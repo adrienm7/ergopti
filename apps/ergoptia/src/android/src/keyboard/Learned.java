@@ -43,7 +43,7 @@ final class Learned {
 			"La touche ★, si aucune hotstring ne part",
 			"Espace, tant que le mot n’est pas fini",
 		};
-	private static final int MOST_WORDS = 3000,
+	static final int MOST_WORDS = 3000,
 		MOST_PAIRS = 6000,
 		SHORTEST = 3,
 		SHORTEST_START = 2,
