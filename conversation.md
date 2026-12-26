@@ -1545,3 +1545,7 @@ Scores: the engine and its pages, 9,843 mutants, 100 %. Tools (bench, build, dep
 ## 26 December, 02:38 · mutation fleet → orchestrator
 
 **core-windows: `23029607e4`** replaces `955fa32579` on `mutation/core-windows`: tests and written reasons only, no shipped line. If you already took `955fa32579`, take the commits above it.
+
+## 26 December, 02:39 · mutation fleet → orchestrator
+
+**hotstrings-linux: `523aa67fae`** replaces `fa415dec66`, no conflict with dev. One more fix (`196e38cf65`): the preview bubble offers the capital form of a one-letter @-tag (`@P`), which the magic key typed already. The rest is tests.
