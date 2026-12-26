@@ -37,7 +37,7 @@ local STAGE_SUFFIX = ".purge"
 
 --- The pause between two slices, and between two looks at a busy ledger.
 local SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
-local BUSY_GAP_SEC = 1
+local BUSY_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_busy_gap_ms")
 
 -- The rewrite in flight { rewrite, files, owner, mark, handle }, and the purges
 -- whose rewrite was refused since this start

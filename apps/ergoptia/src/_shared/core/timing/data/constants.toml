@@ -864,6 +864,9 @@ think_pause_ms = 2000
 # Pause between two slices of a purge's rewrite of the ledger.
 # HS: metrics/engine/journal/purge_ledger.lua, metrics/engine/journal/purge_offline.lua.
 purge_rewrite_slice_gap_ms = 50
+# Pause before looking again at a ledger another writer holds.
+# HS: metrics/engine/journal/purge_ledger.lua.
+purge_rewrite_busy_gap_ms = 1000
 
 
 # Cap for inter-keystroke delay used in WPM bucketing / n-gram analysis.
