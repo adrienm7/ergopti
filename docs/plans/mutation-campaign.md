@@ -86,3 +86,40 @@ and clipboard parts of core. Covered by no lot: Python, Go, Swift, Svelte, `tool
 ## Left open
 
 - `shared-literal-inventory`: a Lua table's own name counts among its keys, so 7 keys pass the 8-key floor. Counting fields only adds `AUTO_BLOCKER_TEXT` and `STATE_GETTERS` to `macos+linux.lua_table` and removes `FAIL_CLOSED`, `commands`, `payload` and `snapshot #2`: fix it in the change that shares the two added tables, as that ledger may only shrink.
+
+## Proposed: a shell lane for the Linux installer
+
+The 18 scripts of `linux/install` (2,323 lines) have no lane. Nothing below is implemented.
+
+Operators worth their cost, each mutant first kept only if `bash -n` accepts it:
+
+- negate an `if`, `elif` or `while` condition; swap `=`/`!=`, `-eq`/`-ne`, `-lt`/`-le`, `-gt`/`-ge`, `-z`/`-n`; turn a file test (`-e`, `-f`, `-d`, `-x`) into always true and always false;
+- swap `&&` and `||`; drop a trailing `|| true`, `|| return` or `|| exit`;
+- change `return N` and `exit N` (0 to 1, any other to 0); swap `break` and `continue`;
+- empty a default (`${V:-x}` to `${V:-}`) and drop `-e`, `-u` or `pipefail` from `set`;
+- unquote an expansion (`"$v"` to `$v`), only meaningful where a test uses a path with a space;
+- delete a one-line command; make a `case` pattern match nothing.
+
+Tests that name each script (naming is not running: coverage must confirm it):
+
+| script                                         | checks of `tools/test/test-linux-*.cjs`, and other suites                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `start_at_login.sh`                            | start-at-login, uninstall-sandbox; Lua and Python suites                                           |
+| `launch.sh`                                    | Lua suites, the installed-tree fixtures                                                            |
+| `compositor_focus.sh`                          | compositor-focus-install, public-names                                                             |
+| `setup_permissions.sh`                         | arch-package, deb-package-owner, install-sandbox, package-setup, portable-commands                 |
+| `ownership.sh`                                 | ownership-receipt, install-layout-registry, legacy-update-probes, package-setup, uninstall-sandbox |
+| `ownership_schema.sh`                          | legacy-update-probes, uninstall-sandbox (constants only)                                           |
+| `messages.sh`                                  | shell-messages, launcher-deps, package-setup                                                       |
+| `xkb_helpers.sh`                               | ships-keylayout-converter, ci-evidence; `e2e_install.sh`                                           |
+| `startup/desktop_entry.sh`                     | package-layout, public-names, start-at-login, uninstall-sandbox                                    |
+| `startup/public_names.sh`                      | public-names, start-at-login                                                                       |
+| `canonical_packs.sh`                           | canonical-pack-upgrade                                                                             |
+| `layout_registry.sh`                           | install-layout-registry                                                                            |
+| `config_home.sh`                               | start-at-login, uninstall-sandbox, public-names                                                    |
+| `build_native_luv.sh`, `native_modules_env.sh` | network-runtime                                                                                    |
+| `standalone_launcher.sh`                       | network-runtime                                                                                    |
+| `native_source_build.sh`                       | source-toolchain                                                                                   |
+| `stop_sessions.sh`                             | arch-package, package-setup                                                                        |
+
+Smallest lane: the sandbox of the node lane, one mutant written into the script at a time, the checks listed per target in the module's configuration (no coverage at first), slowest last. As a normal user these checks run in seconds, except install-sandbox (about two minutes) and source-toolchain and uninstall-sandbox (about 15 s). uninstall-sandbox, install-sandbox and package-setup fail as root, so the lane must run as a normal user. Coverage can come later from `bash -x` with `BASH_XTRACEFD`.
