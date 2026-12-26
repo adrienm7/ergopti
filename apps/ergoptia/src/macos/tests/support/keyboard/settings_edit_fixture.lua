@@ -22,7 +22,7 @@ M.SOURCE = "# the user's own keys\n"
 --- The settings a user has before each edit: no field holds a default.
 --- @param changes table|nil Fields to replace.
 --- @return table settings
-local function user_settings(changes)
+function M.user_settings(changes)
 	local settings = {
 		enabled = true,
 		tap_holds_enabled = true,
@@ -62,7 +62,7 @@ end
 
 --- The neutral settings: nothing is bound.
 --- @return table settings
-local function neutral_settings()
+function M.neutral_settings()
 	local settings = M.recommended_settings()
 	settings.tap_hold_config = { [M.KEY] = { tap = "none", hold = "none" }, [M.OTHER_KEY] = { tap = "none", hold = "none" } }
 	settings.mod_combos_config = { [M.COMBO] = { tap = "none", hold = "none", combo = "none" } }
@@ -78,11 +78,12 @@ local function clone(value)
 	for key, item in pairs(value) do copy[key] = clone(item) end
 	return copy
 end
+M.clone = clone
 
 --- The persisted fields of a saved payload, without the live state beside them.
 local function persisted(payload)
 	local settings = {}
-	for name in pairs(user_settings()) do settings[name] = clone(payload[name]) end
+	for name in pairs(M.user_settings()) do settings[name] = clone(payload[name]) end
 	return settings
 end
 
@@ -105,7 +106,6 @@ end
 --- callback; without one the request is accepted and its terminal kept.
 local function record_regenerations(desk)
 	desk.terminals, desk.regenerate_answers, desk.regenerations = {}, {}, 0
-	desk.real_regenerate = desk.remap.regenerate
 	desk.remap.regenerate = function(on_done)
 		desk.regenerations = desk.regenerations + 1
 		desk.terminals[#desk.terminals + 1] = on_done
@@ -167,22 +167,6 @@ local function record_log(desk)
 	end
 end
 
---- The upvalue a function closes over: a guard that every caller of today
---- already satisfies is still exercised on the function that holds it.
---- @param owner function
---- @param wanted string
---- @return integer index
---- @return any value
-local function upvalue(owner, wanted)
-	local index = 1
-	while true do
-		local name, value = debug.getupvalue(owner, index)
-		if name == nil then error("no upvalue " .. wanted) end
-		if name == wanted then return index, value end
-		index = index + 1
-	end
-end
-
 --- Wraps a loaded remap with the recorded ports.
 --- @param remap table keyboard.engine.
 --- @param calls table remap_transaction_fixture observations.
@@ -190,7 +174,7 @@ end
 function M.desk(remap, calls)
 	local desk = { remap = remap, calls = calls, config = package.loaded["keyboard.engine.runtime.config"] }
 	desk.config.build_recommended_state = M.recommended_settings
-	desk.config.build_default_state = neutral_settings
+	desk.config.build_default_state = M.neutral_settings
 	record_log(desk)
 	record_files(desk)
 	record_saves(desk)
@@ -201,24 +185,30 @@ function M.desk(remap, calls)
 		local received = {}
 		return function(...) received[#received + 1] = table.pack(...) end, received
 	end
-	--- Puts the bridge in a state while a port is being asked, as its own
-	--- lifecycle would, and returns what puts it back.
-	function desk.force(name, value)
-		local owner = (name == "_running" or name == "_shutdown_requested") and remap.is_running
-			or remap.has_pending_settings_save
-		local index, before = upvalue(owner, name)
-		debug.setupvalue(owner, index, value)
-		return function() debug.setupvalue(owner, index, before) end
-	end
 	--- Gives the user their settings and forgets how they were written.
 	function desk.seed(changes)
 		if remap.TAP_HOLD_KEYS and #remap.TAP_HOLD_KEYS == 1 then remap.TAP_HOLD_KEYS[2] = { id = M.OTHER_KEY } end
 		desk.regenerate_answers = { function(on_done) on_done(true, "ready"); return true end }
-		helpers.assert_true(remap.restore_settings(user_settings(changes)), "the user's settings are in force")
+		helpers.assert_true(remap.restore_settings(M.user_settings(changes)), "the user's settings are in force")
 		desk.saves, desk.save_answers, desk.log, desk.regenerations = {}, {}, {}, 0
 		desk.terminals, desk.regenerate_answers, desk.read_paths = {}, {}, {}
 	end
 	return desk
+end
+
+M.CANDIDATE = "# the edited keys\n"
+
+--- A save answer that did publish its bytes, with the receipt the real Config gives.
+--- @param desk table
+--- @param saved any First value the save answers.
+--- @param cleanup function|nil Native cleanup still owed.
+--- @return function answer
+function M.published(desk, saved, cleanup)
+	return function()
+		desk.files[M.SETTINGS] = M.CANDIDATE
+		return { saved, nil, { path = M.SETTINGS, source = { status = "ok", content = M.SOURCE },
+			candidate = M.CANDIDATE, verify_absence = true, publication_cleanup = cleanup } }
+	end
 end
 
 --- Runs a body over an enabled remap holding the user's settings.
