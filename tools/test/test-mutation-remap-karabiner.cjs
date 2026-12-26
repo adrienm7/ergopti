@@ -85,6 +85,18 @@ const fields = (item) => plain([item.tap ?? null, item.hold ?? null, item.kind, 
 		items.map((item) => item.hold.modifiers),
 		Object.values(modifiers).map((modifier) => [modifier])
 	);
+	// The same names listed as the modifiers of another held modifier.
+	const listed = manipulators(
+		...Object.keys(modifiers).map((name) => ({
+			from: caps,
+			to_if_alone: [key('escape')],
+			to_if_held_down: [key('left_shift', { modifiers: [name] })]
+		}))
+	);
+	same(
+		listed.map((item) => item.hold.modifiers),
+		Object.values(modifiers).map((modifier) => [modifier, 'shift'])
+	);
 }
 {
 	// A held key with modifiers, a held key that is none, and a hyper name.
