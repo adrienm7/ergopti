@@ -5,8 +5,12 @@
 			"lane": "macos",
 			"mutate": ["{ergoptia.macos}/ai/ui/menu/models/*.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/**/*.lua",
-				"{ergoptia.macos}/tests/unit/shortcuts/engine/pause_owners/*.lua"
+				"{ergoptia.macos}/tests/unit/core/ui/tooltip/*.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/*.lua",
+				"{ergoptia.macos}/tests/unit/hotstrings/ui/menu/groups/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/hotstrings/*.lua",
+				"packages/services/ai/tests/macos/unit/**/*.lua",
+				"packages/features/shortcuts/tests/macos/unit/engine/pause_owners/*.lua"
 			]
 		}
 	],
@@ -1210,8 +1214,8 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
-			"source": "Logger.warn(LOG, \"%s \u2014 no buffered server lines to dump (tail %s).\",",
-			"original": "Logger.warn(LOG, \"%s \u2014 no buffered server lines to dump (tail %s).\",\n\t\t\t\t\t\tprefix, unified_log_file)",
+			"source": "Logger.warn(LOG, \"%s — no buffered server lines to dump (tail %s).\",",
+			"original": "Logger.warn(LOG, \"%s — no buffered server lines to dump (tail %s).\",\n\t\t\t\t\t\tprefix, unified_log_file)",
 			"replacement": "do end",
 			"reason": "The dump only runs after a matching line was appended, so the buffer is never empty."
 		},
@@ -3065,8 +3069,8 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
-			"source": "Logger.debug(LOG, \"Recommended profile already active \u2014 no action needed.\")",
-			"original": "Logger.debug(LOG, \"Recommended profile already active \u2014 no action needed.\")",
+			"source": "Logger.debug(LOG, \"Recommended profile already active — no action needed.\")",
+			"original": "Logger.debug(LOG, \"Recommended profile already active — no action needed.\")",
 			"replacement": "do end",
 			"reason": "This branch is reached only for an explicit request, so the other arm never runs."
 		},
@@ -5655,7 +5659,7 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "if out_l:find(\"gated\", 1, true) or out_l:find(\"priv\u00e9\", 1, true) or out_l:find(\"401\", 1, true) or out_l:find(\"403\", 1, true) then",
+			"source": "if out_l:find(\"gated\", 1, true) or out_l:find(\"privé\", 1, true) or out_l:find(\"401\", 1, true) or out_l:find(\"403\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text has no pattern character, so plain and pattern search agree."
@@ -5676,7 +5680,7 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "if out:find(\"Termin\u00e9 !\", 1, true) then",
+			"source": "if out:find(\"Terminé !\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text has no pattern character, so plain and pattern search agree."

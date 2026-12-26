@@ -98,7 +98,7 @@ async function theSummaryGivesItsReason() {
 	const cases = [
 		[{ run: { event: 'pull_request' } }, [mac], 'a pull request is never run again'],
 		[{ run: { conclusion: 'cancelled' } }, [mac], 'the run ended as cancelled'],
-		[{}, [job('macOS / c', 'failure')], 'every job got a runner']
+		[{}, [job('macOS / c', 'failure')], 'every job got a runner and the code']
 	];
 	for (const [options, jobs, reason] of cases)
 		assert.equal((await judge(jobs, options)).text, summaryOf(reason), reason);

@@ -219,7 +219,7 @@ refusesEach(
 );
 assert.throws(
 	() => templates({ m: [{ type: 'command', id: '', i18n: 'k', caption_getter: 'g' }] }),
-	{ message: /: caption_getter needs a labelled command, check or group identity/ }
+	{ message: /: caption_getter needs a labeled command, check or group identity/ }
 );
 
 console.log('menu declaration edges: ok');

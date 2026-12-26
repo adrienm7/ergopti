@@ -5,8 +5,10 @@
 			"lane": "linux",
 			"mutate": ["{ergoptia.linux}/hotstrings/ui/**/*.lua"],
 			"tests": [
-				"{ergoptia.linux}/tests/unit/hotstrings/ui/**/*.lua",
-				"{ergoptia.linux}/tests/unit/hotstrings/engine/menu/**/*.lua",
+				"packages/features/hotstrings/tests/linux/unit/ui/*.lua",
+				"packages/features/hotstrings/tests/linux/unit/ui/hotstring_windows/*.lua",
+				"packages/features/hotstrings/tests/linux/unit/ui/personal_info_editor/*.lua",
+				"packages/features/hotstrings/tests/linux/unit/engine/menu/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua"
 			]
 		}

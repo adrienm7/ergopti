@@ -22,7 +22,6 @@
 			],
 			"tests": [
 				"{tools}/build/**/*_test.py",
-				"{tools}/build/**/test_*.py",
 				"{tools.test}/macos_managed_ollama_catalogue_test.py",
 				"{tools.test}/macos_managed_ollama_publication_test.py",
 				"{tools.test}/managed_ollama_go_evidence_test.py",

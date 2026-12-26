@@ -1869,20 +1869,6 @@
 			"reason": "an empty folder does not exist either, which the second check says"
 		},
 		{
-			"file": "{metrics}/src/windows/engine/journal/purge_receipts.ahk",
-			"source": "return RegExReplace(KLPF_PrefetchPath(\"typing\", metrics_dir), \"_typing\\.json$\", \"_purges_\" . Kind . \".txt\")",
-			"original": "\"_purges_\"",
-			"replacement": "\"\"",
-			"reason": "the name of a private file, written and read by this one function"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/purge_receipts.ahk",
-			"source": "return RegExReplace(KLPF_PrefetchPath(\"typing\", metrics_dir), \"_typing\\.json$\", \"_purges_\" . Kind . \".txt\")",
-			"original": "\".txt\"",
-			"replacement": "\"\"",
-			"reason": "the name of a private file, written and read by this one function"
-		},
-		{
 			"file": "{metrics}/src/windows/engine/journal/rollover.ahk",
 			"source": "if !(Receipt is Map) || !(Receipt.Get(\"version\", 0) is Integer) || Receipt.Get(\"version\", 0) != 1",
 			"original": "0",

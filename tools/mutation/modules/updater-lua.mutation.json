@@ -10,7 +10,7 @@
 			"tests": [
 				"{ergoptia.linux}/tests/unit/{updater,menu/about}/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/{lifecycle,network}/**/*.lua",
-				"!{ergoptia.linux}/tests/unit/updater/engine/check/test_manager_resolves_complete_standalone.lua",
+				"!packages/services/updater/tests/linux/unit/engine/check/test_manager_resolves_complete_standalone.lua",
 				"!{ergoptia.linux}/tests/unit/menu/about/{test_about_menu_uninstall,test_log_level_choices}.lua"
 			]
 		},

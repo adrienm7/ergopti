@@ -31,10 +31,10 @@
 				"{tools}/diagnostics/native_hs_program_providers/fixture.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/keyboard/engine/lifecycle/test_native_karabiner_config_fixture.lua",
-				"{ergoptia.macos}/tests/unit/metrics/engine/context_tracker/test_native_context_probe.lua",
-				"{ergoptia.macos}/tests/unit/metrics/engine/physical/test_native_physical_context_owner.lua",
-				"{ergoptia.macos}/tests/unit/shortcuts/ui/test_native_private_observer.lua",
+				"packages/features/keyboard/tests/macos/unit/engine/lifecycle/test_native_karabiner_config_fixture.lua",
+				"packages/services/metrics/tests/macos/unit/engine/context_tracker/test_native_context_probe.lua",
+				"packages/services/metrics/tests/macos/unit/engine/physical/test_native_physical_context_owner.lua",
+				"packages/features/shortcuts/tests/macos/unit/ui/test_native_private_observer.lua",
 				"{ergoptia.macos}/tests/unit/core/ui/editors/lifecycle/test_layout_manager_controller_pool.lua",
 				"{ergoptia.macos}/tests/unit/core/process/test_program_providers.lua"
 			]

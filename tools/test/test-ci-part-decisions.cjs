@@ -49,7 +49,7 @@ function partsAreNamedByTheirJobs() {
 	);
 	assert.deepEqual(
 		Object.keys(parts).sort(),
-		[...rows, 'windows', 'macos', 'linux', 'common:menus', 'site'].sort()
+		[...rows, 'windows', 'macos', 'linux', 'common:menus', 'site', 'android'].sort()
 	);
 	assert.equal(parts['macos:core'].proof, 'macOS / Unit tests (core)');
 	assert.ok(parts['macos:core'].red('macOS / Unit tests (core)'));
