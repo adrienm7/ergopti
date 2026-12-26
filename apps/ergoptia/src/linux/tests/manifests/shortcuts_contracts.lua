@@ -7,6 +7,8 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.shortcuts.manager.test_caps_word_endings",
+	"tests.unit.shortcuts.manager.test_caps_word_session",
 	"tests.unit.shortcuts.manager.test_case_and_wrap_actions",
 	"tests.unit.shortcuts.manager.test_line_actions",
 	"tests.unit.shortcuts.manager.test_one_shot_actions",
