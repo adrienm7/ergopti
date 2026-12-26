@@ -92,13 +92,8 @@ end
 --- (project-lua-closure-before-local-nil-global).
 --- @param ctx table Menu context; ctx.webview opens the two metrics windows.
 --- @param k table The keystats module.
---- @return table Menu rows, empty when the renderer could not be bound.
+--- @return table Menu rows.
 local function _manifest_metrics_rows(ctx, k)
-	if not ManifestMenu then
-		Logger.warn(LOG, "Manifest renderer unavailable — the metrics submenu loses its declared rows.")
-		return {}
-	end
-
 	--- Reads one flag out of the keystats's privacy state.
 	--- @param key string
 	--- @return function
@@ -441,7 +436,7 @@ local function _build_metrics(ctx)
 	if root == nil then return nil end
 	local k = ctx.keystats
 	if type(k) ~= "table" then
-		local status_rows = ManifestMenu and ManifestMenu.template_rows("linux_metrics_absent_rows", {}, {}, {})
+		local status_rows = ManifestMenu.template_rows("linux_metrics_absent_rows", {}, {}, {})
 		if not status_rows then return nil end
 		local items = ManifestMenu.render_rows(status_rows, "linux_metrics_absent_rows")
 		if not metrics_dense(items, true) then return nil end

@@ -162,7 +162,7 @@ local function begin_edit(payload, state, request)
 end
 
 --- Handles an incoming JS message.
---- @param payload any  String or table from host_bridge.js.
+--- @param payload any  String or table from host_bridge.js, of an action on_message admits.
 --- @param state  table Daemon state { engine, keystats, config, llm, layout }.
 --- @param request table The admitted flush request.
 --- @return any|nil  Response to send back to JS.
@@ -177,8 +177,6 @@ local function handle(payload, state, request)
 		end
 		return nil
 	end
-
-	if type(payload) ~= "table" then return nil end
 
 	local action = payload.action
 	if action == "ready" or action == "refresh" then
@@ -219,13 +217,8 @@ local function handle(payload, state, request)
 	-- Linux has no equivalent modal, and saying so is the honest answer: the
 	-- page can fall back to its own list. Returning nil would be indistinguishable
 	-- from a handler that crashed.
-	if action == "pick" then
-		Logger.info(LOG, "Application picker requested; this driver has no native chooser.")
-		return reply_with(state, request, { supported = false })
-	end
-
-	Logger.warn(LOG, "Unknown bridge action received: %s.", tostring(action))
-	return nil
+	Logger.info(LOG, "Application picker requested; this driver has no native chooser.")
+	return reply_with(state, request, { supported = false })
 end
 
 --- Routes requests through the flush and native page owner before any action.
