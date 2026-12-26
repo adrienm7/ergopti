@@ -1,0 +1,750 @@
+{
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. when shows a row or a section only while another setting has one of these values. slot leaves a place for what only code can draw. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
+	"pages": {
+		"typing": [
+			{
+				"title": "Majuscule et AltGr",
+				"help": "Un appui vaut pour la touche suivante, deux appuis rapides gardent la couche.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "momentary",
+						"label": "Couche tant que la touche est maintenue",
+						"help": "Relâcher Majuscule ou AltGr en sort",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "caps",
+						"label": "Majuscule en début de phrase",
+						"default": true
+					}
+				]
+			},
+			{
+				"title": "Appui long et glissés d’un doigt",
+				"rows": [
+					{
+						"type": "slider",
+						"id": "hold",
+						"label": "Durée de l’appui long",
+						"unit": " ms",
+						"default": 320,
+						"min": 150,
+						"max": 800,
+						"step": 10
+					},
+					{
+						"type": "switch",
+						"id": "swipe",
+						"label": "Glisser sur une touche",
+						"help": "Vers le haut : majuscule. Vers le bas : AltGr",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "glide",
+						"label": "Glisser sur Espace",
+						"help": "Déplace le curseur",
+						"default": true
+					}
+				]
+			},
+			{
+				"title": "Précision",
+				"help": "Autour d’une lettre probable, un appui un peu à côté compte pour elle. Le centre de chaque touche reste toujours le sien.",
+				"rows": [
+					{
+						"type": "slider",
+						"id": "reach",
+						"label": "Aide à la visée",
+						"unit": " %",
+						"default": 30,
+						"min": 0,
+						"max": 60,
+						"step": 5
+					}
+				]
+			},
+			{
+				"title": "Corrections",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "point",
+						"label": "Deux espaces font un point",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "undo",
+						"label": "Effacer annule un remplacement",
+						"help": "Juste après une hotstring",
+						"default": true
+					}
+				]
+			},
+			{
+				"title": "Retour",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "vibrate",
+						"label": "Vibration",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "sound",
+						"label": "Son des touches",
+						"default": false
+					}
+				]
+			},
+			{
+				"title": "Clavier Bluetooth ou USB",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "physical",
+						"label": "Même disposition sur ses touches",
+						"default": true
+					}
+				]
+			}
+		],
+		"style": [
+			{
+				"title": "Touches",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "look",
+						"label": "Style",
+						"choices": "choices.look",
+						"default": "relief"
+					},
+					{
+						"type": "slider",
+						"id": "round",
+						"label": "Arrondi",
+						"default": 6,
+						"min": 0,
+						"max": 30,
+						"step": 1
+					},
+					{
+						"type": "choice",
+						"id": "edge",
+						"label": "Bordure",
+						"help": "Des touches, des suggestions et des textes copiés",
+						"choices": "choices.edge",
+						"default": "auto"
+					},
+					{
+						"type": "slider",
+						"id": "edgeWidth",
+						"label": "Épaisseur de la bordure",
+						"default": 1,
+						"min": 1,
+						"max": 4,
+						"step": 1
+					},
+					{
+						"type": "slider",
+						"id": "space",
+						"label": "Espace entre les touches",
+						"default": 4,
+						"min": 0,
+						"max": 16,
+						"step": 1
+					},
+					{
+						"type": "slider",
+						"id": "lines",
+						"label": "Espace entre les lignes",
+						"default": 4,
+						"min": 0,
+						"max": 20,
+						"step": 1
+					}
+				]
+			},
+			{
+				"title": "Lettres",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "font",
+						"label": "Police",
+						"choices": "choices.font",
+						"default": "sans-serif"
+					},
+					{
+						"type": "switch",
+						"id": "heavy",
+						"label": "Lettres grasses",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "capitals",
+						"label": "Toujours en capitales",
+						"help": "Sur le dessin seulement",
+						"default": false
+					},
+					{
+						"type": "slider",
+						"id": "text",
+						"label": "Taille des lettres",
+						"unit": " %",
+						"default": 100,
+						"min": 70,
+						"max": 140,
+						"step": 5
+					},
+					{
+						"type": "switch",
+						"id": "bubble",
+						"label": "Grossir la touche appuyée",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "bumps",
+						"label": "Repères sous les index",
+						"help": "Le petit trait des claviers d’ordinateur",
+						"default": false
+					}
+				]
+			},
+			{
+				"title": "Symboles dans les coins",
+				"help": "Ce que la touche écrit sur les autres couches. Moins il y en a, plus le clavier est calme.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "cornerShift",
+						"label": "Signes avec Majuscule",
+						"help": "En haut à gauche, sur la ponctuation",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "cornerAlt",
+						"label": "Signes avec AltGr",
+						"help": "En bas à droite",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "cornerBoth",
+						"label": "Signes avec Majuscule et AltGr",
+						"help": "En haut à droite",
+						"default": false
+					}
+				]
+			}
+		],
+		"bar": [
+			{
+				"title": "Barre du haut",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "bar",
+						"label": "Afficher la barre",
+						"help": "Sans elle, plus de suggestions ; les réglages s’ouvrent par l’icône de l’application sur l’écran d’accueil",
+						"default": true,
+						"redraws": true
+					}
+				]
+			},
+			{
+				"title": "Ses boutons",
+				"help": "Quand il n’y a rien à proposer. La place manque ? Les premiers cèdent la leur.",
+				"when": {
+					"id": "bar",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "barName",
+						"label": "Bouton de la disposition",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "barGear",
+						"label": "Bouton des réglages",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "barStay",
+						"label": "Garder les boutons pendant la frappe",
+						"help": "Sinon, toute la barre va aux propositions ; la flèche à gauche les ramène",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "emojiStays",
+						"label": "Emojis toujours visibles",
+						"help": "Un bouton au bout de la barre, à côté des mots proposés",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "tools"
+					}
+				]
+			},
+			{
+				"title": "Taille",
+				"when": {
+					"id": "bar",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "slider",
+						"id": "barHeight",
+						"label": "Hauteur de la barre",
+						"default": 48,
+						"min": 36,
+						"max": 64,
+						"step": 1
+					}
+				]
+			}
+		],
+		"pad": [
+			{
+				"title": "Pavé numérique",
+				"help": "Il s’ouvre seul quand un champ n’attend que des chiffres. « abc » revient aux lettres, et la barre propose le code qui vient d’être copié, même au milieu d’un message.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "pad",
+						"label": "L’ouvrir pour les chiffres",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "padOrder",
+						"label": "Ordre des chiffres",
+						"choices": "choices.padOrder",
+						"default": "phone",
+						"redraws": true,
+						"when": {
+							"id": "pad",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "padShape",
+						"label": "Forme des touches",
+						"choices": "choices.padShape",
+						"default": "keys",
+						"redraws": true,
+						"when": {
+							"id": "pad",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "padSides",
+						"label": "Colonnes des côtés",
+						"help": "Outils : lettres, presse-papiers, coller, tout sélectionner",
+						"choices": "choices.padSides",
+						"default": "left",
+						"redraws": true,
+						"when": {
+							"id": "pad",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "padLetters",
+						"label": "Lettres sous les chiffres",
+						"help": "ABC, DEF…",
+						"choices": "choices.padLetters",
+						"default": "phone",
+						"redraws": true,
+						"when": {
+							"id": "pad",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "padMixed",
+						"label": "Mélanger les chiffres d’un code secret",
+						"help": "Personne ne le devine à la place des doigts ; l’ordre change à chaque fois",
+						"default": false,
+						"when": {
+							"id": "pad",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Taille",
+				"when": {
+					"id": "pad",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "slider",
+						"id": "padHeight",
+						"label": "Hauteur des touches",
+						"default": 64,
+						"min": 40,
+						"max": 90,
+						"step": 1
+					},
+					{
+						"type": "slider",
+						"id": "padText",
+						"label": "Taille des chiffres",
+						"unit": " %",
+						"default": 115,
+						"min": 70,
+						"max": 180,
+						"step": 5
+					}
+				]
+			},
+			{
+				"title": "Écran large",
+				"when": {
+					"id": "pad",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "slider",
+						"id": "padWidth",
+						"label": "Largeur",
+						"unit": " %",
+						"default": 60,
+						"min": 35,
+						"max": 100,
+						"step": 5
+					},
+					{
+						"type": "choice",
+						"id": "padPlace",
+						"label": "Place",
+						"choices": "choices.padPlace",
+						"default": "center",
+						"redraws": true
+					}
+				]
+			}
+		],
+		"suggestions": [
+			{
+				"title": "Langues que j’écris",
+				"help": "La langue de la phrase est reconnue pendant la frappe : les mots proposés et les corrections la suivent.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "languages"
+					}
+				]
+			},
+			{
+				"title": "Mots et hotstrings",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "tips",
+						"label": "Nombre de suggestions",
+						"help": "De chaque sorte",
+						"choices": "choices.tips",
+						"default": 3
+					},
+					{
+						"type": "switch",
+						"id": "tipsFill",
+						"label": "Remplir la barre",
+						"help": "Autant de mots que la largeur le permet",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "emojiTips",
+						"label": "Emojis du mot",
+						"help": "« chat » propose aussi 🐱",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "tipSpace",
+						"label": "Espace après une suggestion",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "selected",
+						"label": "Agir sur le texte sélectionné",
+						"help": "Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "autofill"
+					},
+					{
+						"type": "switch",
+						"id": "tipInput",
+						"label": "Montrer l’abréviation",
+						"help": "bjr★ → bonjour, au lieu de bonjour seul",
+						"default": false
+					}
+				]
+			},
+			{
+				"title": "Aspect des suggestions",
+				"help": "★ devant une hotstring : cette touche l’écrit tout de suite. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui.",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "tipKey",
+						"label": "Touche qui l’écrit",
+						"help": "★ ou Espace, devant le mot",
+						"choices": "choices.tipKey",
+						"default": "key"
+					},
+					{
+						"type": "choice",
+						"id": "tipPlace",
+						"label": "Suggestion seule",
+						"choices": "choices.tipPlace",
+						"default": "center"
+					},
+					{
+						"type": "switch",
+						"id": "tipAsKeys",
+						"label": "Même arrondi que les touches",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "tipRound",
+						"label": "Arrondi des suggestions",
+						"default": 6,
+						"min": 0,
+						"max": 30,
+						"step": 1,
+						"when": {
+							"id": "tipAsKeys",
+							"in": [false]
+						}
+					}
+				]
+			},
+			{
+				"title": "Correction automatique",
+				"help": "Un mot du dictionnaire n’est jamais changé, ni un nom propre, ni un mot que tu tapes souvent. Le mot qui sera écrit est en couleur dans la barre.",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "correct",
+						"label": "Fautes de frappe et accents",
+						"help": "Effacer juste après rend ce qui était tapé",
+						"choices": "choices.correct",
+						"default": "auto"
+					},
+					{
+						"type": "choice",
+						"id": "wordsBold",
+						"label": "Audace",
+						"help": "Pour les corrections et les mots proposés",
+						"choices": "choices.wordsBold",
+						"default": "normal"
+					}
+				]
+			},
+			{
+				"title": "Ce que je tape souvent",
+				"help": "Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "learn",
+						"label": "Apprendre mes mots",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "learnTimes",
+						"label": "Proposer un mot après",
+						"choices": "choices.learnTimes",
+						"default": 2,
+						"when": {
+							"id": "learn",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "learnNext",
+						"label": "Proposer aussi le mot suivant",
+						"help": "D’après ce qui suit d’habitude",
+						"default": true,
+						"when": {
+							"id": "learn",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "learnTake",
+						"label": "Accepter la première proposition avec",
+						"help": "Effacer juste après rend ce qui était tapé",
+						"choices": "choices.learnTake",
+						"default": "tap",
+						"when": {
+							"id": "learn",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "learned",
+						"when": {
+							"id": "learn",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "forget"
+					}
+				]
+			},
+			{
+				"title": "Adresses e-mail",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "mail",
+						"label": "Reconnaître une adresse",
+						"help": "Dès le @ ou dans un champ prévu pour : ni majuscule au début, ni espace après",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "mailLearn",
+						"label": "Proposer celles déjà tapées",
+						"help": "Gardées dans l’application seulement",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "addresses"
+					}
+				]
+			},
+			{
+				"title": "Prédiction par IA",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "ai"
+					}
+				]
+			}
+		],
+		"clipboard": [
+			{
+				"title": "Captures et presse-papiers",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "captures"
+					},
+					{
+						"type": "switch",
+						"id": "plainPaste",
+						"label": "Coller sans mise en forme",
+						"help": "Ni gras, ni couleur, ni taille : seulement le texte",
+						"default": false
+					},
+					{
+						"type": "choice",
+						"id": "clipDays",
+						"label": "Garder les textes copiés",
+						"help": "Dans l’application seulement, sans les mots de passe signalés",
+						"choices": "clipboard.days",
+						"default": 30
+					},
+					{
+						"type": "choice",
+						"id": "clipStyle",
+						"label": "Présentation des copies",
+						"help": "Se change aussi depuis la page du presse-papiers",
+						"choices": "clipboard.styles",
+						"default": "cards"
+					}
+				]
+			}
+		],
+		"voice": [
+			{
+				"title": "Dictée",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "microphone"
+					},
+					{
+						"type": "choice",
+						"id": "dictationLanguage",
+						"label": "Langue",
+						"help": "Aussi pour la lecture",
+						"choices": "choices.dictationLanguage",
+						"default": "fr-FR"
+					}
+				]
+			},
+			{
+				"title": "Lecture à voix haute",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "readers"
+					},
+					{
+						"type": "switch",
+						"id": "voiceNetwork",
+						"label": "Voix par Internet",
+						"help": "Sinon, seules les voix du téléphone lisent",
+						"default": false
+					},
+					{
+						"type": "slider",
+						"id": "voiceRate",
+						"label": "Vitesse",
+						"unit": " %",
+						"default": 100,
+						"min": 50,
+						"max": 250,
+						"step": 10
+					}
+				]
+			}
+		]
+	}
+}

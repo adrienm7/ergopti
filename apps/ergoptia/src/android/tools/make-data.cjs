@@ -13,7 +13,7 @@
  * 1. Each file is a nested class, named after it: shapes.json gives Shared.Shapes.
  * 2. A list of objects becomes one array for each of their fields: a list « last »
  *    of { id, name } gives LAST_ID and LAST_NAME, in the same order.
- * 3. A text such as #6cb6ff is a color, so it becomes an opaque ARGB number.
+ * 3. A text of « # » and six hexadecimal digits is a color, so it becomes an opaque ARGB number.
  * ==============================================================================
  */
 
@@ -36,7 +36,7 @@ const className = (name) => name.replace(/(?:^|_)([a-z])/g, (_, letter) => lette
 function typeOf(values, where) {
 	const all = values.flat(Infinity);
 	const wrong = all.find((v) => NEARLY.test(v) && !COLOR.test(v));
-	if (wrong) throw new Error(`${where}: ${wrong} is no color such as #6cb6ff`);
+	if (wrong) throw new Error(`${where}: ${wrong} is no color of six hexadecimal digits`);
 	if (all.every((v) => typeof v === 'boolean')) return 'boolean';
 	if (all.every((v) => typeof v === 'string'))
 		return all.length > 0 && all.every((v) => COLOR.test(v)) ? 'int' : 'String';

@@ -209,6 +209,24 @@ function scores() {
 	fs.writeFileSync(path.join(ASSETS, 'scores.tsv'), lines.join('\n'));
 }
 
+/** The pages of settings, each choice with its list in place of the name of the list. */
+function settings() {
+	const from = (...file) => JSON.parse(read(feature('touch-keyboard/catalog/common', ...file)));
+	const clipboard = JSON.parse(
+		read(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'))
+	);
+	const lists = { choices: from('settings', 'choices.json'), look: from('look.json'), clipboard };
+	const { pages } = from('settings', 'pages.json');
+	for (const row of Object.values(pages).flatMap((sections) => sections.flatMap((s) => s.rows))) {
+		if (!row.choices) continue;
+		const [file, name] = row.choices.split('.');
+		if (!lists[file]?.[name]) throw new Error(`settings: no list ${row.choices}`);
+		// The days of the history are counts, stored as they are.
+		row.choices = lists[file][name].map((item) => ({ id: item.id ?? item.count, name: item.name }));
+	}
+	fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(pages));
+}
+
 fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
@@ -216,6 +234,7 @@ words('fr', 'french');
 words('en', 'english');
 rules();
 scores();
+settings();
 for (const name of ['list', 'words', 'license'])
 	fs.copyFileSync(
 		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),

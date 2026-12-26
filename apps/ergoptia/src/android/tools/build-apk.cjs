@@ -43,7 +43,7 @@ const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 
 const UBUNTU_SDK = '/usr/lib/android-sdk';
 /** What the phone keyboards share, as the constants of one Java class. */
 const DATA = [
-	...['shapes', 'arrangements', 'look', 'hotstrings'].map((name) =>
+	...['shapes', 'arrangements', 'look', 'hotstrings', 'settings/choices'].map((name) =>
 		repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', `${name}.json`)
 	),
 	repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json')

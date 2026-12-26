@@ -973,7 +973,10 @@ public class Clavier
 					}
 				}
 			);
-		if (w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(before(), most))
+		if (w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(
+			before(),
+			most
+		))
 			l.add(
 				new Word(s) {
 					public void run() {
@@ -1167,8 +1170,8 @@ public class Clavier
 
 	/** Whether Space and punctuation correct, or the bar only offers, or neither. */
 	static final String CORRECT = "correct";
-	static final String[] CORRECTS = { "auto", "offer", "off" },
-		CORRECT_NAMES = { "Corriger à la fin du mot", "Proposer seulement", "Ne rien corriger" };
+	static final String[] CORRECTS = Shared.Choices.CORRECT_ID,
+		CORRECT_NAMES = Shared.Choices.CORRECT_NAME;
 	/** What ends a word to correct; an apostrophe joins it to the next one, and an at sign makes an address. */
 	private static final String ENDS = " .,;:!?…)»\u00a0\u202f";
 	/** The words given back by Backspace in this field: never corrected twice. */

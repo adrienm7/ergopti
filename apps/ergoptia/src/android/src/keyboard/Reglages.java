@@ -39,7 +39,7 @@ import org.json.JSONException;
 /** The page of the app: a menu whose every line opens its own page; both stand side by side on a wide screen. */
 public final class Reglages
 	extends Activity
-	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host
+	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host, SharedPages.Slots
 {
 
 	static final int MENU = -1,
@@ -122,6 +122,7 @@ public final class Reglages
 
 	private Ui ui;
 	private Dialogues ask;
+	private SharedPages settings;
 	private SharedPreferences prefs;
 	private int page;
 	private boolean wide, seen;
@@ -150,6 +151,7 @@ public final class Reglages
 		prefs = Store.prefs(this);
 		ui = new Ui(this);
 		ask = new Dialogues(ui);
+		settings = new SharedPages(this, ui, again, this);
 		wide = getResources().getDisplayMetrics().widthPixels / ui.dp >= Store.WIDE;
 		page = b == null ? (wide ? LAYOUTS : MENU) : b.getInt("page");
 		if (wide && page == MENU) page = LAYOUTS;
@@ -1057,40 +1059,7 @@ public final class Reglages
 	}
 
 	private void bar() {
-		ui.card("Barre du haut");
-		boolean bar = prefs.getBoolean("bar", true);
-		ui.toggle(
-			"Afficher la barre",
-			"Sans elle, plus de suggestions ; les réglages s’ouvrent par l’icône de l’application sur l’écran d’accueil",
-			"bar",
-			true,
-			again
-		);
-		if (bar) {
-			ui.card("Ses boutons", "Quand il n’y a rien à proposer. La place manque ? Les premiers cèdent la leur.");
-			ui.toggle("Bouton de la disposition", "", "barName", true);
-			ui.toggle("Bouton des réglages", "", "barGear", true);
-			ui.toggle(
-				"Garder les boutons pendant la frappe",
-				"Sinon, toute la barre va aux propositions ; la flèche à gauche les ramène",
-				"barStay",
-				false
-			);
-			ui.toggle(
-				"Emojis toujours visibles",
-				"Un bouton au bout de la barre, à côté des mots proposés",
-				KeyboardView.EMOJI_STAYS,
-				true
-			);
-			for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
-				KeyboardView.TOOL_NAMES[i],
-				"",
-				"tool" + i,
-				KeyboardView.TOOLS_ON.contains(i)
-			);
-			ui.card("Taille");
-			ui.slider("Hauteur de la barre", "", "barHeight", 48, 36, 64, 1);
-		}
+		settings.draw("bar");
 	}
 
 	private void size() {
@@ -1222,35 +1191,7 @@ public final class Reglages
 	}
 
 	private void style() {
-		ui.card("Touches");
-		ui.choice("Style", "", "look", KeyboardView.LOOKS, KeyboardView.LOOK_NAMES, KeyboardView.LOOKS[0], null);
-		ui.slider("Arrondi", "", "round", KeyboardView.ROUND, 0, 30, 1);
-		ui.choice(
-			"Bordure",
-			"Des touches, des suggestions et des textes copiés",
-			Palette.EDGE,
-			Palette.EDGES,
-			Palette.EDGE_NAMES,
-			Palette.EDGES[0],
-			null
-		);
-		ui.slider("Épaisseur de la bordure", "", Palette.EDGE_WIDTH, Palette.EDGE_USUAL, 1, 4, 1);
-		ui.slider("Espace entre les touches", "", "space", KeyboardView.SPACE, 0, 16, 1);
-		ui.slider("Espace entre les lignes", "", "lines", KeyboardView.LINES, 0, 20, 1);
-		ui.card("Lettres");
-		ui.choice("Police", "", "font", KeyboardView.FONTS, KeyboardView.FONT_NAMES, KeyboardView.FONTS[0], null);
-		ui.toggle("Lettres grasses", "", "heavy", false);
-		ui.toggle("Toujours en capitales", "Sur le dessin seulement", "capitals", false);
-		ui.slider("Taille des lettres", " %", "text", 100, 70, 140, 5);
-		ui.toggle("Grossir la touche appuyée", "", "bubble", true);
-		ui.toggle("Repères sous les index", "Le petit trait des claviers d’ordinateur", "bumps", false);
-		ui.card(
-			"Symboles dans les coins",
-			"Ce que la touche écrit sur les autres couches. Moins il y en a, plus le clavier est calme."
-		);
-		ui.toggle("Signes avec Majuscule", "En haut à gauche, sur la ponctuation", KeyboardView.CORNER_SHIFT, true);
-		ui.toggle("Signes avec AltGr", "En bas à droite", KeyboardView.CORNER_ALT, false);
-		ui.toggle("Signes avec Majuscule et AltGr", "En haut à droite", KeyboardView.CORNER_BOTH, false);
+		settings.draw("style");
 	}
 
 	/** Lays views in rows of the same number of places. */
@@ -1406,26 +1347,7 @@ public final class Reglages
 	// ----- Typing -----
 
 	private void typing() {
-		ui.card("Majuscule et AltGr", "Un appui vaut pour la touche suivante, deux appuis rapides gardent la couche.");
-		ui.toggle("Couche tant que la touche est maintenue", "Relâcher Majuscule ou AltGr en sort", "momentary", false);
-		ui.toggle("Majuscule en début de phrase", "", "caps", true);
-		ui.card("Appui long et glissés d’un doigt");
-		ui.slider("Durée de l’appui long", " ms", "hold", KeyboardView.HOLD_MS, 150, 800, 10);
-		ui.toggle("Glisser sur une touche", "Vers le haut : majuscule. Vers le bas : AltGr", "swipe", false);
-		ui.toggle("Glisser sur Espace", "Déplace le curseur", "glide", true);
-		ui.card(
-			"Précision",
-			"Autour d’une lettre probable, un appui un peu à côté compte pour elle. Le centre de chaque touche reste toujours le sien."
-		);
-		ui.slider("Aide à la visée", " %", "reach", KeyboardView.REACH, 0, KeyboardView.REACH_MAX, 5);
-		ui.card("Corrections");
-		ui.toggle("Deux espaces font un point", "", "point", true);
-		ui.toggle("Effacer annule un remplacement", "Juste après une hotstring", "undo", true);
-		ui.card("Retour");
-		ui.toggle("Vibration", "", "vibrate", true);
-		ui.toggle("Son des touches", "", "sound", false);
-		ui.card("Clavier Bluetooth ou USB");
-		ui.toggle("Même disposition sur ses touches", "", "physical", true);
+		settings.draw("typing");
 	}
 
 	private void gifs() {
@@ -1512,222 +1434,11 @@ public final class Reglages
 			),
 			p
 		);
-		ui.card(
-			"Pavé numérique",
-			"Il s’ouvre seul quand un champ n’attend que des chiffres. « abc » revient aux lettres, et la barre propose le code qui vient d’être copié, même au milieu d’un message."
-		);
-		ui.toggle("L’ouvrir pour les chiffres", "", Pad.ON, true, again);
-		if (!prefs.getBoolean(Pad.ON, true)) return;
-		ui.choice("Ordre des chiffres", "", Pad.ORDER, Pad.ORDERS, Pad.ORDER_NAMES, Pad.ORDERS[0], again);
-		ui.choice("Forme des touches", "", Pad.SHAPE, Pad.SHAPES, Pad.SHAPE_NAMES, Pad.SHAPES[0], again);
-		ui.choice(
-			"Colonnes des côtés",
-			"Outils : lettres, presse-papiers, coller, tout sélectionner",
-			Pad.SIDES,
-			Pad.SIDE,
-			Pad.SIDE_NAMES,
-			Pad.SIDE[0],
-			again
-		);
-		ui.choice(
-			"Lettres sous les chiffres",
-			"ABC, DEF…",
-			Pad.LETTERS,
-			Pad.LETTER,
-			Pad.LETTER_NAMES,
-			Pad.LETTER[0],
-			again
-		);
-		ui.toggle(
-			"Mélanger les chiffres d’un code secret",
-			"Personne ne le devine à la place des doigts ; l’ordre change à chaque fois",
-			Pad.MIXED,
-			false
-		);
-		ui.card("Taille");
-		ui.slider("Hauteur des touches", "", Pad.HEIGHT, Pad.HEIGHT_USUAL, 40, 90, 1);
-		ui.slider("Taille des chiffres", " %", Pad.TEXT, Pad.TEXT_USUAL, 70, 180, 5);
-		ui.card("Écran large");
-		ui.slider("Largeur", " %", Pad.WIDTH, Pad.WIDTH_USUAL, 35, 100, 5);
-		ui.choice("Place", "", Pad.PLACE, Pad.PLACES, Pad.PLACE_NAMES, Pad.PLACES[0], again);
+		settings.draw("pad");
 	}
 
 	private void suggestions() {
-		ui.card(
-			"Langues que j’écris",
-			"La langue de la phrase est reconnue pendant la frappe : les mots proposés et les corrections la suivent."
-		);
-		for (String[] g : Predictor.LANGUAGES) ui.toggle(g[2], "", Predictor.LANGUAGE + g[0], Predictor.usual(this, g[0]));
-		ui.card("Mots et hotstrings");
-		ui.numbers(
-			"Nombre de suggestions",
-			"De chaque sorte",
-			"tips",
-			new int[] { 0, 1, 2, 3, 4, 5 },
-			new String[] { "Aucune", "1", "2", "3", "4", "5" },
-			3
-		);
-		ui.toggle("Remplir la barre", "Autant de mots que la largeur le permet", KeyboardView.FILLS, true);
-		ui.toggle("Emojis du mot", "« chat » propose aussi 🐱", Clavier.EMOJI_TIPS, true);
-		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
-		ui.toggle(
-			"Agir sur le texte sélectionné",
-			"Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
-			Selected.ON,
-			true
-		);
-		if (android.os.Build.VERSION.SDK_INT >= Autofills.SINCE) ui.toggle(
-			"Codes et mots de passe d’Android",
-			"Ce que le téléphone propose pour ce champ, comme un code reçu par message. Le clavier ne le lit pas",
-			Autofills.ON,
-			true
-		);
-		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
-		ui.card(
-			"Aspect des suggestions",
-			"★ devant une hotstring : cette touche l’écrit tout de suite. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui."
-		);
-		ui.choice(
-			"Touche qui l’écrit",
-			"★ ou Espace, devant le mot",
-			KeyboardView.TIP_KEY,
-			KeyboardView.TIP_KEYS,
-			KeyboardView.TIP_KEY_NAMES,
-			KeyboardView.TIP_KEYS[0],
-			null
-		);
-		ui.choice(
-			"Suggestion seule",
-			"",
-			KeyboardView.TIP_PLACE,
-			KeyboardView.TIP_PLACES,
-			KeyboardView.TIP_PLACE_NAMES,
-			KeyboardView.TIP_PLACES[0],
-			null
-		);
-		ui.toggle(
-			"Même arrondi que les touches",
-			"",
-			KeyboardView.TIP_AS_KEYS,
-			true,
-			new Act() {
-				void run() {
-					show(page);
-				}
-			}
-		);
-		if (!prefs.getBoolean(KeyboardView.TIP_AS_KEYS, true)) ui.slider(
-			"Arrondi des suggestions",
-			"",
-			KeyboardView.TIP_ROUND,
-			KeyboardView.ROUND,
-			0,
-			30,
-			1
-		);
-		ui.card(
-			"Correction automatique",
-			"Un mot du dictionnaire n’est jamais changé, ni un nom propre, ni un mot que tu tapes souvent. Le mot qui sera écrit est en couleur dans la barre."
-		);
-		ui.choice(
-			"Fautes de frappe et accents",
-			"Effacer juste après rend ce qui était tapé",
-			Clavier.CORRECT,
-			Clavier.CORRECTS,
-			Clavier.CORRECT_NAMES,
-			Clavier.CORRECTS[0],
-			null
-		);
-		ui.choice(
-			"Audace",
-			"Pour les corrections et les mots proposés",
-			Predictor.BOLD,
-			Predictor.BOLDS,
-			Predictor.BOLD_NAMES,
-			Predictor.BOLDS[1],
-			null
-		);
-		ui.card(
-			"Ce que je tape souvent",
-			"Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes."
-		);
-		ui.toggle("Apprendre mes mots", "", Learned.ON, true, again);
-		if (prefs.getBoolean(Learned.ON, true)) {
-			ui.numbers(
-				"Proposer un mot après",
-				"",
-				Learned.TIMES,
-				new int[] { 1, 2, 3, 5 },
-				new String[] { "1 fois", "2 fois", "3 fois", "5 fois" },
-				Learned.TWICE
-			);
-			ui.toggle("Proposer aussi le mot suivant", "D’après ce qui suit d’habitude", Learned.NEXT, true);
-			ui.choice(
-				"Accepter la première proposition avec",
-				"Effacer juste après rend ce qui était tapé",
-				Learned.TAKE,
-				Learned.TAKES,
-				Learned.TAKE_NAMES,
-				Learned.TAKES[0],
-				null
-			);
-			final Learned learned = new Learned(this);
-			ui.link(
-				"Mots appris",
-				"Voir, oublier",
-				"" + learned.known().size(),
-				new Act() {
-					void run() {
-						learned(learned);
-					}
-				}
-			);
-			if (!learned.banned().isEmpty()) ui.link(
-				"Mots oubliés",
-				"Plus jamais proposés, ni écrits par la correction",
-				"" + learned.banned().size(),
-				new Act() {
-					void run() {
-						banned(learned);
-					}
-				}
-			);
-		}
-		ui.link(
-			"Tout oublier",
-			"",
-			"",
-			new Act() {
-				void run() {
-					Learned.clear(Reglages.this);
-					relearn();
-				}
-			}
-		);
-		ui.card("Adresses e-mail");
-		ui.toggle(
-			"Reconnaître une adresse",
-			"Dès le @ ou dans un champ prévu pour : ni majuscule au début, ni espace après",
-			Mails.ON,
-			true
-		);
-		ui.toggle("Proposer celles déjà tapées", "Gardées dans l’application seulement", Mails.LEARN, true);
-		final List<String> known = Mails.known(prefs);
-		for (final String s : known)
-			ui.link(
-				s,
-				"Oublier cette adresse",
-				"",
-				new Act() {
-					void run() {
-						known.remove(s);
-						Mails.keep(prefs, known);
-						show(page);
-					}
-				}
-			);
-		ui.card("Prédiction par IA");
-		ui.note("Pas encore disponible sur Android. Elle aura ici son interrupteur et le choix du modèle.");
+		settings.draw("suggestions");
 	}
 
 	/** Tells the keyboard that the learned words changed here. */
@@ -2156,10 +1867,105 @@ public final class Reglages
 			.show();
 	}
 
-	// ----- Extras -----
+	// ----- What the shared pages leave to code -----
 
-	private void clipboard() {
-		ui.card("Captures et presse-papiers");
+	@Override
+	public void fill(String slot) {
+		if (slot.equals("tools")) tools();
+		else if (slot.equals("languages")) languages();
+		else if (slot.equals("learned")) learnedWords();
+		else if (slot.equals("forget")) forget();
+		else if (slot.equals("addresses")) addresses();
+		else if (slot.equals("ai")) ai();
+		else if (slot.equals("captures")) captures();
+		else if (slot.equals("microphone")) microphone();
+		else if (slot.equals("readers")) readers();
+		else if (slot.equals("autofill")) autofill();
+		else throw new IllegalArgumentException("slot " + slot);
+	}
+
+	private void tools() {
+		for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
+			KeyboardView.TOOL_NAMES[i],
+			"",
+			"tool" + i,
+			KeyboardView.TOOLS_ON.contains(i)
+		);
+	}
+
+	private void languages() {
+		for (String[] g : Predictor.LANGUAGES) ui.toggle(g[2], "", Predictor.LANGUAGE + g[0], Predictor.usual(this, g[0]));
+	}
+
+	private void learnedWords() {
+		final Learned learned = new Learned(this);
+		ui.link(
+			"Mots appris",
+			"Voir, oublier",
+			"" + learned.known().size(),
+			new Act() {
+				void run() {
+					learned(learned);
+				}
+			}
+		);
+		if (!learned.banned().isEmpty()) ui.link(
+			"Mots oubliés",
+			"Plus jamais proposés, ni écrits par la correction",
+			"" + learned.banned().size(),
+			new Act() {
+				void run() {
+					banned(learned);
+				}
+			}
+		);
+	}
+
+	private void forget() {
+		ui.link(
+			"Tout oublier",
+			"",
+			"",
+			new Act() {
+				void run() {
+					Learned.clear(Reglages.this);
+					relearn();
+				}
+			}
+		);
+	}
+
+	private void addresses() {
+		final List<String> known = Mails.known(prefs);
+		for (final String s : known)
+			ui.link(
+				s,
+				"Oublier cette adresse",
+				"",
+				new Act() {
+					void run() {
+						known.remove(s);
+						Mails.keep(prefs, known);
+						show(page);
+					}
+				}
+			);
+	}
+
+	private void autofill() {
+		if (android.os.Build.VERSION.SDK_INT >= Autofills.SINCE) ui.toggle(
+			"Codes et mots de passe d’Android",
+			"Ce que le téléphone propose pour ce champ, comme un code reçu par message. Le clavier ne le lit pas",
+			Autofills.ON,
+			true
+		);
+	}
+
+	private void ai() {
+		ui.note("Pas encore disponible sur Android. Elle aura ici son interrupteur et le choix du modèle.");
+	}
+
+	private void captures() {
 		ui.toggle(
 			"Proposer la dernière capture",
 			"Pendant 3 minutes, un appui l’insère. Android demande l’accès aux photos : choisir « Toujours autoriser »",
@@ -2171,33 +1977,9 @@ public final class Reglages
 				}
 			}
 		);
-		ui.toggle(
-			"Coller sans mise en forme",
-			"Ni gras, ni couleur, ni taille : seulement le texte",
-			Clavier.PLAIN_PASTE,
-			false
-		);
-		ui.numbers(
-			"Garder les textes copiés",
-			"Dans l’application seulement, sans les mots de passe signalés",
-			"clipDays",
-			Clips.DAYS,
-			Clips.NAMES,
-			Clips.MONTH
-		);
-		ui.choice(
-			"Présentation des copies",
-			"Se change aussi depuis la page du presse-papiers",
-			ClipPage.STYLE,
-			ClipPage.STYLES,
-			ClipPage.STYLE_NAMES,
-			ClipPage.STYLES[0],
-			null
-		);
 	}
 
-	private void voices() {
-		ui.card("Dictée");
+	private void microphone() {
 		boolean micro = checkSelfPermission(Dictee.PERMISSION) == PackageManager.PERMISSION_GRANTED;
 		ui.link(
 			"Micro",
@@ -2217,27 +1999,12 @@ public final class Reglages
 			say[i] = e.get(i)[1];
 		}
 		ui.choice("Moteur", "", "dictation", who, say, Dictee.engine(this), null);
-		ui.choice(
-			"Langue",
-			"Aussi pour la lecture",
-			"dictationLanguage",
-			new String[] { "fr-FR", "en-US", "en-GB", "es-ES", "de-DE", "it-IT", "pt-PT" },
-			new String[] {
-				"Français",
-				"Anglais (États-Unis)",
-				"Anglais (Royaume-Uni)",
-				"Espagnol",
-				"Allemand",
-				"Italien",
-				"Portugais",
-			},
-			"fr-FR",
-			null
-		);
-		ui.card("Lecture à voix haute");
+	}
+
+	private void readers() {
 		List<ResolveInfo> v = getPackageManager().queryIntentServices(new Intent("android.intent.action.TTS_SERVICE"), 0);
-		who = new String[v.size() + 1];
-		say = new String[who.length];
+		String[] who = new String[v.size() + 1],
+			say = new String[v.size() + 1];
 		who[0] = "";
 		say[0] = "Celui d’Android";
 		for (int i = 0; i < v.size(); i++) {
@@ -2245,8 +2012,16 @@ public final class Reglages
 			say[i + 1] = v.get(i).loadLabel(getPackageManager()).toString();
 		}
 		ui.choice("Moteur", "", "voiceEngine", who, say, "", null);
-		ui.toggle("Voix par Internet", "Sinon, seules les voix du téléphone lisent", "voiceNetwork", false);
-		ui.slider("Vitesse", " %", "voiceRate", 100, 50, 250, 10);
+	}
+
+	// ----- Extras -----
+
+	private void clipboard() {
+		settings.draw("clipboard");
+	}
+
+	private void voices() {
+		settings.draw("voice");
 	}
 
 	private void backup() {

@@ -43,8 +43,8 @@ final class Palette {
 	/** The thin line around keys, suggestions and cards: a shade of what it surrounds. */
 	static final String EDGE = "edge",
 		EDGE_WIDTH = "edgeWidth";
-	static final String[] EDGES = { "auto", "lighter", "darker", "none" },
-		EDGE_NAMES = { "Automatique : claire en sombre, foncée en clair", "Plus claire", "Plus foncée", "Aucune" };
+	static final String[] EDGES = Shared.Choices.EDGE_ID,
+		EDGE_NAMES = Shared.Choices.EDGE_NAME;
 	static final int EDGE_USUAL = 1;
 	private static final float EDGE_LIGHTER = .12f,
 		EDGE_DARKER = .18f;

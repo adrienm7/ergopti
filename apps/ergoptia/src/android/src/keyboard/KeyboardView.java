@@ -30,16 +30,10 @@ final class KeyboardView extends View {
 		TIP_ROUND = "tipRound";
 	/** How a suggestion shows the key that writes it: a small key, a part of the suggestion, or its color alone. */
 	static final String TIP_KEY = "tipKey";
-	static final String[] TIP_KEYS = { "key", "part", "light_part", "light_key", "light" },
-		TIP_KEY_NAMES = {
-			"Petite touche devant le mot",
-			"Coupée en deux, touche en couleur",
-			"Coupée en deux, toute en couleur",
-			"Petite touche, toute en couleur",
-			"Signe seul, toute en couleur",
-		};
-	static final String[] TIP_PLACES = { "center", "left" },
-		TIP_PLACE_NAMES = { "Au milieu", "À gauche" };
+	static final String[] TIP_KEYS = Shared.Choices.TIP_KEY_ID,
+		TIP_KEY_NAMES = Shared.Choices.TIP_KEY_NAME;
+	static final String[] TIP_PLACES = Shared.Choices.TIP_PLACE_ID,
+		TIP_PLACE_NAMES = Shared.Choices.TIP_PLACE_NAME;
 
 	/** What is drawn on the AltGr key: an icon by its name, else the text itself. */
 	static final String[] THIRDS = {
@@ -223,10 +217,10 @@ final class KeyboardView extends View {
 	Palette colors;
 	private Runnable repeat;
 	/** How the keys are drawn. */
-	static final String[] LOOKS = { "relief", "flat", "outline", "bare" },
-		LOOK_NAMES = { "En relief", "Plates", "Contour seul", "Lettres sans touche" };
-	static final String[] FONTS = { "sans-serif", "sans-serif-condensed", "serif", "monospace", "casual" },
-		FONT_NAMES = { "Simple", "Étroite", "Avec empattements", "Machine à écrire", "Manuscrite" };
+	static final String[] LOOKS = Shared.Choices.LOOK_ID,
+		LOOK_NAMES = Shared.Choices.LOOK_NAME;
+	static final String[] FONTS = Shared.Choices.FONT_ID,
+		FONT_NAMES = Shared.Choices.FONT_NAME;
 	private String look,
 		style = Dress.STYLES[0],
 		wordSign = WORD_SIGNS[0];
@@ -964,17 +958,14 @@ final class KeyboardView extends View {
 			if (then != null) isDead = Layout.isDead(then);
 			String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(then == null ? v : then),
 				a =
-					cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR
-						? bare(layout.show(layout.at(k.code, 2)))
-						: "",
+					cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 2))) : "",
 				both =
 					cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 3))) : "",
 				u = "";
 			String b0 = layout.at(k.code == null ? "" : k.code, 0),
 				b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
-			if (
-				cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)
-			) u = bare(layout.show(b1));
+			if (cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)) u =
+				bare(layout.show(b1));
 			if (a.equals(s)) a = "";
 			if (both.equals(s) || both.equals(a)) both = "";
 			boolean small = r.width() < 30 * dp;
@@ -993,16 +984,7 @@ final class KeyboardView extends View {
 				fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on ? colors.mark : ink,
 				false
 			);
-			if (k.under != null && !k.under.isEmpty()) text(
-				c,
-				k.under,
-				x,
-				r.bottom - 11 * dp,
-				10 * dp,
-				w,
-				colors.dim,
-				false
-			);
+			if (k.under != null && !k.under.isEmpty()) text(c, k.under, x, r.bottom - 11 * dp, 10 * dp, w, colors.dim, false);
 			float t = Math.max(11 * dp, r.height() * .24f);
 			if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, colors.dim, false);
 			if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
@@ -1064,7 +1046,6 @@ final class KeyboardView extends View {
 			c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p);
 		}
 	}
-
 
 	private static boolean code(Board.Key k, String code) {
 		return code.equals(k.code);

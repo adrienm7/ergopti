@@ -1807,7 +1807,7 @@
 		},
 		{
 			"id": "format-java",
-			"ordinal": 1133,
+			"ordinal": 1135,
 			"name": "Java files are formatted by their own Prettier in the folders that opted in, and left alone elsewhere",
 			"cmd": "node",
 			"args": ["tools/test/test-format-java.cjs"],
