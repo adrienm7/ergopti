@@ -61,28 +61,12 @@ Mostly or wholly not judged:
 
 ## Product work left
 
-- **Safety copy after a purge** (maintainer's decision, 26 December 2026). Once
-  `data.sql` is purged, « Purger » must also replace the copy made by « Garder
-  une copie de mes statistiques dans… », this device's file only. When the folder
-  cannot be reached the refresh stays due, survives a restart, and the user is
-  told that the copy still holds the old history. Not started here. The Linux lot
-  writes the text and the shared cases first. One way in: `copied_at` at 0 in the
-  copy's state file, so that `KL_Backup_Daily` tries again.
-- **« Recorded, finished later »**. When the rewrite is refused, the purge answers
-  `ok` false with the state `recorded`; the page says that the purge is recorded
-  and will apply later. Check that text against the one the other systems show.
-- The shared cases of `purge_rewrite_vectors.json` (`mutation/metrics-linux`,
-  bf34eddde7) were replayed on the Windows writer: all 19 cases passed. That
-  commit is not merged here, so no test of this branch replays them.
-- **A failed whole read after « Reset » is never tried again** (reproduced on a
-  WebView double). Open a dashboard, let its whole read end, let one live read of
-  newer rows pass, press Reset and have the whole read fail: no timer, no job, and
-  the page stays without its history until the next stored row or a reopening.
-  `clear_cache` in `engine/view/webview.ahk` starts the build without
-  `KLWV_ClaimFullBuild`, so `KLWV_ScheduleFullBuildRetry` takes the failure for
-  outdated work.
-- `KLWV_IsCurrent` reads `KLWV.windows[which]` after `Has`: a window closed between
-  the two throws instead of answering false (reproduced with a watched table only).
+- `KLWV_IsCurrent` no longer throws for a window that closes during its look, but
+  its callers read `KLWV.windows[which]` again after it: a window closed there
+  still throws.
+- A crash that cuts a write inside a text and also loses `state.json` leaves an
+  open quote in `data.sql`: what follows cannot be told apart from that text, by
+  the reader or by a purge. Nothing repairs it.
 - Read, not reproduced: `PerfProcessState` (`core/events/boot_clock.ahk`) writes 0
   and not -1 for the GDI and USER counts when `GetGuiResources` fails, and
   `_HotPathNestingOwner` divides by the clock frequency without a check.
@@ -102,6 +86,8 @@ Mostly or wholly not judged:
 - A purge test left a real three second timer armed; it fired in a later test and
   ended the process, which the runner hid by replaying. `Dashboard_MetricsOn`
   disarms it now.
+- `test_page_receivers` (page-receiver-reopened) races a 1 ms timer and fails now
+  and then on a loaded host.
 - `test_wpm_empty_source_hold_owner` fails now and then on a shared desktop (mouse
   activity) and passes alone.
 - A random salt made a transfer test fail once in about 256 runs. A test that
