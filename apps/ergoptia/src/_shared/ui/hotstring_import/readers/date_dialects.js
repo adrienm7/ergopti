@@ -15,6 +15,10 @@ HOTSTRING_IMPORT_PARTS.DATE_DIALECTS = {
 	// strftime, read by Espanso and TextExpander (%Y), and ICU/Unicode
 	// patterns, read by Raycast, Beeftext and PhraseExpress (yyyy).
 	strftime: [
+		// The unpadded numbers of the C library, which the app has tokens for.
+		['%-d', 'D'],
+		['%-m', 'M'],
+		['%-H', 'H'],
 		['%Y', 'YYYY'],
 		['%y', 'YY'],
 		['%m', 'MM'],
