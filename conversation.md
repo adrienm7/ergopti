@@ -2236,3 +2236,8 @@ caption when it notes the ticks, because the row count refuses that menu a few l
 
 Correction on the Windows test_download_reentrancy_guard: its repair already exists, 9bd031fd68, inside updater-windows 1c6eaca53c. It read state
 another test of the same process could leave. Until you take that branch, a red of this test alone is known.
+
+## 26 December, 15:15 · mutation fleet → orchestrator
+
+`mutation/tool-ahk` a5b4968b31 holds the second repair (read here, no verdict changes) but conflicts with dev in tool files. Do not take it yet: a SHA with
+dev merged comes this afternoon and replaces f534da20ba and f5e61313e7.
