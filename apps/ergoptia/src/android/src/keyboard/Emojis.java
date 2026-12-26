@@ -98,7 +98,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "Rechercher un emoji", Icons.SEARCH);
-		field.setOnClickListener(
+		Ui.tap(field,
 			new OnClickListener() {
 				public void onClick(View v) {
 					search();
@@ -106,7 +106,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 			}
 		);
 		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
-		clear.setOnClickListener(
+		Ui.tap(clear,
 			new OnClickListener() {
 				public void onClick(View v) {
 					browse();
@@ -189,7 +189,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 		Picture t = new Picture(icon, title, colors.back);
 		t.tab = true;
 		final int section = tabs.getChildCount();
-		t.setOnClickListener(
+		Ui.tap(t,
 			new OnClickListener() {
 				public void onClick(View v) {
 					list.setSelection(rows.start(section));

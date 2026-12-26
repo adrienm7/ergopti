@@ -115,7 +115,7 @@ final class ClipCell extends LinearLayout {
 		picture.setBackground(Ui.shape(colors.special, 6 * dp));
 		picture.setClipToOutline(true);
 		place(c);
-		setOnClickListener(
+		Ui.tap(this,
 			new OnClickListener() {
 				public void onClick(View v) {
 					ClipCell.this.host.take(clip);

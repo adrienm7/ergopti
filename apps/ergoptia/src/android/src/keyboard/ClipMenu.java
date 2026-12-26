@@ -38,7 +38,7 @@ final class ClipMenu extends Floating {
 		t.setGravity(Gravity.CENTER_VERTICAL);
 		t.setPadding((int) (48 * dp), 0, (int) (20 * dp), 0);
 		t.setSelected(on);
-		t.setOnClickListener(
+		Ui.tap(t,
 			new OnClickListener() {
 				public void onClick(View v) {
 					close();

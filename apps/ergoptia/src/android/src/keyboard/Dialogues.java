@@ -222,7 +222,7 @@ final class Dialogues {
 			final boolean own = c.id.equals(Bottom.TEXT);
 			TextView name = ui.text(c.title(), 15, own ? ui.hot : ui.ink, own);
 			r.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-			if (own) name.setOnClickListener(
+			if (own) Ui.tap(name,
 				new Act() {
 					void run() {
 						own(l, cells, save, c);
@@ -236,7 +236,7 @@ final class Dialogues {
 				b.setContentDescription(says[k] + " : " + c.title());
 				ui.press(b, 0, ui.px(10));
 				r.addView(b, new LinearLayout.LayoutParams(ui.px(40), ui.px(48)));
-				b.setOnClickListener(
+				Ui.tap(b,
 					new Act() {
 						void run() {
 							if (what == 0) c.w = Math.max(.6f, c.w - .2f);

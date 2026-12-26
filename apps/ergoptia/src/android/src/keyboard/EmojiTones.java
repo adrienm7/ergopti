@@ -29,7 +29,7 @@ final class EmojiTones extends Floating {
 			b.show(e, written.get(i));
 			b.emoji = null; // No corner here.
 			final String text = written.get(i);
-			b.setOnClickListener(
+			Ui.tap(b,
 				new OnClickListener() {
 					public void onClick(View v) {
 						close();

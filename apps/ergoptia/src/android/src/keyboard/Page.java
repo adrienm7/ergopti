@@ -67,7 +67,7 @@ abstract class Page extends LinearLayout {
 		t.setContentDescription(description);
 		t.setMinWidth((int) (WIDE * dp));
 		t.setPadding((int) (12 * dp), 0, (int) (12 * dp), 0);
-		t.setOnClickListener(tap);
+		Ui.tap(t, tap);
 		t.setLayoutParams(margins(new LayoutParams(-2, (int) (TOUCH * dp))));
 		return t;
 	}
@@ -87,7 +87,7 @@ abstract class Page extends LinearLayout {
 	/** A button with a drawing, for the top row. */
 	Picture picture(String icon, String name, OnClickListener tap) {
 		Picture p = new Picture(icon, name, colors.special);
-		p.setOnClickListener(tap);
+		Ui.tap(p, tap);
 		p.setLayoutParams(margins(new LayoutParams((int) (WIDE * dp), (int) (TOUCH * dp))));
 		return p;
 	}

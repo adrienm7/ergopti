@@ -178,7 +178,7 @@ public final class Reglages
 			);
 			ui.press(back, 0, ui.px(24));
 			back.setContentDescription("Retour au menu");
-			back.setOnClickListener(go(MENU));
+			Ui.tap(back, go(MENU));
 			header.addView(back, new LinearLayout.LayoutParams(ui.px(48), ui.px(48)));
 		}
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
@@ -1346,7 +1346,7 @@ public final class Reglages
 			tile.addView(name, new LinearLayout.LayoutParams(-2, -2));
 			tile.setContentDescription("Thème " + Palette.THEME_NAMES[i]);
 			tile.setSelected(now);
-			tile.setOnClickListener(
+			Ui.tap(tile,
 				new Act() {
 					void run() {
 						prefs.edit().putString("theme", id).remove("cHot").apply();
@@ -1370,7 +1370,7 @@ public final class Reglages
 			b.setContentDescription("Accent " + Palette.ACCENT_NAMES[i]);
 			b.setSelected(c == now);
 			b.setBackground(Ui.shape(c, ui.px(24)));
-			b.setOnClickListener(
+			Ui.tap(b,
 				new Act() {
 					void run() {
 						prefs.edit().putInt("cHot", c).apply();
@@ -1401,7 +1401,7 @@ public final class Reglages
 			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ui.px(64), ui.px(56));
 			p.rightMargin = ui.px(8);
 			l.addView(b, p);
-			b.setOnClickListener(
+			Ui.tap(b,
 				new Act() {
 					void run() {
 						prefs
@@ -1429,7 +1429,7 @@ public final class Reglages
 		dot.setMinimumHeight(ui.px(32));
 		LinearLayout r = ui.row(name, "", dot);
 		dot.setLayoutParams(new LinearLayout.LayoutParams(ui.px(32), ui.px(32)));
-		r.setOnClickListener(
+		Ui.tap(r,
 			new Act() {
 				void run() {
 					ask.color(

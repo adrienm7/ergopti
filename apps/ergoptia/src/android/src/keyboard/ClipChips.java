@@ -124,7 +124,7 @@ final class ClipChips extends HorizontalScrollView {
 		t.setCompoundDrawablePadding((int) (6 * dp));
 		t.setCompoundDrawablesRelative(icon, null, null, null);
 		t.setSelected(on);
-		t.setOnClickListener(tap);
+		Ui.tap(t, tap);
 		row.addView(t, new LinearLayout.LayoutParams(-2, -1));
 	}
 }
