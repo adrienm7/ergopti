@@ -33,12 +33,7 @@ function fail(message) {
 }
 
 function git(cwd, args, options = {}) {
-	const result = spawnSync('git', args, {
-		maxBuffer: 64 * 1024 * 1024,
-		cwd,
-		encoding: options.encoding === null ? null : 'utf8',
-		input: options.input
-	});
+	const result = spawnSync('git', args, { maxBuffer: Infinity, cwd, encoding: 'utf8' });
 	if (result.error || result.status === null)
 		fail(`git ${args[0]} could not run: ${result.error ? result.error.message : 'no exit status'}`);
 	if (result.status !== 0 && !options.allowFailure) {
@@ -64,14 +59,13 @@ function parseArgs(argv) {
 		const argument = argv[index];
 		if (!argument.startsWith('--') || !argv[index + 1])
 			fail(`unknown or incomplete argument: ${argument}`);
-		const key = argument.slice(2).replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
+		const key = argument.slice(2);
 		if (!['root', 'scope', 'report', 'id', 'commit'].includes(key))
 			fail(`unknown option: ${argument}`);
 		options[key] = argv[index + 1];
 		index += 1;
 	}
 	options.root = path.resolve(options.root);
-	if (options.scope) options.scope = normalizeScope(options.scope);
 	return options;
 }
 
@@ -119,7 +113,6 @@ function parseWorktrees(raw) {
 }
 
 function branchMatchesScope(branch, scope) {
-	if (!branch) return false;
 	return scope === 'ahk'
 		? /(^|[\/_-])(ahk|autohotkey)([\/_-]|$)/i.test(branch)
 		: /(^|[\/_-])(hs|hammerspoon|macos)([\/_-]|$)/i.test(branch);
@@ -254,7 +247,7 @@ function loadReport(rootCandidate, reportOption, scopeOption) {
 		? path.resolve(root, reportOption)
 		: latestReport(root, normalizeScope(scopeOption));
 	if (!isWithin(root, reportFile)) fail('report must be inside the repository');
-	const relativeFile = path.relative(root, reportFile).replace(/\\/g, '/');
+	const relativeFile = path.relative(root, reportFile).split(path.sep).join('/');
 	const match = relativeFile.match(
 		/^docs\/audits\/(ahk|hammerspoon)\/(\d{4}_\d{2}_\d{2})\/findings\.json$/
 	);
@@ -423,8 +416,7 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 		fail(`commit must contain exactly one Audit-Finding: ${normalizedId} trailer`);
 	const files = git(worktree, ['diff-tree', '--no-commit-id', '--name-only', '-r', commit])
 		.stdout.split(/\r?\n/)
-		.filter(Boolean)
-		.map((file) => file.replace(/\\/g, '/'));
+		.filter(Boolean);
 	if (files.some((file) => file.startsWith('docs/audits/')))
 		fail('audit fix commits must not mutate immutable audit artifacts');
 	const driver = SCOPES[report.scope].driver;

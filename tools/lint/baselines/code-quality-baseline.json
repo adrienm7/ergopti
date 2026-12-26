@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4098,
-		"total": 17743,
-		"complex_function": 3052,
-		"dead_export": 529,
-		"long_function": 4884,
+		"files": 4097,
+		"total": 17734,
+		"complex_function": 3051,
+		"dead_export": 523,
+		"long_function": 4883,
 		"duplicate_block": 3317,
-		"long_file": 5649,
+		"long_file": 5648,
 		"import_cycle": 312
 	},
 	"files": {
@@ -12867,19 +12867,14 @@
 		},
 		"tools/audit/keystats-sql-census.cjs": {
 			"complex_function": 2,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"tools/audit/parity-census.cjs": {
-			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/audit/product-name-occurrences.cjs": {
-			"dead_export": 2
+		"tools/audit/parity-census.cjs": {
+			"complex_function": 1,
+			"long_function": 1
 		},
 		"tools/audit/shared-literal-inventory.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -12920,7 +12915,7 @@
 		},
 		"tools/audit/workflow.cjs": {
 			"complex_function": 1,
-			"dead_export": 6,
+			"dead_export": 3,
 			"long_file": 1,
 			"long_function": 1
 		},

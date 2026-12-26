@@ -1788,6 +1788,102 @@
 			"cmd": "node",
 			"args": ["tools/test/test-driver-files-single-list.cjs"],
 			"repro": "npm run test:driver-files-single-list"
+		},
+		{
+			"id": "literal-inventory-scan",
+			"ordinal": 1128,
+			"name": "the shared literal inventory lists each hand-typed value and Lua twin, and writes its appendices",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-literal-inventory-scan.cjs"],
+			"repro": "npm run test:literal-inventory-scan"
+		},
+		{
+			"id": "literal-inventory-report",
+			"ordinal": 1129,
+			"name": "the shared literal inventory prints its counts, writes its appendices and lists the gates",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-literal-inventory-report.cjs"],
+			"repro": "npm run test:literal-inventory-report"
+		},
+		{
+			"id": "keystats-sql-extraction",
+			"ordinal": 1130,
+			"name": "the keystats SQL census reads each statement out of Lua and AutoHotkey sources",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keystats-sql-extraction.cjs"],
+			"repro": "npm run test:keystats-sql-extraction"
+		},
+		{
+			"id": "keystats-sql-report",
+			"ordinal": 1131,
+			"name": "the keystats SQL census lists planted driver trees and prints its report",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keystats-sql-report.cjs"],
+			"repro": "npm run test:keystats-sql-report"
+		},
+		{
+			"id": "product-name-rules",
+			"ordinal": 1132,
+			"name": "the product name inventory reads its rules and classifies an occurrence",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-product-name-rules.cjs"],
+			"repro": "npm run test:product-name-rules"
+		},
+		{
+			"id": "product-name-command",
+			"ordinal": 1134,
+			"name": "the product name inventory answers each command line on a planted checkout",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-product-name-command.cjs"],
+			"repro": "npm run test:product-name-command"
+		},
+		{
+			"id": "audit-workflow-reports",
+			"ordinal": 1135,
+			"name": "the audit workflow accepts only a well-formed command line and report",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-audit-workflow-reports.cjs"],
+			"repro": "npm run test:audit-workflow-reports"
+		},
+		{
+			"id": "audit-workflow-worktrees",
+			"ordinal": 1136,
+			"name": "the audit workflow judges the fix worktree, its commits and their status",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-audit-workflow-worktrees.cjs"],
+			"repro": "npm run test:audit-workflow-worktrees"
+		},
+		{
+			"id": "accent-gap-census",
+			"ordinal": 1137,
+			"name": "the accent gap census proposes the frequent words no rule corrects and says why it skips the others",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-accent-gap-census.cjs"],
+			"repro": "npm run test:accent-gap-census"
+		},
+		{
+			"id": "log-vocabulary-census",
+			"ordinal": 1138,
+			"name": "the log vocabulary census counts each hand-typed value per driver and refuses what it cannot place",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-log-vocabulary-census.cjs"],
+			"repro": "npm run test:log-vocabulary-census"
+		},
+		{
+			"id": "parity-census",
+			"ordinal": 1139,
+			"name": "the parity census says which campaigns cover each area and how far it drifted since",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-parity-census.cjs"],
+			"repro": "npm run test:parity-census"
+		},
+		{
+			"id": "mutation-shell",
+			"ordinal": 1140,
+			"name": "the shell mutation lane keeps a mutated installer off the machine and counts only the checks that run it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-mutation-shell.cjs"],
+			"repro": "npm run test:mutation-shell"
 		}
 	]
 }

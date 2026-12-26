@@ -88,11 +88,9 @@ const HOMES = {
 		mechanism: 'shared data file; the call reads a named registry key'
 	},
 	lua_function: {
-		home: '_shared/<feature>/engine/',
 		mechanism: 'one Lua module both Lua drivers require'
 	},
 	lua_table: {
-		home: '_shared/<feature>/data/*.json or _shared/<feature>/engine/',
 		mechanism: 'shared data file (AHK can read it) or one Lua module'
 	}
 };
@@ -101,8 +99,8 @@ const HOMES = {
 // Scan
 // ──────────────────────────────────────────────────────────────────────────────
 
-function driverSources() {
-	return Census.trackedFiles(ROOT)
+function driverSources(root) {
+	return Census.trackedFiles(root)
 		.map((f) => f.slice(PREFIX.length))
 		.filter((f) => {
 			const [tree, ...rest] = f.split('/');
@@ -174,7 +172,7 @@ function luaFunctions(text) {
 	const re = /^[ \t]*(?:local[ \t]+)?function[ \t]+([A-Za-z_][\w.:]*)[ \t]*\(([^)]*)\)/gm;
 	for (const m of text.matchAll(re)) {
 		const start = m.index;
-		const indent = (text.slice(start).match(/^[ \t]*/) || [''])[0];
+		const indent = text.slice(start).match(/^[ \t]*/)[0];
 		const endRe = new RegExp(`^${indent}end\\b`, 'm');
 		const rest = text.slice(start + m[0].length);
 		const end = rest.search(endRe);
@@ -183,8 +181,8 @@ function luaFunctions(text) {
 		const lines = body.split('\n').filter((l) => l.trim()).length;
 		if (lines < 4) continue;
 		const norm = body
-			.replace(/\s+/g, ' ')
 			.replace(/\b(local|self)\b/g, '')
+			.replace(/\s+/g, ' ')
 			.trim();
 		const short = m[1].split(/[.:]/).pop();
 		out.push({
@@ -201,7 +199,8 @@ function luaFunctions(text) {
 function jaccard(a, b) {
 	let inter = 0;
 	for (const x of a) if (b.has(x)) inter++;
-	return inter / (a.size + b.size - inter || 1);
+	// Two bodies with no word at all give NaN, which no threshold admits.
+	return inter / (a.size + b.size - inter);
 }
 
 /** Lua data tables with many string keys, for cross-driver comparison. */
@@ -224,16 +223,17 @@ function luaTables(text) {
 	return out;
 }
 
-function inventory() {
+/** The inventory of the drivers of one checkout, this one by default. */
+function inventory(root = ROOT) {
 	const items = [];
 	const constants = new Map(); // NAME -> [{tree,file,line,value}]
 	const functions = { macos: [], linux: [] };
 	const tables = { macos: [], linux: [] };
-	const files = driverSources();
+	const files = driverSources(root);
 	for (const file of files) {
 		const tree = file.split('/')[0];
 		const ext = path.extname(file);
-		const text = stripComments(fs.readFileSync(path.join(ROOT, PREFIX + file), 'utf8'), ext);
+		const text = stripComments(fs.readFileSync(path.join(root, PREFIX + file), 'utf8'), ext);
 		const domain = domainOf(file);
 		const re = ext === '.ahk' ? AHK_CONST : LUA_CONST;
 		for (const m of text.matchAll(re)) {
@@ -350,28 +350,27 @@ function counts(inv) {
 }
 
 function proposedName(it) {
-	const section = it.domain.split('/').pop();
+	// A Lua pair's domain is its shared home, which ends in engine/.
+	const section = it.domain
+		.replace(/\/engine\/$/, '')
+		.split('/')
+		.pop();
 	return `[${section}] ${it.name.toLowerCase()}`;
 }
 
-/** Formats one repository file in place with the repository's Prettier. */
-function prettier(rel) {
-	require('../lint/format.cjs').prettierWrite([rel]);
-}
-
-function write(rel, text) {
-	fs.mkdirSync(path.dirname(path.join(ROOT, rel)), { recursive: true });
-	fs.writeFileSync(path.join(ROOT, rel), text.endsWith('\n') ? text : text + '\n', 'utf8');
+function write(root, rel, text) {
+	fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+	fs.writeFileSync(path.join(root, rel), `${text}\n`);
 	// The repository formats Markdown with Prettier; the appendix is written
 	// in that form so the format gate holds it like any other document.
-	if (rel.endsWith('.md')) prettier(rel);
+	if (rel.endsWith('.md')) require('../lint/format.cjs').prettierWrite([rel], root);
 	console.log(`wrote ${rel}`);
 }
 
-function main() {
-	const inv = inventory();
+function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
+	const inv = inventory(root);
 	const c = counts(inv);
-	if (process.argv.includes('--json')) {
+	if (argv.includes('--json')) {
 		process.stdout.write(JSON.stringify(c, null, '\t') + '\n');
 		return;
 	}
@@ -387,7 +386,7 @@ function main() {
 	console.log(
 		`  names declared on two or more drivers: ${c.cross_driver_names} (${c.cross_driver_divergent} with different values)`
 	);
-	if (!process.argv.includes('--write')) return;
+	if (!argv.includes('--write')) return;
 
 	const tsv = ['file\tline\tkind\tname\tvalue\tproposed_home\tproposed_name\tmechanism'];
 	for (const it of inv.items.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)) {
@@ -406,7 +405,7 @@ function main() {
 			].join('\t')
 		);
 	}
-	write(`${OUT_DIR}/rule-a-inventory.tsv`, tsv.join('\n'));
+	write(root, `${OUT_DIR}/rule-a-inventory.tsv`, tsv.join('\n'));
 
 	const lines = [
 		`<!-- ${OUT_DIR}/rule-a-duplicates.md -->`,
@@ -444,8 +443,8 @@ function main() {
 	}
 	if (inv.logic.length > 150)
 		lines.push('', `${inv.logic.length - 150} more pairs in rule-a-inventory.tsv.`);
-	write(`${OUT_DIR}/rule-a-duplicates.md`, lines.join('\n'));
-	const gates = writeGates();
+	write(root, `${OUT_DIR}/rule-a-duplicates.md`, lines.join('\n'));
+	const gates = writeGates(root);
 	console.log(
 		`${gates.length} gates; not in CI: ${
 			gates
@@ -464,15 +463,15 @@ const GATE_NAME =
 	/single-source|parity|duplicate|hardcoded|literal|shared|registry|tree|i18n|locale|visible-text|no-fallback|defaults|catalogue|vectors/;
 
 /** The repository gates that hold one value or one tree, and how strict each is. */
-function gateInventory() {
-	const dir = path.join(ROOT, 'tools/test');
+function gateInventory(root = ROOT) {
+	const dir = path.join(root, 'tools/test');
 	const suites = fs
 		.readdirSync(path.join(dir, 'features'))
 		.map((f) => path.join(dir, 'features', f, 'suite.json'))
 		.filter((f) => fs.existsSync(f))
 		.map((f) => fs.readFileSync(f, 'utf8'))
 		.join('\n');
-	const pkg = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8');
+	const pkg = fs.readFileSync(path.join(root, 'package.json'), 'utf8');
 	const rows = [];
 	for (const name of fs.readdirSync(dir).sort()) {
 		if (!/^test-.*\.cjs$/.test(name) || !GATE_NAME.test(name)) continue;
@@ -483,7 +482,7 @@ function gateInventory() {
 		];
 		let entries = 0;
 		for (const b of baselines) {
-			const file = [path.join(dir, b), path.join(ROOT, 'tools/lint', b)].find((f) =>
+			const file = [path.join(dir, b), path.join(root, 'tools/lint', b)].find((f) =>
 				fs.existsSync(f)
 			);
 			if (!file) continue;
@@ -511,8 +510,8 @@ function gateInventory() {
 	return rows;
 }
 
-function writeGates() {
-	const rows = gateInventory();
+function writeGates(root) {
+	const rows = gateInventory(root);
 	const lines = [
 		`<!-- ${OUT_DIR}/rule-a-gates.md -->`,
 		'',
@@ -529,10 +528,10 @@ function writeGates() {
 		lines.push(
 			`| \`${r.name}\` | ${r.desc.replace(/\|/g, '/')} | ${r.strictness} | ${r.in_ci ? 'yes' : r.in_package ? '**npm script only**' : '**no**'} |`
 		);
-	write(`${OUT_DIR}/rule-a-gates.md`, lines.join('\n'));
+	write(root, `${OUT_DIR}/rule-a-gates.md`, lines.join('\n'));
 	return rows;
 }
 
 if (require.main === module) main();
 
-module.exports = { inventory, counts, gateInventory, kindOf, valueOf, HOMES };
+module.exports = { inventory, counts, gateInventory, kindOf, valueOf, main, HOMES, OUT_DIR };

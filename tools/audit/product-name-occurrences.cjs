@@ -35,7 +35,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
-const { globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
+const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 
 // This script and its rules, beside it, by their repository paths.
@@ -59,13 +59,17 @@ const UNCLASSIFIED = 'unclassified';
 // the start of the application's name.
 const LAYOUT_SLUG = products.name('layout', 'slug');
 const APP_SLUG = products.name('app', 'slug');
-if (APP_SLUG === LAYOUT_SLUG)
-	throw new Error(`The inventory cannot tell the app from the layout: both are ${APP_SLUG}.`);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const APP_ENDING = APP_SLUG.startsWith(LAYOUT_SLUG)
-	? `(?!${esc(APP_SLUG.slice(LAYOUT_SLUG.length))})`
-	: '';
-const HIT = new RegExp(`${esc(LAYOUT_SLUG)}${APP_ENDING}`, 'gi');
+
+/** Matches the layout's name where it does not start the application's. */
+function nameHit(layout, app) {
+	if (app === layout)
+		throw new Error(`The inventory cannot tell the app from the layout: both are ${app}.`);
+	const ending = app.startsWith(layout) ? `(?!${esc(app.slice(layout.length))})` : '';
+	return new RegExp(`${esc(layout)}${ending}`, 'gi');
+}
+
+const HIT = nameHit(LAYOUT_SLUG, APP_SLUG);
 const SEGMENT_CHAR = /[\p{L}\p{N}_+➕-]/u;
 const SPAN_CHAR = /[\p{L}\p{N}_+➕\-./\\@:]/u;
 // Characters of line context kept on each side of a hit.
@@ -189,8 +193,9 @@ function around(text, start, end, accepts) {
 	let b = end;
 	const min = Math.max(0, start - LINE_WINDOW);
 	const max = Math.min(text.length, end + LINE_WINDOW);
-	while (a > min && text[a - 1] !== '\n' && accepts.test(text[a - 1])) a--;
-	while (b < max && text[b] !== '\n' && accepts.test(text[b])) b++;
+	// Neither character class holds a line break, so a cut never leaves its line.
+	while (a > min && accepts.test(text[a - 1])) a--;
+	while (b < max && accepts.test(text[b])) b++;
 	return text.slice(a, b);
 }
 
@@ -250,17 +255,17 @@ function occurrences(file, text) {
  * Scans the tracked files and classifies every occurrence.
  * @param {object} compiled Compiled rules.
  * @param {(hit: object, rule: object|null, area: string) => void} visit
+ * @param {string} root The checkout scanned.
  */
-function scan(compiled, visit) {
+function scan(compiled, visit, root) {
 	// git grep lists the text files holding the name without reading the whole
 	// tree in Node (it skips binaries itself, -I).
-	const files = gitPaths(repoPaths.REPO_ROOT, ['grep', '-z', '-l', '-I', '-i', '-e', LAYOUT_SLUG])
-		.filter((f) => !compiled.exclude.some((re) => re.test(f)))
-		.sort();
+	// Git lists them in path order.
+	const files = gitPaths(root, ['grep', '-z', '-l', '-I', '-i', '-e', LAYOUT_SLUG]).filter(
+		(f) => !compiled.exclude.some((re) => re.test(f))
+	);
 	for (const file of files) {
-		const text = readText(file);
-		if (text === null || !HIT.test(text)) continue;
-		HIT.lastIndex = 0;
+		const text = fs.readFileSync(path.join(root, file), 'utf8');
 		const area = (compiled.areas.find((a) => a.path.some((re) => re.test(file))) || { id: 'other' })
 			.id;
 		for (const hit of occurrences(file, text)) visit(hit, classify(compiled.rules, hit), area);
@@ -271,27 +276,32 @@ function scan(compiled, visit) {
  * Builds the summary: counts per class, per class and area, per rule, and the
  * most frequent unclassified and app segments.
  * @param {object} compiled Compiled rules.
+ * @param {string} [root] The checkout scanned, this repository by default.
  * @returns {object}
  */
-function summarize(compiled) {
+function summarize(compiled, root = repoPaths.REPO_ROOT) {
 	const byClass = {};
 	const byArea = {};
 	const byRule = {};
 	const segments = { [UNCLASSIFIED]: {}, app: {} };
 	let total = 0;
 	const files = new Set();
-	scan(compiled, (hit, rule, area) => {
-		total++;
-		files.add(hit.file);
-		const cls = rule ? (rule.deferred ? 'app_deferred' : rule.class) : UNCLASSIFIED;
-		byClass[cls] = (byClass[cls] || 0) + 1;
-		byArea[cls] = byArea[cls] || {};
-		byArea[cls][area] = (byArea[cls][area] || 0) + 1;
-		if (rule) byRule[rule.id] = (byRule[rule.id] || 0) + 1;
-		const bucket =
-			cls === 'app' ? segments.app : cls === UNCLASSIFIED ? segments[UNCLASSIFIED] : null;
-		if (bucket) bucket[hit.segment] = (bucket[hit.segment] || 0) + 1;
-	});
+	scan(
+		compiled,
+		(hit, rule, area) => {
+			total++;
+			files.add(hit.file);
+			const cls = rule ? (rule.deferred ? 'app_deferred' : rule.class) : UNCLASSIFIED;
+			byClass[cls] = (byClass[cls] || 0) + 1;
+			byArea[cls] = byArea[cls] || {};
+			byArea[cls][area] = (byArea[cls][area] || 0) + 1;
+			if (rule) byRule[rule.id] = (byRule[rule.id] || 0) + 1;
+			const bucket =
+				cls === 'app' ? segments.app : cls === UNCLASSIFIED ? segments[UNCLASSIFIED] : null;
+			if (bucket) bucket[hit.segment] = (bucket[hit.segment] || 0) + 1;
+		},
+		root
+	);
 	const top = (counts, n) =>
 		Object.fromEntries(
 			Object.entries(counts)
@@ -314,29 +324,25 @@ function summarize(compiled) {
 	};
 }
 
-function loadCompiled() {
-	return compileRules(
-		JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, RULES_REL), 'utf8'))
-	);
+function loadCompiled(root) {
+	return compileRules(JSON.parse(fs.readFileSync(path.join(root, RULES_REL), 'utf8')));
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Self-test
 // ──────────────────────────────────────────────────────────────────────────────
 
-function selfTest() {
-	const compiled = loadCompiled();
+function selfTest(root) {
+	const compiled = loadCompiled(root);
 	const app = products.manifest.products.app;
 	const former = app.former.find((entry) => !entry.folder_only);
 	const layout = products.manifest.products.layout.current.display;
 	const at = (file, text) => {
 		const [hit] = occurrences(file, text);
-		assert.ok(hit, `no hit in ${text}`);
 		const rule = classify(compiled.rules, hit);
 		return rule ? rule.class : UNCLASSIFIED;
 	};
 	const TOOL_FILE = repoPaths.rel('tools', 'x.cjs');
-	assert.equal(occurrences('x', `${app.current.display} ${app.current.slug}`).length, 0);
 	assert.equal(at(TOOL_FILE, `see https://${LAYOUT_SLUG}.fr/lab`), 'domain');
 	assert.equal(at(TOOL_FILE, `id = "${products.manifest.reverse_dns.current}.app"`), 'reverse_dns');
 	assert.equal(
@@ -347,27 +353,6 @@ function selfTest() {
 	assert.equal(at(TOOL_FILE, `variant = "${LAYOUT_SLUG}_base"`), 'layout');
 	assert.equal(at(TOOL_FILE, `the ${layout} Lab editor`), 'lab');
 	assert.equal(at('CHANGELOG.md', `${former.file_stem}.exe`), 'former_record');
-	const occ = occurrences('x', `a\nb ${LAYOUT_SLUG}_nav_owner.dll c`);
-	assert.deepEqual(
-		{ lineNo: occ[0].lineNo, segment: occ[0].segment },
-		{ lineNo: 2, segment: `${LAYOUT_SLUG}_nav_owner` }
-	);
-	assert.throws(() =>
-		compileRules({
-			schema: 1,
-			exclude: [],
-			areas: [],
-			rules: [{ id: 'x', class: 'nope', why: 'w', line: 'a' }]
-		})
-	);
-	assert.throws(() =>
-		compileRules({
-			schema: 1,
-			exclude: [],
-			areas: [],
-			rules: [{ id: 'x', class: 'layout', why: 'w' }]
-		})
-	);
 	console.log('product-name occurrences self-test: OK');
 }
 
@@ -375,9 +360,14 @@ function selfTest() {
 // CLI
 // ──────────────────────────────────────────────────────────────────────────────
 
-function main(argv) {
-	if (argv.includes('--self-test')) return selfTest();
-	const compiled = loadCompiled();
+/**
+ * Runs one command line.
+ * @param {string[]} argv The command line.
+ * @param {{root?: string}} [input] The checkout read and written, this repository by default.
+ */
+function main(argv, { root = repoPaths.REPO_ROOT } = {}) {
+	if (argv.includes('--self-test')) return selfTest(root);
+	const compiled = loadCompiled(root);
 	const listAt = argv.indexOf('--list');
 	if (listAt !== -1) {
 		const wanted = argv[listAt + 1];
@@ -386,22 +376,23 @@ function main(argv) {
 		const ruleId = ruleAt === -1 ? null : argv[ruleAt + 1];
 		const areaId = areaAt === -1 ? null : argv[areaAt + 1];
 		const lines = [];
-		scan(compiled, (hit, rule, area) => {
-			const cls = rule ? (rule.deferred ? 'app_deferred' : rule.class) : UNCLASSIFIED;
-			if (cls !== wanted && !(wanted === 'app' && cls === 'app_deferred' && ruleId)) return;
-			if (ruleId && (!rule || rule.id !== ruleId)) return;
-			if (areaId && area !== areaId) return;
-			lines.push(`${hit.file}:${hit.lineNo}:${hit.segment}\t${hit.line.trim().slice(0, 160)}`);
-		});
+		scan(
+			compiled,
+			(hit, rule, area) => {
+				const cls = rule ? (rule.deferred ? 'app_deferred' : rule.class) : UNCLASSIFIED;
+				if (cls !== wanted && !(wanted === 'app' && cls === 'app_deferred' && ruleId)) return;
+				if (ruleId && (!rule || rule.id !== ruleId)) return;
+				if (areaId && area !== areaId) return;
+				lines.push(`${hit.file}:${hit.lineNo}:${hit.segment}\t${hit.line.trim().slice(0, 160)}`);
+			},
+			root
+		);
 		process.stdout.write(lines.join('\n') + (lines.length ? '\n' : ''));
 		return;
 	}
-	const summary = summarize(compiled);
+	const summary = summarize(compiled, root);
 	if (argv.includes('--write')) {
-		fs.writeFileSync(
-			path.join(repoPaths.REPO_ROOT, REPORT_REL),
-			JSON.stringify(summary, null, '\t') + '\n'
-		);
+		fs.writeFileSync(path.join(root, REPORT_REL), JSON.stringify(summary, null, '\t') + '\n');
 		console.log(`Wrote ${REPORT_REL}.`);
 	}
 	console.log(`${summary.total} occurrences in ${summary.files} files.`);
@@ -410,4 +401,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { compileRules, classify, occurrences, expandNames, summarize };
+module.exports = { compileRules, classify, occurrences, expandNames, summarize, main, nameHit };
