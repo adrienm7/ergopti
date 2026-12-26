@@ -13,21 +13,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { TODAY, typingPage, item } = require('./support/metrics-data-page.cjs');
+const { TODAY, typingPage, item, runner } = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 // d/e and f/g share a finger, a/s do not, space has no finger of its own.
 const HISTORY = {
@@ -274,5 +262,4 @@ test('a page without one of the card parts still draws the others', () => {
 	}
 });
 
-console.log(`typing metrics same-finger card: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics same-finger card');

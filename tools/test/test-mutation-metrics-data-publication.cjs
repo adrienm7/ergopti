@@ -12,21 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { TODAY, typingPage, item } = require('./support/metrics-data-page.cjs');
+const { TODAY, typingPage, item, runner } = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 const manifest = (...apps) => ({
 	'2026-09-02': Object.fromEntries(apps.map((app) => [app, { chars: 1 }]))
@@ -387,5 +375,4 @@ test('the page reads again when it comes back to the foreground', () => {
 	assert.equal(page.polled().request_id, 2);
 });
 
-console.log(`typing metrics publication and scope: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics publication and scope');

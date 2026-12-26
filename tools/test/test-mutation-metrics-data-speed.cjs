@@ -12,21 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { TODAY, typingPage, words } = require('./support/metrics-data-page.cjs');
+const { TODAY, typingPage, words, runner } = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 const buckets = (ms) => Object.fromEntries([1000, 2000, 5000, 60000].map((t) => [t, ms]));
 
@@ -304,5 +292,4 @@ test('drawing a tab does not touch the speed card', () => {
 	assert.equal(page.html('wpm_val'), 'kept');
 });
 
-console.log(`typing metrics speed card: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics speed card');

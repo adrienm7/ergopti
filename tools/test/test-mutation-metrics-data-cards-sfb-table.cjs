@@ -12,21 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { typingPage, item, words } = require('./support/metrics-data-page.cjs');
+const { typingPage, item, runner, heads: tableHeads } = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 // Pairs of one finger each: r_mid, l_ring, r_idx, r_pinky.
 const HISTORY = { de: item(5), ll: item(9), fg: item(2), aa: item(7) };
@@ -48,13 +36,7 @@ function shown(history = HISTORY, names) {
 const t = (page, key) => page.context._t(['ui_typing', key].join('.'));
 const rows = (page) => page.rows('sfb_pairs_container');
 const order = (page) => rows(page).map((row) => row[0].replace(/ /g, ''));
-const heads = (page) =>
-	[...page.html('sfb_pairs_container').matchAll(/<th ([^>]*)>([\s\S]*?)<\/th>/g)].map((match) => ({
-		sort: /aria-sort="(\w+)"/.exec(match[1])?.[1],
-		align: /text-align:(\w+)/.exec(match[1])[1],
-		title: words(match[2].replace(/<\/?button[^>]*>/g, '')),
-		click: /onclick="([^"]+)"/.exec(match[2])[1]
-	}));
+const heads = (page) => tableHeads(page, 'sfb_pairs_container');
 const click = (page, column) => page.run(heads(page)[column].click);
 
 test('each pair names its finger and its hand, the most used first', () => {
@@ -174,5 +156,4 @@ test('only the two hundred first pairs are listed', () => {
 	assert.equal(rows(page)[199][1], '6');
 });
 
-console.log(`typing metrics same-finger table: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics same-finger table');

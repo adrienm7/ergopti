@@ -12,21 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { typingPage } = require('./support/metrics-data-page.cjs');
+const { typingPage, runner } = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -415,5 +403,4 @@ test('the answer block is told when the figures are recomputed', () => {
 	assert.equal(told, 1);
 });
 
-console.log(`typing metrics manifest figures: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics manifest figures');

@@ -124,4 +124,36 @@ function typingPage(host = 'macos') {
 	return api;
 }
 
-module.exports = { TODAY, typingPage, words, rows, item };
+/** The test runner of one check file: every case runs, and the exit code tells a failure. */
+function runner() {
+	let passed = 0;
+	let failed = 0;
+	return {
+		test(name, callback) {
+			try {
+				callback();
+				passed++;
+				console.log(`ok ${name}`);
+			} catch (error) {
+				failed++;
+				console.error(`FAIL ${name}: ${error.message}`);
+			}
+		},
+		report(title) {
+			console.log(`${title}: ${passed} passed, ${failed} failed`);
+			process.exitCode = failed ? 1 : 0;
+		}
+	};
+}
+
+/** The column headers of a table: its sort mark, alignment, title and click code. */
+function heads(page, id) {
+	return [...page.html(id).matchAll(/<th ([^>]*)>([\s\S]*?)<\/th>/g)].map((match) => ({
+		sort: /aria-sort="(\w+)"/.exec(match[1])?.[1],
+		align: /text-align:(\w+)/.exec(match[1])[1],
+		title: words(match[2].replace(/<\/?button[^>]*>/g, '')),
+		click: /onclick="([^"]+)"/.exec(match[2])[1]
+	}));
+}
+
+module.exports = { TODAY, typingPage, words, rows, item, runner, heads };

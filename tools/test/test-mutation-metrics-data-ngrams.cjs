@@ -12,21 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { typingPage, item } = require('./support/metrics-data-page.cjs');
+const { typingPage, item, runner } = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 const page = typingPage();
 
@@ -231,5 +219,4 @@ test('each sequence table lists only sequences of its own length', () => {
 	}
 });
 
-console.log(`typing metrics n-gram merging: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics n-gram merging');

@@ -13,21 +13,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { TODAY, typingPage, item } = require('./support/metrics-data-page.cjs');
+const { TODAY, typingPage, item, runner } = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 const DAY = { '2026-09-02': { a: { chars: 10 } } };
 
@@ -278,5 +266,4 @@ test('a card says it computes until the range is read, then that there is nothin
 	assert.doesNotThrow(() => page.context.show_card_state('ergo_bigram', false));
 });
 
-console.log(`typing metrics card projection: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics card projection');

@@ -12,21 +12,15 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { TODAY, typingPage, item, words } = require('./support/metrics-data-page.cjs');
+const {
+	TODAY,
+	typingPage,
+	item,
+	runner,
+	heads: tableHeads
+} = require('./support/metrics-data-page.cjs');
 
-let passed = 0;
-let failed = 0;
-
-function test(name, callback) {
-	try {
-		callback();
-		passed++;
-		console.log(`ok ${name}`);
-	} catch (error) {
-		failed++;
-		console.error(`FAIL ${name}: ${error.message}`);
-	}
-}
+const { test, report } = runner();
 
 const BIGRAMS = {
 	aa: item(10, { hs: 4, llm: 2, o: 1 }),
@@ -50,15 +44,7 @@ function shown(bigrams = BIGRAMS, { hs = true, llm = true, missing = [] } = {}) 
 
 const t = (page, key) => page.context._t(['ui_typing', key].join('.'));
 const first = (page) => page.rows('rep_doublings_container').map((row) => row[0]);
-const heads = (page) =>
-	[...page.html('rep_doublings_container').matchAll(/<th ([^>]*)>([\s\S]*?)<\/th>/g)].map(
-		(match) => ({
-			sort: /aria-sort="(\w+)"/.exec(match[1])?.[1],
-			align: /text-align:(\w+)/.exec(match[1])[1],
-			title: words(match[2].replace(/<\/?button[^>]*>/g, '')),
-			click: /onclick="([^"]+)"/.exec(match[2])[1]
-		})
-	);
+const heads = (page) => tableHeads(page, 'rep_doublings_container');
 const click = (page, column) => page.run(heads(page)[column].click);
 
 test('the card gives the share of doublings, their number and those made by the star', () => {
@@ -174,5 +160,4 @@ test('a page without the table or a figure still draws the rest', () => {
 	}
 });
 
-console.log(`typing metrics repetitions card: ${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+report('typing metrics repetitions card');
