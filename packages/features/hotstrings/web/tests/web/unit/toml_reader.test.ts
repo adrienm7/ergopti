@@ -159,6 +159,19 @@ describe('readToml numbers', () => {
 		});
 	});
 
+	it('reads a whole number in the three other bases', () => {
+		expect(plain('a = 0x1F\nb = 0xf_f\nc = 0o17\nd = 0b10_1\ne = 0').root).toEqual({
+			a: 31,
+			b: 255,
+			c: 15,
+			d: 5,
+			e: 0
+		});
+		for (const text of ['0x', '0x_1', '0x1_', '0o8', '0b2', '-0x1', '+0b1', '0X1']) {
+			expect(errorsOf(`a = ${text}`)[0]?.message, text).toBe('unsupported value');
+		}
+	});
+
 	it('rejects a letter or a colon right after a number', () => {
 		expect(errorsOf('a = 1x')[0]?.message).toBe('unsupported value');
 		expect(errorsOf('a = 1:2')[0]?.message).toBe('unsupported value');
@@ -200,7 +213,7 @@ describe('readToml errors', () => {
 		['a = 1979-05-27', 'unsupported value'],
 		['a = 07:30', 'unsupported value'],
 		['a = inf', 'unsupported value'],
-		['a = 0x1F', 'unsupported value'],
+		['a = 0x1G', 'unsupported value'],
 		['a = 1 2', 'expected the end of the line'],
 		['a 1', "expected '='"],
 		['= 1', 'expected a key'],

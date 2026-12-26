@@ -4,9 +4,9 @@
  * A minimal TOML reader, enough for hotstring files and nothing more.
  *
  * It reads tables, arrays of tables, dotted and quoted keys, basic and literal
- * strings (single and multi-line, with escapes), booleans, decimal integers
- * and floats, arrays and inline tables, and comments. Dates, times, `inf`,
- * `nan` and hexadecimal, octal or binary integers are reported as errors.
+ * strings (single and multi-line, with escapes), booleans, integers in
+ * the four bases, floats, arrays and inline tables, and comments. Dates, times,
+ * `inf` and `nan` are reported as errors.
  * An error is recorded with its line and the reader resumes at the next line,
  * so one bad entry never hides the others.
  */
@@ -40,6 +40,8 @@ class TomlSyntaxError extends Error {}
 
 const BARE_KEY = /[A-Za-z0-9_-]/;
 const NUMBER = /^[+-]?(?:0|[1-9](?:_?\d)*)(?:\.\d(?:_?\d)*)?(?:[eE][+-]?\d(?:_?\d)*)?/;
+// TOML gives these bases no sign.
+const PREFIXED = /^0(?:x[\dA-Fa-f](?:_?[\dA-Fa-f])*|o[0-7](?:_?[0-7])*|b[01](?:_?[01])*)/;
 const ESCAPES: Record<string, string> = {
 	b: '\b',
 	t: '\t',
@@ -253,7 +255,8 @@ class Reader {
 			this.pos += 5;
 			return false;
 		}
-		const match = NUMBER.exec(this.text.slice(this.pos));
+		const rest = this.text.slice(this.pos);
+		const match = PREFIXED.exec(rest) ?? NUMBER.exec(rest);
 		if (!match) this.fail('unsupported value');
 		this.pos += match[0].length;
 		if (BARE_KEY.test(this.peek()) || this.peek() === ':') this.fail('unsupported value');
