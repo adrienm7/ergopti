@@ -1355,6 +1355,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/test_layout_adapters_behaviour.ahk
 #Include unit/layouts/test_layout_install_ports_behaviour.ahk
 #Include unit/layouts/test_layout_install_elevated_behaviour.ahk
+#Include unit/layouts/test_layout_install_views_behaviour.ahk
 #Include unit/layouts/test_keyboard_layout_load_behaviour.ahk
 #Include unit/layouts/test_layout_install_native_behaviour.ahk
 #Include unit/layouts/test_typing_trainer_window.ahk
