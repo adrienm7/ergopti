@@ -124,6 +124,12 @@ local CASES = {
 			"Pair: Escape [chord]",
 			"  left_command+tab [any?] strict after: @left_command=0 -> @left_command=1, escape | together=100",
 		} },
+	{ name = "a Shift given only a tap is still the Shift it holds",
+		keys = { "left_shift", "tab" }, bindings = { left_shift = { tap = "escape" } }, slots = { combo = "tab" },
+		lines = {
+			"Pair: Tab [chord]",
+			"  left_shift+tab [any?] strict/all after: @left_shift=0 -> @left_shift=1, tab, left_shift | together=100",
+		} },
 	{ name = "a chord with another action than the tap stays",
 		keys = COMMAND_TAB, bindings = { left_command = { hold = "shift" } },
 		slots = { tap = "tab", combo = "escape" }, lines = {
@@ -155,6 +161,15 @@ helpers.describe("two keys pressed together", function()
 				"  a+b [any?] strict after: @a=0 -> @a=1, run(open) | up: run(close) | together=100",
 				"Pair (a→b): Escape (tap) / Nothing (hold) [var-based]",
 				"  b [any?] if @a=1 -> escape",
+			})
+	end)
+
+	helpers.it("keeps a chord equal to the tap when its keys hold nothing", function()
+		World.expect(World.rules_named({ pairs = { World.pair("Pair", "a", "b") },
+			state = World.state({ mod_combos_config = { Pair = { combo = "escape", tap = "escape" } } }) }, "Pair: "),
+			{
+				"Pair: Escape [chord]",
+				"  a+b [any?] strict after: @a=0 -> @a=1, escape | together=100",
 			})
 	end)
 
