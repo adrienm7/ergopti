@@ -116,7 +116,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/german/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/german/context.txt",
-				"sha256": "69f543f34d5f431ddedb7ebfffb74a3c2394dd57c126b90902c09c379cdb196e"
+				"sha256": "8962b5cffbb7580128d65ead2178532183db15113c8fa77b722ff3a90caf84bb"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_de.txt",
@@ -149,7 +149,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/spanish/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/spanish/context.txt",
-				"sha256": "2f2cb758ff0f183705f9162425f96d9469cd76189607974010e156824f1e8264"
+				"sha256": "2ce07b131cb22dbd8f4e8dde7fc542f13d9eb20df0b4a36fc81edea82f5bac1b"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_es.txt",
@@ -182,7 +182,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/italian/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/italian/context.txt",
-				"sha256": "432164c224c3c30a17fb72a24948d352e6a3b906fe8bed881389735e786d9122"
+				"sha256": "2e954f6699ad2990eb6ca41388d340da59a417cc836675cb4ba5862ebf8367c5"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_it.txt",
@@ -215,7 +215,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/portuguese/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/portuguese/context.txt",
-				"sha256": "5b8967830eaadfba34744315884574143bb192e58c5792bea5148ff7a6088175"
+				"sha256": "125b20cf418d0d3e704250bff7d80e6cb39325fdd1505ccbe1becbb36cde1051"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_pt.txt",
@@ -248,7 +248,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/dutch/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/dutch/context.txt",
-				"sha256": "a3e6a276db5ff0375d92d9785f03ebc14c72f78d688fdf913ca25acfb4fc5bc5"
+				"sha256": "a1fdde49715282138fe85f0beac1dfac284d6632830d928b89783fddb57f6edb"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_nl.txt",

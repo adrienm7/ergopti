@@ -1442,7 +1442,7 @@
 			"keyboard": "qwertz",
 			"strength": "normal",
 			"before": "strasse",
-			"answer": ["accent", "straße"]
+			"answer": ["accent", "Straße"]
 		},
 		{
 			"languages": ["de"],
@@ -1610,7 +1610,7 @@
 			"keyboard": "spanish",
 			"strength": "normal",
 			"before": "espana",
-			"answer": ["accent", "españa"]
+			"answer": ["accent", "España"]
 		},
 		{
 			"languages": ["it"],
@@ -1821,6 +1821,118 @@
 			"strength": "normal",
 			"before": "coordinatie",
 			"answer": ["accent", "coördinatie"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "die Strasse",
+			"answer": ["accent", "Straße"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "meine Freudnin",
+			"answer": ["edit", "Freundin"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das ist ein Problme",
+			"answer": ["edit", "Problem"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "der Film Ugandas",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ichbin",
+			"answer": ["split", "ich bin"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "daswar",
+			"answer": ["split", "das war"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "anlegte",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Bundesligaspiel",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "mireloj",
+			"answer": ["split", "mi reloj"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "muchasgracias",
+			"answer": ["split", "muchas gracias"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "nonso",
+			"answer": ["split", "non so"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "buonanotte",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "muitobom",
+			"answer": ["split", "muito bom"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ikben",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "kattenvriend",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "die Paul",
+			"answer": []
 		}
 	],
 	"learning": [
