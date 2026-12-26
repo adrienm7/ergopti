@@ -98,6 +98,8 @@ public abstract class Bench {
 		}
 
 		public void sendDownUpKeyEvents(int c) {
+			// As Android does when the field is gone.
+			if (getCurrentInputConnection() == null) return;
 			getCurrentInputConnection().sendKeyEvent(new KeyEvent(0, c));
 			getCurrentInputConnection().sendKeyEvent(new KeyEvent(1, c));
 		}
