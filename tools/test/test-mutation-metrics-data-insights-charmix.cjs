@@ -93,3 +93,13 @@ test('with no character every line is a dash and the bar is removed', () => {
 	assert.equal(page.html(BAR), '');
 	assert.equal(card(page, 'charmix'), label(page, 'no_data'));
 });
+
+test('a single character is a whole share, and a tiny category keeps its segment', () => {
+	const one = drawn(1, 0, 0, 0, 0);
+	assert.equal(one.text('charmix_letter'), '1 (100,0 %)');
+	assert.equal(card(one, 'charmix'), 'figures');
+	assert.deepEqual(
+		segments(drawn(199, 1, 0, 0, 0)).map(([, width]) => width),
+		[99.5, 0.5]
+	);
+});
