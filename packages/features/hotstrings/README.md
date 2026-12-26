@@ -2,9 +2,56 @@
 
 # @ergopti/hotstrings
 
-The shared hotstring engine the macOS and Linux drivers run (matching,
-cascades, templates, personal sources) and the cross-driver vectors every
-engine replays.
+The hotstrings of Ergopti in a web page: French and English autocorrection, abbreviations, emoji and symbols.
+
+A hotstring replaces what was just typed: `etait` becomes `était`, `:tada:` becomes 🎉. This package gives over 7,000 of
+them to [`@ergopti/hotstrings-web`](https://github.com/adrienm7/ergopti/tree/main/packages/features/hotstrings/web),
+the engine that matches and types them. They are in small files by family, so a page loads only those it uses.
+
+```sh
+npm install @ergopti/hotstrings @ergopti/hotstrings-web
+```
+
+<!-- example -->
+
+```js
+import { readFile } from 'node:fs/promises';
+import { HotstringMatcher } from '@ergopti/hotstrings-web';
+import { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';
+
+// In a page, fetch() the same files from where you serve them.
+const load = async (/** @type {string} */ file) => {
+	const url = import.meta.resolve(`@ergopti/hotstrings/web/catalogue/${file}`);
+	return JSON.parse(await readFile(new URL(url), 'utf8'));
+};
+
+const index = await load('index.json');
+const hotstrings = await loadCatalogue(index, defaultSelection(index, 'recommended'), load);
+const matcher = new HotstringMatcher(hotstrings, matcherOptions(index));
+
+const typed = matcher.match('Il etait', ' ');
+console.log(JSON.stringify(typed?.insert));
+```
+
+It prints:
+
+```text
+"était "
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
+
+## Licenses
+
+The code and the hotstrings are under the MIT license, except three families of data:
+
+- The forgotten French accents (`french_autocorrection.forgotten_accents` and its `_shared` twin): CC BY-SA 4.0,
+  from [Lexique](https://www.lexique.org).
+- The Typst symbol names: Apache 2.0, from [codex](https://github.com/typst/codex).
+- The emoji codes: MIT, shared with [gemoji](https://github.com/wooorm/gemoji).
+
+The `NOTICE.txt` of the package holds the texts, and `section_licenses.json` the same list for a program.
 
 ## Purpose
 

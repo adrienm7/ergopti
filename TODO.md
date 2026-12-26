@@ -203,11 +203,11 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
-      emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
-      Then corpus (the frequency tables whose license is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
-      (`pip install "ergopti[xkb]"`; the name is free on PyPI); the other Python parts are repository scripts. Next:
-      `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived sections is
-      settled, and the modules that leave the app tree.
+      emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24),
+      then corpus (the frequency tables whose license is open), i18n, ai, editor, hotstrings and hotstrings-catalog
+      (2026-12-27). The Linux converter is the pip package `ergopti` (`pip install "ergopti[xkb]"`; the name is free on
+      PyPI); the other Python parts are repository scripts. Next: the dictionary data and touch-keyboard, once the
+      languages of the phone keyboard are on `dev`, and the modules that leave the app tree.
 
 ## Ergopti Studio
 

@@ -5087,10 +5087,12 @@ propose a split again unless a package has contributors or users of its own who 
 - The analyzer goes without the layout library: most of its layouts belong to others, many with no license stated.
   Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its license.
 - `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the license field and the README.
-- The maintainer states that they write the correction lists by hand. Some sections were built since with
-  the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
-  dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
-  before `@ergopti/hotstrings-catalog` is prepared.
+- The maintainer states that they write the correction lists by hand. Some sections were built since with the help of
+  other data. Compared with their sources on 2026-12-26: `forgotten_accents` and `forgotten_accents_shared` hold only
+  word forms of Lexique (CC BY-SA 4.0); the 1,164 Typst names are all in codex 0.2.0 (Apache 2.0); 256 of the 313
+  emoji codes are names of gemoji (MIT). Each license lets the packages ship them with its credit. Action: a section
+  built from data of others gets its entry in `packages/features/hotstrings/src/node/section_licenses.json` and its
+  text in the `NOTICE.txt` beside it; the packages' `license` field follows.
 
 ## Drawn keyboards: the Mac one, no Esc and F row, CapsWord kept (2026-12-23)
 
