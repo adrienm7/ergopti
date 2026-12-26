@@ -245,11 +245,13 @@ end)
 
 helpers.describe("Window switch worker: a record it cannot trust", function()
 	for _, case in ipairs({
-		{ "larger than 64 KiB", function(rig) rig.put_text("initial", Packets.sized(65537)) end, 1 },
-		{ "of a negative size", function(rig)
-			rig.fs.nodes[rig.path("initial")].size = -1
-			rig.fs.hooks.fs_read = function() error("a negative size is not read") end
+		-- The desktop still answers as recorded: only the length can refuse it.
+		{ "larger than 64 KiB", function(rig)
+			local packet = Packets.sized(65537)
+			rig.put_text("initial", packet)
+			rig.queries = { packet, packet, packet }
 		end, 1 },
+		{ "of a negative size", function(rig) rig.fs.nodes[rig.path("initial")].size = -1 end, 1 },
 		{ "shorter than its stated size", function(rig)
 			rig.fs.nodes[rig.path("initial")].size = #Packets.INITIAL + 1
 		end, 1 },
@@ -267,6 +269,9 @@ helpers.describe("Window switch worker: a record it cannot trust", function()
 			helpers.assert_eq(status, case[3])
 			no_action(rig)
 			helpers.assert_eq(rig.fs.held(), 0)
+			if rig.fs.nodes[rig.path("initial")].size == -1 then
+				helpers.assert_eq(rig.fs.count("fs_read"), 0, "a negative size was read")
+			end
 		end)
 	end
 
