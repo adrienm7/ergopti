@@ -13,4 +13,10 @@
 #Warn All, Off
 #Include ..\stand_ins\lifecycle_doors.ahk
 
+; Nothing kept the computer awake here, so nothing can fail to start again.
+AwakeAgain() {
+	global _LifecycleKeepAwakeAtPause := true
+	return _LifecycleRestoreKeepAwake() . _LifecycleKeepAwakeAtPause
+}
+Story.One("awake again, without its module", AwakeAgain)
 #Include lifecycle_scenarios.ahk
