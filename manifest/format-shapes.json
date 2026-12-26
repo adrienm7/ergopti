@@ -2290,6 +2290,9 @@
 		"dictionary-context-rules": {
 			"version": 2,
 			"shape": {
+				"chatty": ["table"],
+				"chatty.max_words": ["number"],
+				"chatty.weight": ["number"],
 				"correction": ["table"],
 				"correction.cost_apostrophe": ["number"],
 				"correction.cost_doubled": ["number"],
@@ -2314,6 +2317,8 @@
 				"held_out.sentences": ["number"],
 				"languages": ["table"],
 				"languages.*": ["table"],
+				"languages.*.chatty": ["list"],
+				"languages.*.chatty[]": ["string"],
 				"languages.*.elisions": ["list"],
 				"languages.*.elisions[]": ["string"],
 				"languages.*.ligature": ["boolean"],
@@ -2326,6 +2331,7 @@
 				"languages.*.triples.min_context": ["number"],
 				"languages.*.triples.min_count": ["number"],
 				"languages.*.vocabulary": ["table"],
+				"languages.*.vocabulary.max_words": ["number"],
 				"languages.*.vocabulary.min_count_unlisted": ["number"],
 				"learning": ["table"],
 				"learning.gain": ["number"],
@@ -2356,6 +2362,8 @@
 				"vocabulary": ["table"],
 				"vocabulary.capital_share": ["number"],
 				"vocabulary.max_words": ["number"],
+				"vocabulary.message_coverage": ["number"],
+				"vocabulary.message_share": ["number"],
 				"vocabulary.min_count": ["number"],
 				"vocabulary.min_count_unlisted": ["number"]
 			}
@@ -2375,15 +2383,28 @@
 				"languages[].held_out.sha256": ["string"],
 				"languages[].inputs": ["list"],
 				"languages[].inputs[]": ["table"],
+				"languages[].inputs[].chatty": ["boolean"],
 				"languages[].inputs[].file": ["string"],
 				"languages[].inputs[].licence": ["string"],
 				"languages[].inputs[].licence_url": ["string"],
 				"languages[].inputs[].sha256": ["string"],
+				"languages[].inputs[].transcript": ["boolean"],
 				"languages[].inputs[].url": ["string"],
 				"languages[].inputs[].weight": ["number"],
 				"languages[].language": ["string"],
+				"languages[].message_words": ["string"],
 				"languages[].never_suggested": ["string"],
-				"languages[].spdx": ["string"]
+				"languages[].spdx": ["string"],
+				"languages[].spoken": ["table"],
+				"languages[].spoken.input": ["table"],
+				"languages[].spoken.input.file": ["string"],
+				"languages[].spoken.input.licence": ["string"],
+				"languages[].spoken.input.licence_url": ["string"],
+				"languages[].spoken.input.sha256": ["string"],
+				"languages[].spoken.input.transcript": ["boolean"],
+				"languages[].spoken.input.url": ["string"],
+				"languages[].spoken.path": ["string"],
+				"languages[].spoken.sha256": ["string"]
 			}
 		},
 		"dictionary-dictionaries-sources": {

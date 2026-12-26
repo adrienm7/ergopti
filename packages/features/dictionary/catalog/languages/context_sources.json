@@ -1,10 +1,10 @@
 {
-	"description": "The words in context of each language ({dictionary.package}/catalog/languages/<language>/context.txt), built by build-word-context.cjs. Each record names its inputs, frozen releases pinned by SHA-256, with what one of their occurrences counts for, their licence and where it was read, and pins the files built from them. The words are filtered by the dictionaries, so the files carry their share-alike licence.",
+	"description": "The words in context of each language ({dictionary.package}/catalog/languages/<language>/context.txt), built by build-word-context.cjs. Each record names its inputs, frozen releases pinned by SHA-256, with what one of their occurrences counts for, whether their sentences that read like messages count more, whether they are transcripts of speech, their licence and where it was read, and pins the files built from them. spoken is a transcript nothing is learned from, kept to measure the quality on speech. message_words is a table of the words of real messages, counted by the corpus. The words are filtered by the dictionaries, so the files carry their share-alike licence.",
 	"languages": [
 		{
 			"language": "fr",
 			"spdx": "CC-BY-SA-4.0",
-			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words and frequencies of Lexique 4 by B. New, C. Pallier and others (CC BY-SA 4.0)",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); SUMM-RE, ACSYNT and LINAGORA_free in the Claire French Dialogue Dataset by OpenLLM-France (CC BY-SA 4.0); word counts of 88milSMS by R. Panckhurst and others, in CoMeRe (CC BY 4.0); words and frequencies of Lexique 4 by B. New, C. Pallier and others (CC BY-SA 4.0)",
 			"inputs": [
 				{
 					"file": "tatoeba-v2023-04-12-fr.txt.gz",
@@ -12,7 +12,8 @@
 					"sha256": "79a452df4bb738269822dad847ea5db44b8eb5d362d8d9ef7b66305f38098b5d",
 					"licence": "CC BY 2.0 FR",
 					"licence_url": "https://tatoeba.org/en/downloads",
-					"weight": 3
+					"weight": 4,
+					"chatty": true
 				},
 				{
 					"file": "globalvoices-v2018q4-fr.txt.gz",
@@ -21,16 +22,47 @@
 					"licence": "CC BY 3.0",
 					"licence_url": "https://globalvoices.org/about/global-voices-attribution-policy/",
 					"weight": 1
+				},
+				{
+					"file": "claire-summ-re-train.txt",
+					"url": "https://huggingface.co/datasets/OpenLLM-France/Claire-Dialogue-French-CC-BY-SA/resolve/a3bc5bb4799533dd748512e181475007a3bb4331/FR/SUMM-RE/train.txt",
+					"sha256": "563588731fe99943f8d12f92ab0ca06fa4f5f6c6ab06352ac8cce05d05c68dab",
+					"licence": "CC BY-SA 4.0",
+					"licence_url": "https://huggingface.co/datasets/OpenLLM-France/Claire-Dialogue-French-CC-BY-SA",
+					"weight": 4,
+					"transcript": true
+				},
+				{
+					"file": "claire-acsynt-train.txt",
+					"url": "https://huggingface.co/datasets/OpenLLM-France/Claire-Dialogue-French-CC-BY-SA/resolve/a3bc5bb4799533dd748512e181475007a3bb4331/FR/ACSYNT/train.txt",
+					"sha256": "94d4f4b15bef0b4d8b66c538bf47a563b75302096f7e4780e1cff327b259b7e1",
+					"licence": "CC BY-SA 4.0",
+					"licence_url": "https://huggingface.co/datasets/OpenLLM-France/Claire-Dialogue-French-CC-BY-SA",
+					"weight": 4,
+					"transcript": true
 				}
 			],
+			"message_words": "{packages}/analysis/corpus/catalog/languages/french/frequency/comere/fr_88milsms.json",
 			"never_suggested": "{dictionary.package}/catalog/languages/french/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/french/context.txt",
-				"sha256": "b460c86f23e68cbbe10753e6378bdb28733d39facf1e9d19eed4ffa9e0ab6a3d"
+				"sha256": "95244bdca1aea0e7e30594129d73a469866120b4d9e33a9fe7c3658ff5413bca"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_fr.txt",
 				"sha256": "71c5f0bcfae7f9e73591a306a488061c8c3cca265e1b945251a5e81f4bfa6ef3"
+			},
+			"spoken": {
+				"input": {
+					"file": "claire-linagora_free-train.txt",
+					"url": "https://huggingface.co/datasets/OpenLLM-France/Claire-Dialogue-French-CC-BY-SA/resolve/a3bc5bb4799533dd748512e181475007a3bb4331/FR/LINAGORA_free/train.txt",
+					"sha256": "2d6f6cc7de6666a4dd558307f4d21db9708df511eca123aef3ebb30e94fce855",
+					"licence": "CC BY-SA 4.0",
+					"licence_url": "https://huggingface.co/datasets/OpenLLM-France/Claire-Dialogue-French-CC-BY-SA",
+					"transcript": true
+				},
+				"path": "{dictionary.package}/tests/android/integration/held_out_spoken_fr.txt",
+				"sha256": "e09efa7eeed403b7b07464b6cc26a3af7cd6fafd1d79ec9129b2be4027814754"
 			}
 		},
 		{
@@ -44,13 +76,14 @@
 					"sha256": "a32c5500cd76b9479859764fb78537a4b9b53fab8fa3bdc0fc04dd70f28bf29b",
 					"licence": "CC BY 2.0 FR",
 					"licence_url": "https://tatoeba.org/en/downloads",
-					"weight": 1
+					"weight": 1,
+					"chatty": true
 				}
 			],
 			"never_suggested": "{dictionary.package}/catalog/languages/english/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/english/context.txt",
-				"sha256": "13e7ae583440b3b1061a940d05f2998435d19e5773e2f5cb25b8925c1805170c"
+				"sha256": "7bc03fedb8544d37b4cee071be31b67e3293df31c7e02d6d478b0487076bb10b"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_en.txt",

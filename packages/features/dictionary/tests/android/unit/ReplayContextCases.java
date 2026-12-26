@@ -119,7 +119,9 @@ public final class ReplayContextCases {
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
 				List<String> texts = new ArrayList<>();
-				for (WordEngine.Suggestion offer : engine.suggest(context, strength)) texts.add(offer.text);
+				List<WordEngine.Suggestion> offers = f.length > 7 && !f[7].isEmpty()
+					? engine.suggest(context, strength, Integer.parseInt(f[7])) : engine.suggest(context, strength);
+				for (WordEngine.Suggestion offer : offers) texts.add(offer.text);
 				return String.join("|", texts);
 			default:
 				throw new IllegalArgumentException("unknown operation " + f[0]);

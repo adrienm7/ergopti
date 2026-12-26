@@ -186,11 +186,18 @@ public final class WordEngine {
 		}
 	}
 
+	/** The words to offer, as many as a bar shows. */
+	public List<Suggestion> suggest(Context context, Rules.Strength strength) {
+		return suggest(context, strength, offered);
+	}
+
 	/**
 	 * The words to offer, best first: the next word after a space, else the
 	 * endings of the typed letters, a mistake among them forgiven.
+	 * @param count The most words wanted, for instance for an opened list.
 	 */
-	public List<Suggestion> suggest(Context context, Rules.Strength strength) {
+	public List<Suggestion> suggest(Context context, Rules.Strength strength, int count) {
+		if (count < 1) throw new IllegalArgumentException("suggestions wanted: " + count);
 		List<Suggestion> chosen = new ArrayList<Suggestion>();
 		String typed = letters.toLower(context.typed);
 		Letters.Shape shape = letters.shape(context.typed);
@@ -202,7 +209,7 @@ public final class WordEngine {
 			Place place = new Place(vocabulary, context, learnedAfter);
 			places.add(place);
 			if (typed.isEmpty()) offerNext(place, offers);
-			else offerEndings(place, typed, offers);
+			else offerEndings(place, typed, count, offers);
 		}
 		offerLearned(places, learnedAfter, typed, offers);
 		offers.best.remove(typed);
@@ -210,7 +217,7 @@ public final class WordEngine {
 		int least = rules.number("suggestion.min_score", strength);
 		for (Map.Entry<String, Suggestion> entry : offers.ranked()) {
 			Suggestion offer = entry.getValue();
-			if (chosen.size() == offered || offer.score < least) break;
+			if (chosen.size() == count || offer.score < least) break;
 			chosen.add(new Suggestion(letters.write(offer.text, shape), offer.score));
 		}
 		return chosen;
@@ -245,7 +252,7 @@ public final class WordEngine {
 		}
 	}
 
-	private void offerEndings(Place place, String typed, Offers offers) {
+	private void offerEndings(Place place, String typed, int count, Offers offers) {
 		String plain = letters.fold(typed);
 		if (plain.isEmpty()) return;
 		Vocabulary vocabulary = place.vocabulary;
@@ -254,8 +261,8 @@ public final class WordEngine {
 			int word = named.words[i];
 			if (named.folds[i].startsWith(plain) && keepsAccents(typed, vocabulary.word(word))) offer(place, word, 0, offers);
 		}
-		// One more than the bar holds: the typed word itself is not offered.
-		int[] best = new int[offered + 1];
+		// One more than wanted: the typed word itself is not offered.
+		int[] best = new int[count + 1];
 		byte[] plainBytes = Vocabulary.bytes(plain);
 		int found = 0;
 		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldStarts(i, plainBytes); i++) {
