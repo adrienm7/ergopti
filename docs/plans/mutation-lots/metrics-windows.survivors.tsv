@@ -1,0 +1,1080 @@
+file	line	state	operator	original	replacement
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	45	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	53	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	58	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	58	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	81	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	91	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	91	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	106	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	106	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	114	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	114	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	114	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	127	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	127	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	140	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	140	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	159	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	163	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	188	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	204	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	204	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	204	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	205	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	205	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	205	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	216	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	228	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	274	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	274	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	277	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	277	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	278	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	278	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	283	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	296	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	296	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	296	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	297	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/menu/actions.ahk	297	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/category_color.ahk	65	equivalent-recorded	string	"UTF-8"	""
+{ergoptia.windows}/metrics/ui/wpm/category_color.ahk	69	equivalent-recorded	logic	or	and
+{ergoptia.windows}/metrics/ui/wpm/category_color.ahk	69	equivalent-recorded	number	1	2
+{ergoptia.windows}/metrics/ui/wpm/category_color.ahk	69	equivalent-recorded	number	1	2
+{ergoptia.windows}/metrics/ui/wpm/category_color.ahk	69	equivalent-recorded	string	"#"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	66	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	226	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	299	equivalent-recorded	number	1	2
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	303	equivalent-recorded	number	1	2
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	341	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	349	equivalent-recorded	string	"_"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	350	equivalent-recorded	string	"_"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	367	equivalent-recorded	string	"_"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	368	equivalent-recorded	string	"_"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	399	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	399	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	429	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	429	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	431	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	438	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	438	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	443	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	443	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	443	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	443	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	471	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	471	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	480	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	490	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	490	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	491	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	502	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	534	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	542	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	552	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	560	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	560	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	566	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	566	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	566	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	567	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	567	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	626	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	626	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	626	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	639	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	647	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	647	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	649	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	656	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	656	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	665	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	665	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	665	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/config.ahk	672	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	275	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	316	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	330	equivalent-recorded	assignment	WPMWidget._last_ai := is_ai	
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	365	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	383	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	387	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	404	equivalent-recorded	comparison	<	<=
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	406	equivalent-recorded	comparison	>	>=
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	421	equivalent-recorded	number	60000	60001
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	650	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	670	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	696	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	718	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	762	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	793	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	820	equivalent-recorded	assignment	Candidate := 0	
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	820	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	861	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	885	equivalent-recorded	comparison	<	<=
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	887	equivalent-recorded	comparison	<	<=
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	889	equivalent-recorded	comparison	<	<=
+{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	285	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	310	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	315	equivalent-recorded	number	1	2
+{ergoptia.windows}/metrics/ui/wpm/produced_text.ahk	40	equivalent-recorded	number	2	3
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	36	equivalent-recorded	number	2	3
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	94	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	204	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	256	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	265	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	284	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	292	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	303	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	323	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	370	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	454	equivalent-recorded	number	8	9
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	479	equivalent-recorded	number	16	17
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	526	equivalent-recorded	number	2	3
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	546	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	566	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	566	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	566	equivalent-recorded	number	0	1
+{ergoptia.windows}/metrics/ui/wpm/widget.ahk	566	equivalent-recorded	number	0	1
+{metrics}/src/windows/adapters/transfer_files.ahk	32	equivalent-recorded	number	1	2
+{metrics}/src/windows/adapters/transfer_files.ahk	43	equivalent-recorded	number	1	2
+{metrics}/src/windows/adapters/transfer_files.ahk	51	equivalent-recorded	number	1	2
+{metrics}/src/windows/adapters/transfer_files.ahk	60	equivalent-recorded	string	"UTF-8-RAW"	""
+{metrics}/src/windows/adapters/transfer_files.ahk	69	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/apps/categories.ahk	266	equivalent-recorded	assignment	cats := Map()	
+{metrics}/src/windows/engine/apps/categories.ahk	307	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/categories.ahk	307	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/categories.ahk	307	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/categories.ahk	314	equivalent-recorded	assignment	cats := Map()	
+{metrics}/src/windows/engine/apps/categories.ahk	317	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/categories.ahk	345	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/categories.ahk	352	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/categories.ahk	375	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/categories.ahk	390	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/categories.ahk	397	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/categories.ahk	417	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/categories.ahk	449	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/categories.ahk	538	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/categories.ahk	545	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/category_edits.ahk	198	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/editor.ahk	27	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	29	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	30	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/apps/editor.ahk	32	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/apps/editor.ahk	33	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/apps/editor.ahk	59	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/editor.ahk	62	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	64	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	67	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	70	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	90	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	114	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/apps/editor.ahk	120	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/apps/editor.ahk	121	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/apps/editor.ahk	130	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/editor.ahk	135	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	176	killed-by-later-test	condition	Receipt is Map	(true)
+{metrics}/src/windows/engine/apps/editor.ahk	180	killed-by-later-test	condition	!(Receipt is Map)	(false)
+{metrics}/src/windows/engine/apps/editor.ahk	183	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/apps/editor.ahk	250	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/editor.ahk	252	killed-by-later-test	condition	!_KLWAE_Owns(Entry, Epoch, Request)	(false)
+{metrics}/src/windows/engine/apps/editor.ahk	253	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/apps/editor.ahk	316	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/editor.ahk	318	survived	condition	!_KLWAE_Owns(Entry, Epoch, Request)	(false)
+{metrics}/src/windows/engine/apps/editor.ahk	319	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/apps/editor.ahk	361	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	364	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/apps/editor.ahk	372	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/apps/editor.ahk	403	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/capture/av_state.ahk	121	equivalent-recorded	assignment	vol   := -1.0	
+{metrics}/src/windows/engine/capture/av_state.ahk	121	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/capture/av_state.ahk	121	equivalent-recorded	number	1.0	2
+{metrics}/src/windows/engine/capture/av_state.ahk	122	equivalent-recorded	assignment	muted := -1	
+{metrics}/src/windows/engine/capture/av_state.ahk	122	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/capture/av_state.ahk	122	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/capture/av_state.ahk	166	equivalent-recorded	number	4	5
+{metrics}/src/windows/engine/capture/av_state.ahk	166	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/capture/av_state.ahk	252	equivalent-recorded	condition	(status = KL_AV_CAPTURE_STATUS_UNKNOWN)	(false)
+{metrics}/src/windows/engine/capture/av_state.ahk	291	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/capture/av_state.ahk	301	equivalent-recorded	number	260	261
+{metrics}/src/windows/engine/capture/clipboard.ahk	122	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/clipboard.ahk	140	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/clipboard.ahk	192	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/clipboard.ahk	261	survived	condition	(Vk != KLClipConst.VK_V && Vk != KLClipConst.VK_INSERT)	(false)
+{metrics}/src/windows/engine/capture/clipboard.ahk	302	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/clipboard.ahk	377	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/clipboard.ahk	396	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/clipboard.ahk	411	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/clipboard.ahk	413	equivalent-recorded	condition	KLClip.HasOwnProp("clip_handler") && IsObject(KLClip.clip_handler)	(true)
+{metrics}/src/windows/engine/capture/hook.ahk	192	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	233	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	274	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	276	equivalent-recorded	condition	Passive = KLHook.passive	(false)
+{metrics}/src/windows/engine/capture/hook.ahk	291	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	335	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	354	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	399	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	421	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	443	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	449	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	468	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	509	survived	boolean	false	true
+{metrics}/src/windows/engine/capture/hook.ahk	531	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	557	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	567	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	581	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	599	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	609	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	624	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	665	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/capture/hook.ahk	666	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/capture/hook.ahk	694	equivalent-recorded	condition	!History.gaps.Length	(false)
+{metrics}/src/windows/engine/capture/hook.ahk	773	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	813	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	834	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	1000	killed-by-later-test	comparison	&&	||
+{metrics}/src/windows/engine/capture/hook.ahk	1004	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	1082	equivalent-recorded	condition	HasOpen	(true)
+{metrics}/src/windows/engine/capture/hook.ahk	1090	survived	condition	!KLHook.HasOwnProp("live_push_timer") || !IsObject(KLHook.live_push_timer)	(true)
+{metrics}/src/windows/engine/capture/hook.ahk	1090	killed-by-later-test	negation	!	
+{metrics}/src/windows/engine/capture/hook.ahk	1090	survived	string	"live_push_timer"	""
+{metrics}/src/windows/engine/capture/hook.ahk	1131	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	1160	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/capture/hook.ahk	1172	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	1203	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/hook.ahk	1218	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/mouse.ahk	186	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/mouse.ahk	261	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/mouse.ahk	328	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/mouse.ahk	395	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/mouse.ahk	544	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/mouse.ahk	573	equivalent-recorded	comparison	>	>=
+{metrics}/src/windows/engine/capture/mouse.ahk	665	killed-by-later-test	assignment	dx   := mx - State.park_last_x	
+{metrics}/src/windows/engine/capture/mouse.ahk	682	survived	condition	State.park_fired	(true)
+{metrics}/src/windows/engine/capture/mouse.ahk	801	equivalent-recorded	condition	KLMouse.HasOwnProp("park_timer_fn") && IsObject(KLMouse.park_timer_fn)	(true)
+{metrics}/src/windows/engine/capture/mouse.ahk	805	equivalent-recorded	condition	KLMouse.HasOwnProp("scroll_flush_fn") && IsObject(KLMouse.scroll_flush_fn)	(true)
+{metrics}/src/windows/engine/capture/mouse.ahk	812	equivalent-recorded	condition	KLMouse.HasOwnProp("hk_ldown")	(true)
+{metrics}/src/windows/engine/capture/password.ahk	76	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	105	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	131	equivalent-recorded	assignment	Secure := true	
+{metrics}/src/windows/engine/capture/password.ahk	131	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/capture/password.ahk	137	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	148	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	197	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/capture/password.ahk	237	survived	condition	!CallbackPtr	(false)
+{metrics}/src/windows/engine/capture/password.ahk	239	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	279	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	297	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	323	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	332	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/capture/password.ahk	387	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/capture/password.ahk	389	survived	condition	!Separator	(false)
+{metrics}/src/windows/engine/capture/password.ahk	405	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/capture/password.ahk	421	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/capture/password.ahk	422	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/capture/password.ahk	458	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/capture/password.ahk	487	equivalent-recorded	assignment	CachedSecure := true	
+{metrics}/src/windows/engine/capture/password.ahk	487	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/capture/password.ahk	498	equivalent-recorded	assignment	Conclusive := false	
+{metrics}/src/windows/engine/capture/password.ahk	498	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/context_owner.ahk	71	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	104	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	134	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	151	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	219	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	262	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	269	equivalent-recorded	condition	IsSet(KL_Roi_DiscardWord)	(true)
+{metrics}/src/windows/engine/context_owner.ahk	280	killed-by-later-test	condition	IsObject(PriorBuffer)	(true)
+{metrics}/src/windows/engine/context_owner.ahk	292	equivalent-recorded	string	"transition"	""
+{metrics}/src/windows/engine/context_owner.ahk	305	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	317	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	337	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/context_owner.ahk	341	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/ergonomics.ahk	217	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/ergonomics.ahk	243	equivalent-recorded	comparison	>	>=
+{metrics}/src/windows/engine/ergonomics.ahk	243	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/ergonomics.ahk	243	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	162	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	162	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	172	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	190	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	191	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	350	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	360	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	370	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	503	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	561	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	588	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	605	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	622	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	646	equivalent-recorded	assignment	Callback := 0	
+{metrics}/src/windows/engine/filters.ahk	646	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	661	equivalent-recorded	assignment	MetricsFocusCache.hooks := Remaining	
+{metrics}/src/windows/engine/filters.ahk	662	equivalent-recorded	assignment	MetricsFocusCache.event_callback := Callback	
+{metrics}/src/windows/engine/filters.ahk	668	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	681	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	681	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	682	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	702	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	702	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	752	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	758	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	783	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	947	equivalent-recorded	string	"new_state"	""
+{metrics}/src/windows/engine/filters.ahk	947	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/filters.ahk	961	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/journal/buffer_snapshot.ahk	8	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/event_id.ahk	61	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/event_id.ahk	108	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/event_id.ahk	113	equivalent-recorded	condition	Reader.Pos = Before && Reader.Pos < Length	(false)
+{metrics}/src/windows/engine/journal/event_id.ahk	114	equivalent-recorded	string	"SQL identity recovery source was not completely read"	""
+{metrics}/src/windows/engine/journal/event_id.ahk	141	equivalent-recorded	string	"UTF-8"	""
+{metrics}/src/windows/engine/journal/event_id.ahk	150	equivalent-recorded	comparison	||	&&
+{metrics}/src/windows/engine/journal/event_id.ahk	151	equivalent-recorded	string	"Event identity recovery source was not completely read"	""
+{metrics}/src/windows/engine/journal/event_id.ahk	156	equivalent-recorded	comparison	<	<=
+{metrics}/src/windows/engine/journal/event_id.ahk	162	equivalent-recorded	assignment	Cursor := Hole + 1	
+{metrics}/src/windows/engine/journal/event_id.ahk	162	equivalent-recorded	arithmetic	+	-
+{metrics}/src/windows/engine/journal/event_id.ahk	166	equivalent-recorded	statement	Fh.Close()	
+{metrics}/src/windows/engine/journal/event_id.ahk	179	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/hotstring_log.ahk	75	equivalent-recorded	string	"unknown"	""
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	26	equivalent-recorded	assignment	Units.CaseSense := "On"	
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	28	equivalent-recorded	string	";"	""
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	54	equivalent-recorded	string	":"	""
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	62	equivalent-recorded	number	500	501
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	65	equivalent-recorded	string	";"	""
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	85	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	111	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/hotstring_units.ahk	118	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	21	survived	string	"UTF-8"	""
+{metrics}/src/windows/engine/journal/ingest.ahk	124	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/ingest.ahk	168	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/journal/ingest.ahk	232	survived	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	240	survived	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	248	survived	statement	KL_SetAside_TakeBack(Keystats.today_log_path, () => _KL_JournalPendingEntries(0, Scope.Token))	
+{metrics}/src/windows/engine/journal/ingest.ahk	248	survived	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	282	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/ingest.ahk	287	survived	statement	Critical(previous_critical)	
+{metrics}/src/windows/engine/journal/ingest.ahk	478	survived	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	478	survived	comparison	>=	>
+{metrics}/src/windows/engine/journal/io.ahk	21	equivalent-recorded	statement	Fh.Close()	
+{metrics}/src/windows/engine/journal/io.ahk	44	equivalent-recorded	statement	fh.Close()	
+{metrics}/src/windows/engine/journal/io.ahk	87	equivalent-recorded	comparison	||	&&
+{metrics}/src/windows/engine/journal/io.ahk	88	equivalent-recorded	string	"the line end was not written"	""
+{metrics}/src/windows/engine/journal/io.ahk	93	equivalent-recorded	condition	IsSet(Fh)	(false)
+{metrics}/src/windows/engine/journal/journal.ahk	18	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	29	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	54	equivalent-recorded	statement	_KL_JournalLeave(Scope)	
+{metrics}/src/windows/engine/journal/journal.ahk	93	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/journal.ahk	93	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/journal.ahk	93	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/journal.ahk	114	killed-by-later-test	comparison	||	&&
+{metrics}/src/windows/engine/journal/journal.ahk	116	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/journal.ahk	141	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/journal.ahk	153	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	157	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	170	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/journal.ahk	189	equivalent-recorded	assignment	Numeric := false	
+{metrics}/src/windows/engine/journal/journal.ahk	189	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/journal.ahk	201	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/journal.ahk	217	equivalent-recorded	condition	Read["ok"] && Refusal["sealed"].Length	(true)
+{metrics}/src/windows/engine/journal/journal.ahk	217	equivalent-recorded	comparison	&&	||
+{metrics}/src/windows/engine/journal/journal.ahk	242	equivalent-recorded	string	"UTF-8"	""
+{metrics}/src/windows/engine/journal/journal.ahk	264	equivalent-recorded	number	65536	65537
+{metrics}/src/windows/engine/journal/journal.ahk	267	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	268	equivalent-recorded	comparison	<	<=
+{metrics}/src/windows/engine/journal/journal.ahk	275	equivalent-recorded	arithmetic	-	+
+{metrics}/src/windows/engine/journal/journal.ahk	284	equivalent-recorded	comparison	<	<=
+{metrics}/src/windows/engine/journal/journal.ahk	285	equivalent-recorded	arithmetic	*	/
+{metrics}/src/windows/engine/journal/journal.ahk	285	equivalent-recorded	number	2	3
+{metrics}/src/windows/engine/journal/journal.ahk	322	equivalent-recorded	condition	IsSet(Fh)	(false)
+{metrics}/src/windows/engine/journal/journal.ahk	333	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	333	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/journal.ahk	335	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/journal.ahk	349	survived	assignment	Reason := "sql_append_debt"	
+{metrics}/src/windows/engine/journal/journal.ahk	349	killed-by-later-test	string	"sql_append_debt"	""
+{metrics}/src/windows/engine/journal/journal.ahk	362	survived	condition	Empty	(false)
+{metrics}/src/windows/engine/journal/journal.ahk	363	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/journal/journal.ahk	391	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	392	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/journal.ahk	402	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	402	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	414	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	431	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/journal.ahk	436	killed-by-later-test	statement	Critical(PreviousCritical)	
+{metrics}/src/windows/engine/journal/journal.ahk	445	killed-by-later-test	string	"Journal position must be a nonnegative byte boundary."	""
+{metrics}/src/windows/engine/journal/journal.ahk	458	equivalent-recorded	string	"journal append port rejected the line"	""
+{metrics}/src/windows/engine/journal/journal.ahk	466	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/journal/journal.ahk	468	killed-by-later-test	string	"journal_repair_pending"	""
+{metrics}/src/windows/engine/journal/ledger_version.ahk	46	survived	boolean	false	true
+{metrics}/src/windows/engine/journal/ledger_version.ahk	49	survived	condition	Reported.Has(Path)	(false)
+{metrics}/src/windows/engine/journal/ledger_version.ahk	53	survived	condition	!Reported.Has(Path)	(true)
+{metrics}/src/windows/engine/journal/ledger_version.ahk	53	survived	condition	!Reported.Has(Path)	(false)
+{metrics}/src/windows/engine/journal/ledger_version.ahk	53	killed-by-later-test	negation	!	
+{metrics}/src/windows/engine/journal/ledger_version.ahk	54	survived	assignment	Reported[Path] := true	
+{metrics}/src/windows/engine/journal/ledger_version.ahk	54	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/journal/llm_journal.ahk	28	equivalent-recorded	condition	!(Expected is Map)	(false)
+{metrics}/src/windows/engine/journal/llm_journal.ahk	31	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/llm_journal.ahk	32	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/llm_journal.ahk	33	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/llm_journal.ahk	34	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/llm_journal.ahk	35	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/llm_journal.ahk	36	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/llm_journal.ahk	38	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/llm_journal.ahk	64	equivalent-recorded	assignment	FlushDeferred := false	
+{metrics}/src/windows/engine/journal/llm_journal.ahk	64	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/llm_journal.ahk	80	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/llm_journal.ahk	123	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/llm_journal.ahk	127	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/llm_journal.ahk	128	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/maintenance.ahk	47	survived	string	".sqlite"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	69	survived	string	"yyyy-MM-dd_HH-mm-ss"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	84	survived	statement	KL_FlushBuffer()	
+{metrics}/src/windows/engine/journal/maintenance.ahk	132	survived	boolean	false	true
+{metrics}/src/windows/engine/journal/maintenance.ahk	148	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/maintenance.ahk	148	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/maintenance.ahk	170	survived	assignment	KLMaintenance.active := true	
+{metrics}/src/windows/engine/journal/maintenance.ahk	170	survived	boolean	true	false
+{metrics}/src/windows/engine/journal/maintenance.ahk	171	survived	statement	LoggerStart("Keystats", "Metrics {1} requested; waiting for the writer to settle.", Kind)	
+{metrics}/src/windows/engine/journal/maintenance.ahk	173	survived	number	0	1
+{metrics}/src/windows/engine/journal/maintenance.ahk	174	survived	assignment	Tombstone := 0	
+{metrics}/src/windows/engine/journal/maintenance.ahk	174	survived	number	0	1
+{metrics}/src/windows/engine/journal/maintenance.ahk	187	survived	condition	!db	(false)
+{metrics}/src/windows/engine/journal/maintenance.ahk	188	survived	string	"the reader image could not be built"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	192	equivalent-recorded	string	";"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	201	survived	boolean	true	false
+{metrics}/src/windows/engine/journal/maintenance.ahk	201	survived	string	"\/"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	condition	(Folder = "" || !DirExist(Folder))	(true)
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	condition	(Folder = "" || !DirExist(Folder))	(false)
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	comparison	=	!=
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	comparison	||	&&
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	negation	!	
+{metrics}/src/windows/engine/journal/maintenance.ahk	203	survived	string	"the Downloads folder does not exist"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	204	survived	string	"\"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	206	survived	string	"VACUUM INTO refused the copy"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	216	survived	return	Refused	""
+{metrics}/src/windows/engine/journal/owner.ahk	14	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/owner.ahk	15	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/owner.ahk	21	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/owner.ahk	42	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/owner.ahk	47	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/owner.ahk	80	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/prefetch.ahk	156	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	181	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	217	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	228	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	237	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	268	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	278	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	458	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	501	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	668	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	778	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	883	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	960	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/purge_receipts.ahk	18	equivalent-recorded	string	"_purges_"	""
+{metrics}/src/windows/engine/journal/purge_receipts.ahk	18	equivalent-recorded	string	".txt"	""
+{metrics}/src/windows/engine/journal/purge_receipts.ahk	73	survived	statement	LoggerInfo("Keystats", "A metrics purge asked on another device was read; this computer's saved copies are removed.")	
+{metrics}/src/windows/engine/journal/purge_receipts.ahk	83	killed-by-later-test	return	Found	""
+{metrics}/src/windows/engine/journal/purge_receipts.ahk	91	survived	statement	LoggerWarn("Keystats", "The purges that are dealt with could not be written down; the copies are removed again after the next start.")	
+{metrics}/src/windows/engine/journal/rollover.ahk	10	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/rollover.ahk	12	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/rollover.ahk	14	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/rollover.ahk	17	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/rollover.ahk	23	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/rollover.ahk	27	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/journal/rollover.ahk	27	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/rollover.ahk	77	equivalent-recorded	condition	IsSet(Reader)	(false)
+{metrics}/src/windows/engine/journal/rollover.ahk	85	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/rollover.ahk	85	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/rollover.ahk	86	equivalent-recorded	string	"ok"	""
+{metrics}/src/windows/engine/journal/rollover.ahk	86	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/rollover.ahk	87	survived	condition	!Observed.Get("ok", false) || !Snapshot.Get("ok", false)	(false)
+{metrics}/src/windows/engine/journal/rollover.ahk	87	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/rollover.ahk	87	equivalent-recorded	comparison	||	&&
+{metrics}/src/windows/engine/journal/rollover.ahk	87	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/rollover.ahk	88	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/journal/rollover.ahk	97	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/rollover.ahk	105	killed-by-later-test	statement	KL_CloseTodayFh(Token)	
+{metrics}/src/windows/engine/journal/rollover.ahk	127	equivalent-recorded	assignment	Published := false	
+{metrics}/src/windows/engine/journal/rollover.ahk	127	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/rollover.ahk	148	equivalent-recorded	condition	IsSet(Reader)	(false)
+{metrics}/src/windows/engine/journal/rollover.ahk	171	survived	assignment	Keystats.rollover_in_progress := true	
+{metrics}/src/windows/engine/journal/rollover.ahk	171	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/journal/rollover.ahk	189	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/journal/rollover.ahk	212	survived	string	"reason"	""
+{metrics}/src/windows/engine/journal/rollover.ahk	212	killed-by-later-test	string	"state_failed"	""
+{metrics}/src/windows/engine/journal/row_format.ahk	57	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/journal/row_format.ahk	76	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/row_format.ahk	76	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/set_aside.ahk	35	survived	string	")."	""
+{metrics}/src/windows/engine/journal/set_aside.ahk	48	survived	string	")."	""
+{metrics}/src/windows/engine/journal/set_aside.ahk	58	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/journal/set_aside.ahk	62	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/journal/set_aside.ahk	62	survived	comparison	+=	-=
+{metrics}/src/windows/engine/journal/set_aside.ahk	68	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/set_aside.ahk	78	equivalent-recorded	string	"The sealed row set aside holds no event."	""
+{metrics}/src/windows/engine/journal/set_aside.ahk	79	survived	condition	Entry.Has("_event_id")	(true)
+{metrics}/src/windows/engine/journal/set_aside.ahk	99	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/set_aside.ahk	142	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/journal/set_aside.ahk	143	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql.ahk	35	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql.ahk	67	equivalent-recorded	assignment	ts := e["timestamp"]	
+{metrics}/src/windows/engine/journal/sql.ahk	72	equivalent-recorded	condition	(rawJson = "")	(false)
+{metrics}/src/windows/engine/journal/sql.ahk	72	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	73	equivalent-recorded	string	"{}"	""
+{metrics}/src/windows/engine/journal/sql.ahk	82	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	83	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	120	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	126	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	172	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	204	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	206	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	214	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	313	survived	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql_append.ahk	27	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/journal/sql_append.ahk	27	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/sql_append.ahk	27	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/journal/sql_append.ahk	42	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/sql_append.ahk	43	equivalent-recorded	string	"UTF-8-RAW"	""
+{metrics}/src/windows/engine/journal/sql_append.ahk	53	killed-by-later-test	comparison	<=	<
+{metrics}/src/windows/engine/journal/sql_append.ahk	63	equivalent-recorded	statement	Fh.Close()	
+{metrics}/src/windows/engine/journal/sql_append.ahk	88	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/sql_append.ahk	91	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql_append.ahk	106	equivalent-recorded	statement	Debt.File.Close()	
+{metrics}/src/windows/engine/journal/sql_append.ahk	107	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
+{metrics}/src/windows/engine/journal/sql_append.ahk	107	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql_append.ahk	128	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql_append.ahk	146	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
+{metrics}/src/windows/engine/journal/sql_append.ahk	146	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql_append.ahk	154	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/sql_append.ahk	175	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/sql_append.ahk	175	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/sql_append.ahk	175	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/sql_append.ahk	180	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql_append.ahk	186	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/journal/sql_append.ahk	207	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
+{metrics}/src/windows/engine/journal/sql_append.ahk	207	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/sql_append.ahk	220	survived	boolean	false	true
+{metrics}/src/windows/engine/journal/sql_append.ahk	225	equivalent-recorded	condition	IsSet(Fh)	(false)
+{metrics}/src/windows/engine/journal/sql_append.ahk	226	equivalent-recorded	statement	Fh.Close()	
+{metrics}/src/windows/engine/journal/sql_append.ahk	227	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
+{metrics}/src/windows/engine/journal/sql_append.ahk	227	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	229	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	249	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	271	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/keystats.ahk	568	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	614	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	631	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	678	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	702	survived	boolean	false	true
+{metrics}/src/windows/engine/keystats.ahk	712	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	748	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	765	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/keystats.ahk	775	equivalent-recorded	comparison	>	>=
+{metrics}/src/windows/engine/keystats.ahk	843	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	900	equivalent-recorded	string	"unknown"	""
+{metrics}/src/windows/engine/keystats.ahk	901	equivalent-recorded	condition	!Keystats.initialized	(false)
+{metrics}/src/windows/engine/keystats.ahk	918	equivalent-recorded	condition	!Keystats.initialized	(false)
+{metrics}/src/windows/engine/keystats.ahk	921	equivalent-recorded	assignment	RejectedBySuspend := false	
+{metrics}/src/windows/engine/keystats.ahk	921	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/keystats.ahk	933	equivalent-recorded	string	"unknown"	""
+{metrics}/src/windows/engine/keystats.ahk	934	equivalent-recorded	condition	!Keystats.initialized	(false)
+{metrics}/src/windows/engine/keystats.ahk	1195	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	1246	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	1268	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	1286	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/keystats.ahk	1322	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/keystats.ahk	1332	survived	statement	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")	
+{metrics}/src/windows/engine/keystats.ahk	1343	survived	condition	!DirExist(MetricsDir)	(false)
+{metrics}/src/windows/engine/keystats.ahk	1380	equivalent-recorded	comparison	<	<=
+{metrics}/src/windows/engine/keystats.ahk	1380	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/keystats.ahk	1394	equivalent-recorded	condition	!Keystats.initialized	(false)
+{metrics}/src/windows/engine/keystats.ahk	1398	survived	boolean	false	true
+{metrics}/src/windows/engine/keystats.ahk	1400	equivalent-recorded	condition	!Keystats.initialized	(false)
+{metrics}/src/windows/engine/keystats.ahk	1401	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/keystats.ahk	1454	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/keystats.ahk	1473	killed-by-later-test	condition	LeftToNext	(true)
+{metrics}/src/windows/engine/keystats.ahk	1478	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/keystats.ahk	1485	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	170	killed-by-later-test	condition	IsSet(_LOGGER_DEBUG_ENABLED) && _LOGGER_DEBUG_ENABLED	(true)
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	170	killed-by-later-test	comparison	&&	||
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	272	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	289	killed-by-later-test	assignment	this.Nested[this.Depth] := 0	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	324	equivalent-recorded	assignment	Left := 0	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	324	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	325	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	329	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	332	killed-by-later-test	assignment	this.Pending[this.Depth] := ""	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	340	killed-by-later-test	arithmetic	*	/
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	440	killed-by-later-test	comparison	>	>=
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	474	killed-by-later-test	comparison	>=	>
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	475	killed-by-later-test	comparison	>	>=
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	553	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	553	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	555	killed-by-later-test	condition	!(Marks is Array)	(false)
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	556	killed-by-later-test	string	"Hot-path breakdown requires an owned marks array."	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	563	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	566	killed-by-later-test	comparison	>	>=
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	566	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	567	survived	number	0.0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	571	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	574	killed-by-later-test	string	"Unknown hot-path breakdown operation."	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	619	killed-by-later-test	string	"Latency statistics limit must be a positive integer"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	655	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	672	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	686	killed-by-later-test	string	"Latency statistics already started"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	688	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	714	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	728	killed-by-later-test	condition	Snapshot.Refused	(true)
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	737	killed-by-later-test	statement	SetTimer(Owner.Timer, 0)	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	737	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	794	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	798	killed-by-later-test	number	1000000	1000001
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	822	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	832	killed-by-later-test	assignment	Names := StrSplit(Sort(_PerfJoin(Names), "D|"), "|")	
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	832	killed-by-later-test	string	"D|"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	835	equivalent-recorded	condition	Name != ""	(true)
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	835	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	850	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	862	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	864	killed-by-later-test	condition	IsSet(TOML_DocumentParseOwnersTake)	(true)
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	870	killed-by-later-test	condition	IsSet(TOML_ParseRepeatOwnersTake)	(true)
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	878	killed-by-later-test	condition	IsSet(ConfigTomlSnapshotReadOwnersTake)	(true)
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	883	killed-by-later-test	condition	IsSet(ConfigMigrateDeepCompareOwnersTake)	(true)
+{metrics}/src/windows/engine/perf/phase_stats.ahk	76	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/perf/phase_stats.ahk	151	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/perf/phase_stats.ahk	165	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/perf/phase_stats.ahk	168	equivalent-recorded	condition	(Family == "")	(false)
+{metrics}/src/windows/engine/perf/phase_stats.ahk	168	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/perf/phase_stats.ahk	275	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/hotstring_family.ahk	25	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	18	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	33	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	45	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	70	equivalent-recorded	assignment	FrequencyText := ""	
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	96	equivalent-recorded	assignment	CutoffFrequency := 0	
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	96	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	97	equivalent-recorded	assignment	KeepAtCutoff := 0	
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	97	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	98	equivalent-recorded	string	"`n"	""
+{metrics}/src/windows/engine/privacy/roi_prune.ahk	99	equivalent-recorded	string	"`r"	""
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	85	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	87	equivalent-recorded	arithmetic	+	-
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	97	equivalent-recorded	comparison	<	<=
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	97	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	97	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	213	killed-by-later-test	condition	KL_Enc_IsEnabled()	(true)
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	244	equivalent-recorded	condition	(cipher.Size = 0)	(false)
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	244	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	250	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	288	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	288	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	289	equivalent-recorded	assignment	cipher.Size := cipher.UsedSize	
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	295	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	307	equivalent-recorded	condition	(cipher.Size = 0)	(false)
+{metrics}/src/windows/engine/privacy/text_cipher.ahk	307	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_migration.ahk	258	equivalent-recorded	assignment	rebuilt := ""	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	368	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_migration.ahk	371	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/text_migration.ahk	379	equivalent-recorded	statement	FSDelete(tmp)	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	521	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_migration.ahk	604	equivalent-recorded	comparison	<=	<
+{metrics}/src/windows/engine/privacy/text_migration.ahk	759	equivalent-recorded	assignment	chunk := ""	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	844	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_migration.ahk	911	equivalent-recorded	assignment	KLMigration.commitPending := 0	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	965	equivalent-recorded	statement	Stage.Close()	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	1021	equivalent-recorded	assignment	KLMigration.syncPending := false	
+{metrics}/src/windows/engine/privacy/text_migration_check.ahk	94	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	33	equivalent-recorded	arithmetic	+	-
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	55	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	57	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	147	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	150	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	175	equivalent-recorded	number	64	65
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	171	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	213	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	225	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	253	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	286	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	310	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	311	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	347	equivalent-recorded	assignment	Generation := 0	
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	347	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	388	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	412	equivalent-recorded	number	86400000	86400001
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	431	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	436	equivalent-recorded	comparison	+=	-=
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	436	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/vault.ahk	80	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/vault.ahk	89	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/vault.ahk	97	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/vault.ahk	111	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/vault.ahk	111	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/vault.ahk	139	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/vault.ahk	213	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/vault.ahk	216	equivalent-recorded	comparison	>=	>
+{metrics}/src/windows/engine/privacy/vault.ahk	216	equivalent-recorded	number	5	6
+{metrics}/src/windows/engine/privacy/vault.ahk	229	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/vault.ahk	240	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/vault.ahk	249	equivalent-recorded	number	3	4
+{metrics}/src/windows/engine/privacy/vault.ahk	249	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/vault.ahk	260	equivalent-recorded	assignment	Groups := ""	
+{metrics}/src/windows/engine/privacy/vault.ahk	269	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	280	equivalent-recorded	number	4	5
+{metrics}/src/windows/engine/privacy/vault.ahk	309	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/vault.ahk	310	equivalent-recorded	assignment	Cipher.Size := Cipher.UsedSize	
+{metrics}/src/windows/engine/privacy/vault.ahk	317	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	321	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	334	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	348	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	521	equivalent-recorded	string	" `t`r`n"	""
+{metrics}/src/windows/engine/privacy/vault.ahk	740	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	759	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	771	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	793	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	805	equivalent-recorded	string	"devices"	""
+{metrics}/src/windows/engine/privacy/vault.ahk	810	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	834	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	841	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	842	equivalent-recorded	assignment	Reason := ""	
+{metrics}/src/windows/engine/privacy/vault.ahk	842	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	895	equivalent-recorded	string	"absent"	""
+{metrics}/src/windows/engine/reader/db.ahk	762	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/reader/db.ahk	2488	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/shortcuts.ahk	52	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/shortcuts.ahk	52	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/shortcuts.ahk	79	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/shortcuts.ahk	79	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/event_owner.ahk	31	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/event_owner.ahk	40	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/event_owner.ahk	68	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/event_owner.ahk	97	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/event_owner.ahk	128	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/event_owner.ahk	186	equivalent-recorded	condition	this.Stopped	(false)
+{metrics}/src/windows/engine/system/event_owner.ahk	188	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/health.ahk	23	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/health.ahk	28	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/health.ahk	29	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/health.ahk	41	killed-by-later-test	condition	!HasMethod(WpmFn, "Call") && IsSet(WPMWidget_Calc)	(false)
+{metrics}/src/windows/engine/system/health.ahk	41	killed-by-later-test	negation	!	
+{metrics}/src/windows/engine/system/health.ahk	41	killed-by-later-test	string	"Call"	""
+{metrics}/src/windows/engine/system/network.ahk	152	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/system/network.ahk	231	equivalent-recorded	condition	!transition["accepted"]	(false)
+{metrics}/src/windows/engine/system/network.ahk	321	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/system/network.ahk	411	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/session_events.ahk	127	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/session_events.ahk	128	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/system/session_events.ahk	130	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/session_events.ahk	132	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/system/shutdown.ahk	15	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/shutdown.ahk	33	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/shutdown.ahk	76	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/shutdown.ahk	131	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/shutdown.ahk	168	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/shutdown.ahk	198	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	186	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	239	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	292	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	335	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	355	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	372	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	384	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	437	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/system/watchers.ahk	492	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	511	killed-by-later-test	condition	(AltGr and Ctrl and !LAlt and KS_AltGrAddsFakeLCtrl())	(false)
+{metrics}/src/windows/engine/system/watchers.ahk	511	killed-by-later-test	negation	!	
+{metrics}/src/windows/engine/system/watchers.ahk	512	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/system/watchers.ahk	518	killed-by-later-test	negation	!	
+{metrics}/src/windows/engine/system/watchers.ahk	535	equivalent-recorded	assignment	KeyName := ""	
+{metrics}/src/windows/engine/system/watchers.ahk	535	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/system/watchers.ahk	543	equivalent-recorded	assignment	out := ""	
+{metrics}/src/windows/engine/system/watchers.ahk	586	killed-by-later-test	comparison	=	!=
+{metrics}/src/windows/engine/system/watchers.ahk	606	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	606	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	643	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	670	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	670	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	689	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/system/watchers.ahk	697	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	697	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/watchers.ahk	701	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/system/watchers.ahk	747	equivalent-recorded	condition	KLWatch.HasOwnProp("idle_check_timer") && IsObject(KLWatch.idle_check_timer)	(true)
+{metrics}/src/windows/engine/system/watchers.ahk	753	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/system/watchers.ahk	758	equivalent-recorded	condition	KLWatch.HasOwnProp("session_msg_handler") && IsObject(KLWatch.session_msg_handler)	(true)
+{metrics}/src/windows/engine/system/watchers.ahk	762	equivalent-recorded	condition	KLWatch.HasOwnProp("power_msg_handler") && IsObject(KLWatch.power_msg_handler)	(true)
+{metrics}/src/windows/engine/system/window_topology.ahk	174	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/window_topology.ahk	203	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/system/window_topology.ahk	261	equivalent-recorded	assignment	KLTopo.state := cur_state	
+{metrics}/src/windows/engine/system/window_topology.ahk	269	equivalent-recorded	assignment	KLTopo.pending_data  := change_data	
+{metrics}/src/windows/engine/system/window_topology.ahk	306	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/system/window_topology.ahk	364	killed-by-later-test	condition	(incoming_last_seen = 0)	(false)
+{metrics}/src/windows/engine/transfer/backup.ahk	108	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/transfer/backup.ahk	111	equivalent-recorded	string	"\/"	""
+{metrics}/src/windows/engine/transfer/backup.ahk	112	equivalent-recorded	string	"F"	""
+{metrics}/src/windows/engine/transfer/backup.ahk	113	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/transfer/backup.ahk	116	equivalent-recorded	string	"\/"	""
+{metrics}/src/windows/engine/transfer/transfer.ahk	62	equivalent-recorded	number	16	17
+{metrics}/src/windows/engine/transfer/transfer.ahk	63	equivalent-recorded	string	"UTF-8"	""
+{metrics}/src/windows/engine/transfer/transfer.ahk	88	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/transfer/transfer.ahk	88	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/transfer/transfer.ahk	92	equivalent-recorded	number	16	17
+{metrics}/src/windows/engine/transfer/transfer.ahk	134	killed-by-later-test	string	"-"	""
+{metrics}/src/windows/engine/transfer/transfer.ahk	134	killed-by-later-test	number	8	9
+{metrics}/src/windows/engine/transfer/transfer.ahk	163	killed-by-later-test	condition	DirExist(Work)	(true)
+{metrics}/src/windows/engine/transfer/transfer.ahk	165	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/transfer/transfer.ahk	199	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/transfer/transfer.ahk	217	equivalent-recorded	statement	DirDelete(Work . "\files", true)	
+{metrics}/src/windows/engine/transfer/transfer.ahk	244	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/transfer/transfer.ahk	247	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/transfer/transfer.ahk	250	equivalent-recorded	condition	!Head["ok"]	(false)
+{metrics}/src/windows/engine/transfer/transfer.ahk	251	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/transfer/transfer.ahk	253	equivalent-recorded	string	"CP28591"	""
+{metrics}/src/windows/engine/transfer/transfer.ahk	269	equivalent-recorded	assignment	Reason := ""	
+{metrics}/src/windows/engine/transfer/transfer.ahk	276	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/transfer/transfer.ahk	291	equivalent-recorded	string	"F"	""
+{metrics}/src/windows/engine/transfer/transfer.ahk	292	equivalent-recorded	string	"F"	""
+{metrics}/src/windows/engine/transfer/transfer.ahk	315	equivalent-recorded	string	"R"	""
+{metrics}/src/windows/engine/view/hotstring_usage.ahk	47	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/view/ui.ahk	151	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/ui.ahk	158	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/ui.ahk	159	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/ui.ahk	194	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/ui.ahk	213	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/ui.ahk	214	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/ui.ahk	221	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/ui.ahk	223	killed-by-later-test	assignment	Owner["state"] := "cancelling"	
+{metrics}/src/windows/engine/view/ui.ahk	223	killed-by-later-test	string	"state"	""
+{metrics}/src/windows/engine/view/ui.ahk	223	killed-by-later-test	string	"cancelling"	""
+{metrics}/src/windows/engine/view/ui.ahk	235	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{metrics}/src/windows/engine/view/ui.ahk	235	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/ui.ahk	237	killed-by-later-test	condition	_KLUI_GetEdgeOwner(which) == Owner	(true)
+{metrics}/src/windows/engine/view/ui.ahk	307	equivalent-recorded	string	"task"	""
+{metrics}/src/windows/engine/view/ui.ahk	307	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/ui.ahk	307	equivalent-recorded	string	"state"	""
+{metrics}/src/windows/engine/view/ui.ahk	307	equivalent-recorded	string	"starting"	""
+{metrics}/src/windows/engine/view/ui.ahk	311	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/ui.ahk	323	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{metrics}/src/windows/engine/view/ui.ahk	323	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/ui.ahk	325	equivalent-recorded	condition	_KLUI_GetEdgeOwner(which) == Owner	(true)
+{metrics}/src/windows/engine/view/ui.ahk	355	killed-by-later-test	string	"keystats_ui.typing_metrics"	""
+{metrics}/src/windows/engine/view/ui.ahk	359	killed-by-later-test	string	"keystats_ui.app_metrics"	""
+{metrics}/src/windows/engine/view/ui.ahk	424	killed-by-later-test	string	"apps"	""
+{metrics}/src/windows/engine/view/webview.ahk	135	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	223	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/view/webview.ahk	276	killed-by-later-test	number	800	801
+{metrics}/src/windows/engine/view/webview.ahk	290	killed-by-later-test	string	"ahk_id "	""
+{metrics}/src/windows/engine/view/webview.ahk	299	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/view/webview.ahk	331	equivalent-recorded	condition	IsSet(controller)	(true)
+{metrics}/src/windows/engine/view/webview.ahk	335	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	440	killed-by-later-test	string	"keystats"	""
+{metrics}/src/windows/engine/view/webview.ahk	445	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/view/webview.ahk	448	equivalent-recorded	condition	IsSet(Started)	(true)
+{metrics}/src/windows/engine/view/webview.ahk	496	killed-by-later-test	statement	KLWV_RetireAppsEditor(Entry)	
+{metrics}/src/windows/engine/view/webview.ahk	498	killed-by-later-test	statement	KLWV_RetireRangeStage(Entry)	
+{metrics}/src/windows/engine/view/webview.ahk	509	equivalent-recorded	condition	KLWV.warm_hosts.Has(which)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	529	equivalent-recorded	condition	(udir != "")	(true)
+{metrics}/src/windows/engine/view/webview.ahk	529	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	541	equivalent-recorded	condition	!(entry is Map) || !entry.Has("gui")	(false)
+{metrics}/src/windows/engine/view/webview.ahk	565	killed-by-later-test	statement	KLWV_RetireAppsEditor(entry)	
+{metrics}/src/windows/engine/view/webview.ahk	568	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	578	equivalent-recorded	condition	(udir != "")	(true)
+{metrics}/src/windows/engine/view/webview.ahk	578	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	600	equivalent-recorded	condition	!KLWV.windows.Has(which)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	609	killed-by-later-test	sign	-	
+{metrics}/src/windows/engine/view/webview.ahk	615	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	644	killed-by-later-test	condition	!KLWV_IsCurrent(which, Epoch)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	651	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	654	killed-by-later-test	condition	!_KLWV_OwnsMessage(which, entry, Epoch, View, HasNavigation, NavigationUrl)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	663	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	665	killed-by-later-test	condition	!_KLWV_OwnsMessage(which, entry, Epoch, View, HasNavigation, NavigationUrl)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	674	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	699	killed-by-later-test	string	"metrics_"	""
+{metrics}/src/windows/engine/view/webview.ahk	699	killed-by-later-test	arithmetic	+	-
+{metrics}/src/windows/engine/view/webview.ahk	699	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/view/webview.ahk	700	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/view/webview.ahk	728	killed-by-later-test	condition	A_IsSuspended	(false)
+{metrics}/src/windows/engine/view/webview.ahk	732	equivalent-recorded	condition	!(query is Map)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	745	equivalent-recorded	string	"failed"	""
+{metrics}/src/windows/engine/view/webview.ahk	798	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	812	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	833	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	844	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/view/webview.ahk	858	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	859	equivalent-recorded	condition	!KLWV_IsCurrent(which, Epoch)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	863	killed-by-later-test	condition	A_IsSuspended	(false)
+{metrics}/src/windows/engine/view/webview.ahk	876	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	878	killed-by-later-test	condition	!_KLWV_OwnsDelivery(which, entry, Epoch)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	879	killed-by-later-test	statement	KLWV_DeleteRangeStage(stage)	
+{metrics}/src/windows/engine/view/webview.ahk	880	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	882	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	886	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	900	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	909	killed-by-later-test	assignment	js := KLWV_PageScript(entry, js)	
+{metrics}/src/windows/engine/view/webview.ahk	921	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	923	killed-by-later-test	string	"range_stage"	""
+{metrics}/src/windows/engine/view/webview.ahk	930	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	934	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	937	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	942	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	951	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	953	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	979	killed-by-later-test	string	"true"	""
+{metrics}/src/windows/engine/view/webview.ahk	987	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/view/webview.ahk	995	killed-by-later-test	condition	!(entry is Map) || !KLWV_WarmSameStore(entry.Get("metrics_dir", ""), MetricsDir)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	995	killed-by-later-test	comparison	||	&&
+{metrics}/src/windows/engine/view/webview.ahk	995	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	997	killed-by-later-test	string	"epoch"	""
+{metrics}/src/windows/engine/view/webview.ahk	997	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	999	killed-by-later-test	statement	KLWV_MarkIngestDirty(which, Epoch)	
+{metrics}/src/windows/engine/view/webview.ahk	1000	killed-by-later-test	statement	KLWV_ScheduleIngestDrain(which, Epoch)	
+{metrics}/src/windows/engine/view/webview.ahk	1013	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1037	killed-by-later-test	condition	!KLWV_IsCurrent(which, Epoch)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1077	equivalent-recorded	condition	A_IsSuspended	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1087	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1088	equivalent-recorded	condition	Directory != ""	(true)
+{metrics}/src/windows/engine/view/webview.ahk	1088	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1131	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1143	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1174	killed-by-later-test	condition	!_KLWV_OwnsDelivery(which, entry, ExpectedEpoch, DeliveryOwner)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1178	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/view/webview.ahk	1178	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1179	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1181	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1199	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	1205	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1207	killed-by-later-test	comparison	||	&&
+{metrics}/src/windows/engine/view/webview.ahk	1207	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1213	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1221	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1244	killed-by-later-test	assignment	ExpectedEpoch := entry["epoch"]	
+{metrics}/src/windows/engine/view/webview.ahk	1263	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/view/webview.ahk	1271	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1316	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1317	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1318	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1328	killed-by-later-test	arithmetic	-	+
+{metrics}/src/windows/engine/view/webview.ahk	1328	killed-by-later-test	number	2	3
+{metrics}/src/windows/engine/view/webview.ahk	1344	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1344	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1355	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1356	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1357	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1395	killed-by-later-test	condition	snapshot_ready	(true)
+{metrics}/src/windows/engine/view/webview.ahk	1413	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1422	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1437	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1460	equivalent-recorded	condition	!KLWV_IsCurrent(which, Epoch)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1471	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1483	killed-by-later-test	condition	!KLWV_IsCurrent(which, Epoch)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1508	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1532	equivalent-recorded	condition	first_paint_pending	(true)
+{metrics}/src/windows/engine/view/webview.ahk	1537	equivalent-recorded	condition	first_paint_pending	(true)
+{metrics}/src/windows/engine/view/webview.ahk	1542	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1569	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	1577	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1598	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1642	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1643	equivalent-recorded	comparison	>=	>
+{metrics}/src/windows/engine/view/webview.ahk	1681	killed-by-later-test	condition	A_IsSuspended	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1684	killed-by-later-test	condition	pending_mode = ""	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1684	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1691	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1694	killed-by-later-test	condition	mode = "full"	(true)
+{metrics}/src/windows/engine/view/webview.ahk	1705	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1708	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1765	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1777	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1778	killed-by-later-test	condition	!KLWV_WarmOwnsWindow(which, Entry, Epoch, Owner["warm_store"], Owner)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1779	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1791	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1860	killed-by-later-test	condition	entry.Get("full_build_retry_owner", 0) != Owner	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1860	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1871	equivalent-recorded	condition	(entry.Get("pending_ingest_mode", "") = "")	(false)
+{metrics}/src/windows/engine/view/webview.ahk	1871	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1871	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1873	killed-by-later-test	string	"epoch"	""
+{metrics}/src/windows/engine/view/webview.ahk	1873	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1881	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	1887	equivalent-recorded	string	"epoch"	""
+{metrics}/src/windows/engine/view/webview.ahk	1887	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1890	equivalent-recorded	condition	!entry.Get("first_paint_done", false) && !entry.Get("full_build_done", false)         && entry.Get("full_build_retry_exhausted", false)         && !entry.Has("full_build_retry_owner")         && entry.Get("full_build_retry_revision", 0) != entry["ingest_revision"]	(true)
+{metrics}/src/windows/engine/view/webview.ahk	1890	equivalent-recorded	string	"first_paint_done"	""
+{metrics}/src/windows/engine/view/webview.ahk	1890	equivalent-recorded	comparison	&&	||
+{metrics}/src/windows/engine/view/webview.ahk	1890	equivalent-recorded	string	"full_build_done"	""
+{metrics}/src/windows/engine/view/webview.ahk	1891	equivalent-recorded	comparison	&&	||
+{metrics}/src/windows/engine/view/webview.ahk	1891	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	1892	equivalent-recorded	comparison	&&	||
+{metrics}/src/windows/engine/view/webview.ahk	1892	equivalent-recorded	string	"full_build_retry_owner"	""
+{metrics}/src/windows/engine/view/webview.ahk	1893	equivalent-recorded	comparison	&&	||
+{metrics}/src/windows/engine/view/webview.ahk	1893	equivalent-recorded	string	"full_build_retry_revision"	""
+{metrics}/src/windows/engine/view/webview.ahk	1893	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1894	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1895	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	1902	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1973	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	1974	equivalent-recorded	condition	!(Job is Map) || !Job.Has("started_at")	(false)
+{metrics}/src/windows/engine/view/webview.ahk	2017	equivalent-recorded	condition	!FileExist(Path)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	2020	equivalent-recorded	string	"M"	""
+{metrics}/src/windows/engine/view/webview.ahk	2022	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	2107	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	2131	killed-by-later-test	condition	!KLWV_WarmLaunchCurrent(MetricsDir)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	2134	killed-by-later-test	comparison	+=	-=
+{metrics}/src/windows/engine/view/webview.ahk	2134	killed-by-later-test	number	1	2
+{metrics}/src/windows/engine/view/webview.ahk	2138	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	2158	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2160	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2161	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	2165	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2169	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	2170	equivalent-recorded	string	"ingest_revision"	""
+{metrics}/src/windows/engine/view/webview.ahk	2170	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2191	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2192	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	2193	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2199	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	2202	killed-by-later-test	string	"full_build_retry_owner"	""
+{metrics}/src/windows/engine/view/webview.ahk	2211	equivalent-recorded	string	"full_build_retry_revision"	""
+{metrics}/src/windows/engine/view/webview.ahk	2211	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2234	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/view/webview.ahk	2238	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	2240	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2251	equivalent-recorded	condition	!KLWV_WarmOwnsWindow(which, Entry, Epoch, MetricsDir, Owner)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	2255	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	2266	equivalent-recorded	condition	Job["destination"] == Destination && Job["epoch"] == Epoch	(true)
+{metrics}/src/windows/engine/view/webview.ahk	2266	equivalent-recorded	comparison	&&	||
+{metrics}/src/windows/engine/view/webview.ahk	2275	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/view/webview.ahk	2284	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview.ahk	2295	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/view/webview.ahk	2299	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/view/webview.ahk	2301	equivalent-recorded	assignment	Started := false	
+{metrics}/src/windows/engine/view/webview.ahk	2301	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	2302	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview.ahk	2304	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{metrics}/src/windows/engine/view/webview.ahk	2304	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	2307	killed-by-later-test	comparison	&&	||
+{metrics}/src/windows/engine/view/webview.ahk	2307	killed-by-later-test	comparison	&&	||
+{metrics}/src/windows/engine/view/webview.ahk	2320	killed-by-later-test	condition	KLWV_WarmOwnsWindow(which, Entry, Epoch, MetricsDir, Owner) && !Started	(false)
+{metrics}/src/windows/engine/view/webview.ahk	2321	killed-by-later-test	return	KLWV_ArmOwnedFullBuildRetry(which, Epoch, Owner, -KLWV.FULL_BUILD_RETRY_MS)	""
+{metrics}/src/windows/engine/view/webview.ahk	2321	equivalent-recorded	sign	-	
+{metrics}/src/windows/engine/view/webview.ahk	2333	killed-by-later-test	string	""	"mutated"
+{metrics}/src/windows/engine/view/webview.ahk	2351	equivalent-recorded	condition	!KLWV_WarmOwnsWindow(which, Entry, Epoch, MetricsDir)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	2354	equivalent-recorded	string	"push failed"	""
+{metrics}/src/windows/engine/view/webview.ahk	2355	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/view/webview.ahk	2357	killed-by-later-test	condition	!KLWV_WarmOwnsWindow(which, Entry, Epoch, MetricsDir)	(false)
+{metrics}/src/windows/engine/view/webview.ahk	2358	killed-by-later-test	boolean	false	true
+{metrics}/src/windows/engine/view/webview_range_mount.ahk	17	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/view/webview_range_script.ahk	14	killed-by-later-test	string	"}));}catch{console.warn('Range consumption acknowledgement failed.');}});"	""
+{metrics}/src/windows/engine/walker/events.ahk	640	killed-by-later-test	condition	(action = "wake")	(true)
+{metrics}/src/windows/engine/walker/events.ahk	656	equivalent-recorded	number	2	3
