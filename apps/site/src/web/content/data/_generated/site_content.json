@@ -52498,7 +52498,7 @@
 		"tests": {
 			"js_checks": 1122,
 			"windows_ahk_files": 2786,
-			"macos_lua_files": 3936,
+			"macos_lua_files": 3939,
 			"linux_lua_files": 2177,
 			"shared_lua_files": 4
 		}
