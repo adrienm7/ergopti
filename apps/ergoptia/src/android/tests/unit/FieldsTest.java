@@ -267,6 +267,34 @@ public class FieldsTest extends Bench {
 		}
 	}
 
+	/** What is typed over a selection replaces it, and leaves what stands before alone. */
+	@Test
+	public void overSelection() {
+		open();
+		for (String typed : new String[] { " ", ".", "x" }) {
+			holds("un bjr etait mot fin");
+			int from = "un bjr etait".length(),
+				to = from + " mot".length();
+			Selection.setSelection(field.e, from, to);
+			k.onUpdateSelection(0, 0, from, to, -1, -1);
+			k.value(typed);
+			eq("un bjr etait" + typed + " fin");
+		}
+		// The next word is an ordinary one, even before Android tells where the cursor is.
+		holds("un ");
+		k.onUpdateSelection(0, 0, 0, 3, -1, -1);
+		write(" bjr★");
+		eq("un  bonjour");
+		// Selected before the keyboard came.
+		holds("etait mot");
+		Selection.setSelection(field.e, 5, 9);
+		k.i.initialSelStart = 5;
+		k.i.initialSelEnd = 9;
+		k.onStartInput(k.i, false);
+		k.enter();
+		eq("etait\n");
+	}
+
 	KeyEvent pressed(int code, int scan, int meta) {
 		return new KeyEvent(0, 0, 0, code, 0, meta, 1, scan);
 	}
