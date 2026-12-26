@@ -50,7 +50,7 @@ namespace ErgoptiDiagnosticPrivate {
             if (stream == null) {
                 throw new ArgumentNullException("stream");
             }
-            // SafeHandle marshaling retains the handle during the native call.
+            // SafeHandle marshalling retains the handle during the native call.
             // Reading this property may flush FileStream's own buffer, but the
             // helper never closes the stream, seeks it or reads/writes its bytes.
             SafeFileHandle handle = stream.SafeFileHandle;

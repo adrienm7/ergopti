@@ -1,7 +1,7 @@
 ﻿; tests/unit/platform/input/test_clipboard_restore_retry.ahk
 
 ; ==============================================================================
-; MODULE: Clipboard Restore Retry Behavior
+; MODULE: Clipboard Restore Retry Behaviour
 ; DESCRIPTION:
 ; One retry may restore, retire or keep a debt. The cases record the restore and
 ; sequence boundaries and take the real native lock with a second window of this

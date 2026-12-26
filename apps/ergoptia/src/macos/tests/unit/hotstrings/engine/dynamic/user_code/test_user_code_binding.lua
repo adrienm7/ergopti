@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- What the macOS binding gives the shared programmable-hotstring lifecycle:
 --- where the source is read and written, how a failure is notified, and how one
---- callback is deferred, canceled, retired and committed by its input owner.
+--- callback is deferred, cancelled, retired and committed by its input owner.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -154,7 +154,7 @@ helpers.describe("programmable hotstrings binding (user-code-binding)", function
 end)
 
 helpers.describe("programmable hotstrings binding, part 2 (user-code-binding)", function()
-	helpers.it("skips a callback whose context was canceled (user-code-binding)", function()
+	helpers.it("skips a callback whose context was cancelled (user-code-binding)", function()
 		local w = world()
 		local action, done = w.invoke(w.rule("x"), true)
 		action.start()
@@ -163,7 +163,7 @@ helpers.describe("programmable hotstrings binding, part 2 (user-code-binding)", 
 		helpers.assert_eq(done[1][1], false)
 	end)
 
-	helpers.it("releases the input slot when canceled (user-code-binding)", function()
+	helpers.it("releases the input slot when cancelled (user-code-binding)", function()
 		local w = world()
 		local idle = w.invoke(w.rule("x"))
 		helpers.assert_eq(idle.cancel(), true, "never scheduled")
@@ -173,7 +173,7 @@ helpers.describe("programmable hotstrings binding, part 2 (user-code-binding)", 
 		helpers.assert_eq(action.cancel(), false, "still queued")
 		helpers.assert_eq(#w.log, 0)
 		w.deferred[1]()
-		helpers.assert_eq(w.context, nil, "a canceled callback never runs")
+		helpers.assert_eq(w.context, nil, "a cancelled callback never runs")
 		helpers.assert_eq(#done, 0)
 		helpers.assert_eq(table.concat(w.log, ","), "commit:false")
 		helpers.assert_eq(action.cancel(), true)

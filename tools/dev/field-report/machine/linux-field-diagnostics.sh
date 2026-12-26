@@ -153,7 +153,7 @@ field_linux_permissions() {
 	ls -l /dev/uinput 2>&1 || echo "no /dev/uinput"
 }
 
-# Prints the environment facts env.json summarizes.
+# Prints the environment facts env.json summarises.
 field_linux_environment() {
 	local displays=0 status power=unknown supply
 	for status in /sys/class/drm/card*-*/status; do

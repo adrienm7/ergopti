@@ -64,7 +64,7 @@ _CBT_AuthenticateAdoptsLostTransfer() {
 		AssertEqual(0, Record["allocation_unknown"])
 	}
 }
-Test("plain paste recovery: a transfer without acknowledgment is adopted (plain-recovery)", _CBT_AuthenticateAdoptsLostTransfer)
+Test("plain paste recovery: a transfer without acknowledgement is adopted (plain-recovery)", _CBT_AuthenticateAdoptsLostTransfer)
 
 _CBT_AuthenticateEmptyGeneration() {
 	_CBT_WithCapture(_Body)

@@ -100,7 +100,7 @@ public static class ErgoptiNetworkPac
         try {
             owner.Thread.Start();started=true;
             if(owner.Thread.Join(Remaining(workDeadline)))return owner.Answer;
-            // This synchronous WinHTTP API cannot be canceled in-process. Only a joined
+            // This synchronous WinHTTP API cannot be cancelled in-process. Only a joined
             // owner may publish its result; the existing private Job contains any debt.
             owner.Retain();
             answer.OwnersRetired=false;answer.FailureOrigin="owner_debt";return answer;

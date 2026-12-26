@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local with_editor = require("tests.support.hotstrings.editor_fixture").with_editor
 
---- Makes the fixture's window factory observable: the centered frame, what is
+--- Makes the fixture's window factory observable: the centred frame, what is
 --- focused, and a factory the test can hook (`on_show`) or refuse (`show_nil`).
 --- @param world table
 local function observe_factory(world)

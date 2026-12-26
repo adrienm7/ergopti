@@ -728,7 +728,7 @@ def main():
     build_parser.add_argument("folder", type=pathlib.Path)
     build_parser.add_argument("--os", required=True, choices=("mac", "linux", "win"))
     karabiner_parser = sub.add_parser(
-        "karabiner", help="summarize a Karabiner-Elements configuration"
+        "karabiner", help="summarise a Karabiner-Elements configuration"
     )
     karabiner_parser.add_argument("config")
     karabiner_parser.add_argument("devices", nargs="?")

@@ -102,11 +102,11 @@ _RRE_Labels(Fixture) {
 	AssertEqual(1, MenuReloadReplay_Resolve(["Sub", "Leaf"]).Position)
 	AssertEqual(Sub.Handle, MenuReloadReplay_Resolve(["Sub", "Leaf"]).Handle)
 	AssertFalse(MenuReloadReplay_Resolve(["Sub2", "Leaf"]), "a command is no parent")
-	AssertFalse(MenuReloadReplay_Resolve(["Sub", "Off"]), "a grayed row is not replayed")
+	AssertFalse(MenuReloadReplay_Resolve(["Sub", "Off"]), "a greyed row is not replayed")
 	AssertFalse(MenuReloadReplay_Resolve(["Sub"]), "a submenu is no command")
 	AssertFalse(MenuReloadReplay_Resolve(["Nothing", "Leaf"]))
 	Root.Disable("Sub")
-	AssertFalse(MenuReloadReplay_Resolve(["Sub", "Leaf"]), "a grayed parent hides its rows")
+	AssertFalse(MenuReloadReplay_Resolve(["Sub", "Leaf"]), "a greyed parent hides its rows")
 	AssertThrows(() => _MenuReloadReplayCount(0), "an unreadable menu is an error")
 }
 Test("reload replay: labels match one enabled row at each level", (*) => _MRR_Run(_RRE_Labels))

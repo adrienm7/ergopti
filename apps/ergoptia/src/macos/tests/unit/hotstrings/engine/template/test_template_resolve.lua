@@ -158,7 +158,7 @@ helpers.describe("macOS template resolution from a timer turn (template-deadline
 		helpers.assert_eq(f.timer.delays[1], 0)
 		helpers.assert_eq(#answers, 1)
 		helpers.assert_eq(text_of(answers[1]), "ada Selected text")
-		helpers.assert_eq(f.timer.pending(), 0, "the deadline timer is canceled")
+		helpers.assert_eq(f.timer.pending(), 0, "the deadline timer is cancelled")
 	end)
 
 	helpers.it("ignores a second answer from the same provider (template-deadline)", function()
@@ -239,7 +239,7 @@ helpers.describe("macOS template resolution from a timer turn, part 2 (template-
 		helpers.assert_eq(f.timer.pending(), 0)
 	end)
 
-	helpers.it("refuses as canceled when the deadline cannot be armed (template-deadline)", function()
+	helpers.it("refuses as cancelled when the deadline cannot be armed (template-deadline)", function()
 		for _, answer in ipairs({ { nil, true }, { {}, false }, { {}, nil }, { true, true } }) do
 			local f = world()
 			local afters = 0
@@ -252,7 +252,7 @@ helpers.describe("macOS template resolution from a timer turn, part 2 (template-
 		end
 	end)
 
-	helpers.it("refuses as canceled when the first turn cannot be scheduled (template-deadline)", function()
+	helpers.it("refuses as cancelled when the first turn cannot be scheduled (template-deadline)", function()
 		local f = world()
 		local after, afters = f.timer.after, 0
 		f.timer.after = function(delay, fn)
@@ -268,7 +268,7 @@ helpers.describe("macOS template resolution from a timer turn, part 2 (template-
 		helpers.assert_eq(#answers, 1)
 	end)
 
-	helpers.it("answers even when the deadline cannot be canceled (template-deadline)", function()
+	helpers.it("answers even when the deadline cannot be cancelled (template-deadline)", function()
 		local f = world()
 		f.timer.cancel = function() error("gone") end
 		local answers = resolve(f, "{selection}")

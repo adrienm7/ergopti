@@ -157,7 +157,7 @@ def identity():
             domain, _, local = login.partition("\\")
             logins.add(local)
             domains.add(domain)
-    # Each label of a directory domain names the organization on its own
+    # Each label of a directory domain names the organisation on its own
     # (`login.corp` → `corp`), wherever it appears without the login.
     domains |= {label for domain in domains for label in domain.split(".")}
     hosts = {os.environ.get("COMPUTERNAME", ""), socket.gethostname(), socket.getfqdn()}
@@ -184,7 +184,7 @@ def identity():
         "administrator",
         "runner",
         "guest",
-        # Directory and DNS labels that name no organization.
+        # Directory and DNS labels that name no organisation.
         "login",
         "corp",
         "ad",
@@ -455,7 +455,7 @@ def staged_leaks(pairs):
 
     Only the strong tokens count here (home, directory login with its domain,
     domain, host): a short local login or a full name also appears in ordinary
-    source, credits and licenses. A file moved or copied from one the commit
+    source, credits and licences. A file moved or copied from one the commit
     also changes (a folder move that leaves a mirror at the old path) adds only
     the lines that differ from its source: its other lines are already in the
     repository, and a host named like its user would refuse every credit line.

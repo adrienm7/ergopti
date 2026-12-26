@@ -101,9 +101,9 @@ _TMER_LabelRow(Fixture) {
 	AssertEqual(1, TrayMenuItemCount(Target))
 	_CTC_ReleaseMenu(Target)
 }
-Test("menu engine rows: a labeled row shows and toggles its switch", _TMER_Live.Bind(_TMER_LabelRow))
+Test("menu engine rows: a labelled row shows and toggles its switch", _TMER_Live.Bind(_TMER_LabelRow))
 
-; With another layout emulated, a row only the default layout has is grayed and
+; With another layout emulated, a row only the default layout has is greyed and
 ; says why.
 _TMER_Superseded(Fixture) {
 	global Features
@@ -120,10 +120,10 @@ _TMER_Superseded(Fixture) {
 	Row := MenuRowFromManifest(Entry, "Layout")
 	Reason := LayoutSupersededReason(Entry)
 	Assert(Reason != "", "the emulation supersedes it")
-	AssertTrue(Row.Get("disabled", false), "the superseded row is grayed")
+	AssertTrue(Row.Get("disabled", false), "the superseded row is greyed")
 	AssertContains(Row["label"], " (" . t(Reason) . ")", "and says why")
 }
-Test("menu engine rows: a superseded switch is grayed with its reason", _TMER_Live.Bind(_TMER_Superseded))
+Test("menu engine rows: a superseded switch is greyed with its reason", _TMER_Live.Bind(_TMER_Superseded))
 
 
 

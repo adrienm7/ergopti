@@ -452,7 +452,7 @@ class BuildTests(Folder):
         text = " ".join(run_script(SCRIPT, "-h")[1].split())
         self.assertIn("Field report facts, environment summary and timeline positional", text)
         self.assertIn("build write env.json, timeline.json and timeline.txt karabiner", text)
-        self.assertIn("karabiner summarize a Karabiner-Elements configuration hid", text)
+        self.assertIn("karabiner summarise a Karabiner-Elements configuration hid", text)
         self.assertIn("hid list the keyboards of an ioreg -a IOHIDDevice dump options:", text)
 
     def test_the_build_command(self) -> None:

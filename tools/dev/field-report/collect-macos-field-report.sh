@@ -25,7 +25,7 @@
 # apps/ergoptia/src/macos/diagnostics/data/field_run.json), waits for its done marker
 # until the request's own deadline plus a grace, and copies its results.
 #
-# The analysis: tools/dev/field-report/field-log-analyse.py, the analyzer the three
+# The analysis: tools/dev/field-report/field-log-analyse.py, the analyser the three
 # collectors share, reads the scrubbed day logs and writes analysis.md and
 # analysis.json at the top of the report (errors grouped by template, every
 # measured duration against the budget its code declares, lifecycle events,

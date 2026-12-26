@@ -80,7 +80,7 @@ _TMTB_OwnRowsAndTooLongRefs(Fixture) {
 Test("menu item reference: a driver-only row is listed, an oversized reference is not (menu-item-ref)",
 	(*) => _MRR_Run(_TMTB_OwnRowsAndTooLongRefs))
 
-; A grayed choice says its own reason, not its parent's, and a reference run
+; A greyed choice says its own reason, not its parent's, and a reference run
 ; from the published tray completes its entry's deferred rows and is logged.
 _TMTB_ReasonsAndRunLog(Fixture) {
 	global _MenuItemRefGreyedReasons, _MenuPopulationPublished, _LOGGER_TEST_SINK
@@ -113,7 +113,7 @@ _TMTB_ReasonsAndRunLog(Fixture) {
 		_MenuItemRefGreyedReasons := Saved
 	}
 }
-Test("menu item reference: a grayed choice names its own reason and a run is logged (menu-item-ref)",
+Test("menu item reference: a greyed choice names its own reason and a run is logged (menu-item-ref)",
 	(*) => _MRR_Run(_TMTB_ReasonsAndRunLog))
 
 _TMTB_PublishedListRun(Fixture) {

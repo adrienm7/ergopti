@@ -67,7 +67,7 @@ _TMRB_AssertDrawn() {
 	Assert(_TMRB_State(1) & 0x800, "the separator sits between")
 	AssertEqual("tmrb action", _CTC_LabelAt(A_TrayMenu, 2))
 	Assert(_CTC_IsChecked(A_TrayMenu, 0), "the parent is ticked")
-	Assert(_TMRB_State(2) & 0x3, "the action is grayed")
+	Assert(_TMRB_State(2) & 0x3, "the action is greyed")
 	Id := DllCall("GetMenuItemID", "ptr", A_TrayMenu.Handle, "int", 2, "uint")
 	global _MenuDispatchCallbacks
 	Assert(_MenuDispatchCallbacks.Has(Id), "the action is registered with the dispatcher")

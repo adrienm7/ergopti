@@ -10,7 +10,7 @@
 ; FEATURES & RATIONALE:
 ; 1. The setters run for real over a configuration fixture; the tray and
 ;    hotstring rebuilds they ask are only queued, the owners being marked busy.
-; 2. The command table is wired nowhere else: a row bound to its neighbor's
+; 2. The command table is wired nowhere else: a row bound to its neighbour's
 ;    setter changes the wrong setting here.
 ; ==============================================================================
 
@@ -155,7 +155,7 @@ _TMIH_Checks(Records, Child, Fixture) {
 }
 Test("hotstrings stage: each parameter checkbox flips its own setting", _TMIH_WithStage.Bind(_TMIH_Checks))
 
-; Clicks every unchecked preset of a choice row and returns the values read back.
+; Clicks every unticked preset of a choice row and returns the values read back.
 _TMIH_EachChoice(Child, Key, Read) {
 	Seen := Map(Read.Call(), true)
 	Clicked := 0

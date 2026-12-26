@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: The Longer Hotstring Takes the Shorter One Back
 --- DESCRIPTION:
---- Behavior of the records kept while a longer hotstring can still complete:
+--- Behaviour of the records kept while a longer hotstring can still complete:
 --- what is remembered after an expansion, how each typed key follows it, when a
 --- hotstring waits, and how much a longer one erases and writes back.
 --- ==============================================================================

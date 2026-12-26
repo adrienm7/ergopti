@@ -58,7 +58,7 @@ def read_json(path):
 
 
 def download(url, destination):
-    """Fetch one HTTPS URL with the system curl, which honors the user's proxy."""
+    """Fetch one HTTPS URL with the system curl, which honours the user's proxy."""
     subprocess.run(
         [
             "/usr/bin/curl",

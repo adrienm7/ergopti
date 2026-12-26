@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Settings Window Lifecycle Tests
 --- DESCRIPTION:
---- How the delay and color window is created, reused and released, and what
+--- How the delay and colour window is created, reused and released, and what
 --- happens when the system refuses one of those steps.
 --- ==============================================================================
 
@@ -137,7 +137,7 @@ helpers.describe("hotstring settings window: creation (2)", function()
 		with_factory(function(world)
 			local closed
 			world.on_show = function() closed = world.window.close() end
-			helpers.assert_eq(world.window.open(), false, "a canceled window is not shown")
+			helpers.assert_eq(world.window.open(), false, "a cancelled window is not shown")
 			helpers.assert_eq(closed, false)
 		end)
 	end)

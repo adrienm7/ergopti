@@ -24,7 +24,7 @@
 # replaced, and the proxy facts say only whether a proxy or a PAC file is set,
 # never its address.
 #
-# The analysis: tools/dev/field-report/field-log-analyse.py, the analyzer the three
+# The analysis: tools/dev/field-report/field-log-analyse.py, the analyser the three
 # collectors share, reads the scrubbed day logs and writes analysis.md and
 # analysis.json at the top of the report (errors grouped by template, every
 # measured duration against the budget its code declares, lifecycle events,
@@ -1143,7 +1143,7 @@ try {
 			foreach ($Tip in @($Language.InputMethodTips)) { Format-Fact 'layout' @("id=$Tip", "language=$($Language.LanguageTag)") }
 		}
 	} 30
-	# The machine env.json summarizes: build, model, displays, locale, power,
+	# The machine env.json summarises: build, model, displays, locale, power,
 	# security software, virtualization.
 	Invoke-Step 'environment' {
 		$Os = Get-CimInstance Win32_OperatingSystem -OperationTimeoutSec 20 -ErrorAction Stop

@@ -113,7 +113,7 @@ _NIL_FillCornersAndInk() {
 			"Ptr", HIcon, "Int", 32, "Int", 32, "UInt", 0, "Ptr", 0, "UInt", 3), 0x00FF00)
 		for Corner in [[0, 0], [31, 0], [0, 31], [31, 31]]
 			AssertEqual(0x00FF00, Shot.Get(Corner[1], Corner[2]), "each corner is rounded away")
-		AssertEqual(0x336699, Shot.Get(16, 1), "the fill has the asked color")
+		AssertEqual(0x336699, Shot.Get(16, 1), "the fill has the asked colour")
 		AssertEqual(0x336699, Shot.Get(1, 16))
 		Ink := 0
 		loop 32 {
@@ -121,10 +121,10 @@ _NIL_FillCornersAndInk() {
 			loop 32
 				Ink += Shot.Get(A_Index - 1, Y) == 0xFFCC00
 		}
-		AssertTrue(Ink > 20, "the digits are painted in the asked color: " . Ink . " pixels")
+		AssertTrue(Ink > 20, "the digits are painted in the asked colour: " . Ink . " pixels")
 	} finally NotifyIcon_DestroyIcon(HIcon)
 }
-Test("notify icon layout: the icon is a rounded fill with the number in the text color", _NIL_FillCornersAndInk)
+Test("notify icon layout: the icon is a rounded fill with the number in the text colour", _NIL_FillCornersAndInk)
 
 _NIL_DigitsOnly() {
 	_NIL_Gdip()

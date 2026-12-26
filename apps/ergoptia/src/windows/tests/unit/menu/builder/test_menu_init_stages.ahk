@@ -4,7 +4,7 @@
 ; MODULE: Tray Root Row Stages
 ; DESCRIPTION:
 ; The top-level rows menu/ui/builder/menu_init.ahk stages: which builder runs,
-; where separators fall, and the label, submenu, tick and graying each stage
+; where separators fall, and the label, submenu, tick and greying each stage
 ; records before the root is published.
 ;
 ; FEATURES & RATIONALE:
@@ -104,13 +104,13 @@ _TMIS_DisabledAndMissing() {
 	LoggerSetTestSink(Record)
 	try Records := _TMIS_Staged(() => _MI_StageTopLevel(Rows, Builders))
 	finally LoggerClearTestSink()
-	AssertEqual(0, Built.Length, "a declared grayed row runs no builder")
+	AssertEqual(0, Built.Length, "a declared greyed row runs no builder")
 	AssertEqual(t("menu.global.language") . " — " . _MR_ReasonHead(t("menu.category_off_reason")),
 		Records[1]["label"])
 	AssertEqual("a", Records[Records.Length]["label"], "a row without builder does not stop the root")
 	AssertContains(Lines, "No builder for top-level row 'unknown_row'")
 }
-Test("root stages: a grayed row shows its reason, a row without builder is reported", _TMIS_DisabledAndMissing)
+Test("root stages: a greyed row shows its reason, a row without builder is reported", _TMIS_DisabledAndMissing)
 
 _TMIS_Failure() {
 	Boom(*) {
@@ -171,15 +171,15 @@ _TMIS_Commands() {
 		}
 	} finally WebViewHost.DefineProp("TryOpen", Original)
 }
-Test("root stages: the window rows open their own window and gray when refused", _TMIS_Commands)
+Test("root stages: the window rows open their own window and grey when refused", _TMIS_Commands)
 
-; A declared row whose readiness is refused is staged grayed.
+; A declared row whose readiness is refused is staged greyed.
 _TMIS_Greyed(Stage, Item, Id) {
 	Had := Item.Has("disabled_when"), Old := Item.Get("disabled_when", [])
 	try {
 		Item["disabled_when"] := ["no_such_state"]
 		Records := _TMIS_Staged(Stage)
-		AssertEqual("disable:" . t(Item["i18n"]), _TMIS_Shape([Records[2]]), Id . " is grayed when refused")
+		AssertEqual("disable:" . t(Item["i18n"]), _TMIS_Shape([Records[2]]), Id . " is greyed when refused")
 	} finally {
 		if Had
 			Item["disabled_when"] := Old
@@ -265,7 +265,7 @@ _TMIS_Language() {
 			AssertEqual(Setup[3], _LangMenuBuildPending)
 			if Setup[3] {
 				AssertEqual("submenu:" . Title . "|disable:" . Title, _TMIS_Shape(Records),
-					"until the deferred build the row is grayed")
+					"until the deferred build the row is greyed")
 				AssertEqual(0, TrayMenuItemCount(_LangMenuRef))
 			} else {
 				AssertEqual("submenu:" . Title, _TMIS_Shape(Records))

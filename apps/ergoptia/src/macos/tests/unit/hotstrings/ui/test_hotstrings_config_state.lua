@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Settings Window State Tests
 --- DESCRIPTION:
---- What the delay and color window is sent: the built-in and language
+--- What the delay and colour window is sent: the built-in and language
 --- categories, the personal files and the installed extensions, each with its
 --- effective, default and overridden values.
 --- ==============================================================================
@@ -147,7 +147,7 @@ local TITLES = { "hs_config.cat_magickey", "hs_config.cat_autocorrection", "hs_c
 -- ===============================
 
 helpers.describe("hotstring settings window: built-in categories", function()
-	helpers.it("lists them in menu order with their labels, the colors and the global delay", function()
+	helpers.it("lists them in menu order with their labels, the colours and the global delay", function()
 		with_state(nil, function(world)
 			local state = world.render()
 			helpers.assert_eq(world.names("common"), BUILTIN)

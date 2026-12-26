@@ -33,7 +33,7 @@ cost_other = 18
 # An apostrophe left out: « jai », « quil », « dont » in English.
 cost_apostrophe = 2
 # Where the finger fell, when it is known: a letter costs this for each square
-# of a key width its center is further from the touch than the typed one is.
+# of a key width its centre is further from the touch than the typed one is.
 cost_touch_square = 9
 # A missing space, or a key beside the space bar typed instead of it. Each part
 # has at least this many letters and this score.

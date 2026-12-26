@@ -201,7 +201,7 @@ helpers.describe("game mode: what stops the looks", function()
 				leave(Mode)
 				helpers.assert_eq(armed.cancelled, true)
 				armed.fn()
-				helpers.assert_eq(world.captures, {}, "a canceled look that still fires reads nothing")
+				helpers.assert_eq(world.captures, {}, "a cancelled look that still fires reads nothing")
 			end)
 		end
 	end)

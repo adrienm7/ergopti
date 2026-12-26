@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # tools/dev/field-report/field-log-analyse.py
-"""Analyze the scrubbed day logs of one field report into analysis.md and .json.
+"""Analyse the scrubbed day logs of one field report into analysis.md and .json.
 
 Every field report collector (macOS, Linux, Windows) runs this on the copies
 tools/dev/field-report/field-log-scrub.py wrote, never on a raw log: the copies carry no
@@ -33,7 +33,7 @@ The analysis has four parts:
 
 tools/test/test-field-log-analyse.cjs replays one vector per driver spelling
 (tools/test/fixtures/field-log-analyse/vectors.json) and fails when a driver
-source no longer writes a template this analyzer reads.
+source no longer writes a template this analyser reads.
 
 Python 3.8 and the standard library only: the Windows collector runs whatever
 Python the PC has.
@@ -678,13 +678,13 @@ def lifecycle_of(record):
 
 
 def explain(line):
-    """Returns what the analyzer reads in one line; the vectors replay it.
+    """Returns what the analyser reads in one line; the vectors replay it.
 
     Args:
         line: One log line.
 
     Returns:
-        A JSON-serializable dict.
+        A JSON-serialisable dict.
     """
     item = classify(line)
     if item["kind"] != "record":

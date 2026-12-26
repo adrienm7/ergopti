@@ -299,7 +299,7 @@ _DPD_NativeTickWins() {
 	try {
 		_DPD_Checked := true
 		AssertEqual(1, _MenuDispatchClickRegistration(40200, 11, ["Row", 1, Native]).Desired,
-			"an unchecked row asks for checked, whatever the predicate says by then")
+			"an unticked row asks for checked, whatever the predicate says by then")
 		Native.Check("Row")
 		_DPD_Checked := false
 		AssertEqual(0, _MenuDispatchClickRegistration(40200, 11, ["Row", 1, Native]).Desired,
@@ -310,7 +310,7 @@ _DPD_NativeTickWins() {
 			"an unreadable native row leaves the predicate to answer")
 	} finally Native.Delete()
 }
-Test("menu_dispatcher behavior: a check click asks for the opposite of the tick it saw",
+Test("menu_dispatcher behaviour: a check click asks for the opposite of the tick it saw",
 	_DPD_Isolated.Bind(_DPD_NativeTickWins))
 
 _DPD_BypassArguments() {
@@ -325,7 +325,7 @@ _DPD_BypassArguments() {
 	AssertEqual(0, Seen[1][2], "no position")
 	AssertEqual(0, Seen[1][3], "and no menu")
 }
-Test("menu_dispatcher behavior: the bypass hands the command empty menu arguments",
+Test("menu_dispatcher behaviour: the bypass hands the command empty menu arguments",
 	_DPD_Isolated.Bind(_DPD_BypassArguments))
 
 _DPD_DeferredDurationIsLogged() {
@@ -346,5 +346,5 @@ _DPD_DeferredDurationIsLogged() {
 		Found += InStr(Line, "Deferred menu command runs after " . (3 * MENU_COMMAND_DEFERRAL_RETRY_MS) . " ms.") ? 1 : 0
 	AssertEqual(1, Found, "the wait the user saw is named")
 }
-Test("menu_dispatcher behavior: a deferred command logs how long it waited",
+Test("menu_dispatcher behaviour: a deferred command logs how long it waited",
 	_DPD_Isolated.Bind(_DPD_DeferredDurationIsLogged))

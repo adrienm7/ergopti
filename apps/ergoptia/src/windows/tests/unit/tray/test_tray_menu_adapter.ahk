@@ -56,10 +56,10 @@ _TMA_SetMenuPublishesRows() {
 	AssertEqual("greyed", TrayMenuItemCaption(A_TrayMenu, 3))
 	AssertEqual(0, _TMA_State(0) & 0xB, "a plain row is enabled and unchecked")
 	AssertEqual(0x8, _TMA_State(2) & 0xB, "a checked row is ticked and enabled")
-	AssertTrue((_TMA_State(3) & 0x3) != 0, "a disabled row is grayed")
+	AssertTrue((_TMA_State(3) & 0x3) != 0, "a disabled row is greyed")
 	AssertEqual(0, _TMA_State(3) & 0x8)
 }
-Test("tray menu adapter: setMenu publishes rows, separators, ticks and grayed rows",
+Test("tray menu adapter: setMenu publishes rows, separators, ticks and greyed rows",
 	(*) => _TMA_WithTray(_TMA_SetMenuPublishesRows))
 
 _TMA_RefusedRowDoesNotStopTheNext() {

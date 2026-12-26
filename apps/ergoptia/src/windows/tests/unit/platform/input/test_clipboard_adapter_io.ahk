@@ -110,7 +110,7 @@ _CBT_ImageFormats() {
 		}
 	}
 }
-Test("clipboard adapter: bitmap formats are recognized (clipboard-io)", _CBT_ImageFormats)
+Test("clipboard adapter: bitmap formats are recognised (clipboard-io)", _CBT_ImageFormats)
 
 _CBT_FormatSearch() {
 	_CBT_WithClipboard(_Body)

@@ -1,7 +1,7 @@
 ﻿; tests/unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
 
 ; ==============================================================================
-; MODULE: Manifest Menu Diagnostics Behavior Tests
+; MODULE: Manifest Menu Diagnostics Behaviour Tests
 ; DESCRIPTION:
 ; A declaration or a provider row the renderer cannot draw is left out and said
 ; in the log, naming the menu and the row, so a missing tray entry is never

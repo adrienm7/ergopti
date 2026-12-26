@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Menu Item Reference Run Edge Tests
 ; DESCRIPTION:
-; The refusal of each kind of reference, the entry syntax, the reason a grayed or
+; The refusal of each kind of reference, the entry syntax, the reason a greyed or
 ; missing row gives, and what the tray listing leaves out
 ; (menu/engine/item_ref.ahk), against synthetic manifests and native fixture
 ; trays.
@@ -81,7 +81,7 @@ _IRB_Resolve() {
 		Gone := MenuItemRef_Resolve(_IRB_Manifest(), "ahk", "m/" . Name)
 		AssertFalse(Gone["available"])
 		AssertEqual("menu_command.refused.hidden", Gone["reason_key"],
-			"only a grayed row with a reason names its own: " . Name)
+			"only a greyed row with a reason names its own: " . Name)
 	}
 }
 Test("menu item reference: each row kind refuses what it cannot take, and resolves what it can", _IRB_Resolve)
@@ -132,7 +132,7 @@ _IRB_PlanBody(Fixture) {
 		_IRB_Plan(_IRB_Resolved("absent"), "refused", "menu_command.refused.not_shown", "no such row")
 		_IRB_Plan(_IRB_Resolved("plain", "e"), "refused", "menu_command.refused.entry_gone", "no such entry")
 		MenuItemRef_NoteGreyed(_MR_ReplayIdentity("fx", "absent"), "why.gone")
-		_IRB_Plan(_IRB_Resolved("absent"), "refused", "why.gone", "a grayed row that was not registered")
+		_IRB_Plan(_IRB_Resolved("absent"), "refused", "why.gone", "a greyed row that was not registered")
 		MenuItemRef_NoteGreyed(_MR_ReplayIdentity("fx", "pick"), "why.parent")
 		_IRB_Plan(_IRB_Resolved("pick", , , "choice", "b"), "refused", "why.parent",
 			"an undrawn choice takes its parent's reason")
@@ -141,9 +141,9 @@ _IRB_PlanBody(Fixture) {
 		_IRB_Plan(_IRB_Resolved("pick", , , "command"), "refused", "why.parent", "a command reads its row")
 
 		Sub.Disable("Plain")
-		_IRB_Plan(_IRB_Resolved("plain"), "refused", "menu_command.refused.greyed", "grayed without a reason")
+		_IRB_Plan(_IRB_Resolved("plain"), "refused", "menu_command.refused.greyed", "greyed without a reason")
 		MenuItemRef_NoteGreyed(_MR_ReplayIdentity("fx", "plain"), "why.plain")
-		_IRB_Plan(_IRB_Resolved("plain"), "refused", "why.plain", "grayed with its reason")
+		_IRB_Plan(_IRB_Resolved("plain"), "refused", "why.plain", "greyed with its reason")
 		Sub.Enable("Plain")
 		Id := _MenuItemIdAtPosition(Sub, 0)
 		Kept := _MenuDispatchCallbacks[Id]
@@ -216,7 +216,7 @@ _IRB_ListingBody(Fixture) {
 		Root.Disable("Toggle")
 		First := MenuItemRef_TrayChoices()[1]
 		AssertTrue(First["disabled"])
-		AssertEqual("", First["hint"], "a grayed row without a recorded reason has no hint")
+		AssertEqual("", First["hint"], "a greyed row without a recorded reason has no hint")
 	} finally {
 		_MM_MANIFEST_ROOT_CACHE := Saved
 		_MenuItemRefGreyedReasons := SavedReasons

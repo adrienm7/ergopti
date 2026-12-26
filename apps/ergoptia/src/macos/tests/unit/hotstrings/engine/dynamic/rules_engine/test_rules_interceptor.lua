@@ -75,7 +75,7 @@ helpers.describe("dynamic rules: the magic key (dynamic-rules-key)", function()
 		helpers.assert_eq(w.requested, nil, "an application without hotstrings runs no user code")
 	end)
 
-	helpers.it("honors the section switch and the application scope of each rule (dynamic-rules-key)", function()
+	helpers.it("honours the section switch and the application scope of each rule (dynamic-rules-key)", function()
 		local w = world()
 		w.rule("zz", "mine")
 		w.sections.mine = false

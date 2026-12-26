@@ -188,7 +188,7 @@ _TMFL_UninitialisedAnswersNothing() {
 		AssertEqual("", TrayMenuFont_OnDrawItem(0, Data.Ptr, 0x2B, 0))
 	} finally _TrayMenuFont := Saved
 }
-Test("tray menu font: before initialization every message is left alone", _TMFL_UninitialisedAnswersNothing)
+Test("tray menu font: before initialisation every message is left alone", _TMFL_UninitialisedAnswersNothing)
 
 _TMFL_RefusedFaceIsRemembered() {
 	global _TrayMenuFont

@@ -71,7 +71,7 @@ helpers.describe("hotstring editor: messages and native callbacks out of turn", 
 				world.state.callbacks[1]({ body = { action = "window_focus", data = { focused = true } } })
 				closed = world.editor.close()
 			end
-			helpers.assert_eq(world.editor.open(), false, "a canceled window is not shown")
+			helpers.assert_eq(world.editor.open(), false, "a cancelled window is not shown")
 			helpers.assert_eq(closed, false)
 			helpers.assert_eq(world.editor.is_editor_focused(), false)
 			world.editor.open()

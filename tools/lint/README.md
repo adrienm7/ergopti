@@ -12,7 +12,7 @@ one runs by hand too.
 | Check the file path at the top of each source          | `audit-file-headers.cjs`                                |
 | Check a commit: its author, its scope, its mount edits | `check-commit-identity.cjs` and the two `check-*` files |
 | Find a missing, unused or untranslated text            | `audit-translations.cjs`, `audit-gui-titles.cjs`        |
-| Count colors written by hand                           | `hex-colours.cjs`                                       |
+| Count colours written by hand                          | `hex-colours.cjs`                                       |
 | Find, or fix, a test that reads a source by its path   | `pinned-source-read.cjs`, `fix-pinned-source-reads.cjs` |
 | See what is still tolerated, file by file              | `baselines/`                                            |
 

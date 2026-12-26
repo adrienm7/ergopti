@@ -147,7 +147,7 @@ helpers.describe("macOS template sequence: stops (template-sequence-stop)", func
 		helpers.assert_eq(f.counters.next_value("t"), 3)
 	end)
 
-	helpers.it("is canceled when no longer wanted, saying why and how far it got (template-sequence-stop)", function()
+	helpers.it("is cancelled when no longer wanted, saying why and how far it got (template-sequence-stop)", function()
 		for _, case in ipairs({ { "new_input", "new_input" }, { nil, "cancelled" } }) do
 			local f = world()
 			local execution, seen = prepare(f, { { text = "a" }, { wait = 100 }, { text = "b" } },
@@ -162,7 +162,7 @@ helpers.describe("macOS template sequence: stops (template-sequence-stop)", func
 			helpers.assert_eq(batches(f), "text:a")
 			helpers.assert_eq(f.counters.next_value("t"), 1)
 			helpers.assert_eq(logged(f, "warn"),
-				"A template hotstring was canceled after 2 of 3 operation(s): " .. case[2] .. ".")
+				"A template hotstring was cancelled after 2 of 3 operation(s): " .. case[2] .. ".")
 		end
 	end)
 

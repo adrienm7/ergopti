@@ -230,7 +230,7 @@ field_mac_input_devices() {
 	field_fact layout "id=${current:-unknown}" active=yes
 }
 
-# Prints the environment facts env.json summarizes.
+# Prints the environment facts env.json summarises.
 field_mac_environment() {
 	local displays power vm sip translated utun
 	displays="$(system_profiler SPDisplaysDataType 2>/dev/null | grep -c "Resolution:")"

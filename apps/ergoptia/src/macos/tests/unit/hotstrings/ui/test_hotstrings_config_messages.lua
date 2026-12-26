@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Settings Window Message Tests
 --- DESCRIPTION:
---- What each message of the delay and color page writes, for built-in,
+--- What each message of the delay and colour page writes, for built-in,
 --- personal and extension categories, what the running engine is told, and
 --- every message that is refused or fails.
 --- ==============================================================================
@@ -295,7 +295,7 @@ helpers.describe("hotstring settings window: bulk changes and the engine", funct
 		end)
 	end)
 
-	helpers.it("grays every built-in category and drops the section colors", function()
+	helpers.it("greys every built-in category and drops the section colours", function()
 		with_store(function(world)
 			helpers.assert_eq(world.send({ action = "set_all_grey" }), true)
 			local grey

@@ -162,7 +162,7 @@ _TSO_CancelClearsTheRequest() {
 	AssertFalse(Gate.Pending)
 	AssertFalse(Gate.Scheduled)
 	AssertFalse(Gate.ShowPending(Generation))
-	AssertFalse(Gate._RetainPending(Generation), "a canceled generation is never revived")
+	AssertFalse(Gate._RetainPending(Generation), "a cancelled generation is never revived")
 	AssertFalse(Gate.Pending)
 }
 Test("tray startup gate: cancellation drops the request for good", _TSO_CancelClearsTheRequest)

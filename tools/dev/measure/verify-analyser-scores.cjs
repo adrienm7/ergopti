@@ -2,17 +2,17 @@
 
 /**
  * ==============================================================================
- * MODULE: Analyzer Scores Fidelity Check
+ * MODULE: Analyser Scores Fidelity Check
  * DESCRIPTION:
  * A maintainer tool, never run in CI (it needs the network or a local build of
- * an analyzer): compares our reproductions of the other layout analyzers
+ * an analyser): compares our reproductions of the other layout analysers
  * (_shared/ui/layout_analysis/analyser_scores.js) with the real tools on many
- * corpora and prints the gap per corpus, per layout and per analyzer.
+ * corpora and prints the gap per corpus, per layout and per analyser.
  *
  * FEATURES & RATIONALE:
  * 1. KLAnext (closed source): its own numbers, read on its site, are kept in
  *    tools/dev/measure/klanext-reference.json; its preset texts, whose
- *    license is unknown, are downloaded at run time and never stored in the
+ *    licence is unknown, are downloaded at run time and never stored in the
  *    repository. Each layout is scored twice: our library's layout (what the
  *    Studio shows) and the same layout with the keys KLAnext's own layout
  *    file places differently (the « definitions » of the reference), which
@@ -48,7 +48,7 @@
  *    their analyzers on the corpus each builds from a text (cmini's
  *    scripts/data.py rule; a200's gendata word-list model), on their own
  *    layout files fingered as our model, statistic by statistic.
- * 8. Cyanophage optimizer (--cyanophage=<folder with its optimiser.js,
+ * 8. Cyanophage optimiser (--cyanophage=<folder with its optimiser.js,
  *    worker.js and, optionally, words-english.json>): its own corpus builder,
  *    worker and score sum, read from those files and run in a vm context on
  *    the word list of each text (and on its own English list), against our
@@ -64,7 +64,7 @@
  * 10. Every tool that prints sub-scores is compared metric by metric too.
  * 11. Exit status: 0 when every comparison ran, 1 when a download, a run or a
  *    parse failed. The gaps are reported, not judged: the fidelity of each
- *    analyzer is recorded in packages/analysis/analyzer/docs/analyser-scores.md.
+ *    analyser is recorded in packages/analysis/analyzer/docs/analyser-scores.md.
  *
  * Usage:
  *   node tools/dev/measure/verify-analyser-scores.cjs [--analyser=<id>] [--verbose]
@@ -243,7 +243,7 @@ const MODELS = vm.runInContext('LAYOUT_ANALYSIS_DATA', sandbox).analysers;
 
 /**
  * A text's tables as a shipped text corpus carries them: its n-grams and the
- * counts only the text gives some analyzers (genkey's and Oxeylyzer's
+ * counts only the text gives some analysers (genkey's and Oxeylyzer's
  * skipgrams of every gap).
  * @param {string} text - The corpus text.
  * @returns {object} ngramsFromText() output with its `analysers` counts.
@@ -1255,12 +1255,12 @@ function verifyA200(python, data) {
 }
 
 // ======================================
-// ======= 9/ Cyanophage optimizer ======
+// ======= 9/ Cyanophage optimiser ======
 // ======================================
 
 /**
  * One top-level function of a script, by brace matching from its header (the
- * optimizer's functions hold no brace inside a string).
+ * optimiser's functions hold no brace inside a string).
  */
 function functionSource(source, name) {
 	const start = source.indexOf(`function ${name}(`);
@@ -1274,7 +1274,7 @@ function functionSource(source, name) {
 }
 
 /**
- * The optimizer's own code, run in a vm context on the word list it is given:
+ * The optimiser's own code, run in a vm context on the word list it is given:
  * its corpus builder (getCharacters), its worker (calculateMetrics), its
  * term constants and its score sum, read from the downloaded files.
  * @returns {Function} (words, layout) → {score, result, input_length}.
@@ -1346,7 +1346,7 @@ function cyanophageTool(dir) {
 	};
 }
 
-/** A text as the optimizer's word list: lower case, split at whitespace, by count. */
+/** A text as the optimiser's word list: lower case, split at whitespace, by count. */
 function wordList(text) {
 	const counts = new Map();
 	for (const word of text.toLowerCase().split(/\s+/u))
@@ -1432,7 +1432,7 @@ function verifyCyanophage(dir) {
 		`Cyanophage optimiser: ${relative.length} points, Score ${summary(relative, 6, ' %')}`
 	);
 	printMetricGaps('Cyanophage optimiser', metricGaps, 9);
-	printMetricGaps('Cyanophage optimizer without its bigrams of a missing character', slipless, 9);
+	printMetricGaps('Cyanophage optimiser without its bigrams of a missing character', slipless, 9);
 }
 
 // =========================

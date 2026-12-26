@@ -28,7 +28,7 @@
 #    ran on before anything else.
 # 5. Only the report folder is committed, with `git add -f` because the logs
 #    it holds are gitignored.
-# 6. The analysis is tools/dev/field-report/field-log-analyse.py, the one analyzer of the
+# 6. The analysis is tools/dev/field-report/field-log-analyse.py, the one analyser of the
 #    three collectors: it reads only the scrubbed copies in the report folder.
 # 7. The branch is public: before the commit, every file of the report folder
 #    loses the home folder, the login (with its directory domain), the host

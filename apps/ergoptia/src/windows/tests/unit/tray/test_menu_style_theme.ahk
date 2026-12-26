@@ -97,7 +97,7 @@ _TMST_UninitialisedIsLight() {
 		AssertFalse(IsObject(_TrayMenuStyle))
 	} finally _TrayMenuStyle := Saved
 }
-Test("menu style theme: before initialization the menus are light", _TMST_UninitialisedIsLight)
+Test("menu style theme: before initialisation the menus are light", _TMST_UninitialisedIsLight)
 
 _TMST_SettingChange(Count, Key) {
 	global _TrayMenuStyle
@@ -133,10 +133,10 @@ _TMST_InitReadsTheTheme(Count, Key) {
 		TrayMenuStyle_Init("10.0.19045")
 		if !_TrayMenuStyle.FlushMenuThemes
 			TestNotExecuted("uxtheme exports no dark menu ordinals on this host.")
-		AssertTrue(TrayMenuStyle_IsDark(), "the theme is read at initialization")
+		AssertTrue(TrayMenuStyle_IsDark(), "the theme is read at initialisation")
 	} finally TrayMenuStyle_Shutdown()
 }
-Test("menu style theme: initialization follows the theme only from Windows 10 1903",
+Test("menu style theme: initialisation follows the theme only from Windows 10 1903",
 	(*) => _TMST_With(_TMST_InitReadsTheTheme))
 
 

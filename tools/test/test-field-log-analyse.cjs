@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field Log Analyser Tests
  * DESCRIPTION:
- * Runs the real tools/dev/field-report/field-log-analyse.py, the one analyzer every field
+ * Runs the real tools/dev/field-report/field-log-analyse.py, the one analyser every field
  * report collector (macOS, Linux, Windows) runs on its scrubbed day logs:
  * 1. every vector of tools/test/fixtures/field-log-analyse/vectors.json still
  *    names a template its driver source writes, and the analyser reads the

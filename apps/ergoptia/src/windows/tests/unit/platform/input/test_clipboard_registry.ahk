@@ -1,7 +1,7 @@
 ﻿; tests/unit/platform/input/test_clipboard_registry.ahk
 
 ; ==============================================================================
-; MODULE: Clipboard Ownership Registry Behavior
+; MODULE: Clipboard Ownership Registry Behaviour
 ; DESCRIPTION:
 ; The registry decides who may snapshot the clipboard, which changes belong to
 ; the driver and whether exit may proceed. Every case starts from an idle
@@ -160,7 +160,7 @@ _CBT_CancelAndDiscard() {
 		C := CB_ExpectOwnedChange()
 		CB_CancelExpectedChange(B)
 		AssertEqual(2, CBClipboardOwner.pending.Length)
-		AssertEqual(A, CBClipboardOwner.pending[1]["id"], "only the canceled record leaves")
+		AssertEqual(A, CBClipboardOwner.pending[1]["id"], "only the cancelled record leaves")
 		AssertEqual(C, CBClipboardOwner.pending[2]["id"])
 		CB_CancelExpectedChange(B)
 		AssertEqual(2, CBClipboardOwner.pending.Length, "an unknown id cancels nothing")

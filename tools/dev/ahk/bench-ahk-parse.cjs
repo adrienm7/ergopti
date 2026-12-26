@@ -124,7 +124,7 @@ function validateOnce(ahk, script) {
 }
 
 /**
- * Summarizes samples.
+ * Summarises samples.
  * @param {number[]} values Milliseconds.
  * @returns {string} min / median / max.
  */

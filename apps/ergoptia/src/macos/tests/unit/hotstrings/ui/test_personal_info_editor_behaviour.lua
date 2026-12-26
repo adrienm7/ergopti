@@ -1,7 +1,7 @@
 --- tests/unit/hotstrings/ui/test_personal_info_editor_behaviour.lua
 
 --- ==============================================================================
---- MODULE: Personal Information Editor Behavior Tests
+--- MODULE: Personal Information Editor Behaviour Tests
 --- DESCRIPTION:
 --- What the form is sent, what a save hands over, how a refused save is told to
 --- the user, and how the window is sized, reused and released.

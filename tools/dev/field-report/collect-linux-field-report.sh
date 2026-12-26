@@ -22,7 +22,7 @@
 # reports which of its triggers share a bundled one. The facts below have the home
 # folder and the user name replaced.
 #
-# The analysis: tools/dev/field-report/field-log-analyse.py, the analyzer the three
+# The analysis: tools/dev/field-report/field-log-analyse.py, the analyser the three
 # collectors share, reads the scrubbed day logs and writes analysis.md and
 # analysis.json at the top of the report (errors grouped by template, every
 # measured duration against the budget its code declares, lifecycle events,

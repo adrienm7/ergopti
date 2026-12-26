@@ -123,7 +123,7 @@ const BURST_LENGTH_SHAPE = {
 	'500+': 0.003
 };
 
-// LCG parameters (numerical recipes flavor) — good enough for demo jitter
+// LCG parameters (numerical recipes flavour) — good enough for demo jitter
 const LCG_MULTIPLIER = 1103515245;
 const LCG_INCREMENT = 12345;
 const LCG_MODULUS = 0x80000000;
@@ -434,7 +434,7 @@ const QUADGRAM_WEIGHTS = {
 };
 
 // Common French words (relative weights). Includes apostrophes and accents —
-// the dashboards handle both. A few "hotstring favorites" get a high hs share.
+// the dashboards handle both. A few "hotstring favourites" get a high hs share.
 const WORD_WEIGHTS = {
 	de: 350,
 	le: 250,
@@ -830,7 +830,7 @@ function build_days() {
 		if (is_weekend) day_chars *= jitter(WEEKEND_CHARS_FACTOR, 0.3);
 		if (is_today) day_chars *= TODAY_PARTIAL_FACTOR;
 
-		// Pick the apps present on this day and normalize their weights
+		// Pick the apps present on this day and normalise their weights
 		const present = [];
 		let weight_sum = 0;
 		APP_SPECS.forEach((spec) => {
@@ -1545,7 +1545,7 @@ function main() {
 	const typing_blob = {
 		metrics_manifest: typing_manifest,
 		app_icons: {},
-		// macOS flavor: n-grams are keyed by HS keycodes directly, so the
+		// macOS flavour: n-grams are keyed by HS keycodes directly, so the
 		// renderer needs no scancode translation and keycode_layout may be
 		// empty (it falls back to the built-in KEYCODE_NAMES labels).
 		driver_meta: { os: 'mac', heatmap_id: 'kc' },

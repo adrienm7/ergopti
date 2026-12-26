@@ -83,7 +83,7 @@ helpers.describe("game chat capture: each refusal", function()
 		refused({ capture_window = function(_, callback) callback(nil) end }, "capture_unavailable", 1)
 	end)
 
-	helpers.it("stays quiet on a canceled selection", function()
+	helpers.it("stays quiet on a cancelled selection", function()
 		local record = run({ select_region = function(callback) callback(nil) end })
 		helpers.assert_eq(record.answers, { { ok = false, reason = "cancelled" } })
 		helpers.assert_eq(record.logs, {})

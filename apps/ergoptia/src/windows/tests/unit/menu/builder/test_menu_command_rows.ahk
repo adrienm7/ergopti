@@ -10,7 +10,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. The click reads the registered callback by native item id, so a row bound to
-;    a neighbor's command fails.
+;    a neighbour's command fails.
 ; 2. A tray rebuild asked by a click is only queued: the root owner is marked busy.
 ; ==============================================================================
 
@@ -365,7 +365,7 @@ _TMCR_AboutOwners() {
 		Uninstall := _TMCR_Find(Built, "menu.global.uninstall")
 		Assert(IsObject(Uninstall), "the uninstall row is drawn")
 		State := DllCall("GetMenuState", "ptr", Built.Handle, "uint", Uninstall.position, "uint", 0x400, "uint")
-		AssertTrue((State & 0x3) != 0, "a source run has nothing to uninstall: the row is grayed")
+		AssertTrue((State & 0x3) != 0, "a source run has nothing to uninstall: the row is greyed")
 	} finally _CTC_ReleaseMenu(Built)
 }
 Test("menu rows: each About row is bound to its own command", _TMCR_AboutOwners)

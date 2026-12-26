@@ -1,7 +1,7 @@
 ﻿; tests/unit/menu/engine/test_dispatcher_click_behaviour.ahk
 
 ; ==============================================================================
-; MODULE: Menu Dispatcher Click Behavior Tests
+; MODULE: Menu Dispatcher Click Behaviour Tests
 ; DESCRIPTION:
 ; What a click on a registered row does: the state a check row asks for, the
 ; native delivery, the bypass of a dropped click, the deferral behind a write

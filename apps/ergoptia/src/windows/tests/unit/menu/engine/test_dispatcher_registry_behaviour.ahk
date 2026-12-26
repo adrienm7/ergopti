@@ -1,7 +1,7 @@
 ﻿; tests/unit/menu/engine/test_dispatcher_registry_behaviour.ahk
 
 ; ==============================================================================
-; MODULE: Menu Dispatcher Registry Behavior Tests
+; MODULE: Menu Dispatcher Registry Behaviour Tests
 ; DESCRIPTION:
 ; What menu/engine/dispatcher.ahk records when a row is registered or inserted,
 ; what a reset, a single-menu prune and the terminal retirement remove, and how

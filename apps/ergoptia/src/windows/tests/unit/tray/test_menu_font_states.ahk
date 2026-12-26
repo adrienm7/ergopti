@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Looks at what tray/adapters/menu_font.ahk measures and paints for each row
 ; state: the accelerator column and height, the check mark, the selection, the
-; grayed text, the mnemonic underline and the row's own icon.
+; greyed text, the mnemonic underline and the row's own icon.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -135,9 +135,9 @@ _TMFS_States(Tokens) {
 		"a checked row shows its mark in the gutter")
 	AssertEqual(0, _TMFS_Differences(Normal, _TMFS_Draw(Token, 0x8), Gutter, Width), "only there")
 	AssertTrue(_TMFS_Differences(Normal, _TMFS_Draw(Token, 0x1), 0, Width) > 0, "the selected row stands out")
-	AssertTrue(_TMFS_Differences(Normal, _TMFS_Draw(Token, 0x2), Gutter, Width) > 0, "a grayed row is grayed")
+	AssertTrue(_TMFS_Differences(Normal, _TMFS_Draw(Token, 0x2), Gutter, Width) > 0, "a greyed row is greyed")
 	AssertEqual(0, _TMFS_Differences(_TMFS_Draw(Token, 0x2), _TMFS_Draw(Token, 0x4), 0, Width),
-		"disabled and grayed look alike")
+		"disabled and greyed look alike")
 	Keyed := _TMFS_Draw(Tokens[2], 0)
 	RightInk := 0
 	Background := Keyed.Shot.Get(1, 1)
@@ -148,7 +148,7 @@ _TMFS_States(Tokens) {
 	}
 	AssertTrue(RightInk > 0, "the accelerator is painted at the right of the text column")
 }
-Test("tray menu font states: check, selection, graying and mnemonic show", (*) => _TMFS_With(_TMFS_States))
+Test("tray menu font states: check, selection, greying and mnemonic show", (*) => _TMFS_With(_TMFS_States))
 
 ; Whether this host's DrawText leaves the mnemonic underline out on request.
 _TMFS_HostHidesPrefixes() {
@@ -221,11 +221,11 @@ _TMFS_Icons(Tokens) {
 		try {
 			_TrayMenuFont.Items[Token].Bitmap := Bitmap
 			Full := _TMFS_Draw(Token, 0)
-			AssertEqual(0x00CC00, Full.Shot.Get(X, Y), Bits . "-bit: the row's icon is centered in the check column")
+			AssertEqual(0x00CC00, Full.Shot.Get(X, Y), Bits . "-bit: the row's icon is centred in the check column")
 			AssertTrue(_TMFS_Draw(Token, 0x8).Shot.Get(X, Y) != 0x00CC00 || Metrics.Check < 8,
 				"a checked row shows its mark, not its icon")
 			Faded := _TMFS_Draw(Token, 0x2).Shot.Get(X, Y)
-			AssertTrue(Faded != 0x00CC00, Bits . "-bit: a grayed row's icon is faded")
+			AssertTrue(Faded != 0x00CC00, Bits . "-bit: a greyed row's icon is faded")
 			AssertTrue(((Faded >> 8) & 0xFF) > 0x20, "faded, not erased")
 		} finally {
 			_TrayMenuFont.Items[Token].Bitmap := 0
@@ -239,4 +239,4 @@ _TMFS_Icons(Tokens) {
 			"a predefined bitmap value paints nothing: " . Predefined)
 	}
 }
-Test("tray menu font states: a row's own icon is painted, faded when grayed", (*) => _TMFS_With(_TMFS_Icons))
+Test("tray menu font states: a row's own icon is painted, faded when greyed", (*) => _TMFS_With(_TMFS_Icons))
