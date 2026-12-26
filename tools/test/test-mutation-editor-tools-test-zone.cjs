@@ -89,6 +89,9 @@ const fired = (page) => page.t('editor.hotstrings.test_zone_fired');
 	assert.equal(typeIn(page, 'hotel'), 'hotel');
 	assert.equal(typeIn(page, '2tel'), '2tel');
 	assert.equal(typeIn(page, 'étel'), 'étel');
+	// A letter written with two UTF-16 units is a letter too; an emoji is not.
+	assert.equal(typeIn(page, '𝔸tel'), '𝔸tel');
+	assert.equal(typeIn(page, '🙂tel'), '🙂telephone');
 	assert.equal(typeIn(page, 'a tel'), 'a telephone');
 	assert.equal(typeIn(page, '(tel'), '(telephone');
 	assert.equal(typeIn(page, 'tel'), 'telephone');

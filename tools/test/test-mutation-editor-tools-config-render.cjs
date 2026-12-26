@@ -218,6 +218,11 @@ function opened(data) {
 		['#0000FF', 'Bleu', false]
 	]);
 	assert.equal(colors(undefined).length, 2);
+	// A color added for one card is not offered by the next one.
+	const page = opened(
+		state({ categories: [category({ color: '#123456' }), category({ name: 'other' })] })
+	);
+	assert.equal(page.cards()[1].querySelectorAll('.cat-head select option').length, 2);
 }
 
 // A category folds by its own identity: same name, another extension or personal

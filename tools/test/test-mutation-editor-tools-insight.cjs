@@ -129,6 +129,8 @@ for (const [box, trigger, before, after] of [
 	form(page);
 	assert.equal(page.$('#trig-suggestions').hidden, true);
 	assert.equal(page.$('#trig-suggestions-label').hidden, true);
+	page.type('#e-out', '   ');
+	assert.equal(page.$('#trig-suggestions').hidden, true, 'a blank replacement proposes nothing');
 	page.type('#e-out', 'bientot tres grand');
 	assert.equal(page.$('#trig-suggestions').hidden, false);
 	assert.equal(page.$('#trig-suggestions-label').hidden, false);
