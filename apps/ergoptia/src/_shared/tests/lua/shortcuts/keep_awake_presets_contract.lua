@@ -105,6 +105,11 @@ local function validation(helpers)
 		end
 	end)
 
+end
+
+local function target_validation(helpers)
+	local function invalid(extra) return tostring(Presets.invalid(preset("p", extra))) end
+
 	helpers.it("presets: an image target is checked field by field", function()
 		local function one(extra) return invalid({ images = { image("a", extra) } }) end
 		helpers.assert_eq(one(), "nil", "the sample image")
@@ -379,6 +384,7 @@ end
 --- @param helpers table The suite's test helpers.
 function M.register(helpers)
 	helpers.describe("anti-sleep presets: validation", function() validation(helpers) end)
+	helpers.describe("anti-sleep presets: target validation", function() target_validation(helpers) end)
 	helpers.describe("anti-sleep presets: loading", function() loading(helpers) end)
 	helpers.describe("anti-sleep presets: preset edits", function() preset_edits(helpers) end)
 	helpers.describe("anti-sleep presets: target edits", function() target_edits(helpers) end)

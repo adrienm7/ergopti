@@ -13,46 +13,13 @@ local M = {}
 
 local Matcher = require("shortcuts.engine.keep_awake.auto_click_matcher")
 
+local Pictures = require("tests.lua.shortcuts.keep_awake_pictures")
+local picture, texture, flat = Pictures.picture, Pictures.texture, Pictures.flat
+local paste, options, assert_refuses = Pictures.paste, Pictures.options, Pictures.assert_refuses
+
 local KNOWN_SCALES = { 1, 1.25, 1.5, 1.75, 2, 2.5, 3 }
 
---- A picture whose pixel is value(x, y), both 0-based.
-local function picture(width, height, value)
-	local pixels = {}
-	for y = 0, height - 1 do
-		for x = 0, width - 1 do pixels[y * width + x + 1] = value(x, y) end
-	end
-	return { width = width, height = height, pixels = pixels }
-end
-
---- A textured pattern no two places of which look alike.
-local function texture(x, y) return (x * 37 + y * 59 + x * x * 11 + y * y * 7 + x * y * 5) % 251 end
-
-local function flat() return 90 end
-
---- Copies stamp into image with its top-left corner at (x, y).
-local function paste(image, stamp, x, y)
-	for row = 0, stamp.height - 1 do
-		for col = 0, stamp.width - 1 do
-			image.pixels[(y + row) * image.width + x + col + 1] = stamp.pixels[row * stamp.width + col + 1]
-		end
-	end
-	return image
-end
-
-local function options(extra)
-	local out = { threshold = 0.99, scales = { 1 }, coarse_min_px = 6, coarse_margin = 0.15, coarse_candidates = 8 }
-	for key, value in pairs(extra or {}) do out[key] = value end
-	return out
-end
-
 local function joined(image) return image.width .. "x" .. image.height .. ":" .. table.concat(image.pixels, ",") end
-
-local function assert_refuses(helpers, fn, fragment, label)
-	local ok, err = pcall(fn)
-	helpers.assert_eq(ok, false, label .. " is refused")
-	helpers.assert_true(tostring(err):find(fragment, 1, true) ~= nil,
-		label .. " says « " .. fragment .. " », got: " .. tostring(err))
-end
 
 --- The correlation of a template with the window at (x, y), from the textbook
 --- definition: deviations from each mean.
@@ -215,6 +182,9 @@ local function resizes(helpers)
 			"a scale factor must be a power of two or a ratio of known display scales", "an unknown ratio")
 	end)
 
+end
+
+local function registry(helpers)
 	helpers.it("matcher: only two registered display scales give a ratio", function()
 		local function ratio(capture, display, known)
 			local p, q = Matcher.ratio(capture, display, known)
@@ -363,6 +333,7 @@ end
 function M.register(helpers)
 	helpers.describe("auto-click matcher: what it refuses", function() refusals(helpers) end)
 	helpers.describe("auto-click matcher: resizing", function() resizes(helpers) end)
+	helpers.describe("auto-click matcher: display scales", function() registry(helpers) end)
 	helpers.describe("auto-click matcher: the best match", function() scores(helpers) end)
 	helpers.describe("auto-click matcher: scales", function() factors(helpers) end)
 end

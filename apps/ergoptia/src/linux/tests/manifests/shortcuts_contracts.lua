@@ -11,6 +11,7 @@ return {
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_matcher_contract",
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_matcher_search_contract",
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_presets_contract",
+	"tests.unit.shortcuts.keep_awake.test_keep_awake_session_contract",
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_text_target_contract",
 	"tests.unit.shortcuts.keyboard.test_accented_shortcuts_writes",
 	"tests.unit.shortcuts.keyboard.test_config_load_owner",
