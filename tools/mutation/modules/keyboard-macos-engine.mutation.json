@@ -205,5 +205,344 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/scope_layer.lua",
+			"source": "local changed = observed == \"absent\" or (observed ~= \"ok\")",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"reason": "The other half of the expression, observed ~= \"ok\", is already true when the file is absent; the status \"\" does not exist, so the result is the same for every status the reader answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/scope_layer.lua",
+			"source": "record.restoration_receipt = nil",
+			"original": "record.restoration_receipt = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The settled receipt keeps no cleanup and the effect false: every later retry_publication_cleanup answers (true, nil, false) for it, which takes the same path as no receipt at all, and only this function reads it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/scope_layer.lua",
+			"source": "if type(retry_cleanup) == \"function\" then record.restoration_receipt = { publication_cleanup = retry_cleanup } end",
+			"original": "type(retry_cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "The writer answers a function or nil here, because the call passes no on_error. For nil the receipt holds no cleanup, which retry_publication_cleanup settles at once with no effect, as without a receipt."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/composed_text.lua",
+			"source": "local steps, previous, regional_open, last_start = 0, nil, false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first character always gives joined = false, so one of the two branches below sets regional_open before anything reads it: true for a flag half, false for any other character."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/composed_text.lua",
+			"source": "joined = false",
+			"original": "joined = false",
+			"replacement": "do end",
+			"reason": "The branch assigns the value joined was declared with four lines above; the branch itself only keeps the first character out of the tests that follow."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/composed_text.lua",
+			"source": "if not text:find(\"[\\128-\\255\\r]\") then return #text > 0 and #text or nil end",
+			"original": "not text:find(\"[\\128-\\255\\r]\")",
+			"replacement": "false",
+			"reason": "A shortcut for speed: a text of plain ASCII without a carriage return has only one-byte steps, so scan() answers the same byte index, #text, and nil for the empty text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/composed_text.lua",
+			"source": "if not text:find(\"[\\128-\\255\\r]\") then return #text > 0 and #text or nil end",
+			"original": "\"[\\128-\\255\\r]\"",
+			"replacement": "\"\"",
+			"reason": "An empty pattern matches every text, so the shortcut for speed is never taken and scan() answers the same byte index for plain ASCII, and nil for the empty text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/network_download.lua",
+			"source": "phase.push(type(stderr) == \"string\" and stderr or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a text the shell printed no refusal line: an empty line and the line « mutated » are both ordinary child output to the admission phase, which answers nil for either."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if event.key_code ~= nil then event.key_code = Layout.product_key_name(event.key_code, product) end",
+			"original": "event.key_code ~= nil",
+			"replacement": "true",
+			"reason": "product_key_name(nil) answers nil, so an event without a key code keeps none; the condition only spares the call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "return keystroke_variants(code, resolution, registry, product, label, false, nil, counts)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This call is reached only when no chord sends a function key, and add_fn is read only for function keys."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "local content, status, detail = (reader or require(\"core.text.engine.toml_codec.writer\").read_classified)(path)",
+			"original": "\"core.text.engine.toml_codec.writer\"",
+			"replacement": "\"\"",
+			"reason": "M.load, the only caller, always passes a reader function, so the default after « or » is never evaluated."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if remember then remember(path, content, status) end",
+			"original": "remember",
+			"replacement": "true",
+			"reason": "Both callers in M.load always pass the remember function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(rule) ~= \"table\" or type(rule.manipulators) ~= \"table\" or #rule.manipulators == 0 then return nil end",
+			"original": "type(rule) ~= \"table\" or type(rule.manipulators) ~= \"table\" or #rule.manipulators == 0",
+			"replacement": "false",
+			"reason": "The rule comes from build_rule, called with one bound key of kind « key »: it raises, or answers a rule with at least one manipulator. No other value reaches this check."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(rule) ~= \"table\" or type(rule.manipulators) ~= \"table\" or #rule.manipulators == 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The rule comes from build_rule, called with one bound key of kind « key »: it raises, or answers a rule with at least one manipulator. No other value reaches this check."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(rule) ~= \"table\" or type(rule.manipulators) ~= \"table\" or #rule.manipulators == 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The rule comes from build_rule, called with one bound key of kind « key »: it raises, or answers a rule with at least one manipulator. No other value reaches this check."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(from) ~= \"table\" then return nil end",
+			"original": "type(from) ~= \"table\"",
+			"replacement": "false",
+			"reason": "base_manipulator gives every manipulator of build_rule a from table."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if event ~= nil or type(from[field]) ~= \"string\" then return nil end",
+			"original": "event ~= nil or type(from[field]) ~= \"string\"",
+			"replacement": "false",
+			"reason": "karabiner_event builds a from with exactly one of the three event fields, and only from a string."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if event ~= nil or type(from[field]) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "karabiner_event builds a from with exactly one of the three event fields, and only from a string."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "event = field .. \"=\" .. from[field]",
+			"original": "\"=\"",
+			"replacement": "\"\"",
+			"reason": "The text is only compared with others built the same way, and no event field name is the beginning of another, so two different events stay two different texts without the separator."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if event == nil or type(modifiers) ~= \"table\" or modifiers.mandatory ~= nil",
+			"original": "event == nil or type(modifiers) ~= \"table\" or modifiers.mandatory ~= nil\n\t\t\t\tor type(modifiers.optional) ~= \"table\" or #modifiers.optional ~= 1\n\t\t\t\tor modifiers.optional[1] ~= \"any\"",
+			"replacement": "false",
+			"reason": "base_manipulator gives every from one event field and the modifiers { optional = { \"any\" } }, without mandatory ones."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if event == nil or type(modifiers) ~= \"table\" or modifiers.mandatory ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "base_manipulator gives every from one event field and the modifiers { optional = { \"any\" } }, without mandatory ones."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if event == nil or type(modifiers) ~= \"table\" or modifiers.mandatory ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "base_manipulator gives every from one event field and the modifiers { optional = { \"any\" } }, without mandatory ones."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "or type(modifiers.optional) ~= \"table\" or #modifiers.optional ~= 1",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "base_manipulator gives every from one event field and the modifiers { optional = { \"any\" } }, without mandatory ones."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "or type(modifiers.optional) ~= \"table\" or #modifiers.optional ~= 1",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "base_manipulator gives every from one event field and the modifiers { optional = { \"any\" } }, without mandatory ones."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "or modifiers.optional[1] ~= \"any\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "base_manipulator gives every from one event field and the modifiers { optional = { \"any\" } }, without mandatory ones."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if result ~= nil and result ~= event then return nil end",
+			"original": "result ~= nil and result ~= event",
+			"replacement": "false",
+			"reason": "The rule holds one bound key, and karabiner_event answers the same event for each of its variants, so two events never differ."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(code) ~= \"string\" or type(resolution) ~= \"table\" or getmetatable(resolution) ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A text has a metatable, so it is still refused; a number, a boolean or a function makes the rawget below raise inside the pcall of both callers, which refuse the layer the same way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "or type(entry) ~= \"table\" or getmetatable(entry) ~= nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A text has a metatable, so it is still refused; an absent entry, a number or a boolean makes entry.kind raise inside the pcall of both callers, which refuse the layer the same way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "An index that is no number raises in the arithmetic, inside the pcall of both callers. A fraction or an index below 1 is still counted, so one position from 1 to count is empty and the density check below refuses the list."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "An index that is no number raises in the arithmetic, inside the pcall of both callers. A fraction or an index below 1 is still counted, so one position from 1 to count is empty and the density check below refuses the list."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "or type(chord) ~= \"table\" or getmetatable(chord) ~= nil or type(rawget(chord, \"key\")) ~= \"string\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "This only drops the check of the index, or of a chord that is a number: an index below 1 leaves a position from 1 to count empty and the density check refuses the list, and rawget raises on a chord that is no table inside the pcall of both callers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(item) ~= \"number\" or item % 1 ~= 0 or item < 1 or type(mod) ~= \"string\" or HS_MODIFIERS[mod] == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "An index that is no number raises in the arithmetic, inside the pcall of both callers. A fraction or an index below 1 leaves a position from 1 to modifiers empty, which the density check refuses; a modifier that is no text is no key of HS_MODIFIERS, which the last test refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(item) ~= \"number\" or item % 1 ~= 0 or item < 1 or type(mod) ~= \"string\" or HS_MODIFIERS[mod] == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "An index that is no number raises in the arithmetic, inside the pcall of both callers. A fraction or an index below 1 leaves a position from 1 to modifiers empty, which the density check refuses; a modifier that is no text is no key of HS_MODIFIERS, which the last test refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(item) ~= \"number\" or item % 1 ~= 0 or item < 1 or type(mod) ~= \"string\" or HS_MODIFIERS[mod] == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "An index that is no number raises in the arithmetic, inside the pcall of both callers. A fraction or an index below 1 leaves a position from 1 to modifiers empty, which the density check refuses; a modifier that is no text is no key of HS_MODIFIERS, which the last test refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if type(native) ~= \"number\" or native ~= native or native % 1 ~= 0 or native < 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A text or a missing code makes the arithmetic or the comparison with 0 raise inside the pcall of both callers, which refuse the layer the same way; a number is judged by the other tests as before."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if compiled == nil then return nil end",
+			"original": "compiled == nil",
+			"replacement": "false",
+			"reason": "build_rule raises on a key it cannot compile, or answers a rule whose input compiled_input reads; for a bound key of kind « key » it never answers nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if #pending_hold_cleanups == 0 then return true end",
+			"original": "#pending_hold_cleanups == 0",
+			"replacement": "false",
+			"reason": "With no pending record the loop below runs no turn and answers true. The running flag cannot be up then, because the record being cleaned leaves the list only after its undo."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if record ~= nil then pending_hold_cleanups[#pending_hold_cleanups + 1] = record end",
+			"original": "record ~= nil",
+			"replacement": "true",
+			"reason": "Storing nil after the last item of the list changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if not imported and failed then M.undo_owned(failed) end",
+			"original": "not imported and failed",
+			"replacement": "true",
+			"reason": "import_recommended gives a cleanup record only when it answers no import. Without one, undo_owned(nil) keeps nothing and finds the debt this function has just settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if not imported and failed then M.undo_owned(failed) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "import_recommended gives a cleanup record only when it answers no import. Without one, undo_owned(nil) keeps nothing and finds the debt this function has just settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if failed then",
+			"original": "failed",
+			"replacement": "true",
+			"reason": "undo_owned(nil) keeps nothing and finds the debt this function settled at its start; its answer is not used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/nav_layer.lua",
+			"source": "if layer then",
+			"original": "layer",
+			"replacement": "true",
+			"reason": "undo_owned(nil) keeps nothing and finds the debt this function settled at its start; its answer is not used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua",
+			"source": "if extra then required[#required + 1] = extra end",
+			"original": "extra",
+			"replacement": "true",
+			"reason": "Without an extra modifier it stores nil after the last item of the list, which changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua",
+			"source": "local code = SharedKeycodes[SharedKeycodes.SCRIPT_CHORD_SENTINELS[slot.id] or \"\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty text nor « mutated » names a constant of the shared key codes: a slot without a sentinel gives nil and the assertion below names it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua",
+			"source": "error(\"script chord rules: no event raises \" .. holder_var)",
+			"original": "error(\"script chord rules: no event raises \" .. holder_var)",
+			"replacement": "do end",
+			"reason": "M.apply_sequence calls this only after sets_variable found, with the same three comparisons over the same list, an event that raises the holder: the loop always returns first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/layers/script_chord_rules.lua",
+			"source": "error(\"script chord rules: no event raises \" .. holder_var)",
+			"original": "\"script chord rules: no event raises \"",
+			"replacement": "\"\"",
+			"reason": "M.apply_sequence calls this only after sets_variable found, with the same three comparisons over the same list, an event that raises the holder: the loop always returns first."
+		}
+	]
 }

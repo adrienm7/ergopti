@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-State on 27 December, 00:02 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 00:11 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -26,15 +26,67 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 
 ### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
 
-No status written yet; see the commits.
+**Agent 1: enable and disable, legacy rules, setters (init.lua 296-361, 3289-3444, 3676-4219, 4938-5701)**
+
+**Done**
+
+- Tests written for every function of the part: `enable_transaction/test_{enabled_requests_refused, enabled_publication_once,
+disable_after_installer, disable_refused, disable_file_recovery, enable_refused, enable_file_recovery, legacy_rules_refusals,
+setting_accessors, remap_state_readers, owned_runtime_requests, recommended_refusals}.lua`, over
+  `tests/support/keyboard/{enabled_state_world, remap_setting_cases}.lua`.
+- Setters and readers (3676-3742, 4938-5701), measured with the lane before test_recommended_refusals.lua and the edit_document cases existed:
+  787 mutants, 629 killed, 115 alive, 43 not run. Of the 115, most are debug lines of a committed setting; those of 5585-5662 belong to the
+  recommended keys, whose tests came after and are not measured yet.
+- 296-361 and 3289-3444: screened (below), survivors handled, a last pass is left.
+
+**Under way**
+
+- 3743-4219 (`M.set_enabled`): screened up to line 3924, survivors handled one by one.
+
+**For a successor**
+
+- The lane takes 10 to 30 s a mutant here, for a survivor meets every case. A screening of one process runs only the cases that reach the line:
+  `a1.go.sh <name> <from-to[,..]> <earlier tsv or -> <test file names>` writes `a1q/<name>.tsv`.
+  It is no verdict of the lane: only the lane's numbers count. It needs `node a1_mutants.cjs a1_mutants.lua` again
+  after any edit of init.lua.
+- The commit hook regenerates the two test counts of apps/site; the working copy keeps the measured ones, so they always show as modified: never add them.
+- Suspected defect: a1.bugs.md.
+- Equivalents found are in a1.equivalents.json.
 
 ### Regeneration and layout changes: `init.lua` 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901
 
-No status written yet; see the commits.
+**Agent 2: regeneration and layout changes (init.lua 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901)**
+
+Tests: packages/features/keyboard/tests/macos/unit/engine/regeneration/ (10 files), fixture
+apps/ergoptia/src/macos/tests/support/keyboard/regeneration_fixture.lua.
+
+- Measured with a quick harness that takes the mutants of the tool's own lister, new tests only, before the last additions:
+  362-431 and 494-643: 153 of 184 killed. The survivors of 402-427, 495-541 have since received tests, not measured again.
+- Under way: 1180-1540, 2846-3191, 6340-6901, first measure running; survivors to close or prove equivalent.
+- Equivalents: not written yet.
 
 ### Lease and guardian recovery: `init.lua` 432-493, 644-1179, 1541-2845
 
-No status written yet; see the commits.
+**Agent 3: lease and guardian recovery (engine/init.lua 432-493, 644-1179, 1541-2845)**
+
+**Done (tests written and green, committed)**
+
+- `guardian_recovery/test_lease_input_release.lua`, `test_lease_input_mount.lua`: stop_lease_bound_inputs, rollback, start_lease_bound_inputs.
+- `test_lease_activation_refusals.lua`, `test_lease_activation_intents.lua`: activate_lease_generation, start_or_join_lease_activation, input-start fence.
+- `test_recovery_attempts.lua`, `test_recovery_series.lua`: run_lease_recovery_attempt, schedule, begin, on_lease_phase, timer cleanup.
+- `test_guardian_questions.lua`, `test_guardian_wait_callers.lua`, `test_recovery_layout_barrier.lua`: probe, poll, waiters, layout deferral.
+
+**Measured**
+
+- 432-493 and 644-850 with the first version of the two input files only: 263/320 killed, 57 alive. Most of the 57 are aimed at by later files;
+  not measured again since. Nothing else is measured.
+
+**A successor must know**
+
+- Two bugs in a3.bugs.md (a layout change during the guardian poll stops recovery for good). No test pins that behavior.
+- Fixtures: tests/support/keyboard/lease_inputs_probe.lua (inputs, fence, faults), recovery_probe.lua (timers, guardian questions, faults).
+- Equivalent candidates: 447 `-1` -> `-2` (the gesture backlog never holds two), 455 `_state` (never nil there), `already-started` and `inputs-ready`
+  (reasons read only on refusal), layout_guard raising (the guard calls nothing that can raise).
 
 ### Lifecycle: `init.lua` 1-295, 3192-3288, 3445-3675, 6902-7880
 
@@ -70,7 +122,34 @@ Support: tests/support/keyboard/settings_edit_fixture.lua (recorded save, files,
 
 ### Every other file of the lot
 
-No status written yet; see the commits.
+**Agent 6: layers and small modules (every file of the lot but init.lua)**
+
+Done, committed (a18ef37c31..9fd0cc0fba, branch lot-a6). Nothing under way, nothing left alive.
+
+Last run over the eleven files together, short test list (own files and nine existing ones), 2,029 of 2,029 judged:
+1,983 killed, 46 listed equivalent, 0 alive, 0 not run. 223 of the verdicts were kept from earlier runs.
+
+| File                              | Killed | Equivalent |
+| --------------------------------- | -----: | ---------: |
+| layers/nav_layer.lua              |    986 |         34 |
+| layers/script_chord_rules.lua     |    248 |          4 |
+| layers/scope_layer.lua            |    190 |          3 |
+| layers/nav_layer_save.lua         |    149 |          0 |
+| composed_text.lua                 |    144 |          4 |
+| capsword_auto_off.lua             |     95 |          0 |
+| layers/script_chord_catalogue.lua |     59 |          0 |
+| capsword_reports.lua              |     44 |          0 |
+| network_download.lua              |     30 |          1 |
+| capsword_output.lua               |     25 |          0 |
+| keys/capslock_chord_evidence.lua  |     13 |          0 |
+
+Left to the coordinator: copy a6.equivalents.json (46 entries) into the lot's configuration, then the full list with
+--check-equivalents (not run here: the listed equivalents were left out of the last run, all 46 having survived an earlier one).
+Suspected bug: a6.bugs.md (one, low priority).
+
+For a successor: tests/support/keyboard/recorded_module.lua loads a module against doubles and a recorded logger;
+nav_layer_world.lua scripts the files and the loader of nav_layer.lua before it loads, so a malformed
+layer can be stated; scope_layer_fixture.lua is a disk in memory under the real writer.
 
 ### How it was measured
 
