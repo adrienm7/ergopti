@@ -204,7 +204,8 @@ function makeWorld(options = {}) {
 	const stubs = {
 		child_process: childProcess,
 		os: { ...os, homedir: () => (options.homeIsScratch ? scratch : home), tmpdir: () => scratch },
-		'./windows-live-checks-session.cjs': live
+		'./windows-live-checks-session.cjs': live,
+		...options.stubs
 	};
 	const globals = { Date: { now: () => world.clock.t } };
 	const use = (suffix) => {
