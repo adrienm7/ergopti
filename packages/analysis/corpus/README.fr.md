@@ -8,7 +8,7 @@ Le corpus que compte l’analyse des dispositions : des textes, des listes de fr
 
 ## Rôle
 
-<!-- translates: f0c099851c68 -->
+<!-- translates: b69c6604d438 -->
 
 Toute analyse de disposition compte les données de ce corpus. Le Comparateur, le Studio et
 l’Optimiseur du Lab y puisent, tout comme les bancs d’essai du site et le Lab de l’application.

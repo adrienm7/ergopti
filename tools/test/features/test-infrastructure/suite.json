@@ -1796,6 +1796,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-false-green-child-scripts.cjs"],
 			"repro": "npm run test:false-green-child-scripts"
+		},
+		{
+			"id": "driver-tests",
+			"ordinal": 1132,
+			"name": "a driver test kept beside its module has one name for the runners and one tracked place, each found from the other",
+			"cmd": "node",
+			"args": ["tools/test/test-driver-tests.cjs"],
+			"repro": "npm run test:driver-tests"
 		}
 	]
 }

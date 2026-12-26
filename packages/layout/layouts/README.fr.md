@@ -21,7 +21,7 @@ paquet. Les `sources/` du bépo le décrivent dans le format propre à Ergopti, 
 
 ## Rôle
 
-<!-- translates: 6f19cc842da3 -->
+<!-- translates: 89466e8c6889 -->
 
 Ce paquet contient les données des dispositions et leur adaptateur web. Les applications Windows, macOS et
 Linux téléchargent leur catalogue de dispositions depuis `catalog/common/`, et le site sert les exports KLA de

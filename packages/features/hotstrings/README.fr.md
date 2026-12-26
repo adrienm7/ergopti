@@ -96,7 +96,7 @@ désignent des fichiers `.ts`.
 
 ## Données
 
-<!-- translates: 6c11bfa2606f -->
+<!-- translates: a6e0fe46e8fb -->
 
 `_generated/engine/` contient deux tables générées à partir du catalogue
 (`catalogue/personal_files.lua` et `personal_info/defaults.lua`), qui ne se modifient jamais à la

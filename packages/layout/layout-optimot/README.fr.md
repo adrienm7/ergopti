@@ -26,7 +26,7 @@ cautionne pas Ergopti.
 
 ## Données
 
-<!-- translates: 2b55a9526df9 -->
+<!-- translates: e996d07bae13 -->
 
 Aucune ici. Le fichier, sa `LICENSE` et sa `NOTICE` appartiennent au registre des dispositions, dans le dossier
 `catalog/common/optimot` de `@ergopti/layouts`. Leur liste est dans `publishConfig.include`, et

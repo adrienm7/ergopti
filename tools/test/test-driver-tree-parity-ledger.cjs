@@ -64,9 +64,13 @@ try {
 	fs.copyFileSync(path.join(ROOT, GATE), path.join(fixture, GATE));
 	// The gate finds the driver trees through the path helper and its manifest.
 	for (const file of [
-		...['paths', 'repo-paths', 'git-paths', 'driver-files', 'driver-tests'].map((name) =>
-			repoPaths.rel('tools.lib', `${name}.cjs`)
-		),
+		...[
+			'paths',
+			'repo-paths',
+			'host/git-paths',
+			'drivers/driver-files',
+			'drivers/driver-tests'
+		].map((name) => repoPaths.rel('tools.lib', `${name}.cjs`)),
 		repoPaths.MANIFEST_REL
 	]) {
 		fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });

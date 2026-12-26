@@ -8,7 +8,7 @@ CapsWord, une couche de navigation et une touche de répétition pour le navigat
 
 ## Rôle
 
-<!-- translates: 01463b8bc081 -->
+<!-- translates: edce048612a1 -->
 
 L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui
 fournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui
