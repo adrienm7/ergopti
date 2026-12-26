@@ -905,6 +905,629 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "tried a dotted and a legacy personal section: the writer writes the same bytes"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/word_reset.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "used only for an absent file; the codec ignores the keyless line and returns the same empty table, so the resolved settings are identical"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/word_reset.lua",
+			"source": "if not typed.ok then return nil end",
+			"original": "not typed.ok",
+			"replacement": "false",
+			"reason": "a refused parse_entry result carries no value field, so returning typed.value is still nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/word_reset.lua",
+			"source": "if type(app_id) ~= \"string\" or app_id == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty id still yields a nil match, and no browser is named mutated; app_key only feeds the BROWSER_APPS lookup"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/word_reset.lua",
+			"source": "if ai_effect then engine:navigated() end",
+			"original": "ai_effect",
+			"replacement": "true",
+			"reason": "the kept branch needs an owner and Backspace never has one, so ai_effect is always truthy there"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "return _tiers",
+			"original": "_tiers",
+			"replacement": "nil",
+			"reason": "only reached when the tiers file is unusable, where _tiers is the default table and Priority treats nil tiers as that same table"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or effective == canonical or #trigger < #canonical",
+			"original": "or",
+			"replacement": "and",
+			"reason": "(the or before #trigger < #canonical) with effective == canonical the substitution rebuilds the same trigger, and a shorter trigger never matches the suffix compare"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "local mapping = section and section[record.index]",
+			"original": "mapping",
+			"replacement": "true",
+			"reason": "assigning nil past the end of the array is a no-op"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "local function same_file_exact(left, right)",
+			"original": "_same_file_exact_acquiring or next(_same_file_exact_owners) ~= nil",
+			"replacement": "false",
+			"reason": "unreachable: same_file_exact is only called right after exact_ready-guarded reads, with no callback in between"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "local function same_file_exact(left, right)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "same unreachable guard"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "local function same_file_exact(left, right)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "same unreachable guard"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "local owner = Identity.new(native)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only read through next(), which sees a key stored with false as well"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "pcall(owner.cancel, owner)",
+			"original": "observed = false",
+			"replacement": "do end",
+			"reason": "an unassigned local is nil, falsy like false"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "function M.same_file(left, right)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the plain-find flag: the NUL needle holds no pattern magic"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if type(left) ~= \"string\" or left == \"\" or left:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the plain-find flag: the NUL needle holds no pattern magic"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "local device, inode = attrs.dev, attrs.ino",
+			"original": "not exact_ready()",
+			"replacement": "false",
+			"reason": "the only later steps are type checks and formatting; the next identity() or the final exact_ready() refuses the same call with no further stat"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if type(device) ~= \"number\" or type(inode) ~= \"number\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "(between the two NaN checks) NaN fails the later % 1 ~= 0 check anyway"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or device ~= device or inode ~= inode or device < 0 or inode == 0",
+			"original": "or",
+			"replacement": "and",
+			"reason": "(between the two +/-infinity checks, either one) infinity % 1 is NaN, so the integer check refuses it anyway"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or device ~= device or inode ~= inode or device < 0 or inode == 0",
+			"original": "-",
+			"replacement": "(removed)",
+			"reason": "-infinity % 1 is NaN, so the integer check refuses it anyway"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or device % 1 ~= 0 or inode % 1 ~= 0 then return nil end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "inode 0 was already refused above, and inodes here are integers"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or device % 1 ~= 0 or inode % 1 ~= 0 then return nil end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "inode 0 and fractions were already refused above"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if device > SAME_FILE_SAFE_INTEGER or inode < 0 or inode > SAME_FILE_SAFE_INTEGER then",
+			"original": "\"exact-native-observation-required\"",
+			"replacement": "\"\"",
+			"reason": "the reason is only compared with nil, and an empty string is not nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if current then",
+			"original": "current",
+			"replacement": "true",
+			"reason": "appending a nil block is a no-op and clearing nil keeps nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "current.ev_mask = tonumber(ev_hex, 16) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an %x+ capture always converts, so the or-fallback never runs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "current.key_mask_32 = (tonumber(last, 16) or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a %x+ word always converts, so the or-fallback never runs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "+ ((tonumber(previous, 16) or 0) % 65536) * 2 ^ 32",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a %x+ word always converts, so the or-fallback never runs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "return false, path .. \" is not listed in \" .. PROC_INPUT_DEVICES",
+			"original": "false, path .. \" is not listed in \" .. PROC_INPUT_DEVICES",
+			"replacement": "nil",
+			"reason": "unreachable: is_key_device already found the handler in the same snapshot"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "return false, path .. \" is not listed in \" .. PROC_INPUT_DEVICES",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: is_key_device already found the handler in the same snapshot"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "return false, path .. \" is not listed in \" .. PROC_INPUT_DEVICES",
+			"original": "\" is not listed in \"",
+			"replacement": "\"\"",
+			"reason": "unreachable: is_key_device already found the handler in the same snapshot"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if not declared and not tostring(detail):find(\"redefin\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the plain-find flag: \"redefin\" holds no pattern magic"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if not bound then return nil end",
+			"original": "not bound",
+			"replacement": "false",
+			"reason": "after a failed binding open_port is the error string, so pcall fails and the probe still answers nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if not opened or fd == nil or fd < 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "(not opened/fd == nil) the error string then fails the comparison inside the caller pcall: same refusal, no libc call either way"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if not called or not closed or acknowledged ~= 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "(not called/not closed) a failed query returns the error string, which the caller never equates with true"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
+			"original": "-",
+			"replacement": "(removed)",
+			"reason": "a path ending /input/input<digits> can never compare equal to \"/\" at that position"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "(sub(-n) == \"/\") the matched path ends in digits"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "(find \"//\" start) the path starts with /devices/, so no // at position 1"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "the matched path has no empty suffix"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the plain-find flag: \"//\" holds no pattern magic"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "return dev.sysfs == \"/devices/virtual\" or DeviceNames.is_virtual_sysfs(dev.sysfs)",
+			"original": "\"/devices/virtual\"",
+			"replacement": "\"\"",
+			"reason": "a qualified path ends /input/input<digits>, so it equals neither string"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if path then",
+			"original": "path",
+			"replacement": "true",
+			"reason": "appending a nil path is a no-op and the name lookup has no effect"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\") then",
+			"original": "lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\")",
+			"replacement": "true",
+			"reason": "named and fallback pointers are merged and then sorted together, so the classification never changes the result (dead code)"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\") then",
+			"original": "lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\")",
+			"replacement": "false",
+			"reason": "named and fallback pointers are merged and then sorted together, so the classification never changes the result (dead code)"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\") then",
+			"original": "\"mouse\"",
+			"replacement": "\"\"",
+			"reason": "named and fallback pointers are merged and then sorted together, so the classification never changes the result (dead code)"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\") then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "named and fallback pointers are merged and then sorted together, so the classification never changes the result (dead code)"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\") then",
+			"original": "\"touchpad\"",
+			"replacement": "\"\"",
+			"reason": "named and fallback pointers are merged and then sorted together, so the classification never changes the result (dead code)"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "if lower:find(\"mouse\") or lower:find(\"touchpad\") or lower:find(\"trackpoint\") then",
+			"original": "\"trackpoint\"",
+			"replacement": "\"\"",
+			"reason": "named and fallback pointers are merged and then sorted together, so the classification never changes the result (dead code)"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/preview_settings.lua",
+			"source": "if _by_name then return _by_name end",
+			"original": "_by_name",
+			"replacement": "false",
+			"reason": "rebuilding the same index on each call answers the same toggles"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/preview_settings.lua",
+			"source": "on_change = nil",
+			"original": "on_change = nil",
+			"replacement": "do end",
+			"reason": "set() only calls a stored listener whose type is function"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"\n\t\t\t\tand PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true)",
+			"replacement": "true",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"\n\t\t\t\tand PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true)",
+			"replacement": "false",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "\"hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
+			"original": "\"modules\"",
+			"replacement": "\"\"",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "row.literal_key = true",
+			"replacement": "do end",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "and PersonalFiles.components(parts[3]) and row.key:find(\".\", 1, true) then row.literal_key = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only sets row.literal_key, which the writer already forces true for every LeafRows.prepare row (source_shape ~= nil)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if source.status == \"absent\" and not Shell.run(SystemCommands.path(\"mkdir\") .. \" -p \" .. Shell.quote(directory) .. \" 2>/dev/null\") then",
+			"original": "\" 2>/dev/null\"",
+			"replacement": "\"\"",
+			"reason": "Only the stderr noise of a failing mkdir differs; the shell result and every file are the same."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not require(\"hotstrings.engine.catalogue.personal_metadata\").exact_rows_available(source.content or \"\", personal_rows) then",
+			"original": "not require(\"hotstrings.engine.catalogue.personal_metadata\").exact_rows_available(source.content or \"\", personal_rows)",
+			"replacement": "false",
+			"reason": "Repeats the check made above on the same bytes and rows, so it can never refuse when the first one passed."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "return false, \"ambiguous-personal-preference-owner\"",
+			"original": "false, \"ambiguous-personal-preference-owner\"",
+			"replacement": "nil",
+			"reason": "Repeats the check made above on the same bytes and rows, so it can never refuse when the first one passed."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "return false, \"ambiguous-personal-preference-owner\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Repeats the check made above on the same bytes and rows, so it can never refuse when the first one passed."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "return false, \"ambiguous-personal-preference-owner\"",
+			"original": "\"ambiguous-personal-preference-owner\"",
+			"replacement": "\"\"",
+			"reason": "Repeats the check made above on the same bytes and rows, so it can never refuse when the first one passed."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_toml_paths, _personal_sources, _personal_adoptions = snapshot.paths, snapshot.sources, snapshot.adoptions",
+			"original": "_toml_paths, _personal_sources, _personal_adoptions = snapshot.paths, snapshot.sources, snapshot.adoptions",
+			"replacement": "do end",
+			"reason": "This branch runs only when nothing was published, so these locals still hold the snapshot values."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_mappings, _live_mappings, _categories = snapshot.mappings, snapshot.live, snapshot.categories",
+			"original": "_mappings, _live_mappings, _categories = snapshot.mappings, snapshot.live, snapshot.categories",
+			"replacement": "do end",
+			"reason": "This branch runs only when nothing was published, so these locals still hold the snapshot values."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_overrides, _override_source, _resolve_cache = snapshot.overrides, snapshot.override_source, {}",
+			"original": "_overrides, _override_source, _resolve_cache = snapshot.overrides, snapshot.override_source, {}",
+			"replacement": "do end",
+			"reason": "This branch runs only when nothing was published, so these locals still hold the snapshot values."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not resolved or not fresh or #fresh ~= #inventory then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A differing count, a new owner or a missing owner is also refused by the loop and next(expected) below; fresh is never nil with a live binding."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not resolved or not fresh or #fresh ~= #inventory then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A differing count, a new owner or a missing owner is also refused by the loop and next(expected) below; fresh is never nil with a live binding."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "or previous.exclusive ~= source.exclusive or previous.legacy_name ~= source.legacy_name then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "admitted and exclusive are always set together by plan_adoption and stage, so they never differ one without the other."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if loaded ~= true or _config_dir ~= root or _engine ~= engine",
+			"original": "or",
+			"replacement": "and",
+			"reason": "root and engine change only in init(), which refuses while this edit holds the lease."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "if not selected or selected.admitted ~= true or PersonalAdoption.current(_personal_adoptions, selected) ~= true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A nil selection raises inside the pcall (same refusal), and an unadmitted record never passes current()."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "runtime.runtime_restored, runtime.release_only = true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "With source_published and override_published unset, both retry routes go straight to the same release."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "runtime.runtime_restored, runtime.release_only = true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "With source_published and override_published unset, both retry routes go straight to the same release."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_scope_owner_epoch = _scope_owner_epoch + 1",
+			"original": "_scope_owner_epoch = _scope_owner_epoch + 1",
+			"replacement": "do end",
+			"reason": "The epoch is only compared for equality, and release still changes it after any owner reacquires."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_scope_owner_epoch = _scope_owner_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The epoch is only compared for equality, and release still changes it after any owner reacquires."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_scope_owner_epoch = _scope_owner_epoch + 1",
+			"original": "_scope_owner_epoch = _scope_owner_epoch + 1",
+			"replacement": "do end",
+			"reason": "The epoch is only compared for equality, and release still changes it after any owner reacquires."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_scope_owner_epoch = _scope_owner_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The epoch is only compared for equality, and release still changes it after any owner reacquires."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_scope_inverse_sources = nil",
+			"original": "_scope_inverse_sources = nil",
+			"replacement": "do end",
+			"reason": "Inverse sources are read only under a lease, and acquire() and init() overwrite them first."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
+			"source": "_override_source = previous_source",
+			"original": "_override_source = previous_source",
+			"replacement": "do end",
+			"reason": "apply_configuration assigns _override_source only after a committed load, so it still holds the previous value here."
 		}
 	]
 }
