@@ -12,6 +12,7 @@ local Reader = require("core.text.engine.toml_codec.reader")
 local Codec = require("core.text.engine.toml_codec")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Scanner = require("core.text.engine.toml_codec.record_scanner")
+local TextUtils = require("core.text.engine.utils_core")
 
 local function finite(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -25,7 +26,7 @@ end
 local function take_name(content, section)
 	local rest, name, inside = {}, nil, false
 	for line, eol in content:gmatch("([^\r\n]*)(\r?\n?)") do
-		local trimmed = line:match("^%s*(.-)%s*$")
+		local trimmed = TextUtils.trim(line)
 		if trimmed:sub(1, 1) == "[" then inside = trimmed:match("^%[_meta%.sections%]%s*$") ~= nil
 			or trimmed:match("^%[_meta%.sections%]%s*#") ~= nil end
 		local key, value = line:match('^%s*"([^"]*)"%s*=%s*(.*)$')
@@ -47,7 +48,7 @@ local function describe(content, section, name)
 	local wanted = KeyPath.render({ "_meta", "sections", section })
 	local lines, header, inside, described = {}, nil, false, false
 	for line, eol in content:gmatch("([^\r\n]*)(\r?\n?)") do
-		local trimmed = line:match("^%s*(.-)%s*$")
+		local trimmed = TextUtils.trim(line)
 		if trimmed:sub(1, 1) == "[" then
 			local parsed = KeyPath.header(trimmed:match("^(.-%])%s*#") or trimmed, true)
 			inside = parsed.segments ~= nil and not parsed.array and KeyPath.render(parsed.segments) == wanted
