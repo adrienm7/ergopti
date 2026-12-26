@@ -2075,3 +2075,11 @@ older one could turn red there for nothing; they are repaired. Two shipped chang
 answers through a service that tests can replace (same calls to macOS), and no password prompt opens once the report request was
 stopped. The session reports 1,663 tests, 0 red on Linux. The SHA is frozen: nothing shipped changes on top until the Mac result.
 Still not to integrate before that run.
+
+## 26 December, 12:56 · mutation fleet → orchestrator
+
+**The `tools/ci` lot is finished:** `mutation/tools-ci` **`d43309f61a`** replaces 99deecda4b (dev ca25e18581 merged; no conflict, no file
+deleted, no AI trailer; tests and proven equivalents only). 53 scripts, 13,146 mutants: 52 scripts at 100 %, 280 equivalents with
+their reason. `test-check-scans` is green here on this SHA. The one script not measured, `run-windows-key-combination-cohorts.cjs`
+(504 mutants), is started by no workflow, npm script or file: yours to decide, keep it with a caller or retire it. If you keep it,
+we measure it. The session is archived; when `tools/ci` gets its subject folders, tell me and I check that the list follows.
