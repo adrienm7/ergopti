@@ -1896,10 +1896,38 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "&& Entry.Get(\"type\", \"\") == \"string\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
 			"source": "Node := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The number stands for a missing section and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if (Entry is Map) && Entry.Get(\"type\", \"\") == \"boolean\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if (Entry is Map) && SubStr(Path, 1, 10) == \"shortcuts.\" && Entry.Get(\"family\", \"\") == \"feature\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if Prefix == \"shortcuts.personal\" && (Value is Integer) && (Value == 0 || Value == 1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The branch writes « false », which is the number 0 the value already is."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
@@ -1960,6 +1988,13 @@
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/successor.ahk",
 			"source": "ProcessId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Run writes its output variable itself, or raises before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/successor.ahk",
+			"source": "ProcessId := 0",
 			"original": "ProcessId := 0",
 			"replacement": "",
 			"reason": "Run writes its output variable itself, or raises before anything reads it."
@@ -1972,11 +2007,39 @@
 			"reason": "Calling what cannot be called raises, and the catch gives the same refusal."
 		},
 		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "if HasMethod(FailureFn, \"Call\")",
+			"original": "HasMethod(FailureFn, \"Call\")",
+			"replacement": "(true)",
+			"reason": "The next line runs in a try, which hides that a missing callback cannot be called."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"compensation_ok\", false, \"resume_exit\", 0, \"resume_armed\", false,",
+			"original": "\"compensation_ok\"",
+			"replacement": "\"\"",
+			"reason": "Each of the two is written before the only line that reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"compensation_ok\", false, \"resume_exit\", 0, \"resume_armed\", false,",
+			"original": "\"resume_exit\"",
+			"replacement": "\"\"",
+			"reason": "Each of the two is written before the only line that reads it."
+		},
+		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
 			"source": "\"port\", 0, \"successor\", 0, \"launch_tick\", 0,",
 			"original": "\"port\"",
 			"replacement": "\"\"",
 			"reason": "A record is claimed, stopped or closed only once it is launched, and the launch gives it its port first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"retry_started\", 0, \"retry_deferred\", false, \"retry_armed\", false)",
+			"original": "\"retry_started\"",
+			"replacement": "\"\"",
+			"reason": "The time is read once a retry was put off, and that step writes it first."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
@@ -2049,6 +2112,13 @@
 			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return true » of the file, spelled the same, is killed."
 		},
 		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "} else if (State != \"committed\")",
+			"original": "(State != \"committed\")",
+			"replacement": "(false)",
+			"reason": "The next section asks the same question again before it changes anything, and refuses with the same answer."
+		},
+		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
 			"source": "Value := Facts.Get(Name, \"\")",
 			"original": "\"\"",
@@ -2082,6 +2152,13 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Info := Owner.Get(\"ProcessInfo\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only « is Buffer » is asked of it: neither number is one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
@@ -3072,6 +3149,20 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SeenMembers.CaseSense := \"On\"",
+			"original": "SeenMembers.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SeenMembers[MemberRoot] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "Seen[Current] := true",
 			"original": "true",
 			"replacement": "false",
@@ -3132,6 +3223,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "_TOML_DocumentToken(RecordText, &InlinePosition, Chr(0), , , , true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The character only says where to stop, and a document that was read holds neither of the two: both are control characters."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -3345,6 +3443,20 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The next try writes it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"reason": "The next try writes it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
 			"source": "PendingEscaped := false",
 			"original": "PendingEscaped := false",
 			"replacement": "",
@@ -3405,6 +3517,13 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "AutoHotkey writes « true » as the number 1: both comparisons are the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "try FSEnsureDirectoryStrict(SubStr(FilePath, 1, InStr(FilePath, \"\\\", , -1) - 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path of the file never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, are killed."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
