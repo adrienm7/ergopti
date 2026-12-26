@@ -154,11 +154,14 @@ do
 		local launcher_ok, launcher_app = pcall(function()
 			return require("platform.focus.running_application").by_bundle_id(InstanceAdmission.LAUNCHER_BUNDLE_ID)
 		end)
+		-- A lookup that answered « not running » is not an unanswered one
+		local launcher_running = "unknown"
+		if launcher_ok then launcher_running = launcher_app ~= nil end
 		local identity = InstanceAdmission.describe({
 			pid = process_info.processID,
 			bundle_id = process_info.bundleID,
 			bundle_path = process_info.bundlePath,
-			launcher_running = launcher_ok and launcher_app ~= nil or "unknown",
+			launcher_running = launcher_running,
 		})
 		local timers_ok, timers_err = pcall(function() require("core.events.timer_scheduler").cancelAll() end)
 		if not timers_ok then
