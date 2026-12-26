@@ -2164,7 +2164,8 @@ var LayoutEditorPage = (function () {
 		 * does on every layer, or its shortcut overrides in the shortcut view.
 		 */
 		function keyAccessibleName(key, shown, where, shortcutText) {
-			const named = key.character || keyName(key.code) === key.code ? '' : keyName(key.code);
+			// The name of Tab or F1 is its code: still said, as the cap shows only a sign.
+			const named = key.character ? '' : keyName(key.code);
 			const parts = [named && !shown.includes(named) ? named : '', where]
 				.filter(Boolean)
 				.join(', ');
