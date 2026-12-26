@@ -147,7 +147,9 @@ helpers.describe("capture: a user program", function()
 			helpers.assert_eq(admitted(), true)
 		end)
 	end)
+end)
 
+helpers.describe("capture: a program a key pair or a stale value holds", function()
 	helpers.it("needs the key pair's guard, for its tap and for its chord", function()
 		capturing("[shortcuts.key_combination_taps]\nk = \"enter\"\n[mod_combos.config.k]\ncombo = \"run_program\"\n",
 			function(world, env)
@@ -231,7 +233,9 @@ helpers.describe("capture: a window switch", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("capture: a window switch from a tap-hold or a key pair", function()
 	helpers.it("admits a tap-hold switch under the tap-hold's own guard", function()
 		capturing("", function(world, env)
 			env.bound.lshift = "alt_tab_monitor"
