@@ -7,7 +7,8 @@
  * Builds the app with a throwaway key, then runs its suites over the very classes
  * and resources of that build: EngineCheck (the hotstrings against the web engine,
  * every layout on every board) and every *Test.java (the keyboard under Robolectric,
- * without a phone). JaCoCo measures them all.
+ * without a phone). JaCoCo measures them all, and the lint of Android
+ * (lint-app.cjs) reads the sources first.
  *
  * FEATURES & RATIONALE:
  * 1. Coverage only rises: tests/coverage.json holds the least share of lines and
@@ -36,6 +37,7 @@ const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
+const { lint } = require('./lint-app.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const CLASSES = path.join(OUT, 'classes');
@@ -318,6 +320,7 @@ async function main() {
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
 	buildWatched();
+	lint();
 	const needed = libraries.files('test').map(asJar);
 	fs.rmSync(TESTS, { recursive: true, force: true });
 	fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
