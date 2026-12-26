@@ -1186,7 +1186,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 	-- spellings included; a reset replaces what macOS owns there too.
 	if not overwrite_corrupt then overlay_config(document, config_part, config_shapes) end
 	document_shapes = merged_shapes(document_shapes, config_shapes)
-	local config_rows
+	local config_rows, config_inverse_rows
 	local candidate_refusal = nil
 	local ok, payload = pcall(function()
 		local function table_at(parent, key)
@@ -1364,6 +1364,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			if next(mod_combos) == nil then document.mod_combos = nil end
 		end
 		config_rows = TapHoldFile.config_rows(config_part, document, document_shapes)
+		config_inverse_rows = TapHoldFile.config_rows(document, config_part, document_shapes)
 		-- Only an ordinary valid-source read owns the parsed identities. Explicit
 		-- resets, absent files and backed corrupt repair start a new shared file.
 		if reset_base then return TapHoldFile.encode_reset(reset_base.document, reset_base.shapes, document) end
@@ -1390,7 +1391,15 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 		local called, published, publish_detail, config_cleanup = pcall(writer().publish_if_unchanged,
 			config_source.path, config_candidate, FileSystem, prepared_source or config_expected)
 		companion = { path = config_source.path, source = config_expected, candidate = config_candidate,
-			verify_absence = true }
+			verify_absence = true, inverse_rows = config_inverse_rows }
+		-- The preferences compare their next save with the bytes they last saw.
+		companion.on_restored = function(previous, restored)
+			local Preferences = require("settings.engine.preferences.preferences")
+			if Preferences.source_snapshot(config_source.path) ~= nil
+				and Preferences.replace_source(config_source.path, previous, restored) ~= true then
+				Logger.warn(LOG, "The preferences did not adopt the restored '%s'.", config_source.path)
+			end
+		end
 		if type(config_cleanup) == "function" then companion.publication_cleanup = config_cleanup end
 		if not called or published ~= true then
 			Logger.error(LOG, "Cannot publish the tap-hold rows to '%s' — settings NOT saved.", config_source.path)
