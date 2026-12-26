@@ -54,6 +54,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_offer_bookkeeping",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_pacing",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_predict",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_quiescence",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_quiet_snapshot",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_quiet_successes",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_reentrant_admission",
