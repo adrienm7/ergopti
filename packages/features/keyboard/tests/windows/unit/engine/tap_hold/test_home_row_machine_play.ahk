@@ -87,24 +87,32 @@ _THHR_PlayEvent(Machine, Host, Text) {
 	}
 }
 
-; Plays Steps into Machine; a step without its second bar says nothing of the reason.
+; Plays Steps into Machine and answers every step that did not go as written, "" for
+; none; a step without its second bar says nothing of the reason.
 _THHR_PlaySteps(Machine, Host, Steps, Title) {
+	Wrong := ""
 	for Step in Steps {
 		Parts := StrSplit(Step, "|", " ")
 		Host.Out := "", Host.Why := ""
 		_THHR_PlayEvent(Machine, Host, Parts[1])
-		AssertEqual(Parts.Length > 1 ? Parts[2] : "", Host.Out, Title . ", " . Parts[1])
-		if (Parts.Length > 2)
-			AssertEqual(Parts[3], Host.Why, Title . ", " . Parts[1] . ": why")
+		Wanted := Parts.Length > 1 ? Parts[2] : ""
+		if (Host.Out !== Wanted)
+			Wrong .= Format("{1}, {2}: '{3}' left, not '{4}'`n", Title, Parts[1], Host.Out, Wanted)
+		if (Parts.Length > 2 && Host.Why !== Parts[3])
+			Wrong .= Format("{1}, {2}: told '{3}', not '{4}'`n", Title, Parts[1], Host.Why, Parts[3])
 	}
+	return Wrong
 }
 
-; Each row: what it shows, the settings it changes, the steps.
+; Plays rows of [what it shows, the settings it changes, the steps], each on a machine
+; of its own, and answers every step that did not go as written.
 _THHR_PlayAll(Rows) {
+	Wrong := ""
 	for Row in Rows {
 		Host := _THHR_PlayHost()
-		_THHR_PlaySteps(HomeRowMachine(_THHR_PlaySettings(Row[2]*), Host), Host, Row[3], Row[1])
+		Wrong .= _THHR_PlaySteps(HomeRowMachine(_THHR_PlaySettings(Row[2]*), Host), Host, Row[3], Row[1])
 	}
+	return Wrong
 }
 
 
@@ -118,7 +126,7 @@ _THHR_PlayAll(Rows) {
 ; =====================================
 
 _THHR_LettersAtOnce() {
-	_THHR_PlayAll([
+	AssertEqual("", _THHR_PlayAll([
 		["the flow of typing", [], ["down U 0 | (U)", "down F 80 | F | F letter typing 0", "down R 120 | (R)", "up R 150 | (-R)",
 			"repeat F 600 | (=F)", "up F 700 | -F", "up U 710 | (-U)"]],
 		["a tapped letter is typing too", [], ["down F 0", "up F 40 | F -F | F letter released_first 40",
@@ -129,12 +137,12 @@ _THHR_LettersAtOnce() {
 		["an armed one-shot", [], ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?", "layer off 30",
 			"down J 900 | +ctrl J | J letter one_shot 0"]],
 		["the home row modifiers off", ["tap_hold", false], ["down F 0 | F | ", "up F 30 | -F"]],
-	])
+	]))
 }
 Test("home row machine: a letter that need not wait goes out at once (home-row-at-once)", _THHR_LettersAtOnce)
 
 _THHR_LettersThatWait() {
-	_THHR_PlayAll([
+	AssertEqual("", _THHR_PlayAll([
 		["an arrow is no typing", [], ["down Left 0 | (Left)", "up Left 20 | (-Left)", "down F 50 | | ", "up F 90 | F -F"]],
 		["nor a rolled arrow", [], ["down F 0", "down Left 20", "up F 40 | F Left -F", "down D 155 | | ", "up D 190 | D -D"]],
 		["nor a letter on a layer", [], ["layer on 0", "down U 10 | (U)", "layer off 20", "down F 50 | | "]],
@@ -152,12 +160,12 @@ _THHR_LettersThatWait() {
 			"down K 300 | K | K letter shortcut 0"]],
 		["a one-shot still held is no hold of the other hand", [], ["layer on 0", "down F 10 | +ctrl | F modifier one_shot 0",
 			"layer off 20", "down J 100 | | ", "up J 150 | J -J", "up F 200 | -ctrl", "down U 5000 | (U)"]],
-	])
+	]))
 }
 Test("home row machine: a letter waits when nothing says it is one (home-row-waits)", _THHR_LettersThatWait)
 
 _THHR_WhileItWaits() {
-	_THHR_PlayAll([
+	AssertEqual("", _THHR_PlayAll([
 		["the repeats wait too", [], ["down F 0", "repeat F 100", "repeat U 110", "tick 200 | +ctrl", "repeat F 300",
 			"repeat U 310 | (=U)", "up F 400 | -ctrl? F -F"]],
 		["a second press is a repeat", [], ["down F 0", "tick 200 | +ctrl", "down F 230", "up F 400 | -ctrl? F -F"]],
@@ -169,7 +177,7 @@ _THHR_WhileItWaits() {
 		["the release of a key struck before the start", [], ["up R 0 | (-R)", "down F 1000", "up R 1050",
 			"up F 1100 | F -R -F"]],
 		["the same under a hold", [], ["down F 0", "tick 200 | +ctrl", "up R 300 | (-R)", "up F 900 | -ctrl?"]],
-	])
+	]))
 }
 Test("home row machine: what comes while a letter waits (home-row-waiting)", _THHR_WhileItWaits)
 
@@ -184,7 +192,7 @@ Test("home row machine: what comes while a letter waits (home-row-waiting)", _TH
 ; ===================================
 
 _THHR_LoneModifiers() {
-	_THHR_PlayAll([
+	AssertEqual("", _THHR_PlayAll([
 		["at the last ms it is still a letter", [], ["down F 0", "tick 200 | +ctrl", "up F 500 | -ctrl? F -F",
 			"down D 600 | D | D letter typing 0", "up D 640 | -D", "down F 2000", "up F 2040 | F -F"]],
 		["a ms later it types nothing", [], ["down F 0", "tick 200 | +ctrl", "up F 501 | -ctrl?", "down D 600 | | "]],
@@ -198,19 +206,19 @@ _THHR_LoneModifiers() {
 			"down U 90 | (U)"]],
 		["Escape under a modifier is a shortcut", [], ["down F 0", "tick 200 | +ctrl", "down Esc 300 | Esc", "up Esc 320 | -Esc",
 			"up F 340 | -ctrl"]],
-	])
+	]))
 }
 Test("home row machine: a modifier nothing used was a letter, for a time (home-row-lone)", _THHR_LoneModifiers)
 
 _THHR_TwoHolders() {
-	_THHR_PlayAll([["both index fingers hold Ctrl", ["opposite_hand", false], ["down F 0", "down J 10", "tick 210 | +ctrl",
+	AssertEqual("", _THHR_PlayAll([["both index fingers hold Ctrl", ["opposite_hand", false], ["down F 0", "down J 10", "tick 210 | +ctrl",
 		"down U 250 | U", "up U 260 | -U", "up F 300", "up J 310 | -ctrl",
-		"down F 1000", "tick 1200 | +ctrl", "down U 1250 | U", "up F 1300 | -ctrl", "up U 1320 | (-U)"]]])
+		"down F 1000", "tick 1200 | +ctrl", "down U 1250 | U", "up F 1300 | -ctrl", "up U 1320 | (-U)"]]]))
 }
 Test("home row machine: a modifier two keys hold goes up with the last (home-row-two-holders)", _THHR_TwoHolders)
 
 _THHR_OneShots() {
-	_THHR_PlayAll([
+	AssertEqual("", _THHR_PlayAll([
 		["another key's release leaves the wrapped key its modifier", [], ["down R 0 | (R)", "layer on 5", "down F 100 | +ctrl",
 			"up F 150 | -ctrl?", "layer off 200", "down U 300 | +ctrl U", "up R 320 | -R", "up U 340 | -U -ctrl", "down U 900 | (U)"]],
 		["a second tap cancels its own modifier only", [], ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?",
@@ -218,7 +226,7 @@ _THHR_OneShots() {
 			"layer off 70", "down U 900 | +shift U", "up U 940 | -U -shift"]],
 		["Escape forgets them, and is Escape again", [], ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?", "layer off 30",
 			"down Esc 40", "up Esc 50", "down Esc 60 | (Esc)", "up Esc 70 | (-Esc)", "down U 900 | (U)"]],
-	])
+	]))
 }
 Test("home row machine: a one-shot is for the next key alone (home-row-one-shot)", _THHR_OneShots)
 
@@ -227,12 +235,12 @@ Test("home row machine: a one-shot is for the next key alone (home-row-one-shot)
 _THHR_RefusedModifier() {
 	Host := _THHR_PlayHost()
 	Machine := HomeRowMachine(_THHR_PlaySettings(), Host)
-	_THHR_PlaySteps(Machine, Host, ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?", "down S 30 | +alt", "up S 40 | -alt?",
-		"layer off 50"], "arming")
+	AssertEqual("", _THHR_PlaySteps(Machine, Host, ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?", "down S 30 | +alt", "up S 40 | -alt?",
+		"layer off 50"], "arming"))
 	Host.Refuse := "ctrl"
 	AssertThrows(() => Machine.Event("U", 1, 900), "the host's failure is told")
 	Host.Refuse := ""
-	_THHR_PlaySteps(Machine, Host, ["up U 940 | -U -ctrl", "down U 1000 | (U)"], "after the failure")
+	AssertEqual("", _THHR_PlaySteps(Machine, Host, ["up U 940 | -U -ctrl", "down U 1000 | (U)"], "after the failure"))
 }
 Test("home row machine: a modifier never pressed is never released (home-row-refused-modifier)", _THHR_RefusedModifier)
 
@@ -247,7 +255,7 @@ Test("home row machine: a modifier never pressed is never released (home-row-ref
 ; ===================================
 
 _THHR_Stops() {
-	_THHR_PlayAll([
+	AssertEqual("", _THHR_PlayAll([
 		["the newest modifier goes up first", [], ["down F 0", "down D 20", "tick 220 | +ctrl +shift", "stop 250 | -shift? -ctrl?",
 			"down U 300 | (U)", "up F 310", "up D 320"]],
 		["a used modifier is told used", [], ["down F 0", "tick 200 | +ctrl", "down U 220 | U", "stop 250 | -ctrl"]],
@@ -257,17 +265,17 @@ _THHR_Stops() {
 			"down F 160 | | "]],
 		["what waits is typed, each letter once", [], ["down F 0", "down D 20", "type 50 | F D | F letter stopped 50", "up D 60 | -D",
 			"up F 70 | -F", "down J 1000 | | ", "up J 1040 | J -J"]],
-	])
+	]))
 }
 Test("home row machine: a stop leaves nothing down (home-row-stop)", _THHR_Stops)
 
 ; The lock screen takes the releases of the keys down as it comes.
 _THHR_LostReleases() {
-	_THHR_PlayAll([
+	AssertEqual("", _THHR_PlayAll([
 		["an ordinary key", [], ["down R 0 | (R)", "lost R 500 | -R", "lost R 600", "down R 700 | (R)"]],
 		["only the key that is up", [], ["down F 0", "tick 200 | +ctrl", "down U 300 | U", "lost U 900 | -U", "lost F 950 | -ctrl",
 			"down F 2000", "up F 2040 | F -F"]],
-	])
+	]))
 }
 Test("home row machine: a release that never came is made good (home-row-lost-release)", _THHR_LostReleases)
 
@@ -285,9 +293,9 @@ Test("home row machine: a release that never came is made good (home-row-lost-re
 _THHR_References() {
 	Host := _THHR_PlayHost(), Host.Refs := true
 	Machine := HomeRowMachine(_THHR_PlaySettings(), Host)
-	_THHR_PlaySteps(Machine, Host, ["down F 0", "down LShift 30", "up F 60 | F<at0> LShift<at30> -F<at60>", "up LShift 80 | (-LShift)",
+	AssertEqual("", _THHR_PlaySteps(Machine, Host, ["down F 0", "down LShift 30", "up F 60 | F<at0> LShift<at30> -F<at60>", "up LShift 80 | (-LShift)",
 		"down F 1000", "tick 1200 | +ctrl", "up F 1300 | -ctrl? F<at1000> -F<at1000>",
-		"down R 2000 | (R)", "lost R 2500 | -R<>"], "refs")
+		"down R 2000 | (R)", "lost R 2500 | -R<>"], "refs"))
 	Host.Out := ""
 	Machine.Event("F", 1, 5000), Machine.Event("F", 0, 5040)
 	AssertEqual("F<> -F<>", Host.Out, "an event that names nothing")
