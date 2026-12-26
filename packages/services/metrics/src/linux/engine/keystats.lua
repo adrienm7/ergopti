@@ -1801,7 +1801,7 @@ function M.on_app_focus(app_id, timestamp_ms)
 	if _focused_app_id == app_id then return end
 	-- A locked screen shows no application: remember the one the unlock returns to.
 	if _locked_foreground then
-		if _locked_foreground.app ~= app_id then _locked_foreground = { app = app_id } end
+		_locked_foreground.app = app_id
 		return
 	end
 	close_foreground(app_id, now, clock)
@@ -1831,7 +1831,10 @@ function M.on_screen_lock(locked, timestamp_ms)
 	end
 	local foreground = _locked_foreground
 	_locked_foreground = nil
-	if foreground.title then M.set_window_title(foreground.title_app, foreground.title, timestamp_ms) end
+	-- The title reported last may be that of a window the lock screen replaced.
+	if foreground.title and foreground.title_app == (foreground.app or foreground.title_app) then
+		M.set_window_title(foreground.title_app, foreground.title, timestamp_ms)
+	end
 	if foreground.app then M.on_app_focus(foreground.app, timestamp_ms) end
 end
 

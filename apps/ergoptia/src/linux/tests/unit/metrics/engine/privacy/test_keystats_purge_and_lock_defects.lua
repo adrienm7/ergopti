@@ -58,3 +58,25 @@ helpers.describe("keystats forgets at a purge what it remembered of the typed te
 		helpers.assert_eq(roi_rows(w, "trigger_halflife"), {}, "the purged trigger is written again a month later")
 	end)
 end)
+
+helpers.describe("keystats resumes the window the user returns to after a lock", function()
+	World.it("keeps the window title when the lock screen took the front meanwhile (lock-title)", function(w)
+		w.kl.set_window_title("editor", "notes.txt", w.advance(0))
+		w.kl.on_app_focus("editor", w.now)
+		w.kl.on_screen_lock(true, w.advance(1000))
+		-- The daemon reports the title, then the focus, for each window it admits.
+		w.kl.set_window_title("locker", "Locked", w.advance(10))
+		w.kl.on_app_focus("locker", w.now)
+		w.kl.set_window_title("editor", "notes.txt", w.advance(60000))
+		w.kl.on_app_focus("editor", w.now)
+		w.kl.on_screen_lock(false, w.advance(500))
+		w.type("editor", "abc")
+		w.advance(1000)
+		w.kl.flush()
+		local keys = 0
+		for _, args in ipairs(w.upserts("title")) do
+			if args[1].title == "notes.txt" then keys = keys + args[1].c end
+		end
+		helpers.assert_eq(keys, 3, "the keys typed after the unlock belong to the window in front")
+	end)
+end)
