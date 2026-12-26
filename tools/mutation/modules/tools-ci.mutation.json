@@ -1464,6 +1464,153 @@
 			"original": ">=",
 			"replacement": ">",
 			"reason": "A receipt stamped exactly one second before the start is not one a running child can produce."
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "const TRACKING_BATCH_SIZE = 64;",
+			"original": "64",
+			"replacement": "65",
+			"reason": "any batch size hands ls-files the same paths"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "'{' +",
+			"original": "'{'",
+			"replacement": "''",
+			"reason": "every value inside is self-delimiting, so an object text stays unambiguous without this mark"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": ".map((key) => JSON.stringify(key) + ':' + canonical(value[key]))",
+			"original": "':'",
+			"replacement": "''",
+			"reason": "every value inside is self-delimiting, so an object text stays unambiguous without this mark"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": ".join(',') +",
+			"original": "','",
+			"replacement": "''",
+			"reason": "every value inside is self-delimiting, so an object text stays unambiguous without this mark"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "const bytes = Buffer.alloc(Number(before.size) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the size check refuses a file that grew, whatever the spare room"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "while (count < bytes.length) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "reading zero bytes returns zero and ends the loop"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "while (/\\s/.test(text[cursor] || '') && /[\\x20\\x09\\x0a\\x0d]/.test(text[cursor])) cursor++;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "neither the empty fallback nor the other one holds a JSON space"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "stdio: 'pipe',",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "cat-file reports a missing object on stdout and writes nothing to stderr here"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "end < 0",
+			"replacement": "false",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "for (let offset = 0; offset < paths.length; offset += TRACKING_BATCH_SIZE)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "one more batch with no path asks Git to match nothing and succeeds"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }",
+			"original": "64",
+			"replacement": "65",
+			"reason": "ls-files --others writes nothing to stderr and no checkout reaches the buffer bound"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "ls-files --others writes nothing to stderr and no checkout reaches the buffer bound"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "ls-files --others writes nothing to stderr and no checkout reaches the buffer bound"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "const parsed = uniqueJSON(raw, 4096);",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "a larger bound is never reached: the reader of these bytes refuses the same size first"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "const before = uniqueJSON(regularBytes(args[1], 1048576));",
+			"original": "1048576",
+			"replacement": "1048577",
+			"reason": "a larger bound is never reached: the reader of these bytes refuses the same size first"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "result.native_control_results = nativeStatuses(regularBytes(args[3], 4096));",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "a larger bound is never reached: the reader of these bytes refuses the same size first"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "exact(before, after, 'Clock before/after source epoch changed');",
+			"original": "'Clock before/after source epoch changed'",
+			"replacement": "''",
+			"reason": "main catches the error and prints one fixed line, so this text is never shown"
+		},
+		{
+			"file": "{tools}/ci/native_http_clock_evidence.cjs",
+			"source": "exact(snapshot('source-final'), after, 'Clock source changed during payload receiving');",
+			"original": "'Clock source changed during payload receiving'",
+			"replacement": "''",
+			"reason": "main catches the error and prints one fixed line, so this text is never shown"
 		}
 	]
 }
