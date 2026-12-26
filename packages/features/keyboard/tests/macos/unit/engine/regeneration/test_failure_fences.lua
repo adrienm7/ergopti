@@ -7,7 +7,7 @@
 --- the exact generation that may carry the wrong rules is stopped, a new one is
 --- built only once that stop is proven, and whatever the user or a newer
 --- generation decided meanwhile wins over the automatic recovery. The cleanup
---- of ErgoptiPlus rules and of the managed output set is pinned here as well:
+--- of the managed rules and of the managed output set is pinned here as well:
 --- both must say so when they could not finish.
 --- ==============================================================================
 
@@ -123,7 +123,9 @@ helpers.describe("the end of a failure fence", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("the end of a fence that something newer overtook", function()
 	helpers.it("steps aside for a newer generation already in force", function()
 		with_open_fence(function(_, calls, ports, complete, token)
 			ports.lease.status = function()
@@ -334,14 +336,14 @@ helpers.describe("releasing what only live rules may own", function()
 		end)
 	end)
 
-	helpers.it("tells the switch which ErgoptiPlus rules stayed behind", function()
+	helpers.it("tells the switch which managed rules stayed behind", function()
 		for label, case in pairs({
 			["removed"] = { remove = function() return true, "removed", 3 end, ok = true, reason = "stopped", count = 3 },
 			["uncounted"] = { remove = function() return true, "absent" end, ok = true, reason = "stopped", count = 0 },
 			["refused"] = { remove = function() return false, "file changed", 0 end, ok = false,
-				reason = "rules-not-removed: file changed", logged = "ErgoptiPlus rules remain in karabiner.json: file changed" },
+				reason = "rules-not-removed: file changed", logged = "rules remain in karabiner.json: file changed" },
 			["unproven"] = { remove = function() return nil, "no answer", 0 end, ok = false,
-				reason = "rules-not-removed: no answer", logged = "ErgoptiPlus rules remain in karabiner.json: no answer" },
+				reason = "rules-not-removed: no answer", logged = "rules remain in karabiner.json: no answer" },
 			["raised"] = { remove = function() error("disk lost") end, ok = false,
 				reason = "rules-not-removed: rule-removal-raised", logged = "disk lost" },
 		}) do

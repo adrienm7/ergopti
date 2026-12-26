@@ -197,7 +197,9 @@ helpers.describe("an automatic recovery about to start its rules", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("an automatic recovery that must not start its rules", function()
 	helpers.it("fences a canceled generation whose pause is not proven", function()
 		for label, final in pairs({
 			["another token"] = function() return "paused", { token = "another", activation_blocked = true } end,

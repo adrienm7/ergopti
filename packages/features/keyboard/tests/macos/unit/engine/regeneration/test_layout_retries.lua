@@ -31,7 +31,7 @@ local function replace_timers(build)
 	return delays
 end
 
---- Gives native file handles a stop() method while a scenario runs: Hammerspoon's
+--- Gives native file handles a stop() method while a scenario runs: the host's
 --- timers are userdata, which Lua code cannot create.
 --- @param stop function Method of the native handle.
 --- @param body function Receives one such handle.
@@ -262,7 +262,9 @@ helpers.describe("a layout refresh that keeps failing", function()
 			helpers.assert_eq(calls.log_count("warn", "retry 2/3 in 10.0 s (pause-state-unavailable)"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("what waits for a layout refresh that keeps failing", function()
 	helpers.it("releases the regeneration that waited for it", function()
 		with_remap(nil, function(remap, calls)
 			calls.change_layout("layout-b")

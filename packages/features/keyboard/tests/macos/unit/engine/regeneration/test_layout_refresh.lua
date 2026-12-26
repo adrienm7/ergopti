@@ -133,7 +133,9 @@ helpers.describe("a settled layout change", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("a settled layout change nobody can judge yet", function()
 	helpers.it("waits while the switch is being turned on", function()
 		with_remap({ enabled = false }, function(remap, calls, ports)
 			local seen = watch_rebinds(ports)
@@ -307,7 +309,9 @@ helpers.describe("a layout refresh whose inputs fail or change", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("a layout refresh cut short", function()
 	helpers.it("stops when the bridge is torn down meanwhile", function()
 		for label, port in pairs({ ["pause query"] = "is_paused", ["resolution"] = "resolve_layout_actions" }) do
 			with_remap({ initial_phase = "idle" }, function(remap, calls, ports)
@@ -348,17 +352,17 @@ end)
 -- =============================
 -- =============================
 
-helpers.describe("a layout change over live rules", function()
-	--- Replaces the coordinator's own regeneration for one scenario.
-	--- @param body function Receives (calls, ports, seen, remap).
-	local function with_active(body)
-		with_remap(nil, function(remap, calls, ports)
-			local seen = watch_rebinds(ports)
-			activate(remap, calls)
-			body(calls, ports, seen, remap)
-		end)
-	end
+--- Replaces the coordinator's own regeneration for one scenario.
+--- @param body function Receives (calls, ports, seen, remap).
+local function with_active(body)
+	with_remap(nil, function(remap, calls, ports)
+		local seen = watch_rebinds(ports)
+		activate(remap, calls)
+		body(calls, ports, seen, remap)
+	end)
+end
 
+helpers.describe("a layout change over live rules", function()
 	helpers.it("rebinds only when an activation already carried that layout", function()
 		with_remap(nil, function(remap, calls, ports)
 			local seen = watch_rebinds(ports)
@@ -402,7 +406,9 @@ helpers.describe("a layout change over live rules", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("the regeneration a layout change asks for", function()
 	helpers.it("acts on each answer of the regeneration", function()
 		for label, case in pairs({
 			["done"] = { answer = { true, "resumed" }, rebinds = 1 },

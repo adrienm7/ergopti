@@ -120,7 +120,9 @@ helpers.describe("what every regeneration resolves before it builds", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("the layout and the token a build carries", function()
 	helpers.it("carries the convention and the product that resolved the actions", function()
 		for _, form in ipairs({ "ansi", "iso" }) do
 			with_remap(nil, function(remap, _, ports)

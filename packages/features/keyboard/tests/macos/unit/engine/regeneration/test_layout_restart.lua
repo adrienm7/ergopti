@@ -197,23 +197,23 @@ end)
 -- =================================================
 -- =================================================
 
-helpers.describe("a layout change during an activation", function()
-	--- Runs a scenario whose activation is caught in one phase.
-	--- @param phase string "starting", "resuming" or "prepared".
-	--- @param body function Receives (remap, calls, ports, answers, token).
-	local function with_activation(phase, body)
-		with_remap(nil, function(remap, calls, ports)
-			local on_done, answers = recorder()
-			if phase == "prepared" then ports.lease.start_paused = function() return true end end
-			remap.regenerate(on_done)
-			local token = calls.current_token
-			if phase == "resuming" then calls.deliver_ready(token) end
-			helpers.assert_eq(calls.phase, phase)
-			calls.logs = {}
-			body(remap, calls, ports, answers, token)
-		end)
-	end
+--- Runs a scenario whose activation is caught in one phase.
+--- @param phase string "starting", "resuming" or "prepared".
+--- @param body function Receives (remap, calls, ports, answers, token).
+local function with_activation(phase, body)
+	with_remap(nil, function(remap, calls, ports)
+		local on_done, answers = recorder()
+		if phase == "prepared" then ports.lease.start_paused = function() return true end end
+		remap.regenerate(on_done)
+		local token = calls.current_token
+		if phase == "resuming" then calls.deliver_ready(token) end
+		helpers.assert_eq(calls.phase, phase)
+		calls.logs = {}
+		body(remap, calls, ports, answers, token)
+	end)
+end
 
+helpers.describe("a layout change during an activation", function()
 	helpers.it("stops the generation of the old layout at once and rebuilds", function()
 		for _, phase in ipairs({ "starting", "resuming" }) do
 			with_activation(phase, function(_, calls, _, answers, token)
@@ -249,7 +249,9 @@ helpers.describe("a layout change during an activation", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("a layout change during an activation that cannot stop yet", function()
 	helpers.it("tries the stop again once the layout settled", function()
 		for label, stop in pairs({
 			["refused"] = function() return false end,
@@ -331,6 +333,19 @@ helpers.describe("two requests kept by one layout change", function()
 				assert_answered(answers.resume, true, "resumed", order[1] .. " first: resume")
 			end)
 		end
+	end)
+
+	helpers.it("lose nothing to a third one that is refused", function()
+		with_kept_request(nil, function(remap, calls, _, answers)
+			local on_refused, refused = recorder()
+			helpers.assert_eq(remap.regenerate(on_refused, {}), false)
+			assert_answered(refused, false, "invalid-recovery-capability", "the refused one")
+			helpers.assert_eq(#answers, 0)
+			layout_timers(calls)[1]:fire()
+			helpers.assert_eq(#calls.builds, 1, "the kept request still runs")
+			acknowledge(calls)
+			assert_answered(answers, true, "resumed", "the kept one")
+		end)
 	end)
 
 	helpers.it("are both answered when the change caught both in flight", function()

@@ -231,7 +231,9 @@ helpers.describe("activating a prepared generation", function()
 			helpers.assert_eq(#calls.resume_tokens, 0)
 		end)
 	end)
+end)
 
+helpers.describe("the end of an activation", function()
 	helpers.it("keeps the rules paused when the user paused meanwhile", function()
 		with_remap(nil, function(remap, calls, ports)
 			local notified = 0
