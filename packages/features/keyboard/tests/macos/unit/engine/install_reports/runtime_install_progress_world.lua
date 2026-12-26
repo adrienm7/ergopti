@@ -79,7 +79,7 @@ function M.deps(world)
 			world.timers[#world.timers + 1] = { seconds = seconds, fire = fn }
 			return #world.timers
 		end,
-		cancel = function(handle) world.cancelled[#world.cancelled + 1] = handle end,
+		cancel = function(handle) world.cancelled[#world.cancelled + 1] = handle or "no timer" end,
 		frame_sec = 0.25,
 		size = function(path) world.sized = path; return world.size end,
 		defer = function(fn, label)

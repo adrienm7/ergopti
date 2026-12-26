@@ -134,10 +134,15 @@ helpers.describe("install step log: events", function()
 		end
 	end)
 
-	helpers.it("ends every line still running, the first one included", function()
-		local log = after({ { kind = "step", step = "install" }, { kind = "note", note = "files_copied", outcome = "running" },
-			{ kind = "done" } })
-		for index, line in ipairs(log.lines()) do helpers.assert_eq(line.state, "done", tostring(index)) end
+	helpers.it("ends the running step even below an action that was already over", function()
+		local log = after({ { kind = "step", step = "install" }, { kind = "note", note = "files_copied", outcome = "done" },
+			{ kind = "cancelled" } })
+		helpers.assert_eq(log.lines()[1].state, "cancelled")
+		helpers.assert_eq(log.lines()[2].state, "done")
+	end)
+
+	helpers.it("names the actions the install engine reports", function()
+		helpers.assert_eq(StepLog.NOTES, require("keyboard.engine.runtime_install_names").NOTE)
 	end)
 
 	helpers.it("hands out copies of its lines", function()
@@ -230,6 +235,11 @@ helpers.describe("install step log: words", function()
 		helpers.assert_eq(text_of(line, 110), running .. "10.0|40.0|1.0", "no measure yet: since now")
 		line.bytes = nil
 		helpers.assert_eq(text_of(line, 110), running .. "0.0|40.0|0.0", "nothing received yet")
+	end)
+
+	helpers.it("counts a megabyte as a million bytes", function()
+		local line = { kind = "step", name = "download", state = "running", started = 100, total = 2100000, bytes = 1050000 }
+		helpers.assert_eq(text_of(line, 101), "log.running|step:download|log.duration|1.0 — log.transfer|1.1|2.1|1.1")
 	end)
 
 	helpers.it("shows a finite speed for a measure taken as the download starts", function()

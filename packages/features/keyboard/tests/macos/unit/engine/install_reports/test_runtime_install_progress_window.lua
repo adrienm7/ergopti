@@ -109,9 +109,9 @@ helpers.describe("install progress window: ownership", function()
 			world.session, world.size = 7, 1000
 			local writes = world.log_writes
 			world.timers[1].fire()
+			helpers.assert_eq(world.cancelled, { 1 }, "the measure stops at its next tick")
 			Progress.note("artifact_fetch", "files_copied", "running")
 			Progress.finish("artifact_fetch", "done")
-			helpers.assert_eq(world.cancelled, { 1 })
 			helpers.assert_eq(#world.calls, 3)
 			helpers.assert_eq(world.log_writes, writes)
 			helpers.assert_eq(world.menubar[#world.menubar], { "", "" }, "the menu bar is the install's own")
