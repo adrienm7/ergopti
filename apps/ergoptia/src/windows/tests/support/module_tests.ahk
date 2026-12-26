@@ -1607,9 +1607,14 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_wrap_pair_values.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_selection_action.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbol_add_dialog.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_catalogue.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_changes.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_default_off.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_global_transaction.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_publication.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_save.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_single_symbol.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_source.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_unreadable_blocks_save.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_interpreter.ahk"] := true
@@ -3333,9 +3338,14 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_pair_values.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_selection_action.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbol_add_dialog.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_catalogue.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_changes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_default_off.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_global_transaction.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_publication.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_save.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_single_symbol.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_source.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_unreadable_blocks_save.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_interpreter.ahk
