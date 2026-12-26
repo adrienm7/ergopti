@@ -74,10 +74,25 @@ final class Web {
 	/** Reads an address; a test gives its own. */
 	interface Net {
 		byte[] read(String address, int most) throws IOException;
+
+		/** The same, telling how much came. */
+		default byte[] read(String address, int most, Progress told) throws IOException {
+			return read(address, most);
+		}
+	}
+
+	/** Told on the thread that reads. */
+	interface Progress {
+		/** @param bytes How many came until now. */
+		void read(int bytes);
 	}
 
 	static Net net = new Net() {
 		public byte[] read(String address, int most) throws IOException {
+			return read(address, most, null);
+		}
+
+		public byte[] read(String address, int most, Progress told) throws IOException {
 			URL u = new URL(address);
 			if (!u.getProtocol().equals("https")) throw new IOException("not https");
 			HttpURLConnection c = (HttpURLConnection) u.openConnection();
@@ -94,6 +109,7 @@ final class Web {
 				while ((n = in.read(b)) > 0) {
 					out.write(b, 0, n);
 					if (out.size() > most) throw new IOException("too large");
+					if (told != null) told.read(out.size());
 				}
 				return out.toByteArray();
 			} finally {

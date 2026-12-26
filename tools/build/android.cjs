@@ -33,7 +33,7 @@ function run(name, args) {
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/** Signs the APK and puts it in a folder of its own beside its checksum. */
+/** Signs the APK and puts it in a folder of its own beside its checksum and the languages it downloads. */
 function release(folder) {
 	run('build-apk.cjs', []);
 	const { APK, OUT, VERSION_NAME } = require(tool('build-apk.cjs'));
@@ -42,6 +42,9 @@ function release(folder) {
 	fs.writeFileSync(path.join(folder, APK), signed);
 	const digest = crypto.createHash('sha256').update(signed).digest('hex');
 	fs.writeFileSync(path.join(folder, `${APK}.sha256`), `${digest}  ${APK}\n`);
+	const languages = path.join(OUT, 'languages');
+	for (const file of fs.readdirSync(languages))
+		fs.copyFileSync(path.join(languages, file), path.join(folder, file));
 	console.log(`${APK} ${VERSION_NAME}`);
 }
 

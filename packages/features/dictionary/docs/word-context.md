@@ -38,7 +38,8 @@ where it was measured to help phone messages, speech is added to what is written
 | English  | 20,000 | 1.88 MB | 0.79 MB    | 4.1 MB |
 
 The files are not mounted in the desktop applications. Neither are the `words.txt` of the languages below. The
-Android app does not hold these five languages yet: with them it weighs 12.2 MB, for a budget of 3.8 MB.
+Android app holds no language: each is a file of 1.1 to 1.8 MB beside the APK in its release, which comes by itself
+once its language is chosen. The app weighs 1.3 MB; with the seven languages it would weigh 12.
 
 ## Measured quality
 

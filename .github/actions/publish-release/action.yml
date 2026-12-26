@@ -775,7 +775,7 @@ runs:
         2. Allow your browser to install apps when Android asks, then choose Install.
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
-        The app has no Internet permission, so it cannot tell you about a new version: install the new file over the old one, your settings are kept.
+        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. The \`Ergoptia-android-words-*.gz\` files are the words of its languages: it downloads those of the languages you choose, and you need none of them by hand.
         EOF
         fi
         cat >> "$body_file" << EOF

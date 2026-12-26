@@ -1,8 +1,11 @@
 # Ergopti keyboard for Android (prototype)
 
 An input method in plain Java, without any dependency. It types with any layout of the
-repository's library and expands the shipped hotstrings. Only the search of GIFs goes on
-the Internet (`Web`): it is off until the user turns it on, and sends nothing before a touch.
+repository's library and expands the shipped hotstrings. Two things go on
+the Internet (`Web`): the words of the languages the user chose (`Languages`), which the app does not carry,
+and the search of GIFs, off until the user turns it on. The words are files of the same release, refused
+when their SHA-256 is not the one the app was built with; a build without a release (`ANDROID_RELEASE_TAG`)
+has none.
 
 - `src/`: `Clavier` (the service: text, hotstrings, physical keyboard), `KeyboardView`
   (drawing and touch), `Board` and `Bottom` (where the keys go), `Layout`, `Hotstrings`
