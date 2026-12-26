@@ -89,7 +89,7 @@ test('the analyzer is loaded once with the two texts the pages count', async () 
 	});
 	assert.deepEqual(analyzer, {
 		from: 'tools.lib/package.json',
-		name: './site-analyzer-data.cjs',
+		name: './site/site-analyzer-data.cjs',
 		texts: ['fr_wikipedia_1m', 'en_wikipedia_1m']
 	});
 });

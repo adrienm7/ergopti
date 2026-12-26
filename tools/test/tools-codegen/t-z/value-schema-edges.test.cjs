@@ -19,7 +19,7 @@ const { appPath } = require('../../../lib/paths.cjs');
 const data = (name) => appPath('_shared', 'settings', 'data', 'value_schema', name);
 
 function generator(schema, check = 'export {\n\tcheck\n};\n') {
-	return load('codegen-value-schema.cjs', {
+	return load('settings/codegen-value-schema.cjs', {
 		files: { [data('value_schema.json')]: schema, [data('value_check.js')]: check }
 	}).exports;
 }

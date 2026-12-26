@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-hotstring-catalogue-js.cjs';
+const SCRIPT = 'hotstrings/codegen-hotstring-catalogue-js.cjs';
 
 test('a terminator catalogue may export through `exports`', () => {
 	const file = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');

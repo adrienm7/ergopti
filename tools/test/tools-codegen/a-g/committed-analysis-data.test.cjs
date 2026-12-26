@@ -14,5 +14,5 @@
 const { testCommittedOutputs } = require('../helpers/committed-outputs.cjs');
 
 testCommittedOutputs({
-	'codegen-layout-analysis-data-js.cjs': 62
+	'layouts/codegen-layout-analysis-data-js.cjs': 62
 });

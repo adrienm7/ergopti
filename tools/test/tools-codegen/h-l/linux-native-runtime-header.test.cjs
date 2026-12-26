@@ -16,7 +16,7 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 const { rel } = require('#paths');
 
 test('the written Lua table separates its path line from its notice', () => {
-	const run = load('codegen-linux-native-runtime.cjs', { main: true });
+	const run = load('network/codegen-linux-native-runtime.cjs', { main: true });
 	const [, text] = [...run.writes].find(([file]) => file.endsWith('native_runtime.lua'));
 	assert.deepEqual(text.split('\n').slice(0, 3), [
 		'--- _generated/native_runtime.lua',

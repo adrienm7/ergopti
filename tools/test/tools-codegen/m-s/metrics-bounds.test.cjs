@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
 test('a ledger bound of 1 is a positive integer', () => {
-	const { validate } = load('codegen-ledger-rows.cjs', { expose: ['validate'] }).internals;
+	const { validate } = load('metrics/codegen-ledger-rows.cjs', { expose: ['validate'] }).internals;
 	assert.doesNotThrow(() =>
 		validate({
 			format_version: 1,
@@ -32,14 +32,14 @@ test('a ledger bound of 1 is a positive integer', () => {
 });
 
 test('a figure the analyzer did not measure stays unmeasured, not zero', () => {
-	const { round } = load('codegen-site-layout-metrics.cjs', { expose: ['round'] }).internals;
+	const { round } = load('site/codegen-site-layout-metrics.cjs', { expose: ['round'] }).internals;
 	assert.equal(round(null, 2), null);
 	assert.equal(round(undefined, 2), undefined);
 	assert.equal(round(1.005001, 2), 1.01);
 });
 
 test('the theme check refuses a malformed palette color by its row', () => {
-	const { validate } = load('codegen-native-theme.cjs', { expose: ['validate'] }).internals;
+	const { validate } = load('app/codegen-native-theme.cjs', { expose: ['validate'] }).internals;
 	const theme = {
 		hotstring_palette: [{ name: 'red', hex: 'red', i18n: 'k' }],
 		download_accent: { model: '#000000' }

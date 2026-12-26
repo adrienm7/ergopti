@@ -40,7 +40,10 @@ function emptyCheckout() {
 	};
 }
 
-for (const script of ['codegen-gesture-emit-actions-hs.cjs', 'codegen-key-legend-js.cjs']) {
+for (const script of [
+	'actions/codegen-gesture-emit-actions-hs.cjs',
+	'layouts/codegen-key-legend-js.cjs'
+]) {
 	test(`${script} makes its output folder before writing`, () => {
 		const disk = emptyCheckout();
 		const run = load(script, { main: true, modules: { fs: disk.fs, 'node:fs': disk.fs } });

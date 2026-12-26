@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const { literal } = load('codegen-menu-section-header.cjs', { expose: ['literal'] }).internals;
+const { literal } = load('menu/codegen-menu-section-header.cjs', { expose: ['literal'] }).internals;
 
 test('a control character is written as a three-digit decimal escape', () => {
 	assert.equal(literal('a\u0001b\u001fc'), '"a\\001b\\031c"');

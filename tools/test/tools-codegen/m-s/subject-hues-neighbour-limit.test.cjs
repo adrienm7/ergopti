@@ -18,9 +18,11 @@ const REQUIRED = 8;
 
 /** The complaints about the neighbor distance when every pair is that far. */
 function complaints(distance) {
-	const { exports: generator } = load('codegen-subject-hues.cjs', {
+	const { exports: generator } = load('site/codegen-subject-hues.cjs', {
 		modules: {
-			'../lib/colour-vision.cjs': { smallestDistance: () => ({ vision: 'typical', distance }) }
+			'../../lib/colors/colour-vision.cjs': {
+				smallestDistance: () => ({ vision: 'typical', distance })
+			}
 		}
 	});
 	return generator

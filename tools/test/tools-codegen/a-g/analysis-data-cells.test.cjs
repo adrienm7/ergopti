@@ -18,7 +18,7 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 const layouts = require('../helpers/analysis-data-layouts-fixture.cjs');
 const corpora = require('../helpers/analysis-data-corpora-fixture.cjs');
 
-const SCRIPT = 'codegen-layout-analysis-data-js.cjs';
+const SCRIPT = 'layouts/codegen-layout-analysis-data-js.cjs';
 const checks = () => load(SCRIPT, { expose: ['checkChangePenalty', 'checkIdealLoad'] }).internals;
 
 test('a backslash or a backquote moved to a letter keeps its US Shift partner', () => {

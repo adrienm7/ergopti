@@ -17,7 +17,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const CODEGEN = `${require('#paths').REPO_ROOT}/${repoPath('{tools.codegen}')}`;
-const subjects = require(`${CODEGEN}/codegen-subject-hues.cjs`);
+const subjects = require(`${CODEGEN}/site/codegen-subject-hues.cjs`);
 
 const look = (hue, chroma, lightness, colour = 0.15) => ({
 	hue,
@@ -65,7 +65,7 @@ test('the first two tabs of a window are compared', () => {
 
 test('a color exactly on its target contrast counts as reaching it', (t) => {
 	// #ff0202 on #070209 is exactly 5.15:1 in floating point, the target of a dark mark.
-	const themeScale = require(`${CODEGEN}/codegen-web-theme-scale.cjs`);
+	const themeScale = require(`${CODEGEN}/app/codegen-web-theme-scale.cjs`);
 	const flat = (grey, card, text) => ({ page: grey, card, inset: grey, text });
 	t.mock.method(themeScale, 'buildScale', () => ({
 		light: flat('#ffffff', '#ffffff', '#000000'),

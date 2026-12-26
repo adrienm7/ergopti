@@ -28,14 +28,14 @@ const printing = (size) => ({
 
 const history = (size) => {
 	const child = printing(size);
-	return load('codegen-site-history.cjs', {
+	return load('site/codegen-site-history.cjs', {
 		modules: { 'node:child_process': child, child_process: child }
 	}).exports;
 };
 
 const parity = (size) => {
 	const child = printing(size);
-	return load('codegen-platform-parity.cjs', {
+	return load('settings/codegen-platform-parity.cjs', {
 		modules: { 'node:child_process': child, child_process: child }
 	}).exports;
 };

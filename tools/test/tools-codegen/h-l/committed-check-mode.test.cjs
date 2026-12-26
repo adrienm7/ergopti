@@ -19,14 +19,14 @@ const path = require('node:path');
 const { REPO_ROOT, expand } = require('#paths');
 
 for (const name of [
-	'config-schema-metrics',
-	'hotstring-families',
-	'linux-menu-icons',
-	'site-data-keys',
-	'tray-paused-icons'
+	'metrics/codegen-config-schema-metrics',
+	'hotstrings/codegen-hotstring-families',
+	'menu/codegen-linux-menu-icons',
+	'site/codegen-site-data-keys',
+	'menu/codegen-tray-paused-icons'
 ]) {
 	test(`${name} finds its committed outputs current`, () => {
-		const script = path.join(REPO_ROOT, expand('{tools.codegen}'), `codegen-${name}.cjs`);
+		const script = path.join(REPO_ROOT, expand('{tools.codegen}'), `${name}.cjs`);
 		const run = spawnSync(process.execPath, [script, '--check'], {
 			cwd: REPO_ROOT,
 			encoding: 'utf8'

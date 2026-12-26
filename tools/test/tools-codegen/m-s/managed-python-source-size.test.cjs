@@ -18,7 +18,7 @@ const { REPO_ROOT } = require('#paths');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const { exports: generator } = load('codegen-managed-python-release.cjs');
+const { exports: generator } = load('network/codegen-managed-python-release.cjs');
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 test('a source of one byte is accepted, of none refused', () => {

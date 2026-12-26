@@ -123,14 +123,14 @@ test('a key exactly seven tenths of a unit high is not a short one', () => {
 test('a sign leaves the corner its room, on a key that draws the corner', () => {
 	const size = (action, sign, h = 1) =>
 		draw(action, { box: { w: 1, h }, sign, ems: noWidth }).texts[0][4];
-	assert.equal(size({ sign: '↑', corner: 'e' }, 2), 23);
-	assert.equal(size({ sign: '↑' }, 4), 21.5);
-	assert.equal(size({ sign: '↑', corner: 'e' }, 4, 0.5), 21.5);
+	assert.equal(size({ sign: '↑', corner: 'e' }, 2), 21.5);
+	assert.equal(size({ sign: '↑' }, 4), 20.75);
+	assert.equal(size({ sign: '↑', corner: 'e' }, 4, 0.5), 20.75);
 });
 
 test('words have the width of the key but for its rim', () => {
 	const [words] = draw({ words: 'abcd' }, { ems: (text) => 1.1 * perChar(text) }).texts;
-	assert.equal(words[4], 19);
+	assert.equal(words[4], 18);
 });
 
 test('a rotated key turns its legend back about its middle', () => {

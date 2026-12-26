@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const { render } = load('codegen-native-http-failure-stages.cjs').exports;
+const { render } = load('network/codegen-native-http-failure-stages.cjs').exports;
 
 test('an extra error_code field is refused as a row outside the closed shape', () => {
 	const source = {

@@ -28,7 +28,9 @@ test('one missing message is enough to refuse a locale', () => {
 	delete catalogue[key];
 	assert.throws(
 		() =>
-			load('codegen-linux-shell-messages.cjs', { files: { [file]: JSON.stringify(catalogue) } }),
+			load('app/codegen-linux-shell-messages.cjs', {
+				files: { [file]: JSON.stringify(catalogue) }
+			}),
 		(error) => error.message === `${code}.json lacks ${key}`
 	);
 });

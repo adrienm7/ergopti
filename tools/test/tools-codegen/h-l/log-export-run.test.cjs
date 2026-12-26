@@ -26,7 +26,7 @@ function fresh(script) {
 }
 
 test('the log-export data is created and each file named from the repository root', () => {
-	const run = fresh('codegen-log-export.cjs');
+	const run = fresh('metrics/codegen-log-export.cjs');
 	const names = [...run.writes.keys()].map((file) =>
 		path.relative(ROOT, file).split(path.sep).join('/')
 	);
@@ -38,7 +38,7 @@ test('the log-export data is created and each file named from the repository roo
 });
 
 test('the DLL writer wrapper is created and announced', () => {
-	const run = fresh('codegen-layout-editor-kbd-dll-js.cjs');
+	const run = fresh('layouts/codegen-layout-editor-kbd-dll-js.cjs');
 	assert.deepEqual(run.logs, [
 		'codegen:layout-editor-kbd-dll:js — wrapping the DLL writer for the layout editor…',
 		`codegen:layout-editor-kbd-dll:js — wrote ${run.exports.OUT_PATH}`
@@ -46,7 +46,7 @@ test('the DLL writer wrapper is created and announced', () => {
 });
 
 test('the installer stub build is announced', () => {
-	const run = load('codegen-kbd-setup-stub-js.cjs', { main: true });
+	const run = load('layouts/codegen-kbd-setup-stub-js.cjs', { main: true });
 	assert.equal(
 		run.logs[0],
 		'codegen:kbd-setup-stub:js — building the generic Windows layout installer…'
@@ -54,6 +54,6 @@ test('the installer stub build is announced', () => {
 });
 
 test('the composer corpus compilation is announced', () => {
-	const run = load('codegen-layout-composer-corpus.cjs', { main: true });
+	const run = load('layouts/codegen-layout-composer-corpus.cjs', { main: true });
 	assert.equal(run.logs[0], 'codegen:layout-composer-corpus — compiling the corpus composition…');
 });

@@ -20,7 +20,7 @@ const keycodes = (name) => shared('layouts', 'data', 'keycodes', name);
 
 /** Runs the generator on a fixture registry and its usages. */
 function generate(keys, usages, forms = ['iso']) {
-	return load('codegen-hid-key-identity-hs.cjs', {
+	return load('layouts/codegen-hid-key-identity-hs.cjs', {
 		main: true,
 		files: {
 			[keycodes('physical_keys.json')]: JSON.stringify({ forms, keys }),

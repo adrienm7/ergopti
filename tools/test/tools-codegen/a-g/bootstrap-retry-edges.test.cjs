@@ -18,7 +18,7 @@ const path = require('node:path');
 const { REPO_ROOT } = require('#paths');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const SCRIPT = 'codegen-bootstrap-retry.cjs';
+const SCRIPT = 'network/codegen-bootstrap-retry.cjs';
 const { exports: generator } = load(SCRIPT);
 const DATA = { schema_version: 1, admission_seconds: 1, idle_seconds: 1, retirement_seconds: 1 };
 

@@ -57,7 +57,7 @@ test('a well-formed range at either end of the scalars is judged on what was mea
 });
 
 test('loading the module runs nothing; running it reports what it verified', (t) => {
-	const script = 'codegen-keystats-roi-case.cjs';
+	const script = 'metrics/codegen-keystats-roi-case.cjs';
 	const lua = `${repoPath('{metrics}')}/_generated/privacy/roi_case.lua`;
 	const corpus = `${repoPath('{ergoptia.shared}')}/tests/corpus/keystats/roi_lowercase_vectors.json`;
 	const box = sandbox(t, [script], {

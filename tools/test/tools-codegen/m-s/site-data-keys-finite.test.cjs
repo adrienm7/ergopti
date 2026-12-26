@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const { newTable, putLayoutMetrics } = load('codegen-site-data-keys.cjs', {
+const { newTable, putLayoutMetrics } = load('site/codegen-site-data-keys.cjs', {
 	expose: ['newTable', 'putLayoutMetrics']
 }).internals;
 

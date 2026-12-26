@@ -115,7 +115,7 @@ test('the optimizer scores each text with its own code, with and without its sli
 		'  pyrich      qwerty 90.0000/100.0000  azerty 90.0000/100.0000  dvorak 90.0000/100.0000  colemak 90.0000/100.0000  colemak_dh 90.0000/100.0000  workman 90.0000/100.0000  canary 90.0000/100.0000  graphite 90.0000/100.0000  ergopti 90.0000/100.0000  bepo 90.0000/100.0000',
 		'  germinal    qwerty 100.0000/100.0000  azerty 100.0000/100.0000  dvorak 100.0000/100.0000  colemak 100.0000/100.0000  colemak_dh 100.0000/100.0000  workman 100.0000/100.0000  canary 100.0000/100.0000  graphite 100.0000/100.0000  ergopti 100.0000/100.0000  bepo 100.0000/100.0000',
 		'  its-english qwerty 52.0000/100.0000  azerty 52.0000/100.0000  dvorak 52.0000/100.0000  colemak 52.0000/100.0000  colemak_dh 52.0000/100.0000  workman 52.0000/100.0000  canary 52.0000/100.0000  graphite 52.0000/100.0000  ergopti 52.0000/100.0000  bepo 52.0000/100.0000',
-		'Cyanophage optimiser: 60 points, Score mean |gap| 65.275683 %, max 96.078431 %',
+		'Cyanophage optimizer: 60 points, Score mean |gap| 65.275683 %, max 96.078431 %',
 		"Cyanophage optimizer, per metric (ours − theirs, in the tool's unit):",
 		'  score                    60 points, mean |gap| 34.166666667, max 49.000000000',
 		'  sfb                      60 points, mean |gap| 43.311821307, max 83.673469388',
@@ -146,7 +146,7 @@ test('the optimizer scores each text with its own code, with and without its sli
 test('without an English word list only our texts are scored', async () => {
 	const world = await cyanophage();
 	assert.equal(world.of('score').length, 50);
-	assert.match(world.out[0], /^Cyanophage optimiser: 50 points, Score /);
+	assert.match(world.out[0], /^Cyanophage optimizer: 50 points, Score /);
 });
 
 test('a downloaded source of another shape is refused', async () => {

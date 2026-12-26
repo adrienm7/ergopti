@@ -29,7 +29,7 @@ test('a literal backslash-u stays text beside a real escape', () => {
 
 test('the brightness data keeps a literal backslash-u', () => {
 	const source = shared('shortcuts', 'data', 'actions', 'brightness.json');
-	const run = load('codegen-brightness-actions.cjs', {
+	const run = load('actions/codegen-brightness-actions.cjs', {
 		files: { [source]: JSON.stringify({ path: TEXT }) }
 	});
 	const [written] = [...run.writes.values()];
@@ -37,9 +37,9 @@ test('the brightness data keeps a literal backslash-u', () => {
 });
 
 for (const [tool, serialiser] of [
-	['codegen-secure-apps.cjs', 'literal'],
-	['codegen-menu-section-header.cjs', 'literal'],
-	['codegen-studio-ngrams-contract.cjs', 'lua']
+	['app/codegen-secure-apps.cjs', 'literal'],
+	['menu/codegen-menu-section-header.cjs', 'literal'],
+	['layouts/codegen-studio-ngrams-contract.cjs', 'lua']
 ]) {
 	test(`${tool} keeps a literal backslash-u`, () => {
 		const { internals } = load(tool, { expose: [serialiser] });

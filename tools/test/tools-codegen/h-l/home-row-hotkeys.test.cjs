@@ -18,7 +18,7 @@ const { abs, expand } = require('#paths');
 const { shared } = require('../../../lib/paths.cjs');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const SCRIPT = 'codegen-home-row-hotkeys.cjs';
+const SCRIPT = 'actions/codegen-home-row-hotkeys.cjs';
 const KEYS = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
 const BOARD = shared('tap_hold', 'data', 'home_row.toml');
 const DEFAULTS = shared('tap_hold', 'data', 'defaults.toml');

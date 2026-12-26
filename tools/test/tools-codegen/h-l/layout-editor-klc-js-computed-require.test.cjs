@@ -19,7 +19,7 @@ const { abs } = require('#paths');
 const SOURCE = abs('generator', 'src', 'common', 'windows-keyboard-layout.cjs');
 
 test('a computed require written right after a literal one is still refused', () => {
-	const { exports: generator } = load('codegen-layout-editor-klc-js.cjs', {
+	const { exports: generator } = load('layouts/codegen-layout-editor-klc-js.cjs', {
 		files: { [SOURCE]: "// require('./kbd-dll/shortcut-keys.cjs')require(name)\n" }
 	});
 	assert.throws(() => generator.buildSource(), /requires a module by a computed name/);

@@ -40,17 +40,11 @@ async function languageChoice() {
 	const { out, t } = await on('fr', 'LanguageChoice', {}, '/(site)/[[lang=language]]/download');
 	const links = elements(out, 'a');
 	assert.deepEqual(
-		links.map((link) => [
-			link.attributes.href,
-			link.attributes.hreflang,
-			link.attributes['aria-current'],
-			link.text
-		]),
-		[
-			['/download', 'en', undefined, t('languages.en')],
-			['/fr/download', 'fr', 'true', t('languages.fr')]
-		]
+		links.map((link) => [link.attributes.href, link.attributes.hreflang, link.text]),
+		[['/download', 'en', t('languages.en')]]
 	);
+	const shown = only(out, 'strong');
+	assert.deepEqual([shown.attributes['aria-current'], shown.text], ['true', t('languages.fr')]);
 	const images = elements(out, 'img');
 	assert.deepEqual(
 		images.map((image) => [image.attributes.src, image.attributes.alt]),

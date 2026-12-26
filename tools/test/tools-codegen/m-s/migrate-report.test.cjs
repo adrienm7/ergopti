@@ -179,7 +179,9 @@ test('asking to replace leaves an identical entry as it is', (t) => {
 
 test('a rewrite that does not verify leaves no file behind', (t) => {
 	const { REPO_ROOT, expand } = require('#paths');
-	const File = require(path.join(REPO_ROOT, expand('{tools.lib}'), 'hotstring-import-file.cjs'));
+	const File = require(
+		path.join(REPO_ROOT, expand('{tools.lib}'), 'hotstrings/hotstring-import-file.cjs')
+	);
 	t.mock.method(File, 'verify', () => {
 		throw new Error('the rewrite differs from the plan');
 	});

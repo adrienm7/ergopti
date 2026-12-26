@@ -18,7 +18,7 @@ const zlib = require('node:zlib');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-linux-menu-icons.cjs';
+const SCRIPT = 'menu/codegen-linux-menu-icons.cjs';
 const OUTPUT_DIR = shared('menu', 'data', 'row_icons');
 
 /** The generator as it runs where paths are written with backslashes. */
@@ -36,7 +36,7 @@ function onWindows(options = {}) {
 			fs: disk,
 			'node:path': path.win32,
 			path: path.win32,
-			'./codegen-windows-app-icons.cjs': { appIcons: () => [] }
+			'../app/codegen-windows-app-icons.cjs': { appIcons: () => [] }
 		}
 	});
 }

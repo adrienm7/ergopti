@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const run = load('codegen-repo-paths.cjs', {
+const run = load('repository/codegen-repo-paths.cjs', {
 	expose: ['renderShell', 'renderDocsTable']
 }).internals;
 

@@ -21,7 +21,7 @@ const SOURCE = shared('shortcuts', 'data', 'actions', 'brightness.json');
 const TARGET = repoPaths.abs('actions', '_generated', 'common', 'brightness_actions_data.lua');
 
 test('a lone surrogate is written as itself, a control character as a byte', () => {
-	const run = load('codegen-brightness-actions.cjs', {
+	const run = load('actions/codegen-brightness-actions.cjs', {
 		files: { [SOURCE]: JSON.stringify({ high: '\ud800', low: '\u0001' }) }
 	});
 	const text = run.writes.get(TARGET);

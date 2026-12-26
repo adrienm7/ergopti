@@ -24,9 +24,9 @@ const EXPORTS = /^module\.exports\b/m;
 
 const scripts = [expand('{tools.codegen}'), `${expand('{tools}')}/agents`].flatMap((folder) =>
 	fs
-		.readdirSync(path.join(REPO_ROOT, folder))
+		.readdirSync(path.join(REPO_ROOT, folder), { recursive: true })
 		.filter((name) => /\.c?js$/.test(name))
-		.map((name) => `${folder}/${name}`)
+		.map((name) => `${folder}/${name.split(path.sep).join('/')}`)
 		.filter((file) => EXPORTS.test(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')))
 );
 

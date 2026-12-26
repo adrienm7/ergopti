@@ -20,7 +20,7 @@ const SPEC = path.join(REPO_ROOT, rel('tools.ci', 'scope/workflow-path-filters.j
 const WORKFLOW = path.join(REPO_ROOT, rel('github.workflows', 'fixture.yml'));
 
 test('a drifted workflow is left alone by a require', () => {
-	const run = load('codegen-workflow-path-filters.cjs', {
+	const run = load('repository/codegen-workflow-path-filters.cjs', {
 		files: {
 			[SPEC]: JSON.stringify({ 'fixture.yml': { one: [] } }),
 			[WORKFLOW]: `# BEGIN GENERATED path filter: one

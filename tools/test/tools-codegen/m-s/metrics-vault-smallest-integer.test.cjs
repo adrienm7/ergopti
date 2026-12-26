@@ -22,10 +22,12 @@ function generate(value) {
 	const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
 	data.recovery.salt_bytes = value;
 	let published = null;
-	load('codegen-metrics-vault.cjs', {
+	load('metrics/codegen-metrics-vault.cjs', {
 		files: { [SOURCE]: JSON.stringify(data) },
 		modules: {
-			'../lib/generated-outputs.cjs': { publish: (_label, outputs) => (published = outputs) }
+			'../../lib/host/generated-outputs.cjs': {
+				publish: (_label, outputs) => (published = outputs)
+			}
 		}
 	});
 	return Object.values(published).join('');

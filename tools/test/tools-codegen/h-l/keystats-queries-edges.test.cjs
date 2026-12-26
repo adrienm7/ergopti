@@ -26,7 +26,7 @@ test('an unclosed block comment in a body is refused', () => {
 });
 
 test('loading the generator writes nothing', (t) => {
-	const script = 'codegen-keystats-queries.cjs';
+	const script = 'metrics/codegen-keystats-queries.cjs';
 	const box = sandbox(t, [script], { [codegen.SOURCE]: '-- name: a.b\nSELECT 1;\n' });
 	const module = box.abs(`${repoPath('{tools.codegen}')}/${script}`);
 	const loaded = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(module)})`], {

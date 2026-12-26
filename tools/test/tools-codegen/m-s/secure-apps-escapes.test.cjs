@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const { literal } = load('codegen-secure-apps.cjs', { expose: ['literal'] }).internals;
+const { literal } = load('app/codegen-secure-apps.cjs', { expose: ['literal'] }).internals;
 
 test('a control character becomes its decimal escape', () => {
 	assert.equal(literal('a\u001bb'), '"a\\027b"');

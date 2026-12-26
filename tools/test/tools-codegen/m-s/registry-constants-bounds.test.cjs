@@ -20,7 +20,7 @@ const path = require('node:path');
 const toml = require('smol-toml');
 const { REPO, sandbox } = require('../helpers/script-tree-lua.cjs');
 
-const SCRIPT = 'codegen-registry-constants.cjs';
+const SCRIPT = 'app/codegen-registry-constants.cjs';
 const SRC = `${repoPath('{ergoptia}')}/src`;
 const SOURCE = `${SRC}/_shared/core/timing/data/constants.toml`;
 const MAX_MS = 4294967;

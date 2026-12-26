@@ -18,9 +18,9 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 /** The generator with a loader that rejects the bindings `rejects` picks. */
 function generator(rejects) {
 	const real = require('../../../lib/layouts/keymap-layers.cjs');
-	return load('codegen-layer-editor-data-js.cjs', {
+	return load('layouts/codegen-layer-editor-data-js.cjs', {
 		modules: {
-			'../lib/keymap-layers.cjs': {
+			'../../lib/layouts/keymap-layers.cjs': {
 				...real,
 				loadLayers: (text, os, ctx) =>
 					rejects(text)

@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const { rankedLetters } = load('codegen-site-data-keys.cjs', {
+const { rankedLetters } = load('site/codegen-site-data-keys.cjs', {
 	expose: ['rankedLetters']
 }).internals;
 

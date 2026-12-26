@@ -24,13 +24,13 @@ test('the shared Lua format is written into a new folder', () => {
 	fresh.modules.fs.mkdirSync(path.dirname(appPath('windows', '_generated', 'header.ahk')), {
 		recursive: true
 	});
-	load('codegen-menu-section-header.cjs', { main: true, modules: fresh.modules });
+	load('menu/codegen-menu-section-header.cjs', { main: true, modules: fresh.modules });
 	assert.equal(fresh.writes.size, 2);
 });
 
 for (const script of [
-	'codegen-personal-file-descriptors.cjs',
-	'codegen-personal-info-defaults.cjs'
+	'hotstrings/codegen-personal-file-descriptors.cjs',
+	'hotstrings/codegen-personal-info-defaults.cjs'
 ])
 	test(`requiring ${script} writes nothing`, () => {
 		assert.equal(load(script).writes.size, 0);

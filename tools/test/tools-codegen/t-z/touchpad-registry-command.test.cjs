@@ -19,7 +19,7 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 const { appPath } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-touchpad-registry.cjs';
+const SCRIPT = 'actions/codegen-touchpad-registry.cjs';
 const OUTPUT = appPath('windows', '_generated', 'touchpad_registry.ahk');
 const { exports: generator } = load(SCRIPT);
 const relative = (file) => file.split(path.sep).join('/');

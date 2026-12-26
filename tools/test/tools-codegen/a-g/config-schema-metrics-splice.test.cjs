@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const { splice } = load('codegen-config-schema-metrics.cjs').exports;
+const { splice } = load('metrics/codegen-config-schema-metrics.cjs').exports;
 
 const OPEN = '\t\t"metrics": {\n\t\t\t"type": "object",';
 const BLOCK = `${OPEN}\n\t\t},\n`;

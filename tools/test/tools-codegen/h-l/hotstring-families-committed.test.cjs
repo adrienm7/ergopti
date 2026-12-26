@@ -20,9 +20,9 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 
 test('the three committed family tables are what the generator writes', () => {
 	const published = [];
-	load('codegen-hotstring-families.cjs', {
+	load('hotstrings/codegen-hotstring-families.cjs', {
 		modules: {
-			'../lib/generated-outputs.cjs': {
+			'../../lib/host/generated-outputs.cjs': {
 				publish: (label, outputs) => published.push([label, outputs])
 			}
 		}

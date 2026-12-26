@@ -17,16 +17,16 @@ const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
 for (const script of [
-	'codegen-adapter-errors.cjs',
-	'codegen-bootstrap-retry.cjs',
-	'codegen-insertion-policy.cjs',
-	'codegen-keystats-roi-policy.cjs',
-	'codegen-managed-python-release.cjs',
-	'codegen-native-http-failure-stages.cjs',
-	'codegen-reference-keylayouts.cjs',
-	'codegen-tap-dance-schema.cjs',
-	'codegen-terminal-chords.cjs',
-	'gen-architecture-svg.cjs'
+	'app/codegen-adapter-errors.cjs',
+	'network/codegen-bootstrap-retry.cjs',
+	'hotstrings/codegen-insertion-policy.cjs',
+	'metrics/codegen-keystats-roi-policy.cjs',
+	'network/codegen-managed-python-release.cjs',
+	'network/codegen-native-http-failure-stages.cjs',
+	'layouts/codegen-reference-keylayouts.cjs',
+	'actions/codegen-tap-dance-schema.cjs',
+	'actions/codegen-terminal-chords.cjs',
+	'repository/gen-architecture-svg.cjs'
 ]) {
 	test(`requiring ${script} writes and prints nothing`, () => {
 		const { writes, logs, errors, exit } = load(script);

@@ -22,7 +22,7 @@ const ORDER = shared('core', 'i18n', 'data', 'locale_order.json');
 const NAMES = shared('core', 'i18n', 'data', 'locale_names.json');
 
 function generate(order, locales) {
-	return load('codegen-locale-tables.cjs', {
+	return load('app/codegen-locale-tables.cjs', {
 		files: { [ORDER]: JSON.stringify({ order }), [NAMES]: JSON.stringify({ locales }) }
 	});
 }

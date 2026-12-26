@@ -33,7 +33,7 @@ test('the same pattern twice in one location is refused', () => {
 	};
 	assert.throws(
 		() =>
-			load('codegen-hotstring-import-sources.cjs', {
+			load('hotstrings/codegen-hotstring-import-sources.cjs', {
 				files: { [SOURCE]: JSON.stringify(source) }
 			}),
 		{ message: 'import sources: other has a * outside the end of a last segment' }

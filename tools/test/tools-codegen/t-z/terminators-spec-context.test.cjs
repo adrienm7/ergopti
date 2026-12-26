@@ -25,7 +25,7 @@ test('the catalogue sees where it is, and a separator stays out of the page list
 		{ key: 'here', label_key: 'terminators.label_here', default_enabled: true,
 			consume: false, chars: [__dirname, __filename] }
 	] };`;
-	const run = load('codegen-terminators.cjs', { files: { [SPEC]: spec } });
+	const run = load('hotstrings/codegen-terminators.cjs', { files: { [SPEC]: spec } });
 	const list = [shared('core/text/data/domain'), SPEC].map((value) => JSON.stringify(value));
 	assert.ok(
 		run.writes.get(PAGE).includes(`Object.freeze([${list.join(', ')}]);`),

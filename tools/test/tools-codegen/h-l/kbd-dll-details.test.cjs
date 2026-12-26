@@ -20,12 +20,16 @@ test('a failed build prints the first twenty differences, indented by two', () =
 		throw Object.assign(new Error('differs'), { details });
 	};
 	// Every module of the toolchain, of which only the .klc reader is reached.
-	const generator = { kbdSource: {}, kbdDll: () => ({ fromKlc: failing }) };
+	const generator = {
+		kbdSource: {},
+		kbdDll: () => ({ fromKlc: failing }),
+		windowsBuild: () => ({})
+	};
 	const run = load('../kbd-dll.cjs', {
 		main: true,
 		argv: ['build', 'in.klc', 'out'],
 		files: { 'in.klc': '' },
-		modules: { './lib/generator.cjs': generator }
+		modules: { './lib/layouts/generator.cjs': generator }
 	});
 	assert.deepEqual(run.errors, ['kbd-dll: differs', JSON.stringify(details.slice(0, 20), null, 2)]);
 	assert.equal(run.writes.size, 0);

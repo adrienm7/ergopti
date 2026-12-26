@@ -25,7 +25,7 @@ test('every role absent on Windows has its own reason entry', () => {
 		data.modifier_order.push(name);
 		data.roles[name] = { windows: null, macos: null, linux: null, absent_reason: `no ${name}` };
 	}
-	const run = load('codegen-slot-roles.cjs', {
+	const run = load('actions/codegen-slot-roles.cjs', {
 		main: true,
 		files: { [ROLES]: JSON.stringify(data) }
 	});

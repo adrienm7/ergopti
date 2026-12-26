@@ -17,6 +17,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const { LASTING, QUIET_MS, proofReader, verdict } = require('../ci/runner/finished-branches.cjs');
 
 const NOW = Date.parse('2026-01-10T12:00:00Z');
@@ -35,7 +36,7 @@ for (const [change, why] of [
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'finished-branches-'));
 const environment = {
-	...process.env,
+	...isolatedGitEnv(),
 	GIT_CONFIG_GLOBAL: os.devNull,
 	GIT_CONFIG_NOSYSTEM: '1',
 	GIT_AUTHOR_NAME: 'Gate',
@@ -43,7 +44,6 @@ const environment = {
 	GIT_COMMITTER_NAME: 'Gate',
 	GIT_COMMITTER_EMAIL: 'gate@example.invalid'
 };
-for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete environment[name];
 
 function git(...args) {
 	const run = spawnSync('git', args, { cwd: dir, encoding: 'utf8', env: environment });

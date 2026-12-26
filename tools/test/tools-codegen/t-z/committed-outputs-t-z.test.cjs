@@ -14,12 +14,12 @@
 const { testCommittedOutputs } = require('../helpers/committed-outputs.cjs');
 
 testCommittedOutputs({
-	'codegen-terminators.cjs': 3,
-	'codegen-unicode-case.cjs': 2,
-	'codegen-unicode-names.cjs': 1,
-	'codegen-value-schema.cjs': 3,
-	'codegen-video-captions.cjs': 3,
-	'codegen-web-theme-scale.cjs': 3,
-	'codegen-window-titles.cjs': 3,
-	'codegen-windows-keyboard-layout.cjs': 4
+	'hotstrings/codegen-terminators.cjs': 3,
+	'hotstrings/codegen-unicode-case.cjs': 2,
+	'hotstrings/codegen-unicode-names.cjs': 1,
+	'settings/codegen-value-schema.cjs': 3,
+	'site/codegen-video-captions.cjs': 3,
+	'app/codegen-web-theme-scale.cjs': 3,
+	'menu/codegen-window-titles.cjs': 3,
+	'layouts/codegen-windows-keyboard-layout.cjs': 4
 });

@@ -19,7 +19,7 @@ const zlib = require('node:zlib');
 const sharp = require('sharp');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const SCRIPT = 'codegen-tray-paused-icons.cjs';
+const SCRIPT = 'menu/codegen-tray-paused-icons.cjs';
 
 /** Loads the generator's functions, spying on what it asks the image library. */
 function generator(modules = {}) {

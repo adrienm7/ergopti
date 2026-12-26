@@ -22,7 +22,7 @@ const POLICY = {
 };
 
 test('only a drifted script is rewritten', () => {
-	const { exports: plain } = load('codegen-proxy-precedence.cjs');
+	const { exports: plain } = load('network/codegen-proxy-precedence.cjs');
 	const drifted = 'echo "${https_proxy:-${HTTPS_PROXY:-${all_proxy:-}}}"\n';
 	const current = plain.project(drifted, POLICY);
 	assert.notEqual(current, drifted);
@@ -32,7 +32,7 @@ test('only a drifted script is rewritten', () => {
 	]) {
 		const files = { [path.join(ROOT, plain.SOURCE)]: JSON.stringify(POLICY) };
 		for (const script of plain.SCRIPTS) files[path.join(ROOT, script)] = text;
-		const run = load('codegen-proxy-precedence.cjs', { files, roots: [ROOT] });
+		const run = load('network/codegen-proxy-precedence.cjs', { files, roots: [ROOT] });
 		run.exports.generate(ROOT);
 		assert.equal(run.writes.size, writes);
 	}

@@ -16,7 +16,7 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 
 test('a value that is no table is skipped', () => {
 	const catalogue = { sg_actions: { nothing: null, label: 'text', go: { emit_ahk: '{Home}' } } };
-	const run = load('codegen-gesture-emit-actions.cjs', {
+	const run = load('actions/codegen-gesture-emit-actions.cjs', {
 		main: true,
 		modules: { 'smol-toml': { parse: () => catalogue } }
 	});

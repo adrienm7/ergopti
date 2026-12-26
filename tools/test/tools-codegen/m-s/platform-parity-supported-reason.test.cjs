@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
-const { render } = load('codegen-platform-parity.cjs').exports;
+const { render } = load('settings/codegen-platform-parity.cjs').exports;
 
 test('only degraded and unavailable cells are counted against a reason', () => {
 	const cell = (status) => ({ status, reason_key: 'reason.a', owner: null });

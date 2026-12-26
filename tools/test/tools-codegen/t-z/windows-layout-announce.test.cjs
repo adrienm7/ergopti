@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 
 test('the run is announced, then its file count', () => {
-	const run = load('codegen-windows-keyboard-layout.cjs', { main: true });
+	const run = load('layouts/codegen-windows-keyboard-layout.cjs', { main: true });
 	assert.equal(run.logs.length, 2);
 	assert.equal(
 		run.logs[0],
