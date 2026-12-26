@@ -40,6 +40,8 @@ _OSS_Stops() {
 	Cases := [
 		_OSS_Case("it cannot start", "deny=start", _OSS_ARMED),
 		_OSS_Case("its capture is taken away as it starts", "deny=owned", _OSS_ARMED . "stop"),
+		["a refused start arms nothing", "deny=owned", "cancel,one_shot,armed?", "cancel " . _OSS_ARMED . "stop idle"],
+		_OSS_Case("half a character read after a cleanup", "got=invalid;reason=incomplete-scalar;at=wait#1>retire", _OSS_READ),
 		_OSS_Case("its capture does not end cleanly", "deny=stop", _OSS_READ)]
 	Steps := [["table", "table", ""], ["start(one-shot-shift,alone)", _OSS_ARMED . "stop", ""], ["wait", _OSS_READ, ""],
 		["read", _OSS_READ, ""], ["result", _OSS_READ, ""], ["flush", _OSS_READ . "flush", "got=text/.;"],
@@ -83,6 +85,8 @@ _OSS_Kana() {
 			Enter . "down(vkDF) send({Enter},keys,unrecorded) up(vkDF)"],
 		["AltGr does not go down again", "got=control/Enter;on=lifted;deny=down", "kana,one_shot", Enter . "down(vkDF) up(vkDF)"],
 		["AltGr cannot be given back", "got=control/Enter;deny=replay", "kana,one_shot", RTrim(Enter)],
+		["a cleanup as Enter is read", "got=control/Enter;at=read#1>retire", "kana,one_shot", _OSS_WATCHED . "settle stop unwatch"],
+		["a pause as Enter is read", "got=control/Enter;at=read#1>suspend", "kana,one_shot", _OSS_WATCHED . "settle stop unwatch"],
 		["a cleanup before Enter", "got=control/Enter;at=replay(SC138,vkDF)#1>retire", "kana,one_shot", RTrim(Enter)],
 		["a pause before Enter", "got=control/Enter;at=replay(SC138,vkDF)#1>suspend", "kana,one_shot", RTrim(Enter)]])
 }

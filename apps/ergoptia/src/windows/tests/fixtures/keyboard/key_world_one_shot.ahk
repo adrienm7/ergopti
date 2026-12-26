@@ -12,19 +12,20 @@
 ;        ended=<reason>      how it ended (EndKey by default); mods=<^!+#> held then
 ;        limit=<ms>          the time limit (2000 by default, 0 for none)
 ;        on=lifted           the AltGr was let go since the capture ended
-; PRESSES: one_shot, restart, cancel, caps; « kana » and « no_kana » switch the
+; PRESSES: one_shot, restart, cancel, caps, armed? (is a Shift pending); « kana » and « no_kana » switch the
 ;          repair of a layout without an AltGr.
 ; TRACE: hook(<options>,<end keys>) … wait … send(<text>)
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
-global OneShotShiftEnabled := false, ScriptInformation := Map("MagicKey", "M")
+global OneShotShiftEnabled := false, CapsWordEnabled := false, ScriptInformation := Map("MagicKey", "M")
 global KeyOwnedHook := 0
 
 KeyFileVariant("one_shot", KeyFileAlways, (*) => OneShotShift())
 KeyFileVariant("restart", KeyFileAlways, (*) => KeyTrace(OneShotShiftRestart() ? "restarted" : "refused"))
 KeyFileVariant("cancel", KeyFileAlways, (*) => (KeyTrace("cancel"), OneShotShiftFix()))
+KeyFileVariant("armed?", KeyFileAlways, (*) => KeyTrace(OneShotShiftEnabled ? "armed" : "idle"))
 KeyFileVariant("caps", KeyFileAlways, (*) => ToggleCapsLock())
 KeyFileVariant("kana", KeyFileAlways, (*) => KeyKana(true))
 KeyFileVariant("no_kana", KeyFileAlways, (*) => KeyKana(false))
@@ -98,4 +99,4 @@ ActivateHotstrings() => KeyNote("flush")
 SendNewResult(Text, OnlyText := true, UpdateRing := true) => KeyNote(
 	"send(" . Text . (OnlyText ? "" : ",keys") . (UpdateRing ? "" : ",unrecorded") . ")")
 
-UpdateCapsLockLED() => KeyNote("light(" . (_HardwareCapsLockOn ? "on" : "off") . ")")
+UpdateCapsLockLED() => KeyNote("light(" . (_HardwareCapsLockOn ? "on" : "off") . (CapsWordEnabled ? ",caps_word" : "") . ")")
