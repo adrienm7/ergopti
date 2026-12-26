@@ -28,6 +28,7 @@ const { createHash } = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { bashExecutable } = require('../lib/git-bash.cjs');
 const { pythonExecutable } = require('../lib/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { NodeSandbox } = require('./node-sandbox.cjs');
@@ -46,7 +47,7 @@ const GUARD =
 
 /** The interpreter and arguments that run one check file. */
 function commandOf(file) {
-	if (file.endsWith('.sh')) return ['bash', file];
+	if (file.endsWith('.sh')) return [bashExecutable(), file];
 	if (file.endsWith('.py')) return [pythonExecutable(), file];
 	return [process.execPath, file];
 }
@@ -54,7 +55,7 @@ function commandOf(file) {
 /** The `unshare` command line running another command behind the guard. */
 function guarded(command) {
 	const ids = [String(process.getuid()), String(process.getgid())];
-	return ['unshare', ['-Urm', '--', 'bash', '-c', GUARD, 'guard', ...ids, ...command]];
+	return ['unshare', ['-Urm', '--', bashExecutable(), '-c', GUARD, 'guard', ...ids, ...command]];
 }
 
 /** Refuses a host where a check could not be kept off the machine. */
@@ -128,7 +129,7 @@ class ShellLane {
 	}
 
 	loads(texts) {
-		return texts.map((input) => spawnSync('bash', ['-n'], { input }).status === 0);
+		return texts.map((input) => spawnSync(bashExecutable(), ['-n'], { input }).status === 0);
 	}
 
 	/** Runs one check in a worker's sandbox; its whole process group ends with it. */
