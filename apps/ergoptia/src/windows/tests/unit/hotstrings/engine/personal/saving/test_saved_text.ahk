@@ -57,7 +57,7 @@ _PSV_Line(Trigger, Output := "y", Extra := "") => Chr(34) . Trigger . Chr(34) . 
 
 _PSV_AssertSaves(Label, Source, Edit, Expected) {
 	Saved := _PSV_Save(Source, Edit)
-	AssertTrue(Saved == Expected, Label . ": " . Saved)
+	AssertTrue(Saved == Expected, Label . ": " . StrReplace(Saved, "`n", "``n"))
 }
 
 _PSV_Change(Changes, Data) {
@@ -100,6 +100,7 @@ _PSV_Fields() {
 	Saves("a written option that changes nothing", _PSV_Line("x", , ", template = false"), Map("output", "z"), _PSV_Line("x", "z", ", template = false"))
 	Saves("keys to press", X, Map("output", "a`nb{esc}`tc" . Q . "\"), _PSV_Line("x", "a{Enter}b{Escape}{Tab}c\" . Q . "\\"))
 	Saves("keys of a template", X, Map("output", "a`nb`tc{esc}", "template", true), _PSV_Line("x", "a{enter}b{tab}c{esc}", ", template = true"))
+	Saves("keys the editor does not know", _PSV_Line("x", , ", out = 1, word = 2"), Map("output", "z"), _PSV_Line("x", "z", ", out = 1, word = 2"))
 	Saves("spaces and a note", X . "   # note", Map("output", "z"), _PSV_Line("x", "z") . "   # note")
 }
 Test("personal save: a row keeps what the editor does not change (personal-save-text)", _PSV_Fields)
@@ -112,6 +113,14 @@ _PSV_Actions() {
 		StrReplace(_PSV_Line("x", "", ', action = "volume_up", erase_trigger = false'), "is_word = false", "is_word = true"))
 	Saves("one that erases again", 'x = { action = "volume_up", erase_trigger = false }', Map("erase_trigger", true), _PSV_Line("x", "", ', action = "volume_up"'))
 	Saves("an unknown action", _PSV_Line("x"), Map("action", "nope nope"), "")
+	Flow := _PSV_Line("x", , ', action = "run_workflow", workflow = "wf_1"')
+	Saves("a row that starts a workflow", _PSV_Line("x"), Map("action", "run_workflow", "workflow", "wf_1"), Flow)
+	Saves("the same one", Flow, Map("is_word", true), StrReplace(Flow, "is_word = false", "is_word = true"))
+	Typed(Data) {
+		for Field in ["action", "workflow"]
+			_PSV_Rows(Data, "a")[1].Delete(Field)
+	}
+	_PSV_AssertSaves("one that types its text again", Head . Flow, Typed, Head . _PSV_Line("x") . "`n" . _PSV_Meta())
 }
 Test("personal save: a row that runs an action (personal-save-text)", _PSV_Actions)
 
@@ -163,6 +172,10 @@ _PSV_Sections() {
 	_PSV_AssertSaves("a section removed", Head . X . "`n[[b]] # gone`n" . X . " # and this`n# free`n[other]`nk = 1`n", _PSV_Drop.Bind("b"),
 		Head . X . "`n # gone`n # and this`n# free`n[other]`nk = 1`n" . Meta)
 	_PSV_AssertSaves("a section written twice becomes one", Head . X . "`n[[b]]`n[[a]] # again`n" . W . "`n[[a]]`n", Edited, Head . Z . "`n" . W . "`n[[b]]`n # again`n" . Both)
+	for Edit in [Edited, (Data) => _PSV_Rows(Data, "a").RemoveAt(1)]
+		_PSV_AssertSaves("the same trigger in both", Head . X . "`n[[a]]`n" . Z, Edit, "! duplicate-personal-trigger")
+	Named := '[_meta]`nsections_order = ["a"]`n[_meta.sections]`na = "a"`n' . Head
+	_PSV_AssertSaves("no line end after the last row", Named . X . "`n" . W, Edited, Named . Z . "`n" . W)
 	_PSV_AssertSaves("a section in capitals", "[[Abc]]`n" . X, (Data) => _PSV_Rows(Data, "abc")[1]["output"] := "z", "[[Abc]]`n" . Z . "`n" . _PSV_Meta('abc = "abc"', '"abc"'))
 	_PSV_AssertSaves("two spellings of a section", Head . X . "`n[[A]]`n" . W, Edited, "! ambiguous-personal-section-owner")
 	_PSV_AssertSaves("a line that is no TOML", Head . X . "`nbroken line`n", Edited, "! unclassified-personal-source")
@@ -175,7 +188,8 @@ _PSV_HiddenData() {
 	_PSV_AssertSaves("an unknown line", Head . "k = 3`n", Drop, "! unowned-personal-section")
 	_PSV_AssertSaves("a table of the section", Head . X . Child, Drop, "! unowned-personal-section")
 	_PSV_AssertSaves("the same table, section kept", Head . X . Child, (Data) => _PSV_Rows(Data, "a").Push(_PSV_Row("n")), Head . X . "`n" . _PSV_Line("n") . Child . _PSV_Meta())
-	for Header in ["[b.more]", "[A.more]", "[b]"]
+	_PSV_AssertSaves("a table of a section in capitals", "[[Abc]]`n" . X . "`n[Abc.more]`nk = 3`n", _PSV_Drop.Bind("abc"), "! unowned-personal-section")
+	for Header in ["[b.more]", "[A.more]", "[b]", "[A]"]
 		_PSV_AssertSaves("a table of another one", Head . X . "`n" . Header . "`nk = 3`n", Drop, Header . "`nk = 3`n[_meta]`nsections_order = []`n")
 }
 Test("personal save: data the editor does not show is never lost (personal-save-text)", _PSV_HiddenData)
@@ -191,7 +205,28 @@ _PSV_Names() {
 		Saves("a name the editor cannot read", "[_meta.sections]`na = " . Hidden . "`n", "New", "! unowned-personal-description")
 		Saves("left alone", "[_meta.sections]`na = " . Hidden . "`n", "a", "[_meta.sections]`na = " . Hidden . "`n")
 	}
+	Saves("a name beside the settings of the section", '[_meta.sections]`na = { description = "Old", color = 3 }`n', "New",
+		'[_meta.sections]`na = { description = "New", color = 3 }`n')
+	Saves("another section has a name", '[_meta.sections]`nb = "B"`n' . Own, "New", '[_meta.sections]`nb = "B"`n[_meta.sections.a]`ndescription = "New"`ncolor = "#123456"`n')
+	Saves("all the names on one line", "[_meta]`nsections = { a = 3 }`n", "New", "! unowned-personal-description")
+	for Meta in ["[_meta]`nsections = 3`n", "_meta = 3`n", "[[_meta]]`n[_meta.Sections]`nb = 'B'`n"]
+		Saves("no place for the settings", Meta, "New", "! Configuration update collides with a retained scalar or array")
 	for Meta in ["[_META]`nx = 1`n", "[_meta]`nSections_Order = []`n", "[_meta.Sections]`nb = 'B'`n", "[_meta.sections]`nA = 'B'`n", "[_META.x]`ny = 1`n"]
 		Saves("another spelling of a setting", Meta, "a", "! ambiguous-personal-metadata")
 }
 Test("personal save: the names of the sections (personal-save-text)", _PSV_Names)
+
+; Whatever goes wrong while a row is written, the text is read back before the
+; file is touched, and a row it does not give refuses the save.
+_PSV_ReadBack() {
+	X := _PSV_Line("x"), Wrong := [_PSV_Line("w"), _PSV_Line("x", "z"), X . "`n" . _PSV_Line("w"), "# nothing", _PSV_Line("x", "y{Enter}")]
+	for Field in ["is_word", "auto_expand", "is_case_sensitive", "final_result"]
+		Wrong.Push(StrReplace(X, Field . " = false", Field . " = true"))
+	for Extra in ["is_case_sensitive_strict = true", "template = true", "priority = 4", 'alternatives = ["b"]', 'pick = "random"']
+		Wrong.Push(_PSV_Line("x", , ", " . Extra))
+	Saved(Line) => _HUI_With([[_PersonalTomlRenderEntry, (Entry, Original, Eol) => Line . Eol]], () => _PSV_Save("[[a]]`n" . X, (Data) => 0))
+	AssertTrue(Saved(X) == "[[a]]`n" . X . "`n" . _PSV_Meta(), Saved(X))
+	for Line in Wrong
+		AssertTrue(Saved(Line) == "! personal-projection-mismatch", Line . " gives " . Saved(Line))
+}
+Test("personal save: a text that does not read back as it was asked is never written (personal-save-text)", _PSV_ReadBack)

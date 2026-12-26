@@ -155,7 +155,6 @@ _PersonalTomlCanonicalSectionOrder(Data, &Detail) {
 	}
 
 	Sections := Data["sections"]
-	SectionKeys := Map()
 	for SectionKey, SectionData in Sections {
 		if !(SectionKey is String)
 				or !RegExMatch(SectionKey, "^[a-z0-9_]+$") {
@@ -167,13 +166,6 @@ _PersonalTomlCanonicalSectionOrder(Data, &Detail) {
 			Detail := "candidate section '" . SectionKey . "' is not a Map"
 			return false
 		}
-		CanonicalName := StrLower(Trim(SectionKey))
-		if SectionKeys.Has(CanonicalName) {
-			Detail := "candidate sections contains case-equivalent keys for '"
-				. CanonicalName . "'"
-			return false
-		}
-		SectionKeys[CanonicalName] := SectionKey
 	}
 
 	Order := []
@@ -184,7 +176,7 @@ _PersonalTomlCanonicalSectionOrder(Data, &Detail) {
 			return false
 		}
 		CanonicalName := StrLower(Trim(CandidateName))
-		if !SectionKeys.Has(CanonicalName) {
+		if !Sections.Has(CanonicalName) {
 			Detail := "candidate sections_order references missing section '"
 				. CandidateName . "'"
 			return false
@@ -192,13 +184,11 @@ _PersonalTomlCanonicalSectionOrder(Data, &Detail) {
 		if Seen.Has(CanonicalName)
 			continue
 		Seen[CanonicalName] := CanonicalName
-		Order.Push(SectionKeys[CanonicalName])
+		Order.Push(CanonicalName)
 	}
-	for CanonicalName, SectionKey in SectionKeys {
-		if Seen.Has(CanonicalName)
-			continue
-		Seen[CanonicalName] := CanonicalName
-		Order.Push(SectionKey)
+	for SectionKey in Sections {
+		if !Seen.Has(SectionKey)
+			Order.Push(SectionKey)
 	}
 	return Order
 }
@@ -210,8 +200,7 @@ _PersonalTomlCanonicalSectionOrder(Data, &Detail) {
 ; A single classified image drives both the displayed model and save consent.
 _PersonalTomlReadOpeningImage(FilePath) {
 	Image := Map("admitted", false, "path", FilePath, "present", false, "content", "")
-	if !(FilePath is String) || FilePath == ""
-		return Image
+	; A path that names nothing throws, and stays unadmitted like a held file.
 	try {
 		if !FSStrictExists(FilePath) {
 			Image["admitted"] := true
@@ -263,11 +252,8 @@ _PersonalTomlOpeningSessionCurrent(Source) {
 _PersonalTomlOpeningAuthority(Source, FilePath, OwnerToken) {
 	if !_PersonalTomlOpeningSessionCurrent(Source)
 		return false
-	SourcePath := Source.Get("path", "")
-	if !(SourcePath is String) || SourcePath == ""
-		return false
 	return _PersonalTomlWriteLeaseOwns(OwnerToken, FilePath)
-		&& _ConfigWriteLeaseKey(SourcePath) == _ConfigWriteLeaseKey(FilePath)
+		&& _ConfigWriteLeaseKey(Source.Get("path", "")) == _ConfigWriteLeaseKey(FilePath)
 		&& _ConfigWriteLeaseKey(PersonalTomlPath()) == _ConfigWriteLeaseKey(FilePath)
 }
 
@@ -311,8 +297,9 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	try {
 		FilePath := PersonalTomlPath()
 		; Detached semantic projections used by the writer do not own the live
-		; cache. Genuine reads and writer invalidations each revoke older parses.
-		ReadGeneration := IsSet(ExactContent) ? 0 : ++_PersonalTomlReadGeneration
+		; cache: "" is no generation, so nothing below remembers them. Genuine
+		; reads and writer invalidations each revoke older parses.
+		ReadGeneration := IsSet(ExactContent) ? "" : ++_PersonalTomlReadGeneration
 	} finally Critical(PreviousCritical)
 	Result := Map(
 		"sections_order", [],
@@ -365,7 +352,6 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	;
 	; The unreadable-file sentinel is the same one the config readers use, so the
 	; writer can ask rather than guess.
-	Raw := ""
 	global _TomlUnreadableFiles
 	try {
 		Raw := IsSet(ExactContent) ? ExactContent : Capturing ? Image["content"] : FileRead(FilePath, "UTF-8")
@@ -373,13 +359,11 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 		if (Capturing || IsSet(ExactContent)) && SubStr(Raw, 1, 1) == Chr(0xFEFF)
 			Raw := SubStr(Raw, 2)
 	} catch as Err {
-		if !IsSet(ExactContent) {
-			PreviousCritical := Critical("On")
-			try {
-				if _PersonalTomlReadCurrent(ReadGeneration, FilePath)
-					_TomlUnreadableFiles[FilePath] := true
-			} finally Critical(PreviousCritical)
-		}
+		PreviousCritical := Critical("On")
+		try {
+			if _PersonalTomlReadCurrent(ReadGeneration, FilePath)
+				_TomlUnreadableFiles[FilePath] := true
+		} finally Critical(PreviousCritical)
 		try LoggerError("PersonalToml", "Cannot read '{1}': {2}. No personal hotstrings are loaded this session, and writes to this file are blocked so the empty result cannot replace its contents.", FilePath, Err.Message)
 		return Result
 	}
@@ -390,14 +374,12 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	; for the rest of the session, even though this very reader had since
 	; succeeded and _ReadPersonalTomlCache held the user's real model. The reader
 	; that raises the latch has to be the reader that lowers it.
-	if !IsSet(ExactContent) {
-		PreviousCritical := Critical("On")
-		try {
-			if _PersonalTomlReadCurrent(ReadGeneration, FilePath)
-				&& IsSet(_TomlUnreadableFiles) && _TomlUnreadableFiles.Has(FilePath)
-				_TomlUnreadableFiles.Delete(FilePath)
-		} finally Critical(PreviousCritical)
-	}
+	PreviousCritical := Critical("On")
+	try {
+		if _PersonalTomlReadCurrent(ReadGeneration, FilePath)
+			&& IsSet(_TomlUnreadableFiles) && _TomlUnreadableFiles.Has(FilePath)
+			_TomlUnreadableFiles.Delete(FilePath)
+	} finally Critical(PreviousCritical)
 	; Normalise to LF so every line ends cleanly — eliminates CRLF anchor bugs
 	FileContent := StrReplace(Raw, "`r`n", "`n")
 	FileContent := StrReplace(FileContent, "`r", "`n")
@@ -408,10 +390,7 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 
 	if RegExMatch(FileContent, "m)^sections_order\s*=\s*\[([^\]]+)\]", &OM) {
 		for Token in StrSplit(OM[1], ",") {
-			Token := Trim(Token, " `t`n" . Q)
-			if (Token != "") {
-				MetaOrder.Push(StrLower(Token))
-			}
+			MetaOrder.Push(StrLower(Trim(Token, " `t`n" . Q)))
 		}
 	}
 
@@ -467,9 +446,6 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	loop parse, TOML_OneLineTexts(FileContent), "`n" {
 		LineIndex++
 		Line := Trim(A_LoopField, " `t")
-		if (Line == "" or SubStr(Line, 1, 1) == "#") {
-			continue
-		}
 		; [[section]] header: inline comments are outside the displayed name.
 		HeaderLine := TOML_StripInlineComment(Line)
 		if (SubStr(HeaderLine, 1, 2) == "[[" and SubStr(HeaderLine, -2) == "]]") {
@@ -523,18 +499,14 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 		}
 	}
 	for _, SecName in FileSectionOrder {
-		if !Seen.Has(SecName) {
+		if !Seen.Has(SecName)
 			Result["sections_order"].Push(SecName)
-			Seen[SecName] := SecName
-		}
 	}
-	if !IsSet(ExactContent) {
-		PreviousCritical := Critical("On")
-		try {
-			if _PersonalTomlReadCurrent(ReadGeneration, FilePath)
-				_ReadPersonalTomlCache := Result
-		} finally Critical(PreviousCritical)
-	}
+	PreviousCritical := Critical("On")
+	try {
+		if _PersonalTomlReadCurrent(ReadGeneration, FilePath)
+			_ReadPersonalTomlCache := Result
+	} finally Critical(PreviousCritical)
 	return Result
 }
 
@@ -574,8 +546,7 @@ _PersonalTomlInvalidateCaches(FilePath) {
 		; the false-to-false case before and after a completed durable rewrite.
 		_PersonalTomlReadGeneration += 1
 		_ReadPersonalTomlCache := false
-		if IsSet(_HS_GrandTotalReadOwner)
-			_HS_GrandTotalReadOwner := 0
+		_HS_GrandTotalReadOwner := 0
 		_HS_GrandTotalCache := -1
 	} finally Critical(PreviousCritical)
 	; This also evicts the raw-content _TomlFileCache, group config, section
@@ -598,9 +569,7 @@ _PersonalTomlWriteLeaseRelease(Token) {
 }
 
 _PersonalTomlWriteLeaseOwns(Token, FilePath := unset) {
-	if IsSet(FilePath)
-		return _ConfigWriteLeaseOwns(Token, FilePath)
-	return _ConfigWriteLeaseOwns(Token)
+	return _ConfigWriteLeaseOwns(Token, FilePath?)
 }
 
 ; This callback is invoked by _PersonalTomlWriteAtomic after the complete stage
@@ -640,8 +609,7 @@ _PersonalTomlNativeAdmission(FilePath, OwnerToken := 0, OpeningSource := 0,
 			return false
 	}
 	if PreservationSource is Map {
-		Configured := PersonalTomlPath()
-		if !(Configured is String) || _ConfigWriteLeaseKey(Configured) != _ConfigWriteLeaseKey(FilePath)
+		if _ConfigWriteLeaseKey(PersonalTomlPath()) != _ConfigWriteLeaseKey(FilePath)
 			return false
 	}
 	if PersonalInfoSource is Map
@@ -746,7 +714,7 @@ _PersonalTomlWriteAtomic(FilePath, Content, WriterFn := 0, ReplaceFn := 0,
 			return false
 		}
 		_TOML_ReapStaleTemps(PhysicalPath, StaleTempAgeMs())
-		Stage := {handle: -1}
+		Stage := {}
 		Suffix := "." . A_ScriptHwnd . "-" . LocalSeq . ".tmp"
 		Preflight := _PersonalTomlHeldPreflight.Bind(Stage, FilePath, PhysicalPath, Content,
 			AuthorizeFn, OpeningSource, OwnerToken, PreservationSource, BeforeNativeFn, PersonalInfoSource)
@@ -770,7 +738,6 @@ _PersonalTomlWriteAtomic(FilePath, Content, WriterFn := 0, ReplaceFn := 0,
 		_TOML_ReapStaleTemps(FilePath, StaleTempAgeMs())
 		_PersonalTomlCleanupStage(StagePath, DeleteFn)
 
-		Written := false
 		try Written := HasMethod(WriterFn, "Call")
 			? WriterFn.Call(StagePath, Content)
 			: FSWriteDurable(StagePath, Content)
@@ -790,7 +757,6 @@ _PersonalTomlWriteAtomic(FilePath, Content, WriterFn := 0, ReplaceFn := 0,
 			return false
 		}
 
-		Authorized := true
 		AuthorizeError := ""
 		PreviousCritical := Critical("On")
 		try {
@@ -865,7 +831,6 @@ _PersonalTomlWriteAtomic(FilePath, Content, WriterFn := 0, ReplaceFn := 0,
 			}
 		}
 		catch as Err {
-			Replaced := false
 			ReplaceError := Err.Message
 		}
 		Replaced := (Replaced is Integer) && Replaced == 1
@@ -893,10 +858,8 @@ _PersonalTomlWriteAtomic(FilePath, Content, WriterFn := 0, ReplaceFn := 0,
 		PreviousCritical := Critical("On")
 		try {
 			try Published := PublishFn.Call()
-			catch as Err {
-				Published := false
+			catch as Err
 				PublishError := Err.Message
-			}
 			Published := (Published is Integer) && Published == 1
 		} finally Critical(PreviousCritical)
 	}
@@ -1143,7 +1106,6 @@ WritePersonalToml(Data, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,
 		return false
 	}
 	try {
-	CanonicalDetail := ""
 	CanonicalOrder := _PersonalTomlCanonicalSectionOrder(Data, &CanonicalDetail)
 	if !(CanonicalOrder is Array) {
 		try LoggerError("PersonalToml",
@@ -1170,21 +1132,13 @@ WritePersonalToml(Data, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,
 		try LoggerError("PersonalToml", "Refusing to write '{1}': it could not be read, so the model in memory is empty rather than the user's hotstrings. Reopen the editor once the file is readable.", FilePath)
 		return false
 	}
-	if !((OpeningSource is Integer) && OpeningSource == 0) {
-		if !_PersonalTomlOpeningImageMatches(OpeningSource, FilePath, OwnerToken)
-			return false
-	}
+	; An opening source that is no longer the window's, or no longer what the file
+	; holds, is refused by the publication below before anything is replaced.
 	PreservationSource := OpeningSource is Map ? OpeningSource : _PersonalTomlReadOpeningImage(FilePath)
 	if !PreservationSource.Get("admitted", false)
 		return false
+	; Revoke the reads already under way, then evict again after the replace.
 	_PersonalTomlInvalidateCaches(FilePath)
-	; The helper above evicts this module's editor-model cache. The engine
-	; loader (LoadHotstringsSection) and the prefix-watcher read personal hotstrings
-	; through the raw-content _TomlFileCache, which they do NOT touch. Without this
-	; eviction the next live rebuild (any tray hotstring toggle -> RebuildHotstringsLive)
-	; re-reads the STALE boot-time file content and silently reverts the edit just
-	; saved to disk. Drop the reader-shared caches (raw content, group config, section
-	; counts, resolve memo) too so the on-disk truth wins on the next read.
 	try Content := _PersonalTomlPreserveModel(PreservationSource["content"], Data, CanonicalOrder)
 	catch as Err {
 		try LoggerError("PersonalToml", "Refusing to replace '{1}': {2}. Foreign source data remain intact.",
@@ -1197,10 +1151,12 @@ WritePersonalToml(Data, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,
 		_PersonalTomlAuthorizeOwnedWrite.Bind(
 			OwnerToken, FilePath, AuthorizeFn), 0, OpeningSource, OwnerToken, PreservationSource)
 	} finally {
-		; A read can interrupt the O(entries) serialization/staging window and
-		; repopulate every cache from the OLD durable target. Evict again after
-		; the terminal replace attempt so a successful rename cannot leave that
-		; stale snapshot authoritative for the rest of the process.
+		; Evict this module's model and the caches the engine loader and the prefix
+		; watcher read through (raw content, group config, section counts, resolve
+		; memo): the next live rebuild would otherwise read the text of the boot and
+		; silently revert the edit just saved. Only after the terminal replace
+		; attempt, because a read can interrupt the serialization and staging and
+		; fill them again from the OLD durable target.
 		_PersonalTomlInvalidateCaches(FilePath)
 		if !BorrowedOwner
 			_PersonalTomlWriteLeaseRelease(OwnerToken)
@@ -1233,9 +1189,6 @@ _PersonalInfoRequireUnicodeScalars(Bytes, Offset, Units) {
 ; Preserve actual string-token intent: the shared general decoder retains
 ; some unknown bare tokens as legacy Strings, which this declared schema cannot.
 _PersonalInfoStringLiteral(Raw) {
-	if !(Raw is String)
-		return false
-	Raw := Trim(Raw, " `t`r`n")
 	Triple := SubStr(Raw, 1, 3)
 	return Triple == Chr(34) . Chr(34) . Chr(34)
 		|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == "string"
@@ -1406,19 +1359,15 @@ _PersonalInfoSerializeCandidate(Information, Letters) {
 		Lines.Push(Letter . " = " . Q . EscapeTomlValue(Key) . Q)
 	}
 
-	Content := ""
-	for L in Lines
-		Content .= L . "`r`n"
-	return Content
+	return ArrayJoin(Lines, "`r`n") . "`r`n"
 }
 
-_PersonalInfoAuthorizeCommit(AuthorizeFn := 0) {
+; AuthorizeFn is a guard the caller has checked is callable, or 0 for none.
+_PersonalInfoAuthorizeCommit(AuthorizeFn) {
 	; A pause stops typing, not configuration (EDD-1, maintainer decision
 	; 2026-11-12): a suspended driver still saves its personal information.
-	if (AuthorizeFn is Integer) && AuthorizeFn == 0
+	if AuthorizeFn == 0
 		return true
-	if !HasMethod(AuthorizeFn, "Call")
-		return false
 	Result := AuthorizeFn.Call()
 	return (Result is Integer) && Result == 1
 }
@@ -1477,8 +1426,7 @@ PersonalInfoCommitValues(FilePath, Values, WriterFn := 0, ReplaceFn := 0,
 		}
 		PreviousCritical := Critical("On")
 		try {
-			if IsSet(EditorSource) && !_PersonalInfoEditorSourceCurrent(EditorSource, FilePath)
-				return false
+			; The writer below refuses an EditorSource that is not the current one.
 			CandidateInformation := PersonalInformation.Clone()
 			CandidateLetters := PersonalInformationLetters.Clone()
 		} finally Critical(PreviousCritical)
@@ -1515,10 +1463,8 @@ PersonalInfoCommitValues(FilePath, Values, WriterFn := 0, ReplaceFn := 0,
 ; probe/read is never an absent or empty identity, and no decoded replacement
 ; character can conceal an external byte change.
 _PersonalInfoReadWriteSource(FilePath) {
-	Source := Map("admitted", false, "present", false, "bytes", Buffer(0),
-		"target_key", "", "configured_key", "")
-	if !(FilePath is String) || FilePath == ""
-		return Source
+	; The two path keys are read only on an admitted source.
+	Source := Map("admitted", false, "present", false, "bytes", Buffer(0))
 	try {
 		ConfiguredPath := PersonalInfoTomlPath()
 		if !(ConfiguredPath is String) || ConfiguredPath == ""
@@ -1527,8 +1473,6 @@ _PersonalInfoReadWriteSource(FilePath) {
 		Source["configured_key"] := _ConfigWriteLeaseKey(ConfiguredPath)
 		if FSStrictExists(FilePath) {
 			Source["bytes"] := FSReadBytesStrict(FilePath)
-			if !(Source["bytes"] is Buffer)
-				return Source
 			Source["present"] := true
 		}
 		Source["admitted"] := true
@@ -1541,18 +1485,8 @@ _PersonalInfoReadWriteSource(FilePath) {
 _PersonalInfoSourceBytesEqual(Expected, Observed) {
 	if !(Expected is Buffer) || !(Observed is Buffer) || Expected.Size != Observed.Size
 		return false
-	Offset := 0
-	while Offset + 4 <= Expected.Size {
-		if NumGet(Expected, Offset, "UInt") != NumGet(Observed, Offset, "UInt")
-			return false
-		Offset += 4
-	}
-	while Offset < Expected.Size {
-		if NumGet(Expected, Offset, "UChar") != NumGet(Observed, Offset, "UChar")
-			return false
-		Offset += 1
-	}
-	return true
+	return DllCall("ntdll\RtlCompareMemory", "Ptr", Expected, "Ptr", Observed,
+		"UPtr", Expected.Size, "UPtr") == Expected.Size
 }
 
 _PersonalInfoMapsEqual(Left, Right) {
@@ -1590,8 +1524,7 @@ _PersonalInfoCaptureEditorSource(FilePath, AllowAbsent := false, ConfiguredKey :
 			&& _PersonalInfoMapsEqual(Owner["information"], Cache.Get("info", 0))
 			&& _PersonalInfoMapsEqual(Owner["letters"], Cache.Get("letters", 0)) {
 			Source := Cache["source"].Clone()
-			if Source.Get("path", "") is String && Source["path"] != ""
-				&& _ConfigWriteLeaseKey(Source["path"]) == _ConfigWriteLeaseKey(FilePath) {
+			if _ConfigWriteLeaseKey(Source.Get("path", "")) == _ConfigWriteLeaseKey(FilePath) {
 				Source["target_key"] := _ConfigWriteLeaseKey(FilePath)
 				Source["configured_key"] := ConfiguredKey
 				Owner["source"] := Source
@@ -1619,17 +1552,16 @@ _PersonalInfoEditorAdapterSource(FilePath) {
 
 _PersonalInfoEditorPathCurrent(Owner) {
 	ConfiguredPath := PersonalInfoTomlPath()
-	return Owner is Map && Owner.Get("configured_key", 0) is String
-		&& Owner["configured_key"] != "" && ConfiguredPath is String && ConfiguredPath != ""
-		&& Owner["configured_key"] == _ConfigWriteLeaseKey(ConfiguredPath)
+	return Owner is Map && ConfiguredPath is String && ConfiguredPath != ""
+		&& Owner.Get("configured_key", 0) == _ConfigWriteLeaseKey(ConfiguredPath)
 }
 
+; Its two path keys are not judged here: each caller compares them with the
+; paths of the moment.
 _PersonalInfoEditorReceiptValid(Source) {
-	return Source is Map && Source.Get("admitted", 0) is Integer && Source.Get("admitted", 0) == 1
-		&& Source.Get("present", 0) is Integer && (Source.Get("present", -1) == 0 || Source.Get("present", -1) == 1)
+	return Source is Map && Source.Get("admitted", "") is Integer && Source["admitted"] == 1
+		&& Source.Get("present", "") is Integer && (Source["present"] == 0 || Source["present"] == 1)
 		&& Source.Get("bytes", 0) is Buffer && (Source["present"] || Source["bytes"].Size == 0)
-		&& Source.Get("target_key", 0) is String && Source["target_key"] != ""
-		&& Source.Get("configured_key", 0) is String && Source["configured_key"] != ""
 }
 
 _PersonalInfoEditorSourceCurrent(Owner, FilePath) {
@@ -1641,8 +1573,7 @@ _PersonalInfoEditorSourceCurrent(Owner, FilePath) {
 		if !Owner.Has(Field)
 			return false
 	if Owner["kind"] != "personal-info-editor" || !(Owner["active"] is Integer)
-		|| Owner["active"] != 1 || !(Owner["path"] is String) || !(FilePath is String)
-		|| Owner["path"] == "" || FilePath == ""
+		|| Owner["active"] != 1
 		|| !_PersonalInfoEditorReceiptValid(Owner["source"])
 		|| !_PersonalInfoEditorPathCurrent(Owner)
 		|| !(Owner["generation"] is Integer) || Owner["generation"] != HSE_RuntimeDecisionGeneration
@@ -1654,8 +1585,6 @@ _PersonalInfoEditorSourceCurrent(Owner, FilePath) {
 	if _ConfigWriteLeaseKey(Owner["path"]) != _ConfigWriteLeaseKey(FilePath)
 		|| Source.Get("target_key", "") != _ConfigWriteLeaseKey(FilePath)
 		|| Source.Get("configured_key", "") != Owner["configured_key"]
-		return false
-	if !(Owner["web_epoch"] is Integer)
 		return false
 	if Owner["web_epoch"] == 0
 		return true
@@ -1669,7 +1598,7 @@ _PersonalInfoEditorSourcesEqual(Expected, Observed) {
 		&& Expected["present"] == Observed["present"]
 		&& Expected.Get("target_key", "") == Observed["target_key"]
 		&& Expected.Get("configured_key", "") == Observed["configured_key"]
-		&& _PersonalInfoSourceBytesEqual(Expected.Get("bytes", 0), Observed["bytes"])
+		&& _PersonalInfoSourceBytesEqual(Expected["bytes"], Observed["bytes"])
 }
 
 ; Memory-only admission after a source read. The explicit-path writer remains
@@ -1681,10 +1610,8 @@ _PersonalInfoWriteSourceCurrent(Source, OwnerToken, FilePath) {
 		return false
 	if Source.Has("editor_owner") && !_PersonalInfoEditorSourceCurrent(Source["editor_owner"], FilePath)
 		return false
-	ConfiguredPath := PersonalInfoTomlPath()
-	return ConfiguredPath is String && ConfiguredPath != ""
-		&& _ConfigWriteLeaseKey(FilePath) == Source["target_key"]
-		&& _ConfigWriteLeaseKey(ConfiguredPath) == Source["configured_key"]
+	return _ConfigWriteLeaseKey(FilePath) == Source["target_key"]
+		&& _ConfigWriteLeaseKey(PersonalInfoTomlPath()) == Source["configured_key"]
 }
 
 _PersonalInfoReplaceUnchanged(Source, OwnerToken, ReplaceFn, StagePath, FilePath,
@@ -1722,24 +1649,10 @@ WritePersonalInfoToml(FilePath, Information := unset, Letters := unset,
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {
 		Critical("Off")
-		try {
-			if IsSet(Information) {
-				if IsSet(Letters)
-					return WritePersonalInfoToml(FilePath, Information, Letters,
-						WriterFn, ReplaceFn, DeleteFn, AuthorizeFn,
-						ExistingOwner, PublishFn, EditorSource?)
-				return WritePersonalInfoToml(FilePath, Information, unset,
-					WriterFn, ReplaceFn, DeleteFn, AuthorizeFn,
-					ExistingOwner, PublishFn, EditorSource?)
-			}
-			if IsSet(Letters)
-				return WritePersonalInfoToml(FilePath, unset, Letters,
-					WriterFn, ReplaceFn, DeleteFn, AuthorizeFn,
-					ExistingOwner, PublishFn, EditorSource?)
-			return WritePersonalInfoToml(FilePath, unset, unset,
-				WriterFn, ReplaceFn, DeleteFn, AuthorizeFn,
-				ExistingOwner, PublishFn, EditorSource?)
-		} finally Critical(InheritedCritical)
+		try return WritePersonalInfoToml(FilePath, Information?, Letters?,
+			WriterFn, ReplaceFn, DeleteFn, AuthorizeFn,
+			ExistingOwner, PublishFn, EditorSource?)
+		finally Critical(InheritedCritical)
 	}
 	BorrowedOwner := ExistingOwner is Object
 	if BorrowedOwner {
@@ -1775,7 +1688,7 @@ WritePersonalInfoToml(FilePath, Information := unset, Letters := unset,
 				return false
 			Source["editor_owner"] := EditorSource
 		}
-		if !Source["admitted"] || !_PersonalInfoWriteSourceCurrent(Source, OwnerToken, FilePath) {
+		if !_PersonalInfoWriteSourceCurrent(Source, OwnerToken, FilePath) {
 			try LoggerError("PersonalToml",
 				"Refusing to write '{1}': its current identity source could not be retained.", FilePath)
 			return false
@@ -1826,9 +1739,7 @@ EnsurePersonalInfoTomlFile(FilePath) {
 	}
 	try {
 		Dir := RegExReplace(FilePath, "\\[^\\]+$", "")
-		if (Dir != "" and !DirExist(Dir)) {
-			FSEnsureDirectoryStrict(Dir)
-		}
+		FSEnsureDirectoryStrict(Dir)
 		if WritePersonalInfoToml(FilePath) {
 			try LoggerInfo("ErgoptiPlus", "Personal info file created from defaults at '{1}'.", FilePath)
 		} else {
@@ -1903,10 +1814,7 @@ _PersonalTomlRequestContextIsCurrent(Request, OwnerToken) {
 		return false
 	if !_PersonalTomlWriteLeaseOwns(OwnerToken, Request.FilePath)
 		return false
-	try CurrentPath := PersonalTomlPath()
-	catch
-		return false
-	if _ConfigWriteLeaseKey(CurrentPath)
+	if _ConfigWriteLeaseKey(PersonalTomlPath())
 			!= _ConfigWriteLeaseKey(Request.FilePath)
 		return false
 	if Request.HasOwnProp("OpeningSource")
@@ -1916,11 +1824,9 @@ _PersonalTomlRequestContextIsCurrent(Request, OwnerToken) {
 	return true
 }
 
-; Final stage authorization composes the live suspend/path owner with the
-; caller's optional epoch predicate, then samples all three again after it.
+; Final stage authorization: the caller's optional epoch predicate, which may
+; yield, then the live lease, path and window owners.
 _PersonalTomlAuthorizeLiveRequest(Request, OwnerToken) {
-	if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)
-		return false
 	AuthorizeFn := Request.AuthorizeFn
 	if !((AuthorizeFn is Integer) && AuthorizeFn == 0) {
 		if !HasMethod(AuthorizeFn, "Call")
@@ -1945,11 +1851,9 @@ _PersonalTomlNotifyDeferredCompletion(Request, Result) {
 			|| !Request.Deferred
 		return
 	Request.Deferred := false
-	CompletionFn := Request.CompletionFn
-	Request.CompletionFn := 0
-	if !HasMethod(CompletionFn, "Call")
+	if !HasMethod(Request.CompletionFn, "Call")
 		return
-	try CompletionFn.Call(Result)
+	try Request.CompletionFn.Call(Result)
 	catch as Err {
 		try LoggerError("PersonalToml",
 			"Reporting a deferred personal-hotstring publication failed: {1}.",
@@ -1999,26 +1903,19 @@ _PersonalTomlQueueLiveRequest(Request) {
 		Request.Deferred := true
 		State.pending := Request
 	} finally Critical(PreviousCritical)
-	if Superseded is Object
-		_PersonalTomlNotifyDeferredCompletion(
-			Superseded, PERSONAL_TOML_COMMIT_FAILED)
+	_PersonalTomlNotifyDeferredCompletion(Superseded, PERSONAL_TOML_COMMIT_FAILED)
 	return PERSONAL_TOML_COMMIT_DEFERRED
 }
 
 ; Record only a request whose durable bytes may no longer match the live HSE
 ; registry. The owner/path checks make this a retry obligation, not a stale cache.
-_PersonalTomlSetResyncOwned(Request, OwnerToken, NeedsResync := true) {
+_PersonalTomlSetResyncOwned(Request, OwnerToken, NeedsResync) {
 	State := _PersonalTomlLiveCommitState()
 	PreviousCritical := Critical("On")
 	try {
 		if !_PersonalTomlWriteLeaseOwns(OwnerToken, Request.FilePath)
-			return false
-		if NeedsResync
-			State.resync := _PersonalTomlResyncSnapshot(Request)
-		else if (State.resync is Object)
-				&& State.resync.Generation <= Request.Generation
-			State.resync := false
-		return true
+			return
+		State.resync := NeedsResync ? _PersonalTomlResyncSnapshot(Request) : false
 	} finally Critical(PreviousCritical)
 }
 
@@ -2043,9 +1940,6 @@ _PersonalTomlReloadRequestOwned(Request, OwnerToken) {
 ; Persist and publish one request under a lease already owned by the caller.
 _PersonalTomlPublishRequestOwned(Request, OwnerToken) {
 	global PERSONAL_TOML_COMMIT_FAILED, PERSONAL_TOML_COMMIT_OK
-	if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)
-		return PERSONAL_TOML_COMMIT_FAILED
-
 	if Request.OpeningSource is Map {
 		; Stale consent must refuse before even a retained reload can mutate the
 		; live registry. The writer repeats this admission before staging.
@@ -2068,16 +1962,11 @@ _PersonalTomlPublishRequestOwned(Request, OwnerToken) {
 		if PendingResync.HasOwnProp("DurableImage") {
 			; A foreign file cannot turn the old acknowledged image into current
 			; source. Keep the existing resync obligation rather than replay it.
-			if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)
-				return PERSONAL_TOML_COMMIT_FAILED
 			Observed := _PersonalTomlReadOpeningImage(PendingResync.FilePath)
-			if !Observed["admitted"] || !Observed["present"]
-				|| !(PendingResync.DurableImage is String)
-				|| !(Observed["content"] == PendingResync.DurableImage)
+			if !(Observed["content"] == PendingResync.DurableImage)
 				return PERSONAL_TOML_COMMIT_FAILED
-			if !_PersonalTomlWriteLeaseOwns(OwnerToken, Request.FilePath)
-				|| _ConfigWriteLeaseKey(PersonalTomlPath()) != _ConfigWriteLeaseKey(Request.FilePath)
-				|| (Request.OpeningSource is Map && !_PersonalTomlOpeningSessionCurrent(Request.OpeningSource))
+			; That read may have yielded: the request must still be the current one.
+			if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)
 				return PERSONAL_TOML_COMMIT_FAILED
 		}
 		if !_PersonalTomlReloadRequestOwned(PendingResync, OwnerToken)
@@ -2096,7 +1985,7 @@ _PersonalTomlPublishRequestOwned(Request, OwnerToken) {
 	; The rename is durable but the path/suspend authority may have changed while
 	; the OS call was in flight. Never project those bytes into the wrong live HSE.
 	if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken) {
-		_PersonalTomlSetResyncOwned(Request, OwnerToken)
+		_PersonalTomlSetResyncOwned(Request, OwnerToken, true)
 		try LoggerError("PersonalToml",
 			"The personal-hotstring file was committed, but its suspend/path authority changed before live reload; an owned resync was retained.")
 		return PERSONAL_TOML_COMMIT_FAILED
@@ -2117,8 +2006,6 @@ _PersonalTomlPublishRequestOwned(Request, OwnerToken) {
 ; a terminal transition cannot enter between A and its admitted B successor.
 _PersonalTomlClaimPendingOrRelease(OwnerToken, FilePath) {
 	State := _PersonalTomlLiveCommitState()
-	NextRequest := false
-	RejectedRequest := false
 	PreviousCritical := Critical("On")
 	try {
 		if (State.pending is Object)
@@ -2130,11 +2017,11 @@ _PersonalTomlClaimPendingOrRelease(OwnerToken, FilePath) {
 		}
 		RejectedRequest := State.pending
 		State.pending := false
-		Released := _PersonalTomlWriteLeaseRelease(OwnerToken)
-		if Released
-			State.owner_active := false
+		; Nothing may queue behind this owner any more, even when its file could
+		; not be let go: nobody would ever run what waits there.
+		State.owner_active := false
 		return { Request: false, Rejected: RejectedRequest,
-			Released: Released }
+			Released: _PersonalTomlWriteLeaseRelease(OwnerToken) }
 	} finally Critical(PreviousCritical)
 }
 
@@ -2144,34 +2031,21 @@ _PersonalTomlClaimPendingOrRelease(OwnerToken, FilePath) {
 _PersonalTomlTryPublishRequest(Request) {
 	global PERSONAL_TOML_COMMIT_FAILED
 	State := _PersonalTomlLiveCommitState()
-	OwnerToken := false
-	Superseded := false
 	PreviousCritical := Critical("On")
 	try {
+		; Nothing waits here: a request is queued only behind a live owner, which
+		; claims or rejects it in the same span as it releases the file.
 		OwnerToken := _PersonalTomlWriteLeaseTryAcquire(
 			Request.FilePath, "personal-hotstrings-live-publication")
-		if OwnerToken is Object {
+		if OwnerToken is Object
 			State.owner_active := OwnerToken
-			if (State.pending is Object)
-					&& State.pending.Generation <= Request.Generation {
-				Superseded := State.pending
-				State.pending := false
-			}
-		}
 	} finally Critical(PreviousCritical)
-	if Superseded is Object
-		_PersonalTomlNotifyDeferredCompletion(
-			Superseded, PERSONAL_TOML_COMMIT_FAILED)
 	if !(OwnerToken is Object) {
 		return _PersonalTomlQueueLiveRequest(Request)
 	}
 
 	InitialGeneration := Request.Generation
-	InitialResult := PERSONAL_TOML_COMMIT_FAILED
 	CurrentRequest := Request
-	OwnerReleased := false
-	RejectedRequest := false
-	ReleaseFailed := false
 	try {
 		loop {
 			try CurrentResult := _PersonalTomlPublishRequestOwned(
@@ -2193,44 +2067,23 @@ _PersonalTomlTryPublishRequest(Request) {
 			Claim := _PersonalTomlClaimPendingOrRelease(
 				OwnerToken, CurrentRequest.FilePath)
 			if !(Claim.Request is Object) {
-				OwnerReleased := Claim.Released
-				if !OwnerReleased {
-					CurrentResult := PERSONAL_TOML_COMMIT_FAILED
+				if !Claim.Released {
 					if CurrentRequest.Generation == InitialGeneration
-						InitialResult := CurrentResult
+						InitialResult := PERSONAL_TOML_COMMIT_FAILED
 					try LoggerError("PersonalToml",
 						"The personal-hotstring publication completed, but its exact path owner could not be released.")
 				}
-				RejectedRequest := Claim.Rejected
-				if RejectedRequest is Object
-					_PersonalTomlNotifyDeferredCompletion(
-						RejectedRequest, PERSONAL_TOML_COMMIT_FAILED)
+				_PersonalTomlNotifyDeferredCompletion(Claim.Rejected, PERSONAL_TOML_COMMIT_FAILED)
 				break
 			}
 			CurrentRequest := Claim.Request
 		}
 	} finally {
-		if !OwnerReleased {
-			PreviousCritical := Critical("On")
-			try {
-				RejectedRequest := State.pending
-				State.pending := false
-				if _PersonalTomlWriteLeaseOwns(OwnerToken) {
-					if _PersonalTomlWriteLeaseRelease(OwnerToken)
-						State.owner_active := false
-					else
-						ReleaseFailed := true
-				} else if State.owner_active == OwnerToken {
-					State.owner_active := false
-				}
-			} finally Critical(PreviousCritical)
-			if RejectedRequest is Object
-				_PersonalTomlNotifyDeferredCompletion(
-					RejectedRequest, PERSONAL_TOML_COMMIT_FAILED)
-			if ReleaseFailed
-				try LoggerError("PersonalToml",
-					"The personal-hotstring path owner remained latched after its terminal publication outcome.")
-		}
+		; Still the owner only when something above threw: let the file go, and tell
+		; the request that waits behind it.
+		if State.owner_active == OwnerToken
+			_PersonalTomlNotifyDeferredCompletion(
+				_PersonalTomlClaimPendingOrRelease(OwnerToken, "").Rejected, PERSONAL_TOML_COMMIT_FAILED)
 	}
 	return InitialResult
 }

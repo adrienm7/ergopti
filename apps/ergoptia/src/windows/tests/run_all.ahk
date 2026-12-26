@@ -728,6 +728,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/families/test_register_everything.ahk
 #Include unit/hotstrings/engine/personal/saving/test_identity_file.ahk
 #Include unit/hotstrings/engine/personal/saving/test_live_after_save.ahk
+#Include unit/hotstrings/engine/personal/saving/test_interruptions.ahk
 #Include unit/menu/test_helpers.ahk
 #Include unit/shortcuts/engine/test_physical_shortcut_delivery.ahk
 #Include unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk

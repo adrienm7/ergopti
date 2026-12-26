@@ -87,10 +87,7 @@ global PI_PREVIEW_CATEGORY := "personal"
 ; @param Ch One character.
 ; @return true when the character is a letter.
 _PIPreviewIsTagChar(Ch) {
-	if (Ch == "") {
-		return false
-	}
-	return (StrLower(Ch) !== StrUpper(Ch))
+	return StrLower(Ch) !== StrUpper(Ch)
 }
 
 ; Whether a typed tag letter asks for capitals: a cased letter typed in its
@@ -98,7 +95,7 @@ _PIPreviewIsTagChar(Ch) {
 ; @param Letter One typed character of the tag.
 ; @return true when the letter is an upper-case letter.
 PersonalInfoTagLetterIsUpper(Letter) {
-	return Letter != "" and StrUpper(Letter) == Letter and StrLower(Letter) !== Letter
+	return StrUpper(Letter) == Letter and StrLower(Letter) !== Letter
 }
 
 ; The value a letter alias types, cased as the letter was typed (maintainer
@@ -151,9 +148,6 @@ _PIPreviewTrailingTag(Buffer) {
 _PIPreviewFieldsForTag(Tag) {
 	global PERSONAL_INFO_TAGS, PersonalInformationLetters
 	Fields := []
-	if (Tag == "") {
-		return Fields
-	}
 	Key := StrLower(Tag)
 	if (IsSet(PERSONAL_INFO_TAGS) and PERSONAL_INFO_TAGS.Has(Key)) {
 		Fields.Push(PERSONAL_INFO_TAGS[Key])
@@ -181,24 +175,15 @@ _PIPreviewFieldsForTag(Tag) {
 ; producer. What is TYPED is untouched: the engine holds its own replacement
 ; string and never reads this one.
 ; @param Fields Array of personal_info field names.
+; @param Values Array of the value each field had when the decision was made.
 ; @return The row text, or "" when a field has no value.
-_PIPreviewMaskedText(Fields, Values := unset) {
-	global PersonalInformation, PI_PREVIEW_FIELD_SEPARATOR
-	if (!(Fields is Array) or Fields.Length == 0) {
-		return ""
-	}
-	UseSnapshot := IsSet(Values)
-	if (UseSnapshot and (!(Values is Array) or Values.Length != Fields.Length))
-		return ""
-	if (!UseSnapshot and !IsSet(PersonalInformation))
+_PIPreviewMaskedText(Fields, Values) {
+	global PI_PREVIEW_FIELD_SEPARATOR
+	if (!(Fields is Array) or !(Values is Array) or Values.Length != Fields.Length)
 		return ""
 	Text := ""
 	for Index, Field in Fields {
-		if (!UseSnapshot and !PersonalInformation.Has(Field)) {
-			try LoggerWarn("PersonalInfoPreview", "No value for personal-info field '{1}' — the row is dropped.", Field)
-			return ""
-		}
-		Value := UseSnapshot ? Values[Index] : PersonalInformation[Field]
+		Value := Values[Index]
 		if !(Value is String) or Value == ""
 			return ""
 		if (Index > 1) {

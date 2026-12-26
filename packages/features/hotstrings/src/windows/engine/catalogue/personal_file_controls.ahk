@@ -71,7 +71,7 @@ class PersonalFileControls {
 				"path", _ConfigWriteLeaseKey(Primary), "physical", this.Physical(Primary)))
 		}
 		Inventory := PersonalScopePlanAdoption(Candidates)
-		while Inventory.Length > Packs.Length
+		if PrimaryPresent
 			Inventory.Pop()
 		for Index, Record in Inventory {
 			Record["path"] := Packs[Index]["Path"]
@@ -85,7 +85,7 @@ class PersonalFileControls {
 			; section gate when two original identifiers collapse to that owner.
 			Names := Map(), SourceSection := "", SourceCount := 0
 			global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
-			ExactContent := Packs[Index].Get("content", "")
+			ExactContent := Packs[Index]["content"]
 			try {
 				; One priority out of range must not cost the user every hotstring of the file.
 				Document := TOML_ParseHotstringDocument(ExactContent, &ParsedRecords, &PhysicalRecords)
@@ -233,7 +233,7 @@ _PersonalFileMetadataHeader(Header) {
 	catch
 		return false
 	; Case-insensitive, as ReadMetadata's own `!=` test.
-	return Parts.Length > 0 && Parts[1] = "_meta"
+	return Parts[1] = "_meta"
 }
 
 /** A captured owner is a generation-bound capability, not a transport descriptor. */
@@ -281,14 +281,12 @@ class PersonalFileAdoptedOwner {
 	}
 
 	/** Native file/section choices are sparse true-by-default; malformed values refuse. */
-	Enabled(Section := "") {
-		if !PersonalFileControls.IsCurrent(this)
-			return false
-		return this.Selected("") && (Section == "" || this.Selected(Section))
+	Enabled(Section) {
+		return PersonalFileControls.IsCurrent(this) && this.Selected("") && this.Selected(Section)
 	}
 
 	/** Preserve a section's own choice while its containing file is disabled. */
-	Selected(Section := "") {
+	Selected(Section) {
 		return Section == "" ? this.Gate(this.groups, this.id) : this.Gate(this.sections, Section)
 	}
 
@@ -311,7 +309,7 @@ class PersonalFileAdoptedOwner {
 	}
 
 	/** Resolve source metadata after adoption; the package tier never derives from its label. */
-	Resolve(Section := "") {
+	Resolve(Section) {
 		global GLOBAL_DEFAULT_COLOR, HSE_PRIORITY_PACKAGE
 		ConfigFile := this.config
 		Sec := ConfigFile.Sections.Get(Section, { Delay: "", Color: "", ShowTooltip: "", Priority: "" })
@@ -338,7 +336,7 @@ class PersonalFileAdoptedOwner {
 			try Parts := TOML_ParseKeyPath(Header, true)
 			catch
 				continue
-			if Parts.Length == 0 || Parts[1] != "_meta"
+			if Parts[1] != "_meta"
 				continue
 			if Parts.Length == 1
 				Target := Config
@@ -411,7 +409,7 @@ class PersonalFileAdoptedOwner {
 		for Record in Physical {
 			if Record.Kind != "header"
 				continue
-			Parts := TOML_ParseKeyPath(Record.Section, true)
+			Parts := TOML_ParseKeyPath(Record.Section)
 			if StrLower(Parts[1]) == "_meta"
 				Declared.headers.Push(Parts)
 		}
@@ -464,13 +462,7 @@ class PersonalFileAdoptedOwner {
 			Row := { Section: Header, Key: Field, Delete: 1 }
 		else
 			Row := { Section: Header, Key: Field, Value: Field == "show_tooltip" ? TOML_Bool(Value) : Value }
-		Candidate := TOML_BuildConfigDocumentCandidate(Content, [Row], [])
-		Result := Candidate["content"]
-		; The generic configuration owner emits a BOM. Personal sources retain
-		; their captured physical encoding posture instead of acquiring one.
-		if SubStr(Content, 1, 1) != Chr(0xFEFF) && SubStr(Result, 1, 1) == Chr(0xFEFF)
-			Result := SubStr(Result, 2)
-		return Result
+		return TOML_BuildConfigDocumentCandidate(Content, [Row], [])["content"]
 	}
 
 	/** Recheck discovery, source bytes and physical identity under the scoped publication lease. */
@@ -490,43 +482,42 @@ class PersonalFileAdoptedOwner {
 	 * or the default applies again (maintainer decision of 22 November 2026).
 	 */
 	Commit(Section, Field, Value, Options := unset) {
-		if A_IsCritical {
-			Previous := Critical("Off")
-			try return this.Commit(Section, Field, Value, IsSet(Options) ? Options : Map())
-			finally Critical(Previous)
-		}
-		if Section != "" && !this.sectionNames.Has(Section)
-			throw ValueError("The adopted file does not own this section.")
-		if Field == "enabled" {
-			if !(Value is Integer) || (Value != 0 && Value != 1)
-				throw ValueError("Personal activation requires a Boolean value.")
-		} else if !_HCW_IsOverrideField(Field)
-			throw ValueError("Invalid personal-file metadata target.")
-		else if (Value is String) && Value == ""
-			Value := ""
-		else if Field == "delay" && !TickTryDurationMsFromSeconds(Value, &DelayMs)
-			throw ValueError("Invalid personal-file delay.")
-		else if Field == "priority" && !HotstringsTryPriority(Value, &Priority)
-			throw ValueError("Invalid personal-file priority.")
-		else if Field == "show_tooltip" && !HotstringsTryBooleanOverride(Value, &ShowTooltip)
-			throw ValueError("Invalid personal-file tooltip preference.")
-		else if Field == "color" && !HotstringsIsHexColor(Value)
-			throw ValueError("Personal-file color must have 3, 4, 6 or 8 hexadecimal digits.")
-		Operations() {
-			this.Recheck()
-			if Field != "enabled"
-				return []
-			Row := { Section: Section == "" ? "hotstrings.groups" : "hotstrings.modules." . TOML_RenderKey(this.id),
-				Key: Section == "" ? this.id : Section }
-			if Value == PersonalFileDefaultEnabled()
-				Row.Delete := 1
-			else
-				Row.Value := TOML_Bool(Value)
-			return [Row]
-		}
-		Files := PersonalFileControlPublication(this, Section, Field, Value)
-		return ConfigScopeCommitOperations("hotstrings", "personal_file_preference", Operations,
-			IsSet(Options) ? Options : Map(), Files)
+		Previous := Critical("Off")
+		try {
+			if Section != "" && !this.sectionNames.Has(Section)
+				throw ValueError("The adopted file does not own this section.")
+			if Field == "enabled" {
+				if !(Value is Integer) || (Value != 0 && Value != 1)
+					throw ValueError("Personal activation requires a Boolean value.")
+			} else if !_HCW_IsOverrideField(Field)
+				throw ValueError("Invalid personal-file metadata target.")
+			else if (Value is String) && Value == "" {
+				; Nothing to check: the field is removed.
+			} else if Field == "delay" && !TickTryDurationMsFromSeconds(Value, &DelayMs)
+				throw ValueError("Invalid personal-file delay.")
+			else if Field == "priority" && !HotstringsTryPriority(Value, &Priority)
+				throw ValueError("Invalid personal-file priority.")
+			else if Field == "show_tooltip" && !HotstringsTryBooleanOverride(Value, &ShowTooltip)
+				throw ValueError("Invalid personal-file tooltip preference.")
+			else if Field == "color" && !HotstringsIsHexColor(Value)
+				throw ValueError("Personal-file color must have 3, 4, 6 or 8 hexadecimal digits.")
+			; The source is rechecked under the lease by the publication's Build, which
+			; the journal calls after these rows and before it writes anything.
+			Operations() {
+				if Field != "enabled"
+					return []
+				Row := { Section: Section == "" ? "hotstrings.groups" : "hotstrings.modules." . TOML_RenderKey(this.id),
+					Key: Section == "" ? this.id : Section }
+				if Value == PersonalFileDefaultEnabled()
+					Row.Delete := 1
+				else
+					Row.Value := TOML_Bool(Value)
+				return [Row]
+			}
+			Files := PersonalFileControlPublication(this, Section, Field, Value)
+			return ConfigScopeCommitOperations("hotstrings", "personal_file_preference", Operations,
+				IsSet(Options) ? Options : Map(), Files)
+		} finally Critical(Previous)
 	}
 }
 

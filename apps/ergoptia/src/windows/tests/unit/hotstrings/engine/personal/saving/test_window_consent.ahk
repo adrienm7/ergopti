@@ -21,23 +21,23 @@
 
 ; Runs Body(Source, Path, Window) with a hidden editor window opened on a file
 ; holding « [[a]] ».
-_PWC_WithEditor(Body) {
-	Run(Path, Logged) {
-		global _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, _HsEdWeb_Gui
-		Saved := [_HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, IsSet(_HsEdWeb_Gui) ? _HsEdWeb_Gui : unset]
-		Window := Gui()
-		try {
-			Source := _PersonalTomlReadOpeningImage(Path)
-			for Key, Value in Map("window", Window, "epoch", 7, "kind", "webview", "ready", true)
-				Source[Key] := Value
-			_HsEdWeb_OpeningSource := Source, _HsEdWeb_SessionEpoch := 7, _HsEdWeb_Gui := Window
-			return Body.Call(Source, Path, Window)
-		} finally {
-			_HsEdWeb_OpeningSource := Saved[1], _HsEdWeb_SessionEpoch := Saved[2], _HsEdWeb_Gui := Saved.Has(3) ? Saved[3] : unset
-			Window.Destroy()
-		}
+_PWC_WithEditor(Body) => _PRS_WithFile("[[a]]", (Path, _) => _PWC_Opened(Path, Body))
+
+; The same on the file Path as it is.
+_PWC_Opened(Path, Body) {
+	global _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, _HsEdWeb_Gui
+	Saved := [_HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, IsSet(_HsEdWeb_Gui) ? _HsEdWeb_Gui : unset]
+	Window := Gui()
+	try {
+		Source := _PersonalTomlReadOpeningImage(Path)
+		for Key, Value in Map("window", Window, "epoch", 7, "kind", "webview", "ready", true)
+			Source[Key] := Value
+		_HsEdWeb_OpeningSource := Source, _HsEdWeb_SessionEpoch := 7, _HsEdWeb_Gui := Window
+		return Body.Call(Source, Path, Window)
+	} finally {
+		_HsEdWeb_OpeningSource := Saved[1], _HsEdWeb_SessionEpoch := Saved[2], _HsEdWeb_Gui := Saved.Has(3) ? Saved[3] : unset
+		Window.Destroy()
 	}
-	return _PRS_WithFile("[[a]]", Run)
 }
 
 ; Asks Check once for each value of Wrong[key] put in Source, then puts it back.
@@ -67,6 +67,8 @@ _PWC_SameWindow() {
 		_HsEdWeb_Gui := Other, AssertTrue(Identity() == false)
 		_HsEdWeb_Gui := unset, AssertTrue(Identity() == false, "the window is closed"), _HsEdWeb_Gui := Window
 		_HsEdWeb_OpeningSource := false, AssertTrue(Identity() == false), _HsEdWeb_OpeningSource := Source
+		Source.Delete("epoch"), _HsEdWeb_SessionEpoch := 1
+		AssertTrue(Identity() == false, "a window without a number is not the first one"), Source["epoch"] := 7, _HsEdWeb_SessionEpoch := 7
 		AssertTrue(Identity() == true)
 		Source["epoch"] := 0, _HsEdWeb_SessionEpoch := 0
 		AssertTrue(Identity() == false, "no session has number 0")
@@ -97,6 +99,7 @@ _PWC_SameFile() {
 		AssertTrue(Matches() == false, "or deleted")
 		Source["present"] := 0, Source["content"] := ""
 		AssertTrue(Matches() == true, "opened on no file, still none")
+		AssertTrue(WritePersonalToml(Model(), , , , , Lease, Source) == true && Matches() == true, "the first save makes the file the window's own")
 		ScriptInformation["PersonalTomlPath"] := Path . "x"
 		AssertTrue(_PersonalTomlOpeningAuthority(Source, Path, Lease) == false, "the user chose another file")
 		_PersonalTomlWriteLeaseRelease(Lease)

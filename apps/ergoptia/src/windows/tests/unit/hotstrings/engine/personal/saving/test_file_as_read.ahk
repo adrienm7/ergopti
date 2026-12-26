@@ -74,7 +74,7 @@ _PFR_Rows() {
 		["x", "y", "", ", is_case_sensitive_strict = true", " x>y/s@2"],
 		["x", "y", "", ", is_case_sensitive_strict = false", " x>y/@2"],
 		["x", "y", "", ", priority = 7", " x>y/7@2"], ["x", "y", "", ", is_case_sensitive_strict = true, priority = 0", " x>y/s0@2"],
-		["x", "y", "", ", priority = 101", " x>y/@2", "no such rank, the usual one applies"], ["x", "y", "", ", priority = -1", "", "not a rank"],
+		["x", "y", "", ", is_case_sensitive_strict = true, priority = 101", " x>y/s@2"], ["x", "y", "", ", priority = 101", " x>y/@2", "no such rank, the usual one applies"], ["x", "y", "", ", priority = -1", "", "not a rank"],
 		["x", "y", "", ", note = 3", " x>y/@2", "an unknown key does not hide the row"],
 		["x", "y", "", ", template = true", " x>y/,template=1@2"], ["x", "y", "", ", template = false", " x>y/,template=0@2"],
 		["x", "y", "", ", enabled = false", " x>y/,enabled=0@2"], ["x", "y", "", ", enabled = 0", ""],
@@ -87,6 +87,9 @@ _PFR_Rows() {
 	Same(" x>y/@2", "`t " . _PFR_Line("x", "y") . " # note", "indented, with a note")
 	Same(" x>y/@2", "x = " . SubStr(_PFR_Line("x", "y"), 7), "a bare trigger")
 	Same(" x>y/a@2", "x = { auto_expand = true, output = 'y', final_result = false, is_word = false, is_case_sensitive = false }", "in another order")
+	Typed := "{ auto_expand = true, output = 'y', final_result = false, is_word = false, is_case_sensitive = false }"
+	Same(" x>y/a@2", "x=" . Typed, "without a space before the table")
+	Same("", '"a\q" = ' . Typed, "a trigger with an escape that does not exist")
 	for Line in ["", "# " . _PFR_Line("x", "y"), "junk " . _PFR_Line("x", "y"), "x", "x = 3", "x.y = " . SubStr(_PFR_Line("x", "y"), 7), "x = [1",
 		"x = { output = 3, is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }",
 		"x = { is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }",
@@ -102,6 +105,7 @@ _PFR_Actions() {
 	Same(" x>/a,action=volume_up,erase_trigger=0@2", 'x = { action = "volume_up", auto_expand = true, erase_trigger = false }')
 	Same(" x>/,action=volume_up@2", 'x = { action = "volume_up", erase_trigger = true }')
 	Same("", 'x = { action = 3 }')
+	Same("", _PFR_Line("x", "y", "", ", action = 3"))
 	Same("", 'x = { action = "volume_up", erase_trigger = "no" }')
 	Same("", 'x = { action = "volume_up", is_word = "no" }')
 }
@@ -126,6 +130,8 @@ _PFR_Sections() {
 		["[[a]]`r`n" . X . "`r`n" . Z, "a=a: x>y/@2 z>t/@3", "Windows line ends"], ["[[a]]`r" . X . "`r" . Z, "a=a: x>y/@2 z>t/@3", "old Mac line ends"],
 		[Chr(0xFEFF) . "[[a]]`n" . X, "a=a: x>y/@2", "a byte order mark"],
 		['[_meta]`nsections_order = ["b", "gone", "A", "b", 3]`n[[a]]`n[[c]]`n[[b]]', "b=b: | a=a: | c=c:", "the saved order, then the others"],
+		['[other]`nsections_order = ["b", "a"]`n[_meta]`nsections_order = ["a", "b"]`n[[a]]`n[[b]]', "a=a: | b=b:", "the order of another table is not the user's"],
+		["[_meta]`nsections_order = [3]`n[[a]]`n[[3]]", "a=a: | 3=3:", "a number names no section"], ["[[a]]`nk = [[1]]`n" . X, "a=a: x>y/@3", "a list ends no section"],
 		['[_meta.sections]`nA = "First"`nb = "Say \"hi\""`n[[a]]`n[[b]]', 'a=First: | b=Say "hi":', "descriptions"],
 		['[_meta.sections.a]`ndescription = "Deep"`n[_meta.sections.b]`ndescription = 3`n[[a]]`n[[b]]', "a=Deep: | b=b:"]]
 		AssertTrue(_PFR_Read(Row[1]) == Row[2], (Row.Length == 3 ? Row[3] . " / " : "") . _PFR_Read(Row[1]))

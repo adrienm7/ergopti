@@ -92,9 +92,11 @@ _PTC_ResolverBody(Vector) {
 	Spec := HSE_TryPersonalInfoCombo(MagicKey)
 	AssertEqual(_PTC_Expected(Vector["values"]), IsObject(Spec) ? Spec.Replacement : "",
 		Vector["id"] . ": the resolver types the vector's values")
-	if IsObject(Spec)
+	if IsObject(Spec) {
 		AssertEqual(_DynamicHotstringDelay(), Spec.TimeActivationSeconds,
 			Vector["id"] . ": the resolver carries the dynamic category's delay (HCD-4)")
+		AssertEqual("personal", Spec.Category, Vector["id"] . ": its preview has the colour of the personal hotstrings")
+	}
 }
 
 for _PTC_Vector in _PTC_Corpus()["vectors"]

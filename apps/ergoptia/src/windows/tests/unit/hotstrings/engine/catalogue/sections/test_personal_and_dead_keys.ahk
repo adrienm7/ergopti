@@ -36,26 +36,23 @@ _PDK_Preview() {
 	global PersonalInformation, PersonalInformationLetters
 	Saved := [IsSet(PersonalInformation) ? [PersonalInformation] : [], IsSet(PersonalInformationLetters) ? [PersonalInformationLetters] : []]
 	Fields(Tag) => _HUI_Join(_PIPreviewFieldsForTag(Tag), " ")
-	Logged := []
-	Shown(Args*) => _HUI_With([[PersonalInfoMaskForPreview, (Value, Field) => Field . ":" . Value], [LoggerWarn, (Tag, Text, Values*) => Logged.Push(Tag . ": " . Format(Text, Values*))]],
-		() => _PIPreviewMaskedText(Args*))
+	Shown(Args*) => _HUI_With([[PersonalInfoMaskForPreview, (Value, Field) => Field . ":" . Value]], () => _PIPreviewMaskedText(Args*))
 	try {
 		PersonalInformationLetters := Map("n", "name", "p", "first", "b", "x", "i", "x", "c", "x")
 		for Tag, Expected in Map("np", "name first", "NP", "name first", "n", "name", "nz", "", "", "", "bic", "bic", "CC", "credit_card", "cb", "credit_card", "iban", "iban", "RIB", "iban",
 			"ss", "social_security_number", "tel", "phone_number", "tél", "phone_number", "tele", "")
 			AssertExact(Expected, Fields(Tag), Tag)
-		PersonalInformation := Map("name", "Nom", "first", "Jo", "empty", "", "number", 5)
-		AssertExact("name:Nom", Shown(["name"]))
-		AssertExact("name:Nom " . Chr(0x21E5) . " first:Jo", Shown(["name", "first"]))
-		for Asked in [[], "name", 0, ["name", "empty"], ["number"]]
-			AssertExact("", Shown(Asked), "nothing to show " . A_Index)
-		AssertEqual(0, Logged.Length)
-		AssertExact("", Shown(["name", "gone"]))
-		AssertExact("PersonalInfoPreview: No value for personal-info field 'gone' — the row is dropped.", _PRS_Take(Logged))
-		AssertExact("gone:1 " . Chr(0x21E5) . " name:2", Shown(["gone", "name"], ["1", "2"]), "the values of the moment the tag was typed")
+		PersonalInformation := Map("name", "Nom", "first", "Jo")
+		AssertExact("name:Bo", Shown(["name"], ["Bo"]), "the values of the moment the tag was typed, not the present ones")
+		AssertExact("gone:1 " . Chr(0x21E5) . " name:2", Shown(["gone", "name"], ["1", "2"]))
+		for Asked in ["name", 0]
+			AssertExact("", Shown(Asked, ["1"]), "no fields " . A_Index)
+		AssertExact("", Shown([], []))
 		for Values in [[], ["1"], ["1", "2", "3"], "12", ["1", ""], [1, "2"]]
 			AssertExact("", Shown(["gone", "name"], Values), "values " . A_Index)
-		AssertEqual(0, Logged.Length)
+		PersonalInformationLetters := unset
+		AssertExact("iban", Fields("iban"))
+		AssertExact("", Fields("np"), "no letter names a field before the user's file is read")
 	} finally {
 		PersonalInformation := Saved[1].Length ? Saved[1][1] : unset
 		PersonalInformationLetters := Saved[2].Length ? Saved[2][1] : unset

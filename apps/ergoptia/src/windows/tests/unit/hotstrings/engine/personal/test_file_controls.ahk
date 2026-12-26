@@ -549,7 +549,7 @@ _PFC_BomFirstMetadataEditAndRollback() {
 		PersonalFileControls.Refresh()
 		Current := PersonalFileControls.ForPath(Fixture.file)
 		Assert(Current is PersonalFileAdoptedOwner)
-		AssertEqual(61, Current.Resolve().Priority)
+		AssertEqual(61, Current.Resolve("").Priority)
 		Fixture.options["reload"] := Launch
 		Receipt := Current.Commit("", "priority", 71, Fixture.options)
 		AssertEqual("pending", Receipt["status"], "the real source-first metadata header remains an addressable mutation owner")
@@ -558,7 +558,7 @@ _PFC_BomFirstMetadataEditAndRollback() {
 		AssertEqual(71, Document["_meta"]["priority"])
 		AssertEqual("keep", Document["_meta"]["unknown"])
 		AssertEqual(67, Current.Resolve("live").Priority, "old committed section choices survive pending metadata publication")
-		AssertEqual(61, Current.Resolve().Priority, "old committed file choices survive pending metadata publication")
+		AssertEqual(61, Current.Resolve("").Priority, "old committed file choices survive pending metadata publication")
 		Refusal.Call("native replacement refused")
 		AssertEqual("refused", Receipt["status"])
 		AssertEqual(Fixture.content, FSReadUtf8Exact(Fixture.file), "native handoff refusal restores all original BOM-bearing source bytes")

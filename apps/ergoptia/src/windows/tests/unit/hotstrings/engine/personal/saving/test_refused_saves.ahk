@@ -25,7 +25,7 @@ _PRS_Keys() {
 		"PgUp", ["pgup"], "PgDn", ["pgdn"], "Insert", ["ins", "insert"], "Space", ["space"])
 		for Alias in Aliases
 			AssertTrue(NormaliseOutput("a{" . Alias . "}b") == "a{" . Name . "}b", NormaliseOutput("a{" . Alias . "}b"))
-	for Text, Expected in Map("", "", "{", "{", "a{b", "a{b", "{}", "{}", "{Foo 2}{esc}", "{Foo 2}{Escape}", "}{tab}{", "}{Tab}{",
+	for Text, Expected in Map("", "", "{", "{", "a{b", "a{b", "{}", "{}", "{Foo 2}{esc}", "{Foo 2}{Escape}", "{}{esc}", "{}{Escape}", "}{tab}{", "}{Tab}{",
 		"`r`n`r`n", "{Enter}{Enter}", "`r`t", "{Enter}{Tab}")
 		AssertTrue(NormaliseOutput(Text) == Expected, NormaliseOutput(Text))
 	for Text, Expected in Map("`r`n`n`r`t", "{enter}{enter}{enter}{tab}", "{esc}{Left}", "{esc}{Left}")
@@ -65,12 +65,14 @@ _PRS_Model(Row := unset) {
 
 ; The reason a model is refused, « ok » and its order when it is accepted.
 _PRS_Verdict(Data) {
-	Order := _PersonalTomlCanonicalSectionOrder(Data, &Detail)
+	Order := _PersonalTomlCanonicalSectionOrder(Data, &OrderDetail)
 	if !(Order is Array)
-		return Detail
-	if !_PersonalTomlModelFieldsAreValid(Data, Order, &Detail) || !_PersonalTomlPrioritiesAreValid(Data, Order, &Detail)
-		return Detail
-	return "ok " . _JoinParts(Order) . Detail
+		return OrderDetail
+	if !_PersonalTomlModelFieldsAreValid(Data, Order, &FieldDetail)
+		return FieldDetail
+	if !_PersonalTomlPrioritiesAreValid(Data, Order, &RankDetail)
+		return RankDetail
+	return "ok " . _JoinParts(Order) . OrderDetail . FieldDetail . RankDetail
 }
 
 _PRS_Sections() {
@@ -250,6 +252,12 @@ _PRS_Reading() {
 		AssertEqual("", Read(false, Source))
 		AssertEqual("1|0||0", _HUI_Join([Source["admitted"], Source["present"], Source["content"], _TomlUnreadableFiles.Count]), "no file is an empty model that can be saved")
 		AssertEqual("[editor.hotstrings.meta_desc]", ReadPersonalToml()["meta_description"] == t("editor.hotstrings.meta_desc") ? "[editor.hotstrings.meta_desc]" : "other")
+		_ReadPersonalTomlCache := false
+		AssertEqual("", Read(true))
+		AssertTrue(_ReadPersonalTomlCache is Map && _TomlUnreadableFiles.Count == 0, "a file not written yet is remembered as empty")
+		Kept := _ReadPersonalTomlCache
+		AssertEqual("d=d:", Read(true, 0, "[[d]]"))
+		AssertTrue(_ReadPersonalTomlCache == Kept, "a text being checked is not the user's file")
 		AssertEqual("", _PRS_Take(Logged))
 	}
 	_PRS_WithFile("[[a]]`n" . _PSV_Line("x"), Body)
@@ -268,7 +276,9 @@ _PRS_Unreadable() {
 			ReadPersonalToml(false, Source)
 			AssertTrue(_TomlUnreadableFiles.Has(Path) && Source["admitted"] == false && Source["present"] == false)
 			_TomlUnreadableFiles := Map()
+			_PRS_Take(Logged)
 			AssertTrue(WritePersonalToml(_PRS_Model()) == false, "and nothing is written over it")
+			AssertEqual("", _PRS_Take(Logged), "not even tried")
 		} finally Lock.Close()
 		AssertEqual("a=a:", _PFR_Text(ReadPersonalToml(true)))
 	}

@@ -69,7 +69,7 @@ _PSQ_One() {
 		Answer := World.Save("y", true), Held := A_IsCritical, Critical("Off")
 		AssertEqual("1 1 live:y", Answer . " " . (Held > 0) . " " . _PSQ_Take(World), "a save that did not wait is told by its answer")
 		AssertEqual("a=First: x>y/@2", _PSQ_OnDisk(World))
-		for Allow in [() => 0, () => "yes", _PWS_Step([], "", Error("closed")), "nobody"] {
+		for Allow in [() => 0, () => "yes", _PWS_Step([], "", Error("closed")), "nobody", 1] {
 			World.Allowed := Allow
 			AssertTrue(World.Save("z") == PERSONAL_TOML_COMMIT_FAILED)
 			AssertEqual("", _PSQ_Take(World))
@@ -190,9 +190,103 @@ _PSQ_Ends() {
 		State.pending := Elsewhere := { FilePath: World.Path . "x" }
 		Claim := _PersonalTomlClaimPendingOrRelease(Lease, World.Path)
 		AssertTrue(Claim.Request == false && Claim.Rejected == Elsewhere && Claim.Released == true && State.pending == false && State.owner_active == false)
-		AssertTrue(_PersonalTomlSetResyncOwned(Newest, Lease) == false, "only the owner of the file decides")
+		_PersonalTomlSetResyncOwned(Newest, Lease, true)
+		AssertTrue(State.resync == false, "only the owner of the file decides")
 		AssertTrue(_PersonalTomlRequestContextIsCurrent(0, Lease) == false && _PersonalTomlRequestContextIsCurrent(Newest, Lease) == false)
 	}
 	_PSQ_With(Body)
 }
 Test("save queue: who waits is told once how it ended (personal-save-queue)", _PSQ_Ends)
+
+
+
+
+
+; ================================
+; ================================
+; ======= 3/ Interruptions =======
+; ================================
+; ================================
+
+_PSQ_Window() {
+	Body(World) {
+		World.Broken := 2
+		AssertEqual(0, World.Save("a"))
+		AssertEqual("broken:a broken:a", _PSQ_Take(World))
+		Opened(Source, Path, Window) {
+			global _HsEdWeb_SessionEpoch
+			_HsEdWeb_SessionEpoch := 8
+			AssertEqual(0, World.Save("b", , Source))
+			AssertEqual("", _PSQ_Take(World), "a window that is closed changes nothing, not even what an earlier save left")
+			_HsEdWeb_SessionEpoch := 7
+			World.During := () => World.During := () => _HsEdWeb_SessionEpoch := 8
+			AssertEqual(0, World.Save("b", , Source), "the window closed while its save was taken over")
+			AssertEqual("live:a live:b", _PSQ_Take(World), "and it is not tried again for nobody")
+			AssertTrue(IsObject(_PersonalTomlLiveCommitState().resync), "it is taken over again at the next save")
+			_HsEdWeb_SessionEpoch := 7
+			AssertEqual(1, World.Save("c", , Source))
+			AssertEqual("live:b live:c", _PSQ_Take(World))
+			World.Broken := 2
+			AssertEqual(0, World.Save("d", , Source))
+			_PSQ_Take(World), Mine := FSReadUtf8Exact(Path), Reads := 0
+			Read(File) {
+				global _HsEdWeb_SessionEpoch
+				if (++Reads == 2)
+					_HsEdWeb_SessionEpoch := 8
+				return Map("admitted", true, "present", true, "content", Mine)
+			}
+			AssertEqual(0, _HUI_With([[_PersonalTomlReadOpeningImage, Read]], () => World.Save("e", , Source)))
+			AssertEqual("", _PSQ_Take(World), "closed while the file was read again")
+			_HsEdWeb_SessionEpoch := 7
+			FileAppend("# mine", Path, "UTF-8-RAW")
+			AssertEqual(0, World.Save("e"), "the file is no longer what was saved")
+			AssertEqual("", _PSQ_Take(World))
+			FileOpen(Path, "w", "UTF-8-RAW").Write(Mine)
+			AssertEqual(1, World.Save("e"))
+			AssertEqual("live:d live:e", _PSQ_Take(World))
+			_PRS_Take(World.Logged)
+		}
+		_PWC_Opened(World.Path, Opened)
+	}
+	_PSQ_With(Body)
+}
+Test("save queue: a window that closes stops its own save (personal-save-queue)", _PSQ_Window)
+
+_PSQ_Broken() {
+	Body(World) {
+		global ScriptInformation
+		Moved(Stage, File) => (FileMove(Stage, File, true), ScriptInformation["PersonalTomlPath"] := File . "2", 1)
+		Live := (Data) => World.Events.Push("live")
+		AssertEqual(0, PersonalTomlCommitAndReload(_PRS_Model(), , Moved, , , Live))
+		AssertEqual("", _PSQ_Take(World), "the hotstrings of a file the user has left are not taken over")
+		AssertTrue(InStr(_PRS_Take(World.Logged), "its suspend/path authority changed before live reload") > 0)
+		ScriptInformation["PersonalTomlPath"] := World.Path
+		AssertTrue(_PersonalTomlLiveCommitState().resync.FilePath == World.Path)
+		AssertEqual(1, World.Save("a"))
+		_PSQ_Take(World)
+		AssertEqual(0, _HUI_With([[WritePersonalToml, (Args*) => _PWS_Step([], "", Error("no memory"))()]], () => World.Save("b")))
+		AssertEqual("PersonalToml: Personal-hotstring durable/live publication failed: no memory.", _PRS_Take(World.Logged))
+		Held := []
+		Keep := [[_PersonalTomlWriteLeaseRelease, (Lease) => (Held.Push(Lease), false)]]
+		for Second in [false, true] {
+			World.During := Second ? () => World.Save("b", true) : 0
+			AssertEqual(Second ? 1 : 0, _HUI_With(Keep, () => World.Save("a")), "a file that cannot be let go is no whole success")
+			AssertEqual("PersonalToml: The personal-hotstring publication completed, but its exact path owner could not be released.", _PRS_Take(World.Logged))
+			AssertEqual(1, Held.Length)
+			AssertTrue(_PersonalTomlLiveCommitState().owner_active == false, "and nothing can wait behind it")
+			_PersonalTomlWriteLeaseRelease(Held.Pop())
+		}
+		_PSQ_Take(World)
+		Claims := 0
+		Claim(Args*) {
+			if (++Claims == 1)
+				throw Error("no memory")
+			return Func.Prototype.Call.Call(_PersonalTomlClaimPendingOrRelease, Args*)
+		}
+		World.During := () => World.Save("b", true)
+		AssertEqual("Error: no memory", _HUI_With([[_PersonalTomlClaimPendingOrRelease, Claim]], () => _EXP_Answer(() => World.Save("a"))))
+		AssertEqual("live:a b ended 0", _PSQ_Take(World), "the one that waited is told")
+	}
+	_PSQ_With(Body)
+}
+Test("save queue: a save that breaks leaves nothing behind (personal-save-queue)", _PSQ_Broken)

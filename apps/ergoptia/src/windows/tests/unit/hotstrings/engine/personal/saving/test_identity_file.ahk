@@ -43,6 +43,7 @@ _PIF_Sources() {
 	Q := Chr(34), Field := "! A declared personal-information field must be a TOML String", Alias := "! A personal-information alias must be a TOML String"
 	for Row in [["", "city=Paris first_name= / "], ["[info]`nfirst_name = 'Zoé'", "city=Paris first_name=Zoé / "],
 		["[info]`nfirst_name = " . Q . Q . Q . "Zoé" . Q . Q . Q, "city=Paris first_name=Zoé / "], ["[info]`nfirst_name = '''Zoé'''", "city=Paris first_name=Zoé / "],
+		["[info]`nfirst_name = " . Q . Q . Q . "say " . Q . "a" . Q . " # b" . Q . Q . Q, "city=Paris first_name=say " . Q . "a" . Q . " # b / "], ["[info]`nfirst_name = '''it's # b'''", "city=Paris first_name=it's # b / "],
 		["info = { city = 'Lyon' }", "city=Lyon first_name= / "], ["info.city = 'Lyon'", "city=Lyon first_name= / "],
 		["[info]`nother = 3`nCity = 'Lyon'", "city=Paris first_name= / "], ["[other]`ncity = 'Lyon'", "city=Paris first_name= / "],
 		["[info]`ncity = 3", Field], ["[info]`ncity = true", Field], ["[info]`ncity = 2020-01-01", Field], ["info = { city = 3 }", Field],
@@ -188,6 +189,17 @@ _PIF_Saves() {
 		AssertTrue(HSE_RuntimeDecisionGeneration > Generation && _ReadPersonalInfoTomlCache == false, "what was on screen is decided again")
 		AssertTrue(FSReadUtf8Exact(Path) == '[info]`r`ncity = "Lyon"`r`nfirst_name = ""`r`n[letters]`r`nc = "city"`r`n', FSReadUtf8Exact(Path))
 		AssertTrue(_PersonalTomlWriteLeaseRelease(_PersonalTomlWriteLeaseTryAcquire(Path)), "the file is free again")
+		Told := 0
+		Save(Allow) => _HUI_With([[HSE_InvalidateRuntimeDecisionProjection, () => Told += 1]], () => PersonalInfoCommitValues(Path, Map("city", "Lyon"), , , , Allow))
+		Forget() {
+			global PersonalInformationLetters
+			PersonalInformationLetters := Map()
+			return true
+		}
+		AssertTrue(Save(() => false) == false && Told == 0)
+		_PRS_Take(Logged)
+		AssertTrue(Save(Forget) == true && Told == 1, "what is on screen is asked again, once")
+		AssertEqual("city=Lyon first_name= / c=city", _PIF_Known(), "the driver knows what it wrote, whatever changed meanwhile")
 		AssertTrue(WritePersonalInfoToml(Path, Map("a", 3)) == false)
 		AssertEqual("PersonalToml: Refusing to serialize personal information for 'FILE': Personal-information values must be strings.", _PRS_Take(Logged))
 		AssertTrue(WritePersonalInfoToml(Path, Map("city", "Nice")) == true && WritePersonalInfoToml(Path, , Map()) == true)
