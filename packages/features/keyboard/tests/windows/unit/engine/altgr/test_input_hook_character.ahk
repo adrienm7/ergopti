@@ -22,7 +22,7 @@
 ; ======================================
 
 ; What a capture that ended so gives: "kind|text|name|reason".
-_IHCH_Read(Input, EndKey, EndReason := "EndKey", Named := "{Escape}{Enter}{BackSpace}") {
+_IHCH_Read(Input, EndKey, EndReason := "EndKey", Named := "{Escape}{Enter}{F1}{BackSpace}") {
 	Result := _SIHO_ReadScalar({ Input: Input, EndKey: EndKey, EndReason: EndReason }, Named)
 	return Result.Kind . "|" . Result.Text . "|" . Result.Name . "|" . Result.Reason
 }
@@ -32,6 +32,7 @@ _IHCH_Ends() {
 		["timeout|||", "", "", "Timeout"], ["timeout|||incomplete-timeout", Chr(0xD83D), "", "Timeout"],
 		["invalid|||unexpected-end-reason", "", "", "Max"], ["invalid|||unexpected-end-reason", "a", "a", "Stopped"],
 		["control||Escape|", "", "Escape"], ["control||Enter|", "", "Enter"], ["control||backspace|", "", "backspace"],
+		["control||F1|", "", "F1"], ["invalid|||unknown-end-key", "", "F2"],
 		["control||Enter|incomplete-control-prefix", Chr(0xD83D), "Enter"],
 		["invalid|||unknown-end-key", "", "Tab"], ["invalid|||incomplete-scalar", "", ""]]
 		AssertEqual(Row[1], _IHCH_Read(Row[2], Row[3], Row.Length > 3 ? Row[4] : "EndKey"), "case " . A_Index)

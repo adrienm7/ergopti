@@ -128,7 +128,7 @@ _IHOW_ExactOwner() {
 	}
 	AssertTrue(SIHO_IsOwned(Token, Other) == false && SIHO_StopOwned(Token, Other) == false
 		&& SIHO_Unregister(Token, Other) == false, "another capture under that number")
-	AssertEqual("start ", Hook.Life, "none of them touched it")
+	AssertEqual("start |", Hook.Life . "|" . Other.Life, "none of them touched either")
 	AssertTrue(SIHO_IsOwned(Token, Hook) == true)
 	AssertEqual(0, A_IsCritical, "a question leaves the caller as it was")
 	AssertTrue(SIHO_Unregister(Token, Hook) == true, "its own number and object end it")

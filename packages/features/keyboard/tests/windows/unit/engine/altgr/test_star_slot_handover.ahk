@@ -84,6 +84,18 @@ _SSTH_Settles() {
 }
 Test("★ key handover: what could not be given back is kept, then settled", _SSTH_Settles)
 
+_SSTH_NothingOverWhatIsOwed(State) {
+	Take(Held, Owed*) => () => StarSlotAcquireCohort(_SSTH_Keys("SC01E"), [], Held, _SSTH_Ports(""), Owed*)
+	Unsettled := "cannot acquire over unsettled cohort compensation"
+	_SSTA_ExpectRefusals(["a hotkey still held", Take(_SSTH_Keys("SC020"), Map()), Unsettled],
+		["a hotkey still owed", Take(Map(), _SSTH_Keys("h1")), Unsettled],
+		["one the broker itself still owes", Take(Map()), Unsettled])
+	State["ordinary_restore"].Clear()
+	AssertTrue(Take(Map()).Call(), "nothing is owed any more")
+}
+Test("★ key handover: nothing new is taken over what is still owed",
+	_SSTA_With.Bind(Map("ordinary_restore", Map("h1", true)), _SSTH_NothingOverWhatIsOwed))
+
 _SSTH_Refusals() {
 	Without(Name, Value := unset) {
 		Rest := _SSTH_Ports("")
@@ -164,6 +176,19 @@ _SSTH_RestartReportsAFailure(State) {
 	AssertEqual("false: unbind SC02E|enable h1 1|record|start slots|error no layout", _SSTH_Restart("", , Fail))
 }
 Test("★ key restart: a start that fails is reported", _SSTA_With.Bind(_SSTH_Running(), _SSTH_RestartReportsAFailure))
+
+; The live menu hands its own ways of giving back and starting.
+_SSTH_RestartThroughGivenWays(State) {
+	Calls := [], Ways := _SSTH_Ports("", Calls)
+	Ways["start"] := (Present) => Calls.Push("start " . Present)
+	AssertTrue(StarSlotRestartLive(() => Calls.Push("record"), "slots", Ways) == true)
+	AssertEqual("unbind SC02E|enable h1 1|record|start slots", _HUI_Join(Calls))
+	State["initialized"] := true, Calls.Length := 0
+	AssertTrue(StarSlotRestartLive(() => Calls.Push("record"), "slots", Ways) == true)
+	AssertEqual("record|start slots", _HUI_Join(Calls), "nothing of the user was taken: nothing to give back")
+}
+Test("★ key restart: the ways a caller gives are the ones used",
+	_SSTA_With.Bind(_SSTH_Running(), _SSTH_RestartThroughGivenWays))
 
 _SSTH_LayoutReload(State) {
 	AssertTrue(StarSlotNeedsLayoutReload(78) == true, "another layout may type ★ elsewhere")

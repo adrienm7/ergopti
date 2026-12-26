@@ -162,17 +162,21 @@ _AFFH_EveryOwnerIsTold() {
 Test("altgr family: another window in front tells the games, the family and the prediction", _AFFH_EveryOwnerIsTold)
 
 ; A program that loads the AltGr family alone, without the games and the AI,
-; still follows the window in front.
+; still follows the window in front, and tries again what a held AltGr put off.
 _AFFH_AloneSource(Output) => '#Requires AutoHotkey v2.0' . "`n" . '#NoTrayIcon' . "`n" . '#SingleInstance Off' . "`n"
 	. '#Warn All, Off' . "`n" . '#ErrorStdOut' . "`n"
 	. '#Include ' . _DriverProductionFileForSymbol("AltGrFamilyFollow") . "`n"
 	. 'global _ALTGR_LAYOUT_PROBE := Map("hkl", 1, "kana", false, "altgr_level", true), _ALTGR_KANA_FIXUP := false' . "`n"
 	. 'global _TH_OwnedPresses, _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, HSE_Suppressed' . "`n"
-	. 'HotPath_NoteWinEvent() => 0' . "`n" . 'GetForegroundKeyboardLayout() => 2' . "`n" . 'GetKeyState(*) => 0' . "`n"
+	. 'global Front := 2, Held := false' . "`n"
+	. 'HotPath_NoteWinEvent() => 0' . "`n" . 'GetForegroundKeyboardLayout() => Front' . "`n" . 'GetKeyState(*) => Held' . "`n"
 	. '_ReadKanaTomlOverride() => ""' . "`n" . 'KS_ProbeAltGrLayout(Hkl) => Map("hkl", Hkl, "valid", true, "kana", true, "altgr_vk", 1)' . "`n"
 	. 'LoggerInfo(*) => 0' . "`n" . 'LoggerError(*) => FileAppend("error ", "' . Output . '", "UTF-8-RAW")' . "`n"
 	. 'OnError((*) => ExitApp(3))' . "`n" . '_AltGrFamilyOnForeground(0, 0, 0, 0, 0, 0, 0)' . "`n"
-	. 'FileAppend(_ALTGR_LAYOUT_PROBE["hkl"] . " " . _ALTGR_KANA_FIXUP, "' . Output . '", "UTF-8-RAW")' . "`n" . 'ExitApp(0)' . "`n"
+	. 'FileAppend(_ALTGR_LAYOUT_PROBE["hkl"] . " " . _ALTGR_KANA_FIXUP, "' . Output . '", "UTF-8-RAW")' . "`n"
+	. 'Front := 3, Held := true, AltGrFamilyFollow(3), Held := false, Began := A_TickCount' . "`n"
+	. 'while _ALTGR_LAYOUT_PROBE["hkl"] != 3 && A_TickCount - Began < 10000' . "`n" . 'Sleep(10)' . "`n"
+	. 'FileAppend(" then " _ALTGR_LAYOUT_PROBE["hkl"], "' . Output . '", "UTF-8-RAW")' . "`n" . 'ExitApp(0)' . "`n"
 
 _AFFH_FollowsWithoutTheOthers() {
 	Base := A_Temp . "\ergopti_altgr_alone_" . ProcessExist() . "_" . A_TickCount
@@ -180,7 +184,8 @@ _AFFH_FollowsWithoutTheOthers() {
 	try {
 		FileAppend(_AFFH_AloneSource(Output), Script, "UTF-8")
 		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '"', , "Hide")
-		AssertEqual("0 2 1", Code . " " . (FileExist(Output) ? FileRead(Output, "UTF-8-RAW") : ""))
+		AssertEqual("0 2 1 then 3", Code . " " . (FileExist(Output) ? FileRead(Output, "UTF-8-RAW") : ""),
+			"the new window's layout, then the next one once AltGr is up")
 	} finally {
 		for Path in [Script, Output]
 			if FileExist(Path)

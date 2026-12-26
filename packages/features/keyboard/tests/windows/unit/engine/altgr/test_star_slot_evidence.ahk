@@ -30,13 +30,23 @@ _SSTA_With(Fields, Body) {
 		"ordinary_physical", Map(), "native_handles", Map(), "ordinary_restore", Map(),
 		"configuration_generation", 0, "source_generation", 0, "source_signature", "", "hkl", 0, "decision", 0,
 		"ordinary_claim", 0)
-		State[Name] := Fields.Get(Name, Value)
+		State[Name] := _SSTA_Copy(Fields.Get(Name, Value))
 	try return Body.Call(State)
 	finally {
 		State.Clear()
 		for Name, Value in Saved
 			State[Name] := Value
 	}
+}
+
+; A case may run twice: what the broker changes must be its own.
+_SSTA_Copy(Value) {
+	if !(Value is Map) && !(Value is Array)
+		return Value
+	Copy := Value.Clone()
+	for Name, Item in Value
+		Copy[Name] := _SSTA_Copy(Item)
+	return Copy
 }
 
 ; A keyboard of the given keys: "KeyA" "SC01E", "KeyB" "SC030"…
@@ -167,6 +177,14 @@ _SSTA_ProbesEveryKey() {
 }
 Test("★ key probe: every key is asked what it types", _SSTA_ProbesEveryKey)
 
+_SSTA_NoLayoutIsNotRead() {
+	Asked := []
+	Receipt := StarSlotProbeSource(0, 4, _SSTA_Keyboard("KeyA", "SC01E"), (*) => Asked.Push("read"))
+	AssertEqual("4 unavailable 0 0 0", Receipt["generation"] . " " . Receipt["status"] . " " . Receipt["hkl"] . " "
+		. Receipt["candidates"].Length . " " . Asked.Length)
+}
+Test("★ key probe: without a window in front, no key is asked", _SSTA_NoLayoutIsNotRead)
+
 _SSTA_AsksWindowsForThePlainKey() {
 	Calls := []
 	Typed := _HUI_With([[KS_ScancodeToVk, (Scan, Hkl) => 0x41],
@@ -245,6 +263,16 @@ _SSTA_LegacyShortcuts(State) {
 }
 Test("★ key broker: a feature's Windows-key shortcut joins it until the start",
 	_SSTA_With.Bind(Map(), _SSTA_LegacyShortcuts))
+
+_SSTA_ShortcutsNamedByTheirKey(State) {
+	Keyboard := _SSTA_Keyboard("KeyA", "sc01e", "KeyB", "SC030")
+	AssertTrue(StarSlotRecordOrdinaryPhysical("meta_d", "copy", Keyboard) == false, "a shortcut on a letter has its own hotkey")
+	AssertEqual(0, State["ordinary_physical"].Count)
+	AssertTrue(StarSlotRecordOrdinaryPhysical("meta_sc01e", "copy", Keyboard) == true, "a shortcut on a key joins the broker")
+	AssertEqual("meta_sc01e copy", State["ordinary_physical"]["SC01E"]["slot"] . " " . State["ordinary_physical"]["SC01E"]["action"])
+}
+Test("★ key broker: a shortcut named by its key joins it, one on a letter does not",
+	_SSTA_With.Bind(Map(), _SSTA_ShortcutsNamedByTheirKey))
 
 _SSTA_PhysicalShortcuts(State) {
 	Keyboard := _SSTA_Keyboard("KeyA", "SC01E"), Warned := []

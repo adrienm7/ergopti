@@ -140,29 +140,30 @@ _IHCM_GivesUp() {
 }
 Test("capture AltGr: a paused driver or another owner ends the wait at once", _IHCM_GivesUp)
 
-; Waits for an end that never comes. Returns how many pauses began 100 ms or more
-; after the start, or -1 when the start fell between two ticks of the clock.
-_IHCM_LatePauses() {
-	Began := A_TickCount, First := 0, Late := 0
+; Waits for an end that never comes, in a first pause that lasts until 100 ms
+; have passed. Returns how many pauses there were, or 0 when the start fell
+; between two ticks of the clock.
+_IHCM_PausesOfALongWait() {
+	Began := A_TickCount, First := 0, Pauses := 0
 	Slept(*) {
-		Now := A_TickCount
-		First := First || Now
-		Late += Now - Began >= 100
+		First := First || A_TickCount
+		Pauses += 1
+		while A_TickCount - Began < 100
+			continue
 	}
 	AssertTrue(_IHCM_Settle({ ended: false }, () => true, Slept) == false, "no end came")
 	AssertTrue(A_TickCount - Began >= 100, "the news has 100 ms to come")
-	return First == Began ? Late : -1
+	return First == Began ? Pauses : 0
 }
 
 _IHCM_WaitsNoLonger() {
 	Exact := 0
 	loop 40 {
-		Late := _IHCM_LatePauses()
-		if Late < 0
+		Pauses := _IHCM_PausesOfALongWait()
+		if !Pauses
 			continue
-		; The clock may turn during the last two pauses, never for longer.
-		AssertTrue(Late <= 2, "the wait ends at 100 ms, yet " . Late . " pauses began later")
-		if ++Exact == 3
+		AssertEqual(2, Pauses, "after 100 ms, the turn under way is the last one")
+		if ++Exact == 10
 			return
 	}
 	Assert(Exact > 0, "the host never started a wait inside one tick")
