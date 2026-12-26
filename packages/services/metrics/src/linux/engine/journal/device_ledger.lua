@@ -33,8 +33,10 @@ local LOG = "metrics.engine.journal.device_ledger"
 --- migration ran at the previous pump) and `pending` (committed rows may await
 --- export; no query is spawned otherwise). `importer` replays the other devices'
 --- ledgers once this one is exported; `import_after` is the monotonic instant of
---- the next scan while all are caught up.
-local _state = { exporter = nil, refusal = nil, saw_migration = false, pending = false, importer = nil, import_after = 0 }
+--- the next scan while all are caught up. `retry_at` is the instant a refused
+--- export is started again.
+local _state = { exporter = nil, refusal = nil, saw_migration = false, pending = false, importer = nil, import_after = 0,
+	retry_at = nil }
 
 --- The metrics database the keystats module opened (metrics.engine.journal.sqlite_writer).
 local _store = nil
@@ -53,7 +55,7 @@ local _store = nil
 --- @param store table metrics.engine.journal.sqlite_writer, as keystats.lua holds it.
 function M.reset(store)
 	_store = store
-	_state.exporter, _state.refusal = nil, nil
+	_state.exporter, _state.refusal, _state.retry_at = nil, nil, nil
 	VaultPass.reset()
 end
 
@@ -178,9 +180,19 @@ function M.vault_opened() _state.reread = true end
 --- Asks for an export: rows were committed.
 function M.request_export() _state.pending = true end
 
---- Runs one step of the export and reports a refusal once.
+--- Runs one step of the export and reports a refusal once. A refused export is
+--- started again at the pace of the foreign scan, never at every tick.
 local function export_step()
+	if _state.retry_at and Monotonic.now_ms() >= _state.retry_at then
+		_state.retry_at = nil
+		_state.exporter:retry()
+	end
 	local status, reason = _state.exporter:step()
+	if status ~= "failed" then
+		_state.retry_at = nil
+	elseif not _state.retry_at then
+		_state.retry_at = Monotonic.now_ms() + Timings.ms("keystats", "ledger_import_interval_ms")
+	end
 	if status == "idle" then
 		_state.pending = false
 		VaultPass.ledger_written()

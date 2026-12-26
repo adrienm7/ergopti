@@ -454,6 +454,16 @@ function M.new(opts)
 		return "more"
 	end
 
+	--- Starts again after a refusal: a full disk or an unreachable share passes,
+	--- and the refusal must not outlive it. The whole file is regenerated, which
+	--- also covers a requested rebuild the refusal interrupted.
+	function self:retry()
+		if not failed or not prepared then return end
+		failed = nil
+		local ok, reason = start_rebuild("retrying after a refusal")
+		if not ok then failed = reason end
+	end
+
 	--- Exports the next bounded slice of rows.
 	--- @return string status "idle", "more" or "failed".
 	--- @return string|nil reason
