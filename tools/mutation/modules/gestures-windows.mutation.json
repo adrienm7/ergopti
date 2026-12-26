@@ -4,7 +4,7 @@
 		{
 			"lane": "windows",
 			"mutate": [
-				"packages/features/gestures/src/windows/**/*.ahk",
+				"{gestures}/src/windows/**/*.ahk",
 				"{ergoptia.windows}/gestures/ui/conflicts.ahk",
 				"{ergoptia.windows}/gestures/ui/menu/gestures.ahk"
 			],

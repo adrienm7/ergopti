@@ -1,753 +1,753 @@
 file	line	state	operator	original	replacement
-apps/ergoptia/src/windows/gestures/ui/conflicts.ahk	234	uncovered	statement	OnMessage(0x117, GestureSystemOnInitPopup, 0)	
-apps/ergoptia/src/windows/gestures/ui/conflicts.ahk	234	uncovered	number	0x117	280
-apps/ergoptia/src/windows/gestures/ui/conflicts.ahk	234	uncovered	number	0	1
-apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk	254	uncovered	return	ShowActionPicker(t("gesture.slots." . Slot),\n\t\tGestureAssignments.Has(Slot) ? GestureAssignments[Slot] : "none",\n\t\t(Id) => SetGestureSlotAction(Slot, Id), false, GestureBindingId("gesture", Slot))	""
-apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk	254	uncovered	string	"gesture.slots."	""
-apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk	255	uncovered	string	"none"	""
-apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk	256	uncovered	boolean	false	true
-apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk	256	uncovered	string	"gesture"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	107	uncovered	assignment	Key := Leaf . "." . Slot	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	107	uncovered	string	"."	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	108	uncovered	condition	Reported.Has(Key)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	108	uncovered	condition	Reported.Has(Key)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	110	uncovered	boolean	true	false
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	111	uncovered	statement	LoggerError("gestures.incremental", "gestures.{1}.{2} = '{3}' is unusable; the slot acts once per swipe.",\n\t\tLeaf, Slot, Value)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	185	uncovered	return	this._handoff	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	364	uncovered	return	Map(\n\t\t"swipe_minimum_mm", TimingsGetNumber("gestures", "swipe_minimum_mm"),\n\t\t"pair_swipe_minimum_mm", TimingsGetNumber("gestures", "pair_swipe_minimum_mm"),\n\t\t"pair_diagonal_minimum_mm", TimingsGetNumber("gestures", "pair_diagonal_minimum_mm"))	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	365	uncovered	string	"swipe_minimum_mm"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	365	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	365	uncovered	string	"swipe_minimum_mm"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	366	uncovered	string	"pair_swipe_minimum_mm"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	366	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	366	uncovered	string	"pair_swipe_minimum_mm"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	367	uncovered	string	"pair_diagonal_minimum_mm"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	367	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	367	uncovered	string	"pair_diagonal_minimum_mm"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	372	uncovered	return	GestureSystemSlotAvailable(Slot) ? GestureSlotMode(Slot) : ""	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	372	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	380	uncovered	condition	IsObject(_RawTouchpadOwner)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	380	uncovered	condition	IsObject(_RawTouchpadOwner)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	381	uncovered	string	"The raw touchpad reader is already started."	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	382	uncovered	statement	LoggerStart("gestures.incremental", "Registering the touchpad's raw HID reports…")	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	384	uncovered	statement	GestureSystemRefresh()	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	385	uncovered	assignment	Owner := RawTouchpadOwner(Map(\n\t\t"minimums", _RawTouchpadMinimums(),\n\t\t"stable_frames", TimingsGet("gestures", "finger_join_frames"),\n\t\t"handoff_ms", TimingsGet("gestures", "incremental_handoff_ms"),\n\t\t"mode_of", _RawTouchpadModeOf, "step_of", GestureSlotSensitivity,\n\t\t"dispatch", GestureRunSlotAction,\n\t\t"schedule", (Callback) => TimerArmOneShotMs(Callback, 1)))	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	386	uncovered	string	"minimums"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	387	uncovered	string	"stable_frames"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	387	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	387	uncovered	string	"finger_join_frames"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	388	uncovered	string	"handoff_ms"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	388	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	388	uncovered	string	"incremental_handoff_ms"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	389	uncovered	string	"mode_of"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	389	uncovered	string	"step_of"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	390	uncovered	string	"dispatch"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	391	uncovered	string	"schedule"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	391	uncovered	number	1	2
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	393	uncovered	statement	RawInputHub.Subscribe(TOUCHPAD_HID.touch_pad, RawTouchpadOwner,\n\t\t\t_RawTouchpadOnInput, _RawTouchpadOnRemoved)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	396	uncovered	statement	LoggerError("gestures.incremental", "The touchpad's raw reports could not be registered ({1}); incremental swipes fire once.",\n\t\t\tErr.Message)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	398	uncovered	boolean	false	true
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	400	uncovered	assignment	_RawTouchpadOwner := Owner	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	401	uncovered	statement	LoggerSuccess("gestures.incremental", "Touchpad raw reports registered; incremental swipes follow the fingers.")	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	402	uncovered	boolean	true	false
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	449	uncovered	condition	!IsObject(_RawTouchpadOwner)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	449	uncovered	condition	!IsObject(_RawTouchpadOwner)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	449	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	450	uncovered	statement	TimerSetCallback(_RawTouchpadWatchdog, 0)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	450	uncovered	number	0	1
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	453	uncovered	statement	_RawTouchpadOwner.Expire(A_TickCount, TimingsGet("gestures", "incremental_handoff_ms"))	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	453	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	453	uncovered	string	"incremental_handoff_ms"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	454	uncovered	condition	(_RawTouchpadOwner.Handoff().Pending() = "")	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	454	uncovered	condition	(_RawTouchpadOwner.Handoff().Pending() = "")	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	454	uncovered	comparison	=	!=
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	454	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	455	uncovered	statement	TimerSetCallback(_RawTouchpadWatchdog, 0)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	455	uncovered	number	0	1
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	463	uncovered	assignment	Owner := _RawTouchpadOwner	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	464	uncovered	condition	!IsObject(Owner)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	464	uncovered	condition	!IsObject(Owner)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	464	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	466	uncovered	condition	!Owner.HasDevice(Payload.device)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	466	uncovered	condition	!Owner.HasDevice(Payload.device)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	466	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	467	uncovered	statement	_RawTouchpadLearnDevice(Owner, Payload.device)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	468	uncovered	assignment	Device := Owner.Device(Payload.device)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	469	uncovered	condition	!IsObject(Device)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	469	uncovered	condition	!IsObject(Device)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	469	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	473	uncovered	statement	Device.reader.Point(Payload.ptr + (A_Index - 1) * Payload.size, Payload.size)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	473	uncovered	arithmetic	+	-
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	473	uncovered	arithmetic	-	+
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	473	uncovered	number	1	2
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	473	uncovered	arithmetic	*	/
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	474	uncovered	statement	Owner.FeedReport(Payload.device, Now)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	483	uncovered	assignment	Preparsed := RawInput_PreparsedData(Handle)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	484	uncovered	assignment	Caps := RawInput_HidCaps(Preparsed)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	485	uncovered	condition	(Caps["usage_page"] != TOUCHPAD_HID.page_digitizer || Caps["usage"] != TOUCHPAD_HID.touch_pad)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	485	uncovered	condition	(Caps["usage_page"] != TOUCHPAD_HID.page_digitizer || Caps["usage"] != TOUCHPAD_HID.touch_pad)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	485	uncovered	string	"usage_page"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	485	uncovered	comparison	!=	=
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	485	uncovered	comparison	||	&&
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	485	uncovered	string	"usage"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	485	uncovered	comparison	!=	=
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	486	uncovered	string	"collection 0x{1:X}/0x{2:X} is no touchpad"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	486	uncovered	string	"usage_page"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	486	uncovered	string	"usage"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	487	uncovered	assignment	Raw := RawInput_HidValueCaps(Preparsed, Caps["input_value_caps"], &Got)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	487	uncovered	string	"input_value_caps"	""
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	488	uncovered	statement	Owner.AddDevice(Handle, TouchpadHidDecodeValueCaps(Raw, Got), RawInputHidReader(Preparsed))	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	490	uncovered	statement	Owner.RefuseDevice(Handle, Err.Message)	
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	497	uncovered	condition	IsObject(_RawTouchpadOwner)	(true)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	497	uncovered	condition	IsObject(_RawTouchpadOwner)	(false)
-packages/features/gestures/src/windows/adapters/raw_touchpad.ahk	498	uncovered	statement	_RawTouchpadOwner.RemoveDevice(Handle, A_TickCount)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	78	uncovered	assignment	Dir := EnvGet("USERPROFILE") . "\\Pictures\\screenshots"	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	78	uncovered	string	"USERPROFILE"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	78	uncovered	string	"\\Pictures\\screenshots"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	79	uncovered	condition	!DirExist(Dir)	(true)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	79	uncovered	condition	!DirExist(Dir)	(false)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	79	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	80	uncovered	statement	DirCreate(Dir)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	82	uncovered	return	Dir	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	87	uncovered	assignment	PreviousCritical := Critical("On")	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	87	uncovered	string	"On"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	88	uncovered	assignment	Nonce := ++_GestureScreenshotPathNonce	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	88	uncovered	comparison	++	--
-packages/features/gestures/src/windows/adapters/screenshots.ahk	90	uncovered	return	GestureScreenshotsDir() . "\\screenshot_"\n\t\t. FormatTime(, "yyyy_MM_dd_HH'h'_mm'min'_ss's'")\n\t\t. "_" . DriverPid . "_" . Nonce . ".png"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	90	uncovered	string	"\\screenshot_"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	91	uncovered	string	"yyyy_MM_dd_HH'h'_mm'min'_ss's'"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	92	uncovered	string	"_"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	92	uncovered	string	"_"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	92	uncovered	string	".png"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	690	uncovered	statement	LoggerError("gestures", "Screenshot failed: {1}.", Reason)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	691	uncovered	condition	IsObject(Completion)	(true)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	691	uncovered	condition	IsObject(Completion)	(false)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	692	uncovered	statement	Completion.Call(false, Reason)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	692	uncovered	boolean	false	true
-packages/features/gestures/src/windows/adapters/screenshots.ahk	694	uncovered	statement	LoggerError("gestures", "Screenshot launch-failure callback failed: {1}.", Err.Message)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	696	uncovered	boolean	false	true
-packages/features/gestures/src/windows/adapters/screenshots.ahk	846	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/screenshots.ahk	847	uncovered	condition	!Ok	(true)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	847	uncovered	condition	!Ok	(false)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	847	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	848	uncovered	statement	LoggerError("gestures", "{1} screenshot failed: {2}.", Kind, Reason)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	851	uncovered	condition	Mode == "save"	(true)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	851	uncovered	condition	Mode == "save"	(false)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	851	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/adapters/screenshots.ahk	851	uncovered	string	"save"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	852	uncovered	statement	LoggerSuccess("gestures", "{1} screenshot saved: '{2}'.", Kind, Path)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	853	uncovered	statement	NotifierSend(t("notify.screenshot_saved"), Map("title", Path))	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	853	uncovered	string	"notify.screenshot_saved"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	853	uncovered	string	"title"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	855	uncovered	statement	LoggerSuccess("gestures", "{1} screenshot copied to clipboard.", Kind)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	856	uncovered	statement	NotifierSend(t("notify.screenshot_copied"), Map("title", t("notify.clipboard")))	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	856	uncovered	string	"notify.screenshot_copied"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	856	uncovered	string	"title"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	856	uncovered	string	"notify.clipboard"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	861	uncovered	assignment	HWnd := WMGetFocused()["hwnd"]	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	861	uncovered	string	"hwnd"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	862	uncovered	condition	!HWnd	(true)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	862	uncovered	condition	!HWnd	(false)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	862	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	863	uncovered	statement	LoggerWarn("gestures", "screenshot_window: no active window.")	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	866	uncovered	statement	WinGetPos(&X, &Y, &W, &H, "ahk_id " . HWnd)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	866	uncovered	string	"ahk_id "	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	868	uncovered	statement	LoggerWarn("gestures", "screenshot_window: WinGetPos failed.")	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	871	uncovered	condition	Mode == "save"	(true)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	871	uncovered	condition	Mode == "save"	(false)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	871	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/adapters/screenshots.ahk	871	uncovered	string	"save"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	872	uncovered	assignment	Path := GestureScreenshotPath()	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	873	uncovered	statement	LoggerStart("gestures", "Capturing window to '{1}'…", Path)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	874	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "save", Path,\n\t\t\tGestureScreenshotComplete.Bind("Window", "save", Path))	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	874	uncovered	string	"save"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	875	uncovered	string	"Window"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	875	uncovered	string	"save"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	877	uncovered	statement	LoggerStart("gestures", "Capturing window to clipboard…")	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	878	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "clipboard", "",\n\t\t\tGestureScreenshotComplete.Bind("Window", "clipboard", ""))	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	878	uncovered	string	"clipboard"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	878	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/screenshots.ahk	879	uncovered	string	"Window"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	879	uncovered	string	"clipboard"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	879	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/screenshots.ahk	884	uncovered	assignment	X := SysGet(GESTURE_SM_XVIRTUALSCREEN)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	885	uncovered	assignment	Y := SysGet(GESTURE_SM_YVIRTUALSCREEN)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	886	uncovered	assignment	W := SysGet(GESTURE_SM_CXVIRTUALSCREEN)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	887	uncovered	assignment	H := SysGet(GESTURE_SM_CYVIRTUALSCREEN)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	888	uncovered	condition	Mode == "save"	(true)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	888	uncovered	condition	Mode == "save"	(false)
-packages/features/gestures/src/windows/adapters/screenshots.ahk	888	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/adapters/screenshots.ahk	888	uncovered	string	"save"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	889	uncovered	assignment	Path := GestureScreenshotPath()	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	890	uncovered	statement	LoggerStart("gestures", "Capturing fullscreen to '{1}'…", Path)	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	891	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "save", Path,\n\t\t\tGestureScreenshotComplete.Bind("Fullscreen", "save", Path))	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	891	uncovered	string	"save"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	892	uncovered	string	"Fullscreen"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	892	uncovered	string	"save"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	894	uncovered	statement	LoggerStart("gestures", "Capturing fullscreen to clipboard…")	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	895	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "clipboard", "",\n\t\t\tGestureScreenshotComplete.Bind("Fullscreen", "clipboard", ""))	
-packages/features/gestures/src/windows/adapters/screenshots.ahk	895	uncovered	string	"clipboard"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	895	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/screenshots.ahk	896	uncovered	string	"Fullscreen"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	896	uncovered	string	"clipboard"	""
-packages/features/gestures/src/windows/adapters/screenshots.ahk	896	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	88	uncovered	assignment	Wanted := Map()	
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	89	uncovered	assignment	Wanted.CaseSense := "Off"	
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	89	uncovered	string	"Off"	""
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	91	uncovered	assignment	Wanted[Name] := Name	
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	92	uncovered	assignment	Values := Map()	
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	93	uncovered	condition	!_TouchpadRegistryKeyExists(Key)	(true)
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	93	uncovered	condition	!_TouchpadRegistryKeyExists(Key)	(false)
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	93	uncovered	negation	!	
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	94	uncovered	return	Values	""
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	95	uncovered	string	"V"	""
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	96	uncovered	condition	Wanted.Has(A_LoopRegName)	(true)
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	96	uncovered	condition	Wanted.Has(A_LoopRegName)	(false)
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	97	uncovered	assignment	Values[Wanted[A_LoopRegName]] := Map("type", A_LoopRegType,\n\t\t\t\t"value", A_LoopRegType == "REG_DWORD" ? RegRead() : "")	
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	97	uncovered	string	"type"	""
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	98	uncovered	string	"value"	""
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	98	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	98	uncovered	string	"REG_DWORD"	""
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	98	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/adapters/touchpad_registry.ahk	100	uncovered	return	Values	""
-packages/features/gestures/src/windows/adapters/window_cycle.ahk	183	uncovered	statement	GestureReleaseLeftClick()	
-packages/features/gestures/src/windows/adapters/window_cycle.ahk	184	uncovered	statement	GestureReleaseRightClick()	
-packages/features/gestures/src/windows/adapters/window_cycle.ahk	185	uncovered	return	_GestureReleaseWinHook()	""
-packages/features/gestures/src/windows/engine/config.ahk	396	uncovered	assignment	Prior := UserActionParseCommand(Existing)	
-packages/features/gestures/src/windows/engine/config.ahk	397	uncovered	assignment	Command := (Prior is Map) ? Prior["command"] : ""	
-packages/features/gestures/src/windows/engine/config.ahk	397	uncovered	string	"command"	""
-packages/features/gestures/src/windows/engine/config.ahk	397	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	399	uncovered	assignment	Answer := Ui_InputBox(Prompt, Title, "w680 h160", Command)	
-packages/features/gestures/src/windows/engine/config.ahk	399	uncovered	string	"w680 h160"	""
-packages/features/gestures/src/windows/engine/config.ahk	400	uncovered	condition	(Answer.Result != "OK")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	400	uncovered	condition	(Answer.Result != "OK")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	400	uncovered	comparison	!=	=
-packages/features/gestures/src/windows/engine/config.ahk	400	uncovered	string	"OK"	""
-packages/features/gestures/src/windows/engine/config.ahk	401	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	402	uncovered	assignment	Command := Answer.Value	
-packages/features/gestures/src/windows/engine/config.ahk	403	uncovered	assignment	Mode := _GestureVisionPickBackend(Title, t("dialog.gestures.param_command_mode"), [\n\t\t\t\t\t\tMap("value", "hidden", "label", t("dialog.gestures.param_command_mode_hidden")),\n\t\t\t\t\t\tMap("value", "terminal", "label", t("dialog.gestures.param_command_mode_terminal"))],\n\t\t\t\t\t\t(Prior is Map) ? Prior["mode"] : "")	
-packages/features/gestures/src/windows/engine/config.ahk	403	uncovered	string	"dialog.gestures.param_command_mode"	""
-packages/features/gestures/src/windows/engine/config.ahk	404	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	404	uncovered	string	"hidden"	""
-packages/features/gestures/src/windows/engine/config.ahk	404	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	404	uncovered	string	"dialog.gestures.param_command_mode_hidden"	""
-packages/features/gestures/src/windows/engine/config.ahk	405	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	405	uncovered	string	"terminal"	""
-packages/features/gestures/src/windows/engine/config.ahk	405	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	405	uncovered	string	"dialog.gestures.param_command_mode_terminal"	""
-packages/features/gestures/src/windows/engine/config.ahk	406	uncovered	string	"mode"	""
-packages/features/gestures/src/windows/engine/config.ahk	406	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	407	uncovered	condition	(Mode == "")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	407	uncovered	condition	(Mode == "")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	407	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	407	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	408	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	409	uncovered	assignment	Output := "none"	
-packages/features/gestures/src/windows/engine/config.ahk	409	uncovered	string	"none"	""
-packages/features/gestures/src/windows/engine/config.ahk	410	uncovered	condition	(Mode == "hidden")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	410	uncovered	condition	(Mode == "hidden")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	410	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	410	uncovered	string	"hidden"	""
-packages/features/gestures/src/windows/engine/config.ahk	411	uncovered	assignment	Output := _GestureVisionPickBackend(Title, t("dialog.gestures.param_output"), [\n\t\t\t\t\t\t\t\tMap("value", "none", "label", t("dialog.gestures.param_output_none")),\n\t\t\t\t\t\t\t\tMap("value", "type", "label", t("dialog.gestures.param_output_type")),\n\t\t\t\t\t\t\t\tMap("value", "copy", "label", t("dialog.gestures.param_output_copy"))],\n\t\t\t\t\t\t\t\t(Prior is Map) ? Prior["output"] : "")	
-packages/features/gestures/src/windows/engine/config.ahk	411	uncovered	string	"dialog.gestures.param_output"	""
-packages/features/gestures/src/windows/engine/config.ahk	412	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	412	uncovered	string	"none"	""
-packages/features/gestures/src/windows/engine/config.ahk	412	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	412	uncovered	string	"dialog.gestures.param_output_none"	""
-packages/features/gestures/src/windows/engine/config.ahk	413	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	413	uncovered	string	"type"	""
-packages/features/gestures/src/windows/engine/config.ahk	413	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	413	uncovered	string	"dialog.gestures.param_output_type"	""
-packages/features/gestures/src/windows/engine/config.ahk	414	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	414	uncovered	string	"copy"	""
-packages/features/gestures/src/windows/engine/config.ahk	414	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	414	uncovered	string	"dialog.gestures.param_output_copy"	""
-packages/features/gestures/src/windows/engine/config.ahk	415	uncovered	string	"output"	""
-packages/features/gestures/src/windows/engine/config.ahk	415	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	416	uncovered	condition	(Output == "")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	416	uncovered	condition	(Output == "")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	416	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	416	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	417	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	419	uncovered	assignment	Value := UserActionSpellCommand(Command, Mode, Output)	
-packages/features/gestures/src/windows/engine/config.ahk	420	uncovered	assignment	ErrorText := ""	
-packages/features/gestures/src/windows/engine/config.ahk	420	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	421	uncovered	condition	GestureValidateActionParameter(ActionName, Value, &ErrorText)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	421	uncovered	condition	GestureValidateActionParameter(ActionName, Value, &ErrorText)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	422	uncovered	return	Map("has_value", true,\n\t\t\t\t\t\t\t\t"key", GestureActionParameterKey(BindingId, ActionName),\n\t\t\t\t\t\t\t\t"value", Value)	""
-packages/features/gestures/src/windows/engine/config.ahk	422	uncovered	string	"has_value"	""
-packages/features/gestures/src/windows/engine/config.ahk	422	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	423	uncovered	string	"key"	""
-packages/features/gestures/src/windows/engine/config.ahk	424	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	425	uncovered	statement	Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")	
-packages/features/gestures/src/windows/engine/config.ahk	425	uncovered	string	"dialog.gestures.param_error_title"	""
-packages/features/gestures/src/windows/engine/config.ahk	425	uncovered	string	"Icon!"	""
-packages/features/gestures/src/windows/engine/config.ahk	434	uncovered	assignment	Choices := WorkflowsChoices()	
-packages/features/gestures/src/windows/engine/config.ahk	435	uncovered	condition	!(Choices is Array)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	435	uncovered	condition	!(Choices is Array)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	435	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	436	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	437	uncovered	condition	(Choices.Length == 0)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	437	uncovered	condition	(Choices.Length == 0)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	437	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	437	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	438	uncovered	statement	LoggerInfo("gestures", "No workflow to assign: the user has none yet.")	
-packages/features/gestures/src/windows/engine/config.ahk	439	uncovered	statement	Ui_MsgBox(t("workflows.none_defined"), t("dialog.gestures.param_error_title"), "Iconi")	
-packages/features/gestures/src/windows/engine/config.ahk	439	uncovered	string	"workflows.none_defined"	""
-packages/features/gestures/src/windows/engine/config.ahk	439	uncovered	string	"dialog.gestures.param_error_title"	""
-packages/features/gestures/src/windows/engine/config.ahk	439	uncovered	string	"Iconi"	""
-packages/features/gestures/src/windows/engine/config.ahk	440	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	442	uncovered	assignment	Picked := _GestureVisionPickBackend(Title, Prompt, Choices, (Existing is String) ? Existing : "")	
-packages/features/gestures/src/windows/engine/config.ahk	442	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	443	uncovered	condition	(Picked == "")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	443	uncovered	condition	(Picked == "")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	443	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	443	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	444	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	445	uncovered	return	Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Picked)	""
-packages/features/gestures/src/windows/engine/config.ahk	445	uncovered	string	"has_value"	""
-packages/features/gestures/src/windows/engine/config.ahk	445	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	445	uncovered	string	"key"	""
-packages/features/gestures/src/windows/engine/config.ahk	445	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	452	uncovered	assignment	Choices := MenuItemRef_TrayChoices()	
-packages/features/gestures/src/windows/engine/config.ahk	453	uncovered	assignment	Prior := (Existing is String) ? RegExReplace(Existing, ":(on|off|toggle)$") : ""	
-packages/features/gestures/src/windows/engine/config.ahk	453	uncovered	string	":(on|off|toggle)$"	""
-packages/features/gestures/src/windows/engine/config.ahk	453	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	454	uncovered	assignment	Picked := _GestureVisionPickBackend(Title, Prompt, Choices, Prior)	
-packages/features/gestures/src/windows/engine/config.ahk	455	uncovered	condition	(Picked == "")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	455	uncovered	condition	(Picked == "")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	455	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	455	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	456	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	457	uncovered	assignment	Value := Picked	
-packages/features/gestures/src/windows/engine/config.ahk	459	uncovered	condition	(Choice["value"] != Picked || !MENU_ITEM_REF_SWITCHES.Has(Choice["type"]))	(true)
-packages/features/gestures/src/windows/engine/config.ahk	459	uncovered	condition	(Choice["value"] != Picked || !MENU_ITEM_REF_SWITCHES.Has(Choice["type"]))	(false)
-packages/features/gestures/src/windows/engine/config.ahk	459	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	459	uncovered	comparison	!=	=
-packages/features/gestures/src/windows/engine/config.ahk	459	uncovered	comparison	||	&&
-packages/features/gestures/src/windows/engine/config.ahk	459	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	459	uncovered	string	"type"	""
-packages/features/gestures/src/windows/engine/config.ahk	462	uncovered	string	"on"	""
-packages/features/gestures/src/windows/engine/config.ahk	462	uncovered	string	"off"	""
-packages/features/gestures/src/windows/engine/config.ahk	462	uncovered	string	"toggle"	""
-packages/features/gestures/src/windows/engine/config.ahk	463	uncovered	statement	Modes.Push(Map("value", Mode, "label", t("menu_command.mode." . Mode)))	
-packages/features/gestures/src/windows/engine/config.ahk	463	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	463	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	463	uncovered	string	"menu_command.mode."	""
-packages/features/gestures/src/windows/engine/config.ahk	464	uncovered	assignment	PriorMode := RegExMatch((Existing is String) ? Existing : "", ":(on|off|toggle)$", &Match) ? Match[1] : "toggle"	
-packages/features/gestures/src/windows/engine/config.ahk	464	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	464	uncovered	string	":(on|off|toggle)$"	""
-packages/features/gestures/src/windows/engine/config.ahk	464	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/config.ahk	464	uncovered	string	"toggle"	""
-packages/features/gestures/src/windows/engine/config.ahk	465	uncovered	assignment	Mode := _GestureVisionPickBackend(Title,\n\t\t\t\t\t\tStrReplace(t("dialog.gestures.param_menu_mode"), "{1}", Choice["label"]), Modes, PriorMode)	
-packages/features/gestures/src/windows/engine/config.ahk	466	uncovered	string	"dialog.gestures.param_menu_mode"	""
-packages/features/gestures/src/windows/engine/config.ahk	466	uncovered	string	"{1}"	""
-packages/features/gestures/src/windows/engine/config.ahk	466	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	467	uncovered	condition	(Mode == "")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	467	uncovered	condition	(Mode == "")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	467	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	467	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	468	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	469	uncovered	assignment	Value := Picked . ":" . Mode	
-packages/features/gestures/src/windows/engine/config.ahk	469	uncovered	string	":"	""
-packages/features/gestures/src/windows/engine/config.ahk	471	uncovered	assignment	ErrorText := ""	
-packages/features/gestures/src/windows/engine/config.ahk	471	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	472	uncovered	condition	!GestureValidateActionParameter(ActionName, Value, &ErrorText)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	472	uncovered	condition	!GestureValidateActionParameter(ActionName, Value, &ErrorText)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	472	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	473	uncovered	statement	Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")	
-packages/features/gestures/src/windows/engine/config.ahk	473	uncovered	string	"dialog.gestures.param_error_title"	""
-packages/features/gestures/src/windows/engine/config.ahk	473	uncovered	string	"Icon!"	""
-packages/features/gestures/src/windows/engine/config.ahk	474	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	476	uncovered	return	Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Value)	""
-packages/features/gestures/src/windows/engine/config.ahk	476	uncovered	string	"has_value"	""
-packages/features/gestures/src/windows/engine/config.ahk	476	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	476	uncovered	string	"key"	""
-packages/features/gestures/src/windows/engine/config.ahk	476	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	583	uncovered	assignment	Labels := []	
-packages/features/gestures/src/windows/engine/config.ahk	584	uncovered	assignment	Current := 1	
-packages/features/gestures/src/windows/engine/config.ahk	584	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/config.ahk	586	uncovered	statement	Labels.Push(Choice["label"])	
-packages/features/gestures/src/windows/engine/config.ahk	586	uncovered	string	"label"	""
-packages/features/gestures/src/windows/engine/config.ahk	587	uncovered	condition	(Choice["value"] == Selected)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	587	uncovered	condition	(Choice["value"] == Selected)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	587	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	587	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	588	uncovered	assignment	Current := Index	
-packages/features/gestures/src/windows/engine/config.ahk	590	uncovered	assignment	Result := ""	
-packages/features/gestures/src/windows/engine/config.ahk	590	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	591	uncovered	assignment	W := Gui_Create("", Title)	
-packages/features/gestures/src/windows/engine/config.ahk	591	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	592	uncovered	statement	W.Add("Text", "xm", Label)	
-packages/features/gestures/src/windows/engine/config.ahk	592	uncovered	string	"Text"	""
-packages/features/gestures/src/windows/engine/config.ahk	592	uncovered	string	"xm"	""
-packages/features/gestures/src/windows/engine/config.ahk	593	uncovered	assignment	List := W.Add("ListBox", "xm w560 r16 Choose" . Current, Labels)	
-packages/features/gestures/src/windows/engine/config.ahk	593	uncovered	string	"ListBox"	""
-packages/features/gestures/src/windows/engine/config.ahk	593	uncovered	string	"xm w560 r16 Choose"	""
-packages/features/gestures/src/windows/engine/config.ahk	594	uncovered	statement	List.OnEvent("DoubleClick", Accept)	
-packages/features/gestures/src/windows/engine/config.ahk	594	uncovered	string	"DoubleClick"	""
-packages/features/gestures/src/windows/engine/config.ahk	595	uncovered	statement	W.Add("Button", "xm Default", t("button.ok")).OnEvent("Click", Accept)	
-packages/features/gestures/src/windows/engine/config.ahk	595	uncovered	string	"Button"	""
-packages/features/gestures/src/windows/engine/config.ahk	595	uncovered	string	"xm Default"	""
-packages/features/gestures/src/windows/engine/config.ahk	595	uncovered	string	"button.ok"	""
-packages/features/gestures/src/windows/engine/config.ahk	595	uncovered	string	"Click"	""
-packages/features/gestures/src/windows/engine/config.ahk	596	uncovered	statement	W.Add("Button", "x+8", t("button.cancel")).OnEvent("Click", Retire)	
-packages/features/gestures/src/windows/engine/config.ahk	596	uncovered	string	"Button"	""
-packages/features/gestures/src/windows/engine/config.ahk	596	uncovered	string	"x+8"	""
-packages/features/gestures/src/windows/engine/config.ahk	596	uncovered	string	"button.cancel"	""
-packages/features/gestures/src/windows/engine/config.ahk	596	uncovered	string	"Click"	""
-packages/features/gestures/src/windows/engine/config.ahk	597	uncovered	statement	W.OnEvent("Close", Retire)	
-packages/features/gestures/src/windows/engine/config.ahk	597	uncovered	string	"Close"	""
-packages/features/gestures/src/windows/engine/config.ahk	598	uncovered	statement	W.OnEvent("Escape", Retire)	
-packages/features/gestures/src/windows/engine/config.ahk	598	uncovered	string	"Escape"	""
-packages/features/gestures/src/windows/engine/config.ahk	601	uncovered	assignment	PickerHwnd := W.Hwnd	
-packages/features/gestures/src/windows/engine/config.ahk	602	uncovered	statement	W.Show()	
-packages/features/gestures/src/windows/engine/config.ahk	603	uncovered	statement	WinWaitClose("ahk_id " . PickerHwnd)	
-packages/features/gestures/src/windows/engine/config.ahk	603	uncovered	string	"ahk_id "	""
-packages/features/gestures/src/windows/engine/config.ahk	604	uncovered	return	Result	""
-packages/features/gestures/src/windows/engine/config.ahk	606	uncovered	condition	(List.Value > 0)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	606	uncovered	condition	(List.Value > 0)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	606	uncovered	comparison	>	>=
-packages/features/gestures/src/windows/engine/config.ahk	606	uncovered	comparison	>	<=
-packages/features/gestures/src/windows/engine/config.ahk	606	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	607	uncovered	assignment	Result := Choices[List.Value]["value"]	
-packages/features/gestures/src/windows/engine/config.ahk	607	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	608	uncovered	statement	Retire()	
-packages/features/gestures/src/windows/engine/config.ahk	611	uncovered	statement	W.Destroy()	
-packages/features/gestures/src/windows/engine/config.ahk	632	uncovered	assignment	Picked := Ui_FileSelect(GESTURE_APP_CHOOSER_OPTIONS, A_ProgramsCommon, Prompt,\n\t\t\t\tt("dialog.gestures.param_app_filter") . " (*.exe; *.lnk)")	
-packages/features/gestures/src/windows/engine/config.ahk	633	uncovered	string	"dialog.gestures.param_app_filter"	""
-packages/features/gestures/src/windows/engine/config.ahk	633	uncovered	string	" (*.exe; *.lnk)"	""
-packages/features/gestures/src/windows/engine/config.ahk	634	uncovered	condition	(Picked = "")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	634	uncovered	condition	(Picked = "")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	634	uncovered	comparison	=	!=
-packages/features/gestures/src/windows/engine/config.ahk	634	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	635	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	636	uncovered	assignment	ErrorText := ""	
-packages/features/gestures/src/windows/engine/config.ahk	636	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	637	uncovered	condition	GestureValidateActionParameter(ActionName, Picked, &ErrorText)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	637	uncovered	condition	GestureValidateActionParameter(ActionName, Picked, &ErrorText)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	638	uncovered	return	Map("has_value", true,\n\t\t\t\t\t\t"key", GestureActionParameterKey(BindingId, ActionName),\n\t\t\t\t\t\t"value", Picked)	""
-packages/features/gestures/src/windows/engine/config.ahk	638	uncovered	string	"has_value"	""
-packages/features/gestures/src/windows/engine/config.ahk	638	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	639	uncovered	string	"key"	""
-packages/features/gestures/src/windows/engine/config.ahk	640	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	641	uncovered	statement	Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")	
-packages/features/gestures/src/windows/engine/config.ahk	641	uncovered	string	"dialog.gestures.param_error_title"	""
-packages/features/gestures/src/windows/engine/config.ahk	641	uncovered	string	"Icon!"	""
-packages/features/gestures/src/windows/engine/config.ahk	642	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	741	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	741	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	742	uncovered	assignment	ParameterCandidate := GesturePromptActionParameter(BindingId, ActionName)	
-packages/features/gestures/src/windows/engine/config.ahk	743	uncovered	condition	!(ParameterCandidate is Map)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	743	uncovered	condition	!(ParameterCandidate is Map)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	743	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	744	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	745	uncovered	condition	!ParameterCandidate.Get("has_value", false)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	745	uncovered	condition	!ParameterCandidate.Get("has_value", false)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	745	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	745	uncovered	string	"has_value"	""
-packages/features/gestures/src/windows/engine/config.ahk	745	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	746	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	747	uncovered	return	GestureSetActionParameter(BindingId, ActionName,\n\t\t\t\tParameterCandidate["value"], WriterFn, NotifyFn)	""
-packages/features/gestures/src/windows/engine/config.ahk	748	uncovered	string	"value"	""
-packages/features/gestures/src/windows/engine/config.ahk	987	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	987	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	989	uncovered	assignment	CandidateAssignments := GestureAssignments.Clone()	
-packages/features/gestures/src/windows/engine/config.ahk	990	uncovered	assignment	Updates := []	
-packages/features/gestures/src/windows/engine/config.ahk	992	uncovered	assignment	CandidateAssignments[Slot] := ActionName	
-packages/features/gestures/src/windows/engine/config.ahk	993	uncovered	statement	Updates.Push({ Section: "gestures", Key: Slot, Value: ActionName })	
-packages/features/gestures/src/windows/engine/config.ahk	993	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/engine/config.ahk	995	uncovered	condition	!ConfigCommitUpdates(ConfigurationFile, Updates,\n\t\t\t\t"the gesture assignment batch", WriterFn, NotifyFn)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	995	uncovered	condition	!ConfigCommitUpdates(ConfigurationFile, Updates,\n\t\t\t\t"the gesture assignment batch", WriterFn, NotifyFn)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	995	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	996	uncovered	string	"the gesture assignment batch"	""
-packages/features/gestures/src/windows/engine/config.ahk	997	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	998	uncovered	assignment	GestureAssignments := CandidateAssignments	
-packages/features/gestures/src/windows/engine/config.ahk	999	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	1070	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	1072	uncovered	condition	!(Candidate is Map) || !Candidate.Get("starting", false)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1072	uncovered	condition	!(Candidate is Map) || !Candidate.Get("starting", false)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1072	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	1072	uncovered	comparison	||	&&
-packages/features/gestures/src/windows/engine/config.ahk	1072	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	1072	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1072	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1073	uncovered	string	"Gesture restart reservation requires a starting candidate."	""
-packages/features/gestures/src/windows/engine/config.ahk	1074	uncovered	assignment	PreviousCritical := Critical("On")	
-packages/features/gestures/src/windows/engine/config.ahk	1074	uncovered	string	"On"	""
-packages/features/gestures/src/windows/engine/config.ahk	1076	uncovered	condition	_GestureRestartJob.Get("starting", false) || _GestureRestartJob["pid"]	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1076	uncovered	condition	_GestureRestartJob.Get("starting", false) || _GestureRestartJob["pid"]	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1076	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1076	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1076	uncovered	comparison	||	&&
-packages/features/gestures/src/windows/engine/config.ahk	1076	uncovered	string	"pid"	""
-packages/features/gestures/src/windows/engine/config.ahk	1077	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1080	uncovered	assignment	PollFn := _GestureRestartPoll.Bind(Candidate["epoch"])	
-packages/features/gestures/src/windows/engine/config.ahk	1080	uncovered	string	"epoch"	""
-packages/features/gestures/src/windows/engine/config.ahk	1081	uncovered	condition	HasMethod(TimerFn, "Call")	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1081	uncovered	condition	HasMethod(TimerFn, "Call")	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1081	uncovered	string	"Call"	""
-packages/features/gestures/src/windows/engine/config.ahk	1082	uncovered	statement	TimerFn.Call(PollFn, -TimingsGet("gestures", "worker_result_poll_ms"))	
-packages/features/gestures/src/windows/engine/config.ahk	1082	uncovered	sign	-	
-packages/features/gestures/src/windows/engine/config.ahk	1082	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/engine/config.ahk	1082	uncovered	string	"worker_result_poll_ms"	""
-packages/features/gestures/src/windows/engine/config.ahk	1084	uncovered	statement	SetTimer(PollFn, -TimingsGet("gestures", "worker_result_poll_ms"))	
-packages/features/gestures/src/windows/engine/config.ahk	1084	uncovered	sign	-	
-packages/features/gestures/src/windows/engine/config.ahk	1084	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/engine/config.ahk	1084	uncovered	string	"worker_result_poll_ms"	""
-packages/features/gestures/src/windows/engine/config.ahk	1085	uncovered	assignment	_GestureRestartJob := Candidate	
-packages/features/gestures/src/windows/engine/config.ahk	1086	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	1088	uncovered	statement	Critical(PreviousCritical)	
-packages/features/gestures/src/windows/engine/config.ahk	1094	uncovered	assignment	PreviousCritical := Critical("On")	
-packages/features/gestures/src/windows/engine/config.ahk	1094	uncovered	string	"On"	""
-packages/features/gestures/src/windows/engine/config.ahk	1096	uncovered	condition	(_GestureRestartJob["epoch"] == Epoch\n\t\t\t\t&& _GestureRestartJob.Get("starting", false))	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1096	uncovered	condition	(_GestureRestartJob["epoch"] == Epoch\n\t\t\t\t&& _GestureRestartJob.Get("starting", false))	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1096	uncovered	string	"epoch"	""
-packages/features/gestures/src/windows/engine/config.ahk	1096	uncovered	comparison	==	!==
-packages/features/gestures/src/windows/engine/config.ahk	1097	uncovered	comparison	&&	||
-packages/features/gestures/src/windows/engine/config.ahk	1097	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1097	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1098	uncovered	assignment	_GestureRestartJob["starting"] := false	
-packages/features/gestures/src/windows/engine/config.ahk	1098	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1098	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1099	uncovered	assignment	_GestureRestartJob["done"] := 0	
-packages/features/gestures/src/windows/engine/config.ahk	1099	uncovered	string	"done"	""
-packages/features/gestures/src/windows/engine/config.ahk	1099	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	1102	uncovered	statement	Critical(PreviousCritical)	
-packages/features/gestures/src/windows/engine/config.ahk	1115	uncovered	assignment	Switches := ""	
-packages/features/gestures/src/windows/engine/config.ahk	1115	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	1116	uncovered	string	"-NoProfile"	""
-packages/features/gestures/src/windows/engine/config.ahk	1116	uncovered	string	"-File"	""
-packages/features/gestures/src/windows/engine/config.ahk	1117	uncovered	assignment	Switches .= PsSwitch . " "	
-packages/features/gestures/src/windows/engine/config.ahk	1117	uncovered	string	" "	""
-packages/features/gestures/src/windows/engine/config.ahk	1118	uncovered	statement	Run('*RunAs "' . ShellRunner_WinPsPath() . '" ' . Switches . '"' . ScriptPath . '"', , "Hide", &Pid)	
-packages/features/gestures/src/windows/engine/config.ahk	1118	uncovered	string	'*RunAs "'	""
-packages/features/gestures/src/windows/engine/config.ahk	1118	uncovered	string	'" '	""
-packages/features/gestures/src/windows/engine/config.ahk	1118	uncovered	string	'"'	""
-packages/features/gestures/src/windows/engine/config.ahk	1118	uncovered	string	'"'	""
-packages/features/gestures/src/windows/engine/config.ahk	1118	uncovered	string	"Hide"	""
-packages/features/gestures/src/windows/engine/config.ahk	1121	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	1123	uncovered	statement	LoggerStart("gestures", "Restarting touchpad device to apply gesture config…")	
-packages/features/gestures/src/windows/engine/config.ahk	1124	uncovered	condition	TouchpadRegistrySkipsDeviceRestart(OnDone)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1124	uncovered	condition	TouchpadRegistrySkipsDeviceRestart(OnDone)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1125	uncovered	boolean	True	false
-packages/features/gestures/src/windows/engine/config.ahk	1126	uncovered	condition	_GestureRestartJob.Get("starting", false)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1126	uncovered	condition	_GestureRestartJob.Get("starting", false)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1126	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1126	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1127	uncovered	statement	LoggerError("gestures", "Touchpad restart launch is already pending.")	
-packages/features/gestures/src/windows/engine/config.ahk	1128	uncovered	boolean	False	true
-packages/features/gestures/src/windows/engine/config.ahk	1130	uncovered	condition	_GestureRestartJob["pid"]	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1130	uncovered	condition	_GestureRestartJob["pid"]	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1130	uncovered	string	"pid"	""
-packages/features/gestures/src/windows/engine/config.ahk	1131	uncovered	condition	FileExist(_GestureRestartJob["result"])	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1131	uncovered	condition	FileExist(_GestureRestartJob["result"])	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1131	uncovered	string	"result"	""
-packages/features/gestures/src/windows/engine/config.ahk	1132	uncovered	statement	_GestureRestartPoll(_GestureRestartJob["epoch"])	
-packages/features/gestures/src/windows/engine/config.ahk	1132	uncovered	string	"epoch"	""
-packages/features/gestures/src/windows/engine/config.ahk	1133	uncovered	condition	ProcessExist(_GestureRestartJob["pid"])	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1133	uncovered	condition	ProcessExist(_GestureRestartJob["pid"])	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1133	uncovered	string	"pid"	""
-packages/features/gestures/src/windows/engine/config.ahk	1134	uncovered	statement	LoggerError("gestures", "Touchpad restart is already running.")	
-packages/features/gestures/src/windows/engine/config.ahk	1135	uncovered	boolean	False	true
-packages/features/gestures/src/windows/engine/config.ahk	1137	uncovered	statement	_GestureRestartPoll(_GestureRestartJob["epoch"])	
-packages/features/gestures/src/windows/engine/config.ahk	1137	uncovered	string	"epoch"	""
-packages/features/gestures/src/windows/engine/config.ahk	1138	uncovered	condition	_GestureRestartJob["pid"]	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1138	uncovered	condition	_GestureRestartJob["pid"]	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1138	uncovered	string	"pid"	""
-packages/features/gestures/src/windows/engine/config.ahk	1139	uncovered	statement	LoggerError("gestures", "Touchpad restart completion is pending.")	
-packages/features/gestures/src/windows/engine/config.ahk	1140	uncovered	boolean	False	true
-packages/features/gestures/src/windows/engine/config.ahk	1144	uncovered	assignment	Epoch := _GestureRestartJob["epoch"] + 1	
-packages/features/gestures/src/windows/engine/config.ahk	1144	uncovered	string	"epoch"	""
-packages/features/gestures/src/windows/engine/config.ahk	1144	uncovered	arithmetic	+	-
-packages/features/gestures/src/windows/engine/config.ahk	1144	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/config.ahk	1145	uncovered	assignment	JobStem := A_Temp . "\\ergopti_touchpad_restart_" . DriverPid . "_" . Epoch	
-packages/features/gestures/src/windows/engine/config.ahk	1145	uncovered	string	"\\ergopti_touchpad_restart_"	""
-packages/features/gestures/src/windows/engine/config.ahk	1145	uncovered	string	"_"	""
-packages/features/gestures/src/windows/engine/config.ahk	1146	uncovered	assignment	ScriptPath := JobStem . ".ps1"	
-packages/features/gestures/src/windows/engine/config.ahk	1146	uncovered	string	".ps1"	""
-packages/features/gestures/src/windows/engine/config.ahk	1147	uncovered	assignment	ResultPath := JobStem . ".result"	
-packages/features/gestures/src/windows/engine/config.ahk	1147	uncovered	string	".result"	""
-packages/features/gestures/src/windows/engine/config.ahk	1148	uncovered	assignment	Candidate := Map("epoch", Epoch, "pid", 0, "script", ScriptPath,\n\t\t\t\t"result", ResultPath, "done", OnDone, "starting", true)	
-packages/features/gestures/src/windows/engine/config.ahk	1148	uncovered	string	"epoch"	""
-packages/features/gestures/src/windows/engine/config.ahk	1148	uncovered	string	"pid"	""
-packages/features/gestures/src/windows/engine/config.ahk	1148	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	1148	uncovered	string	"script"	""
-packages/features/gestures/src/windows/engine/config.ahk	1149	uncovered	string	"result"	""
-packages/features/gestures/src/windows/engine/config.ahk	1149	uncovered	string	"done"	""
-packages/features/gestures/src/windows/engine/config.ahk	1149	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1149	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	1150	uncovered	assignment	Reserved := _GestureRestartReserve(Candidate)	
-packages/features/gestures/src/windows/engine/config.ahk	1152	uncovered	statement	LoggerError("gestures", "Could not arm touchpad restart completion: {1}.", e.Message)	
-packages/features/gestures/src/windows/engine/config.ahk	1153	uncovered	boolean	False	true
-packages/features/gestures/src/windows/engine/config.ahk	1155	uncovered	condition	!Reserved	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1155	uncovered	condition	!Reserved	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1155	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	1156	uncovered	statement	LoggerError("gestures", "Touchpad restart launch is already pending.")	
-packages/features/gestures/src/windows/engine/config.ahk	1157	uncovered	boolean	False	true
-packages/features/gestures/src/windows/engine/config.ahk	1159	uncovered	statement	FSDelete(ResultPath)	
-packages/features/gestures/src/windows/engine/config.ahk	1160	uncovered	statement	FSDelete(ResultPath . ".stage")	
-packages/features/gestures/src/windows/engine/config.ahk	1160	uncovered	string	".stage"	""
-packages/features/gestures/src/windows/engine/config.ahk	1162	uncovered	condition	!FSWrite(ScriptPath, Chr(0xFEFF) . _GestureRestartBuildPsScript(ResultPath))	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1162	uncovered	condition	!FSWrite(ScriptPath, Chr(0xFEFF) . _GestureRestartBuildPsScript(ResultPath))	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1162	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	1162	uncovered	number	0xFEFF	65280
-packages/features/gestures/src/windows/engine/config.ahk	1163	uncovered	statement	_GestureRestartAbortReservation(Epoch)	
-packages/features/gestures/src/windows/engine/config.ahk	1164	uncovered	statement	LoggerError("gestures", "Could not write touchpad restart worker.")	
-packages/features/gestures/src/windows/engine/config.ahk	1165	uncovered	boolean	False	true
-packages/features/gestures/src/windows/engine/config.ahk	1172	uncovered	statement	GestureRestartRunElevated(ScriptPath, &RestartPid)	
-packages/features/gestures/src/windows/engine/config.ahk	1174	uncovered	statement	FSDelete(ScriptPath)	
-packages/features/gestures/src/windows/engine/config.ahk	1175	uncovered	statement	_GestureRestartAbortReservation(Epoch)	
-packages/features/gestures/src/windows/engine/config.ahk	1176	uncovered	statement	LoggerError("gestures", "Failed to restart touchpad device: {1}.", e.Message)	
-packages/features/gestures/src/windows/engine/config.ahk	1177	uncovered	boolean	False	true
-packages/features/gestures/src/windows/engine/config.ahk	1179	uncovered	assignment	PreviousCritical := Critical("On")	
-packages/features/gestures/src/windows/engine/config.ahk	1179	uncovered	string	"On"	""
-packages/features/gestures/src/windows/engine/config.ahk	1181	uncovered	condition	(_GestureRestartJob["epoch"] != Epoch\n\t\t\t\t\t\t|| !_GestureRestartJob.Get("starting", false))	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1181	uncovered	condition	(_GestureRestartJob["epoch"] != Epoch\n\t\t\t\t\t\t|| !_GestureRestartJob.Get("starting", false))	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1181	uncovered	string	"epoch"	""
-packages/features/gestures/src/windows/engine/config.ahk	1181	uncovered	comparison	!=	=
-packages/features/gestures/src/windows/engine/config.ahk	1182	uncovered	comparison	||	&&
-packages/features/gestures/src/windows/engine/config.ahk	1182	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	1182	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1182	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1183	uncovered	string	"Touchpad restart reservation was lost before PID publication."	""
-packages/features/gestures/src/windows/engine/config.ahk	1184	uncovered	assignment	_GestureRestartJob["pid"] := RestartPid	
-packages/features/gestures/src/windows/engine/config.ahk	1184	uncovered	string	"pid"	""
-packages/features/gestures/src/windows/engine/config.ahk	1185	uncovered	assignment	_GestureRestartJob["starting"] := false	
-packages/features/gestures/src/windows/engine/config.ahk	1185	uncovered	string	"starting"	""
-packages/features/gestures/src/windows/engine/config.ahk	1185	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1187	uncovered	statement	Critical(PreviousCritical)	
-packages/features/gestures/src/windows/engine/config.ahk	1189	uncovered	statement	LoggerSuccess("gestures", "Touchpad restart worker launched (PID {1}).", RestartPid)	
-packages/features/gestures/src/windows/engine/config.ahk	1190	uncovered	boolean	True	false
-packages/features/gestures/src/windows/engine/config.ahk	1326	uncovered	assignment	Body := t("gesture.setup.header") . t("gesture.setup.open_path") . t("gesture.setup.for_each")	
-packages/features/gestures/src/windows/engine/config.ahk	1326	uncovered	string	"gesture.setup.header"	""
-packages/features/gestures/src/windows/engine/config.ahk	1326	uncovered	string	"gesture.setup.open_path"	""
-packages/features/gestures/src/windows/engine/config.ahk	1326	uncovered	string	"gesture.setup.for_each"	""
-packages/features/gestures/src/windows/engine/config.ahk	1327	uncovered	assignment	Labels := GestureShortcutLabels()	
-packages/features/gestures/src/windows/engine/config.ahk	1329	uncovered	assignment	Body .= "  " . t("gesture.slots." . Slot) . " :  "\n\t\t\t\t\t\t. GestureShortcutText(Labels[Slot]) . "`n"	
-packages/features/gestures/src/windows/engine/config.ahk	1329	uncovered	string	"  "	""
-packages/features/gestures/src/windows/engine/config.ahk	1329	uncovered	string	"gesture.slots."	""
-packages/features/gestures/src/windows/engine/config.ahk	1329	uncovered	string	" :  "	""
-packages/features/gestures/src/windows/engine/config.ahk	1330	uncovered	string	"`n"	""
-packages/features/gestures/src/windows/engine/config.ahk	1332	uncovered	return	Body	""
-packages/features/gestures/src/windows/engine/config.ahk	1341	uncovered	assignment	Parts := StrSplit(Ids, "+")	
-packages/features/gestures/src/windows/engine/config.ahk	1341	uncovered	string	"+"	""
-packages/features/gestures/src/windows/engine/config.ahk	1342	uncovered	condition	(Parts.Length < 2)	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1342	uncovered	condition	(Parts.Length < 2)	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1342	uncovered	comparison	<	<=
-packages/features/gestures/src/windows/engine/config.ahk	1342	uncovered	comparison	<	>=
-packages/features/gestures/src/windows/engine/config.ahk	1342	uncovered	number	2	3
-packages/features/gestures/src/windows/engine/config.ahk	1343	uncovered	string	"A gesture shortcut names its modifiers and its key."	""
-packages/features/gestures/src/windows/engine/config.ahk	1343	uncovered	sign	-	
-packages/features/gestures/src/windows/engine/config.ahk	1343	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/config.ahk	1344	uncovered	assignment	Key := Parts.Pop()	
-packages/features/gestures/src/windows/engine/config.ahk	1345	uncovered	assignment	Text := ""	
-packages/features/gestures/src/windows/engine/config.ahk	1345	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	1347	uncovered	assignment	Text .= KeyNameLabel(Modifier) . " + "	
-packages/features/gestures/src/windows/engine/config.ahk	1347	uncovered	string	" + "	""
-packages/features/gestures/src/windows/engine/config.ahk	1348	uncovered	return	Text . Key	""
-packages/features/gestures/src/windows/engine/config.ahk	1356	uncovered	assignment	tg := Gui_Create("", t("onboarding.gestures.register_manual"))	
-packages/features/gestures/src/windows/engine/config.ahk	1356	uncovered	string	""	"mutated"
-packages/features/gestures/src/windows/engine/config.ahk	1356	uncovered	string	"onboarding.gestures.register_manual"	""
-packages/features/gestures/src/windows/engine/config.ahk	1357	uncovered	statement	Gui_SetFont(tg, "s9", "Segoe UI")	
-packages/features/gestures/src/windows/engine/config.ahk	1357	uncovered	string	"s9"	""
-packages/features/gestures/src/windows/engine/config.ahk	1357	uncovered	string	"Segoe UI"	""
-packages/features/gestures/src/windows/engine/config.ahk	1358	uncovered	assignment	tg.MarginX := 18	
-packages/features/gestures/src/windows/engine/config.ahk	1358	uncovered	number	18	19
-packages/features/gestures/src/windows/engine/config.ahk	1359	uncovered	assignment	tg.MarginY := 14	
-packages/features/gestures/src/windows/engine/config.ahk	1359	uncovered	number	14	15
-packages/features/gestures/src/windows/engine/config.ahk	1365	uncovered	statement	tg.AddText("w480", t("onboarding.gestures.register_manual"))	
-packages/features/gestures/src/windows/engine/config.ahk	1365	uncovered	string	"w480"	""
-packages/features/gestures/src/windows/engine/config.ahk	1365	uncovered	string	"onboarding.gestures.register_manual"	""
-packages/features/gestures/src/windows/engine/config.ahk	1366	uncovered	assignment	instructions := GestureBuildSetupInstructions()	
-packages/features/gestures/src/windows/engine/config.ahk	1367	uncovered	assignment	hEdit := tg.AddEdit("ReadOnly w480 h380 -Wrap", instructions)	
-packages/features/gestures/src/windows/engine/config.ahk	1367	uncovered	string	"ReadOnly w480 h380 -Wrap"	""
-packages/features/gestures/src/windows/engine/config.ahk	1370	uncovered	statement	tg.AddText("w480 y+12", t("gesture.setup.auto_configure"))	
-packages/features/gestures/src/windows/engine/config.ahk	1370	uncovered	string	"w480 y+12"	""
-packages/features/gestures/src/windows/engine/config.ahk	1370	uncovered	string	"gesture.setup.auto_configure"	""
-packages/features/gestures/src/windows/engine/config.ahk	1372	uncovered	statement	tg.AddText("w480 y+10", t("onboarding.gestures.open_settings_hint"))	
-packages/features/gestures/src/windows/engine/config.ahk	1372	uncovered	string	"w480 y+10"	""
-packages/features/gestures/src/windows/engine/config.ahk	1372	uncovered	string	"onboarding.gestures.open_settings_hint"	""
-packages/features/gestures/src/windows/engine/config.ahk	1375	uncovered	assignment	btnOpenSettings := tg.AddButton("Default w480 y+8", t("onboarding.gestures.open_settings"))	
-packages/features/gestures/src/windows/engine/config.ahk	1375	uncovered	string	"Default w480 y+8"	""
-packages/features/gestures/src/windows/engine/config.ahk	1375	uncovered	string	"onboarding.gestures.open_settings"	""
-packages/features/gestures/src/windows/engine/config.ahk	1376	uncovered	statement	btnOpenSettings.OnEvent("Click", (*) => GestureOpenTouchpadSettings())	
-packages/features/gestures/src/windows/engine/config.ahk	1376	uncovered	string	"Click"	""
-packages/features/gestures/src/windows/engine/config.ahk	1378	uncovered	statement	tg.OnEvent("Close", (*) => tg.Destroy())	
-packages/features/gestures/src/windows/engine/config.ahk	1378	uncovered	string	"Close"	""
-packages/features/gestures/src/windows/engine/config.ahk	1379	uncovered	statement	tg.OnEvent("Escape", (*) => tg.Destroy())	
-packages/features/gestures/src/windows/engine/config.ahk	1379	uncovered	string	"Escape"	""
-packages/features/gestures/src/windows/engine/config.ahk	1381	uncovered	statement	tg.Show("AutoSize Center")	
-packages/features/gestures/src/windows/engine/config.ahk	1381	uncovered	string	"AutoSize Center"	""
-packages/features/gestures/src/windows/engine/config.ahk	1385	uncovered	statement	btnOpenSettings.Focus()	
-packages/features/gestures/src/windows/engine/config.ahk	1387	uncovered	statement	SendMessage(0x00B1, -1, 0, , "ahk_id " . hEdit.Hwnd)	
-packages/features/gestures/src/windows/engine/config.ahk	1387	uncovered	number	0x00B1	178
-packages/features/gestures/src/windows/engine/config.ahk	1387	uncovered	sign	-	
-packages/features/gestures/src/windows/engine/config.ahk	1387	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/config.ahk	1387	uncovered	number	0	1
-packages/features/gestures/src/windows/engine/config.ahk	1387	uncovered	string	"ahk_id "	""
-packages/features/gestures/src/windows/engine/config.ahk	1394	uncovered	statement	Run("ms-settings:devices-touchpad")	
-packages/features/gestures/src/windows/engine/config.ahk	1394	uncovered	string	"ms-settings:devices-touchpad"	""
-packages/features/gestures/src/windows/engine/config.ahk	1395	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/config.ahk	1397	uncovered	statement	LoggerError("gestures", "Touchpad settings could not open: {1}.", Err.Message)	
-packages/features/gestures/src/windows/engine/config.ahk	1398	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1407	uncovered	condition	A_IsSuspended	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1407	uncovered	condition	A_IsSuspended	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1408	uncovered	statement	SetTimer(_DeferredGestureAutoConfigure, -TimingsGet("gestures", "auto_configure_delay_ms"))	
-packages/features/gestures/src/windows/engine/config.ahk	1408	uncovered	sign	-	
-packages/features/gestures/src/windows/engine/config.ahk	1408	uncovered	string	"gestures"	""
-packages/features/gestures/src/windows/engine/config.ahk	1408	uncovered	string	"auto_configure_delay_ms"	""
-packages/features/gestures/src/windows/engine/config.ahk	1411	uncovered	statement	LoggerStart("gestures", "Running deferred touchpad auto-configuration…")	
-packages/features/gestures/src/windows/engine/config.ahk	1412	uncovered	assignment	Started := false	
-packages/features/gestures/src/windows/engine/config.ahk	1412	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/config.ahk	1414	uncovered	assignment	Started := GestureAutoConfigureRegistry(_DeferredGestureAutoConfigureDone)	
-packages/features/gestures/src/windows/engine/config.ahk	1416	uncovered	statement	LoggerError("gestures", "Deferred auto-configuration threw: {1}.", e.Message)	
-packages/features/gestures/src/windows/engine/config.ahk	1419	uncovered	condition	!Started	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1419	uncovered	condition	!Started	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1419	uncovered	negation	!	
-packages/features/gestures/src/windows/engine/config.ahk	1420	uncovered	statement	LoggerError("gestures", "Deferred touchpad auto-configuration could not start — user can retry from the tray menu.")	
-packages/features/gestures/src/windows/engine/config.ahk	1424	uncovered	condition	Ok	(true)
-packages/features/gestures/src/windows/engine/config.ahk	1424	uncovered	condition	Ok	(false)
-packages/features/gestures/src/windows/engine/config.ahk	1425	uncovered	statement	LoggerSuccess("gestures", "Deferred touchpad auto-configuration completed.")	
-packages/features/gestures/src/windows/engine/config.ahk	1427	uncovered	statement	LoggerError("gestures", "Deferred touchpad auto-configuration failed — user can retry from the tray menu.")	
-packages/features/gestures/src/windows/engine/init.ahk	148	uncovered	assignment	Mods := []	
-packages/features/gestures/src/windows/engine/init.ahk	149	uncovered	assignment	Pos  := 1	
-packages/features/gestures/src/windows/engine/init.ahk	149	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/init.ahk	152	uncovered	assignment	FoundKey := false	
-packages/features/gestures/src/windows/engine/init.ahk	152	uncovered	boolean	false	true
-packages/features/gestures/src/windows/engine/init.ahk	154	uncovered	condition	FoundKey	(true)
-packages/features/gestures/src/windows/engine/init.ahk	154	uncovered	condition	FoundKey	(false)
-packages/features/gestures/src/windows/engine/init.ahk	156	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/init.ahk	158	uncovered	string	"^"	""
-packages/features/gestures/src/windows/engine/init.ahk	159	uncovered	string	"Ctrl"	""
-packages/features/gestures/src/windows/engine/init.ahk	160	uncovered	comparison	++	--
-packages/features/gestures/src/windows/engine/init.ahk	161	uncovered	string	"+"	""
-packages/features/gestures/src/windows/engine/init.ahk	162	uncovered	string	"Shift"	""
-packages/features/gestures/src/windows/engine/init.ahk	163	uncovered	comparison	++	--
-packages/features/gestures/src/windows/engine/init.ahk	164	uncovered	string	"!"	""
-packages/features/gestures/src/windows/engine/init.ahk	165	uncovered	string	"Alt"	""
-packages/features/gestures/src/windows/engine/init.ahk	166	uncovered	comparison	++	--
-packages/features/gestures/src/windows/engine/init.ahk	167	uncovered	string	"#"	""
-packages/features/gestures/src/windows/engine/init.ahk	168	uncovered	string	"Win"	""
-packages/features/gestures/src/windows/engine/init.ahk	169	uncovered	comparison	++	--
-packages/features/gestures/src/windows/engine/init.ahk	171	uncovered	boolean	true	false
-packages/features/gestures/src/windows/engine/init.ahk	174	uncovered	assignment	KeyPart := SubStr(Keys, Pos)	
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	condition	SubStr(KeyPart, 1, 1) = "{" and SubStr(KeyPart, -1) = "}"	(true)
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	condition	SubStr(KeyPart, 1, 1) = "{" and SubStr(KeyPart, -1) = "}"	(false)
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	comparison	=	!=
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	string	"{"	""
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	logic	and	or
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	sign	-	
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	number	1	2
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	comparison	=	!=
-packages/features/gestures/src/windows/engine/init.ahk	176	uncovered	string	"}"	""
-packages/features/gestures/src/windows/engine/init.ahk	177	uncovered	assignment	KeyPart := SubStr(KeyPart, 2, StrLen(KeyPart) - 2)	
-packages/features/gestures/src/windows/engine/init.ahk	177	uncovered	number	2	3
-packages/features/gestures/src/windows/engine/init.ahk	177	uncovered	arithmetic	-	+
-packages/features/gestures/src/windows/engine/init.ahk	177	uncovered	number	2	3
-packages/features/gestures/src/windows/engine/init.ahk	178	uncovered	statement	TextPressKey(KeyPart, Mods)	
-packages/features/gestures/src/windows/engine/init.ahk	185	uncovered	condition	!GestureReleaseOwnedCarrierModifiers()	(true)
-packages/features/gestures/src/windows/engine/init.ahk	185	uncovered	condition	!GestureReleaseOwnedCarrierModifiers()	(false)
-packages/features/gestures/src/windows/engine/init.ahk	185	uncovered	negation	!	
+{ergoptia.windows}/gestures/ui/conflicts.ahk	234	uncovered	statement	OnMessage(0x117, GestureSystemOnInitPopup, 0)	
+{ergoptia.windows}/gestures/ui/conflicts.ahk	234	uncovered	number	0x117	280
+{ergoptia.windows}/gestures/ui/conflicts.ahk	234	uncovered	number	0	1
+{ergoptia.windows}/gestures/ui/menu/gestures.ahk	254	uncovered	return	ShowActionPicker(t("gesture.slots." . Slot),\n\t\tGestureAssignments.Has(Slot) ? GestureAssignments[Slot] : "none",\n\t\t(Id) => SetGestureSlotAction(Slot, Id), false, GestureBindingId("gesture", Slot))	""
+{ergoptia.windows}/gestures/ui/menu/gestures.ahk	254	uncovered	string	"gesture.slots."	""
+{ergoptia.windows}/gestures/ui/menu/gestures.ahk	255	uncovered	string	"none"	""
+{ergoptia.windows}/gestures/ui/menu/gestures.ahk	256	uncovered	boolean	false	true
+{ergoptia.windows}/gestures/ui/menu/gestures.ahk	256	uncovered	string	"gesture"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	107	uncovered	assignment	Key := Leaf . "." . Slot	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	107	uncovered	string	"."	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	108	uncovered	condition	Reported.Has(Key)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	108	uncovered	condition	Reported.Has(Key)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	110	uncovered	boolean	true	false
+{gestures}/src/windows/adapters/raw_touchpad.ahk	111	uncovered	statement	LoggerError("gestures.incremental", "gestures.{1}.{2} = '{3}' is unusable; the slot acts once per swipe.",\n\t\tLeaf, Slot, Value)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	185	uncovered	return	this._handoff	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	364	uncovered	return	Map(\n\t\t"swipe_minimum_mm", TimingsGetNumber("gestures", "swipe_minimum_mm"),\n\t\t"pair_swipe_minimum_mm", TimingsGetNumber("gestures", "pair_swipe_minimum_mm"),\n\t\t"pair_diagonal_minimum_mm", TimingsGetNumber("gestures", "pair_diagonal_minimum_mm"))	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	365	uncovered	string	"swipe_minimum_mm"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	365	uncovered	string	"gestures"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	365	uncovered	string	"swipe_minimum_mm"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	366	uncovered	string	"pair_swipe_minimum_mm"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	366	uncovered	string	"gestures"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	366	uncovered	string	"pair_swipe_minimum_mm"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	367	uncovered	string	"pair_diagonal_minimum_mm"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	367	uncovered	string	"gestures"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	367	uncovered	string	"pair_diagonal_minimum_mm"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	372	uncovered	return	GestureSystemSlotAvailable(Slot) ? GestureSlotMode(Slot) : ""	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	372	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/raw_touchpad.ahk	380	uncovered	condition	IsObject(_RawTouchpadOwner)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	380	uncovered	condition	IsObject(_RawTouchpadOwner)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	381	uncovered	string	"The raw touchpad reader is already started."	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	382	uncovered	statement	LoggerStart("gestures.incremental", "Registering the touchpad's raw HID reports…")	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	384	uncovered	statement	GestureSystemRefresh()	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	385	uncovered	assignment	Owner := RawTouchpadOwner(Map(\n\t\t"minimums", _RawTouchpadMinimums(),\n\t\t"stable_frames", TimingsGet("gestures", "finger_join_frames"),\n\t\t"handoff_ms", TimingsGet("gestures", "incremental_handoff_ms"),\n\t\t"mode_of", _RawTouchpadModeOf, "step_of", GestureSlotSensitivity,\n\t\t"dispatch", GestureRunSlotAction,\n\t\t"schedule", (Callback) => TimerArmOneShotMs(Callback, 1)))	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	386	uncovered	string	"minimums"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	387	uncovered	string	"stable_frames"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	387	uncovered	string	"gestures"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	387	uncovered	string	"finger_join_frames"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	388	uncovered	string	"handoff_ms"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	388	uncovered	string	"gestures"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	388	uncovered	string	"incremental_handoff_ms"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	389	uncovered	string	"mode_of"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	389	uncovered	string	"step_of"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	390	uncovered	string	"dispatch"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	391	uncovered	string	"schedule"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	391	uncovered	number	1	2
+{gestures}/src/windows/adapters/raw_touchpad.ahk	393	uncovered	statement	RawInputHub.Subscribe(TOUCHPAD_HID.touch_pad, RawTouchpadOwner,\n\t\t\t_RawTouchpadOnInput, _RawTouchpadOnRemoved)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	396	uncovered	statement	LoggerError("gestures.incremental", "The touchpad's raw reports could not be registered ({1}); incremental swipes fire once.",\n\t\t\tErr.Message)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	398	uncovered	boolean	false	true
+{gestures}/src/windows/adapters/raw_touchpad.ahk	400	uncovered	assignment	_RawTouchpadOwner := Owner	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	401	uncovered	statement	LoggerSuccess("gestures.incremental", "Touchpad raw reports registered; incremental swipes follow the fingers.")	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	402	uncovered	boolean	true	false
+{gestures}/src/windows/adapters/raw_touchpad.ahk	449	uncovered	condition	!IsObject(_RawTouchpadOwner)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	449	uncovered	condition	!IsObject(_RawTouchpadOwner)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	449	uncovered	negation	!	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	450	uncovered	statement	TimerSetCallback(_RawTouchpadWatchdog, 0)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	450	uncovered	number	0	1
+{gestures}/src/windows/adapters/raw_touchpad.ahk	453	uncovered	statement	_RawTouchpadOwner.Expire(A_TickCount, TimingsGet("gestures", "incremental_handoff_ms"))	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	453	uncovered	string	"gestures"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	453	uncovered	string	"incremental_handoff_ms"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	454	uncovered	condition	(_RawTouchpadOwner.Handoff().Pending() = "")	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	454	uncovered	condition	(_RawTouchpadOwner.Handoff().Pending() = "")	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	454	uncovered	comparison	=	!=
+{gestures}/src/windows/adapters/raw_touchpad.ahk	454	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/raw_touchpad.ahk	455	uncovered	statement	TimerSetCallback(_RawTouchpadWatchdog, 0)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	455	uncovered	number	0	1
+{gestures}/src/windows/adapters/raw_touchpad.ahk	463	uncovered	assignment	Owner := _RawTouchpadOwner	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	464	uncovered	condition	!IsObject(Owner)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	464	uncovered	condition	!IsObject(Owner)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	464	uncovered	negation	!	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	466	uncovered	condition	!Owner.HasDevice(Payload.device)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	466	uncovered	condition	!Owner.HasDevice(Payload.device)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	466	uncovered	negation	!	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	467	uncovered	statement	_RawTouchpadLearnDevice(Owner, Payload.device)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	468	uncovered	assignment	Device := Owner.Device(Payload.device)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	469	uncovered	condition	!IsObject(Device)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	469	uncovered	condition	!IsObject(Device)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	469	uncovered	negation	!	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	473	uncovered	statement	Device.reader.Point(Payload.ptr + (A_Index - 1) * Payload.size, Payload.size)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	473	uncovered	arithmetic	+	-
+{gestures}/src/windows/adapters/raw_touchpad.ahk	473	uncovered	arithmetic	-	+
+{gestures}/src/windows/adapters/raw_touchpad.ahk	473	uncovered	number	1	2
+{gestures}/src/windows/adapters/raw_touchpad.ahk	473	uncovered	arithmetic	*	/
+{gestures}/src/windows/adapters/raw_touchpad.ahk	474	uncovered	statement	Owner.FeedReport(Payload.device, Now)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	483	uncovered	assignment	Preparsed := RawInput_PreparsedData(Handle)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	484	uncovered	assignment	Caps := RawInput_HidCaps(Preparsed)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	485	uncovered	condition	(Caps["usage_page"] != TOUCHPAD_HID.page_digitizer || Caps["usage"] != TOUCHPAD_HID.touch_pad)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	485	uncovered	condition	(Caps["usage_page"] != TOUCHPAD_HID.page_digitizer || Caps["usage"] != TOUCHPAD_HID.touch_pad)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	485	uncovered	string	"usage_page"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	485	uncovered	comparison	!=	=
+{gestures}/src/windows/adapters/raw_touchpad.ahk	485	uncovered	comparison	||	&&
+{gestures}/src/windows/adapters/raw_touchpad.ahk	485	uncovered	string	"usage"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	485	uncovered	comparison	!=	=
+{gestures}/src/windows/adapters/raw_touchpad.ahk	486	uncovered	string	"collection 0x{1:X}/0x{2:X} is no touchpad"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	486	uncovered	string	"usage_page"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	486	uncovered	string	"usage"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	487	uncovered	assignment	Raw := RawInput_HidValueCaps(Preparsed, Caps["input_value_caps"], &Got)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	487	uncovered	string	"input_value_caps"	""
+{gestures}/src/windows/adapters/raw_touchpad.ahk	488	uncovered	statement	Owner.AddDevice(Handle, TouchpadHidDecodeValueCaps(Raw, Got), RawInputHidReader(Preparsed))	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	490	uncovered	statement	Owner.RefuseDevice(Handle, Err.Message)	
+{gestures}/src/windows/adapters/raw_touchpad.ahk	497	uncovered	condition	IsObject(_RawTouchpadOwner)	(true)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	497	uncovered	condition	IsObject(_RawTouchpadOwner)	(false)
+{gestures}/src/windows/adapters/raw_touchpad.ahk	498	uncovered	statement	_RawTouchpadOwner.RemoveDevice(Handle, A_TickCount)	
+{gestures}/src/windows/adapters/screenshots.ahk	78	uncovered	assignment	Dir := EnvGet("USERPROFILE") . "\\Pictures\\screenshots"	
+{gestures}/src/windows/adapters/screenshots.ahk	78	uncovered	string	"USERPROFILE"	""
+{gestures}/src/windows/adapters/screenshots.ahk	78	uncovered	string	"\\Pictures\\screenshots"	""
+{gestures}/src/windows/adapters/screenshots.ahk	79	uncovered	condition	!DirExist(Dir)	(true)
+{gestures}/src/windows/adapters/screenshots.ahk	79	uncovered	condition	!DirExist(Dir)	(false)
+{gestures}/src/windows/adapters/screenshots.ahk	79	uncovered	negation	!	
+{gestures}/src/windows/adapters/screenshots.ahk	80	uncovered	statement	DirCreate(Dir)	
+{gestures}/src/windows/adapters/screenshots.ahk	82	uncovered	return	Dir	""
+{gestures}/src/windows/adapters/screenshots.ahk	87	uncovered	assignment	PreviousCritical := Critical("On")	
+{gestures}/src/windows/adapters/screenshots.ahk	87	uncovered	string	"On"	""
+{gestures}/src/windows/adapters/screenshots.ahk	88	uncovered	assignment	Nonce := ++_GestureScreenshotPathNonce	
+{gestures}/src/windows/adapters/screenshots.ahk	88	uncovered	comparison	++	--
+{gestures}/src/windows/adapters/screenshots.ahk	90	uncovered	return	GestureScreenshotsDir() . "\\screenshot_"\n\t\t. FormatTime(, "yyyy_MM_dd_HH'h'_mm'min'_ss's'")\n\t\t. "_" . DriverPid . "_" . Nonce . ".png"	""
+{gestures}/src/windows/adapters/screenshots.ahk	90	uncovered	string	"\\screenshot_"	""
+{gestures}/src/windows/adapters/screenshots.ahk	91	uncovered	string	"yyyy_MM_dd_HH'h'_mm'min'_ss's'"	""
+{gestures}/src/windows/adapters/screenshots.ahk	92	uncovered	string	"_"	""
+{gestures}/src/windows/adapters/screenshots.ahk	92	uncovered	string	"_"	""
+{gestures}/src/windows/adapters/screenshots.ahk	92	uncovered	string	".png"	""
+{gestures}/src/windows/adapters/screenshots.ahk	690	uncovered	statement	LoggerError("gestures", "Screenshot failed: {1}.", Reason)	
+{gestures}/src/windows/adapters/screenshots.ahk	691	uncovered	condition	IsObject(Completion)	(true)
+{gestures}/src/windows/adapters/screenshots.ahk	691	uncovered	condition	IsObject(Completion)	(false)
+{gestures}/src/windows/adapters/screenshots.ahk	692	uncovered	statement	Completion.Call(false, Reason)	
+{gestures}/src/windows/adapters/screenshots.ahk	692	uncovered	boolean	false	true
+{gestures}/src/windows/adapters/screenshots.ahk	694	uncovered	statement	LoggerError("gestures", "Screenshot launch-failure callback failed: {1}.", Err.Message)	
+{gestures}/src/windows/adapters/screenshots.ahk	696	uncovered	boolean	false	true
+{gestures}/src/windows/adapters/screenshots.ahk	846	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/screenshots.ahk	847	uncovered	condition	!Ok	(true)
+{gestures}/src/windows/adapters/screenshots.ahk	847	uncovered	condition	!Ok	(false)
+{gestures}/src/windows/adapters/screenshots.ahk	847	uncovered	negation	!	
+{gestures}/src/windows/adapters/screenshots.ahk	848	uncovered	statement	LoggerError("gestures", "{1} screenshot failed: {2}.", Kind, Reason)	
+{gestures}/src/windows/adapters/screenshots.ahk	851	uncovered	condition	Mode == "save"	(true)
+{gestures}/src/windows/adapters/screenshots.ahk	851	uncovered	condition	Mode == "save"	(false)
+{gestures}/src/windows/adapters/screenshots.ahk	851	uncovered	comparison	==	!==
+{gestures}/src/windows/adapters/screenshots.ahk	851	uncovered	string	"save"	""
+{gestures}/src/windows/adapters/screenshots.ahk	852	uncovered	statement	LoggerSuccess("gestures", "{1} screenshot saved: '{2}'.", Kind, Path)	
+{gestures}/src/windows/adapters/screenshots.ahk	853	uncovered	statement	NotifierSend(t("notify.screenshot_saved"), Map("title", Path))	
+{gestures}/src/windows/adapters/screenshots.ahk	853	uncovered	string	"notify.screenshot_saved"	""
+{gestures}/src/windows/adapters/screenshots.ahk	853	uncovered	string	"title"	""
+{gestures}/src/windows/adapters/screenshots.ahk	855	uncovered	statement	LoggerSuccess("gestures", "{1} screenshot copied to clipboard.", Kind)	
+{gestures}/src/windows/adapters/screenshots.ahk	856	uncovered	statement	NotifierSend(t("notify.screenshot_copied"), Map("title", t("notify.clipboard")))	
+{gestures}/src/windows/adapters/screenshots.ahk	856	uncovered	string	"notify.screenshot_copied"	""
+{gestures}/src/windows/adapters/screenshots.ahk	856	uncovered	string	"title"	""
+{gestures}/src/windows/adapters/screenshots.ahk	856	uncovered	string	"notify.clipboard"	""
+{gestures}/src/windows/adapters/screenshots.ahk	861	uncovered	assignment	HWnd := WMGetFocused()["hwnd"]	
+{gestures}/src/windows/adapters/screenshots.ahk	861	uncovered	string	"hwnd"	""
+{gestures}/src/windows/adapters/screenshots.ahk	862	uncovered	condition	!HWnd	(true)
+{gestures}/src/windows/adapters/screenshots.ahk	862	uncovered	condition	!HWnd	(false)
+{gestures}/src/windows/adapters/screenshots.ahk	862	uncovered	negation	!	
+{gestures}/src/windows/adapters/screenshots.ahk	863	uncovered	statement	LoggerWarn("gestures", "screenshot_window: no active window.")	
+{gestures}/src/windows/adapters/screenshots.ahk	866	uncovered	statement	WinGetPos(&X, &Y, &W, &H, "ahk_id " . HWnd)	
+{gestures}/src/windows/adapters/screenshots.ahk	866	uncovered	string	"ahk_id "	""
+{gestures}/src/windows/adapters/screenshots.ahk	868	uncovered	statement	LoggerWarn("gestures", "screenshot_window: WinGetPos failed.")	
+{gestures}/src/windows/adapters/screenshots.ahk	871	uncovered	condition	Mode == "save"	(true)
+{gestures}/src/windows/adapters/screenshots.ahk	871	uncovered	condition	Mode == "save"	(false)
+{gestures}/src/windows/adapters/screenshots.ahk	871	uncovered	comparison	==	!==
+{gestures}/src/windows/adapters/screenshots.ahk	871	uncovered	string	"save"	""
+{gestures}/src/windows/adapters/screenshots.ahk	872	uncovered	assignment	Path := GestureScreenshotPath()	
+{gestures}/src/windows/adapters/screenshots.ahk	873	uncovered	statement	LoggerStart("gestures", "Capturing window to '{1}'…", Path)	
+{gestures}/src/windows/adapters/screenshots.ahk	874	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "save", Path,\n\t\t\tGestureScreenshotComplete.Bind("Window", "save", Path))	
+{gestures}/src/windows/adapters/screenshots.ahk	874	uncovered	string	"save"	""
+{gestures}/src/windows/adapters/screenshots.ahk	875	uncovered	string	"Window"	""
+{gestures}/src/windows/adapters/screenshots.ahk	875	uncovered	string	"save"	""
+{gestures}/src/windows/adapters/screenshots.ahk	877	uncovered	statement	LoggerStart("gestures", "Capturing window to clipboard…")	
+{gestures}/src/windows/adapters/screenshots.ahk	878	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "clipboard", "",\n\t\t\tGestureScreenshotComplete.Bind("Window", "clipboard", ""))	
+{gestures}/src/windows/adapters/screenshots.ahk	878	uncovered	string	"clipboard"	""
+{gestures}/src/windows/adapters/screenshots.ahk	878	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/screenshots.ahk	879	uncovered	string	"Window"	""
+{gestures}/src/windows/adapters/screenshots.ahk	879	uncovered	string	"clipboard"	""
+{gestures}/src/windows/adapters/screenshots.ahk	879	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/screenshots.ahk	884	uncovered	assignment	X := SysGet(GESTURE_SM_XVIRTUALSCREEN)	
+{gestures}/src/windows/adapters/screenshots.ahk	885	uncovered	assignment	Y := SysGet(GESTURE_SM_YVIRTUALSCREEN)	
+{gestures}/src/windows/adapters/screenshots.ahk	886	uncovered	assignment	W := SysGet(GESTURE_SM_CXVIRTUALSCREEN)	
+{gestures}/src/windows/adapters/screenshots.ahk	887	uncovered	assignment	H := SysGet(GESTURE_SM_CYVIRTUALSCREEN)	
+{gestures}/src/windows/adapters/screenshots.ahk	888	uncovered	condition	Mode == "save"	(true)
+{gestures}/src/windows/adapters/screenshots.ahk	888	uncovered	condition	Mode == "save"	(false)
+{gestures}/src/windows/adapters/screenshots.ahk	888	uncovered	comparison	==	!==
+{gestures}/src/windows/adapters/screenshots.ahk	888	uncovered	string	"save"	""
+{gestures}/src/windows/adapters/screenshots.ahk	889	uncovered	assignment	Path := GestureScreenshotPath()	
+{gestures}/src/windows/adapters/screenshots.ahk	890	uncovered	statement	LoggerStart("gestures", "Capturing fullscreen to '{1}'…", Path)	
+{gestures}/src/windows/adapters/screenshots.ahk	891	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "save", Path,\n\t\t\tGestureScreenshotComplete.Bind("Fullscreen", "save", Path))	
+{gestures}/src/windows/adapters/screenshots.ahk	891	uncovered	string	"save"	""
+{gestures}/src/windows/adapters/screenshots.ahk	892	uncovered	string	"Fullscreen"	""
+{gestures}/src/windows/adapters/screenshots.ahk	892	uncovered	string	"save"	""
+{gestures}/src/windows/adapters/screenshots.ahk	894	uncovered	statement	LoggerStart("gestures", "Capturing fullscreen to clipboard…")	
+{gestures}/src/windows/adapters/screenshots.ahk	895	uncovered	statement	GestureCaptureRegion(X, Y, W, H, "clipboard", "",\n\t\t\tGestureScreenshotComplete.Bind("Fullscreen", "clipboard", ""))	
+{gestures}/src/windows/adapters/screenshots.ahk	895	uncovered	string	"clipboard"	""
+{gestures}/src/windows/adapters/screenshots.ahk	895	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/screenshots.ahk	896	uncovered	string	"Fullscreen"	""
+{gestures}/src/windows/adapters/screenshots.ahk	896	uncovered	string	"clipboard"	""
+{gestures}/src/windows/adapters/screenshots.ahk	896	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/touchpad_registry.ahk	88	uncovered	assignment	Wanted := Map()	
+{gestures}/src/windows/adapters/touchpad_registry.ahk	89	uncovered	assignment	Wanted.CaseSense := "Off"	
+{gestures}/src/windows/adapters/touchpad_registry.ahk	89	uncovered	string	"Off"	""
+{gestures}/src/windows/adapters/touchpad_registry.ahk	91	uncovered	assignment	Wanted[Name] := Name	
+{gestures}/src/windows/adapters/touchpad_registry.ahk	92	uncovered	assignment	Values := Map()	
+{gestures}/src/windows/adapters/touchpad_registry.ahk	93	uncovered	condition	!_TouchpadRegistryKeyExists(Key)	(true)
+{gestures}/src/windows/adapters/touchpad_registry.ahk	93	uncovered	condition	!_TouchpadRegistryKeyExists(Key)	(false)
+{gestures}/src/windows/adapters/touchpad_registry.ahk	93	uncovered	negation	!	
+{gestures}/src/windows/adapters/touchpad_registry.ahk	94	uncovered	return	Values	""
+{gestures}/src/windows/adapters/touchpad_registry.ahk	95	uncovered	string	"V"	""
+{gestures}/src/windows/adapters/touchpad_registry.ahk	96	uncovered	condition	Wanted.Has(A_LoopRegName)	(true)
+{gestures}/src/windows/adapters/touchpad_registry.ahk	96	uncovered	condition	Wanted.Has(A_LoopRegName)	(false)
+{gestures}/src/windows/adapters/touchpad_registry.ahk	97	uncovered	assignment	Values[Wanted[A_LoopRegName]] := Map("type", A_LoopRegType,\n\t\t\t\t"value", A_LoopRegType == "REG_DWORD" ? RegRead() : "")	
+{gestures}/src/windows/adapters/touchpad_registry.ahk	97	uncovered	string	"type"	""
+{gestures}/src/windows/adapters/touchpad_registry.ahk	98	uncovered	string	"value"	""
+{gestures}/src/windows/adapters/touchpad_registry.ahk	98	uncovered	comparison	==	!==
+{gestures}/src/windows/adapters/touchpad_registry.ahk	98	uncovered	string	"REG_DWORD"	""
+{gestures}/src/windows/adapters/touchpad_registry.ahk	98	uncovered	string	""	"mutated"
+{gestures}/src/windows/adapters/touchpad_registry.ahk	100	uncovered	return	Values	""
+{gestures}/src/windows/adapters/window_cycle.ahk	183	uncovered	statement	GestureReleaseLeftClick()	
+{gestures}/src/windows/adapters/window_cycle.ahk	184	uncovered	statement	GestureReleaseRightClick()	
+{gestures}/src/windows/adapters/window_cycle.ahk	185	uncovered	return	_GestureReleaseWinHook()	""
+{gestures}/src/windows/engine/config.ahk	396	uncovered	assignment	Prior := UserActionParseCommand(Existing)	
+{gestures}/src/windows/engine/config.ahk	397	uncovered	assignment	Command := (Prior is Map) ? Prior["command"] : ""	
+{gestures}/src/windows/engine/config.ahk	397	uncovered	string	"command"	""
+{gestures}/src/windows/engine/config.ahk	397	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	399	uncovered	assignment	Answer := Ui_InputBox(Prompt, Title, "w680 h160", Command)	
+{gestures}/src/windows/engine/config.ahk	399	uncovered	string	"w680 h160"	""
+{gestures}/src/windows/engine/config.ahk	400	uncovered	condition	(Answer.Result != "OK")	(true)
+{gestures}/src/windows/engine/config.ahk	400	uncovered	condition	(Answer.Result != "OK")	(false)
+{gestures}/src/windows/engine/config.ahk	400	uncovered	comparison	!=	=
+{gestures}/src/windows/engine/config.ahk	400	uncovered	string	"OK"	""
+{gestures}/src/windows/engine/config.ahk	401	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	402	uncovered	assignment	Command := Answer.Value	
+{gestures}/src/windows/engine/config.ahk	403	uncovered	assignment	Mode := _GestureVisionPickBackend(Title, t("dialog.gestures.param_command_mode"), [\n\t\t\t\t\t\tMap("value", "hidden", "label", t("dialog.gestures.param_command_mode_hidden")),\n\t\t\t\t\t\tMap("value", "terminal", "label", t("dialog.gestures.param_command_mode_terminal"))],\n\t\t\t\t\t\t(Prior is Map) ? Prior["mode"] : "")	
+{gestures}/src/windows/engine/config.ahk	403	uncovered	string	"dialog.gestures.param_command_mode"	""
+{gestures}/src/windows/engine/config.ahk	404	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	404	uncovered	string	"hidden"	""
+{gestures}/src/windows/engine/config.ahk	404	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	404	uncovered	string	"dialog.gestures.param_command_mode_hidden"	""
+{gestures}/src/windows/engine/config.ahk	405	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	405	uncovered	string	"terminal"	""
+{gestures}/src/windows/engine/config.ahk	405	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	405	uncovered	string	"dialog.gestures.param_command_mode_terminal"	""
+{gestures}/src/windows/engine/config.ahk	406	uncovered	string	"mode"	""
+{gestures}/src/windows/engine/config.ahk	406	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	407	uncovered	condition	(Mode == "")	(true)
+{gestures}/src/windows/engine/config.ahk	407	uncovered	condition	(Mode == "")	(false)
+{gestures}/src/windows/engine/config.ahk	407	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	407	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	408	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	409	uncovered	assignment	Output := "none"	
+{gestures}/src/windows/engine/config.ahk	409	uncovered	string	"none"	""
+{gestures}/src/windows/engine/config.ahk	410	uncovered	condition	(Mode == "hidden")	(true)
+{gestures}/src/windows/engine/config.ahk	410	uncovered	condition	(Mode == "hidden")	(false)
+{gestures}/src/windows/engine/config.ahk	410	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	410	uncovered	string	"hidden"	""
+{gestures}/src/windows/engine/config.ahk	411	uncovered	assignment	Output := _GestureVisionPickBackend(Title, t("dialog.gestures.param_output"), [\n\t\t\t\t\t\t\t\tMap("value", "none", "label", t("dialog.gestures.param_output_none")),\n\t\t\t\t\t\t\t\tMap("value", "type", "label", t("dialog.gestures.param_output_type")),\n\t\t\t\t\t\t\t\tMap("value", "copy", "label", t("dialog.gestures.param_output_copy"))],\n\t\t\t\t\t\t\t\t(Prior is Map) ? Prior["output"] : "")	
+{gestures}/src/windows/engine/config.ahk	411	uncovered	string	"dialog.gestures.param_output"	""
+{gestures}/src/windows/engine/config.ahk	412	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	412	uncovered	string	"none"	""
+{gestures}/src/windows/engine/config.ahk	412	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	412	uncovered	string	"dialog.gestures.param_output_none"	""
+{gestures}/src/windows/engine/config.ahk	413	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	413	uncovered	string	"type"	""
+{gestures}/src/windows/engine/config.ahk	413	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	413	uncovered	string	"dialog.gestures.param_output_type"	""
+{gestures}/src/windows/engine/config.ahk	414	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	414	uncovered	string	"copy"	""
+{gestures}/src/windows/engine/config.ahk	414	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	414	uncovered	string	"dialog.gestures.param_output_copy"	""
+{gestures}/src/windows/engine/config.ahk	415	uncovered	string	"output"	""
+{gestures}/src/windows/engine/config.ahk	415	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	416	uncovered	condition	(Output == "")	(true)
+{gestures}/src/windows/engine/config.ahk	416	uncovered	condition	(Output == "")	(false)
+{gestures}/src/windows/engine/config.ahk	416	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	416	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	417	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	419	uncovered	assignment	Value := UserActionSpellCommand(Command, Mode, Output)	
+{gestures}/src/windows/engine/config.ahk	420	uncovered	assignment	ErrorText := ""	
+{gestures}/src/windows/engine/config.ahk	420	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	421	uncovered	condition	GestureValidateActionParameter(ActionName, Value, &ErrorText)	(true)
+{gestures}/src/windows/engine/config.ahk	421	uncovered	condition	GestureValidateActionParameter(ActionName, Value, &ErrorText)	(false)
+{gestures}/src/windows/engine/config.ahk	422	uncovered	return	Map("has_value", true,\n\t\t\t\t\t\t\t\t"key", GestureActionParameterKey(BindingId, ActionName),\n\t\t\t\t\t\t\t\t"value", Value)	""
+{gestures}/src/windows/engine/config.ahk	422	uncovered	string	"has_value"	""
+{gestures}/src/windows/engine/config.ahk	422	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	423	uncovered	string	"key"	""
+{gestures}/src/windows/engine/config.ahk	424	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	425	uncovered	statement	Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")	
+{gestures}/src/windows/engine/config.ahk	425	uncovered	string	"dialog.gestures.param_error_title"	""
+{gestures}/src/windows/engine/config.ahk	425	uncovered	string	"Icon!"	""
+{gestures}/src/windows/engine/config.ahk	434	uncovered	assignment	Choices := WorkflowsChoices()	
+{gestures}/src/windows/engine/config.ahk	435	uncovered	condition	!(Choices is Array)	(true)
+{gestures}/src/windows/engine/config.ahk	435	uncovered	condition	!(Choices is Array)	(false)
+{gestures}/src/windows/engine/config.ahk	435	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	436	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	437	uncovered	condition	(Choices.Length == 0)	(true)
+{gestures}/src/windows/engine/config.ahk	437	uncovered	condition	(Choices.Length == 0)	(false)
+{gestures}/src/windows/engine/config.ahk	437	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	437	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	438	uncovered	statement	LoggerInfo("gestures", "No workflow to assign: the user has none yet.")	
+{gestures}/src/windows/engine/config.ahk	439	uncovered	statement	Ui_MsgBox(t("workflows.none_defined"), t("dialog.gestures.param_error_title"), "Iconi")	
+{gestures}/src/windows/engine/config.ahk	439	uncovered	string	"workflows.none_defined"	""
+{gestures}/src/windows/engine/config.ahk	439	uncovered	string	"dialog.gestures.param_error_title"	""
+{gestures}/src/windows/engine/config.ahk	439	uncovered	string	"Iconi"	""
+{gestures}/src/windows/engine/config.ahk	440	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	442	uncovered	assignment	Picked := _GestureVisionPickBackend(Title, Prompt, Choices, (Existing is String) ? Existing : "")	
+{gestures}/src/windows/engine/config.ahk	442	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	443	uncovered	condition	(Picked == "")	(true)
+{gestures}/src/windows/engine/config.ahk	443	uncovered	condition	(Picked == "")	(false)
+{gestures}/src/windows/engine/config.ahk	443	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	443	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	444	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	445	uncovered	return	Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Picked)	""
+{gestures}/src/windows/engine/config.ahk	445	uncovered	string	"has_value"	""
+{gestures}/src/windows/engine/config.ahk	445	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	445	uncovered	string	"key"	""
+{gestures}/src/windows/engine/config.ahk	445	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	452	uncovered	assignment	Choices := MenuItemRef_TrayChoices()	
+{gestures}/src/windows/engine/config.ahk	453	uncovered	assignment	Prior := (Existing is String) ? RegExReplace(Existing, ":(on|off|toggle)$") : ""	
+{gestures}/src/windows/engine/config.ahk	453	uncovered	string	":(on|off|toggle)$"	""
+{gestures}/src/windows/engine/config.ahk	453	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	454	uncovered	assignment	Picked := _GestureVisionPickBackend(Title, Prompt, Choices, Prior)	
+{gestures}/src/windows/engine/config.ahk	455	uncovered	condition	(Picked == "")	(true)
+{gestures}/src/windows/engine/config.ahk	455	uncovered	condition	(Picked == "")	(false)
+{gestures}/src/windows/engine/config.ahk	455	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	455	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	456	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	457	uncovered	assignment	Value := Picked	
+{gestures}/src/windows/engine/config.ahk	459	uncovered	condition	(Choice["value"] != Picked || !MENU_ITEM_REF_SWITCHES.Has(Choice["type"]))	(true)
+{gestures}/src/windows/engine/config.ahk	459	uncovered	condition	(Choice["value"] != Picked || !MENU_ITEM_REF_SWITCHES.Has(Choice["type"]))	(false)
+{gestures}/src/windows/engine/config.ahk	459	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	459	uncovered	comparison	!=	=
+{gestures}/src/windows/engine/config.ahk	459	uncovered	comparison	||	&&
+{gestures}/src/windows/engine/config.ahk	459	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	459	uncovered	string	"type"	""
+{gestures}/src/windows/engine/config.ahk	462	uncovered	string	"on"	""
+{gestures}/src/windows/engine/config.ahk	462	uncovered	string	"off"	""
+{gestures}/src/windows/engine/config.ahk	462	uncovered	string	"toggle"	""
+{gestures}/src/windows/engine/config.ahk	463	uncovered	statement	Modes.Push(Map("value", Mode, "label", t("menu_command.mode." . Mode)))	
+{gestures}/src/windows/engine/config.ahk	463	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	463	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	463	uncovered	string	"menu_command.mode."	""
+{gestures}/src/windows/engine/config.ahk	464	uncovered	assignment	PriorMode := RegExMatch((Existing is String) ? Existing : "", ":(on|off|toggle)$", &Match) ? Match[1] : "toggle"	
+{gestures}/src/windows/engine/config.ahk	464	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	464	uncovered	string	":(on|off|toggle)$"	""
+{gestures}/src/windows/engine/config.ahk	464	uncovered	number	1	2
+{gestures}/src/windows/engine/config.ahk	464	uncovered	string	"toggle"	""
+{gestures}/src/windows/engine/config.ahk	465	uncovered	assignment	Mode := _GestureVisionPickBackend(Title,\n\t\t\t\t\t\tStrReplace(t("dialog.gestures.param_menu_mode"), "{1}", Choice["label"]), Modes, PriorMode)	
+{gestures}/src/windows/engine/config.ahk	466	uncovered	string	"dialog.gestures.param_menu_mode"	""
+{gestures}/src/windows/engine/config.ahk	466	uncovered	string	"{1}"	""
+{gestures}/src/windows/engine/config.ahk	466	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	467	uncovered	condition	(Mode == "")	(true)
+{gestures}/src/windows/engine/config.ahk	467	uncovered	condition	(Mode == "")	(false)
+{gestures}/src/windows/engine/config.ahk	467	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	467	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	468	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	469	uncovered	assignment	Value := Picked . ":" . Mode	
+{gestures}/src/windows/engine/config.ahk	469	uncovered	string	":"	""
+{gestures}/src/windows/engine/config.ahk	471	uncovered	assignment	ErrorText := ""	
+{gestures}/src/windows/engine/config.ahk	471	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	472	uncovered	condition	!GestureValidateActionParameter(ActionName, Value, &ErrorText)	(true)
+{gestures}/src/windows/engine/config.ahk	472	uncovered	condition	!GestureValidateActionParameter(ActionName, Value, &ErrorText)	(false)
+{gestures}/src/windows/engine/config.ahk	472	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	473	uncovered	statement	Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")	
+{gestures}/src/windows/engine/config.ahk	473	uncovered	string	"dialog.gestures.param_error_title"	""
+{gestures}/src/windows/engine/config.ahk	473	uncovered	string	"Icon!"	""
+{gestures}/src/windows/engine/config.ahk	474	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	476	uncovered	return	Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Value)	""
+{gestures}/src/windows/engine/config.ahk	476	uncovered	string	"has_value"	""
+{gestures}/src/windows/engine/config.ahk	476	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	476	uncovered	string	"key"	""
+{gestures}/src/windows/engine/config.ahk	476	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	583	uncovered	assignment	Labels := []	
+{gestures}/src/windows/engine/config.ahk	584	uncovered	assignment	Current := 1	
+{gestures}/src/windows/engine/config.ahk	584	uncovered	number	1	2
+{gestures}/src/windows/engine/config.ahk	586	uncovered	statement	Labels.Push(Choice["label"])	
+{gestures}/src/windows/engine/config.ahk	586	uncovered	string	"label"	""
+{gestures}/src/windows/engine/config.ahk	587	uncovered	condition	(Choice["value"] == Selected)	(true)
+{gestures}/src/windows/engine/config.ahk	587	uncovered	condition	(Choice["value"] == Selected)	(false)
+{gestures}/src/windows/engine/config.ahk	587	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	587	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	588	uncovered	assignment	Current := Index	
+{gestures}/src/windows/engine/config.ahk	590	uncovered	assignment	Result := ""	
+{gestures}/src/windows/engine/config.ahk	590	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	591	uncovered	assignment	W := Gui_Create("", Title)	
+{gestures}/src/windows/engine/config.ahk	591	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	592	uncovered	statement	W.Add("Text", "xm", Label)	
+{gestures}/src/windows/engine/config.ahk	592	uncovered	string	"Text"	""
+{gestures}/src/windows/engine/config.ahk	592	uncovered	string	"xm"	""
+{gestures}/src/windows/engine/config.ahk	593	uncovered	assignment	List := W.Add("ListBox", "xm w560 r16 Choose" . Current, Labels)	
+{gestures}/src/windows/engine/config.ahk	593	uncovered	string	"ListBox"	""
+{gestures}/src/windows/engine/config.ahk	593	uncovered	string	"xm w560 r16 Choose"	""
+{gestures}/src/windows/engine/config.ahk	594	uncovered	statement	List.OnEvent("DoubleClick", Accept)	
+{gestures}/src/windows/engine/config.ahk	594	uncovered	string	"DoubleClick"	""
+{gestures}/src/windows/engine/config.ahk	595	uncovered	statement	W.Add("Button", "xm Default", t("button.ok")).OnEvent("Click", Accept)	
+{gestures}/src/windows/engine/config.ahk	595	uncovered	string	"Button"	""
+{gestures}/src/windows/engine/config.ahk	595	uncovered	string	"xm Default"	""
+{gestures}/src/windows/engine/config.ahk	595	uncovered	string	"button.ok"	""
+{gestures}/src/windows/engine/config.ahk	595	uncovered	string	"Click"	""
+{gestures}/src/windows/engine/config.ahk	596	uncovered	statement	W.Add("Button", "x+8", t("button.cancel")).OnEvent("Click", Retire)	
+{gestures}/src/windows/engine/config.ahk	596	uncovered	string	"Button"	""
+{gestures}/src/windows/engine/config.ahk	596	uncovered	string	"x+8"	""
+{gestures}/src/windows/engine/config.ahk	596	uncovered	string	"button.cancel"	""
+{gestures}/src/windows/engine/config.ahk	596	uncovered	string	"Click"	""
+{gestures}/src/windows/engine/config.ahk	597	uncovered	statement	W.OnEvent("Close", Retire)	
+{gestures}/src/windows/engine/config.ahk	597	uncovered	string	"Close"	""
+{gestures}/src/windows/engine/config.ahk	598	uncovered	statement	W.OnEvent("Escape", Retire)	
+{gestures}/src/windows/engine/config.ahk	598	uncovered	string	"Escape"	""
+{gestures}/src/windows/engine/config.ahk	601	uncovered	assignment	PickerHwnd := W.Hwnd	
+{gestures}/src/windows/engine/config.ahk	602	uncovered	statement	W.Show()	
+{gestures}/src/windows/engine/config.ahk	603	uncovered	statement	WinWaitClose("ahk_id " . PickerHwnd)	
+{gestures}/src/windows/engine/config.ahk	603	uncovered	string	"ahk_id "	""
+{gestures}/src/windows/engine/config.ahk	604	uncovered	return	Result	""
+{gestures}/src/windows/engine/config.ahk	606	uncovered	condition	(List.Value > 0)	(true)
+{gestures}/src/windows/engine/config.ahk	606	uncovered	condition	(List.Value > 0)	(false)
+{gestures}/src/windows/engine/config.ahk	606	uncovered	comparison	>	>=
+{gestures}/src/windows/engine/config.ahk	606	uncovered	comparison	>	<=
+{gestures}/src/windows/engine/config.ahk	606	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	607	uncovered	assignment	Result := Choices[List.Value]["value"]	
+{gestures}/src/windows/engine/config.ahk	607	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	608	uncovered	statement	Retire()	
+{gestures}/src/windows/engine/config.ahk	611	uncovered	statement	W.Destroy()	
+{gestures}/src/windows/engine/config.ahk	632	uncovered	assignment	Picked := Ui_FileSelect(GESTURE_APP_CHOOSER_OPTIONS, A_ProgramsCommon, Prompt,\n\t\t\t\tt("dialog.gestures.param_app_filter") . " (*.exe; *.lnk)")	
+{gestures}/src/windows/engine/config.ahk	633	uncovered	string	"dialog.gestures.param_app_filter"	""
+{gestures}/src/windows/engine/config.ahk	633	uncovered	string	" (*.exe; *.lnk)"	""
+{gestures}/src/windows/engine/config.ahk	634	uncovered	condition	(Picked = "")	(true)
+{gestures}/src/windows/engine/config.ahk	634	uncovered	condition	(Picked = "")	(false)
+{gestures}/src/windows/engine/config.ahk	634	uncovered	comparison	=	!=
+{gestures}/src/windows/engine/config.ahk	634	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	635	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	636	uncovered	assignment	ErrorText := ""	
+{gestures}/src/windows/engine/config.ahk	636	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	637	uncovered	condition	GestureValidateActionParameter(ActionName, Picked, &ErrorText)	(true)
+{gestures}/src/windows/engine/config.ahk	637	uncovered	condition	GestureValidateActionParameter(ActionName, Picked, &ErrorText)	(false)
+{gestures}/src/windows/engine/config.ahk	638	uncovered	return	Map("has_value", true,\n\t\t\t\t\t\t"key", GestureActionParameterKey(BindingId, ActionName),\n\t\t\t\t\t\t"value", Picked)	""
+{gestures}/src/windows/engine/config.ahk	638	uncovered	string	"has_value"	""
+{gestures}/src/windows/engine/config.ahk	638	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	639	uncovered	string	"key"	""
+{gestures}/src/windows/engine/config.ahk	640	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	641	uncovered	statement	Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")	
+{gestures}/src/windows/engine/config.ahk	641	uncovered	string	"dialog.gestures.param_error_title"	""
+{gestures}/src/windows/engine/config.ahk	641	uncovered	string	"Icon!"	""
+{gestures}/src/windows/engine/config.ahk	642	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	741	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	741	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	742	uncovered	assignment	ParameterCandidate := GesturePromptActionParameter(BindingId, ActionName)	
+{gestures}/src/windows/engine/config.ahk	743	uncovered	condition	!(ParameterCandidate is Map)	(true)
+{gestures}/src/windows/engine/config.ahk	743	uncovered	condition	!(ParameterCandidate is Map)	(false)
+{gestures}/src/windows/engine/config.ahk	743	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	744	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	745	uncovered	condition	!ParameterCandidate.Get("has_value", false)	(true)
+{gestures}/src/windows/engine/config.ahk	745	uncovered	condition	!ParameterCandidate.Get("has_value", false)	(false)
+{gestures}/src/windows/engine/config.ahk	745	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	745	uncovered	string	"has_value"	""
+{gestures}/src/windows/engine/config.ahk	745	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	746	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	747	uncovered	return	GestureSetActionParameter(BindingId, ActionName,\n\t\t\t\tParameterCandidate["value"], WriterFn, NotifyFn)	""
+{gestures}/src/windows/engine/config.ahk	748	uncovered	string	"value"	""
+{gestures}/src/windows/engine/config.ahk	987	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	987	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	989	uncovered	assignment	CandidateAssignments := GestureAssignments.Clone()	
+{gestures}/src/windows/engine/config.ahk	990	uncovered	assignment	Updates := []	
+{gestures}/src/windows/engine/config.ahk	992	uncovered	assignment	CandidateAssignments[Slot] := ActionName	
+{gestures}/src/windows/engine/config.ahk	993	uncovered	statement	Updates.Push({ Section: "gestures", Key: Slot, Value: ActionName })	
+{gestures}/src/windows/engine/config.ahk	993	uncovered	string	"gestures"	""
+{gestures}/src/windows/engine/config.ahk	995	uncovered	condition	!ConfigCommitUpdates(ConfigurationFile, Updates,\n\t\t\t\t"the gesture assignment batch", WriterFn, NotifyFn)	(true)
+{gestures}/src/windows/engine/config.ahk	995	uncovered	condition	!ConfigCommitUpdates(ConfigurationFile, Updates,\n\t\t\t\t"the gesture assignment batch", WriterFn, NotifyFn)	(false)
+{gestures}/src/windows/engine/config.ahk	995	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	996	uncovered	string	"the gesture assignment batch"	""
+{gestures}/src/windows/engine/config.ahk	997	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	998	uncovered	assignment	GestureAssignments := CandidateAssignments	
+{gestures}/src/windows/engine/config.ahk	999	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	1070	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	1072	uncovered	condition	!(Candidate is Map) || !Candidate.Get("starting", false)	(true)
+{gestures}/src/windows/engine/config.ahk	1072	uncovered	condition	!(Candidate is Map) || !Candidate.Get("starting", false)	(false)
+{gestures}/src/windows/engine/config.ahk	1072	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	1072	uncovered	comparison	||	&&
+{gestures}/src/windows/engine/config.ahk	1072	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	1072	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1072	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1073	uncovered	string	"Gesture restart reservation requires a starting candidate."	""
+{gestures}/src/windows/engine/config.ahk	1074	uncovered	assignment	PreviousCritical := Critical("On")	
+{gestures}/src/windows/engine/config.ahk	1074	uncovered	string	"On"	""
+{gestures}/src/windows/engine/config.ahk	1076	uncovered	condition	_GestureRestartJob.Get("starting", false) || _GestureRestartJob["pid"]	(true)
+{gestures}/src/windows/engine/config.ahk	1076	uncovered	condition	_GestureRestartJob.Get("starting", false) || _GestureRestartJob["pid"]	(false)
+{gestures}/src/windows/engine/config.ahk	1076	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1076	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1076	uncovered	comparison	||	&&
+{gestures}/src/windows/engine/config.ahk	1076	uncovered	string	"pid"	""
+{gestures}/src/windows/engine/config.ahk	1077	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1080	uncovered	assignment	PollFn := _GestureRestartPoll.Bind(Candidate["epoch"])	
+{gestures}/src/windows/engine/config.ahk	1080	uncovered	string	"epoch"	""
+{gestures}/src/windows/engine/config.ahk	1081	uncovered	condition	HasMethod(TimerFn, "Call")	(true)
+{gestures}/src/windows/engine/config.ahk	1081	uncovered	condition	HasMethod(TimerFn, "Call")	(false)
+{gestures}/src/windows/engine/config.ahk	1081	uncovered	string	"Call"	""
+{gestures}/src/windows/engine/config.ahk	1082	uncovered	statement	TimerFn.Call(PollFn, -TimingsGet("gestures", "worker_result_poll_ms"))	
+{gestures}/src/windows/engine/config.ahk	1082	uncovered	sign	-	
+{gestures}/src/windows/engine/config.ahk	1082	uncovered	string	"gestures"	""
+{gestures}/src/windows/engine/config.ahk	1082	uncovered	string	"worker_result_poll_ms"	""
+{gestures}/src/windows/engine/config.ahk	1084	uncovered	statement	SetTimer(PollFn, -TimingsGet("gestures", "worker_result_poll_ms"))	
+{gestures}/src/windows/engine/config.ahk	1084	uncovered	sign	-	
+{gestures}/src/windows/engine/config.ahk	1084	uncovered	string	"gestures"	""
+{gestures}/src/windows/engine/config.ahk	1084	uncovered	string	"worker_result_poll_ms"	""
+{gestures}/src/windows/engine/config.ahk	1085	uncovered	assignment	_GestureRestartJob := Candidate	
+{gestures}/src/windows/engine/config.ahk	1086	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	1088	uncovered	statement	Critical(PreviousCritical)	
+{gestures}/src/windows/engine/config.ahk	1094	uncovered	assignment	PreviousCritical := Critical("On")	
+{gestures}/src/windows/engine/config.ahk	1094	uncovered	string	"On"	""
+{gestures}/src/windows/engine/config.ahk	1096	uncovered	condition	(_GestureRestartJob["epoch"] == Epoch\n\t\t\t\t&& _GestureRestartJob.Get("starting", false))	(true)
+{gestures}/src/windows/engine/config.ahk	1096	uncovered	condition	(_GestureRestartJob["epoch"] == Epoch\n\t\t\t\t&& _GestureRestartJob.Get("starting", false))	(false)
+{gestures}/src/windows/engine/config.ahk	1096	uncovered	string	"epoch"	""
+{gestures}/src/windows/engine/config.ahk	1096	uncovered	comparison	==	!==
+{gestures}/src/windows/engine/config.ahk	1097	uncovered	comparison	&&	||
+{gestures}/src/windows/engine/config.ahk	1097	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1097	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1098	uncovered	assignment	_GestureRestartJob["starting"] := false	
+{gestures}/src/windows/engine/config.ahk	1098	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1098	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1099	uncovered	assignment	_GestureRestartJob["done"] := 0	
+{gestures}/src/windows/engine/config.ahk	1099	uncovered	string	"done"	""
+{gestures}/src/windows/engine/config.ahk	1099	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	1102	uncovered	statement	Critical(PreviousCritical)	
+{gestures}/src/windows/engine/config.ahk	1115	uncovered	assignment	Switches := ""	
+{gestures}/src/windows/engine/config.ahk	1115	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	1116	uncovered	string	"-NoProfile"	""
+{gestures}/src/windows/engine/config.ahk	1116	uncovered	string	"-File"	""
+{gestures}/src/windows/engine/config.ahk	1117	uncovered	assignment	Switches .= PsSwitch . " "	
+{gestures}/src/windows/engine/config.ahk	1117	uncovered	string	" "	""
+{gestures}/src/windows/engine/config.ahk	1118	uncovered	statement	Run('*RunAs "' . ShellRunner_WinPsPath() . '" ' . Switches . '"' . ScriptPath . '"', , "Hide", &Pid)	
+{gestures}/src/windows/engine/config.ahk	1118	uncovered	string	'*RunAs "'	""
+{gestures}/src/windows/engine/config.ahk	1118	uncovered	string	'" '	""
+{gestures}/src/windows/engine/config.ahk	1118	uncovered	string	'"'	""
+{gestures}/src/windows/engine/config.ahk	1118	uncovered	string	'"'	""
+{gestures}/src/windows/engine/config.ahk	1118	uncovered	string	"Hide"	""
+{gestures}/src/windows/engine/config.ahk	1121	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	1123	uncovered	statement	LoggerStart("gestures", "Restarting touchpad device to apply gesture config…")	
+{gestures}/src/windows/engine/config.ahk	1124	uncovered	condition	TouchpadRegistrySkipsDeviceRestart(OnDone)	(true)
+{gestures}/src/windows/engine/config.ahk	1124	uncovered	condition	TouchpadRegistrySkipsDeviceRestart(OnDone)	(false)
+{gestures}/src/windows/engine/config.ahk	1125	uncovered	boolean	True	false
+{gestures}/src/windows/engine/config.ahk	1126	uncovered	condition	_GestureRestartJob.Get("starting", false)	(true)
+{gestures}/src/windows/engine/config.ahk	1126	uncovered	condition	_GestureRestartJob.Get("starting", false)	(false)
+{gestures}/src/windows/engine/config.ahk	1126	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1126	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1127	uncovered	statement	LoggerError("gestures", "Touchpad restart launch is already pending.")	
+{gestures}/src/windows/engine/config.ahk	1128	uncovered	boolean	False	true
+{gestures}/src/windows/engine/config.ahk	1130	uncovered	condition	_GestureRestartJob["pid"]	(true)
+{gestures}/src/windows/engine/config.ahk	1130	uncovered	condition	_GestureRestartJob["pid"]	(false)
+{gestures}/src/windows/engine/config.ahk	1130	uncovered	string	"pid"	""
+{gestures}/src/windows/engine/config.ahk	1131	uncovered	condition	FileExist(_GestureRestartJob["result"])	(true)
+{gestures}/src/windows/engine/config.ahk	1131	uncovered	condition	FileExist(_GestureRestartJob["result"])	(false)
+{gestures}/src/windows/engine/config.ahk	1131	uncovered	string	"result"	""
+{gestures}/src/windows/engine/config.ahk	1132	uncovered	statement	_GestureRestartPoll(_GestureRestartJob["epoch"])	
+{gestures}/src/windows/engine/config.ahk	1132	uncovered	string	"epoch"	""
+{gestures}/src/windows/engine/config.ahk	1133	uncovered	condition	ProcessExist(_GestureRestartJob["pid"])	(true)
+{gestures}/src/windows/engine/config.ahk	1133	uncovered	condition	ProcessExist(_GestureRestartJob["pid"])	(false)
+{gestures}/src/windows/engine/config.ahk	1133	uncovered	string	"pid"	""
+{gestures}/src/windows/engine/config.ahk	1134	uncovered	statement	LoggerError("gestures", "Touchpad restart is already running.")	
+{gestures}/src/windows/engine/config.ahk	1135	uncovered	boolean	False	true
+{gestures}/src/windows/engine/config.ahk	1137	uncovered	statement	_GestureRestartPoll(_GestureRestartJob["epoch"])	
+{gestures}/src/windows/engine/config.ahk	1137	uncovered	string	"epoch"	""
+{gestures}/src/windows/engine/config.ahk	1138	uncovered	condition	_GestureRestartJob["pid"]	(true)
+{gestures}/src/windows/engine/config.ahk	1138	uncovered	condition	_GestureRestartJob["pid"]	(false)
+{gestures}/src/windows/engine/config.ahk	1138	uncovered	string	"pid"	""
+{gestures}/src/windows/engine/config.ahk	1139	uncovered	statement	LoggerError("gestures", "Touchpad restart completion is pending.")	
+{gestures}/src/windows/engine/config.ahk	1140	uncovered	boolean	False	true
+{gestures}/src/windows/engine/config.ahk	1144	uncovered	assignment	Epoch := _GestureRestartJob["epoch"] + 1	
+{gestures}/src/windows/engine/config.ahk	1144	uncovered	string	"epoch"	""
+{gestures}/src/windows/engine/config.ahk	1144	uncovered	arithmetic	+	-
+{gestures}/src/windows/engine/config.ahk	1144	uncovered	number	1	2
+{gestures}/src/windows/engine/config.ahk	1145	uncovered	assignment	JobStem := A_Temp . "\\ergopti_touchpad_restart_" . DriverPid . "_" . Epoch	
+{gestures}/src/windows/engine/config.ahk	1145	uncovered	string	"\\ergopti_touchpad_restart_"	""
+{gestures}/src/windows/engine/config.ahk	1145	uncovered	string	"_"	""
+{gestures}/src/windows/engine/config.ahk	1146	uncovered	assignment	ScriptPath := JobStem . ".ps1"	
+{gestures}/src/windows/engine/config.ahk	1146	uncovered	string	".ps1"	""
+{gestures}/src/windows/engine/config.ahk	1147	uncovered	assignment	ResultPath := JobStem . ".result"	
+{gestures}/src/windows/engine/config.ahk	1147	uncovered	string	".result"	""
+{gestures}/src/windows/engine/config.ahk	1148	uncovered	assignment	Candidate := Map("epoch", Epoch, "pid", 0, "script", ScriptPath,\n\t\t\t\t"result", ResultPath, "done", OnDone, "starting", true)	
+{gestures}/src/windows/engine/config.ahk	1148	uncovered	string	"epoch"	""
+{gestures}/src/windows/engine/config.ahk	1148	uncovered	string	"pid"	""
+{gestures}/src/windows/engine/config.ahk	1148	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	1148	uncovered	string	"script"	""
+{gestures}/src/windows/engine/config.ahk	1149	uncovered	string	"result"	""
+{gestures}/src/windows/engine/config.ahk	1149	uncovered	string	"done"	""
+{gestures}/src/windows/engine/config.ahk	1149	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1149	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	1150	uncovered	assignment	Reserved := _GestureRestartReserve(Candidate)	
+{gestures}/src/windows/engine/config.ahk	1152	uncovered	statement	LoggerError("gestures", "Could not arm touchpad restart completion: {1}.", e.Message)	
+{gestures}/src/windows/engine/config.ahk	1153	uncovered	boolean	False	true
+{gestures}/src/windows/engine/config.ahk	1155	uncovered	condition	!Reserved	(true)
+{gestures}/src/windows/engine/config.ahk	1155	uncovered	condition	!Reserved	(false)
+{gestures}/src/windows/engine/config.ahk	1155	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	1156	uncovered	statement	LoggerError("gestures", "Touchpad restart launch is already pending.")	
+{gestures}/src/windows/engine/config.ahk	1157	uncovered	boolean	False	true
+{gestures}/src/windows/engine/config.ahk	1159	uncovered	statement	FSDelete(ResultPath)	
+{gestures}/src/windows/engine/config.ahk	1160	uncovered	statement	FSDelete(ResultPath . ".stage")	
+{gestures}/src/windows/engine/config.ahk	1160	uncovered	string	".stage"	""
+{gestures}/src/windows/engine/config.ahk	1162	uncovered	condition	!FSWrite(ScriptPath, Chr(0xFEFF) . _GestureRestartBuildPsScript(ResultPath))	(true)
+{gestures}/src/windows/engine/config.ahk	1162	uncovered	condition	!FSWrite(ScriptPath, Chr(0xFEFF) . _GestureRestartBuildPsScript(ResultPath))	(false)
+{gestures}/src/windows/engine/config.ahk	1162	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	1162	uncovered	number	0xFEFF	65280
+{gestures}/src/windows/engine/config.ahk	1163	uncovered	statement	_GestureRestartAbortReservation(Epoch)	
+{gestures}/src/windows/engine/config.ahk	1164	uncovered	statement	LoggerError("gestures", "Could not write touchpad restart worker.")	
+{gestures}/src/windows/engine/config.ahk	1165	uncovered	boolean	False	true
+{gestures}/src/windows/engine/config.ahk	1172	uncovered	statement	GestureRestartRunElevated(ScriptPath, &RestartPid)	
+{gestures}/src/windows/engine/config.ahk	1174	uncovered	statement	FSDelete(ScriptPath)	
+{gestures}/src/windows/engine/config.ahk	1175	uncovered	statement	_GestureRestartAbortReservation(Epoch)	
+{gestures}/src/windows/engine/config.ahk	1176	uncovered	statement	LoggerError("gestures", "Failed to restart touchpad device: {1}.", e.Message)	
+{gestures}/src/windows/engine/config.ahk	1177	uncovered	boolean	False	true
+{gestures}/src/windows/engine/config.ahk	1179	uncovered	assignment	PreviousCritical := Critical("On")	
+{gestures}/src/windows/engine/config.ahk	1179	uncovered	string	"On"	""
+{gestures}/src/windows/engine/config.ahk	1181	uncovered	condition	(_GestureRestartJob["epoch"] != Epoch\n\t\t\t\t\t\t|| !_GestureRestartJob.Get("starting", false))	(true)
+{gestures}/src/windows/engine/config.ahk	1181	uncovered	condition	(_GestureRestartJob["epoch"] != Epoch\n\t\t\t\t\t\t|| !_GestureRestartJob.Get("starting", false))	(false)
+{gestures}/src/windows/engine/config.ahk	1181	uncovered	string	"epoch"	""
+{gestures}/src/windows/engine/config.ahk	1181	uncovered	comparison	!=	=
+{gestures}/src/windows/engine/config.ahk	1182	uncovered	comparison	||	&&
+{gestures}/src/windows/engine/config.ahk	1182	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	1182	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1182	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1183	uncovered	string	"Touchpad restart reservation was lost before PID publication."	""
+{gestures}/src/windows/engine/config.ahk	1184	uncovered	assignment	_GestureRestartJob["pid"] := RestartPid	
+{gestures}/src/windows/engine/config.ahk	1184	uncovered	string	"pid"	""
+{gestures}/src/windows/engine/config.ahk	1185	uncovered	assignment	_GestureRestartJob["starting"] := false	
+{gestures}/src/windows/engine/config.ahk	1185	uncovered	string	"starting"	""
+{gestures}/src/windows/engine/config.ahk	1185	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1187	uncovered	statement	Critical(PreviousCritical)	
+{gestures}/src/windows/engine/config.ahk	1189	uncovered	statement	LoggerSuccess("gestures", "Touchpad restart worker launched (PID {1}).", RestartPid)	
+{gestures}/src/windows/engine/config.ahk	1190	uncovered	boolean	True	false
+{gestures}/src/windows/engine/config.ahk	1326	uncovered	assignment	Body := t("gesture.setup.header") . t("gesture.setup.open_path") . t("gesture.setup.for_each")	
+{gestures}/src/windows/engine/config.ahk	1326	uncovered	string	"gesture.setup.header"	""
+{gestures}/src/windows/engine/config.ahk	1326	uncovered	string	"gesture.setup.open_path"	""
+{gestures}/src/windows/engine/config.ahk	1326	uncovered	string	"gesture.setup.for_each"	""
+{gestures}/src/windows/engine/config.ahk	1327	uncovered	assignment	Labels := GestureShortcutLabels()	
+{gestures}/src/windows/engine/config.ahk	1329	uncovered	assignment	Body .= "  " . t("gesture.slots." . Slot) . " :  "\n\t\t\t\t\t\t. GestureShortcutText(Labels[Slot]) . "`n"	
+{gestures}/src/windows/engine/config.ahk	1329	uncovered	string	"  "	""
+{gestures}/src/windows/engine/config.ahk	1329	uncovered	string	"gesture.slots."	""
+{gestures}/src/windows/engine/config.ahk	1329	uncovered	string	" :  "	""
+{gestures}/src/windows/engine/config.ahk	1330	uncovered	string	"`n"	""
+{gestures}/src/windows/engine/config.ahk	1332	uncovered	return	Body	""
+{gestures}/src/windows/engine/config.ahk	1341	uncovered	assignment	Parts := StrSplit(Ids, "+")	
+{gestures}/src/windows/engine/config.ahk	1341	uncovered	string	"+"	""
+{gestures}/src/windows/engine/config.ahk	1342	uncovered	condition	(Parts.Length < 2)	(true)
+{gestures}/src/windows/engine/config.ahk	1342	uncovered	condition	(Parts.Length < 2)	(false)
+{gestures}/src/windows/engine/config.ahk	1342	uncovered	comparison	<	<=
+{gestures}/src/windows/engine/config.ahk	1342	uncovered	comparison	<	>=
+{gestures}/src/windows/engine/config.ahk	1342	uncovered	number	2	3
+{gestures}/src/windows/engine/config.ahk	1343	uncovered	string	"A gesture shortcut names its modifiers and its key."	""
+{gestures}/src/windows/engine/config.ahk	1343	uncovered	sign	-	
+{gestures}/src/windows/engine/config.ahk	1343	uncovered	number	1	2
+{gestures}/src/windows/engine/config.ahk	1344	uncovered	assignment	Key := Parts.Pop()	
+{gestures}/src/windows/engine/config.ahk	1345	uncovered	assignment	Text := ""	
+{gestures}/src/windows/engine/config.ahk	1345	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	1347	uncovered	assignment	Text .= KeyNameLabel(Modifier) . " + "	
+{gestures}/src/windows/engine/config.ahk	1347	uncovered	string	" + "	""
+{gestures}/src/windows/engine/config.ahk	1348	uncovered	return	Text . Key	""
+{gestures}/src/windows/engine/config.ahk	1356	uncovered	assignment	tg := Gui_Create("", t("onboarding.gestures.register_manual"))	
+{gestures}/src/windows/engine/config.ahk	1356	uncovered	string	""	"mutated"
+{gestures}/src/windows/engine/config.ahk	1356	uncovered	string	"onboarding.gestures.register_manual"	""
+{gestures}/src/windows/engine/config.ahk	1357	uncovered	statement	Gui_SetFont(tg, "s9", "Segoe UI")	
+{gestures}/src/windows/engine/config.ahk	1357	uncovered	string	"s9"	""
+{gestures}/src/windows/engine/config.ahk	1357	uncovered	string	"Segoe UI"	""
+{gestures}/src/windows/engine/config.ahk	1358	uncovered	assignment	tg.MarginX := 18	
+{gestures}/src/windows/engine/config.ahk	1358	uncovered	number	18	19
+{gestures}/src/windows/engine/config.ahk	1359	uncovered	assignment	tg.MarginY := 14	
+{gestures}/src/windows/engine/config.ahk	1359	uncovered	number	14	15
+{gestures}/src/windows/engine/config.ahk	1365	uncovered	statement	tg.AddText("w480", t("onboarding.gestures.register_manual"))	
+{gestures}/src/windows/engine/config.ahk	1365	uncovered	string	"w480"	""
+{gestures}/src/windows/engine/config.ahk	1365	uncovered	string	"onboarding.gestures.register_manual"	""
+{gestures}/src/windows/engine/config.ahk	1366	uncovered	assignment	instructions := GestureBuildSetupInstructions()	
+{gestures}/src/windows/engine/config.ahk	1367	uncovered	assignment	hEdit := tg.AddEdit("ReadOnly w480 h380 -Wrap", instructions)	
+{gestures}/src/windows/engine/config.ahk	1367	uncovered	string	"ReadOnly w480 h380 -Wrap"	""
+{gestures}/src/windows/engine/config.ahk	1370	uncovered	statement	tg.AddText("w480 y+12", t("gesture.setup.auto_configure"))	
+{gestures}/src/windows/engine/config.ahk	1370	uncovered	string	"w480 y+12"	""
+{gestures}/src/windows/engine/config.ahk	1370	uncovered	string	"gesture.setup.auto_configure"	""
+{gestures}/src/windows/engine/config.ahk	1372	uncovered	statement	tg.AddText("w480 y+10", t("onboarding.gestures.open_settings_hint"))	
+{gestures}/src/windows/engine/config.ahk	1372	uncovered	string	"w480 y+10"	""
+{gestures}/src/windows/engine/config.ahk	1372	uncovered	string	"onboarding.gestures.open_settings_hint"	""
+{gestures}/src/windows/engine/config.ahk	1375	uncovered	assignment	btnOpenSettings := tg.AddButton("Default w480 y+8", t("onboarding.gestures.open_settings"))	
+{gestures}/src/windows/engine/config.ahk	1375	uncovered	string	"Default w480 y+8"	""
+{gestures}/src/windows/engine/config.ahk	1375	uncovered	string	"onboarding.gestures.open_settings"	""
+{gestures}/src/windows/engine/config.ahk	1376	uncovered	statement	btnOpenSettings.OnEvent("Click", (*) => GestureOpenTouchpadSettings())	
+{gestures}/src/windows/engine/config.ahk	1376	uncovered	string	"Click"	""
+{gestures}/src/windows/engine/config.ahk	1378	uncovered	statement	tg.OnEvent("Close", (*) => tg.Destroy())	
+{gestures}/src/windows/engine/config.ahk	1378	uncovered	string	"Close"	""
+{gestures}/src/windows/engine/config.ahk	1379	uncovered	statement	tg.OnEvent("Escape", (*) => tg.Destroy())	
+{gestures}/src/windows/engine/config.ahk	1379	uncovered	string	"Escape"	""
+{gestures}/src/windows/engine/config.ahk	1381	uncovered	statement	tg.Show("AutoSize Center")	
+{gestures}/src/windows/engine/config.ahk	1381	uncovered	string	"AutoSize Center"	""
+{gestures}/src/windows/engine/config.ahk	1385	uncovered	statement	btnOpenSettings.Focus()	
+{gestures}/src/windows/engine/config.ahk	1387	uncovered	statement	SendMessage(0x00B1, -1, 0, , "ahk_id " . hEdit.Hwnd)	
+{gestures}/src/windows/engine/config.ahk	1387	uncovered	number	0x00B1	178
+{gestures}/src/windows/engine/config.ahk	1387	uncovered	sign	-	
+{gestures}/src/windows/engine/config.ahk	1387	uncovered	number	1	2
+{gestures}/src/windows/engine/config.ahk	1387	uncovered	number	0	1
+{gestures}/src/windows/engine/config.ahk	1387	uncovered	string	"ahk_id "	""
+{gestures}/src/windows/engine/config.ahk	1394	uncovered	statement	Run("ms-settings:devices-touchpad")	
+{gestures}/src/windows/engine/config.ahk	1394	uncovered	string	"ms-settings:devices-touchpad"	""
+{gestures}/src/windows/engine/config.ahk	1395	uncovered	boolean	true	false
+{gestures}/src/windows/engine/config.ahk	1397	uncovered	statement	LoggerError("gestures", "Touchpad settings could not open: {1}.", Err.Message)	
+{gestures}/src/windows/engine/config.ahk	1398	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1407	uncovered	condition	A_IsSuspended	(true)
+{gestures}/src/windows/engine/config.ahk	1407	uncovered	condition	A_IsSuspended	(false)
+{gestures}/src/windows/engine/config.ahk	1408	uncovered	statement	SetTimer(_DeferredGestureAutoConfigure, -TimingsGet("gestures", "auto_configure_delay_ms"))	
+{gestures}/src/windows/engine/config.ahk	1408	uncovered	sign	-	
+{gestures}/src/windows/engine/config.ahk	1408	uncovered	string	"gestures"	""
+{gestures}/src/windows/engine/config.ahk	1408	uncovered	string	"auto_configure_delay_ms"	""
+{gestures}/src/windows/engine/config.ahk	1411	uncovered	statement	LoggerStart("gestures", "Running deferred touchpad auto-configuration…")	
+{gestures}/src/windows/engine/config.ahk	1412	uncovered	assignment	Started := false	
+{gestures}/src/windows/engine/config.ahk	1412	uncovered	boolean	false	true
+{gestures}/src/windows/engine/config.ahk	1414	uncovered	assignment	Started := GestureAutoConfigureRegistry(_DeferredGestureAutoConfigureDone)	
+{gestures}/src/windows/engine/config.ahk	1416	uncovered	statement	LoggerError("gestures", "Deferred auto-configuration threw: {1}.", e.Message)	
+{gestures}/src/windows/engine/config.ahk	1419	uncovered	condition	!Started	(true)
+{gestures}/src/windows/engine/config.ahk	1419	uncovered	condition	!Started	(false)
+{gestures}/src/windows/engine/config.ahk	1419	uncovered	negation	!	
+{gestures}/src/windows/engine/config.ahk	1420	uncovered	statement	LoggerError("gestures", "Deferred touchpad auto-configuration could not start — user can retry from the tray menu.")	
+{gestures}/src/windows/engine/config.ahk	1424	uncovered	condition	Ok	(true)
+{gestures}/src/windows/engine/config.ahk	1424	uncovered	condition	Ok	(false)
+{gestures}/src/windows/engine/config.ahk	1425	uncovered	statement	LoggerSuccess("gestures", "Deferred touchpad auto-configuration completed.")	
+{gestures}/src/windows/engine/config.ahk	1427	uncovered	statement	LoggerError("gestures", "Deferred touchpad auto-configuration failed — user can retry from the tray menu.")	
+{gestures}/src/windows/engine/init.ahk	148	uncovered	assignment	Mods := []	
+{gestures}/src/windows/engine/init.ahk	149	uncovered	assignment	Pos  := 1	
+{gestures}/src/windows/engine/init.ahk	149	uncovered	number	1	2
+{gestures}/src/windows/engine/init.ahk	152	uncovered	assignment	FoundKey := false	
+{gestures}/src/windows/engine/init.ahk	152	uncovered	boolean	false	true
+{gestures}/src/windows/engine/init.ahk	154	uncovered	condition	FoundKey	(true)
+{gestures}/src/windows/engine/init.ahk	154	uncovered	condition	FoundKey	(false)
+{gestures}/src/windows/engine/init.ahk	156	uncovered	number	1	2
+{gestures}/src/windows/engine/init.ahk	158	uncovered	string	"^"	""
+{gestures}/src/windows/engine/init.ahk	159	uncovered	string	"Ctrl"	""
+{gestures}/src/windows/engine/init.ahk	160	uncovered	comparison	++	--
+{gestures}/src/windows/engine/init.ahk	161	uncovered	string	"+"	""
+{gestures}/src/windows/engine/init.ahk	162	uncovered	string	"Shift"	""
+{gestures}/src/windows/engine/init.ahk	163	uncovered	comparison	++	--
+{gestures}/src/windows/engine/init.ahk	164	uncovered	string	"!"	""
+{gestures}/src/windows/engine/init.ahk	165	uncovered	string	"Alt"	""
+{gestures}/src/windows/engine/init.ahk	166	uncovered	comparison	++	--
+{gestures}/src/windows/engine/init.ahk	167	uncovered	string	"#"	""
+{gestures}/src/windows/engine/init.ahk	168	uncovered	string	"Win"	""
+{gestures}/src/windows/engine/init.ahk	169	uncovered	comparison	++	--
+{gestures}/src/windows/engine/init.ahk	171	uncovered	boolean	true	false
+{gestures}/src/windows/engine/init.ahk	174	uncovered	assignment	KeyPart := SubStr(Keys, Pos)	
+{gestures}/src/windows/engine/init.ahk	176	uncovered	condition	SubStr(KeyPart, 1, 1) = "{" and SubStr(KeyPart, -1) = "}"	(true)
+{gestures}/src/windows/engine/init.ahk	176	uncovered	condition	SubStr(KeyPart, 1, 1) = "{" and SubStr(KeyPart, -1) = "}"	(false)
+{gestures}/src/windows/engine/init.ahk	176	uncovered	number	1	2
+{gestures}/src/windows/engine/init.ahk	176	uncovered	number	1	2
+{gestures}/src/windows/engine/init.ahk	176	uncovered	comparison	=	!=
+{gestures}/src/windows/engine/init.ahk	176	uncovered	string	"{"	""
+{gestures}/src/windows/engine/init.ahk	176	uncovered	logic	and	or
+{gestures}/src/windows/engine/init.ahk	176	uncovered	sign	-	
+{gestures}/src/windows/engine/init.ahk	176	uncovered	number	1	2
+{gestures}/src/windows/engine/init.ahk	176	uncovered	comparison	=	!=
+{gestures}/src/windows/engine/init.ahk	176	uncovered	string	"}"	""
+{gestures}/src/windows/engine/init.ahk	177	uncovered	assignment	KeyPart := SubStr(KeyPart, 2, StrLen(KeyPart) - 2)	
+{gestures}/src/windows/engine/init.ahk	177	uncovered	number	2	3
+{gestures}/src/windows/engine/init.ahk	177	uncovered	arithmetic	-	+
+{gestures}/src/windows/engine/init.ahk	177	uncovered	number	2	3
+{gestures}/src/windows/engine/init.ahk	178	uncovered	statement	TextPressKey(KeyPart, Mods)	
+{gestures}/src/windows/engine/init.ahk	185	uncovered	condition	!GestureReleaseOwnedCarrierModifiers()	(true)
+{gestures}/src/windows/engine/init.ahk	185	uncovered	condition	!GestureReleaseOwnedCarrierModifiers()	(false)
+{gestures}/src/windows/engine/init.ahk	185	uncovered	negation	!	

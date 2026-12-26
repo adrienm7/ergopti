@@ -4,7 +4,7 @@
 		{
 			"lane": "windows",
 			"mutate": [
-				"packages/features/shortcuts/src/windows/**/*.ahk",
+				"{shortcuts}/src/windows/**/*.ahk",
 				"{ergoptia.windows}/shortcuts/ui/action_picker/init.ahk",
 				"{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
 				"{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
