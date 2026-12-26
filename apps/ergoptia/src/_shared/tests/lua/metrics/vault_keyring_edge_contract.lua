@@ -169,6 +169,73 @@ local function command_cases(helpers)
 	end)
 end
 
+--- A port that fails its first call only, then behaves.
+local function once(d, name, ...)
+	local answer = { ... }
+	d.override[name] = function(...)
+		d.override[name] = nil
+		if #answer == 0 then return nil end
+		return answer[1], answer[2]
+	end
+end
+
+--- A step that fails once stops its command, even where a later one would pass.
+local function passing_failure_cases(helpers)
+	helpers.describe("metrics.engine.privacy.vault_keyring: one failed step", function()
+		helpers.it("stops a creation at each draw that fails", function()
+			for failing = 1, 3 do
+				local d = device()
+				local counted = 0
+				d.override.random = function(count)
+					counted = counted + 1
+					if counted == failing then return nil end
+					return string.rep(string.char(96 + counted), count)
+				end
+				helpers.assert_eq({ d.ring.create() }, { nil, "random-failed" }, failing)
+				helpers.assert_nil(d.shared.text, failing)
+			end
+		end)
+
+		helpers.it("stops an opening with the code when the store or the cipher failed", function()
+			local function second()
+				local shared = {}
+				local first = created("a", shared)
+				return device(shared, "b"), first.code, shared.text
+			end
+			local d, code, published = second()
+			once(d, "store_get", nil, "store locked")
+			helpers.assert_eq({ d.ring.unlock_with_recovery(code) }, { nil, "store locked" })
+			helpers.assert_eq(d.shared.text, published)
+
+			d, code, published = second()
+			once(d, "aes_encrypt")
+			helpers.assert_eq({ d.ring.unlock_with_recovery(code) }, { nil, "encrypt-failed" })
+			helpers.assert_eq(d.shared.text, published, "no file without this device's line")
+
+			d, code, published = second()
+			d.copy = created("old").copy
+			d.store = created("old").store
+			once(d, "aes_encrypt")
+			helpers.assert_eq({ d.ring.unlock_with_recovery(code) }, { nil, "encrypt-failed" })
+			helpers.assert_eq(d.shared.text, published, "the former key is not dropped")
+		end)
+
+		helpers.it("lists every folder key it opened, and no old reason once open", function()
+			local shared = {}
+			local first = created("a", shared)
+			local old = created("old")
+			local d = device(shared, "b")
+			d.copy, d.store = old.copy, old.store
+			helpers.assert_eq(d.ring.load(), "locked")
+			helpers.assert_eq(d.ring.unlock_with_recovery(first.code), true)
+			helpers.assert_eq({ d.ring.state() }, { "unlocked" })
+			local ids = { first.id, old.id }
+			table.sort(ids)
+			helpers.assert_eq(d.ring.known_ids(), ids[1] .. "," .. ids[2])
+		end)
+	end)
+end
+
 --- Loading: what is healed, carried over and said.
 local function load_cases(helpers)
 	local restored = "The vault file had lost entries of this device; they were restored from its copy."
@@ -269,6 +336,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	command_cases(helpers)
+	passing_failure_cases(helpers)
 	load_cases(helpers)
 end
 
