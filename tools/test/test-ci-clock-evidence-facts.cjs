@@ -275,10 +275,45 @@ function judged(change) {
 	);
 }
 
+/** The stage writer step and the attempt-scoped path of the job listing. */
+function officialJob() {
+	const intel = 'Managed Ollama (macOS 15, Intel)';
+	assert.doesNotThrow(() =>
+		judged((f) => {
+			f.verdict.source.architecture = 'amd64';
+			f.artifact.name = 'native-http-clock-amd64-123-2';
+			f.job.name = `macOS / E2E tests (${intel})`;
+			f.job.steps.at(-1).name = 'Record actual stage role outcome — ' + intel;
+		})
+	);
+	const writer = 'Official stage writer consistency refused';
+	for (const [label, change] of Object.entries({
+		'no step list': (job) => delete job.steps,
+		'two writers': (job) => job.steps.push(job.steps.at(-1)),
+		'another lot': (job) => (job.steps.at(-1).name += ' copy'),
+		'still running': (job) => (job.steps.at(-1).status = 'in_progress'),
+		'failed writer': (job) => (job.steps.at(-1).conclusion = 'failure')
+	}))
+		refuses(() => judged((f) => change(f.job)), writer, label);
+	const attempt = 'Attempt-scoped job receiving path refused';
+	refuses(() => judged((f) => delete f.receiving), attempt);
+	refuses(() => judged((f) => (f.receiving.job_api_path += '/latest')), attempt);
+}
+
+/** A receipt refuses a listed input that does not exist, so each one must. */
+function listedInputsExist() {
+	for (const relative of [...evidence.INPUTS, ...evidence.LOADERS])
+		assert.ok(fs.statSync(path.join(repoPaths.REPO_ROOT, relative)).isFile(), relative);
+	const [umbrella] = evidence.HEADERS;
+	assert.match(String(evidence.MODULE_MAP), new RegExp(path.posix.basename(umbrella)));
+}
+
 function officialMetadata() {
 	const result = judged(() => {});
 	assert.equal(result.schema, 1);
 	assert.equal(result.official_metadata_consistent, true);
+	assert.equal(result.authentication, 'NOT_ESTABLISHED_BY_CALLER_SUPPLIED_JSON');
+	assert.equal(result.swift_factory_activation, 'HELD');
 	const unavailable = 'Clock verdict unavailable';
 	refuses(() => judged((f) => (f.verdict.source_consistent = false)), unavailable);
 	refuses(() => judged((f) => (f.verdict.scope = 'other')), unavailable);
@@ -306,6 +341,8 @@ try {
 	privateCaches();
 	loaders();
 	officialMetadata();
+	officialJob();
+	listedInputsExist();
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }

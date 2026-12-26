@@ -1900,6 +1900,69 @@
 			"original": "'/'",
 			"replacement": "''",
 			"reason": "an earlier class already takes every path under a folder merely named like the application"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "fs.readFileSync(shared('updater', 'data', 'defaults.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "github_actions: env.GITHUB_ACTIONS || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "repository: env.GITHUB_REPOSITORY || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "event_name: env.GITHUB_EVENT_NAME || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "ref: env.GITHUB_REF || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "prerelease: env.ERGOPTI_DEV_RELEASE_PRERELEASE || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "channel: env.ERGOPTI_DEV_RELEASE_CHANNEL || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "tag: env.ERGOPTI_DEV_RELEASE_TAG || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "version: env.ERGOPTI_DEV_RELEASE_VERSION || ''",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
 		}
 	]
 }
