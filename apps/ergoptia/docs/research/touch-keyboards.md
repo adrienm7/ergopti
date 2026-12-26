@@ -145,6 +145,7 @@ Share-alike data stays in a file of its own, under its own licence, as
 | Taskmaster-1 (English)            | CC BY 4.0 (corpus register)                                                                 | yes                        | 7,708 typed dialogs                                                                                                |
 | Google Books n-grams, 2020        | CC BY 3.0 (<https://storage.googleapis.com/books/ngrams/books/datasetsv3.html>)             | yes                        | Pairs and triples of words in French and English; bookish, and very large to download                              |
 | Leipzig sentences                 | CC BY 4.0 (corpus register)                                                                 | yes, checked again if used | News and Wikipedia; the site refuses automated clients                                                             |
+| Global Voices                     | CC BY 3.0 (<https://globalvoices.org/about/global-voices-attribution-policy/>)              | yes, already used          | 467,000 sentences of French articles in a frozen release of OPUS                                                   |
 | Wikinews                          | CC BY 2.5, older texts in the public domain (<https://dumps.wikimedia.org/legal.html>)      | yes                        | News, small                                                                                                        |
 | Wikipedia, Wiktionary             | CC BY-SA 4.0 and GFDL (same page)                                                           | share-alike                | Encyclopaedic, far from what one types on a phone                                                                  |
 | Lexique 4                         | CC BY-SA 4.0 (<http://www.lexique.org/>)                                                    | share-alike, already used  | French words and frequencies of film subtitles                                                                     |
@@ -161,7 +162,7 @@ Share-alike data stays in a file of its own, under its own licence, as
 1. Counts of words and pairs of words come first. They fit in a few megabytes,
    run in every one of our languages and explain themselves; a neural model is a
    later, optional part.
-2. Build them from Tatoeba, in the frozen releases of OPUS, and take spelling from
+2. Build them from Tatoeba and, in French, Global Voices, in the frozen releases of OPUS, and take spelling from
    the existing dictionaries only. 88milSMS comes next: its server refused our
    connections on 2026-12-25. Taskmaster-1 stays aside to measure with.
 3. Measure on sentences kept aside, with the present completion as the reference:

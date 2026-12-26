@@ -154,7 +154,10 @@ async function checkData() {
 			text.split('\n', 2)[1].includes(source.spdx),
 			`${source.language}: licence in the file`
 		);
-		assert.ok(source.attribution && source.input.licence_url, `${source.language}: attribution`);
+		assert.ok(
+			source.attribution && source.inputs.every((input) => input.licence_url),
+			`${source.language}: attribution`
+		);
 		const words = text.slice(text.indexOf('@words'), text.indexOf('@pairs')).split(/[\s:]+/);
 		const offered = new Set(words.map((word) => word.toLowerCase()));
 		const refused = read(expand(source.never_suggested)).split('\n');

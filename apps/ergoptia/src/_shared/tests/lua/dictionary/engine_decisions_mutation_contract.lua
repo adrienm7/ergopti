@@ -114,31 +114,6 @@ local function edit_correction_cases()
 		assert_nothing("ambiguous", corrected("47"))
 	end)
 
-	helpers.it("leaves alone the start of a longer word at least as likely as the correction", function()
-		-- « abcd » is another edit (11); the longer word competes at 20.
-		local function corrected(longer_z, completions, french)
-			local dictionaries = { en = { frequent = { "50\tabcd", longer_z .. "\tabctde" }, completions = completions } }
-			if french then
-				dictionaries.fr = { frequent = { french .. "\tabctee" }, completions = { "abc\tabctee\tabctee" } }
-			end
-			return engine_with(dictionaries):correct("abct", french and BOTH or EN)
-		end
-		local fixed = correction("abcd", 4, "edit", "en")
-		local listed = { "abc\tabcdd abctde\tabcdd abctde" }
-		helpers.assert_eq(corrected("49", listed), fixed, "the longer word is too rare")
-		assert_nothing("unfinished", corrected("50", listed))
-		helpers.assert_eq(corrected("51", { "abc\tabcddd\tabcddd" }), fixed, "no word starts so")
-		helpers.assert_eq(corrected("51", {}), fixed, "no word shares the first letters")
-		assert_nothing("unfinished", corrected("49", listed, "51"))
-		assert_nothing("unfinished", corrected("51", listed, "49"))
-		helpers.assert_eq(corrected("48", listed, "49"), fixed, "too rare in both languages")
-	end)
-
-	helpers.it("ends an unfinished word by the letter it lacks", function()
-		local engine = engine_with({ en = { frequent = { "60\tabcte" }, completions = { "abc\tabcte\tabcte" } } })
-		helpers.assert_eq(engine:correct("abct", EN), correction("abcte", 4, "edit", "en"))
-	end)
-
 	helpers.it("compares the two best candidates, whatever the others are", function()
 		local engine = engine_with({ en = { frequent = { "60\tabcd", "55\tabcc", "31\tabce", "30\tabca" } } })
 		assert_nothing("ambiguous", engine:correct("abct", EN))
@@ -191,6 +166,33 @@ end
 -- ======= 5/ Completion =======
 -- =============================
 -- =============================
+
+local function unfinished_word_cases()
+	helpers.it("leaves alone the start of a longer word at least as likely as the correction", function()
+		-- « abcd » is another edit (11); the longer word competes at 20.
+		local function corrected(longer_z, completions, french)
+			local dictionaries = { en = { frequent = { "50\tabcd", longer_z .. "\tabctde" }, completions = completions } }
+			if french then
+				dictionaries.fr = { frequent = { french .. "\tabctee" }, completions = { "abc\tabctee\tabctee" } }
+			end
+			return engine_with(dictionaries):correct("abct", french and BOTH or EN)
+		end
+		local fixed = correction("abcd", 4, "edit", "en")
+		local listed = { "abc\tabcdd abctde\tabcdd abctde" }
+		helpers.assert_eq(corrected("49", listed), fixed, "the longer word is too rare")
+		assert_nothing("unfinished", corrected("50", listed))
+		helpers.assert_eq(corrected("51", { "abc\tabcddd\tabcddd" }), fixed, "no word starts so")
+		helpers.assert_eq(corrected("51", {}), fixed, "no word shares the first letters")
+		assert_nothing("unfinished", corrected("49", listed, "51"))
+		assert_nothing("unfinished", corrected("51", listed, "49"))
+		helpers.assert_eq(corrected("48", listed, "49"), fixed, "too rare in both languages")
+	end)
+
+	helpers.it("ends an unfinished word by the letter it lacks", function()
+		local engine = engine_with({ en = { frequent = { "60\tabcte" }, completions = { "abc\tabcte\tabcte" } } })
+		helpers.assert_eq(engine:correct("abct", EN), correction("abcte", 4, "edit", "en"))
+	end)
+end
 
 local function completion_form_cases()
 	helpers.it("completes nothing for what is not a word or without a language", function()
@@ -298,6 +300,7 @@ return function(shared_helpers)
 	completion = F.completion
 	correction_guard_cases()
 	edit_correction_cases()
+	unfinished_word_cases()
 	completion_form_cases()
 	completion_choice_cases()
 end

@@ -909,6 +909,7 @@
 			"unexpected-end-reason",
 			"unexpected_argument",
 			"unexpected_block_end",
+			"unfinished",
 			"ungrab_failed",
 			"uninitialized_owner_debt",
 			"unknown",

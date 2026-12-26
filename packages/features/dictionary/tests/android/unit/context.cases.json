@@ -149,14 +149,14 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "Il y ",
-			"answer": ["a", "avait", "aller"]
+			"answer": ["a", "avait", "en"]
 		},
 		{
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "Je vais à la ",
-			"answer": ["maison", "fête", "gare"]
+			"answer": ["maison", "fin", "fois"]
 		},
 		{
 			"languages": ["fr"],
@@ -205,7 +205,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "evene",
-			"answer": []
+			"answer": ["événements", "événement"]
 		},
 		{
 			"languages": ["fr"],
@@ -247,14 +247,14 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "qu",
-			"answer": ["que", "qu’", "quand"]
+			"answer": ["que", "quand", "qu’"]
 		},
 		{
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "m",
-			"answer": ["mon", "ma", "me"]
+			"answer": ["mais", "mon", "ma"]
 		},
 		{
 			"languages": ["en"],
@@ -424,7 +424,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "dun",
-			"answer": []
+			"answer": ["split", "d’un"]
 		},
 		{
 			"languages": ["fr"],
@@ -786,7 +786,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "bonjour ",
-						"answer": ["à", "ma", "mon"]
+						"answer": ["ergopti", "à", "ma"]
 					}
 				},
 				{
@@ -853,7 +853,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "je mange ",
-						"answer": ["des", "du", "un"]
+						"answer": ["tofu", "des", "un"]
 					}
 				},
 				{
@@ -862,7 +862,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange t",
-						"answer": ["ta", "tofu", "tes"]
+						"answer": ["tofu", "ta", "tes"]
 					}
 				}
 			]
@@ -884,7 +884,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange ",
-						"answer": ["le", "ta", "tofou"]
+						"answer": ["tofou", "le", "ta"]
 					}
 				},
 				{
@@ -896,7 +896,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange tof",
-						"answer": ["ton", "toujours", "tout"]
+						"answer": ["ton"]
 					}
 				},
 				{
@@ -1001,7 +1001,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "",
-			"answer": ["jilcent"]
+			"answer": ["ljice"]
 		},
 		{
 			"languages": ["fr"],
