@@ -73,28 +73,39 @@ local function module_tampers()
 	}, Loader, Engine, Pairs
 end
 
+--- The replacements every publication of a session rests on: its modules, its
+--- manager, its input owner, its pair source and its loaded configuration.
+local function session_tampers(manager, owner)
+	local tampers, Loader, Engine, Pairs = module_tampers()
+	local Combinations = require("shortcuts.engine.key_combinations")
+	local loaded = manager.configuration_snapshot().loaded
+	for _, tamper in ipairs({
+		{ "manager metatable", metatable_on(manager) },
+		{ "manager module", loaded_as("tap_hold.engine.manager") },
+		{ "pair source module", loaded_as("shortcuts.engine.key_combinations") },
+		{ "pair source constructor", wrapped(Combinations, "new") },
+		{ "owner metatable", metatable_on(owner) },
+		{ "owner options", wrapped(owner, "engine_options") },
+		{ "catalogue", field(loaded.catalog[1], "id", "other") },
+		{ "keys", field(loaded.keys, "another", {}) },
+		{ "hold picker", field(loaded.hold_picker, "modifiers", {}) },
+	}) do tampers[#tampers + 1] = tamper end
+	return tampers, Loader, Engine, Pairs
+end
+
 local function catalogue_cases()
 	helpers.it("vouches for its key catalogue only while what built it is unchanged", function()
 		session({ chords = true }, function(s)
 			local manager, owner = s.manager, s.owner
-			local tampers, Loader, Engine = module_tampers()
+			local tampers, Loader, Engine = session_tampers(manager, owner)
 			local Combinations = require("shortcuts.engine.key_combinations")
 			local loaded = manager.configuration_snapshot().loaded
 			for _, tamper in ipairs({
-				{ "manager module", loaded_as("tap_hold.engine.manager") },
-				{ "manager metatable", metatable_on(manager) },
 				{ "pair source metatable", metatable_on(Combinations) },
-				{ "pair source module", loaded_as("shortcuts.engine.key_combinations") },
-				{ "pair source constructor", wrapped(Combinations, "new") },
 				{ "pair source currency", wrapped(Combinations, "instance_is_current") },
 				{ "engine metatable", metatable_on(Engine) },
 				{ "engine key codes", field(Engine.KEY_CODES, "tab", 1) },
 				{ "loader metatable", metatable_on(Loader) },
-				{ "owner metatable", metatable_on(owner) },
-				{ "owner options", wrapped(owner, "engine_options") },
-				{ "catalogue", field(loaded.catalog[1], "id", "other") },
-				{ "keys", field(loaded.keys, "another", {}) },
-				{ "hold picker", field(loaded.hold_picker, "modifiers", {}) },
 			}) do tampers[#tampers + 1] = tamper end
 			each(tampers, function() return manager.managed_combination_catalogue_current(owner) end)
 			helpers.assert_eq(manager.managed_combination_catalogue_current({}), false)
@@ -133,28 +144,18 @@ local function pair_cases()
 		session({ chords = true }, function(s)
 			local manager, owner = s.manager, s.owner
 			local configured = enrolled(manager)
-			local tampers, _, _, Pairs = module_tampers()
+			local tampers, _, _, Pairs = session_tampers(manager, owner)
 			local Combinations = require("shortcuts.engine.key_combinations")
 			local Catalogue = require("_generated.action_catalogue")
-			local loaded = manager.configuration_snapshot().loaded
 			for _, tamper in ipairs({
 				{ "options metatable", metatable_on(configured) },
 				{ "chords metatable", metatable_on(configured.chords) },
 				{ "chords gone", field(configured, "chords", false) },
 				{ "unknown chord action", field(configured.chords, "extra", "private_unlisted") },
-				{ "manager metatable", metatable_on(manager) },
-				{ "manager module", loaded_as("tap_hold.engine.manager") },
-				{ "pair source module", loaded_as("shortcuts.engine.key_combinations") },
-				{ "pair source constructor", wrapped(Combinations, "new") },
 				{ "pair engine module", loaded_as("keyboard.engine.keys.combination_engine") },
 				{ "pair engine constructor", wrapped(Pairs, "new") },
 				{ "action catalogue module", loaded_as("_generated.action_catalogue") },
 				{ "action catalogue entry", field(Catalogue.actions, "private_unlisted", {}) },
-				{ "owner metatable", metatable_on(owner) },
-				{ "owner options", wrapped(owner, "engine_options") },
-				{ "catalogue", field(loaded.catalog[1], "id", "other") },
-				{ "keys", field(loaded.keys, "another", {}) },
-				{ "hold picker", field(loaded.hold_picker, "modifiers", {}) },
 			}) do tampers[#tampers + 1] = tamper end
 			each(tampers, function() return manager.managed_pair_options_current(owner, configured) end)
 			helpers.assert_eq(manager.managed_pair_options_current({}, configured), false)
