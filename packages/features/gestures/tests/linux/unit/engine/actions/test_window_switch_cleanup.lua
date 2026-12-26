@@ -319,16 +319,15 @@ helpers.describe("Window switch: a set-up that fails part way", function()
 	for file = 1, 5 do
 		helpers.it("stops cleanly while file " .. file .. " of five is being made", function()
 			Rig.with(nil, function(rig)
-				local closes = 0
+				local closes, stop = 0, nil
 				rig.fs.hooks.fs_close = function(call, fd)
 					closes = closes + 1
-					if closes == file then
-						local stopped, settled = pcall(rig.owner.stop)
-						helpers.assert_eq({ stopped, settled }, { true, false })
-					end
+					-- Judged after the run: the owner catches what a close raises.
+					if closes == file then stop = { pcall(rig.owner.stop) } end
 					return call(fd)
 				end
 				helpers.assert_eq(rig.run(), false)
+				helpers.assert_eq(stop, { true, false }, "the stop raised or claimed to be idle")
 				helpers.assert_eq(#rig.children, 0)
 				ended(rig, false)
 			end)
