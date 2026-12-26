@@ -15,19 +15,22 @@
 const assert = require('node:assert/strict');
 const {
 	BatchJudge,
-	judging,
 	limitAfter,
 	openMutants,
 	readSteps,
 	refusedLine
 } = require('../../mutation/ahk-batch.cjs');
+const { judging } = require('../../mutation/ahk-judge.cjs');
+const { checkFitness, keeper } = require('./ahk-fitness-cases.cjs');
 const { AhkLane, stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
 
 /** Which verdicts of a batch are kept, and how long one mutant may take. */
 function checkBatches() {
 	assert.deepEqual(
-		readSteps('ready\nunusable\t2\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'),
+		readSteps(
+			'ready\ntrying\t1\ntried\t1\ntrying\t2\nunusable\t2\tfirst\tgone\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'
+		),
 		{
 			states: new Map([
 				[4, 'killed'],
@@ -37,7 +40,10 @@ function checkBatches() {
 			ready: true,
 			trying: null,
 			absent: false,
-			unusable: [1]
+			unusable: new Map([[1, { kind: 'first', why: 'gone', early: true }]]),
+			running: null,
+			tried: [0],
+			places: null
 		}
 	);
 	assert.equal(readSteps('7\tstarted\n7\tdamaged\n').stopped, 7, 'damaged memory settles nothing');
@@ -67,6 +73,7 @@ function checkBatches() {
 	assert.deepEqual(openMutants({ woven: [4], owners: [] }, { refusedLine: 1 }), [[]]);
 	checkPatience();
 	assert.match(judging('A()\nRunTests()\n'), /^A\(\)\nMutationJudge\(\)\n/);
+	assert.match(judging('A()\nRunTests()\n', 'MutationProbe'), /^A\(\)\nMutationProbe\(\)\n/);
 	assert.throws(() => judging('A()'), /RunTests/);
 
 	const shape = (tests) => stagesOf(tests).map((stage) => stage.map(({ test }) => test).join());
@@ -84,16 +91,20 @@ function checkBatches() {
 /** How long a script may stay silent, and what a test that never ends leaves. */
 function checkPatience() {
 	const tests = [{ ms: 10 }, { ms: 90000 }];
-	const after = (steps) => limitAfter(readSteps(steps), tests, 7);
+	const after = (steps) => limitAfter(readSteps(steps), tests);
 	assert.equal(after(''), 120000, 'the script loads');
-	assert.equal(after('trying\t1\n'), 120060);
-	assert.equal(after('trying\t1\ntrying\t2\n'), 660000, 'a slow test has its own time, twice');
-	assert.equal(after('trying\t1\ntrying\t2\nready\n1\tstarted\n'), 7, 'then each mutant');
-	const blocked = readSteps('trying\t1\ntrying\t2\n');
+	assert.equal(after('ready\n1\tstarted\ntrying\t1\n'), 120060, 'a test has its own time');
+	assert.equal(after('ready\n1\tstarted\ntrying\t2\n'), 660000, 'a slow one too');
+	assert.equal(after('ready\n1\tstarted\n'), 5120, 'the quick tests have theirs together');
+	assert.equal(after('ready\n1\tstarted\n1\trunning\t2\n'), 1085000, 'each slow one has its own');
+	assert.equal(after('ready\n1\trunning\t2\n1\tkilled\n'), 5120);
+	const late = readSteps('ready\n1\tkilled\ntrying\t2\nunusable\t2\tfirst\tgone\n');
+	assert.equal(late.unusable.get(1).early, false, 'an earlier mutant may be the cause');
+	const blocked = readSteps('ready\n1\tstarted\n1\tkilled\n3\tstarted\ntrying\t2\n');
 	assert.equal(blocked.trying, 1);
 	assert.deepEqual(
 		openMutants({ woven: [0, 2, 3], owners: [] }, { ...blocked, refusedLine: null, output: '' }),
-		[[0, 2, 3]],
+		[[2, 3]],
 		'a test that never ends condemns no mutant and halves nothing'
 	);
 }
@@ -108,29 +119,27 @@ async function checkBlockedTest() {
 	const batches = new BatchJudge({
 		roots: ['copy'],
 		suite: 's',
+		...keeper(),
 		reaching: () => [tests, []],
 		each: async (list, work) => {
 			for (const item of list) await work(item, 0);
 		}
 	});
 	const ran = [];
-	const run = async (_worker, jobs, choose, { woven }) => {
-		const left = batches.withoutAside('f.ahk', choose(jobs[0].mutant));
-		ran.push(`${jobs.length}: ${left.map(({ test }) => test)}`);
-		const trying = left.length > 1 ? 1 : null;
-		if (trying !== null) batches.setAside('f.ahk', { file: 'blocked.ahk', test: 'blocked' });
-		const states = trying === null ? woven.map((index) => [index + 1, 'survived']) : [];
-		const spared = new Set(trying === null ? woven.map((index) => index + 1) : []);
+	batches.launch = async (_worker, _mutant, _text, listed, plan) => {
+		ran.push(`${plan.length}: ${listed.map(({ test, tries }) => `${test} ${tries}`)}`);
+		const trying = listed.length > 1 ? 1 : null;
 		return {
-			states: new Map(states),
+			states: new Map(trying === null ? plan.map(({ number }) => [number, 'survived']) : []),
 			stopped: null,
+			ready: trying === null,
 			trying,
+			tried: trying === null ? listed.map((_, index) => index) : [],
+			unusable: new Map(),
 			refusedLine: null,
-			output: '',
-			spared
+			output: ''
 		};
 	};
-	batches.run = run;
 	const told = [];
 	const said = [];
 	const { log } = console;
@@ -146,11 +155,15 @@ async function checkBlockedTest() {
 	} finally {
 		console.log = log;
 	}
-	assert.deepEqual(ran, ['3: good,blocked', '3: good'], 'the batch is not halved');
+	assert.deepEqual(ran, ['3: good 2,blocked 2', '3: good 2'], 'the batch is not halved');
 	assert.deepEqual(told, ['survived', 'survived', 'survived']);
-	assert.equal(batches.met.size, 0, 'the test left out still has to judge them');
+	assert.deepEqual(
+		batches.doubts(mutants[0]).map(({ test }) => test),
+		['blocked'],
+		'the test left out still has to judge them'
+	);
 	assert.equal(said.length, 1, said.join());
-	assert.match(said[0], /« blocked » \(blocked\.ahk\) never ends/);
+	assert.match(said[0], /« blocked » \(s\/blocked\.ahk\) never ends/);
 }
 
 /** A batch gives a mutant that lives every test entering its code before letting it go. */
@@ -165,14 +178,16 @@ async function checkRounds() {
 	];
 	const batches = new BatchJudge({
 		roots: ['copy'],
+		suite: '',
+		...keeper(),
 		reaching: () => [tests, []],
 		each: async (list, work) => {
 			for (const item of list) await work(item, 0);
 		}
 	});
 	const ran = [];
-	batches.run = async (_worker, jobs, choose) => {
-		const names = choose(jobs[0].mutant).map(({ test }) => test);
+	batches.run = async (_worker, jobs, chosen) => {
+		const names = chosen.get(jobs[0]).map(({ test }) => test);
 		ran.push(`${jobs.length}: ${names}`);
 		const verdict = (job) =>
 			job.mutant === mutants[0] && names.includes('slow') ? 'killed' : 'survived';
@@ -181,9 +196,7 @@ async function checkRounds() {
 			stopped: null,
 			trying: null,
 			refusedLine: null,
-			output: '',
-			// The last one met a test that fails without any mutant.
-			spared: new Set(names.includes('slow') ? [3] : [])
+			output: ''
 		};
 	};
 	const told = [];
@@ -194,22 +207,7 @@ async function checkRounds() {
 	);
 	assert.deepEqual(ran, ['3: quick', '3: quick,slow']);
 	assert.deepEqual(told, ['0 killed', '1 survived', '2 survived']);
-	assert.deepEqual([...batches.met], [mutants[1]], 'one a failing test left out is judged again');
-	const said = [];
-	const { log } = console;
-	console.log = (line) => said.push(line);
-	try {
-		const plan = [
-			{ number: 4, tests: [0] },
-			{ number: 5, tests: [0, 1] }
-		];
-		assert.deepEqual([...batches.spared([1], tests, plan, 'f.ahk')], [5]);
-		batches.spared([1], tests, plan, 'f.ahk');
-	} finally {
-		console.log = log;
-	}
-	assert.equal(said.length, 1, 'a test failing without any mutant is named, once');
-	assert.match(said[0], /f\.ahk: « slow » \(slow\.ahk\) fails without any mutant/);
+	assert.deepEqual([...batches.met], mutants.slice(1), 'every usable test let these live');
 }
 
 /** A mutant judged alone survives only the tests that all judged it. */
@@ -217,7 +215,7 @@ async function checkAlone() {
 	const test = (name, ms = 1) => ({ file: `${name}.ahk`, test: name, ms });
 	const [near, slow, beside] = [test('near'), test('slow', 90000), test('beside')];
 	const verdict = async ({ quick = false, met = false, fails = [], kills = null }) => {
-		const lane = new AhkLane({ quick, suite: '' });
+		const lane = new AhkLane({ quick, suite: '', ...keeper() });
 		const mutant = {
 			file: 'f.ahk',
 			source: 'A := 1',
@@ -278,6 +276,7 @@ async function checkVerdicts() {
 	checkBatches();
 	await checkRounds();
 	await checkBlockedTest();
+	await checkFitness();
 	await checkAlone();
 }
 
