@@ -14,6 +14,7 @@ local M = {}
 local Json = require("core.text.engine.json")
 local Base64 = require("core.lifecycle.engine.compat.base64")
 local Library = require("shortcuts.engine.keep_awake.library")
+local Store = require("tests.lua.shortcuts.keep_awake_memory_store")
 
 local HOST = "shortcuts.engine.keep_awake.library_host"
 local SHIM = "core.logger.engine.shim"
@@ -41,26 +42,13 @@ end
 local function world(shared, separator)
 	local Host, logs, tags = host_module()
 	local w = { files = {}, pushes = {}, reads = {}, logs = logs, tags = tags, Host = Host }
-	w.library = Library.new({
-		os_name = "linux", separator = "/",
-		read_shared = function(relative)
-			local handle = assert(io.open(shared(relative), "rb"))
-			local text = handle:read("*a")
-			handle:close()
-			return assert(Json.decode(text))
-		end,
-		config_dir = function() return "/cfg" end,
-		exists = function(path) return w.files[path] ~= nil end,
-		read = function(path) return w.files[path] end,
-		ensure_dirs = function() return true end,
+	w.library = Library.new(Store.ports(shared, w, {
 		write_atomic = function(path, text)
 			if w.no_document then return false end
 			w.files[path] = text
 			return true
 		end,
-		encode = Json.encode, decode = Json.decode, text = function(key) return key end, log = function() end,
-		unavailable_reason = function() end, problems = function() return {} end, clicks = function() return 0 end,
-	})
+	}))
 	w.ports = {
 		library = w.library, os_name = "linux", separator = separator,
 		push = function(name, payload) w.pushes[#w.pushes + 1] = { name = name, payload = payload } end,
@@ -317,6 +305,9 @@ local function exports(helpers, shared)
 		helpers.assert_true(w.logged():find("error The preset export could not be written.", 1, true) ~= nil, "reported")
 	end)
 
+end
+
+local function imports(helpers, shared)
 	helpers.it("window host: a file that is no exported preset imports nothing", function()
 		local w = world(shared)
 		local before = #w.pushes
@@ -378,6 +369,7 @@ function M.register(helpers, shared)
 	helpers.describe("anti-sleep library window: requests", function() requests(helpers, shared) end)
 	helpers.describe("anti-sleep library window: images", function() images(helpers, shared) end)
 	helpers.describe("anti-sleep library window: preset files", function() exports(helpers, shared) end)
+	helpers.describe("anti-sleep library window: imports", function() imports(helpers, shared) end)
 end
 
 return M
