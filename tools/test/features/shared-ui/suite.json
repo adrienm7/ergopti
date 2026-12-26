@@ -1529,6 +1529,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-raycast.cjs"],
 			"repro": "npm run test:mutation-import-adapters-a-raycast"
+		},
+		{
+			"id": "mutation-import-wizard-choices",
+			"ordinal": 1233,
+			"name": "A choice made for a row of an import preview stays on that row of that source through every redraw and is never handed to another source.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-wizard-choices.cjs"],
+			"repro": "npm run test:mutation-import-wizard-choices"
 		}
 	]
 }
