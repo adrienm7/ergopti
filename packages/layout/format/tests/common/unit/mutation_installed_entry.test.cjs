@@ -54,9 +54,8 @@ function installed(t) {
 		assert.deepEqual(rest, ['utf8']);
 		return PLANTED[path.basename(inside)];
 	});
-	const entry = require.resolve('../../../src/node/index.js');
-	delete require.cache[entry];
-	return require(entry);
+	// The one load of this file: the entry reads its copies as it is required.
+	return require('../../../src/node/index.js');
 }
 
 /** A value without the prototypes of the context that made it. */
