@@ -6562,6 +6562,426 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The attempts are only compared with PID_TERM_ATTEMPT_LIMIT, which is 4, so a first attempt counted as 0 or 1 chooses the same signal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if slot ~= except_slot then cancel_owner_timer(owner, slot) end",
+			"original": "slot ~= except_slot",
+			"replacement": "true",
+			"reason": "The only excepted slot is 'retry', and retry cleanup is never reached while a retry is pending: the cancellation that precedes each call has already cleared retry_pending and dropped that timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.deferred_timers = owner.deferred_timers or {}",
+			"original": "owner.deferred_timers = owner.deferred_timers or {}",
+			"replacement": "do end",
+			"reason": "Only a reattached owner is ever paused, and it is built with a deferred_timers table that nothing sets to nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.timers[slot] == acquisition then",
+			"original": "owner.timers[slot] == acquisition",
+			"replacement": "true",
+			"reason": "Nothing replaces an acquiring record: cancellation only marks it, the work probe keeps it and a second arm of the slot is refused, so the slot still holds it after the arm."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(candidate) == \"table\" and timer_handle_live(candidate) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A live handle is already a table, and the only extra candidate the mutant stores is a dead one that the refusal below removes before anything else runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(candidate) == \"table\" and timer_handle_live(candidate) then",
+			"original": "type(candidate) == \"table\" and timer_handle_live(candidate)",
+			"replacement": "true",
+			"reason": "This branch needs the slot to have lost its acquiring record during the arm, which no caller of the slot can do, so it never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(candidate) == \"table\" and timer_handle_live(candidate) then",
+			"original": "type(candidate) == \"table\" and timer_handle_live(candidate)",
+			"replacement": "false",
+			"reason": "This branch needs the slot to have lost its acquiring record during the arm, which no caller of the slot can do, so it never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(candidate) == \"table\" and timer_handle_live(candidate) then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "This branch needs the slot to have lost its acquiring record during the arm, which no caller of the slot can do, so it never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(candidate) == \"table\" and timer_handle_live(candidate) then",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "This branch needs the slot to have lost its acquiring record during the arm, which no caller of the slot can do, so it never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "retained_slot = candidate",
+			"original": "retained_slot = candidate",
+			"replacement": "do end",
+			"reason": "This branch needs the slot to have lost its acquiring record during the arm, which no caller of the slot can do, so it never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.timers[retained_slot] = candidate",
+			"original": "owner.timers[retained_slot] = candidate",
+			"replacement": "do end",
+			"reason": "This branch needs the slot to have lost its acquiring record during the arm, which no caller of the slot can do, so it never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if ok ~= true or type(candidate) ~= \"table\" or committed ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A raised arm also has no committed flag, and a candidate that is not a table is never live, so both forms refuse the same candidates."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or retained_slot ~= slot or owner.timers[retained_slot] ~= candidate then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The retained slot is always the slot, and the slot holds the candidate exactly when the candidate is live, which the previous operand already tests."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if results[1] ~= true then return \"probe_failed\" end",
+			"original": "results[1] ~= true",
+			"replacement": "false",
+			"reason": "A raised probe carries no exit code, so it falls through to the same probe_failed answer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.cancel(true, \"stale\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The cancellation called here belongs to a closed operation, whose branch never reads the silent flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.attempt_generation ~= attempt_generation then return false end",
+			"original": "owner.attempt_generation ~= attempt_generation",
+			"replacement": "false",
+			"reason": "Success is settled only after the operation is closed, and a closed operation never starts another attempt, so the generation cannot differ."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.attempt_generation ~= attempt_generation then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Success is settled only after the operation is closed, and a closed operation never starts another attempt, so the generation cannot differ."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(do_cancel) == \"function\" then do_cancel(true, \"stale\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The cancellation called here belongs to a closed operation, whose branch never reads the silent flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.partial.log_path = _log_path",
+			"original": "owner.partial.log_path = _log_path",
+			"replacement": "do end",
+			"reason": "The launcher path writes partial.log_path and never reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local retrying = keep_terminal_open == true and reason == \"retry\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The one caller that passes the reason retry is the one that passes keep_terminal_open."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if retrying then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The retry callback ignores what the cancellation returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if reason ~= \"stale\"",
+			"original": "reason ~= \"stale\"\n\t\t\t\t\tand not cancellation_continuation_current(reason)",
+			"replacement": "false",
+			"reason": "Without this exit the next two blocks have no effect for a superseded cancellation and the third releases the owner and returns false the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window then",
+			"original": "download_window",
+			"replacement": "true",
+			"reason": "Only the window's cancel button cancels loudly, and without a presentation there is no button."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if current_results[1] ~= true or current ~= true",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A raised freshness check returns its message as second result, which is not true either."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.pause_epoch ~= resume_pause_epoch or owner.paused == true",
+			"original": "owner.pause_epoch ~= resume_pause_epoch or owner.paused == true\n\t\t\t\tor owner.revoked == true or owner.terminal_sent == true\n\t\t\t\tor download_owner ~= owner",
+			"replacement": "false",
+			"reason": "A timer is armed only for an unpaused, live, current owner, resume is refused during the arm and nothing runs between the arm and this test, so it is never true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.pause_epoch ~= resume_pause_epoch or owner.paused == true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A timer is armed only for an unpaused, live, current owner, resume is refused during the arm and nothing runs between the arm and this test, so it is never true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or owner.revoked == true or owner.terminal_sent == true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A timer is armed only for an unpaused, live, current owner, resume is refused during the arm and nothing runs between the arm and this test, so it is never true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or download_owner ~= owner then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A timer is armed only for an unpaused, live, current owner, resume is refused during the arm and nothing runs between the arm and this test, so it is never true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.paused = true",
+			"original": "owner.paused = true",
+			"replacement": "do end",
+			"reason": "A timer is armed only for an unpaused, live, current owner, resume is refused during the arm and nothing runs between the arm and this test, so it is never true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.paused = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A timer is armed only for an unpaused, live, current owner, resume is refused during the arm and nothing runs between the arm and this test, so it is never true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.pause_epoch ~= resume_pause_epoch or owner.paused == true",
+			"original": "owner.pause_epoch ~= resume_pause_epoch or owner.paused == true\n\t\t\tor owner.revoked == true or owner.terminal_sent == true\n\t\t\tor download_owner ~= owner",
+			"replacement": "false",
+			"reason": "The last arm of the loop, or the check above when nothing was parked, has just established each operand, so it is never true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "and (owner.deferred_timers == nil",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Every parked timer was moved out of the table above, so no parked resume commit remains whichever way the table is tested."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tail_completion_pending ~= true then return true end",
+			"original": "owner.tail_completion_pending ~= true",
+			"replacement": "false",
+			"reason": "Only this drain clears the pending flag and one resume commit exists at a time, so it never starts with nothing pending."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tail_completion_pending ~= true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only this drain clears the pending flag and one resume commit exists at a time, so it never starts with nothing pending."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.tail_completion_pending = true",
+			"original": "owner.tail_completion_pending = true",
+			"replacement": "do end",
+			"reason": "The flag is already true: nothing cleared it on this path."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "active = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The active field of a reattached owner is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "registered = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The registered field is read only by the launcher path, never for a reattached owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.callback_depth = math.max(0, owner.callback_depth - 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every nested callback restores the depth, so it is one here and both decrements clamp to zero."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks.tail ~= task then return false end",
+			"original": "owner.tasks.tail ~= task",
+			"replacement": "false",
+			"reason": "The tail slot only ever holds this task or nothing, and every caller ignores the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.terminal_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what a settled reattachment returns here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if not reattached_business_authorized() then",
+			"original": "not reattached_business_authorized()",
+			"replacement": "false",
+			"reason": "A missing process is found before the window is shown, so the presentation has no session and ignores every completion."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window then pcall(download_window.complete, false, model) end",
+			"original": "download_window",
+			"replacement": "false",
+			"reason": "A missing process is found before the window is shown, so the presentation has no session and ignores every completion."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window then pcall(download_window.complete, false, model) end",
+			"original": "pcall(download_window.complete, false, model)",
+			"replacement": "do end",
+			"reason": "A missing process is found before the window is shown, so the presentation has no session and ignores every completion."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window then pcall(download_window.complete, false, model) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A missing process is found before the window is shown, so the presentation has no session and ignores every completion."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks.tail then signal_tail() end",
+			"original": "owner.tasks.tail",
+			"replacement": "true",
+			"reason": "Signaling an empty tail slot does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if retrying then return false end",
+			"original": "retrying",
+			"replacement": "false",
+			"reason": "The one caller that passes retry first requires a current owner, which a revoked owner is not."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "settle_reattached(false, reason or \"user_cancelled\", silent)",
+			"original": "\"user_cancelled\"",
+			"replacement": "\"\"",
+			"reason": "A revoked owner is only canceled again with a reason: the window callbacks refuse it first and the internal callers name their reason."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner_has_native_work(owner) and owner.timers.cleanup == nil then",
+			"original": "owner_has_native_work(owner) and owner.timers.cleanup == nil",
+			"replacement": "true",
+			"reason": "Every caller cancels from inside an owner callback, so the owner always has work here; scheduling a cleanup that already exists does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner_has_native_work(owner) and owner.timers.cleanup == nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every caller cancels from inside an owner callback, so the owner always has work here; scheduling a cleanup that already exists does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "elseif not owner_has_native_work(owner) then",
+			"original": "not owner_has_native_work(owner)",
+			"replacement": "false",
+			"reason": "Every caller cancels from inside an owner callback, so the owner always has work here; scheduling a cleanup that already exists does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "cleanup_reattached()",
+			"original": "cleanup_reattached()",
+			"replacement": "do end",
+			"reason": "Every caller cancels from inside an owner callback, so the owner always has work here; scheduling a cleanup that already exists does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.cancel = do_cancel_reattached",
+			"original": "owner.cancel = do_cancel_reattached",
+			"replacement": "do end",
+			"reason": "The cancel function of a reattached owner is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.paused == true then",
+			"original": "owner.paused == true",
+			"replacement": "false",
+			"reason": "The freshness check that follows is false for a paused owner and takes the same parked path."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked or owner.terminal_sent then return false end",
+			"original": "owner.revoked or owner.terminal_sent",
+			"replacement": "false",
+			"reason": "The freshness check just above is true only for an owner that is neither revoked nor terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked or owner.terminal_sent then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The freshness check just above is true only for an owner that is neither revoked nor terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked or owner.terminal_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The freshness check just above is true only for an owner that is neither revoked nor terminal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.paused == true then return defer_poll_exit_reattached() end",
+			"original": "owner.paused == true",
+			"replacement": "false",
+			"reason": "A paused owner has already left through the test after the probe, and nothing runs in between."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.retry_pending or owner.terminal_sent then return false end",
+			"original": "owner.retry_pending or owner.terminal_sent",
+			"replacement": "false",
+			"reason": "A pending retry revokes the owner and a terminal one is not current, so the check above has already returned."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.retry_pending or owner.terminal_sent then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A pending retry revokes the owner and a terminal one is not current, so the check above has already returned."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.retry_pending or owner.terminal_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A pending retry revokes the owner and a terminal one is not current, so the check above has already returned."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return do_cancel_reattached(true, \"retry\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The silent flag is only read when a cancellation settles, which a retry does not do."
 		}
 	]
 }
