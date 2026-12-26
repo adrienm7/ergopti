@@ -787,6 +787,18 @@ static `#HotIf` hotkeys (750 today) close it, by registering them from the scrip
 see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
 « ignoring exception ».
 
+### project-ahk-thread-ceiling-drops-com-references
+
+AutoHotkey v2 has no `A_MaxThreads`: assigning it makes an ordinary variable, and the
+driver ran at the default ceiling of 10 threads until 2026-12-26 while its code said 64.
+Past the ceiling a `CallbackCreate` callback without `F` returns 0 and never runs. For
+the `AddRef` of a COM object written in the script, the `Release` that follows then frees
+an object still in use: a property that always exists goes missing, then « Invalid memory
+read/write », anywhere. Seen in the published v1.1.5, whose update stopped when clicked
+during a slow start; that the ceiling caused that one is likely, not proven. Action: raise
+the ceiling with `#MaxThreads` only, and create every callback that counts references, or
+answers without running user code, with `F`.
+
 ### project-webview-must-end-before-the-script-does
 
 A WebView2 controller still being created when the driver exits crashes it.
