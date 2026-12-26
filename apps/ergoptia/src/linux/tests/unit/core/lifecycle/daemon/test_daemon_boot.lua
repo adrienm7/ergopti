@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_boot.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_boot.lua
 
 --- ==============================================================================
 --- MODULE: Starting The Daemon, Or Refusing To

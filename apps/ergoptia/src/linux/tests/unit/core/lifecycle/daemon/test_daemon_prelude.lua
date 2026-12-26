@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_prelude.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_prelude.lua
 
 --- ==============================================================================
 --- MODULE: Before The Daemon's Main Loop Exists

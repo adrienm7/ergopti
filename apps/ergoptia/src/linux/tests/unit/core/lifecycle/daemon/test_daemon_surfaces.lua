@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_surfaces.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_surfaces.lua
 
 --- ==============================================================================
 --- MODULE: What Each Keystroke Feeds Beside The Screen

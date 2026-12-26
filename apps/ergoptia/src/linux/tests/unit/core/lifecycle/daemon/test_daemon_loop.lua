@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_loop.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_loop.lua
 
 --- ==============================================================================
 --- MODULE: The Running Daemon's Loop And Its End

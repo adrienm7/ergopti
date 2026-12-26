@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_services.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_services.lua
 
 --- ==============================================================================
 --- MODULE: The Services The Daemon Starts

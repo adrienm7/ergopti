@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_pause_without_tooltip.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_pause_without_tooltip.lua
 
 --- ==============================================================================
 --- MODULE: Pause Without A Tooltip

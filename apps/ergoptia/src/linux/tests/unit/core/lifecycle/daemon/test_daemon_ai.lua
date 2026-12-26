@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_ai.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_ai.lua
 
 --- ==============================================================================
 --- MODULE: The Ports The Daemon Gives The AI

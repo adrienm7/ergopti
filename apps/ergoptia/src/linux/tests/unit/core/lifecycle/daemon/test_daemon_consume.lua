@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_consume.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_consume.lua
 
 --- ==============================================================================
 --- MODULE: Keys The Running Daemon Keeps From The Application

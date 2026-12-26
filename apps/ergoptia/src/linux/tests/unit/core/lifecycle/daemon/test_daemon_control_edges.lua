@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_control_edges.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_control_edges.lua
 
 --- ==============================================================================
 --- MODULE: Edges Of The Running Daemon's Control Keys

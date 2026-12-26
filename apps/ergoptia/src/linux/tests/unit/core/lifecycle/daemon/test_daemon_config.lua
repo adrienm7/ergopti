@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_config.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_config.lua
 
 --- ==============================================================================
 --- MODULE: What The Daemon Reads And Says As It Starts

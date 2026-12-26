@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_undo.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_undo.lua
 
 --- ==============================================================================
 --- MODULE: Undo And Control Keys In The Running Daemon

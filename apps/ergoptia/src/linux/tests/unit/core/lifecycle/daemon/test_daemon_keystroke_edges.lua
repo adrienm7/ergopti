@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_keystroke_edges.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_keystroke_edges.lua
 
 --- ==============================================================================
 --- MODULE: Edges Of The Running Daemon's Keystroke Path

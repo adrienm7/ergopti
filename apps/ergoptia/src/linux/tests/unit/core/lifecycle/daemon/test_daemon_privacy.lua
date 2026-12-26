@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_privacy.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_privacy.lua
 
 --- ==============================================================================
 --- MODULE: What The Running Daemon Never Reads

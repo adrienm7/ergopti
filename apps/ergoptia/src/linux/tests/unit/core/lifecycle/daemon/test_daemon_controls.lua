@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_controls.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_controls.lua
 
 --- ==============================================================================
 --- MODULE: Editing Keys And Chords In The Running Daemon

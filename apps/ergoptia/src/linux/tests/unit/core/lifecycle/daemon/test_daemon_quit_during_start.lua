@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_quit_during_start.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_quit_during_start.lua
 
 --- ==============================================================================
 --- MODULE: A Termination While The Daemon Starts

@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_tray.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_tray.lua
 
 --- ==============================================================================
 --- MODULE: The Tray Menu The Daemon Builds

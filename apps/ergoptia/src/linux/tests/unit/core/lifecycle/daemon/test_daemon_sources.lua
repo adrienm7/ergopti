@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_sources.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_sources.lua
 
 --- ==============================================================================
 --- MODULE: The Desktop Sources The Daemon Binds

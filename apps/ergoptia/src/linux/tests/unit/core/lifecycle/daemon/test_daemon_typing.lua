@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_typing.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_typing.lua
 
 --- ==============================================================================
 --- MODULE: What Typing Gets From The Running Daemon

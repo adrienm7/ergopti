@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_refusals.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_refusals.lua
 
 --- ==============================================================================
 --- MODULE: Catalogue Folder, Reloads, Quits And Facts Of The Daemon

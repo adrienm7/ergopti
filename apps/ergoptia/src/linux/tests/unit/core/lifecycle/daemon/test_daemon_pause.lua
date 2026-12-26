@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_pause.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_pause.lua
 
 --- ==============================================================================
 --- MODULE: Pausing The Running Daemon

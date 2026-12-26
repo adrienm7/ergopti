@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_menu_rows.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_menu_rows.lua
 
 --- ==============================================================================
 --- MODULE: The Remaining Rows And Services Of The Running Daemon

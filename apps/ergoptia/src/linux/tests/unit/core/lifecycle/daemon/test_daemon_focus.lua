@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_focus.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_focus.lua
 
 --- ==============================================================================
 --- MODULE: Where The Running Daemon Thinks The User Is

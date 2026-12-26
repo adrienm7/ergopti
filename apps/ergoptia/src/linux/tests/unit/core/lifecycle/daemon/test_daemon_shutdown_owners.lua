@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_shutdown_owners.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_shutdown_owners.lua
 
 --- ==============================================================================
 --- MODULE: What A Quit Of The Running Daemon Waits For

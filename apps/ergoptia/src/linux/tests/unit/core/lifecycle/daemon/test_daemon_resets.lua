@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/test_daemon_resets.lua
+--- tests/unit/core/lifecycle/daemon/test_daemon_resets.lua
 
 --- ==============================================================================
 --- MODULE: What Each Interruption Leaves Of The Word
