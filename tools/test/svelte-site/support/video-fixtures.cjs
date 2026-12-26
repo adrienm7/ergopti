@@ -64,7 +64,7 @@ const hotstrings = () => ({
 	youtube: { output: 'YouTube', category: 'c', color: '#aa0000' },
 	'ecq★': { output: 'est-ce que', category: 'm', color: '#e53935' },
 	'(for all)★': { output: '∀', category: 'm', color: '#e53935' },
-	'< = >★': { output: '⇔', category: 'm', color: '#e53935' },
+	'<=>★': { output: '⇔', category: 'm', color: '#e53935' },
 	'pex★': { output: 'par exemple', category: 'm', color: '#e53935' }
 });
 
