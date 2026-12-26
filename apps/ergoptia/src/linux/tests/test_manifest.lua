@@ -457,6 +457,7 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_obsolete_shapes",
 	"tests.unit.settings.test_empty_config_neutral",
 	"tests.unit.keyboard.tap_hold.test_manager_lifecycle",
+	"tests.unit.keyboard.tap_hold.test_manager_publication",
 	"tests.unit.keyboard.tap_hold.test_manager_original_loader_export",
 	"tests.unit.keyboard.layers.test_nav_layer_native",
 	"tests.unit.keyboard.layers.test_nav_layer_repeat_and_pointer",
