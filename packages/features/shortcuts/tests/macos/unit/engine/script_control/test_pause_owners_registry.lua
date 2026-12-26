@@ -107,7 +107,9 @@ helpers.describe("script control: runtime pause owners", function()
 			helpers.assert_eq(desk.count("late.resume"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("script control: owners that cannot join a pause", function()
 	helpers.it("releases an owner that cannot join but restores itself", function()
 		started(function(desk)
 			desk.sc.pause_all()
@@ -178,6 +180,8 @@ helpers.describe("script control: runtime pause owners", function()
 	end)
 end)
 
+local function last(records) return records[#records] end
+
 --- A started driver with an observer of the pause's lifecycle.
 local function observed(scenario)
 	started(function(desk)
@@ -197,8 +201,6 @@ local function observed(scenario)
 end
 
 helpers.describe("script control: the pause observer", function()
-	local function last(records) return records[#records] end
-
 	helpers.it("receives the settled state of a pause, a resume and a stop", function()
 		observed(function(desk, records)
 			desk.sc.pause_all()
@@ -239,7 +241,9 @@ helpers.describe("script control: the pause observer", function()
 			helpers.assert_eq(#records, seen)
 		end)
 	end)
+end)
 
+helpers.describe("script control: binding the pause observer", function()
 	helpers.it("can ask for the current state at binding, and names a bad request", function()
 		started(function(desk)
 			local records = {}

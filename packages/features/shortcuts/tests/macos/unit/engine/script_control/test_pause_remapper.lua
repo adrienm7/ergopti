@@ -100,7 +100,9 @@ helpers.describe("script control: a pause the remapper commits", function()
 			helpers.assert_eq(#desk.notifications, 1)
 		end)
 	end)
+end)
 
+helpers.describe("script control: a remapper that refuses or is off", function()
 	helpers.it("names a remapper that raises, rejects or has no transition", function()
 		local cases = {
 			{ setup = function(desk) desk.fail["remapper.pause"] = "throw" end, reason = "remapper pause exploded." },
@@ -166,7 +168,9 @@ helpers.describe("script control: a pause the remapper commits", function()
 			helpers.assert_true(desk.fence ~= nil)
 		end)
 	end)
+end)
 
+helpers.describe("script control: a transition that cannot be asked", function()
 	helpers.it("refuses a request it cannot schedule", function()
 		for _, mode in ipairs({ "nil", "throw" }) do
 			started(function(desk)
@@ -286,7 +290,9 @@ helpers.describe("script control: requests made while one is settling", function
 			helpers.assert_eq(desk.count("remapper.pause"), 0)
 		end)
 	end)
+end)
 
+helpers.describe("script control: synthetic input before a pause", function()
 	helpers.it("pauses once the drain completes", function()
 		started(function(desk)
 			desk.defer_idle = true

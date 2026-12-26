@@ -77,7 +77,9 @@ helpers.describe("script control: start", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("script control: a start that cannot own both", function()
 	helpers.it("names why a tap did not start and releases it", function()
 		local cases = {
 			{ fail = { ["tap.no_start"] = "true" }, line = "eventtap has no start method." },
@@ -231,7 +233,9 @@ helpers.describe("script control: stop", function()
 			helpers.assert_true(desk.logged("error", "stop=false; native enabled=true."))
 		end)
 	end)
+end)
 
+helpers.describe("script control: stop during a pause", function()
 	helpers.it("keeps a request queued behind a pause it cannot interrupt", function()
 		with(function(desk)
 			desk.start()

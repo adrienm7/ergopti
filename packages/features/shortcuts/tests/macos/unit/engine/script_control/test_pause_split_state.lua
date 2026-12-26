@@ -114,7 +114,11 @@ helpers.describe("script control: the remapper is sent back after a local failur
 				end)
 			end
 		end)
+	end
+end)
 
+helpers.describe("script control: answers while the remapper goes back", function()
+	for _, direction in ipairs(DIRECTIONS) do
 		helpers.it("takes the answer given before rejecting the return of a " .. direction.name, function()
 			started(function(desk)
 				if direction.name == "resume" then
@@ -166,7 +170,9 @@ helpers.describe("script control: the remapper is sent back after a local failur
 			end)
 		end)
 	end
+end)
 
+helpers.describe("script control: owed re-pauses", function()
 	helpers.it("settles a queued pause by restoring the surfaces a failed resume left open", function()
 		started(function(desk)
 			desk.pause()

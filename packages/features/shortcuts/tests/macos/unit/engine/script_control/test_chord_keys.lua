@@ -68,7 +68,9 @@ helpers.describe("script control: sentinel chords", function()
 			helpers.assert_eq(desk.shortcut_log[1][2], "Unknown")
 		end)
 	end)
+end)
 
+helpers.describe("script control: sentinels the tap refuses or delays", function()
 	helpers.it("takes a sentinel only with the remapper's tag or a held right AltGr", function()
 		started(function(desk)
 			assign(desk)
@@ -186,7 +188,9 @@ helpers.describe("script control: the right Option chord", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("script control: the right Option sequence", function()
 	helpers.it("treats a key typed first, a release or a lost reading as text", function()
 		started(function(desk)
 			local code = Desk.PHYSICAL.script_altgr_backspace

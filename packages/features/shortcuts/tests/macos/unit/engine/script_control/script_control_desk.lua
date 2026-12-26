@@ -11,6 +11,8 @@
 
 local helpers = require("tests.helpers")
 
+local Ports = require("tests.unit.shortcuts.engine.script_control.script_control_desk_ports")
+
 local M = {}
 
 M.MODULE = "shortcuts.engine.script_control"
@@ -61,270 +63,8 @@ M.LEFT_OPTION = 0x20
 M.KEY_DOWN = 10
 M.FLAGS_CHANGED = 12
 
---- Records one call and applies the failure a scenario asked for this name.
---- A failure is "false", "nil" or "throw"; a hook runs before it.
---- @param desk table
---- @param name string
---- @return function operation
-local function operation(desk, name)
-	return function(...)
-		desk.calls[#desk.calls + 1] = name
-		desk.args[name] = table.pack(...)
-		if desk.hooks[name] then desk.hooks[name](...) end
-		local failure = desk.fail[name]
-		if failure == "throw" then error(name .. " exploded", 0) end
-		if failure == "false" then return false, name .. " refused" end
-		if failure == "nil" then return nil end
-		return true
-	end
-end
-
-local function recording_logger(desk)
-	local logger = helpers.make_logger_stub()
-	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error" }) do
-		logger[level] = function(_, format, ...)
-			desk.logs[#desk.logs + 1] = { level = level, text = string.format(format, ...) }
-		end
-	end
-	logger.callback = function(_, label, fn, ...)
-		local results = table.pack(xpcall(fn, debug.traceback, ...))
-		if not results[1] then
-			desk.logs[#desk.logs + 1] = { level = "callback", text = label .. ": " .. tostring(results[2]) }
-		end
-		return table.unpack(results, 1, results.n)
-	end
-	return logger
-end
-
---- The default pausable surfaces. A scenario edits them before start().
-local function surfaces(desk)
-	local function op(name) return operation(desk, name) end
-	local function reader(name)
-		return function()
-			local failure = desk.fail[name]
-			if failure == "throw" then error(name .. " exploded", 0) end
-			if failure == "nil" then return nil end
-			return desk.state[name]
-		end
-	end
-	desk.state = {
-		["shortcuts.is_bindings_started"] = true,
-		["shortcuts.has_bindings_pause_debt"] = false,
-		["gestures.is_enabled"] = true,
-		["wpm_menubar.is_running"] = true,
-		["wpm_widget.is_running"] = true,
-	}
-	desk.keymap = {
-		pause_processing = op("keymap.pause"),
-		resume_processing = op("keymap.resume"),
-		reset_predictions = op("keymap.reset"),
-		reset_predictions_for_pause = op("keymap.reset_for_pause"),
-	}
-	desk.shortcuts = {
-		is_bindings_started = reader("shortcuts.is_bindings_started"),
-		has_bindings_pause_debt = reader("shortcuts.has_bindings_pause_debt"),
-		pause_bindings = op("shortcuts.pause_bindings"),
-		resume_bindings = op("shortcuts.resume_bindings"),
-		resume_bindings_after_pause = op("shortcuts.resume_after_pause"),
-		release_bindings_pause_claim = op("shortcuts.release_claim"),
-		pause_layer_wheel = op("shortcuts.pause_wheel"),
-		resume_layer_wheel = op("shortcuts.resume_wheel"),
-		stop = op("shortcuts.stop"),
-		start = op("shortcuts.start"),
-	}
-	desk.gestures = {
-		is_enabled = reader("gestures.is_enabled"),
-		suspend = op("gestures.suspend"),
-		resume = op("gestures.resume"),
-		disable_all = op("gestures.disable_all"),
-		enable_all = op("gestures.enable_all"),
-	}
-	desk.modules = {
-		["ai.engine.api.mlx"] = {
-			pause_warmup = op("mlx.pause"), stop_warmup = op("mlx.stop"), resume_warmup = op("mlx.resume"),
-		},
-		["ai.engine.local_servers.warmup_controller"] = {
-			pause_warmup = op("warmup.pause"), stop = op("warmup.stop"),
-			resume_warmup = op("warmup.resume"), schedule_warmup_with_retry = op("warmup.schedule"),
-		},
-		["ai.engine.api.ollama"] = {
-			pause_warmup = op("ollama.pause"), stop_warmup = op("ollama.stop"), resume_warmup = op("ollama.resume"),
-		},
-		["ai.engine.api.remote"] = {
-			pause_warmup = op("remote.pause"), stop_warmup = op("remote.stop"), resume_warmup = op("remote.resume"),
-			pause_local_discovery = op("discovery.pause"), resume_local_discovery = op("discovery.resume"),
-		},
-		["metrics.ui.wpm.menubar"] = {
-			is_running = reader("wpm_menubar.is_running"), stop = op("menubar.stop"),
-			start = op("menubar.start"), resume_after_pause = op("menubar.resume"),
-		},
-		["metrics.ui.wpm.widget"] = {
-			is_running = reader("wpm_widget.is_running"), stop = op("widget.stop"),
-			start = op("widget.start"), resume_after_pause = op("widget.resume"),
-		},
-		["keyboard.engine.runtime.onboarding"] = { stop = op("onboarding.stop") },
-		["keyboard.engine.runtime.watchers"] = { end_capsword_for_pause = op("capsword.end") },
-		["metrics.engine"] = {
-			close_app_interval_for_pause = op("keystats.close"),
-			resync_context = op("keystats.resync"),
-			log_shortcut = function(label, app) desk.shortcut_log[#desk.shortcut_log + 1] = { label, app } end,
-		},
-		["core.ui.ui.tooltip"] = { hide_forced = op("tooltip.hide") },
-	}
-end
-
---- The native remapper double: it keeps every callback for the scenario to fire.
-local function remapper(desk)
-	local function request(name)
-		return function(callback)
-			desk.calls[#desk.calls + 1] = "remapper." .. name
-			local mode = desk.fail["remapper." .. name]
-			if mode == "throw" then error("remapper " .. name .. " exploded", 0) end
-			desk.native[#desk.native + 1] = { name = name, done = callback }
-			if desk.sync_callback then callback(desk.sync_callback.ok, desk.sync_callback.reason) end
-			if mode == "false" then return false end
-			return true
-		end
-	end
-	return {
-		get_enabled = function()
-			if desk.fail["remapper.get_enabled"] == "throw" then error("enabled state exploded", 0) end
-			return desk.enabled
-		end,
-		pause = request("pause"),
-		resume = request("resume"),
-		regenerate = function(callback)
-			if desk.fail["remapper.regenerate"] == "throw" then error("regenerate exploded", 0) end
-			desk.regenerations[#desk.regenerations + 1] = callback
-			return true
-		end,
-	}
-end
-
-local function input_double(desk)
-	return {
-		when_idle = function(callback)
-			if desk.fail["input.when_idle"] == "throw" then error("drain exploded", 0) end
-			if desk.defer_idle then desk.idle[#desk.idle + 1] = callback else callback() end
-			return desk.fail["input.when_idle"] ~= "false"
-		end,
-		acquire_admission_fence = function(owner)
-			desk.fence_owners[#desk.fence_owners + 1] = owner
-			if desk.fail["input.acquire"] == "throw" then error("acquire exploded", 0) end
-			if desk.fail["input.acquire"] == "nil" or desk.fence then return nil end
-			desk.fence = { serial = #desk.fence_owners }
-			return desk.fence
-		end,
-		release_admission_fence = function(token)
-			desk.releases = desk.releases + 1
-			if desk.fail["input.release"] == "throw" then error("release exploded", 0) end
-			if desk.fail["input.release"] == "false" or token ~= desk.fence then return false end
-			desk.fence = nil
-			return true
-		end,
-		defer_after_callback = function(label, callback)
-			desk.deferred[#desk.deferred + 1] = { label = label, run = callback }
-			return true
-		end,
-	}
-end
-
-local function scheduler_double(desk)
-	return {
-		every = function(seconds, callback)
-			if desk.fail["timer.every"] == "throw" then error("every exploded", 0) end
-			local handle = { seconds = seconds, callback = callback }
-			desk.watchdogs[#desk.watchdogs + 1] = handle
-			return handle, desk.fail["timer.every"] ~= "false"
-		end,
-		after = function(seconds, callback)
-			if desk.fail["timer.after"] == "throw" then error("after exploded", 0) end
-			local handle = { seconds = seconds, callback = callback }
-			desk.later[#desk.later + 1] = handle
-			return handle, desk.fail["timer.after"] ~= "false"
-		end,
-		cancel = function(handle)
-			if desk.fail["timer.cancel"] == "throw" then error("cancel exploded", 0) end
-			if desk.fail["timer.cancel"] == "false" then return false end
-			handle.cancelled = true
-			return true
-		end,
-	}
-end
-
-local function tap_double(desk)
-	return {
-		new = function(types, callback)
-			if desk.fail["tap.new"] == "throw" then error("tap constructor exploded", 0) end
-			if desk.fail["tap.new"] == "nil" then return nil end
-			local tap = { types = types, fn = callback, enabled = false, starts = 0, stops = 0 }
-			if desk.fail["tap.no_start"] ~= "true" then
-				function tap.start()
-					tap.starts = tap.starts + 1
-					if desk.fail["tap.start"] == "throw" then error("start exploded", 0) end
-					if desk.fail["tap.start"] == "false" then return false end
-					if desk.fail["tap.start"] ~= "disabled" then tap.enabled = true end
-					return tap
-				end
-			end
-			if desk.fail["tap.no_query"] ~= "true" then
-				function tap.isEnabled()
-					if desk.fail["tap.query"] == "throw" then error("query exploded", 0) end
-					return tap.enabled
-				end
-			end
-			if desk.fail["tap.no_stop"] ~= "true" then
-				function tap.stop()
-					tap.stops = tap.stops + 1
-					if desk.fail["tap.stop"] == "throw" then error("stop exploded", 0) end
-					if desk.fail["tap.stop"] == "false" then return false end
-					tap.enabled = false
-					return tap
-				end
-			end
-			desk.tap = tap
-			desk.taps[#desk.taps + 1] = tap
-			return tap
-		end,
-		on_change = function(name, listener)
-			desk.gate_listener, desk.gate_name = listener, name
-		end,
-	}
-end
-
-local function new_desk()
-	local desk = {
-		calls = {}, args = {}, logs = {}, fail = {}, hooks = {}, native = {}, regenerations = {},
-		notifications = {}, shortcut_log = {}, fence_owners = {}, releases = 0, idle = {},
-		deferred = {}, watchdogs = {}, later = {}, taps = {}, executed = {}, published = {},
-		enabled = true,
-	}
-	surfaces(desk)
-	desk.karabiner = remapper(desk)
-
-	--- How many times one operation ran.
-	function desk.count(name)
-		local n = 0
-		for _, call in ipairs(desk.calls) do if call == name then n = n + 1 end end
-		return n
-	end
-	--- Forgets the calls seen so far.
-	function desk.clear() for i = #desk.calls, 1, -1 do desk.calls[i] = nil end end
-	--- Whether a record of this level contains the text.
-	function desk.logged(level, needle)
-		for _, record in ipairs(desk.logs) do
-			if record.level == level and record.text:find(needle, 1, true) then return true end
-		end
-		return false
-	end
-	--- Forgets the records seen so far.
-	function desk.forget_logs() for i = #desk.logs, 1, -1 do desk.logs[i] = nil end end
-	--- Titles of the notifications shown, "title/kind" each.
-	function desk.shown()
-		local out = {}
-		for _, item in ipairs(desk.notifications) do out[#out + 1] = item.title .. "/" .. item.kind end
-		return table.concat(out, ",")
-	end
+--- The actions a scenario drives the module with.
+local function add_drivers(desk)
 	--- Runs the zero-delay native transition timers.
 	function desk.turn()
 		for _, timer in ipairs(hs.timer.__timers) do
@@ -390,6 +130,42 @@ local function new_desk()
 		desk.turn()
 		desk.answer(true, "resumed")
 	end
+end
+
+local function new_desk()
+	local desk = {
+		calls = {}, args = {}, logs = {}, fail = {}, hooks = {}, native = {}, regenerations = {},
+		notifications = {}, shortcut_log = {}, fence_owners = {}, releases = 0, idle = {},
+		deferred = {}, watchdogs = {}, later = {}, taps = {}, executed = {}, published = {},
+		enabled = true,
+	}
+	Ports.surfaces(desk)
+	desk.karabiner = Ports.remapper(desk)
+
+	--- How many times one operation ran.
+	function desk.count(name)
+		local n = 0
+		for _, call in ipairs(desk.calls) do if call == name then n = n + 1 end end
+		return n
+	end
+	--- Forgets the calls seen so far.
+	function desk.clear() for i = #desk.calls, 1, -1 do desk.calls[i] = nil end end
+	--- Whether a record of this level contains the text.
+	function desk.logged(level, needle)
+		for _, record in ipairs(desk.logs) do
+			if record.level == level and record.text:find(needle, 1, true) then return true end
+		end
+		return false
+	end
+	--- Forgets the records seen so far.
+	function desk.forget_logs() for i = #desk.logs, 1, -1 do desk.logs[i] = nil end end
+	--- Titles of the notifications shown, "title/kind" each.
+	function desk.shown()
+		local out = {}
+		for _, item in ipairs(desk.notifications) do out[#out + 1] = item.title .. "/" .. item.kind end
+		return table.concat(out, ",")
+	end
+	add_drivers(desk)
 	return desk
 end
 
@@ -425,14 +201,14 @@ function M.run(scenario, prepare)
 		desk.right_altgr = false
 		if prepare then prepare(desk) end
 		local preload = {}
-		package.loaded["core.logger.engine.logger"] = recording_logger(desk)
+		package.loaded["core.logger.engine.logger"] = Ports.recording_logger(desk)
 		package.loaded["core.ui.engine.notifications"] = {
 			notify = function(title, _, kind)
 				desk.notifications[#desk.notifications + 1] = { title = title, kind = kind }
 			end,
 		}
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
-		package.loaded["core.events.timer_scheduler"] = scheduler_double(desk)
+		package.loaded["core.events.timer_scheduler"] = Ports.scheduler_double(desk)
 		package.loaded["platform.input.keycodes"] = {
 			F13_KARABINER_RETURN = 0x6A,
 			F14_KARABINER_BACKSPACE = 0x6B,
@@ -444,7 +220,7 @@ function M.run(scenario, prepare)
 			is_right_altgr_held = function() return desk.right_altgr end,
 			describe_held_modifiers = function() return "held-modifiers" end,
 		}
-		package.loaded["platform.input.synthetic_input"] = input_double(desk)
+		package.loaded["platform.input.synthetic_input"] = Ports.input_double(desk)
 		package.loaded["diagnostics.adapters.event_provenance"] = {
 			STATUS_UNREADABLE = "unreadable",
 			classify_with_fence = function() return table.unpack(desk.provenance, 1, 3) end,
@@ -459,7 +235,7 @@ function M.run(scenario, prepare)
 				return desk.fail.execute ~= "false"
 			end,
 		}
-		package.loaded["keyboard.adapters.event_tap_gate"] = tap_double(desk)
+		package.loaded["keyboard.adapters.event_tap_gate"] = Ports.tap_double(desk)
 		for name, value in pairs(desk.modules) do package.loaded[name] = value end
 		for name, raiser in pairs(desk.unloadable or {}) do
 			preload[name] = package.preload[name]

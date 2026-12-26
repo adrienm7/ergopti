@@ -128,7 +128,9 @@ helpers.describe("script control: what a pause stops and a resume restores", fun
 			end)
 		end
 	end)
+end)
 
+helpers.describe("script control: rollbacks that refuse", function()
 	helpers.it("reports every inverse that refuses while rolling a pause back", function()
 		started(function(desk)
 			desk.fail["gestures.suspend"] = "false"
@@ -174,7 +176,9 @@ helpers.describe("script control: what a pause stops and a resume restores", fun
 			helpers.assert_eq(desk.sc.is_pause_transition_pending(), false)
 		end)
 	end)
+end)
 
+helpers.describe("script control: the debt a rollback leaves", function()
 	helpers.it("keeps the debt of an owner a retried pause never reached", function()
 		started(function(desk)
 			desk.fail["gestures.suspend"] = "false"
@@ -273,7 +277,9 @@ helpers.describe("script control: the surfaces a pause chooses", function()
 			helpers.assert_eq(desk.count("widget.resume"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("script control: gestures and shortcut layers", function()
 	helpers.it("disables then enables gestures that cannot be suspended, only if they were on", function()
 		for _, enabled in ipairs({ true, false }) do
 			started(function(desk)
@@ -327,7 +333,9 @@ helpers.describe("script control: the surfaces a pause chooses", function()
 			helpers.assert_true(desk.logged("error", "shortcuts.release_bindings_pause_claim returned false"))
 		end)
 	end)
+end)
 
+helpers.describe("script control: a shortcut layer without a pause claim", function()
 	helpers.it("stops and restarts a shortcut layer that has no pause claim", function()
 		started(function(desk)
 			desk.shortcuts.pause_bindings = nil
@@ -356,7 +364,9 @@ helpers.describe("script control: the surfaces a pause chooses", function()
 			helpers.assert_eq(desk.count("shortcuts.stop"), 0, "a layer that is off stays untouched")
 		end)
 	end)
+end)
 
+helpers.describe("script control: debts and unreadable states", function()
 	helpers.it("settles the native debt of an off layer without restarting it", function()
 		for _, without_claim in ipairs({ false, true }) do
 			started(function(desk)
