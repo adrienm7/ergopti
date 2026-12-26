@@ -250,6 +250,31 @@ local function add_batch_ports(input, world, finish)
 	end
 end
 
+--- The ports that send keys straight to the application.
+local function add_emission_ports(input, world)
+	function input.emit_guarded_key_stroke(mods, key, tx)
+		local handled, value = script(world, "paste", tx)
+		if handled then return value end
+		tx.stroke = table.concat(mods, "+") .. "+" .. key
+		world.pasted[#world.pasted + 1] = { stroke = tx.stroke,
+			text = world.clipboard[PLAIN_UTI], data = copy(world.clipboard) }
+		return true
+	end
+	function input.emit_key_stroke(mods, key, delay)
+		local handled, value = script(world, "stroke", mods, key)
+		if handled then return value end
+		world.typed[#world.typed + 1] = table.concat(mods, "+") .. "+" .. key
+		world.stroke_delays[#world.stroke_delays + 1] = delay
+		return true
+	end
+	function input.emit_key_strokes(text)
+		local handled, value = script(world, "strokes")
+		if handled then return value end
+		world.typed[#world.typed + 1] = text
+		return true
+	end
+end
+
 local function synthetic_port(world)
 	local input = {}
 	local function finish(tx, status)
@@ -289,27 +314,7 @@ local function synthetic_port(world)
 		finish(tx, "cancelled")
 		return true
 	end
-	function input.emit_guarded_key_stroke(mods, key, tx)
-		local handled, value = script(world, "paste", tx)
-		if handled then return value end
-		tx.stroke = table.concat(mods, "+") .. "+" .. key
-		world.pasted[#world.pasted + 1] = { stroke = tx.stroke,
-			text = world.clipboard[PLAIN_UTI], data = copy(world.clipboard) }
-		return true
-	end
-	function input.emit_key_stroke(mods, key, delay)
-		local handled, value = script(world, "stroke", mods, key)
-		if handled then return value end
-		world.typed[#world.typed + 1] = table.concat(mods, "+") .. "+" .. key
-		world.stroke_delays[#world.stroke_delays + 1] = delay
-		return true
-	end
-	function input.emit_key_strokes(text)
-		local handled, value = script(world, "strokes")
-		if handled then return value end
-		world.typed[#world.typed + 1] = text
-		return true
-	end
+	add_emission_ports(input, world)
 	function input.defer_after_callback(label, callback)
 		local handled, value = script(world, "defer", callback)
 		if handled then return value end
