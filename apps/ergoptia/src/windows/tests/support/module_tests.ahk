@@ -981,6 +981,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/altgr/test_lctrl_not_typed.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_owner_matrix.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_probe_real_layouts.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_script_chord_dispatch.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_altgr_role_edges.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_engine.ahk"] := true
@@ -2644,6 +2645,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_lctrl_not_typed.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_owner_matrix.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_probe_real_layouts.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_script_chord_dispatch.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_takes_its_lctrl.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_altgr_role_edges.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine.ahk
