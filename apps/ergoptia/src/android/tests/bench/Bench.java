@@ -348,6 +348,7 @@ public class Bench {
 		print();
 		followsTheApplication();
 		preparesAgain();
+		showsWithoutWaiting();
 	}
 
 	/** The bar answers the text of the application, even when the application changed it by itself. */
@@ -382,6 +383,31 @@ public class Bench {
 			words();
 			if (f.length() != whole) throw new AssertionError("« " + wrong + " » stayed: " + f.length() + " bytes");
 		}
+	}
+
+	/** The keyboard shows while the learned words are still being read, and offers them once they are. */
+	private void showsWithoutWaiting() throws Exception {
+		create();
+		words();
+		final java.util.concurrent.CountDownLatch read = new java.util.concurrent.CountDownLatch(1);
+		java.lang.reflect.Field f = Clavier.class.getDeclaredField("learnedWords");
+		f.setAccessible(true);
+		final Learned known = new Learned(service);
+		for (int i = 0; i < 3; i++) known.typed("un zorblax");
+		java.util.concurrent.FutureTask<Learned> slow = new java.util.concurrent.FutureTask<Learned>(() -> {
+			read.await();
+			return known;
+		});
+		f.set(service, slow);
+		new Thread(slow).start();
+		service.text.text.append("zorb");
+		show(" (new view)"); // Would never end if it waited.
+		view = (KeyboardView) frame.getChildAt(1);
+		if (labels().contains("zorblax")) throw new AssertionError("offered before it was read");
+		read.countDown();
+		slow.get();
+		Shadows.shadowOf(Looper.getMainLooper()).idleFor(1, java.util.concurrent.TimeUnit.SECONDS);
+		if (!labels().contains("zorblax")) throw new AssertionError("never offered: " + labels());
 	}
 
 	private String labels() {

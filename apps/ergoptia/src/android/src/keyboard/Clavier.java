@@ -3,6 +3,8 @@ package keyboard;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.inputmethodservice.InputMethodService;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.Gravity;
@@ -86,6 +88,7 @@ public class Clavier
 
 	@Override
 	public void onDestroy() {
+		hand.removeCallbacks(again);
 		captures.stop();
 		clips.stop();
 		dictee.stop();
@@ -146,6 +149,40 @@ public class Clavier
 	private Learned learned() {
 		return Store.waited(learnedWords);
 	}
+
+	/** Whether the keyboard is being shown, which never waits for what another thread still reads. */
+	private boolean showing;
+	/** How long until the bar looks again for what was not read yet, about two frames. */
+	private static final int AGAIN_MS = 30;
+	/** Not that of the view, which keeps its work until it is on the screen. */
+	private final Handler hand = new Handler(Looper.getMainLooper());
+	private final Runnable again = new Runnable() {
+		public void run() {
+			if (!isInputViewShown() || seen != null) return;
+			showing = true;
+			try {
+				tips();
+			} finally {
+				showing = false;
+			}
+			view.invalidate();
+		}
+	};
+
+	/** Whether the bar may use what is read here: a key waits for it, the first display comes back to it. */
+	private boolean usable(Future<?> reading) {
+		if (!showing || reading.isDone()) return true;
+		late = true;
+		return false;
+	}
+
+	/** Whether the user has not sent this word away; no word is offered before that is known. */
+	private boolean allowed(String word) {
+		return usable(learnedWords) && learned().offers(word);
+	}
+
+	/** Whether the bar was made without something that was still being read. */
+	private boolean late;
 
 	private void refresh() {
 		load();
@@ -244,7 +281,12 @@ public class Clavier
 		view.byHand = false;
 		view.pad(Pad.of(a.inputType));
 		numbers = Pad.of(a.inputType) != null;
-		refresh();
+		showing = true;
+		try {
+			refresh();
+		} finally {
+			showing = false;
+		}
 		fond.live(true);
 		captures.start();
 		if (micro > 0 && checkSelfPermission(Dictee.PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -782,7 +824,13 @@ public class Clavier
 	/** The bar: what the voice says, a fresh screenshot or copied text, the hotstrings, then the words. */
 	private void tips() {
 		seen = null;
+		late = false;
+		hand.removeCallbacks(again);
 		offer();
+		if (late) {
+			seen = null;
+			hand.postDelayed(again, AGAIN_MS);
+		}
 		// The next key asks again: the application may have changed its text meanwhile.
 		read = null;
 	}
@@ -790,7 +838,7 @@ public class Clavier
 	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
-		view.ready(!secret && typing == null && hot().match(before(), Hotstrings.MAGIC) != null);
+		view.ready(!secret && typing == null && usable(hotstrings) && hot().match(before(), Hotstrings.MAGIC) != null);
 		if (selected.making()) {
 			selected.ask(l);
 			return;
@@ -862,7 +910,7 @@ public class Clavier
 		int start = l.size();
 		// What the star writes now comes first; a hotstring with letters left to type waits behind the likeliest words.
 		List<Tip> later = new ArrayList<Tip>();
-		if (w.length() >= Hotstrings.SHORTEST) for (Hotstrings.Entry e : hot().suggest(w, most)) {
+		if (w.length() >= Hotstrings.SHORTEST && usable(hotstrings)) for (Hotstrings.Entry e : hot().suggest(w, most)) {
 			final String text = Hotstrings.cased(e, w);
 			Tip t = new Tip(Hotstrings.shown(e, w), text, null) {
 				public void run() {
@@ -873,7 +921,7 @@ public class Clavier
 			if (t.starred()) l.add(t);
 			else later.add(t);
 		}
-		for (final String s : learned().suggest(Learned.last(w), most))
+		if (!w.isEmpty() && usable(learnedWords)) for (final String s : learned().suggest(Learned.last(w), most))
 			if (!words.lacksAccents(s)) l.add(
 				new Word(s) {
 					public void run() {
@@ -881,7 +929,7 @@ public class Clavier
 					}
 				}
 			);
-		if (w.isEmpty() && !before().isEmpty()) for (final String s : learned().next(before(), most))
+		if (w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(before(), most))
 			l.add(
 				new Word(s) {
 					public void run() {
@@ -897,7 +945,7 @@ public class Clavier
 			final int typed = words.word(b).length();
 			int left = fills ? Math.max(most, FULL - l.size()) : most;
 			for (final String s : words.suggest(b, fills ? FULL : most + SPARE))
-				if (learned().offers(s) && !offered(l, s) && left-- > 0) l.add(
+				if (allowed(s) && !offered(l, s) && left-- > 0) l.add(
 					new Word(s) {
 						public void run() {
 							take(typed, s);
@@ -985,7 +1033,7 @@ public class Clavier
 			}
 		);
 		for (final String x : words.alternatives(b + a.substring(0, n), 2 * most))
-			if (!x.equals(typed) && learned().offers(x)) l.add(
+			if (!x.equals(typed) && allowed(x)) l.add(
 				new Word(x) {
 					public void run() {
 						instead(head.length(), right, x);
@@ -1164,7 +1212,7 @@ public class Clavier
 	private void corrections(List<Tip> l) {
 		String how = corrects(),
 			b = before();
-		if (how.equals(CORRECTS[2])) return;
+		if (how.equals(CORRECTS[2]) || !usable(learnedWords)) return;
 		final String w = doubtful(b),
 			good = w.isEmpty() ? null : mended(b);
 		if (good == null) return;
