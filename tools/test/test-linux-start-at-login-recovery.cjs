@@ -168,8 +168,6 @@ const REFUSING = (program, pattern) =>
 
 /** A step that fails after the change began. */
 function failures() {
-	const temporaries = (at) =>
-		fs.readdirSync(path.dirname(at.desktop)).filter((name) => /desktop\./.test(name));
 	const enabled = () => {
 		const at = installation();
 		assert.equal(at.run('enable').status, 0);
@@ -217,6 +215,12 @@ function failures() {
 		assert.match(run.stderr, /code=invalid-source role=desktop/);
 		assert.equal(at.entry(), before);
 	});
+}
+
+/** A write that fails while an entry is rewritten. */
+function failedWrites() {
+	const temporaries = (at) =>
+		fs.readdirSync(path.dirname(at.desktop)).filter((name) => /desktop\./.test(name));
 	// The loop that rewrites an entry runs with errexit off: each write must
 	// report its own failure, or a truncated entry is published.
 	for (const [written, pattern] of [
@@ -302,6 +306,7 @@ try {
 	writing();
 	authority();
 	failures();
+	failedWrites();
 	migration();
 } finally {
 	finish();
