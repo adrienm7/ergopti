@@ -15,7 +15,7 @@
 
 class FakeWindows {
 	static Fail := "", Values := Map(), Handles := Map(), Counts := Map(), Next := 100
-	static Trace := "", Faults := "", Logs := "", Draws := [], CopiedIv := false, Sealed := Buffer(16, 7), Asked := 0
+	static Trace := "", Faults := "", Logs := "", Draws := [], CopiedIv := false, Sealed := Buffer(16, 7), Asked := 0, Copied := 0
 	; The values Windows reserves, by their place: they must be 0.
 	static Reserved := Map("BCryptOpenAlgorithmProvider", [3], "BCryptGetProperty", [6], "BCryptSetProperty", [5],
 		"BCryptCreateHash", [5, 6, 7], "BCryptHashData", [4], "BCryptFinishHash", [4], "BCryptDeriveKeyPBKDF2", [9],
@@ -123,7 +123,7 @@ class FakeWindows {
 					this.Fault("an empty key")
 				if Items[4] == 0
 					this.Fault("no input address")
-			case "RtlMoveMemory": this.CopiedIv := true
+			case "RtlMoveMemory": this.CopiedIv := true, this.Copied := Items[3]
 			case "CryptProtectData", "CryptUnprotectData":
 				this.Seal(Items)
 				return 1
@@ -226,4 +226,9 @@ FW_With("wipe nothing", () => FW_Traced(() => CryptoWipe(FW_None)))
 FW_With("wipe", () => FW_Traced(() => CryptoWipe(Buffer(1))))
 FW_With("base64 of nothing", () => FW_Traced(() => CryptoBase64Encode(FW_None)))
 FW_With("bytes of no base64", () => FW_Traced(() => CryptoBase64Decode("?")))
+FW_With("bytes of an empty base64", () => FW_Traced(() => CryptoBase64Decode("")))
+FW_With("bytes of a base64", () => FW_Traced(() => CryptoBase64Decode("QQ==")), "required", 1)
+FakeWindows.Reset("CryptStringToBinaryW2", "required", 1)
+FW_Tell("bytes Windows refuses to write", () => FW_Traced(() => CryptoBase64Decode("QQ==")))
+FW_With("signature check of its point only", () => (CryptoEcdsaP256Verify(Buffer(91), 27, 32, "text", Buffer(64)), FakeWindows.Copied))
 ExitApp(0)

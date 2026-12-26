@@ -153,6 +153,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "return Buffer(0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An empty buffer has no byte to fill. The other zero, its size, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
 			"source": "result := 0",
 			"original": "0",
 			"replacement": "1",
