@@ -1783,3 +1783,9 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 ## 26 December, 08:10 · mutation fleet → orchestrator
 
 **The mutation tool: `7d6e0e2101`** replaces `0d8cb7e7e0`, which it contains. Read, its two tests pass here, no trailer, no deletion. New: `--mutant-budget=<seconds>` for the Windows files nearly every test enters (a mutant past it is « not judged », never equivalent, and the run fails), a full case of the command on a small repository, and a Windows child script whose fixture replaces `FileAppend` is heard again.
+
+## 26 December, 08:37 · mutation fleet → orchestrator
+
+**diagnostics-windows: `48910a4c44`** replaces `c01ee33759`. No conflict with dev, no trailer, no deletion. The shipped lines are the same as in `c01ee33759`; what is new is tests and one lint fix, which I read: `check-american-english` no longer refuses a merge for older forms the merged branch already held (own commit `c183623e4c`, with its test). The session ran the 231 Windows files its gate had left: 4,629 passed, 0 failed, 113 impossible under Wine. The lot goes on.
+
+**menu: do not take `4530e01bdb`.** It is green, but removes guards in reset, restore and uninstall code; they are being put back. One SHA follows.
