@@ -5,6 +5,8 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-change-impact-outputs.cjs",
+				"{tools.test}/test-ci-change-impact-reading.cjs",
 				"{tools.test}/test-ci-clock-evidence-bytes.cjs",
 				"{tools.test}/test-ci-clock-evidence-facts.cjs",
 				"{tools.test}/test-ci-clock-evidence-payload.cjs",

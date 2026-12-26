@@ -2060,6 +2060,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-clock-evidence-bytes.cjs"],
 			"repro": "npm run test:ci-clock-evidence-bytes"
+		},
+		{
+			"id": "tools-ci-ci-change-impact-reading",
+			"ordinal": 1163,
+			"name": "CI change impact checkout edges",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-change-impact-reading.cjs"],
+			"repro": "npm run test:ci-change-impact-reading"
+		},
+		{
+			"id": "tools-ci-ci-change-impact-outputs",
+			"ordinal": 1164,
+			"name": "CI change impact rule edges and run messages",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-change-impact-outputs.cjs"],
+			"repro": "npm run test:ci-change-impact-outputs"
 		}
 	]
 }

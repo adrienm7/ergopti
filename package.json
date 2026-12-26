@@ -749,6 +749,8 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:ci-change-impact-outputs": "node ./tools/test/test-ci-change-impact-outputs.cjs",
+		"test:ci-change-impact-reading": "node ./tools/test/test-ci-change-impact-reading.cjs",
 		"test:ci-clock-evidence-bytes": "node ./tools/test/test-ci-clock-evidence-bytes.cjs",
 		"test:ci-clock-evidence-facts": "node ./tools/test/test-ci-clock-evidence-facts.cjs",
 		"test:ci-clock-evidence-payload": "node ./tools/test/test-ci-clock-evidence-payload.cjs",
