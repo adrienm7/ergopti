@@ -38,9 +38,10 @@ final class Keylayout {
 	private final Map<String, Element> actions = new LinkedHashMap<String, Element>();
 
 	static JSONObject read(byte[] file) throws IOException, JSONException {
-		return new Keylayout().parse(
-			new String(file, file.length > 1 && file[0] == -1 && file[1] == -2 ? "UTF-16" : "UTF-8")
-		);
+		// The mark of UTF-16, in the order of either kind of processor: old Macs wrote the other one.
+		boolean wide =
+			file.length > 1 && ((file[0] == -1 && file[1] == -2) || (file[0] == -2 && file[1] == -1));
+		return new Keylayout().parse(new String(file, wide ? "UTF-16" : "UTF-8"));
 	}
 
 	private JSONObject parse(String xml) throws IOException, JSONException {
