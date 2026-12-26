@@ -617,7 +617,7 @@ controls += 5;
 // The same day, the receiver ran without the toolchain step's paths and said only
 // « The "path" argument must be of type string. Received undefined ».
 withScratch((scratch) => {
-	const environment = { ...producerTree(scratch), ERGOPTI_OLLAMA_ASSET: undefined };
+	const environment = { ...producerTree(scratch, CONTEXT), ERGOPTI_OLLAMA_ASSET: undefined };
 	assert.throws(
 		() => Handoff.producerSources(CONTRACT, 'amd64', environment),
 		/^Error: ERGOPTI_OLLAMA_ASSET not set in this cell$/
