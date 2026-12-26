@@ -10,6 +10,7 @@
 ; SETUP (« name=value » joined by « ; »):
 ;   tap.<key>, mod.<key>, layer.<key>, ms.<key>  the key's settings (200 ms by default)
 ;   on=layer,kana        the layer is on; a Kana AltGr is held
+;   on=critical          the press comes in a thread that cannot be interrupted
 ;   owned=<key>,…        keys whose press an owner holds
 ;   down=<name>:<n>,…    keys held, for the first n questions when n is given
 ;   tap=0                the owner answers a hold; early=1 it typed the tap itself
@@ -17,12 +18,14 @@
 ;   prior=0              another key came in between
 ;   timeout=<name>,…     waits for these releases end without one
 ;   deny=<call>,…        calls that answer false
-;   at=<call>#<n>><what> on the nth such call: retire (cleanup), suspend, or press <hotkey>
+;   at=<call>#<n>><what> on the nth such call: retire (cleanup), suspend, or press <hotkey>;
+;                        « owner » is the capture of an owner, which leaves no trace
 ;
 ; PRESSES (joined by « , »): « ^SC00F », « SC00F up », « SC01D & SC138 ».
 ;
 ; TRACE: the calls, joined by spaces; « ~ » when the key also reaches the system;
-; « native » when no hotkey takes the key, « nothing » when one takes it and sends nothing.
+; « native » when no hotkey takes the key, « nothing » when one takes it and sends nothing;
+; « critical_changed » when it leaves the thread more or less interruptible than it was.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -32,7 +35,7 @@ global STUCK_MODIFIER_RELEASE_TIMEOUT_SEC := 9
 global KEY_REPEAT_INITIAL_DELAY_MS := 400, KEY_REPEAT_INTERVAL_MS := 30
 global KeyWorld := 0, KeyFileVariants := []
 
-KeyFileAlways() => true
+KeyFileAlways(*) => true
 KeyFileVariant(Name, Criterion, Handler) => KeyFileVariants.Push({Name: Name, Criterion: Criterion, Handler: Handler})
 KeyFileRemap(Key) => KeyNote("remap(" . Key . ")")
 
@@ -109,14 +112,18 @@ KeyPress(Hotkey) {
 	Bare := RegExReplace(Hotkey, "^[\^!+#]+")
 	for Wanted in [Hotkey, "*" . Bare]
 		for Variant in KeyFileVariants {
-			if (StrReplace(StrReplace(Variant.Name, "~"), "$") != Wanted || !Variant.Criterion.Call())
+			if (StrReplace(StrReplace(Variant.Name, "~"), "$") != Wanted || !Variant.Criterion.Call(Variant.Name))
 				continue
 			if InStr(Variant.Name, "~")
 				KeyTrace(InStr(Variant.Name, "&") ? RegExReplace(Variant.Name, "[A-Za-z0-9 ]") : "~")
-			Before := KeyWorld.Trace
-			Variant.Handler.Call(Variant.Name)
-			if (KeyWorld.Trace == Before)
-				KeyTrace("nothing")
+			Before := KeyWorld.Trace, WasCritical := Critical(KeyListed("on", "critical") ? "On" : "Off")
+			try {
+				Variant.Handler.Call(Variant.Name)
+				if (KeyWorld.Trace == Before)
+					KeyTrace("nothing")
+				if (!A_IsCritical == KeyListed("on", "critical"))
+					KeyTrace("critical_changed")
+			} finally Critical(WasCritical)
 			return
 		}
 	KeyTrace("native")
@@ -185,7 +192,11 @@ TapHoldOwnHoldLayer(KeyId, KeyName, Sec, TapFn) {
 TapHoldPressIsOwned(KeyId) => KeyListed("owned", KeyKnown(KeyId))
 _TapHoldClaimPress(KeyId) => KeyNote("claim(" . KeyKnown(KeyId) . ")")
 _TapHoldEndPressClaim(KeyId) => KeyNote("unclaim(" . KeyKnown(KeyId) . ")")
-TapHoldNewOwner() => {Epoch: _TH_SyntheticEpoch}
+TapHoldNewOwner() {
+	Owner := {Epoch: _TH_SyntheticEpoch}
+	KeyMeet("owner")
+	return Owner
+}
 TapHoldOwnerCurrent(Owner) => Owner.Epoch == _TH_SyntheticEpoch
 TapHoldPriorKeyIsSelf(KeyId) => KeyMeet("prior(" . KeyKnown(KeyId) . ")") && KeySetting("prior", "1") == "1"
 TapHoldKanaAltGrHeld() => KeyListed("on", "kana")
@@ -203,7 +214,12 @@ TapHoldDispatchTap(KeyId, TapFn, Proven := false) {
 _TapHoldFireAction(KeyId) => TapHoldDispatchTap(KeyId, _TapHoldInvokeConfiguredAction.Bind(KeyId))
 _TapHoldInvokeConfiguredAction(KeyId) => KeyNote("action:" . TapHoldTapAction(TapHold, KeyId))
 TapHoldEmitKeyTap(Key, Mods := []) => KeyNote("tapkey(" . Key . ")")
-TextPressKey(Key, Mods := "") => KeyNote("press(" . Key . (Mods == "" ? "" : "," . Mods) . ")")
+TextPressKey(Key, Mods := "") {
+	Names := ""
+	for Name in Mods is Array ? Mods : [Mods]
+		Names .= (Names == "" ? "" : " ") . Name
+	return KeyNote("press(" . Key . (Names == "" ? "" : "," . Names) . ")")
+}
 TextSendMenuMask() => KeyNote("mask")
 UpdateLastSentCharacter(Character) => KeyNote("last(" . Character . ")")
 TapHoldReleasePhysicalKey(Key) => KeyNote("lift(" . Key . ")")

@@ -31,7 +31,7 @@ _KFS_Unhook(Source) {
 			if (Line != ")")
 				continue
 			Count += 1, Criterion := "_KFS_Criterion" . Count
-			Out .= Criterion . "() {`nreturn " . Open . "`n}`n", Open := ""
+			Out .= Criterion . "(ThisHotkey) {`nreturn " . Open . "`n}`n", Open := ""
 		} else if RegExMatch(Line, "^#HotIf(.*)$", &Condition) {
 			if (Trim(Condition[1]) == "(")
 				Open := "("
@@ -39,17 +39,19 @@ _KFS_Unhook(Source) {
 				Criterion := "KeyFileAlways"
 			else {
 				Count += 1, Criterion := "_KFS_Criterion" . Count
-				Out .= Criterion . "() {`nreturn " . Condition[1] . "`n}`n"
+				Out .= Criterion . "(ThisHotkey) {`nreturn " . Condition[1] . "`n}`n"
 			}
 		} else if RegExMatch(Line, "^(" . Name . ")::\s*(.*)$", &Hotkey) {
-			Pending.Push([Hotkey[1], Criterion])
 			Body := RegExReplace(Hotkey[2], "\s+;.*$")
+			Remap := RegExMatch(Body, "^[A-Za-z]+$") && Body != "return"
+			; AutoHotkey turns a remap into a wildcard pair: a bare hotkey outranks it.
+			Pending.Push([(Remap ? "*" : "") . Hotkey[1], Criterion])
 			if (Body == "" || SubStr(Body, 1, 1) == ";")
 				continue
 			Handler := _KFS_Handler(Pending, &Adds)
 			if (Body == "{")
 				Out .= Handler . "(ThisHotkey) {`n"
-			else if RegExMatch(Body, "^[A-Za-z]+$") && Body != "return"
+			else if Remap
 				Out .= Handler . "(ThisHotkey) {`nKeyFileRemap('" . Body . "')`n}`n"
 			else
 				Out .= Handler . "(ThisHotkey) {`n" . Body . "`n}`n"
@@ -73,8 +75,29 @@ _KFS_Handler(Pending, &Adds) {
 	return Handler
 }
 
+; Puts the generated files a source includes in its place, so that their hotkeys
+; are turned into functions too.
+_KFS_Generated(Source) {
+	while RegExMatch(Source, "m`n)^#Include %A_LineFile%(?:\\\.\.)+\\_generated\\(\w+\.ahk)$", &Include)
+		Source := StrReplace(Source, Include[0], FileRead(_DriverDir . "\_generated\" . Include[1], "UTF-8"))
+	return Source
+}
+
+; The common recorders, less those of the functions the key file itself defines.
+_KFS_World(Source) {
+	World := FileRead(A_ScriptDir . "\fixtures\keyboard\key_file_world.ahk", "UTF-8"), Position := 1
+	while Position := RegExMatch(World, "m`n)^(\w+)\(.*\) => .*$", &Recorder, Position) {
+		if RegExMatch(Source, "m`n)^" . Recorder[1] . "\(")
+			World := StrReplace(World, Recorder[0], "")
+		else
+			Position += Recorder.Len
+	}
+	return World
+}
+
 ; Presses the keys of each case in a child script holding one key file.
-; @param Symbol {String} A function only that key file defines.
+; @param Symbol {String} A function only that key file defines, or the name of a
+;   file that defines none (« nav_layer.ahk »).
 ; @param Cases {Array} Arrays holding a case's name, setup, presses and trace.
 ; @param Extra {String} Another file of fixtures/keyboard, for what only this key calls.
 KeyFileExpect(Symbol, Cases, Extra := "") {
@@ -82,7 +105,7 @@ KeyFileExpect(Symbol, Cases, Extra := "") {
 	Wrong := ""
 	for Index, Row in Cases
 		if !(Traces[Index] == Row[4])
-			Wrong .= "`n« " . Row[1] . " »: expected <" . Row[4] . ">, got <" . Traces[Index] . ">"
+			Wrong .= " | « " . Row[1] . " »: expected <" . Row[4] . ">, got <" . Traces[Index] . ">"
 	AssertEqual("", Wrong, "the key must do what each case names")
 }
 
@@ -92,15 +115,16 @@ _KFS_Complete(State, Code, Output, ErrorText) {
 
 ; @returns {Array} The trace of each case, in order.
 KeyFileRun(Symbol, Cases, Extra := "") {
-	World := A_ScriptDir . "\fixtures\keyboard\key_file_world.ahk"
+	Source := _KFS_Generated(InStr(Symbol, ".ahk") ? _DriverFileSource(Symbol)
+		: FileRead(_DriverProductionFileForSymbol(Symbol), "UTF-8"))
 	Directory := A_Temp . "\key_file_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	Lines := ""
 	for Row in Cases
 		Lines .= Row[2] . "`t" . Row[3] . "`n"
 	Code := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n#Warn All, Off`n"
-		. "#Include " . World . "`n"
+		. _KFS_World(Source) . "`n"
 		. (Extra == "" ? "" : "#Include " . A_ScriptDir . "\fixtures\keyboard\" . Extra . "`n")
-		. StrReplace(_KFS_Unhook(FileRead(_DriverProductionFileForSymbol(Symbol), "UTF-8")), "%A_LineFile%\..\..\..\..\_generated", _DriverDir . "\_generated")
+		. _KFS_Unhook(Source)
 		. "`nKeyFilePlay(A_Args[1])`n"
 	State := {Calls: 0, Code: -1, Output: "", ErrorText: ""}, Handle := 0
 	DirCreate(Directory)
