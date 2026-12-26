@@ -181,4 +181,19 @@ public class GuardTest {
 		settle();
 		Assert.assertNotNull("in its own field it is written", KeyboardTest.sent);
 	}
+
+	@Test
+	public void gifThatDoesNotComeSaysSo() throws Exception {
+		web((a, n) -> {
+			if (a.contains("full")) throw new IOException("offline");
+			return png();
+		});
+		field(TEXT, 0);
+		Gifs g = gifs();
+		settle();
+		take(g);
+		settle();
+		android.widget.TextView said = (android.widget.TextView) get(g, Gifs.class, "state");
+		Assert.assertTrue(said.getText().toString(), said.getText().toString().startsWith("L’image n’arrive pas"));
+	}
 }
