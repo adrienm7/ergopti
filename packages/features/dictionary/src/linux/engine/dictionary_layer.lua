@@ -54,6 +54,8 @@ local _loaded_key = nil
 local _loaded = {}
 -- The load scheduled for a later loop turn: { key }.
 local _pending = nil
+-- The engine the user's own words are gathered for.
+local _gathering_for = nil
 -- The completion on screen: { candidates, completion }.
 local _offer = nil
 
@@ -78,7 +80,8 @@ local _offer = nil
 ---   translate = function(key) -> text, capture_text_owner = function() -> destination|nil,
 ---   blocks_text = function() -> boolean, inject = function(erase, text, destination) -> delivery,
 ---   record_completion = function(typed, output, erase, category) ledgers an accepted completion,
----   engine = the hotstring engine, dry_run = boolean }
+---   engine = the hotstring engine, personal_words = dictionary/engine/personal_words or nil,
+---   dry_run = boolean }
 function M.init(ports)
 	if _ports ~= nil then error("the dictionary layer is already initialized", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end
@@ -168,11 +171,27 @@ function M.withdraw()
 	end
 end
 
+--- Gathers the user's own words for the completions, and drops them without any.
+local function follow_personal_words()
+	local personal = _ports.personal_words
+	if personal == nil then return end
+	if _engine ~= nil and _ports.settings.current().completion then
+		if _gathering_for ~= _engine then
+			_gathering_for = _engine
+			personal:start(_engine)
+		end
+	elseif _gathering_for ~= nil then
+		_gathering_for = nil
+		personal:stop()
+	end
+end
+
 --- Drops the dictionaries.
 local function release(reason)
 	if _engine == nil and _pending == nil and _offer == nil then return end
 	M.withdraw()
 	_engine, _loaded_key, _loaded, _pending = nil, nil, {}, nil
+	follow_personal_words()
 	Logger.info(LOG, "Dictionary layer released (%s): autocorrection and completion are off.", reason)
 end
 
@@ -192,6 +211,7 @@ function M.apply_settings(reason)
 	if _engine ~= nil and _loaded_key == key then
 		-- A load queued for languages no longer wanted must not replace this engine.
 		_pending = nil
+		follow_personal_words()
 		return "ready"
 	end
 	if _pending ~= nil and _pending.key == key then return "pending" end
@@ -203,6 +223,7 @@ function M.apply_settings(reason)
 		if _pending ~= token then return end
 		_pending = nil
 		load(languages, key)
+		follow_personal_words()
 	end)
 	return "pending"
 end
@@ -339,6 +360,8 @@ end
 --- @return boolean shown, string|nil reason
 function M.on_key(ctx)
 	if _engine == nil then return false, "not_loaded" end
+	local personal = _gathering_for ~= nil and _ports.personal_words or nil
+	if personal then personal:touched() end
 	local settings = _ports.settings.current()
 	local reason
 	if not settings.completion then reason = "off"
@@ -354,7 +377,8 @@ function M.on_key(ctx)
 		local word
 		word, reason = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator_char, false)
 		if word and not loaded_for(settings) then word, reason = nil, "not_loaded" end
-		if word then completion, reason = _engine:complete(word, active_for(settings, ctx.app_id)) end
+		if word then completion, reason = _engine:complete(word, active_for(settings, ctx.app_id),
+			personal and personal:memory()) end
 		if completion then
 			local chunks = completion.suffix
 				and { { type = "equal", text = word }, { type = "insert", text = completion.suffix } }

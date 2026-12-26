@@ -32,6 +32,10 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\dictionary.ahk
+#Include %A_LineFile%\..\learned.ahk
+#Include %A_LineFile%\..\learned_host.ahk
+#Include %A_LineFile%\..\personal.ahk
+#Include %A_LineFile%\..\personal_words.ahk
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
 
 ; The layer once DictionaryLayer_Init ran, 0 before.
@@ -75,7 +79,8 @@ DictionaryLayer_Init(DataDir := "") {
 		Autocorrect: false, Completion: false, Selected: [], DisabledApps: Map(),
 		Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp,
-		SurfaceFn: TooltipSurfaceTokenIsCurrent
+		SurfaceFn: TooltipSurfaceTokenIsCurrent,
+		Words: DictionaryWords_New(_DictionaryLayer_WordPorts()), GatheringFor: 0
 	}
 	_DictionaryLayer := Layer
 	LoggerInfo("Dictionary", "Dictionary layer initialised: {1} language(s) available ({2}).",
@@ -102,6 +107,7 @@ DictionaryLayer_Shutdown() {
 	if !IsObject(_DictionaryLayer)
 		return
 	_DictionaryLayer.Generation += 1
+	DictionaryWords_Stop(_DictionaryLayer.Words)
 	_DictionaryLayer := 0
 	LoggerInfo("Dictionary", "Dictionary layer shut down.")
 }
@@ -139,6 +145,7 @@ DictionaryLayer_Sync() {
 		if IsObject(Layer.Engine) || IsObject(Layer.Job) {
 			Layer.Generation += 1
 			Layer.Engine := 0, Layer.Loaded := [], Layer.Job := 0
+			_DictionaryLayer_FollowWords(Layer)
 			LoggerInfo("Dictionary", "Dictionaries released: autocorrection and completion are off.")
 		}
 		return
@@ -153,12 +160,38 @@ DictionaryLayer_Sync() {
 			Layer.Generation += 1
 			Layer.Job := 0
 		}
+		_DictionaryLayer_FollowWords(Layer)
 		return
 	}
 	Layer.Generation += 1
 	Layer.Job := { Languages: Needed, Next: 1, Engine: 0, Started: PerfClockTicks() }
 	LoggerStart("Dictionary", "Loading the dictionaries: {1}.", Wanted == "" ? "none" : Wanted)
 	TimerArmOneShotMs(_DictionaryLayer_LoadStep.Bind(Layer, Layer.Generation), 1)
+}
+
+; Where the user's own words come from: the statistics, while they are on.
+_DictionaryLayer_WordPorts() {
+	return {
+		IsOnFn: () => MetricsShortcuts.enabled ? true : false,
+		DaysFn: (Count) => KLR_WordDays(KL_MetricsDirFor(_ConfigDir), Count),
+		WordsFn: (Day) => KLR_DayWords(KL_MetricsDirFor(_ConfigDir), Day),
+		ErasuresFn: KL_MetricsPurgeGeneration,
+		QuietFn: () => A_TimeIdlePhysical,
+		AfterFn: TimerArmOneShotMs
+	}
+}
+
+; Gathers the user's own words for the completions, and drops them without any.
+_DictionaryLayer_FollowWords(Layer) {
+	if IsObject(Layer.Engine) && Layer.Completion {
+		if Layer.GatheringFor != Layer.Engine {
+			Layer.GatheringFor := Layer.Engine
+			DictionaryWords_Start(Layer.Words, Layer.Engine)
+		}
+	} else if IsObject(Layer.GatheringFor) {
+		Layer.GatheringFor := 0
+		DictionaryWords_Stop(Layer.Words)
+	}
 }
 
 ; One load turn: the shared files first, then one language per turn.
@@ -185,6 +218,7 @@ _DictionaryLayer_LoadStep(Layer, Generation) {
 	Layer.Engine := Job.Engine
 	Layer.Loaded := Job.Languages
 	Layer.Job := 0
+	_DictionaryLayer_FollowWords(Layer)
 	LoggerSuccess("Dictionary", "Dictionaries loaded ({1}) in {2} ms.",
 		Job.Languages.Length ? _DictionaryLayer_Join(Job.Languages) : "none",
 		Round((PerfClockTicks() - Job.Started) * 1000 / PerfClockFrequency()))
@@ -420,7 +454,7 @@ DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGenerati
 	if !IsObject(Active)
 		return ""
 	Started := HotPath_Now()
-	Result := Dictionary_Complete(Layer.Engine, Word, Active, &Reason)
+	Result := Dictionary_Complete(Layer.Engine, Word, Active, &Reason, DictionaryWords_Memory(Layer.Words))
 	HotPath_LogIfSlow("Dictionary.Complete", Started, "letters=" . StrLen(Word))
 	if !IsObject(Result)
 		return ""

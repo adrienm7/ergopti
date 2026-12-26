@@ -26,7 +26,9 @@ _DCL_WriteData(Dir) {
 		. "min_prefix_length = 3`nmin_extra_letters = 2`nmin_zipf10 = 30`n"
 		. '[ledger]' . "`n" . 'category = "autocorrection"' . "`n" . 'correction_section = "dictionary"' . "`n"
 		. 'completion_section = "dictionary_completion"' . "`n" . 'accept_label_key = "ui_typing.key_tab"' . "`n"
-		. "[build]`ncompletion_bucket_length = 3`n")
+		. "[build]`ncompletion_bucket_length = 3`n"
+		. "[personal]`nmin_times = 3`nprior_words = 2000`ncandidates = 5`ndays = 180`nmost_words = 20000`nlongest = 40`n"
+		. "quiet_ms = 1500`nrows_a_turn = 200`nturn_s = 0.05`nrefresh_s = 600`n")
 	Write("dictionaries\sources.json", '[{"language":"fr"},{"language":"en"}]')
 	Write("dictionaries\fr.txt", "@format 1`n@language fr`n@alphabet abehjlnorstuzé`n@count 3`n@frequent`n"
 		. "60`tbonjour trés`n@lexicon`n@accents`ntres`ttrés`n@completions`nbon`tbonjour`tbonjour`n@end`n")

@@ -69,6 +69,7 @@ local _engine = nil        -- The loaded shared engine, nil until loaded or once
 local _available = nil     -- The languages loaded in _engine.
 local _excluded = nil      -- Matcher of the shipped exclusions.
 local _load_handle = nil   -- The pending load timer.
+local _gathering_for = nil -- The engine the user's own words are gathered for.
 local _watcher = nil       -- The application watcher, while loaded.
 local _front = { known = false, bundle_id = nil, name = nil }
 
@@ -189,6 +190,21 @@ end
 -- ============================================
 -- ============================================
 
+--- Gathers the user's own words for the completions, and drops them without any.
+local function follow_personal_words()
+	local personal = _deps.personal_words
+	if personal == nil then return end
+	if _engine ~= nil and settings().completion then
+		if _gathering_for ~= _engine then
+			_gathering_for = _engine
+			personal:start(_engine)
+		end
+	elseif _gathering_for ~= nil then
+		_gathering_for = nil
+		personal:stop()
+	end
+end
+
 --- Drops the dictionaries and the application watcher.
 local function release()
 	if _load_handle ~= nil then
@@ -197,6 +213,7 @@ local function release()
 	end
 	if _engine == nil then return end
 	_engine, _available, _excluded = nil, nil, nil
+	follow_personal_words()
 	stop_front_tracking()
 	Logger.info(LOG, "Dictionaries released: autocorrection and completion are off.")
 end
@@ -223,6 +240,7 @@ local function load()
 		return
 	end
 	start_front_tracking()
+	follow_personal_words()
 	Logger.success(LOG, "Dictionaries loaded in %.0f ms (%s).",
 		_deps.elapsed_ms(started), table.concat(_available, ", "))
 end
@@ -244,7 +262,7 @@ end
 
 --- Gives the layer its ports. Once per driver life.
 --- @param deps table { data_dir, read_file(path), after(sec, fn) -> handle, committed,
----   cancel(handle), now_ns(), elapsed_ms(start_ns), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher } }
+---   cancel(handle), personal_words = dictionary/engine/personal_words or nil, now_ns(), elapsed_ms(start_ns), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher } }
 function M.init(deps)
 	if _deps ~= nil then error("dictionary layer: init called twice", 2) end
 	if type(deps) ~= "table" or type(deps.data_dir) ~= "string" or type(deps.read_file) ~= "function"
@@ -277,6 +295,7 @@ function M.configure(raw)
 		tostring(_settings.autocorrect), tostring(_settings.completion),
 		table.concat(_settings.languages, ","), #_settings.disabled_apps)
 	if wanted() then schedule_load() elseif _deps ~= nil then release() end
+	if _deps ~= nil then follow_personal_words() end
 	return true
 end
 
@@ -383,11 +402,13 @@ end
 --- @return table|nil, string|nil { word, output, erase, suffix, language }
 function M.completion_for(buffer, start_is_word_boundary)
 	if not M.completion_wanted() then return nil, "off" end
+	local personal = _gathering_for ~= nil and _deps.personal_words or nil
+	if personal then personal:touched() end
 	local refusal = front_refusal()
 	if refusal then return nil, refusal end
 	local word = M.trailing_word(_engine.charset, buffer, start_is_word_boundary)
 	if word == nil then return nil, "no_word" end
-	local result, reason = _engine:complete(word, active_languages())
+	local result, reason = _engine:complete(word, active_languages(), personal and personal:memory())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, suffix = result.suffix,
 		language = result.language, section = result.section }
@@ -402,6 +423,29 @@ end
 -- ============================================
 -- ============================================
 
+--- The user's own words, read from the statistics while they are on. Their
+--- modules are asked for at the first reading, once the driver is ready.
+local function personal_words(timers, elapsed_ms)
+	local origin = nil
+	local function read(name, value)
+		local path = require("metrics.engine.journal.log_manager").get_sqlite_path()
+		return path and require("metrics.engine.reader.sqlite_reader")[name](path, value)
+	end
+	return require("dictionary.engine.personal_words").new({
+		is_on = function() return require("metrics.engine").is_running() end,
+		days = function(count) return read("read_word_days", os.date("%Y-%m-%d", os.time() - count * 86400)) end,
+		words_of = function(day) return read("read_day_words", day) end,
+		after = timers.after,
+		cancel = timers.cancel,
+		now_ms = function()
+			origin = origin or timers.now_ns()
+			return elapsed_ms(origin)
+		end,
+		erasures = function() return require("metrics.engine.studio_snapshot").erasures() end,
+		report = function(message) Logger.error(LOG, "%s.", message) end,
+	})
+end
+
 --- The ports of the running driver.
 --- @return table
 function M.production_deps()
@@ -409,14 +453,16 @@ function M.production_deps()
 	local TimerScheduler = require("core.events.timer_scheduler")
 	local FileSystem = require("core.fs.adapters.file_system")
 	local FrontApplication = require("hotstrings.adapters.front_application")
+	-- The same monotonic clock as now_ns, read in milliseconds by its owner.
+	local elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms
 	return {
 		data_dir = assert(Paths.shared("dictionary/data"), "the shared tree is unreachable"),
 		read_file = FileSystem.read,
 		after = TimerScheduler.after,
 		cancel = TimerScheduler.cancel,
 		now_ns = TimerScheduler.now_ns,
-		-- The same monotonic clock as now_ns, read in milliseconds by its owner.
-		elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms,
+		elapsed_ms = elapsed_ms,
+		personal_words = personal_words(TimerScheduler, elapsed_ms),
 		front = { read = FrontApplication.frontmost_identity, watch = FrontApplication.watch },
 	}
 end

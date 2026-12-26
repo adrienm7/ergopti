@@ -82,6 +82,19 @@ return function(helpers)
 		end)
 	end
 
+	local Learned = require("dictionary.engine.learned")
+	for _, vector in ipairs(document.complete_personal) do
+		helpers.it("dictionary completion with the user's own words: " .. vector.name, function()
+			local memory = Learned.create()
+			for _, pair in ipairs(vector.counted) do
+				Learned.gather(memory, engine:personal_limits(), charset, pair[1], pair[2], 1)
+			end
+			local result, reason = engine:complete(vector.typed, active(vector.setup), memory)
+			helpers.assert_eq(result and result.output, null(vector.output), "output")
+			helpers.assert_eq(not result and reason or nil, null(vector.reason), "reason")
+		end)
+	end
+
 	for index, vector in ipairs(document.excluded_apps) do
 		helpers.it("dictionary excluded application vector " .. index, function()
 			local matches = Dictionary.excluded_app_matcher(data_dir, vector.platform, read)

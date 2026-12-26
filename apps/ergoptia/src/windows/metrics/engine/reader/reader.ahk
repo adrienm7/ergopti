@@ -46,3 +46,4 @@
 #Include partial.ahk
 #Include manifest.ahk
 #Include ngrams.ahk
+#Include words.ahk

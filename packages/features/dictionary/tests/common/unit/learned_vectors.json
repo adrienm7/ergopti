@@ -1079,6 +1079,35 @@
 					"answer": ["chat"]
 				}
 			]
+		},
+		{
+			"name": "what a ledger counted keeps the form that is typed most",
+			"steps": [
+				{ "do": "gather", "before": "", "word": "Bonjour", "day": 1, "times": 4 },
+				{ "do": "gather", "before": "", "word": "bonjour", "day": 2, "times": 30 },
+				{ "do": "gather", "before": "", "word": "Pierre", "day": 1, "times": 30 },
+				{ "do": "gather", "before": "", "word": "pierre", "day": 1, "times": 4 },
+				{ "do": "gather", "before": "", "word": "Égal", "day": 1, "times": 5 },
+				{ "do": "gather", "before": "", "word": "égal", "day": 1, "times": 5 },
+				{ "do": "gather", "before": "", "word": "zz9", "day": 1, "times": 50 },
+				{ "do": "gather", "before": "", "word": "zz", "day": 1, "times": 50 },
+				{ "do": "gather", "before": "", "word": "zzz", "day": 1, "times": 1 },
+				{ "ask": "counted", "value": "b", "answer": [] },
+				{ "ask": "counted", "value": "bon", "answer": ["bonjour"] },
+				{ "ask": "counted", "value": "Bon", "answer": ["bonjour"] },
+				{ "ask": "counted", "value": "pi", "answer": ["Pierre"] },
+				{ "ask": "counted", "value": "eg", "answer": ["égal"] },
+				{ "ask": "counted", "value": "zz", "answer": [] },
+				{ "do": "gather", "before": "", "word": "bonjour", "day": 1, "times": 2 },
+				{ "do": "gather", "before": "", "word": "bonsoir", "day": 3, "times": 2 },
+				{ "do": "gather", "before": "", "word": "bonté", "day": 1, "times": 3 },
+				{ "do": "gather", "before": "", "word": "bons", "day": 1, "times": 9 },
+				{ "do": "gather", "before": "", "word": "bonne", "day": 1, "times": 8 },
+				{ "ask": "counted", "value": "bon", "answer": ["bonjour", "bons", "bonne"] },
+				{ "do": "gather", "before": "", "word": "zzz", "day": 2, "times": 1 },
+				{ "ask": "counted", "value": "zz", "answer": ["zzz"] },
+				{ "ask": "size", "value": "", "answer": ["11 0"] }
+			]
 		}
 	]
 }

@@ -406,7 +406,9 @@ _Dictionary_CheckedConstants(Constants) {
 			"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit",
 			"cost_unfinished"],
 		"completion", ["min_prefix_length", "min_extra_letters", "min_zipf10"],
-		"build", ["completion_bucket_length"])
+		"build", ["completion_bucket_length"],
+		"personal", ["min_times", "prior_words", "candidates", "days", "most_words", "longest",
+			"quiet_ms", "rows_a_turn", "turn_s", "refresh_s"])
 	static Ledger := ["category", "correction_section", "completion_section", "accept_label_key"]
 	if !(Constants is Map)
 		throw Error("Dictionary constants are not a table.")
@@ -880,7 +882,7 @@ Dictionary_Correct(Engine, Typed, Active, &Reason := "") {
  * @returns {Object|String} {Output, Erase, Suffix, Language}; Suffix "" when the
  *   typed accents differ and the prefix must be erased. "" when none.
  */
-Dictionary_Complete(Engine, Typed, Active, &Reason := "") {
+Dictionary_Complete(Engine, Typed, Active, &Reason := "", Memory := "") {
 	Reason := ""
 	C := Engine.Constants["completion"]
 	Word := _Dictionary_Read(Engine, Typed, &Reason)
@@ -916,16 +918,28 @@ Dictionary_Complete(Engine, Typed, Active, &Reason := "") {
 			}
 		}
 	}
-	if Best == "" || BestZ < C["min_zipf10"] {
+	if Best != "" && BestZ < C["min_zipf10"]
+		Best := "", BestZ := ""
+	Personal := "", PersonalScore := 0
+	if IsObject(Memory)
+		Personal := DictionaryPersonal_Best(Engine, Typed, Key, Memory, Active, Best, BestZ, &PersonalScore)
+	if Best == "" && Personal == "" {
 		Reason := "no_candidate"
 		return ""
 	}
 	Own := _Dictionary_Frequency(Engine, Word.Word, Active.Guards)
-	if Own !== "" && Own >= BestZ {
+	if Personal != ""
+		IsPrefixAhead := DictionaryPersonal_Expected(Engine, Own, _DictionaryPersonal_Times(Memory, Word.Word)) >= PersonalScore
+	else
+		IsPrefixAhead := Own !== "" && Own >= BestZ
+	if IsPrefixAhead {
 		Reason := "prefix_is_more_frequent"
 		return ""
 	}
-	Output := Dictionary_ApplyCase(Engine.Charset, Best, Word.Shape)
+	if Personal != ""
+		Output := Learned_Dress(Engine.Charset, Typed, Personal), BestLanguage := ""
+	else
+		Output := Dictionary_ApplyCase(Engine.Charset, Best, Word.Shape)
 	Suffix := SubStr(Output, 1, StrLen(Typed)) == Typed ? SubStr(Output, StrLen(Typed) + 1) : ""
 	return { Output: Output, Erase: Word.Chars.Length, Suffix: Suffix, Language: BestLanguage,
 		Category: Engine.Constants["ledger"]["category"], Section: Engine.Constants["ledger"]["completion_section"] }

@@ -56,6 +56,8 @@ public final class ReplayLearnedCases {
 				return LearnedCore.following(memory, limits, letters, value, most);
 			case "known":
 				return words(LearnedCore.known(memory, limits));
+			case "counted":
+				return words(LearnedCore.counted(memory, limits, letters, value, most));
 			case "pairs":
 				return words(LearnedCore.bestPairs(memory));
 			case "owns":
@@ -86,6 +88,9 @@ public final class ReplayLearnedCases {
 				for (int i = 0; i < Integer.parseInt(f[5]); i++) {
 					LearnedCore.learn(memory, limits, letters, f[1], f[2], Boolean.parseBoolean(f[3]), Integer.parseInt(f[4]));
 				}
+				break;
+			case "gather":
+				LearnedCore.gather(memory, limits, letters, f[2], Integer.parseInt(f[5]), Integer.parseInt(f[4]));
 				break;
 			case "restore":
 				LearnedCore.restore(memory, letters, f[1], f[2], Integer.parseInt(f[5]), Integer.parseInt(f[4]));

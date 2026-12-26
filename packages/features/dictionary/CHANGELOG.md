@@ -6,8 +6,9 @@
 
 - Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned,
   offered and forgotten, and the Windows and Android files are generated from it. The Android
-  keyboard uses it: it no longer writes down a code typed before a word. The desktop drivers do
-  not use it yet.
+  keyboard uses it: it no longer writes down a code typed before a word. On
+  Windows, macOS and Linux a completion weighs the words the user types often, read from the typing
+  statistics while they are on: nothing more is stored, and erasing the statistics erases them.
 - Words in context: the next word, completion and correction ranked from the words before them,
   with learning on the device, for the Android keyboard. In French they also learn from free
   conversations and from how often words come up in text messages.

@@ -155,13 +155,36 @@ end
 --- @param typed string
 --- @param word string
 --- @return string
-local function dress(letters, typed, word)
+function M.dress(letters, typed, word)
 	local lower = Host.lower(letters, typed)
 	if Host.length(typed) > 1 and typed == Host.upper(letters, typed) and typed ~= lower then
 		return Host.upper(letters, word)
 	end
 	if Host.first(typed, 1) ~= Host.first(lower, 1) then return title(letters, word) end
 	return word
+end
+
+--- The entries typed often that begin with what is typed, accents aside, the
+--- most typed first.
+--- @param memory Memory
+--- @param limits Limits
+--- @param letters Letters
+--- @param typed string
+--- @return list<Entry>
+local function begun(memory, limits, letters, typed)
+	local found = {} --- @type list<Entry>
+	local length = Host.length(typed)
+	if length < INDEXED then return found end
+	local prefix = Host.fold(letters, typed)
+	local same = memory.starts[Host.first(prefix, INDEXED)]
+	if same == nil then return found end
+	for _, entry in ipairs(same) do
+		if entry.times >= limits.times and Host.starts(entry.fold, prefix) and Host.length(entry.word) > length then
+			Host.add(found, entry)
+		end
+	end
+	Host.sort(found)
+	return found
 end
 
 --- The words typed often that begin with what is typed, accents aside.
@@ -173,21 +196,9 @@ end
 --- @return list<string>
 function M.starting(memory, limits, letters, typed, most)
 	local offered = {} --- @type list<string>
-	local length = Host.length(typed)
-	if length < INDEXED then return offered end
-	local prefix = Host.fold(letters, typed)
-	local same = memory.starts[Host.first(prefix, INDEXED)]
-	if same == nil then return offered end
-	local found = {} --- @type list<Entry>
-	for _, entry in ipairs(same) do
-		if entry.times >= limits.times and Host.starts(entry.fold, prefix) and Host.length(entry.word) > length then
-			Host.add(found, entry)
-		end
-	end
-	Host.sort(found)
-	for _, entry in ipairs(found) do
+	for _, entry in ipairs(begun(memory, limits, letters, typed)) do
 		if #offered >= most then break end
-		Host.add_new(offered, dress(letters, typed, entry.word))
+		Host.add_new(offered, M.dress(letters, typed, entry.word))
 	end
 	return offered
 end
@@ -273,6 +284,52 @@ function M.learn(memory, limits, letters, before, word, starts_sentence, day)
 	local pair = pair_entry(memory, letters, Host.lower(letters, before), own)
 	pair.times = pair.times + 1
 	pair.day = day
+end
+
+--- Adds what a ledger counted of a word: it kept no sentence, so a capital that
+--- started one is still there, and counted() settles it.
+--- @param memory Memory
+--- @param limits Limits
+--- @param letters Letters
+--- @param word string
+--- @param times integer
+--- @param day integer
+function M.gather(memory, limits, letters, word, times, day)
+	if not is_word(limits, word) or Host.length(word) < limits.shortest then return end
+	local entry = word_entry(memory, letters, word)
+	entry.times = entry.times + times
+	if day > entry.day then entry.day = day end
+end
+
+--- Whether the same word is typed more often in small letters or with a capital:
+--- « Bonjour » starts sentences, « Pierre » is a name.
+--- @param memory Memory
+--- @param letters Letters
+--- @param entry Entry
+--- @return boolean
+local function is_outdone(memory, letters, entry)
+	local lower = Host.lower(letters, entry.word)
+	local twin = memory.words[lower]
+	if lower == entry.word then twin = memory.words[title(letters, lower)] end
+	if twin == nil then return false end
+	return twin.times > entry.times or (twin.times == entry.times and lower ~= entry.word)
+end
+
+--- The gathered words that begin with what is typed, the most typed first, each
+--- in the one form that is typed most.
+--- @param memory Memory
+--- @param limits Limits
+--- @param letters Letters
+--- @param typed string
+--- @param most integer
+--- @return list<Entry>
+function M.counted(memory, limits, letters, typed, most)
+	local found = {} --- @type list<Entry>
+	for _, entry in ipairs(begun(memory, limits, letters, typed)) do
+		if #found >= most then break end
+		if not is_outdone(memory, letters, entry) then Host.add(found, entry) end
+	end
+	return found
 end
 
 --- The user took a correction back: what was typed is a word from now on.

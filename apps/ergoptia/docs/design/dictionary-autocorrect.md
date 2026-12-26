@@ -109,6 +109,36 @@ directly, so completion works without any AI configured, and it never covers
 nor accepts an AI offer. Accepting erases the typed prefix only when its accents differ
 (`evene` → `événements`), otherwise it types the missing letters.
 
+### The user's own words
+
+While the typing statistics are on, a completion also weighs the words the user
+types often: there is no setting of its own, and no second store. The statistics
+already count each word of each day, behind their filters of passwords, private
+windows and excluded applications (`ngram_words`). `personal_words.lua` and
+`personal_words.ahk` read them one day at a time, a few rows a turn, only once
+nothing was typed for `quiet_ms`; the newest day is read again every `refresh_s`.
+Turned off or erased, they are dropped at once. On Windows they come from the
+image the projection worker keeps in the cache folder, never from the ledger.
+
+A word is expected as many times as the user typed it, plus the times it would
+come up in `prior_words` words of everyone. The word expected most is offered. It
+is never one typed fewer than `min_times`, one with a digit, nor a likely mistake:
+the statistics count what the keys wrote, so a word the correction would repair,
+or hesitates about, is left out. A correction never looks at them, or a mistake
+made often would become right.
+
+Measured on three novels (Gutenberg 17489, 5097 and 1342) with the shipped
+engine, on the 8,000 words that follow what was learned:
+
+| Words learned    | Letters saved  | Offers that are right |
+| ---------------- | -------------- | --------------------- |
+| none (as before) | 9.3 to 9.9 %   | 20 to 26 %            |
+| the last 5,000   | 10.6 to 11.7 % | 21 to 29 %            |
+| the last 20,000  | 11.8 to 13.3 % | 22 to 31 %            |
+| the last 60,000  | 12.6 to 14.3 % | 23 to 33 %            |
+
+One answer takes less than 0.1 ms on a server's processor in LuaJIT.
+
 ## Languages
 
 - `hotstrings.dictionary.languages` (default `["fr"]`): the candidate

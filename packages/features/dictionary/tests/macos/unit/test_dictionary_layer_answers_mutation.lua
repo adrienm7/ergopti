@@ -165,7 +165,7 @@ helpers.describe("dictionary layer answers, exactly (macOS)", function()
 		helpers.assert_eq(world.calls, {
 			{ n = 4, "languages_for", { source = "filter" }, "macos", "com.example.Notes" },
 			{ n = 4, "active_languages", { "en" }, { "en" }, { "en", "fr" } },
-			{ n = 3, "complete", "pourq", { source = "active" } },
+			{ n = 4, "complete", "pourq", { source = "active" } },
 		})
 	end)
 

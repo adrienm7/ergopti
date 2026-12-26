@@ -24,7 +24,9 @@ local function scripted_engine()
 				category = "autocorrection", section = "dictionary" } end
 			return nil, "no_candidate"
 		end,
-		complete = function(_, word)
+		complete = function(_, word, _, memory)
+			if memory and word == "zorb" then return { output = memory, erase = 4, suffix = "lax",
+				category = "autocorrection", section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" } end
 			if word == "bonj" then return { output = "bonjour", erase = 4, suffix = "our", language = "fr",
 				category = "autocorrection", section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" } end
 			if word == "evene" then return { output = "événement", erase = 5, language = "fr",
@@ -81,6 +83,7 @@ local function layer_with(overrides)
 		record_completion = function(typed, output, erase)
 			state.ledger = { typed = typed, output = output, erase = erase }
 		end,
+		personal_words = overrides.personal_words,
 		dry_run = overrides.dry_run == true,
 	}
 	layer.init(ports)
@@ -119,6 +122,38 @@ local function key_ctx(buffer, fields)
 	for key, value in pairs(fields or {}) do ctx[key] = value end
 	return ctx
 end
+
+helpers.describe("dictionary layer and the user's own words", function()
+	--- Records what the layer asks of the gathering.
+	local function recorder()
+		local asked = {}
+		return { asked = asked,
+			start = function() asked[#asked + 1] = "start" end,
+			stop = function() asked[#asked + 1] = "stop" end,
+			touched = function() asked[#asked + 1] = "touched" end,
+			memory = function() return "zorblax" end }
+	end
+
+	helpers.it("dictionary layer gathers the user's own words while completion is on", function()
+		local words = recorder()
+		local layer, state = ready_layer({ personal_words = words })
+		helpers.assert_eq(table.concat(words.asked, " "), "start")
+		helpers.assert_true(layer.on_key(key_ctx("zorb")))
+		helpers.assert_eq(state.shown[1].to_type, "zorblax")
+		helpers.assert_eq(table.concat(words.asked, " "), "start touched")
+		layer.apply_settings("again")
+		helpers.assert_eq(#words.asked, 2, "the same dictionaries start nothing again")
+		state.settings.completion = false
+		layer.apply_settings("no completion")
+		helpers.assert_eq(words.asked[3], "stop")
+		state.settings.completion = true
+		layer.apply_settings("completion again")
+		helpers.assert_eq(words.asked[4], "start")
+		state.settings.completion, state.settings.autocorrect = false, false
+		layer.apply_settings("off")
+		helpers.assert_eq(words.asked[5], "stop")
+	end)
+end)
 
 helpers.describe("dictionary layer lifecycle", function()
 	helpers.it("dictionary layer refuses a second initialization", function()

@@ -156,6 +156,10 @@ Both need an open vault, and both are refused while a stored row still waits to 
 
 **« Garder une copie de mes statistiques dans… »** copies `vault.key`, every `data.sql` and the personal hotstring files into the chosen folder, then again once a day. What it shows to whoever reads that folder is what a synced metrics folder shows: the clear statistics listed above, and the hotstrings as they are. A `data.sql` that came from another computer is copied as that computer left it, so one whose own vault pass has not run yet keeps its clear rows. The chosen folder is kept with the driver's local state, never in `config.toml`.
 
+### 3.3 The words offered in completions
+
+When the user turns the completion of the dictionary on, it also reads the daily count of each word (`ngram_words`), while the statistics are on. It writes nothing: the words live in the driver's memory and go when the statistics are turned off or erased, or when the driver stops. These counts are aggregates, so they stay in clear in the database, as they were before (section 3.1).
+
 ---
 
 ## 4. Verification — What Was Checked

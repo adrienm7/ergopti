@@ -170,6 +170,8 @@ _DCS_Constants() {
 			"cost_doubled_letter", 5, "cost_other_edit", 7, "cost_unfinished", 7),
 		"completion", Map("min_prefix_length", 3, "min_extra_letters", 2, "min_zipf10", 30),
 		"build", Map("completion_bucket_length", 3),
+		"personal", Map("min_times", 3, "prior_words", 2000, "candidates", 5, "days", 180, "most_words", 20000,
+			"longest", 40, "quiet_ms", 1500, "rows_a_turn", 200, "turn_s", 0.05, "refresh_s", 600),
 		"ledger", Map("category", "cat", "correction_section", "cs", "completion_section", "xs",
 			"accept_label_key", "k"))
 }
@@ -178,7 +180,7 @@ TestDictionaryStore_Constants() {
 	Good := _DCS_Constants()
 	AssertTrue(_Dictionary_CheckedConstants(Good) == Good)
 	AssertContains(_DCS_Error(() => _Dictionary_CheckedConstants("x")), "not a table")
-	for Section in ["correction", "completion", "build"] {
+	for Section in ["correction", "completion", "build", "personal"] {
 		Missing := _DCS_Constants()
 		Missing.Delete(Section)
 		AssertContains(_DCS_Error(() => _Dictionary_CheckedConstants(Missing)), "[" . Section . "] missing")

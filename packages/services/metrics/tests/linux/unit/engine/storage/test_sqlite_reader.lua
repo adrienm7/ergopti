@@ -57,4 +57,29 @@ helpers.describe("keystats sqlite_reader", function()
 	helpers.assert_true(src:find("source_count", 1, true) ~= nil,
 	  "reader must retain hotstring/LLM provenance instead of dropping esrc_json")
   end)
+
+  helpers.it("reads how often each word was typed, one day at a time, from a real store", function()
+    if not os.execute("command -v sqlite3 > /dev/null 2>&1") then error("the sqlite3 command is needed", 0) end
+    local path = os.tmpname()
+    os.remove(path)
+    local script = assert(io.popen("sqlite3 '" .. path .. "'", "w"))
+    script:write([[
+      CREATE TABLE ngram_words (device_id TEXT, date TEXT, app TEXT, token TEXT, c INTEGER);
+      INSERT INTO ngram_words VALUES ('a','2026-01-01','x','avant',1),('a','2026-01-02','x','bonjour',2),
+        ('b','2026-01-02','y','bonjour',3),('a','2026-01-02','x','été',9),('a','2026-01-02','x','l''été !',1),
+        ('a','2026-01-03','x','demain',4),('a','2026-01-03','x','abîmé','4oops');
+    ]])
+    script:close()
+    local days = reader.read_word_days(path, "2026-01-02")
+    local words = {}
+    for _, row in ipairs(reader.read_day_words(path, "2026-01-02")) do words[row[1]] = row[2] end
+    local last = reader.read_day_words(path, "2026-01-03")
+    os.remove(path)
+    helpers.assert_eq(table.concat(days, " "), "2026-01-03 2026-01-02")
+    helpers.assert_eq(words["bonjour"], 5, "every device and application")
+    helpers.assert_eq(words["été"], nil, "too short to be completed")
+    helpers.assert_eq(words["l'été !"], 1)
+    helpers.assert_eq(#last, 1, "a count that is no number")
+    helpers.assert_eq(reader.read_word_days(path, "2026-01-02"), nil, "no store, no answer")
+  end)
 end)

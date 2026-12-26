@@ -691,6 +691,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.catalogue.test_import_sources",
 	"tests.unit.dictionary.test_dictionary_contract",
 	"tests.unit.dictionary.test_learned_contract",
+	"tests.unit.dictionary.test_personal_words_contract",
 	"tests.unit.dictionary.test_dictionary_layer",
 	"tests.unit.dictionary.test_dictionary_settings",
 	"tests.unit.dictionary.test_dictionary_daemon",

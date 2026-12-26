@@ -2490,6 +2490,22 @@ function M.is_enabled()
 	return _enabled
 end
 
+--- The days of the last `count` that hold words (dictionary/engine/personal_words.lua).
+--- @param count integer
+--- @return table|nil days The newest first; nil when the store did not answer.
+function M.word_days(count)
+	if not _enabled or _sqlite_path == nil then return nil end
+	return SqliteReader.read_word_days(_sqlite_path, os.date("%Y-%m-%d", os.time() - count * 86400))
+end
+
+--- How often each word was typed in one day.
+--- @param date string
+--- @return table|nil words { { token, count }, … }
+function M.day_words(date)
+	if not _enabled or _sqlite_path == nil then return nil end
+	return SqliteReader.read_day_words(_sqlite_path, date)
+end
+
 --- Whether metrics are being collected now: on, writable and not paused. The
 --- focused field and window are not asked, so a private window does not count.
 --- @return boolean

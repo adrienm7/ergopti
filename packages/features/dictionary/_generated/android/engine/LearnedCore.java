@@ -141,7 +141,7 @@ public final class LearnedCore {
 	/**
 	 * A word with the capitals of what is typed.
 	 */
-	private static String dress(Letters letters, String typed, String word) {
+	public static String dress(Letters letters, String typed, String word) {
 		String lower = LearnedHost.lower(letters, typed);
 		if (LearnedHost.length(typed) > 1 && typed.equals(LearnedHost.upper(letters, typed)) && !typed.equals(lower)) {
 			return LearnedHost.upper(letters, word);
@@ -153,27 +153,35 @@ public final class LearnedCore {
 	}
 
 	/**
-	 * The words typed often that begin with what is typed, accents aside.
+	 * The entries typed often that begin with what is typed, accents aside, the
+	 * most typed first.
 	 */
-	public static List<String> starting(Memory memory, Limits limits, Letters letters, String typed, int most) {
-		List<String> offered = new ArrayList<String>();
+	private static List<Entry> begun(Memory memory, Limits limits, Letters letters, String typed) {
+		List<Entry> found = new ArrayList<Entry>();
 		int length = LearnedHost.length(typed);
 		if (length < INDEXED) {
-			return offered;
+			return found;
 		}
 		String prefix = LearnedHost.fold(letters, typed);
 		List<Entry> same = memory.starts.get(LearnedHost.first(prefix, INDEXED));
 		if (same == null) {
-			return offered;
+			return found;
 		}
-		List<Entry> found = new ArrayList<Entry>();
 		for (Entry entry : same) {
 			if (entry.times >= limits.times && LearnedHost.starts(entry.fold, prefix) && LearnedHost.length(entry.word) > length) {
 				LearnedHost.add(found, entry);
 			}
 		}
 		LearnedHost.sort(found);
-		for (Entry entry : found) {
+		return found;
+	}
+
+	/**
+	 * The words typed often that begin with what is typed, accents aside.
+	 */
+	public static List<String> starting(Memory memory, Limits limits, Letters letters, String typed, int most) {
+		List<String> offered = new ArrayList<String>();
+		for (Entry entry : begun(memory, limits, letters, typed)) {
 			if (offered.size() >= most) {
 				break;
 			}
@@ -259,6 +267,54 @@ public final class LearnedCore {
 		Entry pair = pairEntry(memory, letters, LearnedHost.lower(letters, before), own);
 		pair.times = pair.times + 1;
 		pair.day = day;
+	}
+
+	/**
+	 * Adds what a ledger counted of a word: it kept no sentence, so a capital that
+	 * started one is still there, and counted() settles it.
+	 */
+	public static void gather(Memory memory, Limits limits, Letters letters, String word, int times, int day) {
+		if (!isWord(limits, word) || LearnedHost.length(word) < limits.shortest) {
+			return;
+		}
+		Entry entry = wordEntry(memory, letters, word);
+		entry.times = entry.times + times;
+		if (day > entry.day) {
+			entry.day = day;
+		}
+	}
+
+	/**
+	 * Whether the same word is typed more often in small letters or with a capital:
+	 * « Bonjour » starts sentences, « Pierre » is a name.
+	 */
+	private static boolean isOutdone(Memory memory, Letters letters, Entry entry) {
+		String lower = LearnedHost.lower(letters, entry.word);
+		Entry twin = memory.words.get(lower);
+		if (lower.equals(entry.word)) {
+			twin = memory.words.get(title(letters, lower));
+		}
+		if (twin == null) {
+			return false;
+		}
+		return twin.times > entry.times || (twin.times == entry.times && !lower.equals(entry.word));
+	}
+
+	/**
+	 * The gathered words that begin with what is typed, the most typed first, each
+	 * in the one form that is typed most.
+	 */
+	public static List<Entry> counted(Memory memory, Limits limits, Letters letters, String typed, int most) {
+		List<Entry> found = new ArrayList<Entry>();
+		for (Entry entry : begun(memory, limits, letters, typed)) {
+			if (found.size() >= most) {
+				break;
+			}
+			if (!isOutdone(memory, letters, entry)) {
+				LearnedHost.add(found, entry);
+			}
+		}
+		return found;
 	}
 
 	/**

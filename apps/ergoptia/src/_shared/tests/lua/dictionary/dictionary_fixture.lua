@@ -114,6 +114,8 @@ function M.constants(overrides)
 		ledger = { category = "test_category", correction_section = "test_correction",
 			completion_section = "test_completion", accept_label_key = "test.accept" },
 		build = { completion_bucket_length = 3 },
+		personal = { min_times = 3, prior_words = 2000, candidates = 5, days = 30, most_words = 100, longest = 40,
+			quiet_ms = 1000, rows_a_turn = 10, turn_s = 0.1, refresh_s = 60 },
 	}
 	for section, values in pairs(overrides or {}) do
 		for key, value in pairs(values) do constants[section][key] = value end

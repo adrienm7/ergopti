@@ -20,6 +20,22 @@ local function typed_language_lists(typed)
 	return lists
 end
 
+--- The user's own words, read from the statistics while they are on.
+local function personal_words()
+	local keystats = require("metrics.engine.keystats")
+	local Timers = require("core.events.timer_scheduler")
+	return require("dictionary.engine.personal_words").new({
+		is_on = keystats.is_enabled,
+		days = keystats.word_days,
+		words_of = keystats.day_words,
+		after = Timers.after,
+		cancel = Timers.cancel,
+		now_ms = require("core.logger.engine.monotonic").now_ms,
+		erasures = require("metrics.engine.studio_snapshot").erasures,
+		report = function(message) Logger.error(LOG, "%s.", message) end,
+	})
+end
+
 --- Starts the layer over the daemon's ports.
 local function start_layer(daemon)
 	local Layer = require("dictionary.engine.dictionary_layer")
@@ -42,6 +58,7 @@ local function start_layer(daemon)
 		inject = daemon.inject,
 		record_completion = daemon.record_completion,
 		engine = daemon.engine,
+		personal_words = personal_words(),
 		dry_run = daemon.dry_run,
 	})
 	Layer.apply_settings("startup")

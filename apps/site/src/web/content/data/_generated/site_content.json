@@ -4078,7 +4078,7 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
-						"Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned, offered and forgotten, and the Windows and Android files are generated from it. The Android keyboard uses it: it no longer writes down a code typed before a word. The desktop drivers do not use it yet.",
+						"Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned, offered and forgotten, and the Windows and Android files are generated from it. The Android keyboard uses it: it no longer writes down a code typed before a word. On Windows, macOS and Linux a completion weighs the words the user types often, read from the typing statistics while they are on: nothing more is stored, and erasing the statistics erases them.",
 						"Words in context: the next word, completion and correction ranked from the words before them, with learning on the device, for the Android keyboard. In French they also learn from free conversations and from how often words come up in text messages.",
 						"A touch is measured from where the user's fingers fall for each key, when the keyboard has learned it, so a touch between two keys costs less to correct.",
 						"German, Spanish, Italian, Portuguese and Dutch words, predicted, completed and corrected in context: data for the Android keyboard.",
@@ -4322,9 +4322,79 @@
 						"source": "packages/features/dictionary/src/common/engine/init.lua"
 					},
 					{
+						"name": "personal_limits",
+						"kind": "function",
+						"signature": "personal_limits()",
+						"description": "What Learned decides with here, from [personal].",
+						"params": [],
+						"returns": {
+							"type": "table",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "_is_offered",
+						"kind": "function",
+						"signature": "_is_offered(word, active)",
+						"description": "Whether a word the user types is one to offer: written in letters, and no\nlikely mistake, since the statistics count what the keys wrote.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "_personal",
+						"kind": "function",
+						"signature": "_personal(typed, key, memory, active, best, best_z)",
+						"description": "The word of the user's own that is expected most, when it is expected more\nthan what the dictionary offers.",
+						"params": [
+							{
+								"name": "typed",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Its folded letters."
+							},
+							{
+								"name": "memory",
+								"type": "table",
+								"optional": false,
+								"description": "Learned memory."
+							},
+							{
+								"name": "best",
+								"type": "string|nil",
+								"optional": false,
+								"description": "The word of the dictionary."
+							},
+							{
+								"name": "best_z",
+								"type": "number|nil",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "word, number expected"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
 						"name": "complete",
 						"kind": "function",
-						"signature": "complete(typed, active)",
+						"signature": "complete(typed, active, memory)",
 						"description": "The completion of a word being typed, or nil and the reason there is none.",
 						"params": [
 							{
@@ -4338,6 +4408,12 @@
 								"type": "table",
 								"optional": false,
 								"description": "Result of M.active_languages."
+							},
+							{
+								"name": "memory",
+								"type": "table|nil",
+								"optional": false,
+								"description": "The user's own words (Learned.gather), when the statistics are on."
 							}
 						],
 						"returns": {
@@ -52565,9 +52641,9 @@
 		],
 		"tests": {
 			"js_checks": 1133,
-			"windows_ahk_files": 3094,
-			"macos_lua_files": 4088,
-			"linux_lua_files": 2232,
+			"windows_ahk_files": 3096,
+			"macos_lua_files": 4090,
+			"linux_lua_files": 2233,
 			"shared_lua_files": 4
 		}
 	},

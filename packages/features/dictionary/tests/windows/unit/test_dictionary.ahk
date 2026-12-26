@@ -103,6 +103,25 @@ TestDictionary_Completions() {
 }
 Test("dictionary: the completion vectors (dictionary-autocorrect)", TestDictionary_Completions)
 
+; What the statistics counted, as the layer gathers it.
+_DT_Memory(Engine, Counted) {
+	Memory := Learned_Create()
+	for Pair in Counted
+		Learned_Gather(Memory, DictionaryPersonal_Limits(Engine), Engine.Charset, Pair[1], Pair[2], 1)
+	return Memory
+}
+
+TestDictionary_PersonalCompletions() {
+	Engine := DictionaryTestEngine()
+	for Vec in _DT_Vectors()["complete_personal"] {
+		Memory := _DT_Memory(Engine, Vec["counted"])
+		Result := Dictionary_Complete(Engine, Vec["typed"], _DT_Active(Vec["setup"]), &Reason, Memory)
+		AssertEqual(_DT_Text(Vec["output"]), IsObject(Result) ? Result.Output : "nil", "output " . Vec["name"])
+		AssertEqual(_DT_Text(Vec["reason"]), _DT_Text(Reason), "reason " . Vec["name"])
+	}
+}
+Test("dictionary: the user's own words in completions", TestDictionary_PersonalCompletions)
+
 TestDictionary_ExcludedApps() {
 	for Index, Vec in _DT_Vectors()["excluded_apps"] {
 		Matches := Dictionary_ExcludedAppMatcher(_DT_DataDir(), Vec["platform"])

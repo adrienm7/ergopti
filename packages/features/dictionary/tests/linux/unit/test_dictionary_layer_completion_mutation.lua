@@ -39,7 +39,7 @@ local function offer_drawn()
 		helpers.assert_eq(state.calls, {
 			{ n = 2, "typed_languages", "gedit" },
 			{ n = 4, "active_languages", { "fr" }, { "en" }, { "en", "fr" } },
-			{ n = 3, "complete", "bonj", { source = "active" } },
+			{ n = 4, "complete", "bonj", { source = "active" } },
 			{ n = 3, "show", BONJ_CANDIDATES, {} },
 		})
 	end)

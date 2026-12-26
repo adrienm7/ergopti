@@ -41,6 +41,29 @@ min_extra_letters = 2
 # A completion is never rarer than this.
 min_zipf10 = 30
 
+[personal]
+# The words the user types often, read from the statistics of this computer
+# while they are on (learned.lua). A word typed fewer times than this counts
+# for nothing.
+min_times = 3
+# How many words of general use the user's own counts are weighed against: a
+# word of the dictionary starts with the times it would come up in that many.
+prior_words = 2000
+# The most typed ones looked at for a prefix.
+candidates = 5
+# What is kept of the ledger, in days, and the most words of it.
+days = 180
+most_words = 20000
+# The longest word kept, in letters.
+longest = 40
+# The reading of the ledger never delays a key: one short turn at a time, once
+# nothing was typed for quiet_ms, and rows_a_turn rows at most in each. Then the
+# new days are looked for every refresh_s.
+quiet_ms = 1500
+rows_a_turn = 200
+turn_s = 0.05
+refresh_s = 600
+
 [ledger]
 # What the typing ledger and the keystats record a dictionary output under: an
 # autocorrection, in sections of its own so the layer's work can be told apart

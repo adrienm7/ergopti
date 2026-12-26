@@ -544,6 +544,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
 		Names["unit/dictionary/test_learned.ahk"] := true
+		Names["unit/dictionary/test_personal_words.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_hid.ahk"] := true
@@ -1312,6 +1313,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader/test_studio_ngrams.ahk"] := true
 		Names["unit/metrics/engine/reader/test_typing_counts.ahk"] := true
 		Names["unit/metrics/engine/reader/test_usage_counter.ahk"] := true
+		Names["unit/metrics/engine/reader/test_words.ahk"] := true
 		Names["unit/metrics/engine/reader/test_zone_offsets.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_build_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_cache_edges.ahk"] := true
@@ -2045,6 +2047,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_personal_words.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid.ahk
@@ -2813,6 +2816,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_studio_ngrams.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_typing_counts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_usage_counter.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_words.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_zone_offsets.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_build_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cache_edges.ahk

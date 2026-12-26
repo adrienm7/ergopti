@@ -106,6 +106,8 @@ local function constant_cases()
 				"cost_unfinished" },
 			completion = { "min_prefix_length", "min_extra_letters", "min_zipf10" },
 			build = { "completion_bucket_length" },
+			personal = { "min_times", "prior_words", "candidates", "days", "most_words", "longest", "quiet_ms",
+				"rows_a_turn", "turn_s", "refresh_s" },
 		}
 		for section, keys in pairs(expected) do
 			refused(function(constants) constants[section] = nil end, "dictionary constants: [" .. section .. "] missing")

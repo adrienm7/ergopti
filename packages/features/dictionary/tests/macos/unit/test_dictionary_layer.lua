@@ -16,7 +16,7 @@ local LAYER = "dictionary.engine.dictionary_layer"
 --- A fresh layer over the shipped data, with a hand-driven timer and a fake
 --- application in front.
 --- @return table layer, table ports
-local function fresh_layer()
+local function fresh_layer(personal_words)
 	package.loaded[LAYER] = nil
 	local Layer = require(LAYER)
 	local ports = { pending = {}, watched = nil, reads = 0 }
@@ -35,6 +35,7 @@ local function fresh_layer()
 		cancel = function() return true end,
 		now_ns = function() return 0 end,
 		elapsed_ms = function() return 0 end,
+		personal_words = personal_words,
 		front = {
 			read = function()
 				ports.reads = ports.reads + 1
@@ -55,6 +56,33 @@ local function run_timers(ports)
 	ports.pending = {}
 	for _, fn in ipairs(pending) do fn() end
 end
+
+helpers.describe("dictionary layer and the user's own words (macOS)", function()
+	helpers.it("gathers them while completion is on and offers them", function()
+		local Learned = require("dictionary.engine.learned")
+		local asked, memory = {}, Learned.create()
+		local Layer, ports = fresh_layer({
+			start = function(_, engine)
+				asked[#asked + 1] = "start"
+				Learned.gather(memory, engine:personal_limits(), engine.charset, "zorblaxien", 9, 1)
+			end,
+			stop = function() asked[#asked + 1] = "stop" end,
+			touched = function() asked[#asked + 1] = "touched" end,
+			memory = function() return memory end,
+		})
+		Layer.mark_ready()
+		Layer.configure({ autocorrect = true, completion = true, languages = { "fr" } })
+		run_timers(ports)
+		helpers.assert_eq(Layer.completion_for("zorb", true).output, "zorblaxien")
+		helpers.assert_eq(table.concat(asked, " "), "start touched")
+		Layer.configure({ autocorrect = true, completion = false, languages = { "fr" } })
+		helpers.assert_eq(asked[3], "stop")
+		Layer.configure({ autocorrect = true, completion = true, languages = { "fr" } })
+		helpers.assert_eq(asked[4], "start")
+		Layer.configure({ autocorrect = false, completion = false })
+		helpers.assert_eq(asked[5], "stop")
+	end)
+end)
 
 helpers.describe("dictionary layer lifecycle (macOS)", function()
 	helpers.it("loads nothing while both switches are off, even once ready", function()

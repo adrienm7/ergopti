@@ -25,10 +25,13 @@
 ---    candidate must beat the second by a margin or nothing happens.
 --- 5. Completion: the most frequent word starting with the typed prefix,
 ---    accents folded, unless the prefix is itself a more frequent word.
+--- 6. The user's own words, when the driver gives them: what the user types
+---    often outweighs what everyone does, a little at first, then more.
 --- ==============================================================================
 
 local Charset = require("dictionary.engine.charset")
 local Store = require("dictionary.engine.store")
+local Learned = require("dictionary.engine.learned")
 
 local M = {}
 local Engine = {}
@@ -58,6 +61,8 @@ local function checked_constants(constants)
 			"cost_unfinished" },
 		completion = { "min_prefix_length", "min_extra_letters", "min_zipf10" },
 		build = { "completion_bucket_length" },
+		personal = { "min_times", "prior_words", "candidates", "days", "most_words", "longest",
+			"quiet_ms", "rows_a_turn", "turn_s", "refresh_s" },
 	}
 	assert(type(constants.ledger) == "table", "dictionary constants: [ledger] missing")
 	for _, key in ipairs({ "category", "correction_section", "completion_section", "accept_label_key" }) do
@@ -363,11 +368,65 @@ end
 -- ============================================
 -- ============================================
 
+--- What Learned decides with here, from [personal].
+--- @return table
+function Engine:personal_limits()
+	local c = self.constants.personal
+	return { times = c.min_times, shortest = self.constants.completion.min_prefix_length, longest = c.longest,
+		most_words = c.most_words, most_pairs = 0, most_addresses = 0 }
+end
+
+--- How often a word is expected: the times the user typed it, plus those it
+--- would come up in [personal] prior_words words of everyone.
+local function expected(self, z, times)
+	return times + (z and self.constants.personal.prior_words * 10 ^ (z / 10 - 9) or 0)
+end
+
+-- Why a correction gives up on a word that looks like a known one.
+local DOUBTFUL = { ambiguous = true, unfinished = true }
+
+--- Whether a word the user types is one to offer: written in letters, and no
+--- likely mistake, since the statistics count what the keys wrote.
+function Engine:_is_offered(word, active)
+	local read = self:_read(word)
+	if not read then return false end
+	if self:_exists(read, active.guards) then return true end
+	local correction, reason = self:correct(word, active)
+	return correction == nil and not DOUBTFUL[reason]
+end
+
+--- The word of the user's own that is expected most, when it is expected more
+--- than what the dictionary offers.
+--- @param typed string
+--- @param key string Its folded letters.
+--- @param memory table Learned memory.
+--- @param best string|nil The word of the dictionary.
+--- @param best_z number|nil
+--- @return string|nil word, number expected
+function Engine:_personal(typed, key, memory, active, best, best_z)
+	local limits = self:personal_limits()
+	local function times(word)
+		local entry = memory.words[word]
+		return entry and entry.times >= limits.times and entry.times or 0
+	end
+	local chosen, most = nil, best and expected(self, best_z, times(best)) or 0
+	for _, entry in ipairs(Learned.counted(memory, limits, self.charset, typed, self.constants.personal.candidates)) do
+		local lower = table.concat(Charset.lower_chars(self.charset, Charset.chars(entry.word)))
+		local score = expected(self, self:_frequency(lower, active.candidates), entry.times)
+		if score > most and #entry.fold >= #key + self.constants.completion.min_extra_letters
+			and self:_is_offered(entry.word, active) then
+			chosen, most = entry.word, score
+		end
+	end
+	return chosen, most
+end
+
 --- The completion of a word being typed, or nil and the reason there is none.
 --- @param typed string The letters typed so far.
 --- @param active table Result of M.active_languages.
+--- @param memory table|nil The user's own words (Learned.gather), when the statistics are on.
 --- @return table|nil, string|nil { output, erase, suffix, language, category, section, accept_label_key }
-function Engine:complete(typed, active)
+function Engine:complete(typed, active, memory)
 	local c = self.constants.completion
 	local word, reason = self:_read(typed)
 	if not word then return nil, reason end
@@ -392,10 +451,20 @@ function Engine:complete(typed, active)
 			end
 		end
 	end
-	if not best or best_z < c.min_zipf10 then return nil, "no_candidate" end
+	if best and best_z < c.min_zipf10 then best, best_z = nil, nil end
+	local personal, personal_score = nil, 0
+	if memory then personal, personal_score = self:_personal(typed, key, memory, active, best, best_z) end
+	if not (best or personal) then return nil, "no_candidate" end
 	local own = self:_frequency(word.word, active.guards)
-	if own and own >= best_z then return nil, "prefix_is_more_frequent" end
-	local output = Charset.apply_case(self.charset, best, word.shape)
+	if personal then
+		local entry = memory.words[word.word]
+		if expected(self, own, entry and entry.times or 0) >= personal_score then return nil, "prefix_is_more_frequent" end
+	elseif own and own >= best_z then
+		return nil, "prefix_is_more_frequent"
+	end
+	local output = personal and Learned.dress(self.charset, typed, personal)
+		or Charset.apply_case(self.charset, best, word.shape)
+	if personal then best_language = nil end
 	local suffix = nil
 	if output:sub(1, #typed) == typed then suffix = output:sub(#typed + 1) end
 	return { output = output, erase = #word.chars, suffix = suffix, language = best_language,

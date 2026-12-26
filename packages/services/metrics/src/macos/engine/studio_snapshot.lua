@@ -40,10 +40,21 @@ function M.ports()
 	}
 end
 
+-- How many times statistics were erased while this process ran.
+local _erasures = 0
+
+--- A number that changes each time statistics are erased: whoever keeps something
+--- read from them (dictionary/engine/personal_words.lua) then drops it.
+--- @return integer
+function M.erasures()
+	return _erasures
+end
+
 --- Removes the saved read of a store.
 --- @param store_path string|nil db.sqlite; nil while keystats never started (nothing saved).
 --- @return boolean retired True when no saved read remains.
 function M.retire(store_path)
+	_erasures = _erasures + 1
 	if store_path == nil then return true end
 	return require("metrics.engine.view.studio_ngrams").retire_snapshot(store_path, file_system().delete)
 end

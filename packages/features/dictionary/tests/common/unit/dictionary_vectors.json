@@ -186,5 +186,123 @@
 			"reason": null
 		},
 		{ "setup": "fr", "typed": "xqz", "output": null, "suffix": null, "reason": "no_candidate" }
+	],
+	"complete_personal": [
+		{
+			"name": "nothing counted changes nothing",
+			"setup": "fr",
+			"typed": "bonj",
+			"counted": [],
+			"output": "bonjour",
+			"reason": null
+		},
+		{
+			"name": "a name the dictionary lacks",
+			"setup": "fr",
+			"typed": "zorb",
+			"counted": [["Zorblax", 3]],
+			"output": "Zorblax",
+			"reason": null
+		},
+		{
+			"name": "typed twice only",
+			"setup": "fr",
+			"typed": "zorb",
+			"counted": [["Zorblax", 2]],
+			"output": null,
+			"reason": "no_candidate"
+		},
+		{
+			"name": "the word typed most wins over the one of everyone",
+			"setup": "fr",
+			"typed": "bonj",
+			"counted": [["bonjours", 40]],
+			"output": "bonjours",
+			"reason": null
+		},
+		{
+			"name": "of two words the user types, the one typed most",
+			"setup": "en",
+			"typed": "beca",
+			"counted": [
+				["becalmed", 3],
+				["because", 4]
+			],
+			"output": "because",
+			"reason": null
+		},
+		{
+			"name": "the capital of a sentence is not the word's own",
+			"setup": "fr",
+			"typed": "consti",
+			"counted": [
+				["Constituer", 4],
+				["constituer", 60]
+			],
+			"output": "constituer",
+			"reason": null
+		},
+		{
+			"name": "a name keeps its capital",
+			"setup": "fr",
+			"typed": "mart",
+			"counted": [
+				["Martine", 60],
+				["martine", 3]
+			],
+			"output": "Martine",
+			"reason": null
+		},
+		{
+			"name": "the capitals of what is typed",
+			"setup": "fr",
+			"typed": "ZORB",
+			"counted": [["zorblax", 9]],
+			"output": "ZORBLAX",
+			"reason": null
+		},
+		{
+			"name": "accents are not needed",
+			"setup": "fr",
+			"typed": "zeph",
+			"counted": [["zéphyrine", 9]],
+			"output": "zéphyrine",
+			"reason": null
+		},
+		{
+			"name": "a mistake made often is not offered",
+			"setup": "fr",
+			"typed": "bonjo",
+			"counted": [["bonjoru", 50]],
+			"output": "bonjour",
+			"reason": null
+		},
+		{
+			"name": "a code is not offered",
+			"setup": "fr",
+			"typed": "zorb",
+			"counted": [["zorb12x", 50]],
+			"output": null,
+			"reason": "no_candidate"
+		},
+		{
+			"name": "the letters typed are the user's own word",
+			"setup": "fr",
+			"typed": "zorbla",
+			"counted": [
+				["zorbla", 50],
+				["zorblaxien", 3]
+			],
+			"output": null,
+			"reason": "prefix_is_more_frequent"
+		},
+		{
+			"name": "one letter more is not worth a key",
+			"setup": "fr",
+			"typed": "zorbla",
+			"counted": [["zorblax", 50]],
+			"output": null,
+			"reason": "no_candidate"
+		}
 	]
 }
