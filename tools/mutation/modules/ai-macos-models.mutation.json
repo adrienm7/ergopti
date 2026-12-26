@@ -6975,6 +6975,83 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The silent flag is only read when a cancellation settles, which a retry does not do."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.registered and download_owner ~= owner then return false end",
+			"original": "owner.registered and download_owner ~= owner",
+			"replacement": "false",
+			"reason": "Every path that releases a registered owner has closed the attempt first, and a closed attempt is not asked for its freshness again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "and (owner.registered ~= true or download_owner == owner)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A release during the freshness check leaves the owner revoked, which the previous operand already tests."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked ~= true and owner.retry_pending ~= true",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Every caller arrives with a revoked or a terminal owner, so the first operand alone settles this test whatever the second one reads."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.revoked ~= true and owner.retry_pending ~= true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller arrives with a revoked or a terminal owner, so the first operand alone settles this test whatever the second one reads."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if operation_closed or owner.revoked or download_owner ~= owner then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every revocation closes the attempt first and a release needs a closed attempt, so the dropped operand is never true on its own."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or operation_closed or owner.revoked",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The stream processor refuses a closed attempt itself, and a revoked owner is always closed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks.tail ~= tail_task or operation_closed or owner.revoked",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only a retry closes an attempt without revoking it: it clears a finished tail, and for a live one the loop ends at the same checks below."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or download_owner ~= owner or stream_result == false then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A revoked or released owner has a closed attempt, and the stream processor answers false only after closing it, so the operand just above covers these."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if operation_closed or owner.revoked or download_owner ~= owner",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every revocation closes the attempt first and a release needs a closed attempt, so the dropped operand is never true on its own."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if read_ok ~= true or type(raw) ~= \"string\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A failed read gives no session text, and decoding what it gives fails too, so both forms refuse."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or (owner.deferred_timers and owner.deferred_timers.poll ~= nil)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The drain runs unpaused after the resume has moved every parked timer out, so no parked poll is left to read."
 		}
 	]
 }
