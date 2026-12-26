@@ -276,4 +276,6 @@ return {
 	"tests.unit.platform.input.synthetic_input.test_targets",
 	"tests.unit.platform.input.synthetic_input.test_wayland_selection_counter",
 	"tests.unit.platform.input.synthetic_input.test_x11_selection_stamp",
+	"tests.unit.gestures.engine.actions.test_window_switch_worker",
+	"tests.unit.gestures.engine.actions.test_window_switch_worker_transport",
 }
