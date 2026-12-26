@@ -149,6 +149,54 @@ run('delete window.keycode_layout');
 assert.equal(found('kc', { 49: entry(1) }, 'space'), 1);
 page.context.window.keycode_layout = {};
 
+// A no-break space inside a sequence is found by its name.
+assert.equal(found('bg', { 'a\u00a0': entry(1), ab: entry(1) }, 'nbsp'), 1);
+assert.equal(found('bg', { 'a\u202f': entry(1), ab: entry(1) }, 'nnbsp'), 1);
+assert.equal(found('bg', { 'a[BS]': entry(1), ab: entry(1) }, 'retour'), 1);
+assert.equal(
+	found('bg', { 'a[F16]': entry(1), ab: entry(1) }, 'ab'),
+	1,
+	'a marker without a label'
+);
+// Each name follows the key after a space.
+const searchable = (tab, key) => {
+	run(`app_state.current_tab = '${tab}'`);
+	page.context.__key = key;
+	return run('build_searchable_key(__key, false)');
+};
+assert.equal(searchable('kc', '49'), '49 space');
+assert.equal(searchable('sc', '\u001e'), '\u001e rs');
+assert.equal(searchable('sc', 'space'), 'space espace');
+assert.equal(searchable('bg', 'a[BS]'), 'a[bs] backspace retour arrière');
+
+// The place of the words typed counts before the frequency.
+draw('w', { w: { xxab: entry(50), ab: entry(1), xab: entry(9) } });
+page.search('ab');
+assert.deepEqual(
+	page.rows().map((row) => row.key),
+	['ab', 'xab', 'xxab']
+);
+assert.equal(page.text('total_rows'), '3 lignes');
+page.search('x');
+assert.equal(page.text('total_rows'), '2 lignes');
+run("app_state.search_query = ''");
+
+// An unknown distance counts as none, whichever way the rows come.
+for (const codes of [
+	['999', '12'],
+	['12', '999']
+]) {
+	draw('kc', { kc: Object.fromEntries(codes.map((code) => [code, entry(1)])) });
+	run("app_state.sort_col = 'km'; app_state.sort_asc = true; render_table()");
+	page.paint();
+	assert.ok(page.rows()[0].key.startsWith('kc 999'), codes.join());
+}
+run("app_state.sort_col = 'count'; app_state.sort_asc = false");
+
+// One expansion is named like any number of them.
+draw('w', { w: { a: entry(2, { synth_hs: 1, synth_llm: 1 }) } });
+assert.match(page.rows()[0].count, /^2 \(1 HS, 1 /);
+
 // With the case toggle, every alias keeps its capitals.
 node('btn_case_sensitive').classList.add('active');
 assert.equal(found('c', chars, 'Retour'), 1);
