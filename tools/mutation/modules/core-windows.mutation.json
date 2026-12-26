@@ -1272,6 +1272,27 @@
 			"reason": "The next call refuses a missing database by itself, with the same answer."
 		},
 		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "module := 0",
+			"replacement": "",
+			"reason": "The loader of the library sets it before anything can fail."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "pstmt := 0, ptail := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
 			"original": "0",
@@ -1700,10 +1721,24 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Folder := (Spec[\"folders\"] is Map) ? Spec[\"folders\"].Get(\"windows\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is no folder and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "Id := DriverControl_ParseRequest(this.Spec, (Text is String) ? Text : \"\", this.Token, &Reason, &Echoed)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Neither text is JSON: a file that could not be read is refused with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Names[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1732,6 +1767,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Neither text is null nor an integer, the only two values the next lines look for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !(Folder is Map) || !(Folder.Get(\"base\", \"\") is String) || Folder.Get(\"base\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first empty text only stands for a missing base whose type is asked for: both are texts. The two other ones of the line, spelled the same, are killed."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1812,6 +1854,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "|| !(Folder.Get(\"segments\", 0) is Array) || Folder[\"segments\"].Length == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is an Array: missing segments are refused either way. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "|| !(Result.Get(\"successor_pid\", \"\") is Integer) || Result[\"successor_pid\"] != OwnPid",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1865,6 +1914,27 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The text is only compared once a decoded root is kept beside it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "First := false",
+			"original": "First := false",
+			"replacement": "",
+			"reason": "The function returns before it reads the value, or writes it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "First := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The function returns before it reads the value, or writes it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
