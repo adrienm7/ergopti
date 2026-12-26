@@ -229,6 +229,13 @@ helpers.describe("chord custody: a write that fails (combo-custody)", function()
 		end)
 	end)
 
+	helpers.it("says custody is unresolved when a failed chord cannot be settled", function()
+		with_channel({ fail = refusing("emit 30 1", "finish") }, function(emitter, journal)
+			helpers.assert_eq(result_of(emitter.press_codes({}, { 30 })), { false, "custody_unresolved" })
+			helpers.assert_eq(journal.stops, { "gesture output custody unresolved" })
+		end)
+	end)
+
 	helpers.it("retries only the modifier that could not come back", function()
 		local options = { borrow = { [42] = true, [56] = true }, fail = refusing("restore 42") }
 		with_channel(options, function(emitter, journal)
