@@ -68,7 +68,9 @@ const OWNERS = new Set([
 	'TODO-tests-windows.md',
 	'tools/test/test-legacy-folder-names.cjs'
 ]);
-const HISTORY = /^docs\/audits\//;
+// Dated records. A list of surviving mutants quotes the source as it was measured;
+// the source itself is judged at its own path.
+const HISTORY = /^docs\/audits\/|^docs\/plans\/mutation-lots\/[^/]+\.survivors\.tsv$/;
 // The helpers that cannot read the generated files and spell the macOS
 // support root themselves.
 const HAND_SPELLED_SUPPORT =
