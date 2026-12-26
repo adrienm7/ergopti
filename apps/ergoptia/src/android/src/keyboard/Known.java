@@ -142,110 +142,44 @@ final class Known {
 	/** The choices for one application, whose names hold its own: how they end. */
 	private static final Map<String, Rule> ENDS = new HashMap<String, Rule>();
 
+	/** A name that ends with « * » is one setting for each mode. */
 	private static void put(Rule r, String... names) {
-		for (String n : names) ALL.put(n, r);
+		for (String n : names) {
+			if (n.endsWith("*")) for (Mode m : Mode.values()) ALL.put(n.substring(0, n.length() - 1) + m.key, r);
+			else ALL.put(n, r);
+		}
 	}
 
 	static {
-		put(
-			YES,
-			"whole",
-			"bar",
-			"barName",
-			"barGear",
-			"barStay",
-			"heavy",
-			"capitals",
-			"bubble",
-			"bumps",
-			"momentary",
-			"caps",
-			"swipe",
-			"glide",
-			"point",
-			"undo",
-			"vibrate",
-			"sound",
-			"physical",
-			"tipSpace",
-			"tipInput",
-			"captures",
-			"voiceNetwork",
-			KeyboardView.CORNER_SHIFT,
-			KeyboardView.CORNER_ALT,
-			KeyboardView.CORNER_BOTH,
-			KeyboardView.TIP_AS_KEYS,
-			KeyboardView.EMOJI_STAYS,
-			KeyboardView.FILLS,
-			Clavier.EMOJI_TIPS,
-			Learned.ON,
-			Learned.NEXT,
-			Mails.ON,
-			Mails.LEARN,
-			Layers.LOCKED,
-			Pad.ON,
-			Pad.MIXED,
-			Web.ON,
-			Web.SAFE,
-			Selected.ON,
-			Lessons.ON,
-			Autofills.ON,
-			Aims.ON,
-			Clavier.PLAIN_PASTE,
-			Reglages.PREVIEW
+		// What the pages of the shared data say of their own settings, then what only code knows.
+		put(YES, Shared.Settings.SWITCHES);
+		for (int i = 0; i < Shared.Settings.SLIDERS_ID.length; i++) put(
+			number(Shared.Settings.SLIDERS_LEAST[i], Shared.Settings.SLIDERS_MOST[i]),
+			Shared.Settings.SLIDERS_ID[i]
 		);
+		for (int i = 0; i < Shared.Settings.CHOICES_ID.length; i++) put(
+			one(Shared.Settings.CHOICES_VALUES[i]),
+			Shared.Settings.CHOICES_ID[i]
+		);
+		for (int i = 0; i < Shared.Settings.COUNTS_ID.length; i++) put(
+			among(Shared.Settings.COUNTS_VALUES[i]),
+			Shared.Settings.COUNTS_ID[i]
+		);
+		put(YES, "whole", "captures", Layers.LOCKED, Lessons.ON, Autofills.ON, Reglages.PREVIEW);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
-		put(TEXT, "layout", "last", "mine", "dictationLanguage", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
+		put(TEXT, "layout", "last", "mine", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		put(COUNTED, EmojiUses.COUNTS);
 		put(TONED, EmojiUses.TONES);
 		put(ENGINE, "dictation");
 		put(one("", "image", "gif", "video"), "back");
 		put(one(Palette.THEMES), "theme");
-		put(one(Palette.EDGES), Palette.EDGE);
-		put(one(Palette.ENTERS), Palette.ENTER);
 		put(one(Dress.STYLES), "style");
-		put(one(Dress.STARS), Dress.STAR);
-		put(one(KeyboardView.LOOKS), "look");
-		put(one(KeyboardView.FONTS), "font");
 		put(one(KeyboardView.THIRDS), "third");
 		put(one(KeyboardView.WORD_SIGNS), "wordSign");
-		put(one(KeyboardView.TIP_PLACES), KeyboardView.TIP_PLACE);
-		put(one(KeyboardView.TIP_KEYS), KeyboardView.TIP_KEY);
-		put(one(KeyboardView.GLOW_WHENS), KeyboardView.GLOW_WHEN);
-		put(one(Clavier.CORRECTS), Clavier.CORRECT);
-		put(one(Predictor.BOLDS), Predictor.BOLD);
-		put(one(Learned.TAKES), Learned.TAKE);
-		put(one(ClipPage.STYLES), ClipPage.STYLE);
-		put(one(Pad.ORDERS), Pad.ORDER);
-		put(one(Pad.SHAPES), Pad.SHAPE);
-		put(one(Pad.SIDE), Pad.SIDES);
-		put(one(Pad.LETTER), Pad.LETTERS);
-		put(one(Pad.PLACES), Pad.PLACE);
-		put(among(Clips.DAYS), "clipDays");
-		put(among(1, 2, 3, 5), Learned.TIMES);
-		put(number(0, 5), "tips");
 		put(number(0, 3), "pickFilter");
 		put(number(0, 1 + Scores.NAMES.length), "pickOrder");
-		put(number(36, 64), "barHeight");
-		put(number(Palette.VIVID_LEAST, 100), "vivid");
-		put(number(0, 90), "veil");
-		put(number(0, 100), "solid");
-		put(number(0, 30), "round", KeyboardView.TIP_ROUND);
-		put(number(1, 4), Palette.EDGE_WIDTH);
-		put(number(0, 16), "space");
-		put(number(0, 20), "lines");
-		put(number(70, 140), "text");
-		put(number(150, 800), "hold");
-		put(number(0, KeyboardView.REACH_MAX), "reach");
-		put(number(-100, 100), Palette.COMMANDS);
-		put(number(50, 250), "voiceRate");
-		put(number(40, 90), Pad.HEIGHT);
-		put(number(70, 180), Pad.TEXT);
-		put(number(35, 100), Pad.WIDTH);
-		put(number(6, 60), KeyboardView.GLOW_TURN);
-		put(number(20, 100), KeyboardView.GLOW_FORCE);
 		put(number(Modifiers.HEIGHT_LEAST, Modifiers.HEIGHT_MOST), Modifiers.HEIGHT);
 		for (String screen : new String[] { Stand.NARROW, Stand.WIDE }) {
 			put(one(Stand.PLACES), Stand.WHERE + screen);
@@ -253,20 +187,13 @@ final class Known {
 			put(number(Stand.KEYS_LEAST, Stand.KEYS_MOST), Stand.FLOAT_KEYS + screen);
 			put(number(0, Stand.END), Stand.FLOAT_X + screen, Stand.FLOAT_Y + screen);
 		}
-		for (Mode m : Mode.values()) {
-			put(YES, Modifiers.ROW + m.key);
-			put(YES, "digits" + m.key, "even" + m.key, "dead" + m.key);
-			put(TEXT, "row" + m.key, "center" + m.key, "edge" + m.key, "beyond" + m.key, "zero" + m.key);
-			put(one(with(Store.SHAPES)), "shape" + m.key);
-			put(one(with(Board.LAST)), "last" + m.key);
-			put(one(with(Board.MIDDLE)), "middle" + m.key);
-			put(number(34, 80), "height" + m.key);
-			put(number(55, 100), "width" + m.key);
-			put(number(0, 2), "hand" + m.key);
-			put(number(0, 35), "gap" + m.key);
-			put(number(0, 80), "side" + m.key, "below" + m.key);
-			put(number(0, 150), "apart" + m.key);
-		}
+		put(YES, Modifiers.ROW + "*", "digits*", "even*", "dead*");
+		put(TEXT, "row*", "center*", "edge*", "beyond*", "zero*");
+		put(one(with(Store.SHAPES)), "shape*");
+		put(one(with(Board.LAST)), "last*");
+		put(one(with(Board.MIDDLE)), "middle*");
+		put(number(0, 35), "gap*");
+		put(number(0, 150), "apart*");
 		ENDS.put(PerApp.LAYOUT, TEXT);
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
