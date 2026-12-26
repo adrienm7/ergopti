@@ -84,9 +84,12 @@ local function add_layout_changes(world)
 	end
 	helpers.assert_eq(world.remap.init({ expand_path = function(path) return path end }), true)
 
+	--- Changes the layout, which macOS has not settled yet.
+	function world.announce_layout() on_change("French") end
+
 	--- Changes the layout and lets it settle, during a transition that defers it.
 	function world.change_layout()
-		on_change("French")
+		world.announce_layout()
 		world.calls.timers[#world.calls.timers].callback()
 		world.timers_before = #world.calls.timers
 	end

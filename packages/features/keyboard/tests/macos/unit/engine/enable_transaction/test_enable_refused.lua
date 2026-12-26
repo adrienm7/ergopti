@@ -48,6 +48,7 @@ helpers.describe("turning Karabiner on, when the rules cannot be requested", fun
 				helpers.assert_eq(answers, { { false, case[1] } })
 				helpers.assert_eq(world.calls.save, 0, case[1])
 				helpers.assert_eq(world.logged("error", "activation failed: " .. case[1]), 1)
+				helpers.assert_eq(world.logged("error", "activation failed"), 1, case[1])
 				assert_off(world, case[1])
 			end)
 		end
@@ -79,6 +80,42 @@ helpers.describe("turning Karabiner on, when the rules cannot be requested", fun
 			late(true, "ready")
 			helpers.assert_eq(answers, { { false, "deploy-failed" } })
 			helpers.assert_eq(world.calls.stop, 1)
+			assert_off(world)
+		end)
+	end)
+end)
+
+helpers.describe("turning Karabiner on, when its rules answer more than once", function()
+	helpers.it("a regeneration that answers and then raises is refused once", function()
+		with_enable({}, function(world, answers, enable)
+			world.lease.stop = function(_, on_done)
+				world.calls.stop = world.calls.stop + 1
+				on_done(true, "stopped")
+				return true
+			end
+			world.remap.regenerate = function(on_done) on_done(false, "deploy-failed"); error("generator lost") end
+			helpers.assert_eq(enable(), false)
+			helpers.assert_eq(answers, { { false, "deploy-failed" } })
+			helpers.assert_eq(world.calls.stop, 1)
+		end)
+	end)
+
+	helpers.it("a success that comes after the failure of saved rules is no success", function()
+		with_enable({}, function(world, answers, enable)
+			local regenerate, answer = world.remap.regenerate, nil
+			world.remap.regenerate = function(on_done, ...)
+				answer = on_done
+				return regenerate(on_done, ...)
+			end
+			enable()
+			world.calls.deliver_ready()
+			helpers.assert_eq(world.remap.get_enabled(), true)
+			answer(false, "resume-lost")
+			answer(true, "resumed")
+			helpers.assert_eq(answers, {})
+			helpers.assert_eq(world.calls.saved_enabled, { true, false })
+			world.calls.finish_stop(true)
+			helpers.assert_eq(answers, { { false, "resume-lost" } })
 			assert_off(world)
 		end)
 	end)
