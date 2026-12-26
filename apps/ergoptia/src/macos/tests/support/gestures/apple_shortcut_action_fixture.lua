@@ -58,6 +58,7 @@ local function file_system(world)
 			return true
 		end,
 		classify_no_follow = function()
+			world.classifications = world.classifications + 1
 			if world.classify_error then error("cannot classify") end
 			return nil, world.classified or "file"
 		end,
@@ -69,7 +70,7 @@ end
 function M.with(body)
 	helpers.with_fresh_modules(OWNED, function()
 		local logger, log = RecordingLogger.new()
-		local world = { files = {}, writes = {}, reads = {}, removals = {}, stats = 0, write_answer = true,
+		local world = { files = {}, writes = {}, reads = {}, removals = {}, stats = 0, classifications = 0, write_answer = true,
 			path_state = "present", notices = {}, delivered = {}, discoveries = {}, invocations = {}, created = {},
 			invalidations = 0, accepts_discovery = true, accepts_invocation = true, selections = {}, outcomes = {},
 			rows = { { id = M.ID, name = "Resize" } }, selection_answer = true, paused = {} }

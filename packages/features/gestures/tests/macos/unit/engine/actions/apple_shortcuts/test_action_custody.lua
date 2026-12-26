@@ -157,3 +157,64 @@ helpers.describe("a private file that stays (macOS)", function()
 		end)
 	end)
 end)
+
+helpers.describe("a stopped run whose private file stays (macOS)", function()
+	local function keep(world) world.keep = function() return "refuse" end end
+
+	--- Lets the file go, starts the next run and checks the only end the old one had.
+	local function assert_ended(world, outcome)
+		world.keep = nil
+		helpers.assert_eq(world.start(), true)
+		helpers.assert_eq({ world.outcomes, world.files }, { { outcome }, {} })
+	end
+
+	helpers.it("stays canceled when the tool ends well afterwards", function()
+		Fixture.with(function(world)
+			world.start({ output = "copy" })
+			world.list()
+			keep(world)
+			world.pause(PARENT)
+			world.finish(true, "completed")
+			helpers.assert_eq({ world.outcomes, world.delivered }, { {}, {} })
+			assert_ended(world, CANCELLED[1])
+		end)
+	end)
+
+	helpers.it("runs nothing when it was stopped as its start was logged", function()
+		Fixture.with(function(world)
+			keep(world)
+			local logger = package.loaded["core.logger.engine.logger"]
+			logger.start = function() logger.start = function() end; world.pause(PARENT) end
+			helpers.assert_eq(world.start({ output = "copy" }), false)
+			helpers.assert_eq({ #world.discoveries, world.Action.busy() }, { 0, true })
+			assert_ended(world, CANCELLED[1])
+		end)
+	end)
+
+	helpers.it("ignores a library that arrives after its refusal", function()
+		Fixture.with(function(world)
+			keep(world)
+			world.accepts_discovery, world.refusal = false, "busy"
+			world.start({ output = "copy" })
+			world.list()
+			helpers.assert_eq({ #world.invocations, #world.notices }, { 0, 1 })
+			world.accepts_discovery = true
+			assert_ended(world, { false, "busy" })
+		end)
+	end)
+
+	helpers.it("admits no other run while its second file is being made", function()
+		Fixture.with(function(world)
+			local successor
+			world.start({ input = "selection", output = "copy" })
+			world.on_create = function()
+				world.on_create = nil
+				world.pause(PARENT)
+				successor = world.start()
+			end
+			world.selections[1].on_text("words")
+			helpers.assert_eq(successor, false)
+			helpers.assert_eq({ world.files, world.outcomes, world.Action.busy() }, { {}, CANCELLED, false })
+		end)
+	end)
+end)

@@ -28,6 +28,7 @@ helpers.describe("the text a shortcut returns (macOS)", function()
 			helpers.assert_eq(world.delivered, { { string.rep("t", 100), "type", 500, "A shortcut run" } })
 			helpers.assert_eq({ world.reads, world.writes, world.files, world.removals }, { { 100 }, {}, {}, { "/tmp/1" } })
 			helpers.assert_eq({ world.outcomes, world.notices, log.at("error", TAG) }, { { { true, "completed" } }, {}, {} })
+			helpers.assert_eq(world.classifications, 0, "a removed file is not looked for")
 		end)
 	end)
 
