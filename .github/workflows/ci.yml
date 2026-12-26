@@ -190,6 +190,7 @@ jobs:
       tail_windows: ${{ steps.scope.outputs.tail_windows }}
       tail_macos: ${{ steps.scope.outputs.tail_macos }}
       tail_linux: ${{ steps.scope.outputs.tail_linux }}
+      android: ${{ steps.scope.outputs.android }}
       common_site: ${{ steps.scope.outputs.common_site }}
       common_scope: ${{ steps.scope.outputs.common_scope }}
       complete: ${{ steps.scope.outputs.complete }}
@@ -658,7 +659,18 @@ jobs:
       UPDATE_SIGNING_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.UPDATE_SIGNING_KEY || '' }}
 
   # ─────────────────────────────────────────────────
-  # 2.4) Common — shared JavaScript, property, mutation and site suites
+  # 2.4) Android — tests and build of the keyboard app
+  # ─────────────────────────────────────────────────
+  # Beside the release and not before it: a red here fails the run and is carried
+  # by the next one (job-ledger.cjs), while the other systems still publish.
+  android:
+    name: 'Android'
+    needs: [validate]
+    if: needs.validate.outputs.android == 'true'
+    uses: ./.github/workflows/ci-android.yml
+
+  # ─────────────────────────────────────────────────
+  # 2.5) Common — shared JavaScript, property, mutation and site suites
   # ─────────────────────────────────────────────────
   core:
     name: 'Common'
@@ -678,7 +690,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
 
   # ─────────────────────────────────────────────────
-  # 2.5) What only a complete run checks
+  # 2.6) What only a complete run checks
   # ─────────────────────────────────────────────────
   complete:
     name: 'Complete checks'
@@ -762,6 +774,8 @@ jobs:
     secrets:
       PAT_ERGOPTI: ${{ github.event_name == 'push' && secrets.PAT_ERGOPTI || '' }}
       HOMEBREW_TAP_TOKEN: ${{ github.event_name == 'push' && secrets.HOMEBREW_TAP_TOKEN || '' }}
+      ANDROID_KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+      ANDROID_KEYSTORE_PASS: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_PASS || '' }}
       WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ github.event_name == 'push' && secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 || '' }}
       WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ github.event_name == 'push' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD || '' }}
       WINDOWS_SIGNER_SUBJECT: ${{ github.event_name == 'push' && secrets.WINDOWS_SIGNER_SUBJECT || '' }}

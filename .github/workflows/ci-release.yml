@@ -28,6 +28,12 @@ on:
       HOMEBREW_TAP_TOKEN:
         description: Write token of the Homebrew tap; empty outside a push
         required: false
+      ANDROID_KEYSTORE_BASE64:
+        description: Signing key of the Android app; without it the release carries no APK
+        required: false
+      ANDROID_KEYSTORE_PASS:
+        description: Password of the Android signing key
+        required: false
       WINDOWS_SIGNING_CERTIFICATE_BASE64:
         description: Read only to tell whether Windows signing is configured
         required: false
@@ -155,6 +161,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The signed APK, or a run that says why there is none: this call never fails.
+  android-apk:
+    name: 'Android APK'
+    needs: [publication-plan]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    uses: ./.github/workflows/ci-android.yml
+    with:
+      release: true
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+
   # An installed macOS copy updates with the code it already has, so only the
   # published applications show that they accept this source: they are updated
   # to it on a Mac, and Publish waits for the verdict.
@@ -178,7 +196,7 @@ jobs:
   # A missing plan fails preflight instead of silently skipping publication.
   release:
     name: 'Publish'
-    needs: [publication-plan, promo-film, macos-update]
+    needs: [publication-plan, promo-film, macos-update, android-apk]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:

@@ -537,6 +537,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-package-python.cjs"],
 			"repro": "npm run test:package-python"
+		},
+		{
+			"id": "android-app",
+			"ordinal": 1131,
+			"name": "the Android keyboard runs for its own changes alone, tells a refused download from a red test, and hands its key to two steps",
+			"cmd": "node",
+			"args": ["tools/test/test-android-app.cjs"],
+			"repro": "npm run test:android-app"
 		}
 	]
 }

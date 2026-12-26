@@ -32,6 +32,8 @@ const TAIL_STAGES = ' / (?:Integration tests|E2E tests|Build|Install and launch)
 const SITE_STAGES = /^Common \/ (?:E2E tests|Build|Install and launch)/;
 /** The job whose success proves a run's whole site chain green. */
 const SITE_BASELINE_JOB = 'Common / Install and launch (Site accessibility judge)';
+/** The job that builds and tests the Android app (ci-android.yml). */
+const ANDROID_JOB = 'Android / Tests and build';
 // The row a lane keeps when only its tail runs: the source-reading tests.
 const GATE_ROW = 'meta';
 
@@ -52,6 +54,7 @@ function runParts(lots) {
 		parts[lane] = { proof: title + ' / ' + VERDICT_JOB, red: (name) => stages.test(name) };
 	}
 	for (const lot of lots) parts['common:' + lot.feature] = exact(lot.job);
+	parts.android = exact(ANDROID_JOB);
 	parts.site = { proof: SITE_BASELINE_JOB, red: (name) => SITE_STAGES.test(name) };
 	return parts;
 }
@@ -183,4 +186,12 @@ function planCommon(lots, { lotEntry, planOf, checksOf }) {
 	return { scope: CommonScope.scopeOf(decided), reasons, reds };
 }
 
-module.exports = { LANE_TITLES, SITE_BASELINE_JOB, runParts, standing, planLane, planCommon };
+module.exports = {
+	ANDROID_JOB,
+	LANE_TITLES,
+	SITE_BASELINE_JOB,
+	runParts,
+	standing,
+	planLane,
+	planCommon
+};

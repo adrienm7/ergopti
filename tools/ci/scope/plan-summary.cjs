@@ -23,7 +23,7 @@ const { LANE_TITLES } = require('./part-plan.cjs');
  * @param {string[]} reds Older reds this run runs again.
  * @returns {string}
  */
-function summaryTable(scope, { lanes, site, common, features }, reds) {
+function summaryTable(scope, { lanes, site, android, common, features }, reds) {
 	const row = (...cells) =>
 		'| ' + cells.map((text) => String(text).replace(/\|/g, '\\|')).join(' | ') + ' |';
 	const units = ({ mode, rows, whole, files }) =>
@@ -54,6 +54,7 @@ function summaryTable(scope, { lanes, site, common, features }, reds) {
 			);
 	}
 	lines.push(
+		row('Android app', android.runs ? 'runs' : 'skipped', android.reason),
 		row('Common site chain', site.runs ? 'runs' : 'skipped', site.reason),
 		row(
 			'Common checks',

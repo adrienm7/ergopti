@@ -47,6 +47,7 @@ const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
+const Android = require('../lib/android-app.cjs');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
@@ -505,6 +506,11 @@ const RULES = [
 				f.endsWith('.cjs') ||
 				f.endsWith('.svelte') ||
 				f.endsWith('.md'))
+	},
+	{
+		gate: 'android',
+		why: 'the Android keyboard or the shared data its build reads changed: its engine, its layouts and its screens run without a phone',
+		match: (f) => Android.reaches(f)
 	},
 	{
 		gate: 'macos-tooltip-canvas',
@@ -1532,6 +1538,11 @@ const GATE_COMMANDS = {
 	'linux-runtime-native': { npm: 'test:linux:runtime-native' },
 	'linux-portable-network-native': { npm: 'test:linux:portable-network-native' },
 	'linux-fd-sha256-native': { npm: 'test:linux:fd-sha256-native' },
+	android: {
+		npm: 'test:android',
+		unavailable: Android.unavailable,
+		deferral: Android.NETWORK_EXIT
+	},
 	'ahk-parse': { npm: 'test:ahk-parse', wine: 'load-check' },
 	// Both run a subset of test:js, so a selected js gate makes them duplicates.
 	'cross-cutting': { npm: 'test:js:always', coveredBy: 'js' },
@@ -1673,7 +1684,14 @@ function runGate(gate, info = {}) {
 		return info.checks
 			? runJsChecks('test:js', [`--checks=${info.checks.join(',')}`, '--jobs=auto'])
 			: runJsChecks(spec.npm);
-	if (spec.npm) return runNpm(spec.npm, [], sourceBoundEnvironment(gate, gateRoot));
+	const lacking = spec.unavailable?.();
+	if (lacking) return { skipped: lacking };
+	if (spec.npm) {
+		const result = runNpm(spec.npm, [], sourceBoundEnvironment(gate, gateRoot));
+		return spec.deferral !== undefined && result.status === spec.deferral
+			? { skipped: `${gate}: the network refused a download, so nothing was tested here` }
+			: result;
+	}
 	const ahk = findAhk();
 	if (!ahk) return { skipped: 'AutoHotkey v2 not installed on this machine' };
 	// Parser errors occur before script-level diagnostics can run. Keep both

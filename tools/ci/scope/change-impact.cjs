@@ -34,6 +34,9 @@
  *    assets, unit tests, packages, workflows, npm scripts) is classed by
  *    impact-classes.cjs. A lane's tail (Integration, E2E, Build, Install and
  *    launch) runs only when a change can reach it.
+ * 8. The Android app is a part of its own, beside the three lanes: only its
+ *    folder and the data its build reads (android-app.cjs) run it, and its
+ *    folder runs no desktop lane.
  * ==============================================================================
  */
 
@@ -52,6 +55,7 @@ const CommonScope = require('./common-scope.cjs');
 const PartPlan = require('./part-plan.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
+const Android = require('../lib/android-app.cjs');
 
 const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
@@ -168,6 +172,8 @@ function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 		const lanes = readers(namesOf(file));
 		return result('docs', lanes, false, [], lanes.length ? 'read by a lane source' : 'docs');
 	}
+	if (file.startsWith(Android.APP))
+		return result('android', readers(namesOf(file), false), false, [], 'the Android app');
 	if (file.startsWith(APP + '/')) {
 		const features = Features.domainsOfFile(file, domains);
 		const own = driverTreeOf(file);
@@ -236,6 +242,10 @@ function classifySiteFile(
 		return siteRead(file)
 			? verdict(true, 'read by a site source')
 			: verdict(false, 'shared data no site page reads');
+	if (file.startsWith(Android.APP))
+		return siteRead(file)
+			? verdict(true, 'read by a site source')
+			: verdict(false, 'Android source no site page reads');
 	if (file.startsWith(APP + '/')) {
 		if (driverTreeOf(file) !== null) {
 			if (WEB_ASSET.test(file)) return verdict(true, 'web asset in a driver tree');
@@ -281,7 +291,8 @@ function namesOf(file) {
  * @param {string[]} files Changed repo-relative paths.
  * @param {object} ports See classifyFile and classifySiteFile.
  * @returns {{full: boolean, lanes: Record<string, boolean>, tail: Record<string, string>, features: string[],
- *   reasons: Record<string, string>, site: boolean, siteReason: string, files: object[]}}
+ *   reasons: Record<string, string>, site: boolean, siteReason: string, android: string, files: object[]}}
+ *   android: the first file that reaches the Android app, or an empty text.
  */
 function planImpact(files, ports) {
 	const records = files.map((file) => ({ file, ...classifyFile(file, ports) }));
@@ -315,6 +326,7 @@ function planImpact(files, ports) {
 		reasons,
 		site,
 		siteReason,
+		android: files.find(Android.reaches) || '',
 		files: records
 	};
 }
@@ -1073,6 +1085,17 @@ function planSite(entry, planOf, event) {
 	return site;
 }
 
+/** Decides the job of the Android app. */
+function planAndroid(entry, planOf) {
+	const state = PartPlan.standing(entry, planOf);
+	const reaching = state.plan?.android || '';
+	return {
+		runs: state.whole || reaching !== '',
+		reason: (reaching && reaching + ' — ') + state.reason,
+		reds: entry.red === null ? [] : [entry.red.job]
+	};
+}
+
 /** The decisions of a run that does not narrow. */
 function completePlan(selected, reason) {
 	const lanes = {};
@@ -1087,6 +1110,7 @@ function completePlan(selected, reason) {
 	return {
 		lanes,
 		site: { runs: true, reason, run: '', sha: '' },
+		android: { runs: true, reason, reds: [] },
 		common: { scope: CommonScope.fullScope(), reasons: ['every lot: ' + reason], reds: [] },
 		features: []
 	};
@@ -1121,6 +1145,7 @@ function narrowedPlan(env, io, repo, selected) {
 					reason: 'not selected'
 				};
 	const site = planSite(ledger.site, planOf, env.CI_EVENT);
+	const android = planAndroid(ledger.android, planOf);
 	const common = PartPlan.planCommon(lots, {
 		lotEntry: (feature) => ledger['common:' + feature],
 		planOf,
@@ -1128,7 +1153,7 @@ function narrowedPlan(env, io, repo, selected) {
 	});
 	if (ledger.site.red !== null) common.reds.push(ledger.site.red.job);
 	const features = [...plans.values()].flatMap((plan) => plan?.features || []);
-	return { lanes, site, common, features: [...new Set(features)].sort() };
+	return { lanes, site, android, common, features: [...new Set(features)].sort() };
 }
 
 /**
@@ -1138,6 +1163,7 @@ function narrowedPlan(env, io, repo, selected) {
  * common_site, common_scope (the JSON the Common jobs receive), common_checks
  * (its persisted summary), complete (whether the run is complete, which every
  * run that does not narrow is), carried_reds (the older reds this run runs again)
+ * android (whether the job of the Android app runs)
  * and, when the site chain is skipped, site_source_run and site_source_sha: the
  * run whose tested site the deployment reuses, since its site inputs are the
  * same. A lane the manual selection left out stays out.
@@ -1162,8 +1188,10 @@ function main(env, io) {
 	const plan = scope.narrow
 		? narrowedPlan(env, io, repo, selected)
 		: completePlan(selected, scope.reason);
-	const { lanes, site, common } = plan;
-	const reds = [...new Set([...LANES.flatMap((lane) => lanes[lane].reds), ...common.reds])];
+	const { lanes, site, android, common } = plan;
+	const reds = [
+		...new Set([...LANES.flatMap((lane) => lanes[lane].reds), ...android.reds, ...common.reds])
+	];
 	for (const lane of LANES)
 		io.log(
 			PartPlan.LANE_TITLES[lane] +
@@ -1173,6 +1201,7 @@ function main(env, io) {
 				lanes[lane].reason +
 				'.'
 		);
+	io.log('Android app ' + (android.runs ? 'runs' : 'skipped') + ': ' + android.reason + '.');
 	io.log('Common site chain ' + (site.runs ? 'runs' : 'skipped') + ': ' + site.reason + '.');
 	for (const red of reds) io.log('Still red from an older run, run again whole: ' + red + '.');
 	io.summary(summaryTable(scope, plan, reds));
@@ -1190,6 +1219,7 @@ function main(env, io) {
 		);
 	}
 	io.output('complete=' + String(!scope.narrow) + '\n');
+	io.output('android=' + String(android.runs) + '\n');
 	io.output('common_site=' + String(site.runs) + '\n');
 	io.output('common_scope=' + JSON.stringify(common.scope) + '\n');
 	io.output('common_checks=' + CommonScope.summary(common.scope) + '\n');
