@@ -40,14 +40,28 @@ final class Mails {
 	/** Whether a field asks for an address: its type says so, or the words it shows while empty. */
 	static boolean field(EditorInfo a) {
 		if ((a.inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false;
-		int v = a.inputType & InputType.TYPE_MASK_VARIATION;
-		if (
-			v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
-		) return true;
+		if (typed(a)) return true;
 		String hint = a.hintText == null ? "" : Words.fold(a.hintText.toString());
 		return (
 			(a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0 &&
 			hint.matches(".*\\b(e-?mail|courriel|adresse mail)\\b.*")
+		);
+	}
+
+	/** Whether the type itself says it is an address. */
+	private static boolean typed(EditorInfo a) {
+		int v = a.inputType & InputType.TYPE_MASK_VARIATION;
+		return (
+			(a.inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT &&
+			(v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
+		);
+	}
+
+	/** Whether nothing but one address fits: neither a name, which a hint may allow too, nor several people. */
+	static boolean alone(EditorInfo a) {
+		return (
+			typed(a) &&
+			(a.inputType & (InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE)) == 0
 		);
 	}
 

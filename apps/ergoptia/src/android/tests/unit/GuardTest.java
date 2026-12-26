@@ -528,4 +528,20 @@ public class GuardTest {
 		for (int i = 0; i < 300; i++) look.invoke(c);
 		Assert.assertTrue(photoThreads() + " threads", photoThreads() <= before + 1);
 	}
+
+	/** A field that also takes a name, or several people, keeps its spaces. */
+	@Test
+	public void namesKeepTheirSpace() throws Exception {
+		int mail = TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS;
+		int[] types = { TEXT, mail | InputType.TYPE_TEXT_FLAG_MULTI_LINE, mail };
+		String[] hints = { "Nom ou e-mail", null, null },
+			wanted = { "Jean Dupont", "Jean Dupont", "JeanDupont" };
+		for (int i = 0; i < types.length; i++) {
+			t.k.i.hintText = hints[i];
+			field(types[i], 0);
+			write("");
+			for (String s : new String[] { "Jean", " ", "Dupont" }) t.k.value(s);
+			t.eq(wanted[i]);
+		}
+	}
 }
