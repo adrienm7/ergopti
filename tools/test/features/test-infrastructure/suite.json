@@ -2020,6 +2020,46 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-change-impact-limits.cjs"],
 			"repro": "npm run test:ci-change-impact-limits"
+		},
+		{
+			"id": "tools-ci-ci-clock-evidence-command",
+			"ordinal": 1158,
+			"name": "CI clock evidence command",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-clock-evidence-command.cjs"],
+			"repro": "npm run test:ci-clock-evidence-command"
+		},
+		{
+			"id": "tools-ci-ci-clock-evidence-source",
+			"ordinal": 1159,
+			"name": "CI clock evidence source receipt",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-clock-evidence-source.cjs"],
+			"repro": "npm run test:ci-clock-evidence-source"
+		},
+		{
+			"id": "tools-ci-ci-clock-evidence-payload",
+			"ordinal": 1160,
+			"name": "CI clock evidence payload",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-clock-evidence-payload.cjs"],
+			"repro": "npm run test:ci-clock-evidence-payload"
+		},
+		{
+			"id": "tools-ci-ci-clock-evidence-facts",
+			"ordinal": 1161,
+			"name": "CI clock evidence observations",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-clock-evidence-facts.cjs"],
+			"repro": "npm run test:ci-clock-evidence-facts"
+		},
+		{
+			"id": "tools-ci-ci-clock-evidence-bytes",
+			"ordinal": 1162,
+			"name": "CI clock evidence byte receiving",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-clock-evidence-bytes.cjs"],
+			"repro": "npm run test:ci-clock-evidence-bytes"
 		}
 	]
 }
