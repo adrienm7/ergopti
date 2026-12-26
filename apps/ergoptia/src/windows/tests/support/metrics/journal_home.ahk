@@ -55,6 +55,7 @@ _JournalHome_Open(Home) {
 	Keystats.rollover_in_progress := false
 	Keystats.rollover_pending := 0
 	Keystats.data_sql_receipt := 0
+	Keystats.ledger_purge := ""
 	Keystats.today_log_path := Home.Root . "\today.log"
 	Keystats.state_json_path := Home.Root . "\state.json"
 	Keystats.data_sql_path := Home.Root . "\data.sql"

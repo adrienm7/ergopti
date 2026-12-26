@@ -169,3 +169,14 @@ Dashboard_LetTimersRun(DelayMs := 20) {
 		AssertTrue(Ran, "the last timer ran")
 	} finally SetTimer(Last, 0)
 }
+
+; Runs Body with the metrics on, over a journal state of its own.
+Dashboard_MetricsOn(Body, Home) {
+	Saved := [Keystats.initialized, Keystats.state_json_path, Keystats.ledger_purge]
+	Keystats.initialized := true, Keystats.state_json_path := Home.Root . "\state.json"
+	try Body.Call(Home)
+	finally {
+		SetTimer(KL_LedgerPurge_Tick, 0)
+		Keystats.initialized := Saved[1], Keystats.state_json_path := Saved[2], Keystats.ledger_purge := Saved[3]
+	}
+}

@@ -59,7 +59,7 @@ _FPU_Asked(Home) {
 	Dashboard_Finish(Home)
 	return Heard
 }
-Test("Foreign purge: this computer's copies go once, and the open pages drop theirs (foreign-purge)", Dashboard_Run.Bind(_FPU_Driver))
+Test("Foreign purge: this computer's copies go once, and the open pages drop theirs (foreign-purge)", Dashboard_Run.Bind(Dashboard_MetricsOn.Bind(_FPU_Driver)))
 
 ; The lists survive a full disk and a cleaned temporary folder.
 _FPU_ListsLost(Home) {
@@ -89,7 +89,24 @@ _FPU_ListsLost(Home) {
 			FSDelete(Path)
 	}
 }
-Test("Foreign purge: a lost or refused list starts nothing again (foreign-purge)", Dashboard_Run.Bind(_FPU_ListsLost))
+Test("Foreign purge: a lost or refused list starts nothing again (foreign-purge)", Dashboard_Run.Bind(Dashboard_MetricsOn.Bind(_FPU_ListsLost)))
+
+; With the metrics off, the journal is closed: its state is not ours to write, and the
+; files wait for the first start that has them on.
+_FPU_Off(Home) {
+	Lists := _FPU_Lists(Home), State := Home.Root . "\state.json"
+	Keystats.initialized := false
+	try {
+		FileAppend('{"next_event_id":7}', State)
+		_FPU_Read(Home, "other 1 2026-01-01 10:00:00.000|2026-01-01 11:00:00.000`n")
+		AssertEqual("canceled ok", _FPU_Asked(Home) . " " . _FPU_Asked(Home), "the saved copies go all the same, once")
+		AssertEqual('{"next_event_id":7} 0', FileRead(State) . " " . FSExists(Lists[2]), "nothing says that it is dealt with")
+	} finally {
+		for Path in Lists
+			FSDelete(Path)
+	}
+}
+Test("Foreign purge: with the metrics off, the files wait (foreign-purge)", Dashboard_Run.Bind(Dashboard_MetricsOn.Bind(_FPU_Off)))
 
 ; The purge of another device, as its ledger holds it.
 _FPU_Tombstone() {
@@ -128,7 +145,7 @@ _FPU_Worker() {
 		loop files KLR_CacheDir(Apart) . "*", "F"
 			Beside += _FPU_Holds(A_LoopFileFullPath, "zqprivatezq")
 		AssertEqual(0, Beside, "nor does any file the database left beside it")
-		AssertEqual("dev-two 3`n", FileRead(List, "UTF-8"))
+		AssertEqual("dev-two 3 2026-01-02 10:00:00.000|2026-01-02 10:00:00.000`n", FileRead(List, "UTF-8"), "with its time, for the files of this computer")
 		AssertEqual(0, Save(), "and it is saved once for the same purge")
 	} finally {
 		for Folder in [Root, Apart]

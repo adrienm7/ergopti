@@ -18,12 +18,14 @@ KLPF_PurgeListPath(metrics_dir, Kind) {
 	return RegExReplace(KLPF_PrefetchPath("typing", metrics_dir), "_typing\.json$", "_purges_" . Kind . ".txt")
 }
 
-; The purges a store holds, one "device id" line each.
+; The purges a store holds, one "device id instant" line each.
 KLPF_PurgesOf(db) {
 	Text := ""
-	for Row in SQLite_Query(db, "SELECT device_id,id FROM events_system WHERE action="
-			. SQLite_Q(KLMaintenance.TOMBSTONE_ACTION) . " ORDER BY device_id,id;")
-		Text .= Row["device_id"] . " " . Row["id"] . "`n"
+	for Row in SQLite_Query(db, "SELECT device_id,id,ts,utc_offset_min,json_extract(metadata_json,'$.utc') AS utc FROM events_system WHERE action="
+			. SQLite_Q(KLMaintenance.TOMBSTONE_ACTION) . " ORDER BY device_id,id;") {
+		LocalTs := Row["utc_offset_min"] is Integer ? KL_TimestampShift(Row["ts"], Row["utc_offset_min"]) : Row["ts"]
+		Text .= Row["device_id"] . " " . Row["id"] . " " . KL_LedgerPurge_Instant(Row["utc"] || Row["ts"], LocalTs) . "`n"
+	}
 	return Text
 }
 
@@ -48,13 +50,24 @@ KL_FinishForeignPurges(metrics_dir) {
 			continue
 		Written .= Line . "`n"
 		; This device's own purges were dealt with when their row was stored
-		if !Seen.Has(List . "`n" . Line) && InStr(Line, Keystats.device_id . " ", true) != 1
+		if !Seen.Has(List . "`n" . Line) && InStr(Line, Keystats.device_id . " ", true) != 1 {
 			Found := true
+			if RegExMatch(Line, "^\S+ \d+ (.+)$", &Purge)
+				KL_LedgerPurge_Ask(Purge[1])
+		}
 		Seen[List . "`n" . Line] := true
 	}
 	if Found {
 		LoggerInfo("Keystats", "A metrics purge asked on another device was read; this computer's saved copies are removed.")
 		KL_DropPurgedCopies(metrics_dir, true)
+	}
+	; Each computer cleans its own files too, which takes the open journal: with the metrics
+	; off, the purge is read again by the first start that has them on.
+	if !Keystats.initialized
+		return Found
+	if Found {
+		KL_SaveState()
+		KL_LedgerPurge_Arm()
 	}
 	; Only added to: a list that was lost must not make the others forgotten
 	if !(Written == Done) && !KLPF_WriteAtomic(List, Written)

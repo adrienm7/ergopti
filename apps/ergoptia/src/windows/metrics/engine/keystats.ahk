@@ -100,6 +100,9 @@ class Keystats {
     static today_log_date   := ""
     static rollover_pending := 0
     static data_sql_receipt := 0
+    ; The purge whose rows are still in this device's files, "" when none is
+    ; (journal/ledger_purge.ahk). state.json holds it.
+    static ledger_purge := ""
     ; Ownership latch for the multi-batch midnight transaction. It prevents
     ; an ingest timer from starting a second rollover while the first one is
     ; still draining/rotating yesterday's durable JSONL file.
@@ -1231,6 +1234,9 @@ KL_Init(metrics_dir, DeferIngest := false) {
 		; replays it, so only a refused timer on a running boot is a failure.
 		if !KL_Mig_RequestPostureSync(KL_MIG_BOOT_DELAY_MS) && !KLMigration.paused
 			throw Error("at-rest posture sync could not be scheduled")
+		; A purge a stop interrupted, or an older version left to the readers, is finished.
+		if Keystats.ledger_purge != ""
+			KL_LedgerPurge_Arm(KL_MIG_BOOT_DELAY_MS)
 	} catch as Err {
 		try KL_TimerGroupStop(Keystats,
 			["_initial_ingest_timer", "_ingest_timer", "_midnight_timer"],

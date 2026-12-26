@@ -148,6 +148,7 @@ KL_FinishStoredPurge(Entries) {
 		if Entry.Get("type", "") != "system_event" || Entry.Get("action", "") != KLMaintenance.TOMBSTONE_ACTION
 			continue
 		KL_DropPurgedCopies(Keystats.metrics_dir)
+		KL_LedgerPurge_Arm()
 		LoggerInfo("Keystats", "A metrics purge that waited in the journal is applied.")
 		return true
 	}
@@ -189,7 +190,10 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 				. SQLite_Q(KLMaintenance.TOMBSTONE_ACTION) . " AND ts=" . SQLite_Q(Tombstone["utc"]) . ";")
 			if (Rows.Length != 1 || Rows[1]["n"] < 1)
 				throw Error("the tombstone is not in the replayed ledger")
+			Cleaned := KL_LedgerPurge_Run()
 			State := _KL_ForgetPurgedCopies(MetricsDir) ? "" : "held"
+			if !Cleaned
+				throw Error("the history file still holds what it deletes")
 		} else {
 			; The known folder follows a relocated Downloads (another drive, OneDrive).
 			Folder := RTrim(GetKnownFolderDownloads(, true), "\/")

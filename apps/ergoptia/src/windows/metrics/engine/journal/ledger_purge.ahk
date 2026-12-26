@@ -1,0 +1,363 @@
+﻿; metrics/engine/journal/ledger_purge.ahk
+
+; ==============================================================================
+; MODULE: Purge of the History File
+; DESCRIPTION:
+; A purge is first a dated row in data.sql, which every reader applies. This module
+; then removes the typed text from this computer's files: today.log and its sealed
+; rows, an unfinished encryption rewrite, then data.sql itself, which is written again
+; with its heading, the newest purge and the rows later than it.
+;
+; FEATURES & RATIONALE:
+; 1. The purge row is stored first, and state.json says in the same write that the
+;    files are still to be cleaned: a stop at any point is finished by the next start.
+; 2. Sources before data.sql: a line left in today.log would bring its text back.
+; 3. One move replaces data.sql, while the journal is owned: a row typed meanwhile waits
+;    for its turn in memory, as it does for any other writer.
+; 4. Only this device's own files: each computer cleans its own when it reads the purge.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+#Include ../privacy/text_migration_check.ahk
+
+
+
+
+
+; ==============================================
+; ==============================================
+; ======= 1/ What is still to be cleaned =======
+; ==============================================
+; ==============================================
+
+class KLLedgerPurge {
+	; Before what is asked for, in a state.json that did not say: the history itself is then
+	; looked at once, for a purge of an older version.
+	static UNKNOWN := "?"
+	; Beside data.sql while the new one is written. It never holds a row that goes.
+	static STAGE_SUFFIX := ".purging"
+	; A file another program holds is tried again after this long, and at the next start.
+	static RETRY_MS := 600000
+	; Letters read at once while a former purge is looked for.
+	static SCAN_CHARS := 1048576
+	; What the header of a transaction says of today.log: the place it was read to.
+	static PLACE := "-- === ingest batch [^\n]*\(offset \d+ -> (\d{1,18}),"
+	static active := false
+}
+
+; An instant as state.json and the lists of purges hold it: the same moment in UTC, then
+; in the local time of the computer that asked, for the rows an older version stamped so.
+KL_LedgerPurge_Instant(Utc, LocalTs) => Utc . "|" . LocalTs
+
+; The UTC time of an instant, or "" for none.
+KL_LedgerPurge_Utc(Instant) => StrSplit(Instant . "|", "|")[1]
+
+; The later of two instants. Each time is kept apart: the clock may have changed between.
+KL_LedgerPurge_Later(One, Other) {
+	if One == "" || Other == ""
+		return One . Other
+	A := StrSplit(One, "|"), B := StrSplit(Other, "|")
+	Pick(Index) => StrCompare(A[Index], B[Index], true) > 0 ? A[Index] : B[Index]
+	return KL_LedgerPurge_Instant(Pick(1), Pick(2))
+}
+
+; Asks for the files to be cleaned of what is not later than this instant.
+KL_LedgerPurge_Ask(Instant) {
+	Said := Keystats.ledger_purge, Asked := LTrim(Said, KLLedgerPurge.UNKNOWN)
+	Keystats.ledger_purge := (Asked == Said ? "" : KLLedgerPurge.UNKNOWN) . KL_LedgerPurge_Later(Asked, Instant)
+}
+
+; The same for the purges among the entries that were just stored.
+; @returns {Boolean} True when there was one.
+KL_LedgerPurge_AskFor(Entries) {
+	Found := false
+	for Entry in Entries {
+		if Entry.Get("type", "") != "system_event" || Entry.Get("action", "") != KLMaintenance.TOMBSTONE_ACTION
+			continue
+		Found := true
+		KL_LedgerPurge_Ask(KL_LedgerPurge_Instant(KL_TimestampFromLocal(Entry["timestamp"])["ts"], Entry["timestamp"]))
+	}
+	return Found
+}
+
+; What state.json says is left to clean.
+KL_LedgerPurge_Load(State) {
+	Asked := State.Get("ledger_purge", KLLedgerPurge.UNKNOWN)
+	return (Asked is String) && RegExMatch(Asked, "\A\??(?:[^|?]+\|[^|]+)?\z") ? Asked : KLLedgerPurge.UNKNOWN
+}
+
+; Cleans the files soon, on a thread of its own.
+KL_LedgerPurge_Arm(DelayMs := 1) {
+	TimerArmOneShotMs(KL_LedgerPurge_Tick, DelayMs)
+}
+
+KL_LedgerPurge_Tick() {
+	if !Keystats.initialized || Keystats._shutting_down || Keystats.ledger_purge == ""
+		return
+	if !A_IsSuspended && !KLMaintenance.active
+		KL_LedgerPurge_Run()
+	if Keystats.ledger_purge != ""
+		KL_LedgerPurge_Arm(KLLedgerPurge.RETRY_MS)
+}
+
+
+
+
+
+; ===========================
+; ===========================
+; ======= 2/ Cleaning =======
+; ===========================
+; ===========================
+
+; Removes what the newest purge deletes from every file of this device.
+; @returns {Boolean} False when a file could not be cleaned: it stays to be done.
+KL_LedgerPurge_Run() {
+	if Keystats.ledger_purge == ""
+		return true
+	if KLLedgerPurge.active
+		return false
+	KLLedgerPurge.active := true
+	Scope := 0
+	try {
+		; An unfinished encryption rewrite is a copy of the old text, and would replace the new file.
+		KL_Mig_Cancel()
+		Scope := _KL_JournalEnter()
+		if !IsObject(Scope)
+			throw Error("the journal is in use")
+		_KL_LedgerPurge_Settle(Scope.Token)
+		Said := Keystats.ledger_purge, Own := _KL_LedgerPurge_Look(Keystats.data_sql_path)
+		Asked := KL_LedgerPurge_Later(LTrim(Said, KLLedgerPurge.UNKNOWN), Own.Instant)
+		if Asked != ""
+			_KL_LedgerPurge_Clean(Scope.Token, Asked, Own)
+		_KL_LedgerPurge_Done(Said)
+		if Asked != ""
+			LoggerSuccess("Keystats", "The history file no longer holds what the purge deleted.")
+		return true
+	} catch as Err {
+		LoggerError("Keystats", "The files of a metrics purge could not all be cleaned: {1}. They are tried again.", RTrim(Err.Message, "."))
+		KL_LedgerPurge_Arm(KLLedgerPurge.RETRY_MS)
+		return false
+	} finally {
+		if IsObject(Scope)
+			_KL_JournalLeave(Scope)
+		KLLedgerPurge.active := false
+		; What was canceled starts again, over the new file
+		KL_Mig_RequestPostureSync()
+	}
+}
+
+; Stores every row of today.log first: nothing newer than the purge may be lost with it.
+_KL_LedgerPurge_Settle(Token) {
+	loop {
+		Before := Keystats.today_log_offset
+		Result := KL_IngestOnce(true, true, Token)
+		if !Result["ok"]
+			throw Error("the journal could not be stored (" . Result.Get("reason", "unknown") . ")")
+		if Result["eof"]
+			return
+		if Keystats.today_log_offset <= Before
+			throw Error("the journal ends on an unfinished row")
+	}
+}
+
+_KL_LedgerPurge_Clean(Token, Asked, Own) {
+	LoggerStart("Keystats", "Removing from the history file what the purge deleted...")
+	; The day goes on: only what was read is removed, against its receipt.
+	if FSExists(Keystats.today_log_path) && !(_KL_RolloverPrepare(Token, Keystats.today_log_date) && _KL_RolloverResume(Token))
+		throw Error("today.log could not be emptied")
+	KL_SetAside_Purge(Keystats.today_log_path, Asked)
+	for Suffix in [KL_MIG_STAGING_SUFFIX, KL_MIG_CHECKPOINT_SUFFIX, KLLedgerPurge.STAGE_SUFFIX]
+		if !FSDelete(Keystats.data_sql_path . Suffix)
+			throw Error("an unfinished copy of the history file could not be removed")
+	if !KL_DataSqlShutdownReady()
+		throw Error("the last write to the history file is not settled")
+	_KL_LedgerPurge_Rewrite(Keystats.data_sql_path, Asked, Own)
+}
+
+; Saved with the receipt of the new file: a stop before this does the work again.
+; @param Said {String} What was asked for when the cleaning began: a later request stays.
+_KL_LedgerPurge_Done(Said) {
+	if Keystats.ledger_purge == Said
+		Keystats.ledger_purge := ""
+	if KL_SaveState()
+		return
+	Keystats.ledger_purge := Said
+	throw Error("the journal state could not be saved")
+}
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 3/ The history file =======
+; ===================================
+; ===================================
+
+; What the rule needs to know of a history before its first statement is judged: its own
+; newest purge, of which one row stays, and the newest place of today.log it was read to,
+; whose transaction stays even empty. Both can be said twice: the last one counts.
+; @returns {Object} Instant and Rows; Place and Batches. "" and 0 when there is none.
+_KL_LedgerPurge_Look(Path) {
+	static ACTION := "'" . KLMaintenance.TOMBSTONE_ACTION . "'", INSERT := KL_MIG_INSERT_PREFIX . "events_system "
+	Seen := {Instant: "", Rows: 0, Place: "", Batches: 0}
+	Reader := FSOpenReadStrict(Path), Text := ""
+	try {
+		loop {
+			Chunk := Reader.Read(KLLedgerPurge.SCAN_CHARS)
+			if Chunk == "" && Reader.Pos < Reader.Length
+				throw Error("the history file could not be read to its end")
+			Text .= Chunk
+			; Cut after a statement: what the end of the chunk splits is read with the next one
+			Cut := Chunk == "" ? StrLen(Text) : InStr(Text, ";`n", true, -1)
+			Part := SubStr(Text, 1, Cut), Text := SubStr(Text, Cut + 1)
+			At := 1
+			while At := InStr(Part, ACTION, true, At) {
+				if Start := InStr(Part, INSERT, true, At, -1) {
+					Row := SubStr(Part, Start)
+					Instant := _KL_LedgerPurge_OfRow(_KL_Mig_ParseRow(SubStr(Row, 1, _KL_Mig_StatementEnd(Row)), false))
+					Order := Instant == "" ? -1 : StrCompare(KL_LedgerPurge_Utc(Instant), KL_LedgerPurge_Utc(Seen.Instant), true)
+					if Order >= 0
+						Seen.Rows := Order ? 1 : Seen.Rows + 1, Seen.Instant := Instant
+				}
+				At += StrLen(ACTION)
+			}
+			At := 1
+			while At := RegExMatch(Part, KLLedgerPurge.PLACE, &Found, At) {
+				if Seen.Place == "" || Integer(Found[1]) >= Seen.Place
+					Seen.Batches := Seen.Place == Integer(Found[1]) ? Seen.Batches + 1 : 1, Seen.Place := Integer(Found[1])
+				At += Found.Len[0]
+			}
+			if Chunk == ""
+				return Seen
+		}
+	} finally Reader.Close()
+}
+
+; The instant of a purge row, or "" for any other.
+; @param Row {Object|Integer} What _KL_Mig_ParseRow answered.
+_KL_LedgerPurge_OfRow(Row) {
+	if !IsObject(Row) || Row.table != "events_system" || !(_KL_LedgerPurge_Text(Row, "action") == KLMaintenance.TOMBSTONE_ACTION)
+		return ""
+	Ts := _KL_LedgerPurge_Text(Row, "ts"), Offset := _KL_LedgerPurge_Field(Row, "utc_offset_min")
+	Utc := KL_JsonDecode(_KL_LedgerPurge_Text(Row, "metadata_json")).Get("utc", Ts)
+	return KL_LedgerPurge_Instant(Utc, IsInteger(Offset) ? KL_TimestampShift(Ts, Integer(Offset)) : Ts)
+}
+
+; One value of a row as the statement spells it, or "" for a column it does not name.
+_KL_LedgerPurge_Field(Row, Name) {
+	Index := _KL_Mig_IndexOf(Row.columns, Name)
+	return Index ? Trim(Row.fields[Index], " `t`r`n") : ""
+}
+
+; One text of a row, or "" when it holds none.
+_KL_LedgerPurge_Text(Row, Name) {
+	try return _KL_Mig_Unquote(_KL_LedgerPurge_Field(Row, Name))
+	catch ValueError
+		return ""
+}
+
+; Writes the history again without the rows that go, and puts it in place with one move.
+; @throws {Error} When it could not: data.sql is then as it was.
+_KL_LedgerPurge_Rewrite(Path, Asked, Own) {
+	Stage := Path . KLLedgerPurge.STAGE_SUFFIX
+	Reader := KLMigrationReader(Path), Writer := ""
+	try {
+		Writer := FSOpenWrite(Stage)
+		if !IsObject(Writer)
+			throw Error("the new history file could not be created")
+		Put(Text) {
+			if Text != "" && !_FSWriteUtf8Bytes(Writer, Text)
+				throw Error("the new history file could not be written")
+		}
+		; Opening moved past the byte-order mark, when there is one
+		Put(Reader.handle.Pos ? Chr(0xFEFF) : "")
+		Kept := KLLedgerPurgeRows(Asked, Own)
+		while (Statement := Reader.Next()) != ""
+			Put(Kept.Take(Statement))
+		Put(Kept.End(Reader.buffer))
+		if !FSFlushFileBuffers(Writer)
+			throw Error("the new history file did not reach the disk")
+		Snapshot := FSHandleSnapshot(Writer.Handle)
+		Receipt := Map("volume", Snapshot["volume"], "index_high", Snapshot["index_high"], "index_low", Snapshot["index_low"],
+			"end", Writer.Length)
+		Writer.Close(), Writer := "", Reader.Close()
+		if !FSMove(Stage, Path, true)
+			throw Error("the history file is held by another program")
+		Keystats.data_sql_receipt := Receipt
+	} catch as Err {
+		if IsObject(Writer)
+			Writer.Close()
+		Reader.Close()
+		FSDelete(Stage)
+		throw Err
+	}
+}
+
+; Which statements of a history stay after a purge: the shared rule (ledger_survivors of
+; _shared/metrics/engine/maintenance.lua). Fed in the order of the file, it answers the
+; text to write: whole transactions, each with the comment lines before it.
+class KLLedgerPurgeRows {
+	; @param Asked {String} The latest purge known, of this device or another.
+	; @param Own {Object} What _KL_LedgerPurge_Look answered for this history.
+	__New(Asked, Own) {
+		this.Purge := StrSplit(Asked, "|"), this.Own := Own, this.Rows := Own.Rows, this.Batches := Own.Batches
+		; The BEGIN whose rows are being read, and those that stay so far.
+		this.Opening := "", this.Batch := ""
+		; Whether the last row that could be read is later than every purge: one that cannot
+		; be read stays or goes with it.
+		this.Later := false, this.Started := false
+	}
+
+	; @returns {String} What is to be written now, or "".
+	Take(Statement) {
+		Word := SubStr(Statement, _KL_Mig_StatementStart(Statement))
+		if RegExMatch(Word, "i)^BEGIN\b") {
+			this.Started := true, this.Opening := Statement, this.Batch := ""
+			return ""
+		}
+		if this.Opening != "" && RegExMatch(Word, "i)^(?:COMMIT|END)\b") {
+			Whole := this.IsPlace() || this.Batch != "" ? this.Opening . this.Batch . Statement : ""
+			this.Opening := "", this.Batch := ""
+			return Whole
+		}
+		if !this.Stays(Statement, Word)
+			return ""
+		if this.Opening == ""
+			return Statement
+		this.Batch .= Statement
+		return ""
+	}
+
+	; What follows the last statement: a write that was cut, or comment lines. A change of day
+	; stays only with the transaction after it.
+	End(Rest) {
+		if this.Started && !this.Later
+			return "`n"
+		return this.Opening . this.Batch . RegExReplace(Rest, "m)^-- === day rollover .*$")
+	}
+
+	; Whether the transaction being read tells the newest place of today.log.
+	IsPlace() {
+		return RegExMatch(this.Opening, KLLedgerPurge.PLACE, &Found) && Integer(Found[1]) = this.Own.Place
+			&& !(this.Batches -= 1)
+	}
+
+	Stays(Statement, Word) {
+		if !RegExMatch(Word, "i)^(?:INSERT|REPLACE|UPDATE|DELETE)\b")
+			return !this.Started || this.Later
+		this.Started := true
+		Row := _KL_Mig_ParseRow(Statement, false), Instant := _KL_LedgerPurge_OfRow(Row)
+		if Instant != "" {
+			this.Later := StrCompare(KL_LedgerPurge_Utc(Instant), this.Purge[1], true) >= 0
+			return KL_LedgerPurge_Utc(Instant) == KL_LedgerPurge_Utc(this.Own.Instant) && !(this.Rows -= 1)
+		}
+		Ts := IsObject(Row) ? _KL_LedgerPurge_Text(Row, "ts") : ""
+		if KL_TimestampFields(Ts)
+			this.Later := StrCompare(Ts, this.Purge[IsInteger(_KL_LedgerPurge_Field(Row, "utc_offset_min")) ? 1 : 2], true) > 0
+		return this.Later
+	}
+}

@@ -236,4 +236,4 @@ Test("Export and purge: an export is a copy that opens (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Export)))
 
 Test("Export and purge: each step, and what is said when one refuses (export-and-purge)",
-	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 10))
+	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 11))

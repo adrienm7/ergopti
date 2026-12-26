@@ -12,6 +12,7 @@
 #Include ../../../../support/metrics/journal_home.ahk
 #Include ../../../../support/metrics/open_vault.ahk
 #Include ../../../../support/metrics/dashboard_home.ahk
+#Include ../../../../support/metrics/reader_ledger.ahk
 
 _RFE_Handoff(Home) {
 	Keystats._pending_entries := [JournalHome_Entry(1)]
@@ -166,14 +167,20 @@ _RFE_Said(Home, Text) {
 		Count += InStr(Line, Text) ? 1 : 0
 	return Count
 }
-Test("Foreign purges: each device and row is told from its neighbors (foreign-purge-lines)", Dashboard_Run.Bind(_RFE_Lines))
+Test("Foreign purges: each device and row is told from its neighbors (foreign-purge-lines)", Dashboard_Run.Bind(Dashboard_MetricsOn.Bind(_RFE_Lines)))
 
 _RFE_Order() {
 	Db := SQLite_Open(":memory:")
 	try {
-		AssertTrue(SQLite_Exec(Db, "CREATE TABLE events_system(device_id TEXT, id INTEGER, action TEXT);"
-			. "INSERT INTO events_system VALUES('b',2,'metrics_purge'),('a',10,'metrics_purge'),('a',9,'metrics_purge'),('a',1,'lock');"))
-		AssertEqual("a 9`na 10`nb 2`n", KLPF_PurgesOf(Db), "one order, whatever the ledgers' own")
+		AssertTrue(SQLite_Exec(Db, "CREATE TABLE events_system(device_id TEXT, id INTEGER, action TEXT, ts TEXT, utc_offset_min INTEGER, metadata_json TEXT);"
+			. ReaderLedger_Insert("events_system", "device_id", "b", "id", 2, "action", "metrics_purge", "ts", "2026-01-01 23:30:00",
+				"utc_offset_min", 60, "metadata_json", '{"utc":"2026-01-01 23:30:00"}')
+			. ReaderLedger_Insert("events_system", "device_id", "a", "id", 10, "action", "metrics_purge", "ts", "2026-01-03 10:00:00",
+				"metadata_json", '{"utc":"2026-01-03 09:00:00"}')
+			. ReaderLedger_Insert("events_system", "device_id", "a", "id", 9, "action", "metrics_purge", "ts", "2026-01-02 10:00:00", "metadata_json", "{}")
+			. ReaderLedger_Insert("events_system", "device_id", "a", "id", 1, "action", "lock", "ts", "2026-01-01 10:00:00")))
+		AssertEqual("a 9 2026-01-02 10:00:00|2026-01-02 10:00:00`na 10 2026-01-03 09:00:00|2026-01-03 10:00:00`n"
+			. "b 2 2026-01-01 23:30:00|2026-01-02 00:30:00`n", KLPF_PurgesOf(Db), "one order, whatever the ledgers' own, each with its two times")
 	} finally SQLite_Close(Db)
 }
 Test("Foreign purges: the list of a store does not depend on what was read first (foreign-purge-order)", _RFE_Order)

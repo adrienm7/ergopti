@@ -9,10 +9,13 @@
 
 #Include ../constants.ahk
 #Include maintenance.ahk
+#Include ledger_purge.ahk
 
 ; Reject malformed allocation/checkpoint fields before publishing any of them.
 ; Startup then recovers historical identities without trusting a partial state.
 KL_LoadState() {
+	; Until the file says otherwise, a purge may be left to finish.
+	Keystats.ledger_purge := KLLedgerPurge.UNKNOWN
 	; A file that is absent, unreadable or no JSON object throws, a missing field too.
 	try {
 		Source := FileRead(Keystats.state_json_path, "UTF-8")
@@ -43,6 +46,7 @@ KL_LoadState() {
 		if State.Has("today_log_offset")
 			Keystats.today_log_offset := State["today_log_offset"]
 		Keystats.data_sql_receipt := State.Get("data_sql_receipt", 0)
+		Keystats.ledger_purge := KL_LedgerPurge_Load(State)
 		if State.Has("today_log_date")
 			Keystats.today_log_date := State["today_log_date"]
 		Keystats.rollover_pending := State.Get("rollover_pending", 0)
@@ -91,6 +95,7 @@ KL_SaveState() {
     )
     if Keystats.data_sql_receipt
         s["data_sql_receipt"] := Keystats.data_sql_receipt
+    s["ledger_purge"] := Keystats.ledger_purge
     ; Best-effort: a transient antivirus / indexer lock on state.json must
     ; not propagate up the timer stack and kill the ingest tick. The next
     ; KL_SaveState a few seconds later will retry on a fresh write.
@@ -436,6 +441,8 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	    old_receipt := Keystats.data_sql_receipt
 	    Keystats.today_log_offset := new_offset
 	    Keystats.data_sql_receipt := KL_DataSqlAckReceipt(Keystats.data_sql_path)
+	    ; In the same write as its row: a stop from here on leaves the cleaning to the next start.
+	    KL_LedgerPurge_AskFor(entries)
 	    if !KL_SaveState() {
 	        Keystats.today_log_offset := old_offset
 	        Keystats.data_sql_receipt := old_receipt

@@ -5212,6 +5212,9 @@ between loses nothing and is finished at the next start. Each device rewrites on
 sibling's tombstone. No copy or temporary with the old text stays, also after a failure. Whoever keeps a position in the
 file must see it replaced and replay without importing a row twice. A refused rewrite is told to the user as a purge not
 finished and retried at the next start; it never reports success.
+The other files that can bring the text back follow the same rule, before `data.sql`: on Windows `today.log`, its sealed
+rows (`today.log.sealed`) and an unfinished encryption rewrite, which starts again on the new file. Export copies and
+transfer files the user made before the purge stay: they are the user's own files.
 
 Action: change the rule in `packages/services/metrics/src/common/maintenance.lua` (`ledger_survivors`) and its
 vectors `_shared/tests/corpus/keystats/purge_rewrite_vectors.json`; on Linux the store is the authority and the file is

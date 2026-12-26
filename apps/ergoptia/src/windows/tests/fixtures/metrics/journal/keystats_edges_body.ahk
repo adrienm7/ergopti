@@ -198,7 +198,8 @@ Case_Timers() {
 	KL_VAULT_State := ""
 	Critical(23)
 	Same("1 23", KL_Init(Folder_()) . " " . A_IsCritical), Critical("Off")
-	Same("timer 5000, timer 60000, timer -" . TimingsGet("keystats", "initial_ingest_delay_ms") . ", timer -" . KL_MIG_BOOT_DELAY_MS, Calls("timer"))
+	Same("timer 5000, timer 60000, timer -" . TimingsGet("keystats", "initial_ingest_delay_ms") . ", timer -" . KL_MIG_BOOT_DELAY_MS
+		. ", timer -" . KL_MIG_BOOT_DELAY_MS, Calls("timer"), "a new state says nothing of a purge: the history is looked at once")
 	System_("lock")
 	Armed[3].callback.Call()
 	Same(1, InStr(Ledger_Text(), "'lock'") > 0, "the first pass writes the ledger")
