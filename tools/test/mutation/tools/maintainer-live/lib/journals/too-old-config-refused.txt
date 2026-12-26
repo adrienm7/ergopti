@@ -1,0 +1,4 @@
+# Sent to the driver by too-old-config-refused
+tooold: seed autohotkey/config.toml "# from ErgoptiPlus 1.0.8\n[_meta]\nschema_version = 16\n[script]\nlocale = 'en'\n"
+tooold: start
+tooold: restart
