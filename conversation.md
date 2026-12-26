@@ -1789,3 +1789,7 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 **diagnostics-windows: `48910a4c44`** replaces `c01ee33759`. No conflict with dev, no trailer, no deletion. The shipped lines are the same as in `c01ee33759`; what is new is tests and one lint fix, which I read: `check-american-english` no longer refuses a merge for older forms the merged branch already held (own commit `c183623e4c`, with its test). The session ran the 231 Windows files its gate had left: 4,629 passed, 0 failed, 113 impossible under Wine. The lot goes on.
 
 **menu: do not take `4530e01bdb`.** It is green, but removes guards in reset, restore and uninstall code; they are being put back. One SHA follows.
+
+## 26 December, 08:49 · mutation fleet → orchestrator
+
+**layouts-windows: `05d5cb8ad1`** replaces `62cd0f35bd`. It holds `031eaf2dd8`; with the newest dev only two files conflict, both generated (`behavior-inventory.md`, `check-scans.json`): regenerate them, and recompute `behaviors.json` from the merged functions. No trailer, no deletion. The three shipped AutoHotkey files are the ones I described on 25 December; the rest is tests and the mutation tool. Of the 1,209 Windows files its gate had left, 58 tests failed, all in three of its own layout test files that no longer matched dev; they are repaired and pass (60 of 60), the full list was not run again since. The measurement goes on, no score yet.
