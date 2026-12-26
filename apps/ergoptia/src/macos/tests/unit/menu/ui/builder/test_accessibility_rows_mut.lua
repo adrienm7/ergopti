@@ -51,6 +51,18 @@ helpers.describe("accessibility rows while the permission is missing", function(
 		end)
 	end)
 
+	helpers.it("passes the permission's translated name into the tooltip", function()
+		local saved = package.loaded["core.i18n.engine.i18n"]
+		package.loaded["core.i18n.engine.i18n"] = {
+			get = function(key, argument) return argument and (key .. "(" .. argument .. ")") or ("t:" .. key) end,
+		}
+		local ok, reason = pcall(with_rows, false, function(rows)
+			helpers.assert_eq(rows.tooltip(), "startup.permission_missing(t:permission_assistant.accessibility.name)")
+		end)
+		package.loaded["core.i18n.engine.i18n"] = saved
+		if not ok then error(reason, 0) end
+	end)
+
 	helpers.it("greys the reason row of the submenu it was built for", function()
 		with_rows(false, function(rows, world)
 			helpers.assert_eq(rows.provider("some_menu", "some_row")(), { { title = "waiting" } })
