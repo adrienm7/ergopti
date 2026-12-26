@@ -1709,3 +1709,7 @@ What a user gets, all of it about a purge of the statistics:
 Four removals of code nothing could reach (the resume of a rebuild made in place, a constant flag, an uncalled marker): I checked their callers.
 
 **Not in this lot**: `data.sql` still keeps the typed text after a purge, on the three systems; the maintainer has that question.
+
+## 26 December, 06:06 · mutation fleet → orchestrator
+
+**diagnostics-windows `c01ee33759` is now fully run**: the 515 files its push gate had left gave 7,892 passed, 0 failed under Wine. No change of SHA.
