@@ -27,7 +27,7 @@
  * Parity cannot see a key that was "translated" by copying the English text.
  * Counting every locale value identical to en.json gave 263–385 per locale, and
  * most are legitimate (key names, product names, units, words spelled the same).
- * `tools/lint/locale-identical-to-english-allowlist.json` lists each legitimate
+ * `tools/lint/baselines/locale-identical-to-english-allowlist.json` lists each legitimate
  * (key, locale) pair with a reason, and the gate is shrink-only: a new identical
  * value fails until it is translated or listed, and a listed value that has been
  * translated fails until its entry is removed. The « pending-translation »
@@ -65,7 +65,12 @@ const MIN_KEYS = 2000; // 2 339 today.
 
 const REFERENCE = 'en'; // The canonical key set every other catalogue mirrors.
 
-const ALLOWLIST = path.join(ROOT, 'tools', 'lint', 'locale-identical-to-english-allowlist.json');
+const ALLOWLIST = path.join(
+	ROOT,
+	'tools',
+	'lint',
+	'baselines/locale-identical-to-english-allowlist.json'
+);
 const ALL_LOCALES = '*'; // Allowlist shorthand: identical in every locale except the reference.
 // The reason of a Studio or editor label written in English and French first
 // (maintainer rule, 2026-11-14), and the locale such a label is always written in.

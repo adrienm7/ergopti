@@ -2476,8 +2476,8 @@ check(
 // "the newest dev tag" by the highest N alone would install v1.0.10-dev.179
 // instead of v1.0.11-dev.1. Both macOS tools must order by core first.
 for (const tool of [
-	'tools/dev/install-macos-dev-prerelease.sh',
-	'tools/dev/collect-macos-field-report.sh'
+	'tools/dev/run-app/install-macos-dev-prerelease.sh',
+	'tools/dev/field-report/collect-macos-field-report.sh'
 ]) {
 	const source = fs.readFileSync(path.join(ROOT, tool), 'utf8');
 	const pipeline = source.match(/awk '\{ t = \$0;[^\n]*\n?[^\n]*cut -d' ' -f5/);

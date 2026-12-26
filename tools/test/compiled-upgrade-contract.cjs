@@ -431,8 +431,7 @@ if (require.main === module) {
 		const appDirs = parse(
 			fs.readFileSync(
 				require('../lib/repo-paths.cjs').abs(
-					// The app root's path id carries the app's slug.
-					`${require('../lib/products.cjs').name('app', 'slug')}.shared`,
+					`${require('../lib/repo-paths.cjs').APP_ID}.shared`,
 					'core',
 					'fs',
 					'data',

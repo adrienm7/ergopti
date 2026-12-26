@@ -161,7 +161,7 @@ if ($UiaChild) {
 		foreach ($taskUiaName in $taskUiaAssemblies) { [void][Reflection.Assembly]::LoadFrom((Join-Path $taskWpf $taskUiaName)) }
 		$taskProxy = [Reflection.Assembly]::LoadFrom((Join-Path $taskWpf 'UIAutomationClientsideProviders.dll'))
 		# A real declaring type prevents .NET UIA's proxy stack scan from reaching a dynamically emitted script frame.
-		# Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
+		# Built at build time from windows/platform/script_native/script_assemblies (never compiled here).
 		[void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_diagnostics_uia_proxy.dll'))
 		$taskChildStage = 'proxy_registration'
 		[ErgoptiDiagnosticUiaProxy]::Register($taskProxy.GetName())
@@ -203,7 +203,7 @@ function Get-CollectionStreamHash($Stream) {
 
 function Initialize-CollectionFileIdentity {
 	if ($null -ne ('ErgoptiDiagnosticPrivate.FileIdentityV1' -as [type])) { return }
-	# Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
+	# Built at build time from windows/platform/script_native/script_assemblies (never compiled here).
 	[void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_diagnostics_file_identity.dll'))
 }
 

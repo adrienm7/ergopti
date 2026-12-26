@@ -119,7 +119,7 @@ end
 --- @param value string The setting.
 --- @return string|nil model nil for an off or remote System.
 local function local_model_of(value)
-	local parsed = type(value) == "string" and value ~= "" and Vision.parse(value) or nil
+	local parsed = type(value) == "string" and Vision.parse(value) or nil
 	if parsed == nil or parsed.backend ~= Vision.LOCAL_BACKEND then return nil end
 	return resolved_model(parsed)
 end
@@ -155,7 +155,6 @@ end
 --- @param value string The setting just applied.
 local function offer_missing_local_model(ctx, system, value)
 	local current = selection_current(ctx, system, value)
-	if not current() then return end
 	local model = local_model_of(value)
 	if model == nil or not current() then return end
 	local Ollama = require("ai.engine.api.ollama")
@@ -193,7 +192,7 @@ local function apply(ctx, key, value, setter)
 		key = key, value = value, runtime_fn = setter, publish_setting = false,
 	}) == true
 	if not committed then Logger.warn(LOG, "Agent setting '%s' was not applied.", key)
-	elseif key == "llm_agent_system1" or key == "llm_agent_system2" then
+	else
 		local epochs = _selection_epochs[ctx.state] or {}
 		_selection_epochs[ctx.state] = epochs
 		epochs[key] = (epochs[key] or 0) + 1
@@ -209,10 +208,8 @@ local function set_mode(ctx, id)
 	local Runner = require("ai.engine.agent.runner")
 	if id == "auto" and not Runner.is_configured(ctx.state.llm_agent_system1) then
 		Logger.info(LOG, "Automatic mode refused from the menu: System 1 is not chosen.")
-		local ok_tooltip, tooltip = pcall(require, "core.ui.ui.tooltip")
-		if ok_tooltip and type(tooltip.show) == "function" then
-			pcall(tooltip.show, i18n.get("llm.agent.no_system1"), true, true)
-		end
+		-- The notice is best effort: the refusal holds whether or not it shows
+		pcall(function() require("core.ui.ui.tooltip").show(i18n.get("llm.agent.no_system1"), true, true) end)
 		return false
 	end
 	return apply(ctx, "llm_agent_mode", id, "set_llm_agent_mode")
@@ -279,13 +276,12 @@ end
 local function system_rows(ctx, system, selection)
 	local value = selection.value
 	local selection_is_current = selection.current
-	local parsed = value ~= "" and Vision.parse(value) or nil
+	local parsed = Vision.parse(value)
 	local off = ManifestMenu.check_row("agent_system_controls", require("settings.engine.keys").COMMAND.AGENT_SYSTEM_OFF, {
 		agent_system_off = function() return apply(ctx, system.key, "", system.setter) end,
 	}, {
 		agent_system_is_off = function()
-			local current = ctx.state[system.key] or ""
-			return current == "" or Vision.parse(current) == nil
+			return Vision.parse(ctx.state[system.key]) == nil
 		end,
 		agent_system_off_ready = function()
 			return type(ctx.settings_mgr.apply_setting_transaction) == "function"
@@ -329,12 +325,12 @@ local function system_rows(ctx, system, selection)
 	if installed == true then
 		model_rows = ManifestMenu.template_rows("agent_system_model_installed_controls", model_commands, {
 			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
+			agent_system_model_caption = function() return model end,
 		})
 	elseif installed == false then
 		model_rows = ManifestMenu.template_rows("agent_system_model_missing_controls", model_commands, {
 			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
+			agent_system_model_caption = function() return model end,
 		})
 	else
 		model_rows = ManifestMenu.template_rows("agent_system_model_controls", model_commands, {
@@ -371,10 +367,8 @@ end
 --- @return table rows
 local function disabled_apps_rows(ctx)
 	local apps = type(ctx.state.llm_agent_disabled_apps) == "table" and ctx.state.llm_agent_disabled_apps or {}
+	-- M.build already refused a malformed declaration
 	local definition = ManifestMenu.get_array("agent_excluded_apps_frame")
-	if type(definition) ~= "table" or #definition ~= 1
-		or type(definition[1]) ~= "table" or type(definition[1].i18n) ~= "string"
-		or definition[1].i18n == "" then return nil end
 	local label = i18n.get(definition[1].i18n):gsub("{1}", function() return tostring(#apps) end)
 	local frame = ManifestMenu.template_rows("agent_excluded_apps_frame", {}, {}, {
 		agent_disabled_apps = AppPickerLib.build_menu(apps, function(new_list)
@@ -462,7 +456,7 @@ function M.build(ctx)
 		commands = { agent_mode = function(id) return set_mode(ctx, id) end },
 		state_getters = {
 			[require("settings.engine.keys").KEY.LLM_AGENT_MODE] = function() return ctx.state.llm_agent_mode end,
-			agent_mode_ready = function() return type(ctx.settings_mgr) == "table" and type(ctx.settings_mgr.apply_setting_transaction) == "function" end,
+			agent_mode_ready = function() return type(ctx.settings_mgr.apply_setting_transaction) == "function" end,
 		},
 	}, {
 		[require("settings.engine.keys").LEAF.AGENT_SYSTEM1] = listed(function() return system_rows(ctx, SYSTEMS.agent_system1, selections.agent_system1) end),
@@ -471,7 +465,6 @@ function M.build(ctx)
 	})
 	if not submenu or refused_frame then return nil end
 	local children = ManifestMenu.native_child_rows(submenu)
-	if not children then return nil end
 	local frame = ManifestMenu.template_rows("agent_panel_frame", {}, {}, { agent_panel = children })
 	if not frame or #frame ~= 1 or type(frame[1].items) ~= "table" then return nil end
 	-- Preserve the existing public finished-submenu shape and its native callback identities.

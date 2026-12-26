@@ -93,7 +93,7 @@ if (
 ) {
 	failures.push('issue_new_url must take the repository from {owner} and {repo}');
 }
-// Measured anonymously on github.com with tools/dev/measure-issue-url-limits.cjs
+// Measured anonymously on github.com with tools/dev/measure/measure-issue-url-limits.cjs
 // on 2026-11-24 (synthetic values, minimal request headers): /issues/new
 // answered 302 up to 6440 bytes and 500 from 6460; a signed-out click goes
 // through /login?return_to=<the URL encoded again>, where each %XX grows to

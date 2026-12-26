@@ -39,7 +39,7 @@ function planted(change) {
 
 assert.throws(
 	() => planted((table) => (table.hue.orange.ink = ['light', 'large'])),
-	/no colour of hue 45 reaches/,
+	/no color of hue 45 reaches/,
 	'white text at 5:1 needs the large-text rule'
 );
 assert.match(

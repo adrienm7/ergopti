@@ -1,0 +1,5025 @@
+{
+	"_comment": "Catalogue values that are legitimately identical to en.json. Entries may only be removed: tools/test/test-locale-catalogue-complete.cjs fails on any new identical value that is not listed here, and on a listed value that is no longer identical (translate it, then delete the entry). Keep the reason specific: a plain English sentence is never a legitimate entry.",
+	"reasons": {
+		"keyboard-key-name": "Keyboard key or shortcut name, printed as on the keycap in every layout.",
+		"brand-or-feature-name": "Product, platform, protocol or feature name kept in its original form (Ergopti, Ollama, Spotlight, Hotstrings, Sticky…).",
+		"unit-or-abbreviation": "Unit or technical abbreviation (s, km, RAM, CPM, WPM).",
+		"file-name-or-token": "File name, URL or placeholder token that must not be translated.",
+		"symbol-or-placeholder-only": "Glyphs, key sequences or placeholders without translatable words.",
+		"loanword-or-cognate": "Word that is spelled the same in this locale (cognate or established loanword), checked per key.",
+		"pending-translation": "Studio, layout editor or analyser label written in English and French first (maintainer rule, 2026-11-14): the other locales carry the English value until the labels settle, then the entry is translated and deleted. Never for French."
+	},
+	"entries": {
+		"shortcut_sequences.hint_line": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"shortcut_sequences.editor.options": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"shortcut_sequences.editor.kind": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"hotstring_palette.new.trigger_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"hotstring_palette.pause_word": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "no"]
+		},
+		"keyboards_editor.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"keyboard_map.conflict.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"menu.caps_word.title": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"field_check.step_family.host": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "es", "it", "nl", "pl", "pt"]
+		},
+		"field_check.value.no": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "it"]
+		},
+		"field_check.value.compatible": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "fr"]
+		},
+		"field_check.value.possible": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"field_check.value.exact": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"menu.hotstrings.autocorrection.data_science": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "sv"]
+		},
+		"layout_analysis.user_metrics.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"layout_analysis.user_metrics.query": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"layout_analysis.pareto.quantile": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it"]
+		},
+		"layout_editor.versions.default_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "sv"]
+		},
+		"layout_editor.versions.col_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"layout_editor.tools.versions": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"layout_editor.versions.col_actions": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"accessibility.tray_tip": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"dialog.gpt_link.label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "nl", "pl", "pt"]
+		},
+		"layout_analysis.typing.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.words.effort": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"layout_analysis.typing.altgr": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.export.format": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "pl", "sv"]
+		},
+		"layout_editor.export.option.macos_iso": {
+			"reason": "file-name-or-token",
+			"locales": ["hi", "tr"]
+		},
+		"layout_editor.export.option.macos_ansi": {
+			"reason": "file-name-or-token",
+			"locales": ["hi", "tr"]
+		},
+		"layout_editor.export.option.klc": {
+			"reason": "file-name-or-token",
+			"locales": ["hi", "ko", "tr", "zh"]
+		},
+		"layout_editor.export.option.kla": {
+			"reason": "brand-or-feature-name",
+			"locales": ["hi", "ko", "tr"]
+		},
+		"layout_editor.export.option.kalamine": {
+			"reason": "brand-or-feature-name",
+			"locales": ["hi", "ko", "tr"]
+		},
+		"app_category.finance": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "fr"]
+		},
+		"app_category.lifestyle": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"app_category.navigation": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr"]
+		},
+		"app_category.video": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "it", "nl", "no", "sv", "tr"]
+		},
+		"app_picker.agent_remove_marker": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"apps.cloner.default_clone_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it", "pt"]
+		},
+		"apps.cloner.mode_native": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"apps.cloner.summary_mode": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"apps.cloner.summary_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"apps.cloner.summary_source": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"apps.cloner.summary_url": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"apps.cloner.title_pwa_url": {
+			"reason": "brand-or-feature-name",
+			"locales": ["hi", "ja", "ko", "tr"]
+		},
+		"apps.encryptor.lbl_file": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"apps.encryptor.prompt_password": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"ax_actions.spaces": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "no", "sv"]
+		},
+		"ax_actions.tabs": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ax_actions.volume": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
+		"button.ok": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "fr", "it", "ja", "nl", "no", "pl", "pt", "sv", "uk"]
+		},
+		"category.autocorrection": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"changelog_window.badge_prerelease": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "nl"]
+		},
+		"common.error_prefix": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"common.error_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"common.label_value": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"common.later": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"common.ok": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "fr", "it", "ja", "nl", "no", "pl", "pt", "sv", "uk"]
+		},
+		"dialog.app_picker.column_application": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"dialog.action_picker.program_provider_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "es", "fr", "it", "nl", "pt"]
+		},
+		"dialog.action_picker.prompt_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"dialog.gestures.param_app_filter": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"dialog.metrics.encryptor_error_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"dialog.path_copy.btn_backslash": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "ja", "ko", "nl"]
+		},
+		"dialog.shortcuts.chatgpt_title": {
+			"reason": "brand-or-feature-name",
+			"locales": ["hi", "ja", "ko"]
+		},
+		"distancesreduction.ecircumflexe": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"download_window.btn_terminal": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"editor.hotstrings.btn_add_section": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"editor.hotstrings.cmd_escape": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"editor.hotstrings.cmd_tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"editor.hotstrings.sec_desc_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"editor.hotstrings.trigger_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "nl"]
+		},
+		"healthcheck.bus.bluetooth": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"it",
+				"ja",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"healthcheck.bus.usb": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"healthcheck.column.configuration.type": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl", "no"]
+		},
+		"healthcheck.column.peripherals.kind": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl", "no"]
+		},
+		"healthcheck.column.peripherals.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"healthcheck.config_file.config": {
+			"reason": "file-name-or-token",
+			"locales": "*"
+		},
+		"healthcheck.config_file.layers": {
+			"reason": "file-name-or-token",
+			"locales": "*"
+		},
+		"healthcheck.config_file.tap_hold": {
+			"reason": "file-name-or-token",
+			"locales": "*"
+		},
+		"healthcheck.device.mouse": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"healthcheck.device.touchpad": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "it", "nl", "pl", "pt"]
+		},
+		"healthcheck.export.commit": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"healthcheck.export.driver": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "it", "nl", "no"]
+		},
+		"healthcheck.export.schema": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "no", "pl", "sv"]
+		},
+		"healthcheck.export.system": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "pl", "sv"]
+		},
+		"healthcheck.export.version": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "sv"]
+		},
+		"healthcheck.field.ai_backend": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "it", "nl", "no", "pl", "sv"]
+		},
+		"healthcheck.field.ai_model": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "nl", "pl", "tr"]
+		},
+		"healthcheck.field.arch": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"healthcheck.field.commit": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"healthcheck.field.cpu": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "nl", "sv"]
+		},
+		"healthcheck.field.desktop": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"healthcheck.field.github_api": {
+			"reason": "file-name-or-token",
+			"locales": "*"
+		},
+		"healthcheck.field.karabiner": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"healthcheck.field.kernel": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "it", "nl"]
+		},
+		"healthcheck.field.model": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "nl", "pl", "tr"]
+		},
+		"healthcheck.field.runtime": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"healthcheck.section.hardware": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "es", "it", "nl", "pt"]
+		},
+		"healthcheck.section.versions": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"healthcheck.value.no": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "it"]
+		},
+		"hs_config.cat_autocorrection": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"hs_config.color_cyan": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "no", "sv"]
+		},
+		"hs_config.color_indigo": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "nl", "no", "sv"]
+		},
+		"hs_config.color_lime": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "sv"]
+		},
+		"hs_config.color_orange": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "sv"]
+		},
+		"hs_config.color_turquoise": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"hs_config.delim_tab": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"hs_config.group_extensions": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"hs_config.group_personal": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"hs_config.label_color": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"hs_config.unit_ms": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr"
+			]
+		},
+		"input_probe.hook_line": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"input_probe.scenario.expansion": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "fr", "sv"]
+		},
+		"key_name.alt": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.alt_gr": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "he", "it", "ja", "ko", "nl", "pl", "ru", "uk"]
+		},
+		"key_name.caps_lock": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"key_name.cmd": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.context_menu": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "fr", "it", "nl", "pl", "pt"]
+		},
+		"key_name.copilot": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"key_name.ctrl": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.delete": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.end": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"key_name.fn": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.home": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.insert": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.num_lock": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.option": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"fr",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.page_down": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.page_up": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.super": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.win": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keystats.category_general": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"layer_short.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "he", "it", "ja", "nl", "pl", "ru", "uk"]
+		},
+		"layer_short.delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "ja", "nl", "pl", "pt", "sv"]
+		},
+		"layer_short.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"layer_short.escape": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "he", "pl", "ru", "uk"]
+		},
+		"layer_short.escape_or_option_shift": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "he", "pl", "ru", "uk"]
+		},
+		"layer_short.spotlight": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_short.tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_short.vol_down": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
+		"layer_short.vol_up": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
+		"layer_editor.caption.keystroke": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"layer_editor.caption.repeat_count": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"layer_editor.group.system": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "pl", "sv"]
+		},
+		"layer_editor.key.alt": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"layer_editor.key.alt_gr": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "fr", "he", "hi", "ja", "ko", "pl", "ru", "tr", "uk", "zh"]
+		},
+		"layer_editor.key.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "he", "it", "ja", "ko", "nl", "pl", "ru", "uk"]
+		},
+		"layer_editor.key.caps_lock": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"layer_editor.key.ctrl": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "he", "hi", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "uk", "zh"]
+		},
+		"layer_editor.key.end": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"layer_editor.key.escape": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.home": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.insert": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.menu": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "fr", "it", "nl", "pl", "pt"]
+		},
+		"layer_editor.key.num_lock": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"layer_editor.key.page_down": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.page_up": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_editor.key.tab": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"layout_analysis.corpus.label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "de", "sv"]
+		},
+		"layout_analysis.unit.points": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"layout_analysis.forms.ansi_60_to_100": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["ar", "he", "hi", "it", "ja", "ko", "nl", "pl", "pt", "uk", "zh"]
+		},
+		"layout_analysis.forms.iso_60_to_100": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["ar", "he", "hi", "it", "ja", "ko", "nl", "pl", "pt", "uk", "zh"]
+		},
+		"layout_analysis.format.60": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.format.65": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.format.75": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.format.full": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.format.tkl": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["ar", "de", "es", "he", "hi", "it", "nl", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"layout_analysis.keyboard.ortho": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"layout_analysis.layouts.label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "pt"]
+		},
+		"layout_analysis.trace.count": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"layout_analysis.trace.group": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"layout_analysis.finger_short.rr": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["de", "nl"]
+		},
+		"layout_analysis.blend.corpus": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "fr", "it", "nl", "pt"]
+		},
+		"layout_analysis.blend.entry_part": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.table.layout": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "pt", "sv"]
+		},
+		"layout_analysis.fingering.base_angle": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.fingering.base_standard": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "it", "no", "sv"]
+		},
+		"layout_analysis.fingering.finger": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"layout_analysis.keyboard.corne": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.keyboard.planck": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.keyboard.ergodox": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.keyboard.moonlander": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.keyboard.kinesis_advantage": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.ideal.sum": {
+			"reason": "loanword-or-cognate",
+			"locales": ["pt"]
+		},
+		"layout_analysis.table.score": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl"]
+		},
+		"layout_analysis.unit.mm": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr"
+			]
+		},
+		"layout_editor.caps.label": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.fill.level.altgr": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.fill.level.base": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "fr", "it", "pt"]
+		},
+		"layout_editor.fill.level.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.fill.level.shift_altgr": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.fill.source": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "pt", "sv"]
+		},
+		"layout_editor.kind.action": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"layout_editor.meta.description": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"layout_editor.meta.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"layout_editor.names.placeholder": {
+			"reason": "file-name-or-token",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.palette.block.latin1": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "fr", "no", "sv", "tr"]
+		},
+		"layout_editor.physical.ansi": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.physical.iso": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.target.linux": {
+			"reason": "brand-or-feature-name",
+			"locales": ["ar", "hi", "pl", "ru", "tr", "uk"]
+		},
+		"layout_editor.target.windows": {
+			"reason": "brand-or-feature-name",
+			"locales": ["ar", "hi", "pl", "ru", "tr", "uk"]
+		},
+		"layout_editor.title": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"layout_editor.tools.stickers": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"layout_manager.btn_homepage": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "nl"]
+		},
+		"layout_manager.meta_version": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "sv"]
+		},
+		"layout_manager.result_failed": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["da", "hi", "ko", "tr"]
+		},
+		"layout_manager.status_active": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"linux_shell.install.label_lfs": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"llm.agent.label.calendar": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"llm.agent.label.mail": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"llm.agent.label.mail_to": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"llm.agent.label.reminder": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"llm.agent.label.reminder_due": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"llm.agent.label.shortcut": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"llm.deps.tray_title": {
+			"reason": "brand-or-feature-name",
+			"locales": ["cs", "da", "he", "hi", "ja", "ko", "nl", "no", "pl", "sv", "zh"]
+		},
+		"llm.test_prediction.duration_ms": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"llm.unreachable.start": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no"]
+		},
+		"llm.vision.local_backend": {
+			"reason": "brand-or-feature-name",
+			"locales": ["es", "fr", "pt"]
+		},
+		"menu.about.version_release": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "sv"]
+		},
+		"menu.agent.model": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "nl", "pl", "tr"]
+		},
+		"menu.apps.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.builder.active_brand": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"menu.builder.title": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"menu.builder.title_paused": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"menu.caps_word.idle_timeout_unit": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"menu.configuration.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.debug.header_logs": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl", "pt"]
+		},
+		"ai_benchmark.start": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no"]
+		},
+		"ai_benchmark.stop": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da"]
+		},
+		"menu.debug.tests": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "nl"]
+		},
+		"menu.debug.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"menu.extensions.header": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.gestures.recommended_info": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"menu.hotstrings.idle_reset_unit": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"menu.hotstrings.infinite": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.assign": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.assign_arrow_equal_left": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.assign_arrow_equal_right": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.assign_arrow_minus_left": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.assign_arrow_minus_right": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.bracket_quote": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.chevron_equal": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.close_chevron_tag": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.comment_close": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.comment_open": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.ct": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.cx": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.english_negation": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.equal_string": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.ez": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.hashtag_close_bracket": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.hashtag_open_bracket": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.hashtag_parenthesis": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.hashtag_quote": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.hc": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.left_arrow": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.not_equal": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.paren_quote": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.rolls.sx": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.hotstrings.title": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "nl", "no", "pt", "sv"]
+		},
+		"menu.hotstrings.typed_languages_app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no"]
+		},
+		"menu.layout.game_keys_app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no"]
+		},
+		"menu.layout.native_variant_caption": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.layout.scope_system": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no", "pl"]
+		},
+		"menu.layout.virtual_keyboard.ansi": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"menu.layout.virtual_keyboard.iso": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"menu.llm.backend_ollama_suffix": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "it", "no", "sv"]
+		},
+		"menu.llm.browse_col_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"menu.llm.browse_col_params": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"menu.llm.browse_col_ram": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "ko", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"menu.llm.browse_col_status": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "no", "pl", "sv"]
+		},
+		"menu.llm.browse_col_type": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl", "no"]
+		},
+		"menu.llm.browse_models_filter": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "no", "sv"]
+		},
+		"menu.llm.hw_download": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "it", "nl", "pt"]
+		},
+		"menu.llm.model_backend": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "es", "it", "nl", "no", "pl", "pt"]
+		},
+		"menu.llm.model_selector_caption": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": "*"
+		},
+		"menu.llm.model_specs_ram": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "de", "es", "hi", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"menu.llm.model_tags": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "pt"]
+		},
+		"menu.llm.model_type": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "nl", "no"]
+		},
+		"menu.llm.model_type_chat": {
+			"reason": "brand-or-feature-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pt"]
+		},
+		"menu.llm.nav_menu_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr"]
+		},
+		"menu.llm.prediction_count_label_one": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.llm.prediction_count_label_other": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.metrics.wpm_unit": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["de", "nl"]
+		},
+		"menu.shortcuts.right_opt_back": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"menu.shortcuts.right_opt_escape": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"menu.shortcuts.right_opt_return": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"menu.studio.title": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"menu.tapholds.key_dance_tap": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "fr", "it", "nl"]
+		},
+		"menu.tapholds.key_tap_delay_inherited": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "no", "pt", "sv"]
+		},
+		"menu.tapholds.title": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "no", "pt", "sv"]
+		},
+		"menu.ui": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl", "pt"]
+		},
+		"metrics_apps.general_category": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"app_category.general": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"metrics_apps.score_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["ar", "cs", "da", "de", "fr", "nl"]
+		},
+		"mlx.machine_apple_silicon": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"mlx.repair_detail": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "nl"]
+		},
+		"model_browser.col_actions": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"model_browser.col_disk": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "no", "sv", "tr"]
+		},
+		"model_browser.col_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "nl", "pl", "tr"]
+		},
+		"model_browser.col_ram": {
+			"reason": "unit-or-abbreviation",
+			"locales": "*"
+		},
+		"model_browser.filter_backend": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "nl", "no", "pl", "sv"]
+		},
+		"model_browser.unit_gb": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"zh"
+			]
+		},
+		"model_browser.unit_params": {
+			"reason": "unit-or-abbreviation",
+			"locales": "*"
+		},
+		"model_browser.unit_params_moe": {
+			"reason": "unit-or-abbreviation",
+			"locales": "*"
+		},
+		"notify.hotstrings": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "nl", "no", "pt", "sv", "zh"]
+		},
+		"notify.screenshot_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "it"]
+		},
+		"ollama.delete_error": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "nl", "pl", "tr"]
+		},
+		"ollama.offer_download": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da"]
+		},
+		"ollama.runtime_start": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "no"]
+		},
+		"onboarding.btn.no": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "it"]
+		},
+		"onboarding.btn.ok": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "fr", "it", "ja", "nl", "no", "pl", "pt", "sv", "uk"]
+		},
+		"onboarding.error.title": {
+			"reason": "brand-or-feature-name",
+			"locales": ["es"]
+		},
+		"onboarding.layout.emulated_ergopti": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"onboarding.layout.emulated_ergopti_plus": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"onboarding.no": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "it"]
+		},
+		"remap.category.navigation": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr"]
+		},
+		"remap.category.special": {
+			"reason": "loanword-or-cognate",
+			"locales": ["sv"]
+		},
+		"sfbsreduction.bu": {
+			"reason": "loanword-or-cognate",
+			"locales": "*"
+		},
+		"sg_actions.app_expose": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "es", "fr", "he", "hi", "it", "no", "sv", "uk", "zh"]
+		},
+		"sg_actions.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "he", "it", "ja", "ko", "nl", "pl", "ru", "uk"]
+		},
+		"sg_actions.caps_lock": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"fr",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"sg_actions.capsword": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_actions.cmd_delete_fwd": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_actions.copilot": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"sg_actions.delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]
+		},
+		"sg_actions.end": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_actions.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"sg_actions.escape": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "de", "es", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]
+		},
+		"sg_actions.find": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da"]
+		},
+		"sg_actions.home": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_actions.mission_control": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"sg_actions.notification_center": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"sg_actions.one_shot_shift": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_actions.open_config": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"sg_actions.open_console": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
+		"sg_actions.page_down": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_actions.page_up": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_actions.sg_order.header.cursor": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"sg_actions.sg_order.header.debug": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "it", "no", "sv"]
+		},
+		"sg_actions.sg_order.header.grp_app": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"sg_actions.sg_order.header.grp_input": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "it"]
+		},
+		"sg_actions.sg_order.header.grp_media": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "nl", "sv"]
+		},
+		"sg_actions.sg_order.header.grp_system": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "pl", "sv"]
+		},
+		"sg_actions.sg_order.header.grp_text": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "de", "sv"]
+		},
+		"sg_actions.sg_order.header.media": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"sg_actions.sg_order.header.navigation": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr"]
+		},
+		"sg_actions.sg_order.header.screenshot": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"sg_actions.sg_order.header.system": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "pl", "sv"]
+		},
+		"sg_actions.sg_order.header.tabs": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"sg_actions.sg_order.header.ui": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl", "pt"]
+		},
+		"sg_actions.spotlight": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"sg_actions.sticky_altgr": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_altgr_shift": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_cmd": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_cmd_ctrl": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_cmd_option": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_cmd_option_ctrl": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_cmd_option_shift": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_cmd_shift": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_cmd_shift_ctrl": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_ctrl": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_ctrl_shift": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_hyper": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_option": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_option_ctrl": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_option_shift": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_option_shift_ctrl": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.sticky_shift": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pl", "pt", "sv", "zh"]
+		},
+		"sg_actions.tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"sg_actions.vol_down": {
+			"reason": "keyboard-key-name",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
+		"sg_actions.vol_up": {
+			"reason": "keyboard-key-name",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
+		"sg_labels.script_altgr_backspace": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_labels.script_altgr_delete": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"sg_labels.script_altgr_enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "it", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"sg_labels.script_altgr_escape": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"sg_labels.script_ropt_backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"sg_labels.script_ropt_delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"sg_labels.script_ropt_escape": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"sg_labels.script_ropt_return": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"shortcuts.altgrcapslock.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "fr", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "uk", "zh"]
+		},
+		"shortcuts.altgrcapslock.capslock": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.altgrcapslock.capsword": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.altgrcapslock.ctrlbackspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "fr", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "uk", "zh"]
+		},
+		"shortcuts.altgrcapslock.ctrldelete": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.altgrcapslock.delete": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.altgrcapslock.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "uk", "zh"]
+		},
+		"shortcuts.altgrcapslock.escape": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"es",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.altgrcapslock.oneshotshift": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.altgrcapslock.tab": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.altgrlalt.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "fr", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "uk", "zh"]
+		},
+		"shortcuts.altgrlalt.capslock": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.altgrlalt.capsword": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.altgrlalt.ctrlbackspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "fr", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "uk", "zh"]
+		},
+		"shortcuts.altgrlalt.ctrldelete": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.altgrlalt.delete": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.altgrlalt.enter": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.altgrlalt.escape": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"es",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.altgrlalt.oneshotshift": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.altgrlalt.tab": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.laltcapslock.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "fr", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "uk", "zh"]
+		},
+		"shortcuts.laltcapslock.capslock": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.laltcapslock.capsword": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.laltcapslock.ctrlbackspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "fr", "he", "hi", "it", "ja", "ko", "nl", "no", "pl", "uk", "zh"]
+		},
+		"shortcuts.laltcapslock.ctrldelete": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.laltcapslock.delete": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.laltcapslock.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "uk", "zh"]
+		},
+		"shortcuts.laltcapslock.escape": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"cs",
+				"da",
+				"es",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"uk",
+				"zh"
+			]
+		},
+		"shortcuts.laltcapslock.oneshotshift": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.laltcapslock.tab": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"shortcuts.screenshot_title": {
+			"reason": "keyboard-key-name",
+			"locales": ["de", "it"]
+		},
+		"shortcuts.wincapslock": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"tap_hold.picker.hold": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "it", "no", "sv"]
+		},
+		"tap_hold.picker.tap": {
+			"reason": "keyboard-key-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "it", "no", "sv"]
+		},
+		"terminators.label_backslash": {
+			"reason": "keyboard-key-name",
+			"locales": ["de", "nl"]
+		},
+		"terminators.label_enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "tr", "uk"]
+		},
+		"terminators.label_slash": {
+			"reason": "keyboard-key-name",
+			"locales": ["fr"]
+		},
+		"terminators.label_tab": {
+			"reason": "keyboard-key-name",
+			"locales": ["nl"]
+		},
+		"token_prompt.placeholder": {
+			"reason": "file-name-or-token",
+			"locales": "*"
+		},
+		"ui_apps.col_app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_apps.col_app_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_apps.kpi_in_app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "it", "nl"]
+		},
+		"ui_apps.kpi_top_layout": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "nl"]
+		},
+		"ui_apps.label_period": {
+			"reason": "loanword-or-cognate",
+			"locales": ["sv"]
+		},
+		"ui_apps.modal_app_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_apps.modal_destinations": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_apps.modal_records": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"ui_apps.tile_backspaces": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "he", "nl", "pt"]
+		},
+		"ui_apps.tile_focus": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "nl"]
+		},
+		"ui_apps.value_ms": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"hi",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr"
+			]
+		},
+		"ui_typing.apps_some": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "nl", "pt"]
+		},
+		"ui_typing.btn_toggle_llm": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "hi", "ja", "ko", "zh"]
+		},
+		"ui_typing.calendar_month_0": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.calendar_month_1": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.calendar_month_10": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.calendar_month_2": {
+			"reason": "loanword-or-cognate",
+			"locales": ["tr"]
+		},
+		"ui_typing.calendar_month_3": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.calendar_month_4": {
+			"reason": "loanword-or-cognate",
+			"locales": ["tr"]
+		},
+		"ui_typing.calendar_month_5": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.calendar_month_6": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.calendar_month_7": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.calendar_month_8": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.charmix_letters": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"ui_typing.col_app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "fr", "it", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.col_occ": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.dataset_ai": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "hi", "ja", "ko", "zh"]
+		},
+		"ui_typing.dataset_hs": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "nl", "no", "pt", "sv", "zh"]
+		},
+		"ui_typing.dataset_manual": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "pt"]
+		},
+		"ui_typing.errors_table_bigram": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "pl", "sv", "tr"]
+		},
+		"ui_typing.errors_table_occ": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.finger.hand_l": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["cs", "de", "nl", "pl"]
+		},
+		"ui_typing.finger.hand_r": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["de", "nl"]
+		},
+		"ui_typing.h2_hs": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "fr", "he", "hi", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.h2_lexicon": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"ui_typing.key_caps": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"ui_typing.key_enter": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"ui_typing.key_esc": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"ui_typing.key_shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"ui_typing.key_tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"ui_typing.key_tip_freq": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "nl", "pt"]
+		},
+		"ui_typing.lbl_cascades": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl"]
+		},
+		"ui_typing.lbl_letters": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"ui_typing.lbl_redir": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "fr", "it"]
+		},
+		"ui_typing.lbl_total": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "es", "fr", "pt"]
+		},
+		"ui_typing.lbl_via_hotstrings": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.month_0": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.month_1": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "it"]
+		},
+		"ui_typing.month_10": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "it"]
+		},
+		"ui_typing.month_2": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "pl", "tr"]
+		},
+		"ui_typing.month_3": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "it"]
+		},
+		"ui_typing.month_7": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.month_8": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"ui_typing.opt_pause.1000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_pause.10000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_pause.2000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_pause.20000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_pause.3000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_pause.30000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_pause.5000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_pause.60000": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.opt_quick_range.": {
+			"reason": "loanword-or-cognate",
+			"locales": ["sv"]
+		},
+		"ui_typing.rep_table_bigram": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "pl", "sv", "tr"]
+		},
+		"ui_typing.rep_table_manual": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "pt"]
+		},
+		"ui_typing.rep_table_total": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "es", "fr", "pt"]
+		},
+		"ui_typing.rep_table_via_star": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "it", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.sfb_table_finger": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"ui_typing.sfb_table_hand": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "nl", "sv"]
+		},
+		"ui_typing.tab_keycodes": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "he", "hi", "no", "sv"]
+		},
+		"ui_typing.unit_activations": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_typing.unit_cpm": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["es", "fr", "it", "pt"]
+		},
+		"ui_typing.unit_km": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr"
+			]
+		},
+		"ui_typing.unit_mpm": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["de", "nl"]
+		},
+		"ui_typing.unit_triggers": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"update_check.window_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"updater.channel.dev": {
+			"reason": "brand-or-feature-name",
+			"locales": "*"
+		},
+		"updater.channel.main": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"updater.title_update": {
+			"reason": "brand-or-feature-name",
+			"locales": ["nl"]
+		},
+		"updater.update_dialog_later": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"updater.window_title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"layout_analysis.analysers.layout": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "pt", "sv"]
+		},
+		"layout_analysis.analysers.part.sfb": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.analysers.part.lsb": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_optimizer.qwerty.preset.undo_cut_copy_paste": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_optimizer.qwerty.preset.select_all_save": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_optimizer.corpus.label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "fr", "it", "nl", "pt"]
+		},
+		"layout_optimizer.result.start": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "no", "pl", "sv"]
+		},
+		"layout_optimizer.result.best": {
+			"reason": "loanword-or-cognate",
+			"locales": ["no"]
+		},
+		"layout_optimizer.stop": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da"]
+		},
+		"layout_optimizer.zones.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"layout_analysis.corpus.entry": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.analysers.view_scores": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"layout_analysis.ranking.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["pl"]
+		},
+		"layout_editor.physical.jis": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_editor.physical.abnt": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"key_name.muhenkan": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"key_name.henkan": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"key_name.kana_mode": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"key_name.ro": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"layer_editor.key.non_convert": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"layer_editor.key.convert": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"layer_editor.key.kana_mode": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
+		},
+		"layout_editor.export.option.dof": {
+			"reason": "brand-or-feature-name",
+			"locales": ["hi", "tr"]
+		},
+		"layout_editor.export.option.cmini": {
+			"reason": "brand-or-feature-name",
+			"locales": ["hi", "ko", "tr"]
+		},
+		"layout_optimizer.library.percent": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": ["he", "hi", "it", "ja", "ko", "nl", "pl", "pt", "uk", "zh"]
+		},
+		"layout_optimizer.library.score": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl"]
+		},
+		"layout_editor.btn.with_shortcut": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"layout_analysis.swaps.stop": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da"]
+		},
+		"layout_analysis.unit.effort": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"layout_analysis.formula.label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"layout_analysis.formats.name.kla": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.kalamine_json": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.kalamine_toml": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.xkb": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.klc": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.keylayout": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.dof": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.genkey": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.cmini": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.cyanophage": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.kbe": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.formats.name.ergopti": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_analysis.percentile.chip": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"da",
+				"de",
+				"es",
+				"fr",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"cs",
+				"ru",
+				"uk",
+				"he",
+				"ar",
+				"hi",
+				"zh",
+				"ja",
+				"ko"
+			]
+		},
+		"layout_optimizer.unit.seconds": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"editor.hotstrings.tag_auto": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"editor.hotstrings.tag_final": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "es", "fr", "pt"]
+		},
+		"layout_analysis.level.base": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "fr", "it", "pt"]
+		},
+		"layout_analysis.level.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_analysis.level.shift_with": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_try.layout_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "pt", "sv"]
+		},
+		"layout_try.level.altgr": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_try.level.base": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "fr", "it", "pt"]
+		},
+		"layout_try.level.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layout_try.level.shift_altgr": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"field_report.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"menu.global.shortcut_hint": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"field_check.value.http_n": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"field_check.value.gnome_manual": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "pt"]
+		},
+		"field_check.value.kde_manual": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "pt"]
+		},
+		"field_check.value.error": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es"]
+		},
+		"field_check.value.direct": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"field_check.value.other": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"layout_editor.magic.skipped_item": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"layout_editor.magic.actions": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.field.text": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "de", "sv"]
+		},
+		"workflows.field.x": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"workflows.field.y": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"workflows.value.text": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "de", "sv"]
+		},
+		"workflows.editor.stop": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da"]
+		},
+		"workflows.editor.new_name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "nl"]
+		},
+		"workflows.field.type": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl", "no"]
+		},
+		"workflows.value.url": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["da", "de", "es", "fr", "hi", "it", "ja", "ko", "nl", "no", "pt", "sv", "tr"]
+		},
+		"workflows.editor.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"workflows.editor.optional": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"workflows.field.variable": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "es", "fr"]
+		},
+		"workflows.value.variable": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "es", "fr"]
+		},
+		"workflows.editor.images_heading": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.editor.image_alt": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.field.app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.field.action": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.field.condition": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.field.image": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.field.source": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.value.app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.value.image": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"workflows.field.mode": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"workflows.value.file": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
+		},
+		"editor.hotstrings.action_legend": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"editor.hotstrings.tag_action": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"keepawake.library.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"keyviz.layer.base": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "it", "pt"]
+		},
+		"keyviz.layer.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"fr",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.layer.option": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.layer.shift_option": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"fr",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.layer.caps": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.caps_shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.caps_option": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.caps_shift_option": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.command": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.caps_lock": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.legend.shift": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "he", "hi", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "uk", "zh"]
+		},
+		"keyviz.legend.control": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.alt": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.legend.alt_graph": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.legend.meta": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.legend.command": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.option": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.legend.menu": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "it", "nl", "pl", "pt"]
+		},
+		"keyviz.legend.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"keyviz.legend.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "he", "it", "ja", "ko", "nl", "pl", "ru", "uk"]
+		},
+		"keyviz.legend.delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "sv", "tr", "uk"]
+		},
+		"keyviz.legend.alt_tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.finger_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"keyviz.frequency_low": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"karabiner.install_progress.log.running": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"karabiner.install_progress.log.done": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"karabiner.install_progress.log.failed": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"karabiner.install_progress.log.duration": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"ui_typing.page_data": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "no", "sv"]
+		},
+		"ui_typing.page_ai": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "he", "hi", "ja", "ko", "nl", "sv", "zh"]
+		},
+		"ui_typing.page_hotstrings": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "he", "hi", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.answer.app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.answer.signal": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"ui_typing.page_records": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"ui_typing.page_filters": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"ui_apps.page_apps": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_apps.page_computer": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "nl"]
+		},
+		"ui_apps.kpi_backspace_share": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"ui_apps.neutral": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de"]
+		},
+		"keyboard_map.nav_short": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr"]
+		},
+		"layout_analysis.tab.overview": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl"]
+		},
+		"layout_analysis.answer.finger_head": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"layout_analysis.answer.score_unit": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"layout_analysis.group.ranking": {
+			"reason": "loanword-or-cognate",
+			"locales": ["pl"]
+		}
+	}
+}

@@ -788,7 +788,7 @@
 		margin-block-start: var(--gap-large);
 	}
 
-	/* Ideas that read best two by two. */
+	/* What reads best two by two: ideas, and the four systems of the app. */
 	.features.pairs {
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 	}
@@ -811,6 +811,10 @@
 		gap: var(--gap);
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 		margin-block-start: var(--gap-large);
+	}
+
+	.platforms.pairs {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 	}
 
 	.platforms > li {
@@ -836,8 +840,16 @@
 	:where([data-system='macos']) [data-for='macos'],
 	:where([data-system='linux']) [data-for='linux'],
 	:where([data-system='arm']) [data-for='arm'],
+	:where([data-system='android']) [data-for='android'],
 	:where([data-system='phone']) [data-for='phone'] {
 		display: inline-flex;
+	}
+
+	/* A file no release carries yet: its button says so and leads nowhere. */
+	.button:not([href], button) {
+		background: var(--tint);
+		border-color: var(--line);
+		color: var(--ink);
 	}
 
 	/* What a file weighs, on the second line its button keeps for it. */

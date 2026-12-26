@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Field Run (Linux)
 --- DESCRIPTION:
---- Lets tools/dev/collect-linux-field-report.sh ask the running daemon to run
+--- Lets tools/dev/field-report/collect-linux-field-report.sh ask the running daemon to run
 --- its Debug field checks with no window and write one JSON result per step,
 --- so a maintainer's field report needs no click. The protocol is the one
 --- every driver shares, _shared/diagnostics/data/field_run_protocol.json (macOS was first,

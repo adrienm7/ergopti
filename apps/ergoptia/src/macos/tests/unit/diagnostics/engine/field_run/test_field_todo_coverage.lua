@@ -103,7 +103,7 @@ helpers.describe("field report TODO coverage: TODO-tests-macos.md « To confirm 
 	end)
 
 	helpers.it("names only declared steps, written report steps and collector steps", function()
-		local collector = read(DRIVER .. RepoRoot.id_from_tree("tools", "dev/collect-macos-field-report.sh"))
+		local collector = read(DRIVER .. RepoRoot.id_from_tree("tools", "dev/field-report/collect-macos-field-report.sh"))
 		for _, point in ipairs(COVERAGE.points) do
 			helpers.assert_true(type(point.title) == "string" and point.title ~= "", point.id .. " has no title")
 			helpers.assert_type(point.checks, "table", point.id)

@@ -17,7 +17,7 @@ import path from 'node:path';
 import test from 'node:test';
 import loader from '../lib/load.cjs';
 
-const api = loader.load('dev/ahk-reload-trace.cjs').exports;
+const api = loader.load('dev/ahk/ahk-reload-trace.cjs').exports;
 
 /** A report from « p10 c20 » words. */
 const report = (words) =>
