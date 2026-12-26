@@ -53,7 +53,8 @@ jobs:
         run: npm run test:ios
 
       - name: Build the app and type with it
-        run: npm run test:ios-simulator
+        # The iPad follows once the keyboard shows on the iPhone: each takes a scarce Mac for long.
+        run: npm run test:ios-simulator -- 'iPhone 17'
 
       - name: Keep the pictures and the logs
         if: always()

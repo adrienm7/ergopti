@@ -29,7 +29,9 @@ final class KeyboardUITests: XCTestCase {
 		let field = app.descendants(matching: .any).matching(identifier: field).firstMatch
 		XCTAssertTrue(field.waitForExistence(timeout: KeyboardUITests.patience))
 		field.tap()
-		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience), "our keyboard did not appear")
+		let isShown = key("back").waitForExistence(timeout: KeyboardUITests.patience)
+		if !isShown { picture("missing-keyboard") }
+		XCTAssertTrue(isShown, "our keyboard did not appear")
 		return field
 	}
 
@@ -97,7 +99,6 @@ final class KeyboardUITests: XCTestCase {
 		layouts.tap()
 		app.searchFields.firstMatch.tap()
 		picture("search")
-		app.searchFields.firstMatch.typeText("")
 		XCTAssertTrue(app.buttons["layout-ergopti"].waitForExistence(timeout: KeyboardUITests.patience))
 	}
 }

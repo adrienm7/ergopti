@@ -7,16 +7,21 @@
  * of the results. Needs a Mac with Xcode and the project of make-project.mjs.
  *
  * FEATURES & RATIONALE:
- * 1. The simulators run at the same time: the app is built once for all.
+ * 1. The simulators run one after the other: two at once overload a hosted Mac,
+ *    whose second one then fails to start.
  * 2. No test walks through the system settings, whose screens change with every
  *    iOS: the list of keyboards is written where they write it.
+ *
+ * 3. A red run keeps what the keyboard logged and its crash reports, since a
+ *    keyboard that ends leaves nothing on the screen.
  *
  * USAGE: node run-simulator.mjs [device type]...
  * ==============================================================================
  */
 
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import repoPaths from '#paths';
@@ -27,6 +32,8 @@ const RESULTS = path.join(OUT, 'results');
 const SHOTS = path.join(OUT, 'shots');
 const DEVICES = ['iPhone 17', 'iPad Air 11-inch (M3)'];
 const MAX_OUTPUT = 1 << 28;
+/** The end of the keyboard's log is enough to see how it stopped. */
+const LOG_LINES = 1500;
 /** The identifier of the app, as make-project.mjs gave it to the project. */
 const APP_ID = fs.readFileSync(path.join(OUT, 'app-id.txt'), 'utf8').trim();
 
@@ -65,12 +72,47 @@ function prepare(type, app) {
 	const write = (...args) => simctl('spawn', device, 'defaults', 'write', '-g', ...args);
 	write('AppleKeyboards', '-array', `${APP_ID}.keyboard`, 'fr_FR@sw=AZERTY-French;hw=Automatic');
 	write('AppleKeyboardsExpanded', '-int', '1');
+	const lastUsed = (key) =>
+		simctl(
+			...['spawn', device, 'defaults', 'write', 'com.apple.keyboard.preferences'],
+			...[key, '-string', `${APP_ID}.keyboard`]
+		);
+	lastUsed('KeyboardLastUsed');
+	lastUsed('KeyboardsCurrentAndNext');
 	write('AppleLanguages', '-array', 'fr-FR');
 	write('AppleLocale', '-string', 'fr_FR');
 	// The system reads the list of keyboards when it starts.
 	simctl('shutdown', device);
 	simctl('bootstatus', device, '-b');
 	return device;
+}
+
+/** Keeps what the simulator says of our keyboard: whether it knows it, its log and its crash reports. */
+function diagnose(name, device) {
+	const ask = (...args) => {
+		try {
+			return simctl('spawn', device, ...args);
+		} catch (error) {
+			return `${args[0]}: ${error.message}`;
+		}
+	};
+	const predicate = `process == "Keyboard" OR eventMessage CONTAINS "${APP_ID}.keyboard"`;
+	fs.writeFileSync(
+		path.join(RESULTS, `${name}-keyboard.log`),
+		[
+			ask('pluginkit', '-m', '-v', '-p', 'com.apple.keyboard-service'),
+			ask('defaults', 'read', '-g', 'AppleKeyboards'),
+			ask('defaults', 'read', 'com.apple.keyboard.preferences'),
+			ask('log', 'show', '--style', 'compact', '--last', '40m', '--predicate', predicate)
+				.split('\n')
+				.slice(-LOG_LINES)
+				.join('\n')
+		].join('\n\n')
+	);
+	const reports = path.join(os.homedir(), 'Library', 'Logs', 'DiagnosticReports');
+	if (!fs.existsSync(reports)) return;
+	for (const file of fs.readdirSync(reports).filter((report) => /^(Keyboard|App)-/.test(report)))
+		fs.copyFileSync(path.join(reports, file), path.join(RESULTS, `${name}-${file}.log`));
 }
 
 /** Takes the pictures of one result out, each under the name its test gave it. */
@@ -84,7 +126,7 @@ function pictures(result) {
 	for (const { exportedFileName, suggestedHumanReadableName } of manifest.flatMap(
 		(test) => test.attachments
 	)) {
-		const name = /^(?:iphone|ipad)-[a-z]+/.exec(suggestedHumanReadableName)?.[0];
+		const name = /^(?:iphone|ipad)-[a-z-]+/.exec(suggestedHumanReadableName)?.[0];
 		if (name) fs.copyFileSync(path.join(folder, exportedFileName), path.join(SHOTS, `${name}.png`));
 	}
 }
@@ -112,23 +154,45 @@ await xcodebuild('build', [
 	`ARCHS=${process.arch === 'arm64' ? 'arm64' : 'x86_64'}`
 ]);
 const app = path.join(BUILD, 'Build', 'Products', 'Debug-iphonesimulator', 'App.app');
-const runs = await Promise.allSettled(
-	types.map(async (type) => {
-		const device = prepare(type, app);
-		const name = type.split(' ')[0].toLowerCase();
-		const result = path.join(RESULTS, `${name}.xcresult`);
-		try {
-			await xcodebuild(name, [
-				'test-without-building',
-				...project,
-				...['-destination', `id=${device}`, '-resultBundlePath', result]
-			]);
-		} finally {
-			pictures(result);
-			simctl('delete', device);
-		}
-	})
-);
-const failed = runs.filter(({ status }) => status === 'rejected');
-for (const { reason } of failed) console.error(reason.message);
-process.exitCode = failed.length ? 1 : 0;
+/** Starts what keeps the Mac's keyboard away; without it the run goes on and says so. */
+function keepAway(device) {
+	const source = path.join(repoPaths.abs('ergoptia.ios'), 'tools', 'software-keyboard.swift');
+	const developer = execFileSync('xcode-select', ['-p'], { encoding: 'utf8' }).trim();
+	const program = path.join(RESULTS, 'software-keyboard');
+	try {
+		if (!fs.existsSync(program)) execFileSync('xcrun', ['swiftc', '-o', program, source]);
+	} catch (error) {
+		console.error(`the Mac's keyboard may hide ours: ${error.message}`);
+		return undefined;
+	}
+	return spawn(program, [device], {
+		env: { ...process.env, DEVELOPER_DIR: developer },
+		stdio: 'inherit'
+	});
+}
+
+let failed = 0;
+for (const type of types) {
+	const name = type.split(' ')[0].toLowerCase();
+	const result = path.join(RESULTS, `${name}.xcresult`);
+	let device;
+	let away;
+	try {
+		device = prepare(type, app);
+		away = keepAway(device);
+		await xcodebuild(name, [
+			'test-without-building',
+			...project,
+			...['-destination', `id=${device}`, '-resultBundlePath', result]
+		]);
+	} catch (error) {
+		failed += 1;
+		console.error(error.message);
+		if (device) diagnose(name, device);
+	} finally {
+		away?.kill();
+		if (fs.existsSync(result)) pictures(result);
+		if (device) simctl('delete', device);
+	}
+}
+process.exitCode = failed ? 1 : 0;
