@@ -125,7 +125,7 @@ helpers.describe("typography: what a Backspace keeps", function()
 		typed(self, "'", "")
 		-- The text still ends with a straight quote: another one stood there.
 		self:erased("'")
-		helpers.assert_nil(typed(self, "a", "'"))
+		helpers.assert_nil(typed(self, "9", "'"))
 	end)
 
 	helpers.it("leaves no place alone for an undo after a Backspace", function()
