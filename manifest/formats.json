@@ -625,6 +625,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-arrangements",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/arrangements.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-shapes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/shapes.json"],
 			"version": 1

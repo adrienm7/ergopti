@@ -20,6 +20,10 @@
 		{
 			"task": "Change the shapes and the rows of the phone keyboard",
 			"path": "catalog/common/shapes.json"
+		},
+		{
+			"task": "Change the ready-made rows and centers of the phone keyboard",
+			"path": "catalog/common/arrangements.json"
 		}
 	]
 }

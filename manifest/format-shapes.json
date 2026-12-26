@@ -5330,6 +5330,36 @@
 				"thumb_positions.right_option": ["string"]
 			}
 		},
+		"touch-keyboard-arrangements": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"actions": ["list"],
+				"actions[]": ["table"],
+				"actions[].id": ["string"],
+				"actions[].name": ["string"],
+				"bottom": ["list"],
+				"bottom[]": ["table"],
+				"bottom[].keys": ["string"],
+				"bottom[].name": ["string"],
+				"bottom[].why": ["string"],
+				"center": ["list"],
+				"center[]": ["table"],
+				"center[].keys": ["string"],
+				"center[].name": ["string"],
+				"center[].why": ["string"],
+				"rows": ["table"],
+				"rows.compact": ["string"],
+				"rows.hands": ["string"],
+				"rows.handsFree": ["string"],
+				"rows.side": ["string"],
+				"rows.wide": ["string"],
+				"zero": ["list"],
+				"zero[]": ["table"],
+				"zero[].keys": ["string"],
+				"zero[].name": ["string"]
+			}
+		},
 		"touch-keyboard-shapes": {
 			"version": 1,
 			"shape": {
