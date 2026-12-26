@@ -51,11 +51,12 @@ class Owner(Base):
         super().setUp()
         self.addCleanup(STAGER.subreaper, STAGER.subreaper())
         STAGER.subreaper(False)
+        self.spawned = []
+        # Registered first, so it still holds while the leftovers are reaped.
+        self.ignore_foreign_exits()
         self.addCleanup(self.reap_leftovers)
         self.clock = self.patch("time", Clock())
-        self.spawned = []
         self.after_spawn = lambda: None
-        self.ignore_foreign_exits()
 
         def popen(*arguments, **options):
             process = REAL_POPEN(*arguments, **options)
