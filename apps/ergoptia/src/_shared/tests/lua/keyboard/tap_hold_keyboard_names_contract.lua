@@ -45,6 +45,7 @@ local function name_cases(helpers)
 
 	helpers.it("reads the HID usage of a key with no code", function()
 		helpers.assert_eq({ Keyboards.parse_usage("usage_000c_0192") }, { 12, 402 })
+		helpers.assert_eq({ Keyboards.parse_usage("usage_0100_0100") }, { 256, 256 })
 		for _, other in ipairs({ "KeyA", "usage_000C_0192", 3 }) do
 			helpers.assert_eq(select("#", Keyboards.parse_usage(other)), 2)
 			helpers.assert_eq({ Keyboards.parse_usage(other) }, {}, tostring(other))
