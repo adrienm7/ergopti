@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:35 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:36 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -16,7 +16,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Bug under way: a sequence scoped to one app never fires when a longer one with the same prefix exists for another app. Lua: commit 4cdb8512 of `shortcuts-lua`; page `shortcut_sequences_engine.js`: `web-dialogs`; Windows `engine.ahk`, about lines 475 and 614: `shortcuts-windows`. The three must behave alike.
 - Fixed in the container of `tools-build-python-b`: `tools/compact_data_sql.py` lost four kinds of statistics for good on a second run.
 - **Serious, under way:** the workflow editor refuses save, test, approve and export on Linux and macOS (« bad_type /workflows »: the mark of JSON arrays is lost before `workflows/src/common/engine/model.lua:394`). `keyboard-linux` owns the whole fix (page, `editor_host.lua`, macOS menu, Linux bridge); to check on Windows too, the page is common.
-- Reported, to check: Windows `workflows/engine/editor_host.ahk` 380 and 420 keeps a pending binding after the window closes (`actions-workflows-windows`); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`); Windows `combinations.ahk` lost letter on suspend, error when the last pair is removed (`keyboard-windows`).
+- Reported, to check: Windows pending binding of `editor_host.ahk`: fixed (`4b4ac829`, `actions-workflows-windows`, not pushed; compare with the Linux fix); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`); Windows `combinations.ahk` lost letter on suspend, error when the last pair is removed (`keyboard-windows`).
 - Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
 - `keyboard-macos-engine`: 11 of 12 files done (2,029 mutants, 1,983 killed, 46 equivalents to review at integration, 0 alive), `init.lua` left; final run with the full test list still to do.
 - `swift-end` holds the merge with dev (`2cd5c7748b`), measuring under way. The Swift lane of the tool is only on `mutation/swift-lane` (`f6817ffd69`, tools alone): to bring to dev with the tool repairs.
@@ -27,6 +27,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
 - `web-imports-palette`: tests for every source pushed (`d36028dd15`, hook green), 11 bugs fixed, NOT measured. Being fixed: the report of an unrecognized import file lists JSON key names, so it can hold triggers (`hotstring_import/core/diagnose.js`). Bring the lot as one squashed commit.
 - `shortcuts-macos` pushed `5994ed06`, with the lone modifier fix for macOS (`55b8b4b1`).
+- Read only: a workflow step can still run after a cancel that falls between `on_step` and `perform` (`runner.ahk`: `actions-workflows-windows`; common `runner.lua`: `actions-workflows-lua`).
 
 ## Branches
 
