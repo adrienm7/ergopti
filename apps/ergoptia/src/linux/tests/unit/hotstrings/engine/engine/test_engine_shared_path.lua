@@ -13,14 +13,13 @@ local LITERAL_LOADER = "core.lifecycle.engine.literal_module_loader"
 local DRIVER = "/opt/fixture-root/driver.d/"
 local ENTRY = DRIVER .. "../_shared/?.lua"
 local ELSEWHERE = "./elsewhere/?.lua"
+local WRAPPER = "hotstrings.engine.engine"
 
 --- Loads the wrapper as the chunk `name`, over the search path `before`.
 --- @return boolean ok
 --- @return string after The search path the load left.
 local function load_as(name, before, literal)
-	local file = assert(io.open(assert(package.searchpath("hotstrings.engine.engine", package.path)), "r"))
-	local source = file:read("*a")
-	file:close()
+	local source = assert(helpers.read_module_source(WRAPPER))
 	local chunk = assert((loadstring or load)(source, name))
 	local path, loader = package.path, package.loaded[LITERAL_LOADER]
 	-- The modules the wrapper requires resolve on the runner's own path.
@@ -36,7 +35,7 @@ end
 
 --- The same load, from inside the fixture driver tree.
 local function load_from_driver(before, literal)
-	local ok, after = load_as("@" .. DRIVER .. "hotstrings/engine/engine.lua", before, literal)
+	local ok, after = load_as("@" .. DRIVER .. WRAPPER:gsub("%.", "/") .. ".lua", before, literal)
 	helpers.assert_true(ok, after)
 	return after
 end
