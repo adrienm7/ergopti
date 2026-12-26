@@ -21,6 +21,7 @@ local Logger = require("core.logger.engine.logger")
 local Scheduler = require("core.events.timer_scheduler")
 local Json = require("core.text.engine.json")
 local Literal = require("core.fs.engine.sqlite.literal")
+local Queries = require("metrics.engine.queries")
 local Maintenance = require("metrics.engine.maintenance")
 local Rewrite = require("metrics.engine.journal.purge_rewrite")
 local Sources = require("metrics.engine.journal.purge_sources")
@@ -170,7 +171,7 @@ function M.advance(writer)
 	if _job then return slice() end
 	local mark = purge_mark(writer.db)
 	if type(mark) ~= "string"
-		or stored(writer.db, "SELECT value FROM meta WHERE key='" .. REWRITTEN_KEY .. "'", "value") == mark then
+		or stored(writer.db, Queries.render("meta.get", "native", { key = REWRITTEN_KEY }), "value") == mark then
 		return "done"
 	end
 	if _refused == mark then return "refused" end
@@ -196,7 +197,7 @@ end
 function M.clean_pending_sources(owner)
 	local mark = purge_mark(owner.db)
 	if _job or type(mark) ~= "string" or _refused == mark
-		or stored(owner.db, "SELECT value FROM meta WHERE key='" .. REWRITTEN_KEY .. "'", "value") == mark then
+		or stored(owner.db, Queries.render("meta.get", "native", { key = REWRITTEN_KEY }), "value") == mark then
 		return
 	end
 	if not Sources.clean(owner.paths, known_purges(owner.db), require("core.timing.host_zone")) then
