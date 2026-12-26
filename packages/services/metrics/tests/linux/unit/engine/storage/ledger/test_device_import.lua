@@ -125,6 +125,9 @@ helpers.describe("device ledger: saved copies after a purge", function()
 			Ledger.pump()
 			helpers.assert_eq(world.purged, 1)
 			helpers.assert_eq(world.meta.purges_swept, nil)
+			-- The next turn rewrites this device's own file, once
+			Ledger.pump()
+			helpers.assert_eq(world.rebuilds, 1)
 			world.purge_answer = true
 			world.now = world.now + World.INTERVAL
 			Ledger.pump()
@@ -134,6 +137,7 @@ helpers.describe("device ledger: saved copies after a purge", function()
 			world.now = world.now + World.INTERVAL
 			Ledger.pump()
 			helpers.assert_eq(world.purged, 2)
+			helpers.assert_eq(world.rebuilds, 1, "one rewrite for those purges")
 		end)
 	end)
 
