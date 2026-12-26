@@ -105,6 +105,9 @@ local function entry_cases()
 		helpers.assert_eq({ loaded.keys.left_shift.hold_modifier, loaded.keys.left_shift.hold_layer }, { nil, "nav" })
 	end)
 
+end
+
+local function section_cases()
 	helpers.it("names a section of the wrong kind, in the file it is in", function()
 		listening(function(told)
 			load({ tap_hold = 3 })
@@ -190,4 +193,5 @@ local function file_cases()
 end
 
 helpers.describe("tap-hold loader reports: entries (loader-reports)", entry_cases)
+helpers.describe("tap-hold loader reports: sections (loader-reports)", section_cases)
 helpers.describe("tap-hold loader reports: files (loader-reports)", file_cases)
