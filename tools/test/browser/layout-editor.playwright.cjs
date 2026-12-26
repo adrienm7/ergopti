@@ -1773,7 +1773,7 @@ async function exerciseComparerLayoutList(browser, origin) {
 	await page.fill('#la-filter', 'bepo');
 	const bepo = (await list()).flatMap((g) => g.names);
 	assert.ok(bepo.includes('bépo'), `« bepo » finds « bépo »: ${bepo.join(' | ')}`);
-	assert.match(await count(), new RegExp(`^${bepo.length}\\sof \\d+\\sshown, \\d+\\sticked$`));
+	assert.match(await count(), new RegExp(`^${bepo.length}\\sof \\d+\\sshown, \\d+\\schecked$`));
 	const byAuthor = await page.evaluate(() => {
 		const layout = window.LAYOUT_ANALYSIS.libraryLayouts().find(
 			(l) =>
@@ -1791,15 +1791,15 @@ async function exerciseComparerLayoutList(browser, origin) {
 	// Select the shown layouts only.
 	await page.fill('#la-filter', '');
 	await page.click('#la-clear');
-	assert.match(await count(), / 0\sticked$/, 'every layout unticked');
+	assert.match(await count(), / 0\schecked$/, 'every layout unchecked');
 	await page.fill('#la-filter', 'colemak');
 	const shown = (await list()).flatMap((g) => g.names);
 	assert.ok(shown.length > 1, `« colemak » shows the family: ${shown.join(' | ')}`);
 	await page.click('#la-all');
 	assert.match(
 		await count(),
-		new RegExp(`^${shown.length}\\sof \\d+\\sshown, ${shown.length}\\sticked$`),
-		'« Select all shown » ticks the shown layouts'
+		new RegExp(`^${shown.length}\\sof \\d+\\sshown, ${shown.length}\\schecked$`),
+		'« Select all shown » checks the shown layouts'
 	);
 	await page.fill('#la-filter', '');
 	assert.equal(
@@ -2013,7 +2013,7 @@ async function exerciseStudioBar(browser, origin) {
 			bar.tabs.map((tab) => [tab.id, tab.name, tab.hidden, tab.controls]),
 			[
 				['studio-tab-edit', 'Edit', true, true],
-				['studio-tab-compare', 'Analyse', true, true]
+				['studio-tab-compare', 'Analyze', true, true]
 			],
 			'two tabs, each with a hidden icon, named by its text, controlling its panels'
 		);

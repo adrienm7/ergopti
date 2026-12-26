@@ -334,6 +334,9 @@ async function exerciseDocumentation(page, origin, basePath) {
 			Number.parseInt(document.querySelector('search [role=status]').textContent, 10) > before,
 		narrow
 	);
+	// The count is told before the results: a page left in between cuts their requests, and
+	// WebKit then says the index did not answer.
+	await results.first().waitFor({ state: 'visible' });
 }
 
 /** The keyboard package's page draws its layout without a script, then mounts the package itself. */
