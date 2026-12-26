@@ -168,7 +168,11 @@ end
 local function macos_actions(world)
 	return {
 		send_vocabulary = function() return world.vocabulary end,
-		send_input_value = function(_, combo) record(world, "sent", combo); return world.sends end,
+		send_input_value = function(action, combo)
+			if action ~= "send_shortcut" then return false end
+			record(world, "sent", combo)
+			return world.sends
+		end,
 		type_text = function(text) record(world, "typed", text); return world.types end,
 		get_action_parameter_spec = function(action) return action == "valued" and "text" or nil end,
 		validate_action_parameter = function(_, value) return value ~= "bad" end,

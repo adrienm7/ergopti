@@ -76,6 +76,18 @@ local function register_programs()
 	end)
 end
 
+--- Registers the clipboard check.
+local function register_clipboard()
+	helpers.it("a clipboard that holds no text fails the step instead of storing a value", function()
+		with(function(Workflows, world)
+			world.clipboard = false
+			run(world, Workflows, { { kind = "clipboard_get", into = "c" }, { kind = "type_text", text = "{{c}}" } })
+			helpers.assert_eq(World.failure(world), { path = "1", kind = "clipboard_get", reason = "step_failed" })
+			helpers.assert_eq(#world.typed, 0)
+		end)
+	end)
+end
+
 --- Registers the file checks.
 local function register_files()
 	helpers.it("the workflow file is written where the settings keep it, and a refused write is raised", function()
@@ -106,5 +118,6 @@ end
 
 helpers.describe("workflow steps on macOS", function()
 	register_programs()
+	register_clipboard()
 	register_files()
 end)
