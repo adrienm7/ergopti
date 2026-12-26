@@ -28,6 +28,28 @@ final class Words {
 		return new int[] { 0, text.length() };
 	}
 
+	/** Where the letter or digit that ends at `end` begins, with the accents and vowels written after it; `end` for none. */
+	static int letterBefore(String text, int end) {
+		int i = end;
+		while (i > 0 && mark(text.codePointBefore(i))) i -= Character.charCount(text.codePointBefore(i));
+		if (i == 0 || !Character.isLetterOrDigit(text.codePointBefore(i))) return end;
+		return i - Character.charCount(text.codePointBefore(i));
+	}
+
+	/** Where the letter or digit that begins at `start` ends, with the accents and vowels written after it; `start` for none. */
+	static int letterAfter(String text, int start) {
+		if (start == text.length() || !Character.isLetterOrDigit(text.codePointAt(start))) return start;
+		int i = start + Character.charCount(text.codePointAt(start));
+		while (i < text.length() && mark(text.codePointAt(i))) i += Character.charCount(text.codePointAt(i));
+		return i;
+	}
+
+	/** Whether this sign is written on the letter before it. */
+	private static boolean mark(int c) {
+		int t = Character.getType(c);
+		return t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK || t == Character.ENCLOSING_MARK;
+	}
+
 	private static boolean inside(String text, int i) {
 		char c = text.charAt(i);
 		return Character.isLetterOrDigit(c) || Character.isSurrogate(c) || c == '-' || c == '_';
