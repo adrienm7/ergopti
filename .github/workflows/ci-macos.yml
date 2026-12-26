@@ -476,7 +476,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/tooltip-provisioning"
-          python3 -m pip install Pillow==11.3.0
+          python3 -m pip install Pillow==13.0.0
           brew install lua@5.4
           export PATH="$(brew --prefix lua@5.4)/bin:$PATH"
           node tools/test/run-macos-tooltip-canvas-tests.cjs

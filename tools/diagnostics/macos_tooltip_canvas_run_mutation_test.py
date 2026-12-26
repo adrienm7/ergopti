@@ -49,7 +49,7 @@ class Run(Temporary):
         self.copied_sha = sha(b"engine")
         self.tamper = False
 
-    def run_canvas(self, platform="darwin", version=(3, 13), pillow="11.3.0", owner_file=None):
+    def run_canvas(self, platform="darwin", version=(3, 13), pillow="13.0.0", owner_file=None):
         calls = self.calls = []
         repo_owner = self.repo / rel("tools", "diagnostics", "macos_owned_process.py")
         pil = ModuleType("PIL")
@@ -160,7 +160,7 @@ class Run(Temporary):
             "physical_input": "unmeasured",
             "watcher_orchestration": "unmeasured",
             "installed_package": "unmeasured",
-            "pillow_version": "11.3.0",
+            "pillow_version": "13.0.0",
             "startup": "direct copied signed executable; Launch Services unmeasured",
             "original_runtime": {"executable_sha256": sha(b"engine"), "label": "original"},
             "copied_runtime": {"executable_sha256": sha(b"engine"), "label": "copied"},
@@ -186,7 +186,7 @@ class Run(Temporary):
                 {"version": (3, 12)},
                 "Requires macOS CPython 3.13+ for native WNOWAIT ownership",
             ),
-            ({"pillow": "11.2.0"}, "Requires Pillow 11.3.0 for the independent pixel observer"),
+            ({"pillow": "11.2.0"}, "Requires Pillow 13.0.0 for the independent pixel observer"),
         ):
             self.refused(message, lambda: self.run_canvas(**options))
         self.assertFalse(self.output.exists())
