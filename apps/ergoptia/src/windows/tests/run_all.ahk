@@ -1673,6 +1673,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/migration/test_journal_boot.ahk
 #Include unit/settings/engine/migration/test_journal_ai_admission.ahk
 #Include unit/settings/engine/migration/test_journal_settlement.ahk
+#Include unit/settings/engine/migration/test_journal_settlement_ownership.ahk
 #Include unit/settings/engine/migration/test_journal_nul_suffix.ahk
 #Include unit/settings/engine/migration/journal_edges/test_records_cleanup_edges.ahk
 #Include unit/settings/engine/migration/journal_edges/test_transition_journal_edges.ahk
