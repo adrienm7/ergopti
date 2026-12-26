@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local logged = require("tests.support.logger_capture")
 local Sandbox = require("tests.lua.settings.unused_keys_contract").sandbox
 local Assignment = require("shortcuts.engine.assignment")
 
@@ -304,5 +305,183 @@ helpers.describe("keyboard ★ slot: a queued run", function()
 				helpers.assert_eq(seen.fired, {}, name)
 			end)
 		end
+	end)
+end)
+
+--- The three kinds of claimed chord: its rows and the press that claims it.
+local KINDS = {
+	logical = { rows = { primary_a = "select_line" },
+		press = { physical = true, code = 30, key = "a", mods = { ctrl = true } } },
+	physical = { rows = { [SLOT] = "select_line" }, press = physical() },
+	star = { rows = {}, press = { physical = true, code = 36, key = "j", mods = { meta = true } } },
+}
+
+--- Claims one kind, then runs it while `during(seen, shortcuts, read)` acts at
+--- each read of the live gates; its answer replaces that read's.
+local function deliver(kind, during, body)
+	with_module(KINDS[kind].rows, function(Shortcuts, seen)
+		local reads, running = 0, false
+		local opts = seen.opts({ admission = function()
+			if not running then return seen.admission() end
+			reads = reads + 1
+			local answer = during and during(seen, Shortcuts, reads)
+			if answer ~= nil then return answer end
+			return seen.admission()
+		end })
+		helpers.assert_eq((Shortcuts.consume(KINDS[kind].press, opts)), true, kind)
+		running = true
+		local lines = logged(seen.queue[1])
+		body(seen, reads, lines)
+	end)
+end
+
+local function ran(lines)
+	for _, line in ipairs(lines) do
+		if line:find("Keyboard shortcut fired", 1, true) then return true end
+	end
+	return false
+end
+
+local WITHDRAWALS = {
+	["gates raise"] = function() error("gates gone") end,
+	["gates answer no table"] = function() return "open" end,
+	["gates close"] = function(seen) seen.gates.paused = true end,
+	["the configuration changes hands"] = function(_, Shortcuts)
+		local owner = {}
+		Shortcuts.acquire_configuration(owner)
+		Shortcuts.release_configuration(owner)
+	end,
+}
+
+helpers.describe("keyboard delivery: every read of the gates can withdraw it", function()
+	helpers.it("keyboard-sweep: a refusal at any read of a delivery runs nothing", function()
+		for kind in pairs(KINDS) do
+			local total
+			deliver(kind, nil, function(seen, reads)
+				total = reads
+				helpers.assert_eq(#seen.fired, 1, kind)
+			end)
+			helpers.assert_true(total >= 1, kind .. " reads its gates while delivering")
+			for name, withdraw in pairs(WITHDRAWALS) do
+				for at = 1, total do
+					deliver(kind, function(seen, Shortcuts, read)
+						if read == at then return withdraw(seen, Shortcuts) end
+					end, function(seen)
+						helpers.assert_eq(seen.fired, {}, kind .. ", " .. name .. " at read " .. at)
+					end)
+				end
+			end
+		end
+	end)
+end)
+
+helpers.describe("keyboard delivery: a chord withdrawn before it is logged", function()
+	helpers.it("keyboard-sweep: a chord already withdrawn is not logged as run", function()
+		local changes = {
+			logical = function(seen) seen.gates.paused = true end,
+			physical = function(seen) seen.gates.paused = true end,
+			star = function(seen) seen.rows = {} end,
+		}
+		for kind, change in pairs(changes) do
+			with_module(KINDS[kind].rows, function(Shortcuts, seen)
+				helpers.assert_eq((Shortcuts.consume(KINDS[kind].press, seen.opts())), true, kind)
+				change(seen)
+				helpers.assert_eq(ran(logged(seen.queue[1])), false, kind)
+			end)
+		end
+	end)
+
+	helpers.it("keyboard-sweep: a change made while it is logged still withdraws it", function()
+		local changes = {
+			logical = function(seen) seen.gates.paused = true end,
+			physical = function(seen) seen.guard = false end,
+			star = function(seen) seen.rows = {} end,
+		}
+		for kind, change in pairs(changes) do
+			with_module(KINDS[kind].rows, function(Shortcuts, seen)
+				local Logger = require("core.logger.engine.shim")
+				helpers.assert_eq((Shortcuts.consume(KINDS[kind].press, seen.opts())), true, kind)
+				local debug_line, logs = Logger.debug, 0
+				Logger.debug = function(tag, format, ...)
+					if format:find("fired", 1, true) then logs = logs + 1 change(seen) end
+				end
+				local ok, err = pcall(seen.queue[1])
+				Logger.debug = debug_line
+				helpers.assert_true(ok, tostring(err))
+				helpers.assert_eq(logs, 1, kind)
+				helpers.assert_eq(seen.fired, {}, kind)
+			end)
+		end
+	end)
+end)
+
+helpers.describe("keyboard physical slots: who keeps the key, again", function()
+	helpers.it("keyboard-physical: a None reservation holds without delivery or parameter guard", function()
+		with_module({ [SLOT] = "none" }, function(Shortcuts, seen)
+			Shortcuts.physical_delivery_available = function() return false end
+			helpers.assert_eq(claims(Shortcuts, seen), { false, SLOT })
+		end)
+		with_module({ [SLOT] = "none" }, function(Shortcuts, seen)
+			seen.catalogue.capture_parameter_delivery_guard = nil
+			helpers.assert_eq(claims(Shortcuts, seen), { false, SLOT })
+		end)
+	end)
+
+	helpers.it("keyboard-physical: a chord lacking Shift or Super leaves the physical slot its press", function()
+		for extra, slot in pairs({ shift = "physical_ctrl_shift_KeyA", meta = "physical_ctrl_super_KeyA" }) do
+			with_module({ primary_a = "script_reload", [slot] = "select_line" }, function(Shortcuts, seen)
+				local press = { physical = true, code = 30, key = "a", mods = { ctrl = true, [extra] = true } }
+				helpers.assert_eq(claims(Shortcuts, seen, press), { true, slot }, extra)
+			end)
+		end
+	end)
+
+	helpers.it("keyboard-physical: the gates are not asked once the capture changed hands", function()
+		with_module({ [SLOT] = "select_line" }, function(Shortcuts, seen)
+			seen.catalogue.capture_parameter_delivery_guard = function()
+				local owner = {}
+				Shortcuts.acquire_configuration(owner)
+				Shortcuts.release_configuration(owner)
+				return function() return true end
+			end
+			local asked = 0
+			local opts = seen.opts({ admission = function() asked = asked + 1 return seen.admission() end })
+			helpers.assert_eq(claims(Shortcuts, seen, nil, opts), { false })
+			helpers.assert_eq(asked, 0)
+		end)
+	end)
+
+	helpers.it("keyboard-physical: a parameter read that takes the configuration claims nothing", function()
+		for at = 1, 8 do
+			with_module({ [SLOT] = "select_line" }, function(Shortcuts, seen)
+				local reads = 0
+				seen.catalogue.capture_parameter_delivery_guard = function()
+					return function()
+						reads = reads + 1
+						if reads == at then
+							local owner = {}
+							Shortcuts.acquire_configuration(owner)
+							Shortcuts.release_configuration(owner)
+						end
+						return true
+					end
+				end
+				local consumed = claims(Shortcuts, seen)[1]
+				if consumed then
+					for _, run in ipairs(seen.queue) do run() end
+				end
+				helpers.assert_eq(seen.fired, reads < at and { "select_line@keyboard__" .. SLOT } or {}, at)
+			end)
+		end
+	end)
+
+	helpers.it("keyboard-physical: the gates live at delivery judge a physical claim", function()
+		with_module({ [SLOT] = "select_line" }, function(Shortcuts, seen)
+			local opts = seen.opts()
+			helpers.assert_eq(claims(Shortcuts, seen, nil, opts), { true, SLOT })
+			opts.admission = function() return { master = true, paused = false, inhibited = false } end
+			seen.queue[1]()
+			helpers.assert_eq(#seen.fired, 1)
+		end)
 	end)
 end)
