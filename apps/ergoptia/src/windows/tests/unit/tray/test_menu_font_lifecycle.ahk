@@ -207,6 +207,12 @@ _TMFL_RefusedFaceIsRemembered() {
 Test("tray menu font: an unknown or missing face is refused once with its reason",
 	(*) => _TMFL_With("dyslexic", _TMFL_RefusedFaceIsRemembered))
 
+; The drawing objects this process owns.
+_TMFL_GdiObjects() {
+	static GR_GDIOBJECTS := 0
+	return DllCall("GetGuiResources", "ptr", DllCall("GetCurrentProcess", "ptr"), "uint", GR_GDIOBJECTS, "uint")
+}
+
 _TMFL_FontHandles() {
 	First := _TrayMenuFont_Handle("Arial")
 	AssertEqual(First, _TrayMenuFont_Handle("Arial"), "one font per family")
@@ -217,7 +223,14 @@ _TMFL_FontHandles() {
 	AssertEqual(2, NumGet(LogFont, 23, "uchar"), "a symbol font")
 	Second := _TrayMenuFont_Handle("Courier New")
 	AssertTrue(Second != First)
-	AssertEqual(0, DllCall("gdi32\GetObjectType", "ptr", First, "uint"), "the replaced font is deleted")
+	; Windows keeps the handle of a deleted font for its own reuse, so its type may still
+	; read as a font there: only a leak makes the process own more objects each time.
+	Before := _TMFL_GdiObjects()
+	AssertTrue(DllCall("gdi32\GetObjectType", "ptr", First, "uint") == 0 || Before > 0,
+		"the replaced font is deleted, or its deletion can be counted")
+	loop 20
+		_TrayMenuFont_Handle("Arial"), _TrayMenuFont_Handle("Courier New")
+	AssertTrue(_TMFL_GdiObjects() - Before < 20, "forty replaced fonts are deleted")
 	AssertEqual(Check, _TrayMenuFont.CheckFont)
 }
 Test("tray menu font: a family's font is kept until another replaces it",
