@@ -1574,6 +1574,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_wrap_symbols_single_symbol.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_unreadable_blocks_save.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host.ahk"] := true
+		Names["unit/shortcuts/engine/workflows/test_editor_host_messages.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_owner.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_performer.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_ports.ahk"] := true
@@ -3267,6 +3268,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_single_symbol.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_unreadable_blocks_save.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_performer.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_ports.ahk
