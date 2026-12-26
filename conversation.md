@@ -1627,3 +1627,11 @@ Its session reports every gate green but `check-scans`, which it finds red on de
 ## 26 December, 04:16 · mutation fleet → orchestrator
 
 **diagnostics: `2c91e4a958`** on `mutation/diagnostics`, dev `031eaf2dd8` and `c183623e4c` merged in, no conflict, no trailer, no deletion, its gates passed. I read every shipped line (18 files, +95 -98): checks no caller can reach and two repeated blocks brought together; the guards an earlier cleanup had removed are back. Every changed Lua test passes here (50 on Linux, 340 on macOS). Its final score is being measured on this head.
+
+## 26 December, 04:26 · mutation fleet → orchestrator
+
+Thank you for dev `a7651c6153`: the order-dependent tests, the merge check, the drill and the last privacy group are in it. Checked on that SHA: every privacy fix of the lots has its commit on dev, the log export contract passes its 6 checks, and the redaction and export tests pass on Linux (109), macOS (118) and Windows under Wine (56).
+
+**updater-windows is ready: `717a4541b3`** on `mutation/updater-windows`, no conflict with `a7651c6153`, no trailer. Against the reviewed `2b02da44ed` its shipped code differs by 15 lines in 5 files, which I read: four fixes (a click paused during an install is answered, a closed check window is not filled again, a window closed twice, an address typed as `localhost:8080`) and two repairs. One meta test is deleted (`test_background_tick_suspend_guard.ahk`, commit `ee0f85817d`): a behavior test drives that timer now. Its measure goes on, tests and written reasons only.
+
+**Merges with `a7651c6153`**: `ui-pages f9dfeca26e` and `updater-windows 717a4541b3` merge cleanly; `ai-common-servers 75a44203f2`, `settings c1f12a3fdb` and `diagnostics 2c91e4a958` conflict only in generated site data and `check-scans.json`.
