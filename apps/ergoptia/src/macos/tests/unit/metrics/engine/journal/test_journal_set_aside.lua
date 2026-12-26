@@ -8,6 +8,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The file system is an in-memory double, so every refusal is exact.
+--- 2. The log is recorded, because it is where a waiting journal is reported.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -15,12 +16,23 @@ local helpers = require("tests.helpers")
 local JOURNAL = "/virtual/today.log"
 local ASIDE = JOURNAL .. ".sealed"
 
+--- A logger that keeps every report with its level and its module tag.
+local function recording_logger(reports)
+	local logger = helpers.make_logger_stub()
+	for _, level in ipairs({ "info", "warn", "error" }) do
+		logger[level] = function(tag, message, ...)
+			reports[#reports + 1] = { level = level, tag = tag, text = string.format(message, ...) }
+		end
+	end
+	return logger
+end
+
 --- Runs body with a fresh store over an in-memory file.
 local function with_store(body)
 	helpers.with_stub_scope({ "metrics.engine.journal.set_aside", "core.fs.adapters.file_system",
 		"core.logger.engine.logger" }, function()
-		local disk = { writes = 0 }
-		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
+		local disk = { writes = 0, reports = {} }
+		package.loaded["core.logger.engine.logger"] = recording_logger(disk.reports)
 		package.loaded["core.fs.adapters.file_system"] = {
 			read_with_status = function(path)
 				helpers.assert_eq(path, ASIDE)
@@ -183,6 +195,86 @@ helpers.describe("rows set aside: giving back", function()
 			store.take_back(opener, append)
 			helpers.assert_eq(taken.calls, 1)
 			helpers.assert_eq(disk.text, "a\n", "a refused write loses nothing")
+		end)
+	end)
+end)
+
+
+
+
+
+-- ===============================
+-- ===============================
+-- ======= 3/ Log Reports ========
+-- ===============================
+-- ===============================
+
+--- Asserts the only report made since the last call, then forgets it.
+local function assert_report(disk, level, fragment)
+	helpers.assert_eq(#disk.reports, 1, "exactly one report")
+	local report = table.remove(disk.reports)
+	helpers.assert_eq(report.level, level)
+	helpers.assert_eq(report.tag, "keystats.set_aside")
+	helpers.assert_true(report.text:find(fragment, 1, true) ~= nil, report.text)
+	return report.text
+end
+
+helpers.describe("rows set aside: what the log says", function()
+	helpers.it("warns with the number of rows newly set aside", function()
+		with_store(function(store, disk)
+			disk.text = "a\n"
+			store.keep({ "a", "b", "c" })
+			local text = assert_report(disk, "warn", "sealed row(s) set aside")
+			helpers.assert_eq(text:match("^%S+"), "2")
+		end)
+	end)
+
+	helpers.it("reports an unreadable file as an error", function()
+		with_store(function(store, disk)
+			disk.text, disk.unreadable = "a\n", true
+			store.keep({ "b" })
+			assert_report(disk, "error", "cannot be read")
+		end)
+	end)
+
+	helpers.it("reports a refused keep with the row count and the disk's reason", function()
+		with_store(function(store, disk)
+			disk.refuse = true
+			store.keep({ "a", "b" })
+			assert_report(disk, "error", "2 sealed row(s) could not be set aside (disk full)")
+		end)
+	end)
+
+	helpers.it("reports how many rows went back and how many are kept", function()
+		with_store(function(store, disk)
+			disk.text = "a\nb\nshut1\n"
+			local _, append = sink()
+			store.take_back(opener, append)
+			assert_report(disk, "info", "2 row(s) set aside went back to the journal, 1 kept")
+			helpers.assert_eq(disk.text, "shut1\n", "a single row that stays shut is not lost")
+		end)
+	end)
+
+	helpers.it("reports the disk's reason when the given-back rows cannot be removed", function()
+		with_store(function(store, disk)
+			disk.text, disk.refuse = "a\n", true
+			local _, append = sink()
+			store.take_back(opener, append)
+			helpers.assert_eq(disk.reports[1].level, "error")
+			helpers.assert_true(disk.reports[1].text:find("(disk full)", 1, true) ~= nil, disk.reports[1].text)
+			helpers.assert_eq(#disk.reports, 2)
+		end)
+	end)
+
+	helpers.it("removes the rows once when the journal both runs the step and confirms", function()
+		with_store(function(store, disk)
+			disk.text = "a\n"
+			store.take_back(opener, function(_, held)
+				held()
+				return true
+			end)
+			helpers.assert_eq(disk.writes, 1)
+			assert_report(disk, "info", "1 row(s) set aside went back to the journal, 0 kept")
 		end)
 	end)
 end)
