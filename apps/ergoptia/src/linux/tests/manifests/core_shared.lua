@@ -39,6 +39,7 @@ return {
 	"tests.unit.core.logger.test_engine_core_suppression",
 	"tests.unit.core.logger.test_engine_level_setting",
 	"tests.unit.core.logger.test_engine_log_export",
+	"tests.unit.core.logger.test_engine_log_export_edges",
 	"tests.unit.core.logger.test_engine_perf_shim",
 	"tests.unit.core.network.engine.test_download_retry_edges",
 	"tests.unit.core.network.engine.test_failure_edges",

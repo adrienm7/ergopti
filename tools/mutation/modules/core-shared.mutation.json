@@ -693,6 +693,195 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "Every required field is checked by value afterwards, so the key count refuses nothing on its own."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "warn  = \"body\",",
+			"original": "\"body\"",
+			"replacement": "\"\"",
+			"reason": "Any key other than 'template' selects the body."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "local variant = _dedup.variant or \"info\"",
+			"original": "\"info\"",
+			"replacement": "\"\"",
+			"reason": "A non-zero count is only ever set together with its variant."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_dedup.variant = nil",
+			"original": "_dedup.variant = nil",
+			"replacement": "do end",
+			"reason": "The variant is read only with a non-zero count, which sets it again first."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if oldest == nil or streak.start < oldest then oldest = streak.start end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Equal start times give the same oldest value either way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.oldest = oldest",
+			"original": "_repeat.oldest = oldest",
+			"replacement": "do end",
+			"reason": "A stale older value only makes a later emission look for due streaks that are not there."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if #closing == 0 then return end",
+			"original": "#closing == 0",
+			"replacement": "false",
+			"reason": "An empty list sorts, removes and emits nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "table.sort(closing, function(a, b) return a.seq < b.seq end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Sequence numbers are unique, so the two comparisons order them alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "recompute_oldest_streak()",
+			"original": "recompute_oldest_streak()",
+			"replacement": "do end",
+			"reason": "A stale older value only makes a later emission look for due streaks that are not there."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if victim == nil or streak.used < victim.used then victim = streak end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Use counters are unique, so the two comparisons pick the same victim."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if victim.start == _repeat.oldest then recompute_oldest_streak() end",
+			"original": "victim.start == _repeat.oldest",
+			"replacement": "false",
+			"reason": "Recomputing the oldest start only saves work: a stale older value finds nothing due."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if victim.start == _repeat.oldest then recompute_oldest_streak() end",
+			"original": "victim.start == _repeat.oldest",
+			"replacement": "true",
+			"reason": "Recomputing the oldest start only saves work: a stale older value finds nothing due."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if victim.start == _repeat.oldest then recompute_oldest_streak() end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Recomputing the oldest start only saves work: a stale older value finds nothing due."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if victim.start == _repeat.oldest then recompute_oldest_streak() end",
+			"original": "recompute_oldest_streak()",
+			"replacement": "do end",
+			"reason": "Recomputing the oldest start only saves work: a stale older value finds nothing due."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if not level then return nil end",
+			"original": "not level",
+			"replacement": "false",
+			"reason": "Only the module's own level functions reach this, each with a known variant."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _ring_size == 0 then return {} end",
+			"original": "_ring_size == 0",
+			"replacement": "false",
+			"reason": "With no lines the fill loop runs zero times and returns an empty table."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_ring      = {}",
+			"original": "_ring      = {}",
+			"replacement": "do end",
+			"reason": "Head and size are reset, so no old slot is read before it is overwritten."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _repeat.enabled then close_repeat_streaks(M.clock_fn(), true, M.timestamp_fn()) end",
+			"original": "_repeat.enabled",
+			"replacement": "true",
+			"reason": "A disabled collapser holds no streak, so closing them all emits nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _repeat.enabled and _repeat.size > 0 then",
+			"original": "_repeat.enabled and _repeat.size > 0",
+			"replacement": "true",
+			"reason": "With no streak the expiry only records today's date, which every emission records first."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _repeat.enabled and _repeat.size > 0 then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "With no streak the expiry only records today's date, which every emission records first."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _repeat.enabled and _repeat.size > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no streak the expiry only records today's date, which every emission records first."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/log_export.lua",
+			"source": "hour = 12 })",
+			"original": "12",
+			"replacement": "13",
+			"reason": "Any hour well inside the day names the same calendar date."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/log_export.lua",
+			"source": "if #name > #extension and name:sub(-#extension) == extension and name:sub(1, 1) ~= \".\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A name exactly as long as the extension is '.json', which starts with a dot and is refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/log_export.lua",
+			"source": "if start and (not first or start < first) then rule, first, last = candidate, start, finish end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No marker is a prefix of another, so two markers never start at the same byte."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/log_export.lua",
+			"source": "if rule.cut ~= \"\" then",
+			"original": "rule.cut ~= \"\"",
+			"replacement": "true",
+			"reason": "An empty cut found as plain text ends at the marker, so both branches keep the same bytes."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/log_export.lua",
+			"source": "if rule.cut ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty cut found as plain text ends at the marker, so both branches keep the same bytes."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/log_export.lua",
+			"source": "local _, following = first_marker(line, marker_end + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "No marker begins with the last characters of a rule that has a cut, so no earlier start finds one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/log_export.lua",
+			"source": "if cut_end and (not following or following >= cut_start) then keep = cut_end end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "No marker starts with a cut's text, so a following marker never starts where the cut does."
 		}
 	]
 }
