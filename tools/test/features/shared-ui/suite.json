@@ -1569,6 +1569,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-dates.cjs"],
 			"repro": "npm run test:mutation-import-readers-dates"
+		},
+		{
+			"id": "mutation-import-readers-markup",
+			"ordinal": 1238,
+			"name": "Property lists, character references and rich text import as written, and truncated lists are refused.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-readers-markup.cjs"],
+			"repro": "npm run test:mutation-import-readers-markup"
+		},
+		{
+			"id": "mutation-import-adapters-a-circut",
+			"ordinal": 1239,
+			"name": "Reading a Circut profile keeps each keyword and state, translates each variable and lists what is lost.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-circut.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-circut"
 		}
 	]
 }

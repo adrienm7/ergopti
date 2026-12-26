@@ -28,15 +28,13 @@ HOTSTRING_IMPORT.registerSyntax('espanso', ({ text, variableOf }, ctx) => {
 	};
 
 	const HANDLERS = {
-		date: (params, builder) =>
-			Boolean(
-				builder.date(
-					'date',
-					String(params.format || '%c'),
-					'strftime',
-					Number(params.offset) ? offsetOf(Number(params.offset)) : ''
-				)
-			),
+		date(params, builder) {
+			const seconds = Number(params.offset) || 0;
+			// A part of a second has no unit here: list the match, keep the rest.
+			if (!Number.isInteger(seconds)) return ctx.SKIP.UNSUPPORTED_VARIABLE;
+			const format = String(params.format || '%c');
+			return Boolean(builder.date('date', format, 'strftime', seconds ? offsetOf(seconds) : ''));
+		},
 		clipboard: (params, builder) => Boolean(builder.variable('clipboard')),
 		echo: (params, builder) => Boolean(builder.text(String(params.echo || ''))),
 		random(params, builder) {

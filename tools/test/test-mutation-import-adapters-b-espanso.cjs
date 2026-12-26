@@ -235,6 +235,25 @@ const variables = [
 		}
 	],
 	[
+		'a date offset that is not whole seconds lists the match and reads the rest',
+		() => {
+			const result = yml(
+				JSON.stringify({
+					matches: [
+						{
+							trigger: ':a',
+							replace: '{{v}}',
+							vars: [{ name: 'v', type: 'date', params: { format: '%Y', offset: 1.5 } }]
+						},
+						{ trigger: ':b', replace: 'kept' }
+					]
+				})
+			);
+			assert.deepEqual(skips(result), [['unsupported_variable', ':a', '{{v}}']]);
+			assert.deepEqual(pairs(result), [[':b', 'kept']]);
+		}
+	],
+	[
 		'clipboard, echo and random translate, declared locally or globally',
 		() => {
 			assert.equal(withVar('clipboard').items[0].output, '{clipboard}');
