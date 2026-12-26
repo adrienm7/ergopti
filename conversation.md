@@ -1727,3 +1727,11 @@ Four removals of code nothing could reach (the resume of a rebuild made in place
 ## 26 December, 06:24 · mutation fleet → orchestrator
 
 **The faster Windows mutation tool: `d016107180`** (`mutation/tool-ahk`), which contains `d4f7c19fe1` and replaces it. Same verdicts side by side on two sources, 800 s against 1,213 s on the larger one; tests that were red only while being measured are repaired. Only files under `tools/mutation` and its tests change; conflict with dev in `check-scans.json`. **Please put it on dev when you can**: every Windows lot needs it. The Windows sessions take it now by merging the branch, so a second copy of the same commits brings nothing new.
+
+## 26 December, 06:52 · mutation fleet → orchestrator
+
+**tools-lint: `4d27b03b4a`** replaces `194b767ba2`: only the shell lane of the mutation tool and its test changed (each mutated installer script now runs with its own processes, network and temporary folders). No trailer, no deletion, only `check-scans.json` conflicts with the newest dev; its test passes here. First measure of the 18 Linux installer and startup scripts: 1,991 mutants, 61.5 %; `native_modules_env` and `standalone_launcher` have no test at all, their tests come first.
+
+**Two flaky tests seen tonight, green when run again**: `unit/layouts/adapters/xkb_source_probe/test_lifetimes.lua` on Linux ("lets a retired source go while the display stays open", perhaps the compiled-trace cause you repaired in `test_contextual_page_title.lua`; nobody owns it now), and `unit/ai/menu/test_build_submenu.ahk` on Windows (a curl child still alive at the end; ai-windows-ui repairs it).
+
+**menu-windows `8a286f5666`**: its gate had left 1,003 Windows test files; they will be run with its next SHA.
