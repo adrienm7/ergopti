@@ -488,8 +488,13 @@ local function lose(why, detail)
 	if capture_started and not capture_settled then
 		-- A selected stream never falls back: revoke its credits now, the gap is
 		-- recorded by the capture owner.
-		local ok, failure = pcall(ports.capture.stop, function() capture_settled = true end)
-		if not ok then Logger.error(LOG, "Physical capture stop after a lost runtime failed: %s.", tostring(failure)) end
+		local ok, answer = pcall(ports.capture.stop, function() capture_settled = true end)
+		if not ok then
+			Logger.error(LOG, "Physical capture stop after a lost runtime failed: %s.", tostring(answer))
+		elseif answer == true then
+			-- A capture that never opened a session settles in its answer, without the callback.
+			capture_settled = true
+		end
 	end
 	flush_waiters(false, why)
 end
