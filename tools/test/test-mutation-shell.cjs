@@ -100,6 +100,9 @@ said="$(bash install.sh greet)"
 # No network but its own loopback, which answers.
 [ "$(tail -n +3 /proc/net/dev | cut -d: -f1 | tr -d ' ')" = lo ]
 python3 -c 'import socket as s; a=s.create_server(("127.0.0.1", 0)); s.create_connection(a.getsockname())'
+# It cannot reach the process measuring it.
+! kill -0 MEASURING 2>/dev/null
+[ ! -e /proc/MEASURING ]
 # The shared folders are its own.
 [ ! -e MARKER ]
 echo left > /tmp/.mutation-left
@@ -120,7 +123,7 @@ async function lane(repo) {
 	const marker = path.join(os.tmpdir(), `shell-lane-marker-${process.pid}`);
 	fs.writeFileSync(marker, '');
 	for (const [file, text] of Object.entries(CHECKS))
-		repo.write(file, text.replace('MARKER', marker));
+		repo.write(file, text.replace('MARKER', marker).replace(/MEASURING/g, String(process.pid)));
 	repo.commit('planted');
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'shell-lane-'));
 	const printed = [];

@@ -11,7 +11,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. A mutated installer must not reach this machine. Each check runs in its
- *    own namespaces, as the normal user: /home is read-only; /run, /tmp,
+ *    own namespaces, as the normal user: it sees and signals only its own
+ *    processes; /home is read-only; /run, /tmp,
  *    /var/tmp and /dev/shm are its own and empty, save for the worker's copy;
  *    the only network is its own loopback. HOME and TMPDIR are the worker's,
  *    and stubs refuse systemctl, udevadm, loginctl, sudo and pkexec where a
@@ -88,7 +89,8 @@ function guarded(command, folders = []) {
 	const kept = folders.filter((folder) => PRIVATE.some((shared) => folder.startsWith(shared)));
 	const given = [process.getuid(), process.getgid(), kept.length].map(String);
 	const guard = [bashExecutable(), '-c', GUARD, 'guard', ...given, ...kept, ...command];
-	return ['unshare', ['-Urmn', '--', ...guard]];
+	// Its own processes too: a mutant's kill or pkill finds nothing of this machine.
+	return ['unshare', ['-Urmnp', '--fork', '--kill-child', '--mount-proc', '--', ...guard]];
 }
 
 /** Refuses a host where a check could not be kept off the machine. */
