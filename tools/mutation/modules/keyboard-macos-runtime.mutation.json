@@ -4,7 +4,7 @@
 		{
 			"lane": "macos",
 			"mutate": [
-				"packages/features/keyboard/src/macos/engine/runtime/**/*.lua",
+				"{keyboard.package}/src/macos/engine/runtime/**/*.lua",
 				"{ergoptia.macos}/keyboard/ui/**/*.lua"
 			],
 			"tests": [
