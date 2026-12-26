@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.prediction_engine_world")
+local Captures = require("tests.support.ai.engine.capture_world")
 local Tone = require("ai.engine.prediction.tone")
 
 local SELECTION = "Salut les amis"
@@ -17,23 +18,6 @@ local REWRITE = "Bonjour à vous, chers amis"
 local WORD = "Bonjour à tous "
 local BASE = { ["llm.trigger.debounce_ms"] = 300, ["llm.trigger.instant_on_word_end"] = false }
 local TARGET = { format = "ollama", url = "vision" }
-
---- Runs one case with a capture surface the case settles.
-local function screen_it(name, opts, body)
-	World.it(name, opts, function(w)
-		w.captures = {}
-		w.ports.capture_screen = function(_, _, on_done)
-			local capture = { done = on_done, cancels = 0 }
-			capture.handle = { path = "/nonexistent/screen.png",
-				cancel = function() capture.cancels = capture.cancels + 1 end, discard = function() return true end }
-			w.captures[#w.captures + 1] = capture
-			return capture.handle
-		end
-		w.engine.init(w.ports)
-		w.logs = {}
-		body(w)
-	end)
-end
 
 local function region(w) return w.engine.read_screen("llm_screen_region", "local") end
 
@@ -112,13 +96,13 @@ World.it("hides nothing before the read of a tone step on an idle engine", {}, f
 	helpers.assert_eq(w.hides, hides)
 end)
 
-screen_it("hides nothing when a screen reading starts over an idle engine", {}, function(w)
+Captures.it("hides nothing when a screen reading starts over an idle engine", {}, function(w)
 	local hides = w.hides
 	helpers.assert_eq(region(w), true)
 	helpers.assert_eq(w.hides, hides)
 end)
 
-screen_it("keeps the running capture when a new reading is refused at once", {}, function(w)
+Captures.it("keeps the running capture when a new reading is refused at once", {}, function(w)
 	region(w)
 	w.vision_target, w.vision_target_error = nil, "token refused"
 	helpers.assert_eq(region(w), false)
@@ -128,7 +112,7 @@ screen_it("keeps the running capture when a new reading is refused at once", {},
 	helpers.assert_eq(w.captures[1].cancels, 1)
 end)
 
-screen_it("captures nothing when the vision settings are unreadable", { world = { vision_config = false } },
+Captures.it("captures nothing when the vision settings are unreadable", { world = { vision_config = false } },
 	function(w)
 		helpers.assert_eq(region(w), false)
 		helpers.assert_eq(#w.captures, 0)
@@ -145,7 +129,7 @@ screen_it("captures nothing when the vision settings are unreadable", { world = 
 -- ====================================
 -- ====================================
 
-screen_it("offers no download when the screen was not read for another reason", {}, function(w)
+Captures.it("offers no download when the screen was not read for another reason", {}, function(w)
 	region(w)
 	w.captures[1].done({ status = "cancelled" })
 	w.logs = {}
