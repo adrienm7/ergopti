@@ -246,7 +246,7 @@ function nextEntry() {
 	edEntry = { si: edEntry.si, ei: null };
 	document.getElementById('entry-modal-title').textContent = (
 		_t('editor.hotstrings.add_entry_title') || 'Create a hotstring — Section « %s »'
-	).replace('%s', section.description || section.name);
+	).replace('%s', () => section.description || section.name);
 	resetEntryForm();
 	focusUnlessMoved(() => document.getElementById('e-trig').focus(), EDIT_FOCUS_DELAY_MS);
 }
