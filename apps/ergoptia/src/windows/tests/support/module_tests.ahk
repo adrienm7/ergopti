@@ -1547,6 +1547,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_shortcuts.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
+		Names["unit/shortcuts/engine/test_text_target_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_selection_action.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbol_add_dialog.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_default_off.ahk"] := true
@@ -3227,6 +3228,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcuts.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_selection_action.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbol_add_dialog.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_default_off.ahk
