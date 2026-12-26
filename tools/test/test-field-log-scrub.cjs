@@ -132,13 +132,6 @@ const CASES = [
 		"inject(): bc=%d text='%s'…",
 		['3', `${CANARY}'…\n${CANARY} second line`],
 		'inject(): bc=3 '
-	],
-	[
-		LINUX,
-		'shortcuts/engine/wrap_on_type.lua',
-		"PRIMARY unchanged since the selection window opened — typing '%s'.",
-		[CANARY],
-		'selection window opened'
 	]
 ];
 

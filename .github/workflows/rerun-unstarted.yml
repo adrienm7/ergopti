@@ -4,7 +4,8 @@
 # without running a step, and the lane is red for no reason of the code. Beside
 # a complete run of CI, this waits for its end, and for the newest runs of the
 # other workflows a release depends on, then runs those jobs again,
-# three times at most each and half an hour apart, never one that ran and failed
+# three times at most each and half an hour apart, never one that ran and failed;
+# a job whose checkout failed received no code and counts as never started
 # (tools/ci/rerun-unstarted.cjs decides and names them in the summary).
 # The run starts it (ci.yml, job follow): GitHub runs no job again before its run
 # has ended, so the wait cannot be a job of the run. A dev push starts none, for
