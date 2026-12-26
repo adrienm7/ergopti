@@ -45,6 +45,12 @@ final class Lecture implements TextToSpeech.OnInitListener {
 		} else if (ready) speak();
 	}
 
+	/** Says no more, and keeps the engine for the next time. */
+	void hush() {
+		waiting = null;
+		if (ready) t.stop();
+	}
+
 	void stop() {
 		if (t != null) {
 			t.shutdown();

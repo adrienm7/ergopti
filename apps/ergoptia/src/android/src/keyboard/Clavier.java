@@ -360,6 +360,7 @@ public class Clavier
 		clips.tidy();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
+		lecture.hush();
 		view.listening = false;
 		notice = "";
 		if (view != null) view.stop();
