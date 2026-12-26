@@ -15,6 +15,9 @@
  *    ends there and the mutants left get another one.
  * 3. A mutant no test kills here keeps a doubt, since a value remembered from
  *    before can hide it. The lane gives it a process of its own.
+ * 4. The script first tries each test without any mutant, and names it before it
+ *    does. The patience of the judge covers one test and not all of them, and a
+ *    test that never ends is left out by its name: the batch then runs again whole.
  * ==============================================================================
  */
 
@@ -34,6 +37,8 @@ const START = '\nRunTests()';
 const SILENCE_MS = 5000;
 const PATIENCE = 3;
 const LOADING_MS = 120000;
+// The runs of a test before the first mutant.
+const TRIES = 2;
 // Mutants judged by one process, and the test time each may take there.
 const BATCH = 250;
 const BATCH_TEST_MS = 2000;
@@ -104,8 +109,10 @@ MutationJudge() {
 			Tests.Push(ByName.Get(Line, 0))
 	Usable := []
 	; Twice: a test that passes only once cannot judge several mutants.
-	for Entry in Tests
+	for Index, Entry in Tests {
+		MutationTell("trying\`t" . Index)
 		Usable.Push(IsObject(Entry) && MutationPasses(Entry) && MutationPasses(Entry))
+	}
 	Killers := []
 	MutationTell("ready")
 	for Index, Good in Usable
@@ -170,9 +177,10 @@ function judging(runner) {
  * @param {{file: string, test: string, ms: number}[]} tests Every test the batch needs; file is below tests/.
  * @param {{number: number, tests: number[]}[]} mutants Their switch numbers and the
  *   indexes of their tests, in the order to run them.
- * @returns {Promise<{states: Map<number, string>, stopped: number|null, unusable: number[], refusedLine: number|null, output: string}>}
+ * @returns {Promise<{states: Map<number, string>, stopped: number|null, trying: number|null, unusable: number[], refusedLine: number|null, output: string}>}
  *   states holds the settled mutants; stopped is the one the process ended on;
- *   unusable are the indexes of the tests that fail there without any mutant.
+ *   trying is the index of the test it ended on before any mutant; unusable are
+ *   the indexes of the tests that fail there without any mutant.
  */
 async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
@@ -193,6 +201,9 @@ async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 		SILENCE_MS + PATIENCE * Math.max(0, ...mutants.map((mutant) => costOf(mutant, tests)));
 	let size = -1;
 	let progress = Date.now();
+	let limit = LOADING_MS;
+	const read = () =>
+		fs.existsSync(at('steps.txt')) ? fs.readFileSync(at('steps.txt'), 'utf8') : '';
 	const { output } = await runScript(session, desktop, runner, {
 		dir,
 		env: {
@@ -204,15 +215,25 @@ async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 		},
 		stop: () => {
 			const now = fs.existsSync(at('steps.txt')) ? fs.statSync(at('steps.txt')).size : 0;
-			if (now !== size) [size, progress] = [now, Date.now()];
-			// Before its first line the script loads, then runs every test twice.
-			const limit = size > 0 ? patience : LOADING_MS;
+			if (now !== size) {
+				[size, progress] = [now, Date.now()];
+				limit = limitAfter(readSteps(read()), tests, patience);
+			}
 			return Date.now() - progress > limit ? 'silence' : null;
 		}
 	});
-	const steps = fs.existsSync(at('steps.txt')) ? fs.readFileSync(at('steps.txt'), 'utf8') : '';
+	const steps = read();
 	fs.rmSync(dir, { recursive: true, force: true });
 	return { ...readSteps(steps), refusedLine: refusedLine(output), output };
+}
+
+/**
+ * How long the script may stay silent after the steps it wrote: while it loads,
+ * while it tries one test, or while it judges one mutant.
+ */
+function limitAfter({ ready, trying }, tests, patience) {
+	if (ready) return patience;
+	return LOADING_MS + (trying === null ? 0 : TRIES * PATIENCE * tests[trying].ms);
 }
 
 /** The time the tests of one mutant take together. */
@@ -225,18 +246,21 @@ function readSteps(steps) {
 	const states = new Map();
 	const unusable = [];
 	let stopped = null;
+	let trying = null;
+	const ready = /^ready$/m.test(steps);
 	const absent = steps.startsWith('absent');
 	for (const line of steps.split('\n').filter(Boolean)) {
 		const [number, state] = line.split('\t');
 		if (!state) continue;
-		if (number === 'unusable') unusable.push(Number(state) - 1);
+		if (number === 'trying') trying = ready ? null : Number(state) - 1;
+		else if (number === 'unusable') unusable.push(Number(state) - 1);
 		else if (state === 'started') stopped = Number(number);
 		else if (state === 'killed' || state === 'survived') {
 			states.set(Number(number), state);
 			stopped = null;
 		}
 	}
-	return { states, stopped, absent, unusable };
+	return { states, stopped, ready, trying, absent, unusable };
 }
 
 /** The line AutoHotkey refused to load the script for, or null. */
@@ -254,6 +278,8 @@ class BatchJudge {
 		// The mutants every test entering their code let live.
 		this.met = new Set();
 		this.told = new Set();
+		// For each woven source, the tests that end or block the process without any mutant.
+		this.aside = new Map();
 	}
 
 	/**
@@ -289,6 +315,11 @@ class BatchJudge {
 			while (left.length > 0 && !(deadline && Date.now() > deadline))
 				left.unshift(...(await this.settleOnce(worker, left.shift(), choose, record)));
 		});
+	}
+
+	/** The path of a test file below the suite. */
+	below(file) {
+		return path.posix.relative(this.suite, file);
 	}
 
 	/** The tests entering a mutant's function, the nearest first. */
@@ -330,8 +361,10 @@ class BatchJudge {
 			record(job, state);
 		}
 		const lists = [cloth.full, ...openMutants(cloth, result)];
+		// The same mutants again only without the test this process ended on.
+		const again = result.trying !== null;
 		return lists
-			.filter((list) => list.length > 0 && list.length < jobs.length)
+			.filter((list) => list.length > 0 && (again || list.length < jobs.length))
 			.map((list) => list.map((index) => jobs[index]));
 	}
 
@@ -352,17 +385,34 @@ class BatchJudge {
 		);
 	}
 
+	/** Leaves out of the next batches of a source the test a process ended on. */
+	setAside(source, { file, test }) {
+		console.log(
+			`  windows: woven ${source}: « ${test} » (${file}) never ends without any mutant; its mutants run apart`
+		);
+		this.aside.set(source, (this.aside.get(source) || new Set()).add(`${file}\t${test}`));
+	}
+
+	/** The tests of a list still allowed in the batches of a source. */
+	withoutAside(source, tests) {
+		const aside = this.aside.get(source) || new Set();
+		return tests.filter(({ file, test }) => !aside.has(`${this.below(file)}\t${test}`));
+	}
+
 	/** Writes the woven source and its runner, and runs them once. */
 	async run(worker, jobs, choose, { text, woven }) {
 		const [{ mutant }] = jobs;
 		const tests = new Map();
+		const apart = new Set();
 		const mutants = woven.map((index) => {
-			const list = choose(jobs[index].mutant);
+			const chosen = choose(jobs[index].mutant);
+			const list = this.withoutAside(mutant.file, chosen);
+			if (list.length < chosen.length) apart.add(index + 1);
 			for (const test of list) if (!tests.has(test)) tests.set(test, tests.size);
 			return { number: index + 1, tests: list.map((test) => tests.get(test)) };
 		});
 		const listed = [...tests.keys()].map(({ file, test, ms }) => ({
-			file: path.posix.relative(this.suite, file),
+			file: this.below(file),
 			test,
 			ms
 		}));
@@ -376,7 +426,9 @@ class BatchJudge {
 		try {
 			const desktop = this.session.desktops[worker];
 			const result = await judgeBatch(this.session, desktop, scripts, listed, mutants);
-			return { ...result, spared: this.spared(result.unusable, listed, mutants, mutant.file) };
+			if (result.trying !== null) this.setAside(mutant.file, listed[result.trying]);
+			const failing = this.spared(result.unusable, listed, mutants, mutant.file);
+			return { ...result, spared: new Set([...apart, ...failing]) };
 		} finally {
 			forgetChildren(this.roots[worker]);
 			this.tree.write(worker, mutant.paths, mutant.source);
@@ -400,11 +452,16 @@ function halves(list) {
 /**
  * The woven mutants another process can still judge after one ended, as the
  * lists to run. One mutant the script does not load with never condemns the
- * others: its line names a few, and halves of those find it. A source this
- * process never loads leaves all its mutants to processes of their own.
+ * others: its line names a few, and halves of those find it. A test that never
+ * ends condemns none of them. A source this process never loads leaves all its
+ * mutants to processes of their own.
  */
-function openMutants({ woven, owners }, { states, stopped, absent, refusedLine: line, output }) {
+function openMutants(
+	{ woven, owners },
+	{ states, stopped, trying = null, absent, refusedLine: line, output }
+) {
 	if (absent) return [];
+	if (trying !== null) return [woven];
 	if (line !== null) {
 		const guilty = new Set(owners[line - 1] || woven);
 		return [woven.filter((index) => !guilty.has(index)), ...halves([...guilty])];
@@ -417,4 +474,4 @@ function openMutants({ woven, owners }, { states, stopped, absent, refusedLine: 
 	return [woven.filter((index) => !states.has(index + 1) && index + 1 !== stopped)];
 }
 
-module.exports = { BatchJudge, judging, openMutants, readSteps, refusedLine };
+module.exports = { BatchJudge, judging, limitAfter, openMutants, readSteps, refusedLine };
