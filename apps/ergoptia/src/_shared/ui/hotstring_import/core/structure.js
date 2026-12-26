@@ -27,6 +27,8 @@
 			return;
 		}
 		for (const [key, child] of Object.entries(value)) {
+			// One object alone may hold more keys than the report may list.
+			if (keys.size >= DIAGNOSTIC_KEYS_MAX) return;
 			keys.add(`${prefix}.${key}:${Array.isArray(child) ? 'array' : typeof child}`);
 			addKeyPaths(child, `${prefix}.${key}`, keys);
 		}
