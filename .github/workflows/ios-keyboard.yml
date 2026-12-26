@@ -23,8 +23,9 @@ concurrency:
 jobs:
   simulator:
     name: Build and type on simulators
-    runs-on: macos-26
-    timeout-minutes: 45
+    # Intel, slower but free: on 2026-12-26 GitHub twice had no Apple silicon Mac for 15 minutes.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
