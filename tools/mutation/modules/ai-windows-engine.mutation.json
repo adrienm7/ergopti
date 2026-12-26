@@ -55,6 +55,1175 @@
 			"reason": "closing goes on only while the listener is open, so the flag it would set is already set"
 		},
 		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "\"binding\", Binding, \"binding_fields\", Binding is Map ? Binding.Clone() : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the copy is only read beside a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "\"recipe\", Recipe, \"recipe_fields\", Recipe is Map ? Recipe.Clone() : 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the copy is only read beside a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& _LLM_NavEventOwnerLastQuarantineStopAttemptTick != 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "before any attempt the elapsed time is the whole uptime, far above the delay"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "0, Surface, AllowLifecycleResume)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a surface: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Bindings := Buffer(12 * 12, 0)",
+			"original": "12",
+			"replacement": "13",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Bindings := Buffer(9 * 12, 0)",
+			"original": "12",
+			"replacement": "13",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Bindings := Buffer(9 * 12, 0)",
+			"original": "9",
+			"replacement": "10",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "BreakDrain := true",
+			"original": "BreakDrain := true",
+			"replacement": "",
+			"reason": "the claimed receipt is read again with the same answer until the turns run out: stopping at once only saves them"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "BreakDrain := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the claimed receipt is read again with the same answer until the turns run out: stopping at once only saves them"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "CheckCurrent(CheckModels := true, CheckIds := true) {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "without the whole comparison every model cell is still checked, and only the one the build adds itself is allowed"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "CurrentMask := Result.Get(\"pending_mask\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a missing mask only has to be negative"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Degrader := HasMethod(DegradeFn, \"Call\") ? DegradeFn : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Detail := NativeErrorCode is Integer && NativeErrorCode > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a zero code is a healthy hook, which never comes here"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "DigitRows := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a frame, a source or a row set: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Digits[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "DispatchCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "EnterFn, ResumeFn, SuspendFn, IconFn, NeedsCompensationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Family := Route[\"axis\"] . \"|\" . Route[\"code\"]",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"reason": "the axis has one digit, so the code beside it never reads as another pair"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "FencedToken := 0, FencedMask := -1) {",
+			"original": "-",
+			"replacement": "",
+			"reason": "without a fenced pair the mask is always asked for: no owner has token zero, and a mask that is given goes with its token"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "FencedToken := 0, FencedMask := -1) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "without a fenced pair the mask is always asked for: no owner has token zero, and a mask that is given goes with its token"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "FencedToken := 0, FencedMask := -1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "without a fenced pair the mask is always asked for: no owner has token zero, and a mask that is given goes with its token"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Fn := Resolved.Get(Name, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is a port: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Func.Prototype.Call.Call(OriginalUnknown, Frame)",
+			"original": "Func.Prototype.Call.Call(OriginalUnknown, Frame)",
+			"replacement": "",
+			"reason": "the refresh checks the same frame right after, and retains it itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "GuardScope()",
+			"original": "GuardScope()",
+			"replacement": "",
+			"reason": "the scope was issued by the line above, or is checked again by the step below"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "HeldBuffer := Buffer(64 * 8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only the rows the answer counts are read, and each is written first"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Held[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Held[RecipeId] := true, Keep[RecipeId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Id := Route.Get(\"recipe_id\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Identity := Entry.Get(\"physical_id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent identity is refused by the next comparison or pattern, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Ids[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Ids[Route[\"route_id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "KeepModels[ObjPtr(Recipe[\"model\"])] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "KeepModels[ObjPtr(Source[\"model\"])] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Keep[RecipeId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Kind := Route.Get(\"kind\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_BeginTerminalCapture(Token, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_Drain(RenderFn := 0, DegradeFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_GetTerminalCapture(Token, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_PeekTerminalRoute(Token, Index, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_PreparePlan(Plan, Port := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_PrepareShutdown(ProfileSelectFn := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_ProfileCandidateIsAdmissible(CandidateIds, Port := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_ReleaseSurface(Transaction.Get(\"prepared\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a surface: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_ReleaseTerminalCapture(Token, Committed, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "LLM_NavEventOwner_TestDispatch(Event, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Loop 9 {",
+			"original": "9",
+			"replacement": "10",
+			"reason": "a mask of nine bits never has the tenth"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Modifiers := Route.Get(\"required_modifiers\", -1)",
+			"original": "-",
+			"replacement": "",
+			"reason": "an absent family is neither of the two that are admitted, whichever number stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Modifiers := Route.Get(\"required_modifiers\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "an absent family is neither of the two that are admitted, whichever number stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NativeErrorCode := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "an unread code only has to be negative"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NativeEvent := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NativeEvent := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NaturalScans[Modifier[3]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NewModel := Source[\"active\"] && Source.Get(\"model\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Owner := Buffer(24, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Owner := Buffer(24, 0)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Plan := _LLM_NavEventOwnerPreparedPlans.Get(Generation, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an array is a plan: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Port := 0, AllowLifecycleResume := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Port := Transaction.Get(\"port\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "the variable still holds the caller's state from the section before; only the protection from an interruption goes, which no test can place"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "ProfileSelectFn := 0, SlotAcceptFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Reader := CanonicalSource.Get(\"read\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Receipt := Buffer(184, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Receipt := Buffer(40, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Receipt := Buffer(40, 0)",
+			"original": "40",
+			"replacement": "41",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Recipe := Admission.Get(\"recipe\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the comparison or type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Recipe := Admission.Get(\"recipe\", 0), Binding := Admission.Get(\"binding\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the comparison or type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Renderer := HasMethod(RenderFn, \"Call\") ? RenderFn : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Result := Buffer(12, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Result := Buffer(12, 0)",
+			"original": "12",
+			"replacement": "13",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "RetainUnknown()",
+			"original": "RetainUnknown()",
+			"replacement": "",
+			"reason": "the refresh checks the same frame right after, and retains it itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Scan := Route.Get(\"code\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Seen[Identity] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "SelectionCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "an empty text turns Critical on as \"On\" does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Selectors[Selector] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key is read, never its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "SlotAcceptEntry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an entry: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "SlotAcceptFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "SlotAccepter := HasMethod(SlotAcceptFn, \"Call\") ? SlotAcceptFn : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Snapshot := Buffer(28, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Snapshot := Buffer(28, 0)",
+			"original": "28",
+			"replacement": "29",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Stats := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Stats := Buffer(48, 0)",
+			"original": "48",
+			"replacement": "49",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "StopScope := 0, AdmissionFailure := \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an issued scope is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Surface := IsSet(_TooltipActiveSurface) ? _TooltipActiveSurface : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a surface: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "TargetIdx := Receipt.Get(\"target_idx\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "without that field no owner is found, and the value is not used"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Token := Receipt.Get(\"owner_token\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "without that field no owner is found, and the value is not used"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerCanStop(Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a frame, a source or a row set: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerCollectProfileToken(Token, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerNativeEnsureLoaded()",
+			"original": "_LLM_NavEventOwnerNativeEnsureLoaded()",
+			"replacement": "",
+			"reason": "looking the export up loads the library as well, and records the same debt"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerPortFn(Name, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerProfilePendingMask(Token, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerService(RenderFn := 0, DegradeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame, CheckModels := true, CheckIds := true) {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "without the whole comparison every model cell is still checked, and only the one the build adds itself is allowed"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a frame, a source or a row set: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "_LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an issued frame is a Map: 0 and 1 are both refused"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Receipt is Map) || Receipt.Get(\"action\", 0) != 3",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an action that is missing only has to be another one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Reply.Get(\"count\", \"\") is Integer) || Reply[\"count\"] < 0 || Reply[\"count\"] > 64",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Reply.Get(\"status\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !PlainMap(Payload) || !(Payload.Get(\"from\", \"\") is Integer) || !(Payload.Get(\"to\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame) {",
+			"original": "!_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame)",
+			"replacement": "(false)",
+			"reason": "nothing foreign runs between the two checks of the retirement, and the refresh checks once more"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Admission.Get(\"binding\", 0) != Binding",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the comparison or type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if CanPublish {",
+			"original": "CanPublish",
+			"replacement": "(true)",
+			"reason": "a plan that cannot be published is given back a few lines below, whatever this step did with it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Digits.Has(Scan) || DigitCell.Get(\"mode\", \"\") != \"digits\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the mode that is asked for"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Receipt.Get(\"action\", 0) == 2",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an action that is missing only has to be another one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Receipt.Get(\"action\", 0) == 3 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an action that is missing only has to be another one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Recipe is Map && Recipe.Get(\"model\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if ShouldStop {",
+			"original": "ShouldStop",
+			"replacement": "(true)",
+			"reason": "without a port or a module the native stop answers at once that nothing runs"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Source.Get(\"model\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Type(Admission.Get(Name, \"\")) != Type(Expected[Name]) || !(Admission.Get(Name, \"\") == Expected[Name])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent field, whose type differs from the integer that is expected"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if _LLM_NavEventOwnerNextStartTicket <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first ticket is one either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if _LLM_NavEventOwnerNextToken <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first token is one either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if _LLM_NavEventOwnerTerminalRouteGeneration <= 0",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a counter that was above zero leaves the positive numbers only by overflowing, to a negative one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "return (Token is Integer) && Token > 0 ? Token : 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a zero token is zero either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static Press := Buffer(24, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static Press := Buffer(24, 0)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "throw Error(\"The original native stop constructor was withdrawn.\")",
+			"original": "\"The original native stop constructor was withdrawn.\"",
+			"replacement": "\"\"",
+			"reason": "a failed stop is told by its type and native status, never by its text"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "throw Error(\"The original native stop dispatcher was withdrawn.\")",
+			"original": "\"The original native stop dispatcher was withdrawn.\"",
+			"replacement": "\"\"",
+			"reason": "a failed stop is told by its type and native status, never by its text"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "throw Error(\"The original native stop helper was withdrawn.\")",
+			"original": "\"The original native stop helper was withdrawn.\"",
+			"replacement": "\"\"",
+			"reason": "a failed stop is told by its type and native status, never by its text"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "throw Error(\"The original native stop scope was withdrawn.\")",
+			"original": "\"The original native stop scope was withdrawn.\"",
+			"replacement": "\"\"",
+			"reason": "a failed stop is told by its type and native status, never by its text"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "throw Error(\"The retained terminal source could not be retired.\")",
+			"original": "\"The retained terminal source could not be retired.\"",
+			"replacement": "\"\"",
+			"reason": "a failed stop is told by its type and native status, never by its text"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "throw Error(\"Uncertain terminal registration retains its original native owner.\")",
+			"original": "\"Uncertain terminal registration retains its original native owner.\"",
+			"replacement": "\"\"",
+			"reason": "a failed stop is told by its type and native status, never by its text"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "throw ValueError(\"Retirement cannot borrow a successor registration owner.\")",
+			"original": "\"Retirement cannot borrow a successor registration owner.\"",
+			"replacement": "\"\"",
+			"reason": "nothing foreign runs between the two checks of the retirement, so this one never speaks"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "try Drained := _LLM_NavEventOwnerDrain(0, 0, ProfileSelectFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "try LLM_NavEventOwner_Stop(true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the pause already published its fence, which keeps the plan of any stop"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "try Stopped := LLM_NavEventOwner_Stop(true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the pause already published its fence, which keeps the plan of any stop"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "try StoppedPendingOwner := LLM_NavEventOwner_Stop(true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the pause already published its fence, which keeps the plan of any stop"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(CanonicalSource.Get(\"active\", 0) is Integer) || CanonicalSource.Get(\"active\", 0) != 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(CanonicalSource.Get(\"model\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(DigitCell.Get(\"factory\", 0) is BoundFunc)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Entry.Get(\"physical_id\", \"\") is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent identity is refused by the next comparison or pattern, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Identity.Get(\"id\", 0) is Integer) || Identity[\"id\"] != Expected[\"id\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the comparison or type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Identity.Get(\"id\", 0) is Integer) || Identity[\"id\"] <= 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the comparison or type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Recipe.Get(\"index\", \"\") is Integer) || !(Recipe.Get(\"keycode\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Recipe.Get(\"layout_id\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Recipe.Get(\"scan\", 0) is String) || !RegExMatch(Recipe[\"scan\"], \"^SC[0-9A-F]{3}$\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Recipe[\"layout_id\"] == CanonicalSource.Get(\"layout_name\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Row.Get(\"criterion\", 0) is String) || Row[\"criterion\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Row.Get(\"digit\", 0) is String) || !RegExMatch(Row[\"digit\"], \"^[0-9]$\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Row.Get(\"down\", 0) is BoundFunc) || !(Row.Get(\"up\", 0) is BoundFunc)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Row.Get(\"input_level\", \"\") is Integer) || Row[\"input_level\"] != 2",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Row.Get(\"metadata_only\", \"\") is Integer) || Row[\"metadata_only\"] != true",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Row.Get(\"scan\", \"\") is Integer) || Row[\"scan\"] != Scan",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !NativeCall.Call(OriginalPlain, Admission.Get(\"route\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !NativeCall.Call(OriginalPlain, Candidate.Get(\"recipes\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !NativeCall.Call(OriginalPlain, DigitCell.Get(\"rows\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !PlainArray(Candidate.Get(\"routes\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !PlainArray(Candidate.Get(\"unconverted\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| (_LLM_NavEventOwnerLifecycleQuiesced",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the start just proved these same flags: only an interruption between the two could change one, which no test can place"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| (_LLM_NavEventOwnerPendingStopRecovery",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the start just proved these same flags: only an interruption between the two could change one, which no test can place"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Identity.Get(\"model\", 0) != Expected[\"model\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Recipe.Get(\"layout_id\", 0) != Source[\"layout_name\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Recipe.Get(\"model\", 0) != CanonicalSource[\"model\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Recipe.Get(\"model\", 0) != Expected[\"model\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Recipe.Get(\"model\", 0) != Expected[\"model\"]",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the recipe's fields compared next hold the same model"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Recipe.Get(\"scan\", 0) != Sc",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Route.Get(\"code\", 0) != Integer(\"0x\" . SubStr(Row[\"scan\"], 3))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Route.Get(\"kind\", 0) != Row[\"kind\"] || Route.Get(\"axis\", 0) != 2",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Row.Get(\"source\", 0) != Factory",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the comparison or type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| _LLM_NavEventOwnerStopping || _LLM_NavEventOwnerStopPending",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the start just proved these same flags: only an interruption between the two could change one, which no test can place"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "} : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a new owner: 0 and 1 are neither"
+		},
+		{
 			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
 			"source": "\"Int\", false, \"UInt\", 2, \"UInt\", 3, \"UInt\", 0, \"UInt\") != 0 || Size < 4 || Size > Table.Size",
 			"original": "4",
