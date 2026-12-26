@@ -5,9 +5,8 @@
 --- DESCRIPTION:
 --- The workflow editor's bridge over the real editor host and the real workflow
 --- owner, with a config folder in memory. The page side is played as WebKitGTK
---- does it: a message arrives with the epoch of its window, decoded as the editor
---- host asks for it (an array stays an array), and a push is read back from the
---- script the window evaluates.
+--- does it: a message arrives as the JSON text the page posts, with the epoch of
+--- its window, and a push is read back from the script the window evaluates.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -26,6 +25,14 @@ local function shared_json(relative)
 	local text = file:read("*a")
 	file:close()
 	return assert(Json.decode(text))
+end
+
+--- The real workflow owner over a config folder in memory.
+--- @return table owner
+--- @return table world { files, … }
+function M.owner()
+	return OwnerContract.harness(shared_json("shortcuts/data/workflows/steps.json"),
+		shared_json("shortcuts/data/actions/send_keys.json"), {})
 end
 
 --- The JSON of a workflows document, one workflow for each id.
@@ -86,8 +93,7 @@ local function new_window()
 			window.logged[#window.logged + 1] = level .. " " .. source .. " " .. string.format(format, ...)
 		end
 	end
-	window.owner, window.world = OwnerContract.harness(shared_json("shortcuts/data/workflows/steps.json"),
-		shared_json("shortcuts/data/actions/send_keys.json"), {})
+	window.owner, window.world = M.owner()
 	window.workflows = { owner = function() return window.owner end }
 	-- The daemon's own module; a window handed other workflows never asks it for its owner.
 	window.daemon_workflows = {
@@ -125,9 +131,9 @@ end
 
 --- Adds what a user and the page do in the window.
 local function add_gestures(window, bridge)
-	--- Posts one message of the page, written as JSON.
+	--- Posts one message of the page, as the text it sends.
 	function window.post(text, epoch)
-		return bridge.on_message(Json.decode_lossless(text), window.state, { app_name = "user_workflows", epoch = epoch or window.epoch })
+		return bridge.on_message(text, window.state, { app_name = "user_workflows", epoch = epoch or window.epoch })
 	end
 	--- Closes the window as the manager does it, whoever asked.
 	function window.closed_by_user()

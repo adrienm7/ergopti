@@ -7,7 +7,9 @@
 --- workflow created from the action picker's « New workflow… » is bound once.
 ---
 --- ROOT CAUSE ENCODED:
---- A window closed from its title bar kept the
+--- The page posted its document as an object, which the web view converts to Lua
+--- tables without telling an array from an object: the model refused every save,
+--- test run, approval and export. A window closed from its title bar kept the
 --- waiting binding, so a workflow created later replaced an unrelated shortcut,
 --- and left its test run going.
 --- ==============================================================================
@@ -36,14 +38,15 @@ helpers.describe("workflow editor window: saving (Linux)", function()
 		end)
 	end
 
-	helpers.it("ignores a message that is not an object", function()
+	helpers.it("ignores a message that is not a JSON object", function()
 		Window.with_window(function(bridge, window)
 			bridge.open(window.state)
-			for _, body in ipairs({ "ready", 3, true }) do
-				helpers.assert_eq(bridge.on_message(body, window.state, { epoch = window.epoch }), nil)
+			for _, text in ipairs({ "ready", "[]", "null", "{", "3" }) do
+				helpers.assert_eq(window.post(text), nil)
 			end
-			bridge.on_message(nil, window.state, { epoch = window.epoch })
-			helpers.assert_eq({ #window.scripts, #window.logged }, { 0, 0 })
+			window.post(nil)
+			helpers.assert_eq(#window.scripts, 0)
+			helpers.assert_true(window.has_logged("warn workflows.editor"))
 		end)
 	end)
 end)

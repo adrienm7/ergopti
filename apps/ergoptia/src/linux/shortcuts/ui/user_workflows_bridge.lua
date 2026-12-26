@@ -133,12 +133,13 @@ local function host_for(state)
 end
 
 --- Handles an incoming message of the page.
---- @param payload any Action table from host_bridge.js.
+--- @param payload any The page's message, as the JSON text it posts.
 --- @param state table Daemon state and optional test-injected authorities.
 --- @param context table|nil { app_name, epoch } from the manager.
 function M.on_message(payload, state, context)
 	state = type(state) == "table" and state or {}
-	if type(payload) ~= "table" then return nil end
+	local message = EditorHost.message(payload)
+	if message == nil then return nil end
 	local manager = dependency(state, "webview_manager", "core.ui.ui.webview_manager")
 	if type(context) == "table" and context.epoch ~= nil and type(manager.current_epoch) == "function" then
 		local ok, observed = pcall(manager.current_epoch, APP_NAME)
@@ -147,8 +148,8 @@ function M.on_message(payload, state, context)
 			return nil
 		end
 	end
-	if payload.action == "ready" then _host = nil end
-	host_for(state).on_message(payload)
+	if message.action == "ready" then _host = nil end
+	host_for(state).on_message(message)
 	return nil
 end
 

@@ -9,7 +9,6 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Json = require("core.text.engine.json")
 local Window = require("tests.unit.core.ui.editors.user_workflows_window")
 
 local ROWS = { { value = "debug_menu/open_logs", label = "Open logs", type = "command" } }
@@ -116,7 +115,7 @@ helpers.describe("workflow editor window: a page already replaced (Linux)", func
 	for name, context in pairs({ ["no context"] = false, ["a context without an epoch"] = { app_name = "user_workflows" } }) do
 		helpers.it("handles a message routed with " .. name, function()
 			with_ready_window(function(bridge, window)
-				bridge.on_message(Json.decode_lossless(SAVE), window.state, context or nil)
+				bridge.on_message(SAVE, window.state, context or nil)
 				helpers.assert_true(window.world.files[Window.FILE] ~= nil)
 			end)
 		end)
@@ -261,10 +260,10 @@ helpers.describe("workflow editor window: the daemon's own services (Linux)", fu
 			helpers.assert_eq(probe.shown, true)
 			for _, state in ipairs({ "a text", { gestures = "a text" } }) do
 				probe.script = nil
-				bridge.on_message({ action = "ready" }, state, { epoch = 1 })
+				bridge.on_message('{"action":"ready"}', state, { epoch = 1 })
 				helpers.assert_contains(probe.script, '"id":"from_the_daemon"')
 			end
-			bridge.on_message({ action = "import" }, nil, { epoch = 1 })
+			bridge.on_message('{"action":"import"}', nil, { epoch = 1 })
 			helpers.assert_contains(probe.script, "window.onImported({\"ok\":true")
 			helpers.assert_eq(window.asked_daemon, true)
 		end, modules)

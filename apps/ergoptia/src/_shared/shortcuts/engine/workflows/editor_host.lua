@@ -127,6 +127,18 @@ local REASON = {
 --- The file name an export proposes.
 M.EXPORT_FILE_NAME = "workflows.json"
 
+--- One message of the page, from the JSON text it posts. Only the text tells an
+--- array from an object, and an empty one at that, which the model checks: the
+--- web view's own conversion to Lua tables loses it, and every save was refused.
+--- @param body any What the web view hands over.
+--- @return table|nil message Nil when it is not a JSON object.
+function M.message(body)
+	local message = type(body) == "string" and Json.decode_lossless(body) or nil
+	if type(message) == "table" and not Json.is_array(message) and not Json.is_null(message) then return message end
+	Logger.warn(LOG, "The workflow editor sent a message that is not a JSON object.")
+	return nil
+end
+
 --- Builds one window's host.
 --- @param ports table {
 ---   workflows = the driver's workflow module (Owner.driver_module),
