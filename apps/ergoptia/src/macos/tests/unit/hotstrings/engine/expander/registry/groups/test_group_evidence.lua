@@ -11,19 +11,7 @@
 local helpers = require("tests.helpers")
 local world = require("tests.support.hotstrings.worlds.registry_groups_world")
 
---- A programmatic group with one rule, prepared before any owner exists.
-local function case(name, body)
-	helpers.it(name, function()
-		world.with(nil, function(w)
-			w.groups.register_lua_group("owner", "Owner", {})
-			w.groups.set_group_context("owner")
-			w.registry.add("original", "Original", { is_case_sensitive = true })
-			w.groups.set_group_context(nil)
-			w.registry.sort_mappings()
-			body(w, w.groups)
-		end)
-	end)
-end
+local case = world.rule_case
 
 --- Runs a publication that changes nothing and commits.
 local function committed(G)

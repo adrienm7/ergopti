@@ -85,4 +85,19 @@ function M.with(options, body)
 	end)
 end
 
+--- Declares a case over a fresh registry holding one programmatic rule, in the
+--- group "owner".
+function M.rule_case(name, body)
+	helpers.it(name, function()
+		M.with(nil, function(world)
+			world.groups.register_lua_group("owner", "Owner", {})
+			world.groups.set_group_context("owner")
+			world.registry.add("original", "Original", { is_case_sensitive = true })
+			world.groups.set_group_context(nil)
+			world.registry.sort_mappings()
+			body(world, world.groups)
+		end)
+	end)
+end
+
 return M
