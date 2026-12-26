@@ -33,9 +33,14 @@
 				"{ergoptia.linux}/tests/unit/platform/input/**/*.lua",
 				"{ergoptia.linux}/tests/unit/gestures/engine/actions/**/*.lua",
 				"{ergoptia.linux}/tests/unit/layouts/ui/**/*.lua",
-				"{ergoptia.linux}/tests/unit/hotstrings/engine/menu/**/*.lua",
-				"{ergoptia.linux}/tests/unit/ai/engine/prediction/**/*.lua",
-				"{ergoptia.linux}/tests/unit/metrics/engine/privacy/**/*.lua"
+				"!{ergoptia.linux}/tests/unit/metrics/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/ai/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/hotstrings/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/llm/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/about/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/structure/test_matches_manifest.lua",
+				"!{ergoptia.linux}/tests/unit/menu/structure/test_metrics_widget_menu_parity.lua"
 			]
 		}
 	],

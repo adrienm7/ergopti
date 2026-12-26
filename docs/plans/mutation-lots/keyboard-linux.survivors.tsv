@@ -1,0 +1,429 @@
+file	line	state	operator	original	replacement
+{ergoptia.linux}/keyboard/ui/keyboard_map.lua	130	survived	return	window:open(function() local owner = {} owner.session = KeyboardMap.session({ snapshot = function() return M.snapshot(owner.state or {}) end, edit_layer = function() return require("layouts.ui.layout_manager.bridge").open_editor_window( require("core.ui.ui.webview_manager"), { nav = true }) end, edit_sequences = function() return require("shortcuts.ui.sequences_editor").open() end, }) return owner end)	nil
+{ergoptia.linux}/keyboard/ui/keyboard_map.lua	150	survived	condition	window.active	true
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	23	survived	comparison	==	~=
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	37	survived	logic	and	or
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	48	survived	condition	type(th)~="table"	true
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	52	survived	string	"right"	""
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	59	survived	return	count	nil
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	79	survived	logic	and	or
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	84	survived	condition	not retried or settled~=true	false
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	86	survived	logic	or	and
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	90	survived	condition	not checked or type(parameter_guard)~="function"	false
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	109	survived	comparison	==	~=
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	117	survived	condition	row.type~="action" or pairs.validate_slot(kind,pair,row.id)==true	true
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	130	survived	return	feedback(false)	nil
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	144	survived	condition	type(ui.open_hold_picker)~="function"	false
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	147	survived	logic	or	and
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	151	survived	logic	or	and
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	152	survived	boolean	false	true
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	162	survived	condition	not editable	false
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	192	survived	arithmetic	+	-
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	200	survived	number	1	2
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	219	survived	return	feedback(false)	nil
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	227	survived	string	"recommended"	""
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	231	survived	string	"clear"	""
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	235	survived	boolean	true	false
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	240	survived	negation	not	
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	244	survived	string	"settings.engine.keys"	""
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	246	survived	return	feedback(Scope.copy_taps_to_chords(source))	nil
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	252	survived	string	"menu.tapholds.simultaneous_title"	""
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	254	survived	string	"function"	""
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	260	survived	string	"settings.engine.keys"	""
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	268	survived	condition	source.guard()~=true	false
+{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua	276	survived	return	hand_rows("right")	nil
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	47	survived	comparison	~=	==
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	75	survived	string	"table"	""
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	79	survived	condition	not ok_actions or type(Actions.get_picker_items) ~= "function"	false
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	102	survived	string	"none"	""
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	108	survived	string	"button.cancel"	""
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	152	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	155	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	194	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	196	survived	string	"contextual_title_fields"	""
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	200	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	202	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	204	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	205	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	206	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	208	survived	string	"eval_js"	""
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	212	survived	condition	contextual_receipt == nil or not owners_live() or _active_session ~= previous or _session_serial ~= serial	false
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	213	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	215	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	217	survived	comparison	~=	==
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	232	survived	string	"action_picker"	""
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	235	survived	statement	Logger.error(LOG, "Action picker replacement refused; prior session retained.")	do end
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	240	survived	condition	_active_session ~= previous_session	false
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	245	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	248	survived	number	1	2
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	257	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	262	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	270	survived	string	"action_picker"	""
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	281	survived	assignment	_active_session = nil	do end
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	287	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	337	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	343	survived	return	superseded()	nil
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	350	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	375	survived	statement	Logger.warn(LOG, "Action picker reported ready but its window is gone — init() not pushed.")	do end
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	402	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	413	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	441	survived	condition	not session or session.settling or session.confirmed or session.cancelled	true
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	444	survived	statement	close_session(session, context)	do end
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	478	survived	statement	Logger.warn(LOG, "Unknown action from the picker page: %s", tostring(action))	do end
+{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua	501	survived	statement	Logger.warn(LOG, "Unknown payload type: %s", type(payload))	do end
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	21	survived	assignment	ManifestMenu = nil	do end
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	39	survived	string	"program"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	82	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	91	survived	condition	chunk	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	105	survived	condition	not ok_run	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	113	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	115	survived	condition	#collected > 0	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	147	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	150	survived	string	"dialog.shortcuts.wrap_symbol_invalid"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	162	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	167	survived	condition	WrapPair.is_enabled(pair, states)	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	179	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	184	survived	string	"function"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	193	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	198	survived	return	mutate(function(candidate) for _, pair in ipairs(members) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, enabled) end return true end)	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	207	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	224	survived	return	set_all(group.pairs, false)	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	238	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	249	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	257	survived	arithmetic	+	-
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	266	survived	comparison	~=	==
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	272	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	275	survived	string	" … "	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	284	survived	string	"dialog.shortcuts.wrap_symbol_title"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	288	survived	condition	right == ""	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	291	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	297	survived	return	{}	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	301	survived	number	2	3
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	334	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	349	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	351	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	356	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	358	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	364	survived	return	type(sc.is_caps_word_active) == "function" and sc.is_caps_word_active() == true	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	368	survived	condition	caps_row	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	370	survived	return	{}	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	382	survived	return	case_ready(case_methods.uppercase_selection)	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	391	survived	condition	not ready() or sc[method]() ~= true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	395	survived	condition	row	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	398	survived	return	{}	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	416	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	440	survived	condition	not ok_kbd or not ok_gestures	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	484	survived	return	{}	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	497	survived	string	"function"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	498	survived	string	"function"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	528	survived	condition	#skipped > 0	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	540	survived	condition	not ok_tap or not ok_gestures	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	552	survived	return	TapKeys.set_action(key.id, option)	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	556	survived	assignment	rows[#rows + 1] = { label = name .. " → " .. (bound ~= "none" and binding_label( Gestures.get_action_label(bound), Gestures, TapKeys.binding_id(key.id), bound) or i18n_safe("menu.shortcuts.tap_keys.unassigned")), items = slot_binding_rows(name, bound, TapKeys.binding_id(key.id), assign, { family = "tap_key", id = key.id }), }	do end
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	559	survived	string	"menu.shortcuts.tap_keys.unassigned"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	586	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	596	survived	return	Picker.open({ presentation_id = "key_combination_hold_action", presentation_suffix = pair_label, current = current, items = items, }, function(picked) return on_confirm(picked) end)	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	612	survived	condition	spec == "program"	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	617	survived	return	outcome	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	621	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	634	survived	string	"script_control_shortcuts"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	642	survived	statement	ctx.on_menu_changed()	do end
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	656	survived	condition	committed == true and type(ctx.on_menu_changed) == "function"	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	657	survived	return	committed	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	665	survived	condition	type(Chords.chords_enabled) == "function"	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	667	survived	logic	and	or
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	670	survived	condition	not called or committed ~= true	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	672	survived	string	"common.error_title"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	676	survived	statement	ctx.on_menu_changed()	do end
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	726	survived	condition	committed ~= true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	730	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	765	survived	return	settings.idle_timeout_seconds	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	772	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	784	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	812	survived	string	"the layout switch rows are not declared"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	837	survived	assignment	sc_ctx.commands[key] = value	do end
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	840	survived	statement	ctx.on_menu_changed()	do end
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	848	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	863	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	869	survived	return	prompt_text_async( i18n_safe("dialog.shortcuts.chatgpt_title"), i18n_safe("dialog.shortcuts.chatgpt_prompt"), ChatGPT.get_url(), function(value) if value == nil then return end -- The shared value check names what a web address needs; the module's -- setter checks the same declaration again at its boundary. local ValueCheck = require("settings.engine.value_check") local key = ValueCheck.KEY.SHORTCUTS_CHATGPT_URL local typed = ValueCheck.parse_entry(ValueCheck.declaration(key), value) if not typed.ok then Logger.warn(LOG, "Typed ChatGPT URL refused (%s).", typed.reason) show_error(ValueCheck.refusal_text(key, typed, i18n_safe), i18n_safe("dialog.value_check.title")) return end if ChatGPT.set_url(typed.value) and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end end)	nil
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	879	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	884	survived	string	"function"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	896	survived	string	"open_personal_shortcuts"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	908	survived	string	"key_combinations_enabled"	""
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	914	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua	974	survived	number	0	1
+{ergoptia.linux}/shortcuts/ui/sequences_editor.lua	45	survived	comparison	~=	==
+{ergoptia.linux}/shortcuts/ui/sequences_editor.lua	49	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/sequences_editor.lua	66	survived	return	Driver.claimed_modifiers(Sequences.modifiers(), function() return false end)	nil
+{ergoptia.linux}/shortcuts/ui/sequences_editor.lua	70	survived	string	""	"mutated"
+{ergoptia.linux}/shortcuts/ui/sequences_editor.lua	86	survived	boolean	true	false
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	49	survived	return	choices	nil
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	72	survived	condition	command == nil	false
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	77	survived	condition	mode == nil	false
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	80	survived	string	"dialog.gestures.param_output"	""
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	94	survived	assignment	deps = deps or {}	do end
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	100	survived	string	"dialog.gestures.param_path_kind_folder"	""
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	105	survived	condition	not chosen	true
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	122	survived	statement	Logger.info(LOG, "No workflow to assign: the user has none yet.")	do end
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	139	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	141	survived	condition	spec == "workflow"	true
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	142	survived	number	2	3
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	185	survived	comparison	==	~=
+{ergoptia.linux}/shortcuts/ui/user_action_editor.lua	189	survived	boolean	false	true
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	37	survived	condition	not _on_created	true
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	50	survived	condition	type(state[field]) == "table"	true
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	52	survived	string	"table"	""
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	62	survived	arithmetic	+	-
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	76	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	80	survived	condition	not chosen	false
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	89	survived	string	"core.ui.ui.webview_manager"	""
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	96	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	112	survived	return	pick_file(state, true, default_name, "*.json")	nil
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	116	survived	condition	status ~= "ok"	false
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	125	uncovered	statement	arm_creation(_host)	do end
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	135	survived	condition	type(payload) ~= "table"	false
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	137	survived	string	"table"	""
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	139	survived	negation	not	
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	144	survived	assignment	_host = nil	do end
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	158	survived	string	"function"	""
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	163	survived	logic	or	and
+{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	166	survived	return	shown ~= false	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	30	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	36	survived	condition	original	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	41	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	48	survived	return	maps.taps, maps.chords	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	64	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	81	survived	return	map	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	88	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	95	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	136	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	154	survived	condition	not guard or guard() ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	155	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	155	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	158	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	164	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	195	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	227	survived	condition	delivery or acting or processing or retirement and retirement.rows ~= rows	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	244	survived	assignment	policy, generation, runtime_guard, chord_policy = nil, nil, nil, nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	256	survived	condition	value == 0	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	263	survived	statement	base_ports.activity(base)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	270	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	274	survived	condition	delegated	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	281	survived	condition	policy	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	284	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	289	survived	return	revoke_event(code, receipt.source)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	291	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	297	survived	assignment	policy_ai_off = AiActions.off()	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	319	survived	condition	first	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	326	survived	condition	effect.kind == "tap"	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	329	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	338	survived	condition	type(buffered_ports) ~= "table" or type(buffered_ports.buffered_input_current) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	340	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	348	survived	condition	type(buffered_ports) ~= "table" or type(buffered_ports.capture_buffered_input) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	354	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	359	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	363	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	368	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	374	survived	assignment	created = true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	375	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	377	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	380	survived	condition	not token and created	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	383	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	394	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	409	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	411	survived	condition	segment.binding:match("^tap_hold__")	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	417	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	428	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	429	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	436	survived	condition	exact.clear_roll	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	445	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	446	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	453	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	454	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	459	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	463	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	470	survived	return	item.completed	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	476	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	512	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	519	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	string	"\0"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	533	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	539	survived	return	owner:release_all(), nil, nil, retired_frame(true)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	545	survived	return	{}, nil, nil, sealed	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	552	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	556	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	564	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	567	survived	condition	not receiver_current(taken.first.token,false) or taken.first.guard()~=true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	568	survived	condition	value==0	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	574	survived	condition	waiting	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	576	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	581	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	586	survived	condition	second and guard and guard()==true and pending_current(first,true) and receiver_current(second,true)	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	586	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	591	survived	return	guard()==true and pending_current(first,false) and receiver_current(second,false)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	595	survived	return	{},selection.action,selection.binding,owned	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	605	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	619	survived	statement	error(rows,0)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	621	survived	return	owner:release_all(), nil, nil, retired_frame(true)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	630	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	656	survived	condition	waiting	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	657	survived	statement	policy.activity()	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	662	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	664	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	668	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	676	survived	condition	not seen[row.code]	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	676	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	685	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	689	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	699	survived	return	epoch	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	702	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	703	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	708	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	710	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	712	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	734	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	766	survived	condition	not owned or getmetatable(receipt) ~= nil or next(receipt) ~= nil or owned.epoch ~= owned.issuer.epoch() or owned.input_revision ~= owned.issuer.input_revision() or rawget(owned.issuer.base, "one_shot_timeout_ms") ~= owned.timeout or not input_issuer_current(owned.issuer) or getmetatable(owned.issuer.owner) ~= owned.owner_metatable or getmetatable(owned.issuer.base) ~= owned.issuer.base_metatable	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	767	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	773	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	828	survived	condition	not owned or owned.epoch ~= owned.issuer.epoch()	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	32	survived	condition	type(manifest.find_entry_by_path) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	39	survived	string	"function"	""
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	42	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	43	survived	string	"boolean"	""
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	59	survived	condition	not called or acquired ~= true or not pair_held	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	62	survived	string	"Combination delivery fence identity is unknown."	""
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	64	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	153	survived	string	"configured"	""
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	159	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	164	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	171	survived	statement	dynamic(KeyPath.render({ConfigKeys.KEY.MOD_COMBOS,"config",entry.id,"combo"}))	do end
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	175	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	180	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	180	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	185	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	187	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	194	survived	condition	combinations.configuration_domain(Shared.BINDING_SCOPE.."__"..row.key) ~= "combination"	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	198	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	199	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	200	survived	return	chord_declared() and combinations.configuration_domain(Shared.BINDING_SCOPE.."__"..parts[3]) == "combination"	nil
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	201	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	251	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	259	survived	assignment	rows=Updates.capture_updates(rows)	do end
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	273	survived	condition	not chord_declared() or type(values) ~= "table" or getmetatable(values) ~= nil	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	274	survived	condition	key ~= ConfigKeys.LEAF.SIMULTANEOUS_THRESHOLD_MS and key ~= ConfigKeys.COMMAND.COMBO_SYMMETRIC	true
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	276	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	287	survived	condition	not chord_declared() or type(combinations.configuration_entries) ~= "function" or type(combinations.chord_settings) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	288	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	298	survived	condition	type(captured) ~= "table"	true
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	299	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	308	survived	condition	combinations.configuration_source_matches(owner,captured) ~= true	true
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	313	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	315	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	318	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	326	survived	string	"clear"	""
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	327	survived	return	transaction.apply("key_combinations",mode)	nil
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	348	survived	assignment	settled = released and retired == true	do end
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	362	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	373	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	375	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	411	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	413	survived	condition	not called	true
+{keyboard.package}/src/linux/engine/keys/combinations_scope.lua	418	survived	return	owner.copy_taps_to_chords()	nil
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	49	survived	return	nil, false	nil
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	58	survived	logic	and	or
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	59	survived	logic	and	or
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	67	survived	number	0	1
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	70	survived	logic	and	or
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	72	survived	assignment	active[value] = nil	do end
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	74	survived	condition	type(item) ~= "number" or item ~= item or math.abs(item) == math.huge or item % 1 ~= 0 or item < 0	false
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	75	survived	assignment	active[value] = nil	do end
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	79	survived	return	nil, false	nil
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	86	survived	condition	shape == "numbers" or shape == "chords"	false
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	87	survived	condition	rawget(copy, index) == nil	false
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	93	survived	condition	shape == "row" or shape == "chord"	false
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	94	survived	return	nil, false	nil
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	101	survived	logic	or	and
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	108	survived	logic	or	and
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	114	survived	logic	or	and
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	128	survived	logic	and	or
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	144	survived	string	"the native navigation engine cannot intercept or emit "	""
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	164	survived	logic	and	or
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	229	survived	condition	item[field] ~= nil	true
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	278	survived	number	2	3
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	286	survived	string	"the Linux engine only activates the 'nav' layer"	""
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	295	survived	condition	type(source.path) ~= "string" or not (source.status == "ok" and type(source.bytes) == "string" or source.status == "absent" and source.bytes == nil)	false
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	296	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/layers/nav_layer.lua	318	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	80	survived	condition	not _kinds	true
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	92	survived	comparison	>	>=
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	122	survived	negation	not	
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	154	survived	string	"number"	""
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	157	survived	condition	code >= EvdevCodes.BTN_DIGI_FIRST and code <= EvdevCodes.BTN_DIGI_LAST	false
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	204	survived	statement	ConfigOutdated.report(TERMINATORS_PATH, "a list of delimiter keys is expected", Logger)	do end
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	213	survived	condition	not Policy.is_terminator_key(key)	false
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	221	survived	condition	mark	false
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	231	survived	string	"shortcuts"	""
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	237	survived	assignment	settings.idle_timeout_seconds = idle	do end
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	253	survived	condition	type(value) ~= "boolean"	false
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	289	survived	condition	not called	false
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	335	survived	string	"function"	""
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	349	survived	string	"config.toml"	""
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	353	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	358	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	361	survived	comparison	==	~=
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	373	survived	boolean	false	true
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	389	survived	condition	shortcuts ~= nil and type(shortcuts) ~= "table"	false
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	394	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	397	survived	condition	type(item) ~= "string"	false
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	398	survived	assignment	next_list[#next_list + 1] = item	do end
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	410	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	422	survived	comparison	~=	==
+{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua	431	survived	assignment	_settings, _policy, _kinds = nil, nil, nil	do end
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	34	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	39	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	47	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	67	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	76	survived	statement	assert(type(key.id) == "string" and type(key.key) == "string", "Linux physical catalogue required")	do end
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	88	survived	number	0	1
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	111	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	114	survived	condition	not action_ok	true
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	149	survived	condition	not checked.ok and defaults and not strict	false
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	164	survived	negation	not	
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	183	survived	statement	Logger.warn("shortcuts.engine.key_combinations", "The %s chord's action '%s' is not available to a chord here; that chord does nothing.", pair, tostring(action))	do end
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	192	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	193	survived	string	"invalid known chord source"	""
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	201	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	204	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	222	survived	boolean	false	true
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	232	survived	string	"none"	""
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	239	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	262	survived	condition	busy or lease or not permitted()	false
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	290	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	292	survived	arithmetic	+	-
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	297	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	314	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	322	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	326	survived	condition	fields[name]~=value	false
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	328	survived	condition	getmetatable(configured[name])~=nil or not equal(configured[name],copy)	false
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	334	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	349	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	355	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	364	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	368	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	373	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	374	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	380	survived	negation	not	
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	383	survived	condition	type(guard) ~= "function"	false
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	386	survived	return	state == captured and generation == revision and not busy and lease == nil and delivery_fence == nil	nil
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	386	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	396	survived	boolean	false	true
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	401	survived	logic	or	and
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	421	survived	logic	and	or
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	423	survived	condition	kind == "hold"	true
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	433	survived	assignment	lease = prior	do end
+{keyboard.package}/src/linux/shortcuts/key_combinations.lua	444	survived	logic	or	and

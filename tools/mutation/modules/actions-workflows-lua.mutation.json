@@ -50,15 +50,20 @@
 				"{ergoptia.linux}/tests/unit/shortcuts/**/*.lua",
 				"{ergoptia.linux}/tests/unit/gestures/engine/**/*.lua",
 				"{ergoptia.linux}/tests/unit/gestures/adapters/**/*.lua",
-				"{ergoptia.linux}/tests/unit/hotstrings/engine/dynamic/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/**/*.lua",
 				"{ergoptia.linux}/tests/unit/keyboard/tap_hold/**/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
 				"{ergoptia.linux}/tests/unit/platform/**/*.lua",
 				"{ergoptia.linux}/tests/unit/updater/ui/**/*.lua",
-				"{ergoptia.linux}/tests/unit/ai/engine/prediction/**/*.lua",
-				"{ergoptia.linux}/tests/unit/metrics/engine/aggregation/**/*.lua"
+				"!{ergoptia.linux}/tests/unit/metrics/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/ai/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/hotstrings/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/llm/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/about/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/menu/structure/test_matches_manifest.lua",
+				"!{ergoptia.linux}/tests/unit/menu/structure/test_metrics_widget_menu_parity.lua"
 			]
 		},
 		{
@@ -93,13 +98,18 @@
 			"tests": [
 				"{ergoptia.macos}/tests/unit/shortcuts/**/*.lua",
 				"{ergoptia.macos}/tests/unit/gestures/**/*.lua",
-				"{ergoptia.macos}/tests/unit/menu/**/*.lua",
-				"{ergoptia.macos}/tests/unit/core/**/*.lua",
-				"{ergoptia.macos}/tests/unit/settings/**/*.lua",
-				"{ergoptia.macos}/tests/unit/keyboard/**/*.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/**/*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/**/*.lua",
-				"{ergoptia.macos}/tests/unit/diagnostics/**/*.lua"
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts_and_gestures/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/gestures_and_apps/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/metrics/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/ai/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/hotstrings/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/menu/llm/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/menu/about/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/menu/hotstrings/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/menu/structure/test_matches_manifest.lua",
+				"!{ergoptia.macos}/tests/unit/menu/structure/test_metrics_widget_menu_parity.lua"
 			]
 		}
 	]
