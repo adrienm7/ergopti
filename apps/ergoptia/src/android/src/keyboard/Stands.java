@@ -38,7 +38,7 @@ final class Stands extends LinearLayout {
 			final String where = Stand.PLACES[i];
 			boolean on = where.equals(now.where());
 			int fill = page ? (on ? colors.strong : colors.tint) : on ? colors.contrastOnBack() : colors.key,
-				ink = page ? (on ? colors.strongInk : colors.text) : on ? colors.back : colors.ink;
+				ink = page ? (on ? colors.strongInk : colors.text) : on ? colors.onInk : colors.ink;
 			LinearLayout tile = new LinearLayout(c);
 			tile.setOrientation(VERTICAL);
 			tile.setGravity(Gravity.CENTER_HORIZONTAL);

@@ -170,6 +170,8 @@ final class Palette {
 	/** The accent dark enough to hold white, and light enough to hold a dark shade of itself. */
 	int deep, pale, paleInk;
 	private static final double DEEP = 5.5;
+	/** What is written on the special keys, and on what wears the color of the letters. */
+	int specialInk, onInk;
 	int back, key, special, ink, dim, pressed, accent, accentInk, enter, enterInk, mark, shadow;
 	/** The settings: page, cards, lines, texts, and the accent as a text and as a tint. */
 	int page, card, line, text, help, strong, strongInk, tint;
@@ -228,8 +230,12 @@ final class Palette {
 		int shade = s.getInt(COMMANDS, DARKER);
 		int below = mix(p.back, BLACK, luminance(p.back) > .18 ? BELOW_LIGHT : BELOW_DARK);
 		if (!own) p.special = shade < 0 ? mix(p.key, below, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
+		// The user picks each color alone: a text too close to what it is written on moves to the nearest shade that reads.
+		p.ink = readable(p.ink, p.key, TEXT);
+		p.specialInk = readable(p.ink, p.special, TEXT);
+		p.onInk = readable(p.back, p.ink, TEXT);
 		p.accent = accent;
-		p.accentInk = ink(accent);
+		p.accentInk = readable(ink(accent), accent, SIGN);
 		p.deep = readable(accent, WHITE, DEEP);
 		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", VIVID) / 100f);
 		p.pale = mix(WHITE, accent, .1f);

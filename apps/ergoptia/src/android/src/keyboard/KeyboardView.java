@@ -938,7 +938,7 @@ final class KeyboardView extends View {
 					b.centerY(),
 					30 * dp,
 					w - 8 * dp,
-					colors.back,
+					colors.onInk,
 					false
 				);
 			}
@@ -968,7 +968,7 @@ final class KeyboardView extends View {
 				? Dress.star(how, style, colors)
 				: Dress.of(style, colors, k.kind, (k.x + k.w / 2) / board.width, on);
 		int fill = letter ? (on ? colors.ink : colors.key) : dress.fill,
-			ink = letter ? (on ? colors.back : colors.ink) : dress.ink;
+			ink = letter ? (on ? colors.onInk : colors.ink) : dress.ink;
 		if (hit && !still) fill = k.kind == Board.STAR ? Palette.mix(colors.accent, Palette.WHITE, .4f) : colors.pressed;
 		if (k.kind == Board.CHAR && v == null) fill = Palette.clear(fill, 85);
 		if (Modifiers.label(k.kind) != null) {
@@ -987,6 +987,7 @@ final class KeyboardView extends View {
 		if (look.equals("bare") || look.equals("outline")) {
 			if (!on && k.kind != Board.STAR && k.kind != Board.ENTER) ink = around;
 		}
+		if (hit && !still) ink = Palette.readable(ink, fill, Palette.TEXT);
 		float x = r.centerX(),
 			y = r.centerY(),
 			w = r.width() - 4 * dp,
@@ -1021,7 +1022,7 @@ final class KeyboardView extends View {
 				k.under == null || k.under.isEmpty() ? y : y - 6 * dp,
 				big,
 				w,
-				fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on ? colors.mark : ink,
+				fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on && !hit ? colors.mark : ink,
 				false
 			);
 			if (k.under != null && !k.under.isEmpty()) text(c, k.under, x, r.bottom - 11 * dp, 10 * dp, w, colors.dim, false);
@@ -1225,7 +1226,7 @@ final class KeyboardView extends View {
 			p.setColor(see(colors.special));
 			c.drawRoundRect(nameBox, round, round, p);
 			edge(c, nameBox, see(colors.special), round);
-			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.ink, true);
+			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.specialInk, true);
 		}
 		float x = named && all ? nameBox.right + 6 * dp : left;
 		boolean center = tips.size() == 1 && prefs().getString(TIP_PLACE, TIP_PLACES[0]).equals(TIP_PLACES[0]);
@@ -1497,7 +1498,7 @@ final class KeyboardView extends View {
 				r.centerY(),
 				23 * dp,
 				cell - 8 * dp,
-				i == f.at ? colors.chosenInk(colors.ink) : colors.back,
+				i == f.at ? colors.chosenInk(colors.ink) : colors.onInk,
 				false
 			);
 		}
