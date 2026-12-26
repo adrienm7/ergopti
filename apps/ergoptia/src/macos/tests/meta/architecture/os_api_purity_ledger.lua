@@ -119,7 +119,6 @@ return {
 			["core/network/engine/vscode_bridge.lua"] = 3,
 			["hotstrings/engine/catalogue/personal_hotstrings.lua"] = 1,
 			["hotstrings/engine/catalogue/personal_info_fields.lua"] = 1,
-			["hotstrings/engine/dynamic/personal_info.lua"] = 1,
 			["hotstrings/engine/expander/registry.lua"] = 1,
 			["keyboard/engine/layers/script_chord_catalogue.lua"] = 1,
 			["updater/engine/boot_ready.lua"] = 1,

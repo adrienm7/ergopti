@@ -12,10 +12,11 @@ paint): nothing moves, and without a script the first answer leads to them all.
 
 	/**
 	 * The address of the file a visitor on Windows takes at once. On the download page, `address`
-	 * is its own: no answer leads back to it, and a phone sends it to a computer.
-	 * @type {{windows: string, address?: string}}
+	 * is its own: no answer leads back to it, and an iPhone sends it to a computer. `stage` is what
+	 * follows the name of Android.
+	 * @type {{windows: string, stage: string, address?: string}}
 	 */
-	let { windows, address } = $props();
+	let { windows, stage, address } = $props();
 	const { t, link } = pageTranslator();
 	const ANSWERS = [
 		...(address ? [] : [{ id: 'any', attributes: link(ROUTES.download) }]),
@@ -23,6 +24,7 @@ paint): nothing moves, and without a script the first answer leads to them all.
 		{ id: 'macos', attributes: link(DOWNLOAD_PAGES.macos) },
 		{ id: 'linux', attributes: link(DOWNLOAD_PAGES.linux) },
 		{ id: 'arm', attributes: link(DOWNLOAD_PAGES.linux) },
+		{ id: 'android', attributes: link(DOWNLOAD_PAGES.android) },
 		...(address ? [] : [{ id: 'phone', attributes: link(ROUTES.download) }])
 	];
 	const mail = () =>
@@ -30,7 +32,7 @@ paint): nothing moves, and without a script the first answer leads to them all.
 </script>
 
 {#each ANSWERS as { id, attributes } (id)}
-	<a class="button" data-for={id} {...attributes}>{t(`download.main.${id}`)}</a>
+	<a class="button" data-for={id} {...attributes}>{t(`download.main.${id}`, { stage })}</a>
 {/each}
 {#if address}
 	<a class="button" data-for="phone" href={mail()}>{t('download.main.send')}</a>

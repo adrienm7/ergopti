@@ -19,10 +19,10 @@ import loader from '../lib/load.cjs';
 import identifiers from '../../../../lib/identifiers.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import usedConfig from '../../../../dev/lib/ahk-used-config.cjs';
-import startup from '../../../../dev/bench-ahk-startup.cjs';
+import startup from '../../../../dev/ahk/bench-ahk-startup.cjs';
 
 const { load, fakeProcess, until } = loader;
-const SCRIPT = 'dev/bench-ahk-keystroke.cjs';
+const SCRIPT = 'dev/ahk/bench-ahk-keystroke.cjs';
 const api = load(SCRIPT).exports;
 const WINDOWS = repoPaths.abs('ergoptia.windows');
 const TEMPLATE = fs.readFileSync(path.join(WINDOWS, '_generated', 'config_template.toml'), 'utf8');
@@ -143,7 +143,7 @@ function harness(
 	if (!ahkMissing) fs.writeFileSync(ahk, '');
 	const seen = { spawns: [], prepared: [], closed: 0, fixtures: [], files: {} };
 	const stubs = {
-		'../test/lib/ahk-startup-fixture.cjs': {
+		'../../test/lib/ahk-startup-fixture.cjs': {
 			STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true },
 			createStartupCodeFixture: (container, source) => {
 				seen.fixtures.push([container, source]);

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Startup Benchmark Fixture Paths Tests
  * DESCRIPTION:
- * tools/dev/bench-ahk-startup.cjs boots the driver with LOCALAPPDATA set to a
+ * tools/dev/ahk/bench-ahk-startup.cjs boots the driver with LOCALAPPDATA set to a
  * private fixture. It wrote paths.toml at the fixture root and read the logs
  * from <fixture>\ergopti_plus\logs, the layout before the one-folder rename:
  * the driver then ignored the copied configuration and the benchmark failed on
@@ -34,17 +34,17 @@ const {
 	benchmarkFixturePaths,
 	parseArgs,
 	summarizeSamples
-} = require('../dev/bench-ahk-startup.cjs');
+} = require('../dev/ahk/bench-ahk-startup.cjs');
 const {
 	createStartupCodeFixture,
 	STARTUP_SCRATCH_REMOVAL
 } = require('./lib/ahk-startup-fixture.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
-const Compare = require('../dev/bench-ahk-compare.cjs');
-const Reload = require('../dev/bench-ahk-reload.cjs');
-const Report = require('../dev/ahk-reload-report.cjs');
-const Trace = require('../dev/ahk-reload-trace.cjs');
+const Keystroke = require('../dev/ahk/bench-ahk-keystroke.cjs');
+const Compare = require('../dev/ahk/bench-ahk-compare.cjs');
+const Reload = require('../dev/ahk/bench-ahk-reload.cjs');
+const Report = require('../dev/ahk/ahk-reload-report.cjs');
+const Trace = require('../dev/ahk/ahk-reload-trace.cjs');
 const { usedConfiguration } = require('../dev/lib/ahk-used-config.cjs');
 const Profile = require('../dev/lib/ahk-boot-profile.cjs');
 const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');

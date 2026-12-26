@@ -48,7 +48,7 @@
  * spelt `save_failure` on one driver and `save_failed` on another is two
  * diagnoses of one event, and a log reader filtering for one never sees the
  * other. Prose and runtime-built values cannot be enum members; their count per
- * file is held to tools/lint/log-vocabulary-free-form-baseline.json, which may
+ * file is held to tools/lint/baselines/log-vocabulary-free-form-baseline.json, which may
  * only go down (`--shrink` writes a lower count back).
  *
  * NOTE — duplication is still duplication:
@@ -607,7 +607,10 @@ mustNotDeclare(
 
 // ── Closed log vocabulary: reasons, phases, tags, evidence fields ───────────
 
-const FREE_FORM_BASELINE = path.join(ROOT, 'tools/lint/log-vocabulary-free-form-baseline.json');
+const FREE_FORM_BASELINE = path.join(
+	ROOT,
+	'tools/lint/baselines/log-vocabulary-free-form-baseline.json'
+);
 const FREE_FORM_KINDS = ['reason', 'phase'];
 
 /**

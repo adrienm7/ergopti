@@ -455,7 +455,7 @@ function M.start(repo, on_ready, options)
 			spawn = function(server_spec, on_exit)
 				server_spec.prelude = prelude
 				return host().spawn(server_spec, on_exit, function(line)
-					Logger.debug(LOG, "[%d] %s", port, line)
+					Logger.debug(LOG, "MTPLX server [%d]: %s", port, line)
 				end)
 			end,
 			probe = function(url, cb) host().probe(url, cb) end,

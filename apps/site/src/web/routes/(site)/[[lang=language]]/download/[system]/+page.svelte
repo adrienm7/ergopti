@@ -18,7 +18,16 @@
 	const PROBLEMS = {
 		windows: ['blocked', 'missing_windows', 'excel'],
 		macos: ['unverified', 'permissions', 'missing_macos', 'variant', 'ansi', 'homebrew'],
-		linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys', 'uninstall']
+		linux: [
+			'appimage',
+			'keyboard',
+			'missing_linux',
+			'command',
+			'diagnose',
+			'deadkeys',
+			'uninstall'
+		],
+		android: ['source_android', 'missing_android', 'warning_android']
 	};
 	const AFTER = ['first', 'update', 'remove'];
 </script>
@@ -26,26 +35,39 @@
 <svelte:head>{@html data.head}</svelte:head>
 
 <PageTitle
-	kicker={t('download.release', { version: data.version, date: date(data.day) })}
+	kicker={data.kicker ?? t('download.release', { version: data.version, date: date(data.day) })}
 	title={t(`download.systems.${system}.heading`)}
 	lead={t(`download.systems.${system}.lead`)}
 />
 
 <article class="wrap">
+	{#if data.status}<p class="note status">{t('download.status', { status: data.status })}</p>{/if}
 	{#if data.methods}
 		<LinuxChooser methods={data.methods} style={data.style} find={data.find} />
 	{:else}
-		<FileSteps
-			file={data.file}
-			action={t(`app.download.${system}.action`)}
-			steps={list(`download.systems.${system}.steps`)}
-		/>
+		<FileSteps file={data.file} steps={list(`download.systems.${system}.steps`)} />
 	{/if}
 	<p class="next-page actions">
 		<a class="more" {...link(ROUTES.download)}>{t('download.systems.others')}</a>
-		<a class="more" {...link(`${ROUTES.download}#layout`)}>{t('download.systems.layout')}</a>
+		{#if data.hasLayout}
+			<a class="more" {...link(`${ROUTES.download}#layout`)}>{t('download.systems.layout')}</a>
+		{/if}
 	</p>
 </article>
+
+{#if data.features}
+	<Section
+		kicker={t('download.systems.android.features.kicker')}
+		title={t('download.systems.android.features.title')}
+	>
+		<Ideas
+			path="download.systems.android.features.items"
+			ids={data.features.ids}
+			values={data.features.values}
+			pairs
+		/>
+	</Section>
+{/if}
 
 <Section
 	tone="alt"
@@ -70,6 +92,10 @@
 	@layer page {
 		.wrap {
 			margin-block-end: var(--band);
+		}
+
+		.status {
+			margin-block: 0 var(--gap);
 		}
 	}
 </style>

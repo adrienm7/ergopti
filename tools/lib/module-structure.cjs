@@ -78,8 +78,8 @@ const SIDE_DIRS = Object.freeze(['common', ...PLATFORMS]);
 
 /**
  * What src/ may hold beside the sides: the entry a package installed from npm offers to Node,
- * which reads the package's own files, and so belongs neither to the pure common code nor to
- * a page or a driver.
+ * which reads the package's own files, or the build scripts of an independent project. Both
+ * run under Node, so they belong neither to the pure common code nor to a page or a driver.
  */
 const NODE_ENTRY = 'node';
 

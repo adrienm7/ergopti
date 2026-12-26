@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 // The Windows driver's anchor, found by its role so its product name stays out.
 const WINDOWS_DRIVER_ID = Object.keys(repoPaths.manifest.anchors).find((id) =>
@@ -45,13 +46,7 @@ const CANON_FILES = [
  * @returns {string[]} Absolute paths.
  */
 function listAhk(dir) {
-	const out = [];
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) out.push(...listAhk(full));
-		else if (entry.name.endsWith('.ahk')) out.push(full);
-	}
-	return out;
+	return filesUnder(dir).filter((file) => file.endsWith('.ahk'));
 }
 
 /**
