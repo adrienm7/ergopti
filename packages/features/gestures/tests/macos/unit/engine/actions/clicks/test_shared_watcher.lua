@@ -33,11 +33,11 @@ local WAYS = {
 }
 
 --- Presses a button but loses the press and its release, with a pause inside: the
---- click stays owned and both its taps are stopped.
-local function hold_without_taps(Click, desk, side, owner)
-	desk.on["post:down"] = function() Click.force_cleanup(owner) end
+--- click stays owned and both its taps are stopped. `interrupt` replaces the pause.
+local function hold_without_taps(Click, desk, side, owner, interrupt)
+	desk.on["post:down"] = interrupt or function() Click.force_cleanup(owner) end
 	desk.on["post:up"] = Desk.refusal("false", "no release")
-	helpers.assert_eq(Click["toggle_" .. side .. "_click"](owner), false)
+	helpers.assert_eq(Click["toggle_" .. side .. "_click"](owner, "tap_3"), false)
 	helpers.assert_eq(desk.held()[side], true, "the button is down, so it stays owned")
 	desk.on = {}
 end
@@ -201,6 +201,18 @@ helpers.describe("a click still owned after its taps stopped", function()
 				desk.flush()
 				helpers.assert_eq(#desk.lines("info"), 2)
 				helpers.assert_eq(desk.lines("error"), {}, "a tap already gone is no failure")
+			end)
+		end)
+
+		helpers.it("lost to a changed binding, it leaves no dead watcher to the next click: " .. side, function()
+			Desk.run(function(Click, desk)
+				hold_without_taps(Click, desk, side, OWNER, function()
+					Click.retire_binding(Click.capture_binding(OWNER, "tap_3", side .. "_click_toggle"))
+				end)
+				helpers.assert_eq(desk.running(), {})
+				hold(Click, OTHER[side], OWNER)
+				desk.press_key()
+				Desk.assert_released(desk, "a key")
 			end)
 		end)
 

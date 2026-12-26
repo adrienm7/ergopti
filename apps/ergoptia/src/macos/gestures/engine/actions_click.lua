@@ -846,9 +846,10 @@ local function acquire_hold(side, parent, binding)
 	set_side_parent(side, scope_id)
 	publish_side_tap(side, drag_candidate, tap_generation)
 
+	-- Never lowered: a pause inside the compensating mouseUp below must not be
+	-- told that this press is settled while its button is still down
 	attempt.mouse_down_boundary = true
 	local down_posted, post_error = post_mouse_event(down_event)
-	attempt.mouse_down_boundary = false
 	attempt.mouse_event = nil
 	if not down_posted or not hold_acquisition_is_current(attempt) then
 		-- post() may throw after handing the event to Quartz; a compensating mouseUp

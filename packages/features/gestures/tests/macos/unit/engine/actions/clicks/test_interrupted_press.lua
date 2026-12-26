@@ -59,6 +59,25 @@ helpers.describe("a pause inside the press of one button", function()
 			end)
 		end)
 
+		helpers.it("is not settled while the lost press is being released: " .. side, function()
+			for _, boundary in ipairs({ "prepare:up:" .. side, "post:up" }) do
+				Desk.run(function(Click, desk)
+					local settled, down
+					desk.on["post:down"] = function()
+						desk.down[side] = true
+						return { false }
+					end
+					desk.on[boundary] = function()
+						settled, down = Click.force_cleanup(OWNER), desk.down[side]
+					end
+					helpers.assert_eq(Click["toggle_" .. side .. "_click"](OWNER), false)
+					helpers.assert_eq({ settled = settled, down = down }, { settled = false, down = true }, boundary)
+					helpers.assert_eq(Click.force_cleanup(OWNER), true)
+					Desk.assert_released(desk, "the next pause")
+				end)
+			end
+		end)
+
 		helpers.it("the compensating release keeps the ordinary event source: " .. side, function()
 			Desk.run(function(Click, desk)
 				desk.on["post:down"] = Desk.refusal("false")
@@ -123,10 +142,40 @@ helpers.describe("a pause that meets one refusal", function()
 				Click.force_cleanup(OWNER)
 				refuse_once(desk, 2)
 				helpers.assert_eq(Click.force_cleanup(OWNER), false)
+				helpers.assert_eq(desk.running(), {}, "tried again before the pause ended")
 				helpers.assert_eq(Click.force_cleanup(OWNER), true)
 			end)
 		end)
 	end
+
+	helpers.it("tries a stuck key watcher three times before it gives up", function()
+		Desk.run(function(Click, desk)
+			Click.toggle_left_click(OWNER)
+			desk.on["stop:1"] = Desk.refusal("false")
+			Click.force_cleanup(OWNER)
+			local refusals = 2
+			desk.on["stop:1"] = function()
+				refusals = refusals - 1
+				if refusals >= 0 then return { false } end
+			end
+			helpers.assert_eq(Click.force_cleanup(OWNER), false)
+			helpers.assert_eq(desk.running(), {})
+		end)
+	end)
+
+	helpers.it("is not settled while a click taken meanwhile is held", function()
+		for _, side in ipairs({ "left", "right" }) do
+			Desk.run(function(Click, desk)
+				Click.toggle_right_click(OWNER)
+				desk.on["post:up"] = function()
+					desk.on["post:up"] = nil
+					if side == "left" then Click.toggle_left_click(OWNER) end
+				end
+				helpers.assert_eq(Click.force_cleanup(OWNER), side == "right")
+				helpers.assert_eq(desk.down, { left = side == "left", right = false })
+			end)
+		end
+	end)
 end)
 
 helpers.describe("a released click has no binding left", function()
