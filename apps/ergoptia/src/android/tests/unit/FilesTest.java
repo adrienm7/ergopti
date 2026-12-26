@@ -222,6 +222,9 @@ public class FilesTest extends Bench {
 			{ "texts", "on_shift_back", "" },
 			{ "texts", "round", "wide" },
 			{ "texts", "gifKey_giphy", "stolen" },
+			{ "texts", "gifKey_other", "stolen" },
+			{ "booleans", "gifs", true },
+			{ "texts", "emojiTones", "👍" },
 		};
 	}
 
@@ -242,6 +245,37 @@ public class FilesTest extends Bench {
 		}
 	}
 
+	/** What concerns this phone alone is neither written in a file nor changed by one. */
+	@Test
+	public void ownToThisPhone() throws Exception {
+		SharedPreferences p = Store.prefs(app());
+		p.edit().putBoolean("gifs", true).putString("gifKey_klipy", "mine").putInt("space", 5).commit();
+		String file = Backup.write(app());
+		Assert.assertFalse(file, file.contains("gif"));
+		p.edit().putInt("space", 9).commit();
+		Assert.assertEquals(0, Backup.read(app(), file));
+		Assert.assertEquals(5, p.getInt("space", 0));
+		Assert.assertTrue(p.getBoolean("gifs", false));
+		Assert.assertEquals("mine", p.getString("gifKey_klipy", ""));
+	}
+
+	/** The emojis counted, in every damaged form: the keyboard and its page still open, and count again. */
+	@Test
+	public void countedBadly() throws Exception {
+		SharedPreferences p = Store.prefs(app());
+		for (String s : new String[] { "😀", "😀 1", "😀 a b", "😀 1 2;😁", " ", "😀 NaN 1", "😀 1 Infinity", "😀 1 2 3" }) {
+			p.edit().clear().putString(EmojiUses.COUNTS, s).commit();
+			start(1170);
+			Assert.assertFalse(s, p.contains(EmojiUses.COUNTS));
+			k.emojis();
+			settle();
+			k.onDestroy();
+			new EmojiUses(p).use("🦊");
+			Known.mend(app());
+			Assert.assertTrue("what the keyboard counts is taken", new EmojiUses(p).score("🦊") > 0);
+		}
+	}
+
 	/** Bad values already stored, by an older version or a damaged file: the keyboard starts and each is again the usual one. */
 	@Test
 	public void storedBadly() throws Exception {
@@ -250,7 +284,7 @@ public class FilesTest extends Bench {
 		for (Object[] x : bad()) {
 			Object v = x[2] instanceof Double ? (Object) "1.5" : x[2];
 			String name = (String) x[1];
-			if (v.equals("stolen") || v.equals("image") || name.equals("unheard")) continue;
+			if (v.equals("stolen") || v.equals("image") || name.equals("unheard") || name.equals("gifs")) continue;
 			SharedPreferences.Editor e = p.edit().clear().putInt("space", 5).putString("lastEmoji", "😀");
 			if (v instanceof Integer) e.putInt(name, (Integer) v);
 			else if (v instanceof Boolean) e.putBoolean(name, (Boolean) v);

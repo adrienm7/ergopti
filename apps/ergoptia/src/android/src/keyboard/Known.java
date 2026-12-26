@@ -58,6 +58,25 @@ final class Known {
 				return Dictee.LOCAL.equals(v) || Dictee.SYSTEM.equals(v) || (v instanceof String && ((String) v).indexOf('/') > 0);
 			}
 		},
+		/** « emoji score day;… » */
+		COUNTED = new Rule() {
+			boolean takes(Object v) {
+				if (!(v instanceof String)) return false;
+				for (String s : ((String) v).split(";")) {
+					String[] f = s.split(" ");
+					if (!s.isEmpty() && (f.length != 3 || !finite(f[1]) || !finite(f[2]))) return false;
+				}
+				return true;
+			}
+		},
+		/** « emoji its tone;… » */
+		TONED = new Rule() {
+			boolean takes(Object v) {
+				if (!(v instanceof String)) return false;
+				for (String s : ((String) v).split(";")) if (!s.isEmpty() && s.split(" ").length != 2) return false;
+				return true;
+			}
+		},
 		KEYS = new Rule() {
 			boolean takes(Object v) {
 				return v instanceof String && keys((String) v);
@@ -88,6 +107,15 @@ final class Known {
 				return v instanceof String && l.contains(v);
 			}
 		};
+	}
+
+	private static boolean finite(String s) {
+		try {
+			double d = Double.parseDouble(s);
+			return !Double.isNaN(d) && !Double.isInfinite(d);
+		} catch (NumberFormatException e) {
+			return false;
+		}
 	}
 
 	/** The keys changed in a layout: four levels each, a text or nothing. */
@@ -127,9 +155,11 @@ final class Known {
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
 		put(
 			TEXT,
-			"layout", "last", "mine", "dictationLanguage", "voiceEngine", EmojiUses.COUNTS, EmojiUses.TONES, Mails.KNOWN,
+			"layout", "last", "mine", "dictationLanguage", "voiceEngine", Mails.KNOWN,
 			Web.SOURCE
 		);
+		put(COUNTED, EmojiUses.COUNTS);
+		put(TONED, EmojiUses.TONES);
 		put(ENGINE, "dictation");
 		put(one("", "image", "gif", "video"), "back");
 		put(one(Palette.THEMES), "theme");
