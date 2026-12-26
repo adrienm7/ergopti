@@ -458,7 +458,8 @@ public final class WordEngine {
 				return
 			}
 			if candidate == best.word {
-				self.best!.score = max(best.score, score)
+				// Two languages may write it otherwise (« Cloud », « cloud »): the likelier one says how.
+				if score > best.score { self.best = (candidate, shown, kind, score) }
 			} else if score > best.score || (score == best.score && candidate.lexicographicallyPrecedes(best.word)) {
 				second = best.score
 				self.best = (candidate, shown, kind, score)
