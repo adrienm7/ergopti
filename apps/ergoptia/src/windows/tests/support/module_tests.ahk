@@ -1544,6 +1544,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_run_program_actions.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions_custody.ahk"] := true
 		Names["unit/shortcuts/engine/test_send_input_actions.ahk"] := true
+		Names["unit/shortcuts/engine/test_shortcut_utils.ahk"] := true
 		Names["unit/shortcuts/engine/test_shortcuts.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
@@ -3226,6 +3227,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions_custody.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_send_input_actions.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcut_utils.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcuts.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
