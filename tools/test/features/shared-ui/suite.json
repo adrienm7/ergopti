@@ -1393,6 +1393,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-palette-rows.cjs"],
 			"repro": "npm run test:mutation-palette-rows"
+		},
+		{
+			"id": "mutation-import-adapters-b-autokey",
+			"ordinal": 1216,
+			"name": "An imported AutoKey folder keeps its phrases, options and categories, and lists scripts and macros that run code.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-b-autokey.cjs"],
+			"repro": "npm run test:mutation-import-adapters-b-autokey"
 		}
 	]
 }
