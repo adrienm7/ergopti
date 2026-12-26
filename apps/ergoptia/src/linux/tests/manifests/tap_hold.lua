@@ -31,4 +31,6 @@ return {
 	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_edits",
 	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_timings",
 	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_capability",
+	"tests.unit.keyboard.tap_hold.test_delay_prompts_values",
+	"tests.unit.keyboard.tap_hold.test_dance_rows_picker",
 }
