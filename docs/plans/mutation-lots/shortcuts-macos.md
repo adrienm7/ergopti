@@ -1,6 +1,51 @@
 # Mutation lot: shortcuts-macos
 
-Shortcuts, script control, menus. Branch `mutation/shortcuts-macos`. Tests: macos. Rules: [README.md](README.md).
+Shortcuts, script control, menus. Branch `mutation/shortcuts-macos-tests`. Tests: macos. Rules: [README.md](README.md).
+
+## State on 27 December, 00:35 (work under way)
+
+The figures below replace those of « Work to do » where a file is listed. Each was measured with a
+narrow list of tests, the ones that load the file plus the new ones: a killed mutant is killed, a
+survivor may still fall to another test. A last run with the whole configuration is to be done.
+
+| File (engine/, adapters/ and ui/ as in the table below) | Killed / judged | State                |
+| ------------------------------------------------------- | --------------: | -------------------- |
+| `personal_shortcuts.lua`                                |         89 / 89 | done                 |
+| `ui/menu/scope.lua`                                     |       387 / 387 | done                 |
+| `ui/menu/user_workflows.lua`                            |       126 / 130 | 4 to kill or justify |
+| `ui/step_value_prompt.lua`                              |           5 / 5 | done                 |
+| `physical_context_probe.lua`                            |         50 / 50 | done                 |
+| `modifier_flag_masks.lua`                               |         23 / 23 | done                 |
+| `auto_click_native.lua`, `physical_lifecycle_event.lua` |         13 / 13 | done, each           |
+| `sequence_host.lua`                                     |           8 / 8 | done                 |
+| `script_control.lua`                                    |     1912 / 2229 | under way            |
+| `keyboard_shortcuts.lua`                                |      850 / 1429 | under way            |
+| `ui/menu/shortcuts.lua`                                 |      944 / 1007 | under way            |
+| `init.lua`                                              |       377 / 398 | under way            |
+| `tap_keys.lua`                                          |       249 / 259 | under way            |
+| `physical_observation_clock.lua`                        |       172 / 178 | under way            |
+| `refusal_retry.lua`                                     |       129 / 135 | under way            |
+| `input_source_conflict.lua`                             |       128 / 130 | under way            |
+| `layer_wheel.lua`                                       |       115 / 126 | under way            |
+
+Under way, no figure yet: `bindings.lua`, `physical_history_context.lua`, `physical_shortcut_hook.lua`,
+`star_slot.lua`, `sequences.lua`, `ui/menu/utils.lua`, `ui/action_picker/init.lua`,
+`ui/script_action_picker.lua`, `ui/sequences_editor.lua`, `timed_pause_owner.lua`.
+
+Left: kill or justify the survivors, add the equivalents to the lot's configuration (none is written
+yet), add the new test folders to its `tests` list, one run with `--check-equivalents`, `verify-change`.
+
+Bugs fixed on this branch, each with its test:
+
+- `55b8b4b1`: a modifier let go during a pause stayed held, so the next lone tap was ignored (macOS;
+  Linux and Windows are handled by `shortcuts-lua` and `shortcuts-windows`).
+- `f0761872`: a script-control watchdog that could not be armed said nothing.
+
+To resume: measure one file with a narrow list, from a checkout run by a normal user,
+
+```bash
+node tools/mutation/run.cjs <copy of the lot configuration, outside the checkout, with one source and its tests> --report=<file outside the checkout>
+```
 
 ## Work to do
 
