@@ -27,6 +27,7 @@ helpers.describe("a tap announces a command", function()
 	-- The tap's events, whether it is a command.
 	local CASES = {
 		{ { key("c", "left_command") }, true }, { { key("c", "right_control") }, true }, { { key("c", "option") }, true },
+		{ { key("c", "control") }, true }, { { key("c", "command") }, true },
 		{ { key("a"), key("c", "left_shift", "command") }, true },
 		{ { key("c") }, false }, { { key("c", "left_shift") }, false }, { { key("c", "fn") }, false },
 		{ { set("capsword", 2) }, false }, { { { key_code = "c", modifiers = "command" } }, false },
@@ -51,6 +52,7 @@ helpers.describe("a hold announces the modifier of a shortcut", function()
 		{ "caps_lock", { key("left_option") }, true }, { "caps_lock", { key("left_shift") }, false },
 		{ "caps_lock", { key("fn") }, false }, { "caps_lock", { key("a") }, false },
 		{ "caps_lock", { key("left_shift", "left_command") }, true }, { "caps_lock", { key("a", "option") }, true },
+		{ "caps_lock", { key("a", "command") }, true }, { "caps_lock", { key("a", "control") }, true },
 		{ "caps_lock", { key("left_shift", "right_shift") }, false },
 		{ "caps_lock", { key("a"), key("left_command") }, true },
 		{ "caps_lock", { { key_code = "a", modifiers = { 7, "control" } } }, true },
@@ -100,6 +102,10 @@ helpers.describe("the time a modifier key pressed alone has to tap", function()
 		local manipulators, bench = build("caps_lock", ESC, nil, WINDOW)
 		helpers.assert_nil(manipulators[1].parameters)
 		helpers.assert_eq(bench.Generator.last_tap_timeouts(), { caps_lock = 200 })
+	end)
+
+	helpers.it("a key whose tap sends nothing taps itself, in the ordinary delay", function()
+		helpers.assert_eq(build("caps_lock", {}, CMD, WINDOW)[1].parameters[RuleBench.ALONE], 200)
 	end)
 
 	helpers.it("the one-shot Shift keeps the ordinary delay", function()

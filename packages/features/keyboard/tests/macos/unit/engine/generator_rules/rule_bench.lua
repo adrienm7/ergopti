@@ -16,16 +16,16 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
+local TAG_LABEL = require("keyboard.adapters.karabiner.lease_contract").MANAGED_TAG_LABEL
 
 local M = {}
 
 M.TOKEN = "0123456789abcdef0123456789abcdef"
 M.TAP_MS = 200
-M.CHORD_MS = 100
 M.MODE_NAME = "ergopti_mode_" .. M.TOKEN
 M.REVOKED_NAME = "ergopti_revoked_" .. M.TOKEN
 -- The shortest press that is a tap (_shared/timing: tap_hold.tap_min_duration_ms).
-M.TAP_MIN_MS = 50
+local TAP_MIN_MS = 50
 M.ALONE = "basic.to_if_alone_timeout_milliseconds"
 M.HELD = "basic.to_if_held_down_threshold_milliseconds"
 M.DELAYED = "basic.to_delayed_action_delay_milliseconds"
@@ -35,6 +35,7 @@ M.CHORD = "basic.simultaneous_threshold_milliseconds"
 local CONFIG_DIR = "/Users/O'Brien/config"
 local QUOTED_LOG = [['/Users/O'\''Brien/config/metrics/karabiner_kc.log']]
 local DATA_DIR = "/bench/"
+local CHORD_MS = 100
 
 local FRESH = {
 	"core.logger.engine.logger", "core.fs.adapters.file_system", "settings.engine.paths",
@@ -118,7 +119,7 @@ function M.judged(key_code, case)
 	built.to_if_alone = copy_of(case.alone)
 	for _, event in ipairs(built.to_if_alone) do event.conditions = { M.when(minimum, 1) } end
 	built.to_delayed_action = { to_if_invoked = { M.set(minimum, 1) } }
-	built.parameters = { [M.ALONE] = case.ms or M.TAP_MS, [M.DELAYED] = M.TAP_MIN_MS }
+	built.parameters = { [M.ALONE] = case.ms or M.TAP_MS, [M.DELAYED] = TAP_MIN_MS }
 	return built
 end
 
@@ -176,9 +177,9 @@ end
 --- A deployed rule without what the lease adds to it.
 --- @param rule table
 --- @return table rule
-function M.plain(rule)
+local function plain_rule(rule)
 	local copy = copy_of(rule)
-	copy.description = copy.description:gsub("^%[ErgoptiPlus managed:%x+:%a+%] ", "")
+	copy.description = copy.description:gsub("^%[" .. TAG_LABEL .. ":%x+:%a+%] ", "")
 	for _, manipulator in ipairs(copy.manipulators) do
 		manipulator.conditions = ungated(manipulator.conditions)
 		for _, event in ipairs(manipulator.to_if_held_down or {}) do event.conditions = ungated(event.conditions) end
@@ -239,7 +240,7 @@ end
 function Bench:build(request)
 	local state = {
 		tap_hold_config = request.taps or {}, mod_combos_config = request.slots or {},
-		tap_hold_timeout_ms = M.TAP_MS, simultaneous_threshold_ms = M.CHORD_MS, combo_symmetric = false,
+		tap_hold_timeout_ms = M.TAP_MS, simultaneous_threshold_ms = CHORD_MS, combo_symmetric = false,
 		script_chords = { normal = {}, paused = {} },
 	}
 	for name, value in pairs(request.state or {}) do state[name] = value end
@@ -258,12 +259,12 @@ function Bench:deployed(request)
 	return config.profiles[1].complex_modifications.rules, historical
 end
 
---- The deployed rules of a request, readable (M.plain).
+--- The deployed rules of a request, readable (plain_rule).
 --- @return table rules, table historical
 function Bench:rules(request)
 	local rules, historical = self:deployed(request)
 	local plain = {}
-	for index, rule in ipairs(rules) do plain[index] = M.plain(rule) end
+	for index, rule in ipairs(rules) do plain[index] = plain_rule(rule) end
 	return plain, historical
 end
 

@@ -135,6 +135,7 @@ helpers.describe("the catalogue of actions", function()
 			action("plain", { key("a") }),
 			action("stock_variable", { set("system.temporarily", 1) }),
 			action("capsword", { set("capsword", 1) }),
+			action("stock_then_own", { set("system.temporarily", 1), set("capsword", 1) }),
 			action("no_output", nil),
 			action("text_output", "nothing"),
 			action("odd_events", { "text", { set_variable = "layer_active" }, { set_variable = {} } }),
@@ -148,6 +149,12 @@ helpers.describe("the catalogue of actions", function()
 		local first = bench:deployed(request)
 		helpers.assert_eq(actions, catalogue())
 		helpers.assert_eq(bench:deployed(request), first)
+	end)
+
+	helpers.it("an output that is no list is no layer", function()
+		local rules = RuleBench.new():rules({ actions = { action("esc", { key("escape") }), action("text", "nothing") },
+			keys = { RuleBench.key_def("caps_lock") }, taps = { caps_lock = { tap = "esc", hold = "text" } } })
+		helpers.assert_nil(rules[1].manipulators[1].conditions)
 	end)
 
 	helpers.it("copies only the actions a build changes", function()

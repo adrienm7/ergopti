@@ -100,12 +100,22 @@ helpers.describe("a malformed rule graph is refused with its reason", function()
 end)
 
 helpers.describe("a well-formed rule graph is tagged and gated", function()
-	local TAG = "[ErgoptiPlus managed:" .. RuleBench.TOKEN .. ":"
+	local TAG = "[" .. require("keyboard.adapters.karabiner.lease_contract").MANAGED_TAG_LABEL .. ":" .. RuleBench.TOKEN .. ":"
 
 	helpers.it("accepts a graph without a rule", function()
 		local rules, err = deploy({})
 		helpers.assert_nil(err)
 		helpers.assert_eq(rules, {})
+	end)
+
+	helpers.it("accepts a dense graph whatever order it was filled in", function()
+		for count = 2, 9 do
+			local graph = {}
+			for index = count, 1, -1 do graph[index] = rule(manipulator()) end
+			local rules, err = deploy(graph)
+			helpers.assert_nil(err)
+			helpers.assert_eq(#rules, count)
+		end
 	end)
 
 	helpers.it("gates every paused rule on the paused mode, after its own conditions", function()

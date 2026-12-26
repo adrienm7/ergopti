@@ -29,6 +29,13 @@ local function names_a_feature(selector)
 end
 
 helpers.describe("the features each input of the generator feeds", function()
+	helpers.it("the modules that reach Karabiner on their own are modules of the driver", function()
+		for path in pairs(Generator.REQUIREMENT_FACADE_FEATURES) do
+			local name = path:match("^(.+)%.lua$")
+			helpers.assert_true(name ~= nil and helpers.is_driver_module(name:gsub("/init$", ""):gsub("/", ".")), "'" .. path .. "'")
+		end
+	end)
+
 	for _, name in ipairs({ "REQUIREMENT_STATE_FEATURES", "REQUIREMENT_FACADE_FEATURES" }) do
 		helpers.it(name .. " names features of the manifest, or says why none", function()
 			local explained, mapped = 0, 0

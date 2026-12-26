@@ -53,8 +53,10 @@ helpers.describe("the layer and CapsWord anchors of older releases", function()
 		to = { key("b"), key("f19"), key("c") } } } }
 
 	helpers.it("the generated graph loses its exit signals, the old layer file is kept whole", function()
+		COMBOS.manipulators[1].to_after_key_up = { key("f19") }
 		local _, historical = RuleBench.new({ ["legacy_layer_keys.json"] = LAYER, ["combos.json"] = COMBOS }):rules({})
 		helpers.assert_eq(historical[4], LAYER)
 		helpers.assert_eq(historical[5].manipulators[1].to, { key("b"), key("c") })
+		helpers.assert_eq(historical[5].manipulators[1].to_after_key_up, {})
 	end)
 end)

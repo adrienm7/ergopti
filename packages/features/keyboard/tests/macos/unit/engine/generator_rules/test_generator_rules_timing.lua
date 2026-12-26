@@ -116,6 +116,40 @@ helpers.describe("the delays a generated rule refuses", function()
 	end)
 end)
 
+helpers.describe("the shortest tap", function()
+	local Defaults = require("keyboard.engine.runtime.defaults")
+
+	--- Generates one tap-hold key with another shortest tap in the timing registry.
+	--- @return boolean built, any result What the generator answers, or its error.
+	local function build_with(minimum)
+		local shipped = Defaults.tap_min_duration_ms
+		Defaults.tap_min_duration_ms = minimum
+		local built, result = pcall(function()
+			return RuleBench.new():rules({ actions = { RuleBench.action("esc", { RuleBench.key("escape") }) },
+				keys = { RuleBench.key_def("left_shift") }, taps = { left_shift = { tap = "esc" } } })
+		end)
+		Defaults.tap_min_duration_ms = shipped
+		return built, result
+	end
+
+	helpers.it("is refused unless it is a positive whole number", function()
+		for _, minimum in ipairs({ 0, -50, 50.5, "50", false }) do
+			local built, err = build_with(minimum)
+			helpers.assert_eq(built, false)
+			helpers.assert_true(tostring(err):find(
+				"tap_hold.tap_min_duration_ms must be a positive whole number of milliseconds", 1, true) ~= nil, tostring(err))
+		end
+	end)
+
+	helpers.it("times the tap of each key", function()
+		for _, minimum in ipairs({ 1, 51 }) do
+			local built, rules = build_with(minimum)
+			helpers.assert_true(built, tostring(rules))
+			helpers.assert_eq(rules[1].manipulators[1].parameters, { [ALONE] = 200, [DELAYED] = minimum })
+		end
+	end)
+end)
+
 helpers.describe("the data files of the generated rules", function()
 	helpers.it("a file that is no JSON object is named with its reason, and its rules left out", function()
 		for content, reason in pairs({ ["{"] = "", ["7"] = "7", ["null"] = "nil" }) do

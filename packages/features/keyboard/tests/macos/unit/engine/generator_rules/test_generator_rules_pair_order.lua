@@ -78,12 +78,40 @@ helpers.describe("the rules of pairs sharing their second key", function()
 		helpers.assert_eq(rules[1].manipulators[1].conditions, gates("caps_lock", "escape"))
 		helpers.assert_eq(rules[3].manipulators[1].conditions, gates("caps_lock"))
 	end)
+end)
 
+helpers.describe("the conditions of a pair beside its rivals'", function()
 	helpers.it("a pair keeps the conditions of its action, before its rivals'", function()
 		local rules = RuleBench.new():rules(request({ { "caps_lock", "q", "guarded" }, { "escape", "q", "y" } }, {}))
 		helpers.assert_eq(rules[1].manipulators[1].conditions, { when("ke_held_caps_lock", 1),
 			{ type = "frontmost_application_if", bundle_identifiers = { "org.example" } },
 			unless(before("escape", "caps_lock"), 1) })
+	end)
+
+	helpers.it("a pair rebuilt for one keyboard keeps its rivals, after its keyboard", function()
+		local wanted = request({ { "caps_lock", "q", "x" }, { "escape", "q", "y" } }, { "caps_lock", "escape" })
+		wanted.actions = { ACTIONS[1], ACTIONS[2], action("shift", { key("left_shift") }), action("cmd", { key("left_command") }) }
+		wanted.taps = { caps_lock = { hold = "cmd" } }
+		wanted.state = { keyboards_apart = { ["046d_c31c"] = {
+			keys = { caps_lock = { hold = "shift" } }, definitions = {}, chords = {} } } }
+		local found = {}
+		for _, rule in ipairs(RuleBench.new():rules(wanted)) do
+			if rule.description:find("(pair1)", 1, true) then found[#found + 1] = rule.manipulators[1] end
+		end
+		helpers.assert_eq(#found, 2)
+		helpers.assert_eq(found[1].from.modifiers.mandatory, { "left_shift" })
+		local apart = gates("caps_lock", "escape")
+		table.insert(apart, 1, { type = "device_if",
+			identifiers = { { is_keyboard = true, vendor_id = 0x046d, product_id = 0xc31c } } })
+		helpers.assert_eq(found[1].conditions, apart)
+		helpers.assert_eq(found[2].conditions, gates("caps_lock", "escape"))
+	end)
+
+	helpers.it("a chord beside rivals keeps reading both keys at once", function()
+		local rules = RuleBench.new():rules(request(
+			{ { "caps_lock", "q", "x" }, { "escape", "q", "y" }, { "tab", "w", nil, "z" } }, {}))
+		helpers.assert_eq(#rules, 3)
+		for _, manipulator in ipairs(rules[3].manipulators) do helpers.assert_nil(manipulator.conditions) end
 	end)
 
 	helpers.it("a chord, which reads both keys at once, has no rival", function()
