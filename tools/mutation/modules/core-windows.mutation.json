@@ -1910,13 +1910,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "if !IsObject(_ManagedNetworkWindowsContract) || !(_ManagedNetworkWindowsPorts is Map)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The two are always set together."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
 			"source": "if Definition is Map && Report.Get(\"message_key\", \"\") == Definition[\"message_key\"]",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1928,6 +1921,300 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "No HTTP status is 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Key := \"\"",
+			"original": "Key := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Policy := JsonParse(FSReadStrict(_SharedDir . \"\\core\\network\\data\\proxy_policy.json\")).Get(\"loopback\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Req.SetManagedRouting(0, () => _HTTP_REQUEST_GENERATION == MyGeneration && _HTTP_ACTIVE_REQUEST == Req)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks whether the value is an object, a Map or a function: no number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Resolved.Get(\"_proxy_config_identity\", \"\"))))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "_HTTP_REQUEST_GENERATION += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the difference between two of these numbers is ever read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "for Side in [Head, 0, Tail] {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The item is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if Groups != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A key is never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if Groups != \"\"",
+			"original": "Groups != \"\"",
+			"replacement": "(true)",
+			"reason": "A key is never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The try drops what a call on a number raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
+			"original": "_HTTP_ACTIVE_REQUEST != 0",
+			"replacement": "(true)",
+			"reason": "The try drops what a call on a number raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "while !Request.WaitForResponse(0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The function does not read this argument."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "cbData    := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "cbData    := 0",
+			"original": "cbData    := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "flags := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is written over before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "hClient          := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "hClient          := 0",
+			"original": "hClient          := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "if (NI_WLAN_CACHE_AT != 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It matters only in the first two seconds after Windows started."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "if (signal_pct > 100)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Both read 100 once rounded."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pData     := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pData     := 0",
+			"original": "pData     := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pIfaceList       := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pIfaceList       := 0",
+			"original": "pIfaceList       := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pdwNeg := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pdwNeg := 0",
+			"original": "pdwNeg := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "signal_pct := info.Get(\"signal_pct\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text is no Number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "valueType := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "valueType := 0",
+			"original": "valueType := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The question guards against a publication in between, and is the same one otherwise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The question guards against a publication in between, and is the same one otherwise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "BootSource := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "ExactContent := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "Path := IsSet(ConfigurationFile) ? ConfigurationFile : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The path is not read without a snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if !ProxyOverride_IsSealed(Stored)",
+			"original": "!ProxyOverride_IsSealed(Stored)",
+			"replacement": "(false)",
+			"reason": "The decryption gives back a text without its mark as it is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if ExactContent is String {",
+			"original": "ExactContent is String",
+			"replacement": "(true)",
+			"reason": "Neither names a configuration file."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The encryption gives an envelope or nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The encryption gives an envelope or nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/wifi_probe.ahk",
+			"source": "_NI_NewWifiProbeSample() => Buffer(NI_WIFI_PROBE_SSID_OFFSET + NI_WLAN_MAX_SSID_LEN + 4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is read only once Windows filled it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
+			"source": "&& StrCompare(Path, Source.Path, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The two paths hold the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
+			"source": "if !(Stored is String)",
+			"original": "!(Stored is String)",
+			"replacement": "(false)",
+			"reason": "The value is refused as unusable right after."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
