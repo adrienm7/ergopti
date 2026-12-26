@@ -100,8 +100,8 @@ _UpdaterTest_ChannelAdmissionPrecedesPersistenceAndFailureReleases() {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	global UPDATER_CANCEL_REASON_CHANNEL_SWITCH
 	global _UpdaterDownloadInProgress
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
-	global _UpdaterBackgroundOwnerCounter, _UpdaterAsyncRequests
+	global _UpdaterBackgroundOwner
+	global _UpdaterAsyncRequests
 	global _UpdaterActiveAsyncTerminalDeliveryCount
 	global _UpdaterChannelEpoch, _UpdaterFetchCache
 	global UPDATER_LATEST_RELEASE, _UpdaterPendingReleaseNotification
@@ -116,13 +116,9 @@ _UpdaterTest_ChannelAdmissionPrecedesPersistenceAndFailureReleases() {
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedDownload := _UpdaterDownloadInProgress
 	SavedInterval := UPDATER_CHECK_INTERVAL
-	HadBackgroundFn := IsSet(_UpdaterBackgroundFn)
-	if HadBackgroundFn
-		SavedBackgroundFn := _UpdaterBackgroundFn
 	HadBackgroundOwner := IsSet(_UpdaterBackgroundOwner)
 	if HadBackgroundOwner
 		SavedBackgroundOwner := _UpdaterBackgroundOwner
-	SavedBackgroundCounter := _UpdaterBackgroundOwnerCounter
 	SavedFetchCache := _UpdaterFetchCache
 	HadLatestRelease := IsSet(UPDATER_LATEST_RELEASE)
 	if HadLatestRelease
@@ -133,7 +129,6 @@ _UpdaterTest_ChannelAdmissionPrecedesPersistenceAndFailureReleases() {
 			_UpdaterTest_ResetRequestState()
 			_UpdaterDownloadInProgress := false
 			UPDATER_CHECK_INTERVAL := 60
-			_UpdaterBackgroundFn := unset
 			_UpdaterBackgroundOwner := 0
 			_UpdaterChannelEpoch := 41
 			_UpdaterFetchCache := Map("sentinel", "preserve")
@@ -180,8 +175,6 @@ _UpdaterTest_ChannelAdmissionPrecedesPersistenceAndFailureReleases() {
 				"background cadence cannot acquire a producer during channel persistence")
 			AssertEqual(0, State.CadenceSchedules,
 				"closed admission must prevent even the first timer-scheduler effect")
-			AssertEqual(false, IsSet(_UpdaterBackgroundFn),
-				"cadence refusal must not publish a dead timer callback")
 			AssertEqual(false, IsObject(_UpdaterBackgroundOwner),
 				"cadence refusal must not publish a dead owner")
 			AssertEqual(0, _UpdaterAsyncRequests.Count,
@@ -208,11 +201,6 @@ _UpdaterTest_ChannelAdmissionPrecedesPersistenceAndFailureReleases() {
 		try Updater_StopBackgroundChecks(false)
 		_UpdaterDownloadInProgress := SavedDownload
 		UPDATER_CHECK_INTERVAL := SavedInterval
-		_UpdaterBackgroundOwnerCounter := SavedBackgroundCounter
-		if HadBackgroundFn
-			_UpdaterBackgroundFn := SavedBackgroundFn
-		else
-			_UpdaterBackgroundFn := unset
 		if HadBackgroundOwner
 			_UpdaterBackgroundOwner := SavedBackgroundOwner
 		else
@@ -512,18 +500,14 @@ _UpdaterTest_FailedChannelWriteRestoresExactCadence() {
 	global UPDATER_CHANNEL, UPDATER_CHECK_INTERVAL
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	global _UpdaterDownloadInProgress, _UpdaterAsyncRequests
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
-	global _UpdaterBackgroundOwnerCounter, _UpdaterAsyncActionLeases
+	global _UpdaterBackgroundOwner
+	global _UpdaterAsyncActionLeases
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedDownload := _UpdaterDownloadInProgress
 	SavedInterval := UPDATER_CHECK_INTERVAL
-	HadBackgroundFn := IsSet(_UpdaterBackgroundFn)
-	if HadBackgroundFn
-		SavedBackgroundFn := _UpdaterBackgroundFn
 	HadBackgroundOwner := IsSet(_UpdaterBackgroundOwner)
 	if HadBackgroundOwner
 		SavedBackgroundOwner := _UpdaterBackgroundOwner
-	SavedBackgroundCounter := _UpdaterBackgroundOwnerCounter
 	SetChannelFn := _UpdaterTest_ResolveFunction("Updater_SetChannel")
 	try {
 		for Mode in ["false", "throw"] {
@@ -531,7 +515,6 @@ _UpdaterTest_FailedChannelWriteRestoresExactCadence() {
 			_UpdaterTest_ResetRequestState()
 			_UpdaterDownloadInProgress := false
 			UPDATER_CHECK_INTERVAL := 60
-			_UpdaterBackgroundFn := unset
 			_UpdaterBackgroundOwner := 0
 			State := { Calls: 0, Disarms: 0, InlineNext: false,
 				Pending: [], InterleaveFn: 0, Notices: 0,
@@ -574,8 +557,7 @@ _UpdaterTest_FailedChannelWriteRestoresExactCadence() {
 				"a successor channel boundary cannot enter during exact recovery")
 			Assert(IsObject(_UpdaterBackgroundOwner)
 				and ObjPtr(_UpdaterBackgroundOwner) != ObjPtr(OldOwner)
-				and _UpdaterBackgroundOwner.Active
-				and _UpdaterBackgroundOwner.Armed,
+				and _UpdaterBackgroundOwner.Phase == "armed",
 				"recovery must publish one acknowledged successor cadence")
 			AssertEqual(1, State.Pending.Length,
 				"recovery must leave exactly one future timer callback")
@@ -594,11 +576,6 @@ _UpdaterTest_FailedChannelWriteRestoresExactCadence() {
 		try Updater_StopBackgroundChecks(false)
 		_UpdaterDownloadInProgress := SavedDownload
 		UPDATER_CHECK_INTERVAL := SavedInterval
-		_UpdaterBackgroundOwnerCounter := SavedBackgroundCounter
-		if HadBackgroundFn
-			_UpdaterBackgroundFn := SavedBackgroundFn
-		else
-			_UpdaterBackgroundFn := unset
 		if HadBackgroundOwner
 			_UpdaterBackgroundOwner := SavedBackgroundOwner
 		else
@@ -618,23 +595,17 @@ _UpdaterTest_FailedCadenceRetirementPreventsPersistence() {
 	global UPDATER_CHANNEL, UPDATER_CHECK_INTERVAL
 	global UPDATER_REQUEST_ORIGIN_MANUAL, _UpdaterChannelEpoch
 	global _UpdaterDownloadInProgress
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
-	global _UpdaterBackgroundOwnerCounter
+	global _UpdaterBackgroundOwner
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedDownload := _UpdaterDownloadInProgress
 	SavedInterval := UPDATER_CHECK_INTERVAL
-	HadBackgroundFn := IsSet(_UpdaterBackgroundFn)
-	if HadBackgroundFn
-		SavedBackgroundFn := _UpdaterBackgroundFn
 	HadBackgroundOwner := IsSet(_UpdaterBackgroundOwner)
 	if HadBackgroundOwner
 		SavedBackgroundOwner := _UpdaterBackgroundOwner
-	SavedBackgroundCounter := _UpdaterBackgroundOwnerCounter
 	try {
 		_UpdaterTest_ResetRequestState()
 		_UpdaterDownloadInProgress := false
 		UPDATER_CHECK_INTERVAL := 60
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		State := { Calls: 0, Disarms: 0, InlineNext: false,
 			Pending: [], InterleaveFn: 0, Notices: 0, Messages: [],
@@ -668,18 +639,12 @@ _UpdaterTest_FailedCadenceRetirementPreventsPersistence() {
 		AssertEqual(t("updater.settings_save_failed"), State.Messages[1],
 			"a pre-write failure must not claim that the channel was saved")
 		Assert(IsObject(_UpdaterBackgroundOwner)
-			and _UpdaterBackgroundOwner.Active
-			and _UpdaterBackgroundOwner.Armed,
+			and _UpdaterBackgroundOwner.Phase == "armed",
 			"recovery must acknowledge one replacement cadence")
 	} finally {
 		try Updater_StopBackgroundChecks(false)
 		_UpdaterDownloadInProgress := SavedDownload
 		UPDATER_CHECK_INTERVAL := SavedInterval
-		_UpdaterBackgroundOwnerCounter := SavedBackgroundCounter
-		if HadBackgroundFn
-			_UpdaterBackgroundFn := SavedBackgroundFn
-		else
-			_UpdaterBackgroundFn := unset
 		if HadBackgroundOwner
 			_UpdaterBackgroundOwner := SavedBackgroundOwner
 		else
@@ -834,19 +799,15 @@ _UpdaterTest_NewChannelReloadProbe() {
 
 _UpdaterTest_ChannelActionDefusesInheritedCritical() {
 	global UPDATER_REQUEST_ORIGIN_MANUAL, _UpdaterDownloadInProgress
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global _UpdaterBackgroundOwner
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedDownload := _UpdaterDownloadInProgress
-	HadBackgroundFn := IsSet(_UpdaterBackgroundFn)
-	if HadBackgroundFn
-		SavedBackgroundFn := _UpdaterBackgroundFn
 	HadBackgroundOwner := IsSet(_UpdaterBackgroundOwner)
 	if HadBackgroundOwner
 		SavedBackgroundOwner := _UpdaterBackgroundOwner
 	try {
 		_UpdaterTest_ResetRequestState()
 		_UpdaterDownloadInProgress := false
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		State := _UpdaterTest_NewChannelReloadProbe()
 		State.Writes := 0
@@ -881,10 +842,6 @@ _UpdaterTest_ChannelActionDefusesInheritedCritical() {
 			"the deferred Reload callback must not recover the original caller's Critical state")
 	} finally {
 		_UpdaterDownloadInProgress := SavedDownload
-		if HadBackgroundFn
-			_UpdaterBackgroundFn := SavedBackgroundFn
-		else
-			_UpdaterBackgroundFn := unset
 		if HadBackgroundOwner
 			_UpdaterBackgroundOwner := SavedBackgroundOwner
 		else
@@ -1987,26 +1944,18 @@ _UpdaterTest_ReplaceBackgroundOwnerDuringArm(State, ScheduleFn) {
 }
 
 _UpdaterTest_BackgroundOwnerRejectsStaleTick() {
-	global UPDATER_CHECK_INTERVAL, _UpdaterBackgroundFn
-	global _UpdaterBackgroundOwner, _UpdaterBackgroundOwnerCounter
+	global UPDATER_CHECK_INTERVAL
+	global _UpdaterBackgroundOwner
 	global _UpdaterAsyncRequests
 	SavedRequests := _UpdaterTest_SaveRequestState()
 	SavedInterval := UPDATER_CHECK_INTERVAL
-	HadFn := IsSet(_UpdaterBackgroundFn)
-	if HadFn
-		SavedFn := _UpdaterBackgroundFn
 	HadOwner := IsSet(_UpdaterBackgroundOwner)
 	if HadOwner
 		SavedOwner := _UpdaterBackgroundOwner
-	HadCounter := IsSet(_UpdaterBackgroundOwnerCounter)
-	if HadCounter
-		SavedCounter := _UpdaterBackgroundOwnerCounter
 	try {
 		_UpdaterTest_ResetRequestState()
 		UPDATER_CHECK_INTERVAL := 60
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
-		_UpdaterBackgroundOwnerCounter := 0
 		State := { Calls: 0, Disarms: 0, InlineNext: true, Pending: [],
 			InterleaveFn: 0, Interleaves: 0, SuccessorOwner: 0 }
 		ScheduleFn := _UpdaterTest_BackgroundSchedule.Bind(State)
@@ -2030,8 +1979,8 @@ _UpdaterTest_BackgroundOwnerRejectsStaleTick() {
 			"Start after Stop must publish a successor owner")
 		NewOwner := _UpdaterBackgroundOwner
 		NewTick := State.Pending[1]
-		Assert(NewOwner.Id > OldOwner.Id,
-			"Stop-Start must use a monotone owner epoch")
+		Assert(ObjPtr(NewOwner) != ObjPtr(OldOwner),
+			"Stop-Start must publish an owner of its own")
 		CallsBeforeStale := State.Calls
 		AssertEqual(false, OldTick.Call(),
 			"a queued callback from the retired owner must be inert")
@@ -2061,9 +2010,7 @@ _UpdaterTest_BackgroundOwnerRejectsStaleTick() {
 			"the reentrant Start successor must remain the published owner")
 		AssertEqual(false, IsObject(OwnerBeforeInterleave.TimerFn),
 			"a displaced arm must disarm its callback and break its owner cycle")
-		Assert(_UpdaterBackgroundOwner.Active
-			and _UpdaterBackgroundOwner.Armed
-			and _UpdaterBackgroundOwner.Phase == "armed",
+		Assert(_UpdaterBackgroundOwner.Phase == "armed",
 			"the displaced tick must not stop the successor cadence")
 		AssertEqual(1, State.Pending.Length,
 			"detached old-arm cleanup must leave only the successor callback")
@@ -2077,18 +2024,10 @@ _UpdaterTest_BackgroundOwnerRejectsStaleTick() {
 			"final Stop must release the successor BoundFunc cycle")
 	} finally {
 		UPDATER_CHECK_INTERVAL := SavedInterval
-		if HadFn
-			_UpdaterBackgroundFn := SavedFn
-		else
-			_UpdaterBackgroundFn := unset
 		if HadOwner
 			_UpdaterBackgroundOwner := SavedOwner
 		else
 			_UpdaterBackgroundOwner := unset
-		if HadCounter
-			_UpdaterBackgroundOwnerCounter := SavedCounter
-		else
-			_UpdaterBackgroundOwnerCounter := unset
 		_UpdaterTest_RestoreRequestState(SavedRequests)
 	}
 }
@@ -2102,22 +2041,17 @@ _UpdaterTest_BeginBoundaryDuringBackgroundArm(State) {
 }
 
 _UpdaterTest_BackgroundArmCannotCrossChannelBoundary() {
-	global UPDATER_CHECK_INTERVAL, _UpdaterBackgroundFn
-	global _UpdaterBackgroundOwner, _UpdaterBackgroundOwnerCounter
+	global UPDATER_CHECK_INTERVAL
+	global _UpdaterBackgroundOwner
 	global _UpdaterAsyncRequests
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedInterval := UPDATER_CHECK_INTERVAL
-	HadFn := IsSet(_UpdaterBackgroundFn)
-	if HadFn
-		SavedFn := _UpdaterBackgroundFn
 	HadOwner := IsSet(_UpdaterBackgroundOwner)
 	if HadOwner
 		SavedOwner := _UpdaterBackgroundOwner
-	SavedCounter := _UpdaterBackgroundOwnerCounter
 	try {
 		_UpdaterTest_ResetRequestState()
 		UPDATER_CHECK_INTERVAL := 60
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		State := { Calls: 0, Disarms: 0, InlineNext: false,
 			Pending: [], InterleaveFn: 0, Interleaves: 0,
@@ -2134,8 +2068,6 @@ _UpdaterTest_BackgroundArmCannotCrossChannelBoundary() {
 			"the scheduler must pump the deterministic channel boundary")
 		Assert(IsObject(State.BoundaryOwner),
 			"the reentrant channel boundary must own admission")
-		AssertEqual(false, IsSet(_UpdaterBackgroundFn),
-			"the detached rearm must not leave a dead callback published")
 		AssertEqual(false, IsObject(_UpdaterBackgroundOwner),
 			"the detached rearm must not leave a dead cadence owner")
 		AssertEqual(false, IsObject(OldOwner.TimerFn),
@@ -2147,7 +2079,6 @@ _UpdaterTest_BackgroundArmCannotCrossChannelBoundary() {
 		_Updater_EndAsyncAdmissionBoundary(State.BoundaryOwner)
 		State.BoundaryOwner := 0
 
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		StateTwo := { Calls: 0, Disarms: 0, InlineNext: false,
 			Pending: [], InterleaveFn: 0, Interleaves: 0,
@@ -2157,8 +2088,6 @@ _UpdaterTest_BackgroundArmCannotCrossChannelBoundary() {
 		AssertEqual(false, Updater_StartBackgroundChecks(
 			_UpdaterTest_BackgroundSchedule.Bind(StateTwo), false),
 			"initial Start must fail if its scheduler opens a channel boundary")
-		AssertEqual(false, IsSet(_UpdaterBackgroundFn),
-			"failed initial arm must unpublish its callback")
 		AssertEqual(false, IsObject(_UpdaterBackgroundOwner),
 			"failed initial arm must retire its owner")
 		AssertEqual(0, StateTwo.Pending.Length,
@@ -2172,11 +2101,6 @@ _UpdaterTest_BackgroundArmCannotCrossChannelBoundary() {
 			_Updater_EndAsyncAdmissionBoundary(StateTwo.BoundaryOwner)
 		try Updater_StopBackgroundChecks(false)
 		UPDATER_CHECK_INTERVAL := SavedInterval
-		_UpdaterBackgroundOwnerCounter := SavedCounter
-		if HadFn
-			_UpdaterBackgroundFn := SavedFn
-		else
-			_UpdaterBackgroundFn := unset
 		if HadOwner
 			_UpdaterBackgroundOwner := SavedOwner
 		else

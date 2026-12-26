@@ -34,7 +34,7 @@ _UpdaterTest_SaveRequestState() {
 	global _UpdaterActiveSendLeaseCount, _UpdaterActiveAsyncTerminalDeliveryCount
 	global _UpdaterAsyncAdmissionBoundary
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
-	global _UpdaterChannelReloadTransition, _UpdaterChannelReloadCounter
+	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
 	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
 	global _UpdaterPendingManualPauseNoticeIds
@@ -66,10 +66,6 @@ _UpdaterTest_SaveRequestState() {
 		ChannelReloadTransition: IsSet(_UpdaterChannelReloadTransition)
 			? _UpdaterChannelReloadTransition
 			: 0,
-		HadChannelReloadCounter: IsSet(_UpdaterChannelReloadCounter),
-		ChannelReloadCounter: IsSet(_UpdaterChannelReloadCounter)
-			? _UpdaterChannelReloadCounter
-			: 0,
 		HadChannelEpoch: IsSet(_UpdaterChannelEpoch),
 		ChannelEpoch: IsSet(_UpdaterChannelEpoch) ? _UpdaterChannelEpoch : 1,
 		Channel: UPDATER_CHANNEL,
@@ -88,7 +84,7 @@ _UpdaterTest_ResetRequestState() {
 	global _UpdaterActiveSendLeaseCount, _UpdaterActiveAsyncTerminalDeliveryCount
 	global _UpdaterAsyncAdmissionBoundary
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
-	global _UpdaterChannelReloadTransition, _UpdaterChannelReloadCounter
+	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
 	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
 	global _UpdaterPendingManualPauseNoticeIds
@@ -102,7 +98,6 @@ _UpdaterTest_ResetRequestState() {
 	_UpdaterAsyncActionLeases := Map()
 	_UpdaterAsyncActionLeaseCounter := 0
 	_UpdaterChannelReloadTransition := 0
-	_UpdaterChannelReloadCounter := 0
 	_UpdaterChannelEpoch := 1
 	UPDATER_CHANNEL := "main"
 	_UpdaterRequestCounter := 0
@@ -151,12 +146,14 @@ _UpdaterTest_RestoreRequestState(Saved) {
 	global _UpdaterActiveSendLeaseCount, _UpdaterActiveAsyncTerminalDeliveryCount
 	global _UpdaterAsyncAdmissionBoundary
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
-	global _UpdaterChannelReloadTransition, _UpdaterChannelReloadCounter
+	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
 	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
 	global _UpdaterPendingManualPauseNoticeIds
 	global _UpdaterBackgroundGeneration
 	global _UpdaterMenuRebuildPending, _UpdaterPendingReleaseNotification
+	; A redraw asked for by the test must not run during the next one.
+	SetTimer(_Updater_RebuildMenu, 0)
 	_UpdaterTest_CleanupTransientConfigBundles(Saved)
 	_UpdaterAsyncRequests := Saved.Requests
 	_UpdaterAsyncCounter := Saved.Counter
@@ -181,10 +178,6 @@ _UpdaterTest_RestoreRequestState(Saved) {
 		_UpdaterChannelReloadTransition := Saved.ChannelReloadTransition
 	else
 		_UpdaterChannelReloadTransition := unset
-	if Saved.HadChannelReloadCounter
-		_UpdaterChannelReloadCounter := Saved.ChannelReloadCounter
-	else
-		_UpdaterChannelReloadCounter := unset
 	if Saved.HadChannelEpoch
 		_UpdaterChannelEpoch := Saved.ChannelEpoch
 	else
@@ -341,24 +334,28 @@ _UpdaterTest_ActivationPropagatesInstallStartResult() {
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
 		Release := { Tag: "v9.9.9" }
 		State := { InstallCount: 0, SuccessCount: 0 }
-		RefuseInstall := (Candidate) => (
+		RefuseInstall := (*) => (
 			State.InstallCount += 1,
 			false)
-		AcceptInstall := (Candidate) => (
+		AcceptInstall := (*) => (
 			State.InstallCount += 1,
 			true)
-		SuccessFn := (Tag) => (State.SuccessCount += 1)
+		Activate(Install) {
+			Started := false
+			Log := UpdaterLog_Of(() => Started := UpdaterDoubles_With([[Updater_DownloadAndInstall, Install]],
+				() => _Updater_ActivateCachedRelease(Release, Request)))
+			State.SuccessCount += InStr(Log, "[SUCCESS]") ? 1 : 0
+			return Started
+		}
 
-		AssertEqual(false, _Updater_ActivateCachedRelease(
-			Release, Request, false, 0, RefuseInstall, SuccessFn),
+		AssertEqual(false, Activate(RefuseInstall),
 			"a refused staging start must propagate false to the one-click lifecycle")
 		AssertEqual(1, State.InstallCount,
 			"the refused install seam must be invoked exactly once")
 		AssertEqual(0, State.SuccessCount,
 			"a refused staging start must not emit a misleading installing success")
 
-		AssertEqual(true, _Updater_ActivateCachedRelease(
-			Release, Request, false, 0, AcceptInstall, SuccessFn),
+		AssertEqual(true, Activate(AcceptInstall),
 			"an accepted staging start must propagate true")
 		AssertEqual(2, State.InstallCount,
 			"the accepted install seam must be invoked exactly once")
@@ -380,10 +377,12 @@ _UpdaterTest_InstallRefusedWhilePaused() {
 		_UpdaterTest_ResetRequestState()
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
 		State := { InstallCount: 0, NoticeCount: 0 }
-		Install := (Candidate) => (State.InstallCount += 1, true)
+		Install := (*) => (State.InstallCount += 1, true)
 		Notify := (Message, Options) => (State.NoticeCount += 1)
-		AssertEqual(false, _Updater_ActivateCachedRelease({ Tag: "v9.9.9" }, Request, true, Notify, Install),
-			"an install asked while paused is refused")
+		Suspend(1)
+		try AssertEqual(false, UpdaterDoubles_With([[Updater_DownloadAndInstall, Install], [NotifierSend, Notify]],
+			() => _Updater_ActivateCachedRelease({ Tag: "v9.9.9" }, Request)), "an install asked while paused is refused")
+		finally Suspend(0)
 		AssertEqual(0, State.InstallCount, "nothing is staged")
 		AssertEqual(1, State.NoticeCount, "the refusal is told once")
 		AssertEqual(false, Updater_DownloadAndInstall({ RawJson: "{}", Tag: "v9.9.9" }, Request, true, 0, Notify),

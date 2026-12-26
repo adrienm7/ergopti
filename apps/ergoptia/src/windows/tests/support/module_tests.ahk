@@ -1524,28 +1524,55 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_channel_rows.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_version_row.ahk"] := true
+		Names["unit/updater/engine/test_action_admission.ahk"] := true
 		Names["unit/updater/engine/test_artifact_winhttp.ahk"] := true
 		Names["unit/updater/engine/test_asset_signature.ahk"] := true
+		Names["unit/updater/engine/test_asset_signature_refusals.ahk"] := true
+		Names["unit/updater/engine/test_asset_signature_transport.ahk"] := true
+		Names["unit/updater/engine/test_async_request_ends.ahk"] := true
+		Names["unit/updater/engine/test_async_request_owner.ahk"] := true
+		Names["unit/updater/engine/test_async_request_polls.ahk"] := true
+		Names["unit/updater/engine/test_async_request_transport.ahk"] := true
+		Names["unit/updater/engine/test_background_cadence.ahk"] := true
+		Names["unit/updater/engine/test_background_check.ahk"] := true
 		Names["unit/updater/engine/test_balloon_click_ownership.ahk"] := true
+		Names["unit/updater/engine/test_build_labels.ahk"] := true
+		Names["unit/updater/engine/test_capture_files.ahk"] := true
+		Names["unit/updater/engine/test_capture_files_end.ahk"] := true
 		Names["unit/updater/engine/test_changelog_managed_json_utf8.ahk"] := true
 		Names["unit/updater/engine/test_changelog_network_resilience.ahk"] := true
 		Names["unit/updater/engine/test_changelog_request_epoch.ahk"] := true
 		Names["unit/updater/engine/test_changelog_subscribe_channel.ahk"] := true
 		Names["unit/updater/engine/test_channel_bundle.ahk"] := true
+		Names["unit/updater/engine/test_channel_change.ahk"] := true
+		Names["unit/updater/engine/test_channel_recovery.ahk"] := true
 		Names["unit/updater/engine/test_channel_registry.ahk"] := true
+		Names["unit/updater/engine/test_channel_registry_refusals.ahk"] := true
+		Names["unit/updater/engine/test_channel_reload.ahk"] := true
 		Names["unit/updater/engine/test_channel_selection.ahk"] := true
+		Names["unit/updater/engine/test_check_interval_change.ahk"] := true
 		Names["unit/updater/engine/test_check_interval_snap.ahk"] := true
 		Names["unit/updater/engine/test_check_only_fallback.ahk"] := true
 		Names["unit/updater/engine/test_check_schedule.ahk"] := true
 		Names["unit/updater/engine/test_check_session_vectors.ahk"] := true
+		Names["unit/updater/engine/test_config_backup_files.ahk"] := true
+		Names["unit/updater/engine/test_config_backup_rules.ahk"] := true
 		Names["unit/updater/engine/test_config_restore_custody.ahk"] := true
 		Names["unit/updater/engine/test_constants_single_source.ahk"] := true
 		Names["unit/updater/engine/test_curl_artifact.ahk"] := true
 		Names["unit/updater/engine/test_curl_capture.ahk"] := true
 		Names["unit/updater/engine/test_curl_capture_move_graph.ahk"] := true
 		Names["unit/updater/engine/test_curl_capture_namespace.ahk"] := true
+		Names["unit/updater/engine/test_download_completion.ahk"] := true
+		Names["unit/updater/engine/test_download_ends.ahk"] := true
+		Names["unit/updater/engine/test_download_failure.ahk"] := true
+		Names["unit/updater/engine/test_download_watch.ahk"] := true
+		Names["unit/updater/engine/test_install_admission.ahk"] := true
 		Names["unit/updater/engine/test_install_deadlines.ahk"] := true
+		Names["unit/updater/engine/test_install_interruptions.ahk"] := true
+		Names["unit/updater/engine/test_install_launch.ahk"] := true
 		Names["unit/updater/engine/test_install_phase_owner.ahk"] := true
+		Names["unit/updater/engine/test_install_phases.ahk"] := true
 		Names["unit/updater/engine/test_last_check_vectors.ahk"] := true
 		Names["unit/updater/engine/test_latest_async_json_utf8.ahk"] := true
 		Names["unit/updater/engine/test_latest_json_utf8.ahk"] := true
@@ -1555,29 +1582,63 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_managed_json_utf8.ahk"] := true
 		Names["unit/updater/engine/test_managed_transport.ahk"] := true
 		Names["unit/updater/engine/test_managed_transport_diagnostics.ahk"] := true
+		Names["unit/updater/engine/test_manual_check.ahk"] := true
+		Names["unit/updater/engine/test_menu_redraw_between_tests.ahk"] := true
 		Names["unit/updater/engine/test_minimum_system.ahk"] := true
 		Names["unit/updater/engine/test_network_document_url.ahk"] := true
+		Names["unit/updater/engine/test_offered_install.ahk"] := true
 		Names["unit/updater/engine/test_offline_update_check.ahk"] := true
+		Names["unit/updater/engine/test_pause_notices.ahk"] := true
+		Names["unit/updater/engine/test_recovery_exit.ahk"] := true
+		Names["unit/updater/engine/test_recovery_handoff.ahk"] := true
+		Names["unit/updater/engine/test_recovery_inputs.ahk"] := true
+		Names["unit/updater/engine/test_release_addresses.ahk"] := true
+		Names["unit/updater/engine/test_release_answers.ahk"] := true
+		Names["unit/updater/engine/test_release_feed_reading.ahk"] := true
 		Names["unit/updater/engine/test_release_fetch.ahk"] := true
+		Names["unit/updater/engine/test_release_fetch_session.ahk"] := true
 		Names["unit/updater/engine/test_release_install.ahk"] := true
+		Names["unit/updater/engine/test_release_install_actions.ahk"] := true
+		Names["unit/updater/engine/test_release_install_refusals.ahk"] := true
 		Names["unit/updater/engine/test_release_list_budget.ahk"] := true
+		Names["unit/updater/engine/test_release_list_copy.ahk"] := true
+		Names["unit/updater/engine/test_release_list_reading.ahk"] := true
 		Names["unit/updater/engine/test_release_notes.ahk"] := true
+		Names["unit/updater/engine/test_release_offer.ahk"] := true
+		Names["unit/updater/engine/test_request_identity.ahk"] := true
 		Names["unit/updater/engine/test_request_pause.ahk"] := true
 		Names["unit/updater/engine/test_result_dialog_states.ahk"] := true
 		Names["unit/updater/engine/test_schedule_publication.ahk"] := true
+		Names["unit/updater/engine/test_schedule_refusals.ahk"] := true
 		Names["unit/updater/engine/test_schedule_vectors.ahk"] := true
+		Names["unit/updater/engine/test_self_update_handles.ahk"] := true
+		Names["unit/updater/engine/test_self_update_install.ahk"] := true
+		Names["unit/updater/engine/test_self_update_recovery.ahk"] := true
+		Names["unit/updater/engine/test_self_update_reports.ahk"] := true
+		Names["unit/updater/engine/test_self_update_schedule.ahk"] := true
+		Names["unit/updater/engine/test_staged_files.ahk"] := true
+		Names["unit/updater/engine/test_staged_files_debt.ahk"] := true
 		Names["unit/updater/engine/test_staging_transport.ahk"] := true
 		Names["unit/updater/engine/test_swap_cancellation.ahk"] := true
 		Names["unit/updater/engine/test_swap_cleanup.ahk"] := true
+		Names["unit/updater/engine/test_swap_exit.ahk"] := true
+		Names["unit/updater/engine/test_swap_handles.ahk"] := true
+		Names["unit/updater/engine/test_swap_interruptions.ahk"] := true
 		Names["unit/updater/engine/test_swap_receiving.ahk"] := true
 		Names["unit/updater/engine/test_swap_recovery.ahk"] := true
 		Names["unit/updater/engine/test_swap_shutdown.ahk"] := true
 		Names["unit/updater/engine/test_swap_transaction.ahk"] := true
+		Names["unit/updater/engine/test_swap_worker_owner.ahk"] := true
 		Names["unit/updater/engine/test_transport_ownership.ahk"] := true
 		Names["unit/updater/engine/test_tray_root.ahk"] := true
+		Names["unit/updater/engine/test_update_at_start.ahk"] := true
 		Names["unit/updater/engine/test_update_check_geometry_startup.ahk"] := true
+		Names["unit/updater/engine/test_update_prompt.ahk"] := true
+		Names["unit/updater/engine/test_update_prompt_layout.ahk"] := true
+		Names["unit/updater/engine/test_updater_core_ends.ahk"] := true
 		Names["unit/updater/engine/test_version_display_strips_build_metadata.ahk"] := true
 		Names["unit/updater/engine/test_version_label_vectors.ahk"] := true
+		Names["unit/updater/engine/test_version_order.ahk"] := true
 		Names["unit/updater/test_global_config_admission.ahk"] := true
 	}
 	return Names.Has(Name)
@@ -3094,28 +3155,55 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_channel_rows.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_version_row.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_action_admission.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_artifact_winhttp.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_asset_signature.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_asset_signature_refusals.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_asset_signature_transport.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_ends.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_owner.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_polls.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_async_request_transport.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_cadence.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_check.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_balloon_click_ownership.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_build_labels.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files_end.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_managed_json_utf8.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_network_resilience.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_request_epoch.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_changelog_subscribe_channel.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_bundle.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_change.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_recovery.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_registry.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_registry_refusals.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_reload.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_channel_selection.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_interval_change.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_interval_snap.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_only_fallback.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_schedule.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_check_session_vectors.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_config_backup_files.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_config_backup_rules.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_config_restore_custody.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_constants_single_source.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_artifact.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_capture.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_capture_move_graph.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_curl_capture_namespace.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_completion.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_ends.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_failure.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_download_watch.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_admission.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_deadlines.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_interruptions.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_launch.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_phase_owner.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_install_phases.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_last_check_vectors.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_latest_async_json_utf8.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_latest_json_utf8.ahk
@@ -3125,27 +3213,61 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_json_utf8.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport_diagnostics.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_menu_redraw_between_tests.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_minimum_system.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_network_document_url.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offered_install.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offline_update_check.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_pause_notices.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_exit.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_handoff.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_inputs.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_addresses.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_answers.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_feed_reading.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_fetch.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_fetch_session.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_install.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_install_actions.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_install_refusals.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_list_budget.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_list_copy.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_list_reading.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_notes.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_offer.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_identity.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_result_dialog_states.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_publication.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_refusals.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_vectors.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_handles.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_install.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_recovery.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_reports.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_self_update_schedule.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_staged_files.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_staged_files_debt.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_staging_transport.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_cancellation.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_cleanup.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_exit.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_handles.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_interruptions.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_receiving.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_recovery.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_shutdown.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_transaction.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_worker_owner.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_transport_ownership.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_tray_root.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_at_start.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_check_geometry_startup.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_prompt.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_prompt_layout.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_updater_core_ends.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_display_strips_build_metadata.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_label_vectors.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_order.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/test_global_config_admission.ahk

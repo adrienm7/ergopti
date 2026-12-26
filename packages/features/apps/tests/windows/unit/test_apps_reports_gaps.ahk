@@ -13,7 +13,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\support\long_temp.ahk
+#Include %A_ScriptDir%/support/long_temp.ahk
 
 _ARG_Dir() {
 	static Serial := 0

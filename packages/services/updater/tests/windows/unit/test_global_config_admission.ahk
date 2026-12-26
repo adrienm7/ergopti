@@ -80,7 +80,7 @@ _UpdaterTest_GlobalTerminalRefusesPreferencesBeforeEffects() {
 	global _UpdaterDownloadInProgress, _UpdaterChannelEpoch
 	global _UpdaterFetchCache, _UpdaterPendingReleaseNotification
 	global UPDATER_LATEST_RELEASE, ConfigurationFile
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global _UpdaterBackgroundOwner
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedDownload := _UpdaterDownloadInProgress
 	SavedInterval := UPDATER_CHECK_INTERVAL
@@ -98,7 +98,6 @@ _UpdaterTest_GlobalTerminalRefusesPreferencesBeforeEffects() {
 		_UpdaterDownloadInProgress := false
 		UPDATER_CHANNEL := "main"
 		UPDATER_CHECK_INTERVAL := 60
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		State := { Writes: 0, MenuSchedules: 0,
 			Reloads: 0, ReloadSchedules: 0, Notices: 0,
@@ -136,8 +135,6 @@ _UpdaterTest_GlobalTerminalRefusesPreferencesBeforeEffects() {
 			"terminal collision must retain the prior live interval")
 		AssertEqual("main", UPDATER_CHANNEL,
 			"terminal collision must retain the prior live channel")
-		AssertEqual(false, IsSet(_UpdaterBackgroundFn),
-			"terminal collision must not arm or retire a timer callback")
 		AssertEqual(false, IsObject(_UpdaterBackgroundOwner),
 			"terminal collision must not publish a cadence owner")
 		AssertEqual(false, _Updater_AsyncAdmissionBoundaryActive(),
@@ -261,7 +258,7 @@ Test("Updater AHK-34: channel Reload retains global config ownership through rec
 
 _UpdaterTest_IntervalWriterFailureCannotPublishStaleLiveState() {
 	global UPDATER_CHECK_INTERVAL, UPDATER_REQUEST_ORIGIN_MANUAL
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global _UpdaterBackgroundOwner
 	global ConfigurationFile, UPDATER_INI_SECTION, UPDATER_INI_INTERVAL_KEY
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedInterval := UPDATER_CHECK_INTERVAL
@@ -269,7 +266,6 @@ _UpdaterTest_IntervalWriterFailureCannotPublishStaleLiveState() {
 		try Updater_StopBackgroundChecks(false)
 		_UpdaterTest_ResetRequestState()
 		UPDATER_CHECK_INTERVAL := 60
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		State := { Writes: 0, WriteResult: false,
 			TerminalDuringWrite: false, MenuSchedules: 0,
@@ -304,8 +300,6 @@ _UpdaterTest_IntervalWriterFailureCannotPublishStaleLiveState() {
 			"writer failure must retain the exact old live preference")
 		AssertEqual(0, State.MenuSchedules,
 			"writer failure must not reach native menu handoff")
-		AssertEqual(false, IsSet(_UpdaterBackgroundFn),
-			"writer failure must not retire or arm a cadence callback")
 		AssertEqual(false, IsObject(_UpdaterBackgroundOwner),
 			"writer failure must not publish a cadence owner")
 		AssertEqual(1, State.Notices,
@@ -321,14 +315,13 @@ Test("Updater AHK-34: interval writer owns config before failure publication (up
 
 _UpdaterTest_IntervalPublicationReassertsDurableCandidate() {
 	global UPDATER_CHECK_INTERVAL, UPDATER_REQUEST_ORIGIN_MANUAL
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global _UpdaterBackgroundOwner
 	Saved := _UpdaterTest_SaveRequestState()
 	SavedInterval := UPDATER_CHECK_INTERVAL
 	try {
 		try Updater_StopBackgroundChecks(false)
 		_UpdaterTest_ResetRequestState()
 		UPDATER_CHECK_INTERVAL := 60
-		_UpdaterBackgroundFn := unset
 		_UpdaterBackgroundOwner := 0
 		State := { Writes: 0, WriteResult: true,
 			TerminalDuringWrite: false, MenuSchedules: 0,

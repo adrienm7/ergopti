@@ -1,0 +1,2694 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/core/process/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/core/process/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/platform/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/shortcuts/engine/test_program_providers.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "global PLC_LastProcesses   := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a list of programs, 0 and 1 are both none: tried with the first list after a start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "global PLC_PROCESS_SNAPSHOT_DRIVER := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "global PLC_TIMER_DRIVER    := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PLC_Running := false",
+			"original": "PLC_Running := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "a start only fails while nothing runs, so the value is already false: tried with a refused and a failing timer"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "ExitCode := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the code before it is read, and a refusal raises: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Result := Map(\"Value\", 0xFFFFFFFF, \"Error\", 0, \"Exception\", \"\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reason of Windows replaces it whether the call answers or raises: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PLC_LastProcesses := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a list of programs, 0 and 1 are both none: tried with a pause"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Entry := Buffer(A_PtrSize == 8 ? 568 : 556, 0)",
+			"original": "556",
+			"replacement": "557",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Entry := Buffer(A_PtrSize == 8 ? 568 : 556, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with the list of this machine"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Names[StrGet(Entry.Ptr + (A_PtrSize == 8 ? 44 : 36), 260, \"UTF-16\")] := true",
+			"original": "36",
+			"replacement": "37",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Names[StrGet(Entry.Ptr + (A_PtrSize == 8 ? 44 : 36), 260, \"UTF-16\")] := true",
+			"original": "260",
+			"replacement": "261",
+			"reason": "a name ends before the 260 letters Windows gives it: tried with the list of this machine"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Names[StrGet(Entry.Ptr + (A_PtrSize == 8 ? 44 : 36), 260, \"UTF-16\")] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name is read: tried with a program that starts and stops"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "32",
+			"replacement": "33",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Time := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Time := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Path := Buffer(65536, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Row := Rows[4], Started := A_TickCount, CanStop := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library writes it before it is read, and a refusal answers -1: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "if _HSE_TerminalOwner is Map && !(_HSE_TerminalOwner.Get(\"Port\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a port, 0 and 1 are both none: tried with and without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "else if _HSE_TerminalReplayPending is Map && !(_HSE_TerminalReplayPending.Get(\"Port\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a port, 0 and 1 are both none: tried with and without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Row := Rows[3], Started := A_TickCount, Snapshot := Buffer(28, 0)",
+			"original": "28",
+			"replacement": "29",
+			"reason": "the library writes every byte that is read: tried with a capture in progress"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Row := Rows[3], Started := A_TickCount, Snapshot := Buffer(28, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library writes every byte that is read: tried with a capture in progress"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "__New(RouteFn := 0, PathFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without either"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "__New(RouteFn := 0, PathFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without either"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "this.Debts.Push(Map(\"kind\", \"file\", \"handle\", Handle))",
+			"original": "\"file\"",
+			"replacement": "\"\"",
+			"reason": "every kind but a folder search is closed as a file: tried with a file that closes and one that does not"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Token := \"\"",
+			"original": "Token := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey joins to a name without a value as to an empty text: tried with a file whose fields are known"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "BinaryKind := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the kind before it is read, and says so by its answer: tried with a program, a text and a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "After := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "After := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Observed := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Observed := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Data := Buffer(592, 0)",
+			"original": "592",
+			"replacement": "593",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Data := Buffer(592, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Name := StrGet(Data.Ptr + 44, 260, \"UTF-16\")",
+			"original": "260",
+			"replacement": "261",
+			"reason": "a name ends before the 260 letters Windows gives it: tried with real folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "global _SR_TaskCounter  := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "global SR_LEGACY_PHASE_TERMINAL := 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "the phase is only compared by its name and 4 names no other phase: tried by starting, ending and starting again a finished task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "global SR_LEGACY_START_ALREADY_ACTIVE := 2",
+			"original": "2",
+			"replacement": "3",
+			"reason": "the verdict is only compared by its name and 3 is no other verdict: tried by starting twice, during the start and after it"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "global SR_STARTUPINFO_BYTES := (A_PtrSize = 8) ? 104 : 68",
+			"original": "68",
+			"replacement": "69",
+			"reason": "only a 32-bit process reads this size: tried on the 64-bit one, whose record is 112 bytes long"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "return (Name != \"\" && RegExMatch(Name, \"^[\\w.+-]+$\")) ? Name : \"unknown\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "an empty name is refused by the pattern that follows: tried with C:\\x\\ and with two quotes"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "return (Name != \"\" && RegExMatch(Name, \"^[\\w.+-]+$\")) ? Name : \"unknown\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "an empty name is refused by the pattern that follows: tried with C:\\x\\ and with an empty path"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "static WINDOW_MS := 60000",
+			"original": "60000",
+			"replacement": "60001",
+			"reason": "only a run exactly 60,000 ms after the last line is treated otherwise, and no test can start one at that very millisecond: tried with runs in a row, slow ones and another program"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (LastLogged.Has(Program) && (Now - LastLogged[Program]) < WINDOW_MS && DurationMs < SLOW_MS) {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "only a run exactly 60,000 ms after the last line is treated otherwise, and no test can start one at that very millisecond: tried with runs in a row, slow ones and another program"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "CaptureDir := \"\"",
+			"original": "CaptureDir := \"\"",
+			"replacement": "",
+			"reason": "the next line sets it or the function returns: tried with a folder that is made and one that is refused"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "CaptureDir := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the next line sets it or the function returns: tried with a folder that is made and one that is refused"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "ShellRunner_CheckWinPsAtStart(VersionFn := 0, NoticeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without either"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "ShellRunner_CheckWinPsAtStart(VersionFn := 0, NoticeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without either"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (Version != \"\" && VerCompare(Version, SHELL_RUNNER_MIN_WIN_PS_VERSION) >= 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "VerCompare puts an empty version below the least one, so it is refused either way: tried with no version"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local task_id := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the counter always sets it on the next line: tried with six tasks of both kinds"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local nul_arg_index := _SR_HasNul(Executable) ? 0 : -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any negative number means that no value holds a NUL: tried with and without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local command_line := nul_arg_index < 0 ? _SR_BuildDirectCommandLine(Executable, Args) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a request holding a NUL is refused before its command line is read: tried with a NUL in the path and in an argument"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "IsSet(OnDone) && IsObject(OnDone) ? OnDone : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the callback token keeps an object or 0 whatever it is given: tried without a reader"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !IsObject(claim) {",
+			"original": "!IsObject(claim)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "the claim just made is the one the ended state holds, so the same one is read back: tried by ending a running task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "\"Identity\", 0,",
+			"original": "\"Identity\"",
+			"replacement": "\"\"",
+			"reason": "the state sets its own identity right after: tried with a new task, started and ended"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "\"Identity\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the state sets its own identity right after: tried with a new task, started and ended"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !(State is Map) || ObjPtr(State) != State.Get(\"Identity\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither 0 nor 1 is the address of a Map: tried with a Map without identity and with a copy"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "&& current.Get(\"Identity\", 0) = State[\"Identity\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither 0 nor 1 is the address of a Map: tried with a Map of identity 1 in the place of the task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "\"CaptureDir\", State.Get(\"CaptureDir\", \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "every state is made with this key: tried with a new task and with one that has a folder"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "\"CapturePending\", State[\"TmpFile\"] != \"\" || State.Get(\"CaptureDir\", \"\") != \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "every state is made with this key: tried with a file alone, a folder alone and neither"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if phase = SR_LEGACY_PHASE_READY",
+			"original": "phase = SR_LEGACY_PHASE_READY",
+			"replacement": "(false)",
+			"reason": "a ready task meets the last test, any phase but running, which answers the same 0: tried by ending a task before its start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if token[\"Detached\"]",
+			"original": "token[\"Detached\"]",
+			"replacement": "(false)",
+			"reason": "letting go of a token already let go writes the same two values again: tried by letting go of a task twice"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyTerminateClaim(Claim, UseDirectFallback, TreeKillFn := 0, DirectKillFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts there, 0 and 1 are both none: tried by ending a task without them"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyTerminateClaim(Claim, UseDirectFallback, TreeKillFn := 0, DirectKillFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts there, 0 and 1 are both none: tried by ending a task without them"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the call below empties it first: tried with a child that runs, one that is gone and one that cannot be seen"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyFinishCompletion(Claim, ExitCode, ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts there, 0 and 1 are both none: tried with a finished task whose text is read"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local callback := 0, result := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "both are set before they are read, or the function returns: tried with a result given, waiting and dropped"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local callback := 0, result := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "both are set before they are read, or the function returns: tried with a result given, waiting and dropped"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"original": "(Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "the private logger asks the same question and writes the same line: tried with a reader that breaks for a direct, a job and a private task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "the private logger asks the same question and writes the same line: tried with a reader that breaks for a direct, a job and a private task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "the private logger asks the same question and writes the same line: tried with a reader that breaks for a direct, a job and a private task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeLogError(Claim, \"Task {1} on_done callback threw: {2}\", Claim[\"TaskId\"], Err.Message)",
+			"original": "\"Task {1} on_done callback threw: {2}\"",
+			"replacement": "\"\"",
+			"reason": "only a private task comes here, and its line is replaced by one that says nothing of it: tried with a private reader that breaks"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local snapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the next line sets it: tried with a waiting result and with none"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyCleanupCaptureDirectory(Claim, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts there, 0 and 1 are both none: tried with a folder removed and one refused"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local refusal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the next line sets it or the function returns: tried with a folder removed and one refused"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyCreateDirect(Executable, CommandLine, CapturePath, State, ResumeFn := 0, ThreadCloseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts there, 0 and 1 are both none: tried with a child that is created without them"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyCreateDirect(Executable, CommandLine, CapturePath, State, ResumeFn := 0, ThreadCloseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts there, 0 and 1 are both none: tried with a child that is created without them"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "PathBuffer := Buffer(BufferChars * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the path and its end mark, and nothing is read past them: tried with a program found on the path"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "Captured := Buffer(Environment.Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the copy that follows writes every byte: tried with a block changed after it was copied"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "Separator := InStr(Entry, \"=\", true, 2)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "an equals sign has no case: tried with the variables of the machine"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "StrPut(Entry, Result.Ptr + Offset, StrLen(Entry) + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the length is only the most that may be written, and the text ends at its own mark: tried with blocks of one, two and three variables"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "MaxOutputBytes := 0, CaptureOutput := true, PrivateDiagnostics := false, NativeLaunch := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a Map counts, 0 and 1 are both none: tried with a task without private variables"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local task_id := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the counter always sets it on the next line: tried with six tasks of both kinds"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "Capture.Close()",
+			"original": "Capture.Close()",
+			"replacement": "",
+			"reason": "the file is closed as the function gives back its only reference: tried by deleting it right after a reading"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local native := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the launch sets it or the start ends before it is read: tried with a launch that succeeds and one that fails"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local failure_carrier := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts there, 0 and 1 are both none: tried with a launch that cannot be prepared"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local failed_claim := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "both branches below set it: tried with a launch that fails before and after its handles are handed over"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "try State[\"Starting\"] := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the claim made two lines below ends the start itself: tried with a launch that fails"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local before_adopt_error := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is read only after a failure, which sets it: tried with an owner that breaks and one that does not"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"FinalizationPending\"] := true",
+			"original": "State[\"FinalizationPending\"] := true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the claim made below, before any other thread can run, sets it again: tried with an owner that breaks at the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"FinalizationPending\"] := true",
+			"original": "\"FinalizationPending\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the claim made below, before any other thread can run, sets it again: tried with an owner that breaks at the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"FinalizationPending\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the claim made below, before any other thread can run, sets it again: tried with an owner that breaks at the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"PendingTerminationCallback\"] := 0",
+			"original": "State[\"PendingTerminationCallback\"] := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "no callback waits before an end is asked, and only an object counts: tried with an owner that breaks, with and without asking for the end first"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"PendingTerminationCallback\"] := 0",
+			"original": "\"PendingTerminationCallback\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "no callback waits before an end is asked, and only an object counts: tried with an owner that breaks, with and without asking for the end first"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"PendingTerminationCallback\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "no callback waits before an end is asked, and only an object counts: tried with an owner that breaks, with and without asking for the end first"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"OnDone\"] := 0",
+			"original": "State[\"OnDone\"] := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the claim made below asks for no result and drops the reader itself: tried with an owner that breaks, whose reader is not called"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"OnDone\"] := 0",
+			"original": "\"OnDone\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the claim made below asks for no result and drops the reader itself: tried with an owner that breaks, whose reader is not called"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"OnDone\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the claim made below asks for no result and drops the reader itself: tried with an owner that breaks, whose reader is not called"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local canceled_claim := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts there, 0 and 1 are both none: tried with a start that is ended by its owner and one that is not"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local resume_claim := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts there, 0 and 1 are both none: tried with a child that can run and one that cannot"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"Starting\"] := false",
+			"original": "State[\"Starting\"] := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "whoever claimed the task has already ended its start: tried with a task claimed while its child is created"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"Starting\"] := false",
+			"original": "\"Starting\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "whoever claimed the task has already ended its start: tried with a task claimed while its child is created"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "canceled_claim := _SR_TreeClaimTaskLocked(State, false, false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "an end asked during the start has already taken the reader away from the task: tried by asking for an end, ending and breaking at the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if thread_handle {",
+			"original": "thread_handle",
+			"replacement": "(true)",
+			"reason": "a child without a thread is refused when it is told to run, just above: tried with a launch that gives none"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local claim := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts there, 0 and 1 are both none: tried by ending a task twice and during its start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local already_quiesced := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "it is set before it is read, every other way returns earlier: tried by ending a task running, starting and over"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local finalization_pending := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "it is set before it is read, every other way returns earlier: tried by ending a task running, starting and over"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local carrier := State.Get(\"CreationFailureCarrier\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts there, 0 and 1 are both none: tried by ending a task whose launch is over"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "&& !State[\"Detached\"] && IsObject(State[\"OnDone\"])",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "letting go of a task also empties its reader, so no object is left to keep: tried by letting go, then asking for the end, during the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "&& !State[\"Detached\"] && IsObject(State[\"OnDone\"])",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "letting go of a task also empties its reader, so no object is left to keep: tried by letting go, then asking for the end, during the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !FireDone",
+			"original": "!FireDone",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "the call that lets go of the task, above, has already emptied it: tried by asking for an end, then ending, during the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"PendingTerminationCallback\"] := 0",
+			"original": "State[\"PendingTerminationCallback\"] := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the call that lets go of the task, above, has already emptied it, and only an object counts: tried by asking for an end, then ending, during the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"PendingTerminationCallback\"] := 0",
+			"original": "\"PendingTerminationCallback\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "the call that lets go of the task, above, has already emptied it, and only an object counts: tried by asking for an end, then ending, during the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "State[\"PendingTerminationCallback\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the call that lets go of the task, above, has already emptied it, and only an object counts: tried by asking for an end, then ending, during the start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "starting_pending := true",
+			"original": "starting_pending := true",
+			"replacement": "",
+			"reason": "without a claim the end of the function answers the same false and says nothing: tried by ending a task during its start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "starting_pending := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "without a claim the end of the function answers the same false and says nothing: tried by ending a task during its start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !IsObject(claim) && State[\"FinalizationPending\"]",
+			"original": "!IsObject(claim) && State[\"FinalizationPending\"]",
+			"replacement": "(true)",
+			"reason": "the claim just made is the one the state holds, and a finished one has nothing left to close: tried by ending a task running, refused and over"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !IsObject(claim) && State[\"FinalizationPending\"]",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "the claim just made is the one the state holds, and a finished one has nothing left to close: tried by ending a task running, refused and over"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !IsObject(claim) {",
+			"original": "!IsObject(claim)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "both values are read only when there is no claim: tried by ending a task running and over"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if starting_pending",
+			"original": "starting_pending",
+			"replacement": "(false)",
+			"reason": "without a claim the end of the function answers the same false and says nothing: tried by ending a task during its start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local terminal_claim := State.Get(\"TerminalClaim\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts there, 0 and 1 are both none: tried by letting go of a task before and during its end"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if _SR_TreeOwnedTasks.Has(task_id)",
+			"original": "_SR_TreeOwnedTasks.Has(task_id)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the registry holds the same task, whose reader the lines above already cleared: tried by letting go of a running task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeOwnedTasks[task_id][\"OnDone\"] := 0",
+			"original": "_SR_TreeOwnedTasks[task_id][\"OnDone\"] := 0",
+			"replacement": "",
+			"reason": "the registry holds the same task, whose reader the lines above already cleared: tried by letting go of a running task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeOwnedTasks[task_id][\"OnDone\"] := 0",
+			"original": "\"OnDone\"",
+			"replacement": "\"\"",
+			"reason": "the registry holds the same task, whose reader the lines above already cleared: tried by letting go of a running task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeOwnedTasks[task_id][\"OnDone\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the registry holds the same task, whose reader the lines above already cleared: tried by letting go of a running task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local input_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local extended_bytes := (A_PtrSize = 8) ? 144 : 112",
+			"original": "112",
+			"replacement": "113",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local security := Buffer((A_PtrSize = 8) ? 24 : 12, 0)",
+			"original": "12",
+			"replacement": "13",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "NumPut(\"Int\", true, security, (A_PtrSize = 8) ? 16 : 8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local process_info := Buffer(2 * A_PtrSize + 8, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a real child"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local process_info := Buffer(2 * A_PtrSize + 8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a real child"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local process_info := Buffer(2 * A_PtrSize + 8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a real child"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local command_buffer := Buffer(StrPut(CommandLine, \"UTF-16\") * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "a longer room holds the same command line: tried with a real child"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local command_buffer := Buffer(StrPut(CommandLine, \"UTF-16\") * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the command line and its end fill the room that is read: tried with a real child"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local handle_list := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "NumPut(\"Ptr\", input_handle, startup_info, (A_PtrSize = 8) ? 80 : 56)",
+			"original": "56",
+			"replacement": "57",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "NumPut(\"Ptr\", output_handle, startup_info, (A_PtrSize = 8) ? 88 : 60)",
+			"original": "60",
+			"replacement": "61",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "NumPut(\"Ptr\", output_handle, startup_info, (A_PtrSize = 8) ? 96 : 64)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "input_handle := 0",
+			"original": "input_handle := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "nothing reads it once the streams are closed: tried with an accepted and a refused launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "input_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "nothing reads it once the streams are closed: tried with an accepted and a refused launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "output_handle := 0",
+			"original": "output_handle := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "nothing reads it once the streams are closed: tried with an accepted and a refused launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "output_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "nothing reads it once the streams are closed: tried with an accepted and a refused launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "process_handle := 0",
+			"original": "process_handle := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the handles belong to the answer by then, and nothing reads this copy again: tried with an accepted launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "process_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the handles belong to the answer by then, and nothing reads this copy again: tried with an accepted launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "thread_handle := 0",
+			"original": "thread_handle := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the handles belong to the answer by then, and nothing reads this copy again: tried with an accepted launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "thread_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the handles belong to the answer by then, and nothing reads this copy again: tried with an accepted launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "job_handle := 0",
+			"original": "job_handle := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the handles belong to the answer by then, and nothing reads this copy again: tried with an accepted launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "job_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the handles belong to the answer by then, and nothing reads this copy again: tried with an accepted launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "process_handle := 0",
+			"original": "process_handle := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "process_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "thread_handle := 0",
+			"original": "thread_handle := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "thread_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "job_handle := 0",
+			"original": "job_handle := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "job_handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "pid := 0",
+			"original": "pid := 0",
+			"replacement": "",
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the receipt holds the child by then, and nothing reads this copy again: tried with a launch refused after its creation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local attribute_list := Buffer(list_bytes, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows and the handles fill the room that is read: tried with a list of two handles"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local handle_values := Buffer(Handles.Length * A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows and the handles fill the room that is read: tried with a list of two handles"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "every caller asks for an object only: tried with a task ended twice"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 16,
+			"reason": "every caller asks for an object only: tried with a task ended twice"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "? State[\"OnDone\"] : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local accounting := Buffer(SR_TREE_BASIC_ACCOUNTING_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a real child"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local active_processes := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local active_processes := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if active_processes < 0 {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "zero was answered two lines above, so nothing lies between: tried with no process left, some left and a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if active_processes < 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "zero was answered two lines above, so nothing lies between: tried with no process left, some left and a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local code := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 28,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local exit_code := TerminateTree && !Claim.Get(\"NativeExitObserved\", false) ? SR_TREE_TERMINATE_EXIT_CODE",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a child without a receipt reports no code to anyone: tried with a launch without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": ": Claim.Get(\"ExitCode\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a child without a receipt reports no code to anyone: tried with a launch without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local observed_code := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local code_diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if TerminateTree && !assigned {",
+			"original": "TerminateTree && !assigned",
+			"replacement": "(true)",
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if TerminateTree && !assigned {",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if process_diagnostic != \"\"",
+			"original": "process_diagnostic != \"\"",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if process_diagnostic != \"\"",
+			"original": "process_diagnostic != \"\"",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if process_diagnostic != \"\"",
+			"original": "!=",
+			"replacement": "=",
+			"occurrence": 2,
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if process_diagnostic != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "errors.Push(process_diagnostic)",
+			"original": "errors.Push(process_diagnostic)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "else if !process_exited",
+			"original": "!process_exited",
+			"replacement": "(true)",
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "else if !process_exited",
+			"original": "!process_exited",
+			"replacement": "(false)",
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "else if !process_exited",
+			"original": "!",
+			"replacement": "",
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "errors.Push(\"Process HANDLE was not signaled after accounting reached zero.\")",
+			"original": "errors.Push(\"Process HANDLE was not signaled after accounting reached zero.\")",
+			"replacement": "",
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "errors.Push(\"Process HANDLE was not signaled after accounting reached zero.\")",
+			"original": "\"Process HANDLE was not signaled after accounting reached zero.\"",
+			"replacement": "\"\"",
+			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local final_observed_code := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local final_exit_diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "else if _SR_TreeNativeDebts.Has(ObjPtr(Claim))",
+			"original": "_SR_TreeNativeDebts.Has(ObjPtr(Claim))",
+			"replacement": "(true)",
+			"reason": "the start of the call put it there: tried with every end of a child"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local snapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the copy replaces it in the same step: tried with and without tasks"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !_SR_TreeNativeDebts.Has(identity) || claim.Get(\"NativeBusy\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every record in the registry says whether it is busy: tried with a refused closing"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local state := claim.Get(\"OwnerState\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if diagnostic = Claim.Get(\"NativeDiagnostic\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without a failure nothing is said either way, and a failure is none of the two texts: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local claim := _SR_TreeNewTerminalClaim(State, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local claim := _SR_TreeNewTerminalClaim(State, 0, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "only a task that ends by itself reads it: tried with a refused launch"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 30,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 31,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeFinishClaim(Claim, ReadFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeFinishClaim(Claim, ReadFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeLogNativeDebt(Claim)",
+			"original": "_SR_TreeLogNativeDebt(Claim)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the end of the child has said its failures just before, and each is said once: tried with a refused closing"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"original": "(Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "a job task always says whether it is private, and the other branch writes the same line: tried with both kinds"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "a job task always says whether it is private, and the other branch writes the same line: tried with both kinds"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if (Claim is Map) && Claim.Get(\"PrivateDiagnostics\", false) == true",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "a job task always says whether it is private, and the other branch writes the same line: tried with both kinds"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeLogError(Claim, \"tree-owned task {1} output cleanup failed: {2}\",",
+			"original": "\"tree-owned task {1} output cleanup failed: {2}\"",
+			"replacement": "\"\"",
+			"reason": "a private task writes its own fixed line instead of this one: tried with one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeCleanupCapture(Claim, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local refusal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 32,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeDrainCaptureDebts(DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 33,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local snapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the copy replaces it in the same step: tried with and without tasks"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeSetPollerRunningLocked(Desired, ApplyTimer := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreeEnsurePoller(ApplyTimer := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 34,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_TreePoll(ApplyTimer := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local snapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "the copy replaces it in the same step: tried with and without tasks"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 35,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "} else if A_IsSuspended {",
+			"original": "A_IsSuspended",
+			"replacement": "(false)",
+			"reason": "the check at the start of the pass and the one at each task say the same, and a pause does not come between: tried with a paused driver"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !IsObject(snapshot)",
+			"original": "!IsObject(snapshot)",
+			"replacement": "(false)",
+			"reason": "the pass has left already without a copy: tried with and without tasks"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local claim := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if state[\"ThreadHandle\"] {",
+			"original": "state[\"ThreadHandle\"]",
+			"replacement": "(true)",
+			"reason": "closing no handle is a success that changes nothing: tried with a started task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "else if state.Get(\"ThreadCloseDiagnostic\", \"\") != thread_errors[1] {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a failure is none of the two texts: tried with a refused closing"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local wait_diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local observed_exit_code := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local exit_diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if close_errors.Length > 0 && state.Get(\"ProcessCloseDiagnostic\", \"\") != close_errors[1] {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a failure is none of the two texts: tried with a refused closing"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "claim := _SR_TreeClaimTaskLocked(state, true, false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "an end by force does not read it: tried with a child that cannot be watched"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if IsObject(claim)",
+			"original": "IsObject(claim)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "the check at the head of the step made sure that the task was free: tried with a child that cannot be watched"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local accounting_diagnostic := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "state[\"AccountingDiagnosticLogged\"] := false",
+			"original": "state[\"AccountingDiagnosticLogged\"] := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the task has left the registry in the same step: tried with a finished task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "state[\"AccountingDiagnosticLogged\"] := false",
+			"original": "\"AccountingDiagnosticLogged\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the task has left the registry in the same step: tried with a finished task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "state[\"AccountingDiagnosticLogged\"] := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "the task has left the registry in the same step: tried with a finished task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "state[\"AccountingFailureCount\"] := 0",
+			"original": "state[\"AccountingFailureCount\"] := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the task has left the registry in the same step: tried with a finished task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "state[\"AccountingFailureCount\"] := 0",
+			"original": "\"AccountingFailureCount\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the task has left the registry in the same step: tried with a finished task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "state[\"AccountingFailureCount\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the task has left the registry in the same step: tried with a finished task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "} else if active_processes < 0 {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "zero was answered two lines above, so nothing lies between: tried with no process left, some left and a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "} else if active_processes < 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "zero was answered two lines above, so nothing lies between: tried with no process left, some left and a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "claim := _SR_TreeClaimTaskLocked(state, true, false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "an end by force does not read it: tried with a child that cannot be watched"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if IsObject(claim)",
+			"original": "IsObject(claim)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "the check at the head of the step made sure that the task was free: tried with a child that cannot be watched"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if IsObject(claim) {",
+			"original": "IsObject(claim)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "each of the three calls refuses what is no record: tried with a task that still runs"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 36,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local snapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "the copy replaces it in the same step: tried with and without tasks"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 37,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if A_IsSuspended",
+			"original": "A_IsSuspended",
+			"replacement": "(false)",
+			"reason": "the check at the start of the pass and the one at each task say the same, and a pause does not come between: tried with a paused driver"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local claim := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyObserveCompletion(TaskId, State, ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 38,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local code := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is replaced before anything reads it: tried with a call that answers and one that refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyReleaseProcess(Claim, CloseFn := 0, ArmFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyReleaseProcess(Claim, CloseFn := 0, ArmFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 39,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local native := Claim.Get(\"Native\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_LegacyArmCleanupRetry(Claim, ArmFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local snapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "the copy replaces it in the same step: tried with and without tasks"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 40,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "_SR_CaptureRemove(Capture, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, or a value that can be called, counts here; 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local name_pattern := \"^\" . SR_CAPTURE_DIR_PREFIX . \"([1-9]\\d{0,9})_[1-9]\\d*$\"",
+			"original": "\"^\"",
+			"replacement": "\"\"",
+			"reason": "the search already asks for names that begin so: tried with a folder named otherwise"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local refusal := 0, diagnostic := \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a removal replaces it, and a failure is told by its text: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/system_programs.ahk",
+			"source": "static WindowsFolderPrograms := Map(\"explorer.exe\", true, \"regedit.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the presence of the name is read: tried with both programs and with another one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/system_programs.ahk",
+			"source": "static WindowsFolderPrograms := Map(\"explorer.exe\", true, \"regedit.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "only the presence of the name is read: tried with both programs and with another one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "global UIASW_URL_REQUEST_CODE := UIASW_MAX_TEXT_CHARS + 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "the driver and its worker read this same name and no other code has the value: tried by asking each question, and with the driver's own requests and messages"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "global UIASW_CARET_TEXT_REQUEST_BASE := UIASW_MAX_TEXT_CHARS + 256",
+			"original": "256",
+			"replacement": "257",
+			"reason": "the driver and its worker read this same name and no other code has the value: tried by asking each question, and with the driver's own requests and messages"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "global UIASW_CARET_HINT_BASE := UIASW_MAX_TEXT_CHARS + 16",
+			"original": "16",
+			"replacement": "17",
+			"reason": "the driver and its worker read this same name and no other code has the value: tried by asking each question, and with the driver's own requests and messages"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "global UIASW_CARET_PUSH_TAG := 0x7FFFFFFF",
+			"original": "0x7FFFFFFF",
+			"replacement": "2147483648",
+			"reason": "both sides read this same name and requests count up from 1, so neither value is ever a request: tried with the driver's own requests and pushes"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "static parent_hwnd := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read only once subscribed, and a subscription sets it first: tried by subscribing a new worker"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "static interval_ms := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read only once subscribed, and a subscription sets it first: tried by subscribing a new worker"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "static rescope := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a subscription sets it before the first read: tried by subscribing a worker that had it off"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "static last_flush_tick := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first read has a delay of its own and sets it, so its first value is never read: tried by subscribing and by reading at once"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "if (Hint != \"\" && Layer == Hint)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no source is named \"\" or \"mutated\", so the comparison beside it already refuses both: tried without a hint and with each source"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Data := Buffer((StrLen(WorkerGeneration) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the text and its end fill the whole buffer, so its first filling is never read: tried with a greeting and a text sent to a real window"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "StructSize := (A_PtrSize = 8) ? 24 : 12",
+			"original": "24",
+			"replacement": "25",
+			"occurrence": 1,
+			"reason": "the structure is read at its fields' places and never past them, so one byte more does not show: tried with a greeting and a text sent to a real window"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "StructSize := (A_PtrSize = 8) ? 24 : 12",
+			"original": "12",
+			"replacement": "13",
+			"occurrence": 1,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "NumPut(\"UPtr\", 0, CopyData, 0)",
+			"original": "NumPut(\"UPtr\", 0, CopyData, 0)",
+			"replacement": "",
+			"reason": "the block is already all zeros: tried with a greeting"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "NumPut(\"UPtr\", 0, CopyData, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the block is all zeros and the length is written after, so eight zeros one byte further change nothing: tried with a greeting"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "NumPut(\"Ptr\", Data.Ptr, CopyData, (A_PtrSize = 8) ? 16 : 8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "if (A_Args.Length < 3)",
+			"original": "(A_Args.Length < 3)",
+			"replacement": "(false)",
+			"reason": "a missing argument raises just below and ends the process with the same code 2: tried without the window, and without the generation"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Element := (RequestCode = UIASW_URL_REQUEST_CODE) ? 0 : UIA.GetFocusedElement()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the address request never reads the focused field: tried with that request"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Frame := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with a window that is gone and with one without a surface"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Rect := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with sources that all refuse"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "IsActive := 0",
+			"original": "IsActive := 0",
+			"replacement": "",
+			"reason": "the library clears it itself and nobody reads it after: tried with the caret at the start, inside and at the end of a text"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "IsActive := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library clears it itself and nobody reads it after: tried with the caret at the start, inside and at the end of a text"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "UIASW_WorkerCaretText(Element, Limit, Names := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "UIASW_WorkerRangeCaret(Range, Names := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "return CaretGeomRectFromBoxes(Caret, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the caret's own box is usable here and is taken before this one is looked at: tried with a field that gives it"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "return CaretGeomRectFromBoxes(Caret, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the caret's own box is usable here and is taken before this one is looked at: tried with a field that gives it"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Previous := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried at the start of a text and after a line feed"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "return CaretGeomRectFromBoxes(0, Previous, UIASW_WorkerRangeBox(After, false))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with a field that gives no box for its caret"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "WindowClass := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text begins with Chrome_, the only thing asked of it: tried with a window whose class is refused"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Activated[Hwnd] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the window is read: tried by asking a Chromium window twice"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "static InfoSize := A_PtrSize == 8 ? 72 : 48",
+			"original": "48",
+			"replacement": "49",
+			"occurrence": 1,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "if (A_PtrSize = 8)",
+			"original": "(A_PtrSize = 8)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "the driver is built for 64 bits, so the test is always true: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(14, Accessible, \"Int64\", NumGet(Child, 0, \"Int64\"),",
+			"original": "14",
+			"replacement": "15",
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(14, Accessible, \"Int64\", NumGet(Child, 0, \"Int64\"),",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(14, Accessible, \"Int64\", NumGet(Child, 0, \"Int64\"),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(14, Accessible, \"Int64\", NumGet(Child, 0, \"Int64\"),",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 8, \"Int64\"), \"Ptr\", State)",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 8, \"Int64\"), \"Ptr\", State)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 8, \"Int64\"), \"Ptr\", State)",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 8, \"Int64\"), \"Ptr\", State)",
+			"original": "\"Ptr\"",
+			"replacement": "\"\"",
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "if (A_PtrSize = 8)",
+			"original": "(A_PtrSize = 8)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "the driver is built for 64 bits, so the test is always true: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(22, Accessible, \"Int*\", &Left, \"Int*\", &Top, \"Int*\", &Width, \"Int*\", &Height,",
+			"original": "22",
+			"replacement": "23",
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(22, Accessible, \"Int*\", &Left, \"Int*\", &Top, \"Int*\", &Width, \"Int*\", &Height,",
+			"original": "\"Int*\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(22, Accessible, \"Int*\", &Left, \"Int*\", &Top, \"Int*\", &Width, \"Int*\", &Height,",
+			"original": "\"Int*\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(22, Accessible, \"Int*\", &Left, \"Int*\", &Top, \"Int*\", &Width, \"Int*\", &Height,",
+			"original": "\"Int*\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "ComCall(22, Accessible, \"Int*\", &Left, \"Int*\", &Top, \"Int*\", &Width, \"Int*\", &Height,",
+			"original": "\"Int*\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 0, \"Int64\"), \"Int64\", NumGet(Child, 8, \"Int64\"))",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 0, \"Int64\"), \"Int64\", NumGet(Child, 8, \"Int64\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 0, \"Int64\"), \"Int64\", NumGet(Child, 8, \"Int64\"))",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 0, \"Int64\"), \"Int64\", NumGet(Child, 8, \"Int64\"))",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 0, \"Int64\"), \"Int64\", NumGet(Child, 8, \"Int64\"))",
+			"original": "8",
+			"replacement": "9",
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "\"Int64\", NumGet(Child, 0, \"Int64\"), \"Int64\", NumGet(Child, 8, \"Int64\"))",
+			"original": "\"Int64\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Frame := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with a window that is gone and with one without a surface"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "if (Ww > 0 && Wh > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 4,
+			"reason": "a window without a height then gives a frame no caret fits in, as every caret has a height: tried with 50 by 0"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "static InfoSize := A_PtrSize == 8 ? 72 : 48",
+			"original": "48",
+			"replacement": "49",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "Data := Buffer((StrLen(Payload) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the text and its end fill the whole buffer, so its first filling is never read: tried with a greeting and a text sent to a real window"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "StructSize := (A_PtrSize = 8) ? 24 : 12",
+			"original": "24",
+			"replacement": "25",
+			"occurrence": 2,
+			"reason": "the structure is read at its fields' places and never past them, so one byte more does not show: tried with a greeting and a text sent to a real window"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "StructSize := (A_PtrSize = 8) ? 24 : 12",
+			"original": "12",
+			"replacement": "13",
+			"occurrence": 2,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/uia_worker.ahk",
+			"source": "NumPut(\"Ptr\", Data.Ptr, CopyData, (A_PtrSize = 8) ? 16 : 8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 4,
+			"reason": "only a 32-bit driver takes this branch, and the driver is built for 64 bits: tried with the shipped interpreter"
+		}
+	]
+}

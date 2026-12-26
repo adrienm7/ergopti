@@ -368,7 +368,7 @@ _TAS_FeedWired() {
 	Assert(Feed > 0 && Begin > Feed, "a feed release is authenticated before the download transaction")
 	Refused := InStr(Body, "changelog_window.install_error_feed_signature", , Feed)
 	Assert(Refused > Feed && Refused < Begin, "a refused feed release stops the install with its reason")
-	Assert(InStr(Body, "_Updater_StartStagingWorker(AssetUrl, Asset.Digest,") > Begin,
+	Assert(InStr(Body, "_Updater_StartStagingWorker(Asset.Url, Asset.Digest,") > Begin,
 		"the staging worker enforces the authenticated digest")
 }
 

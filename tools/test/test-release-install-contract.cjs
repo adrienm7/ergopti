@@ -350,9 +350,7 @@ function windowsProgressOwned(poll) {
 	const phases = ['installing', 'restarting'].map((phase) => [
 		...code.matchAll(
 			new RegExp(
-				'\\b_Updater_NotifyInstallPhase\\(\\s*"' +
-					phase +
-					'"\\s*,\\s*""\\s*,\\s*0\\s*,\\s*Observation\\.Observer\\s*,\\s*Observation\\.Epoch\\s*\\)',
+				'\\b_Updater_NotifyInstallPhase\\(\\s*"' + phase + '"\\s*,\\s*,\\s*Observation\\s*\\)',
 				'g'
 			)
 		)
@@ -391,10 +389,8 @@ function checkWindowsSequence() {
 		windowsProgressOwned(poll),
 		'Windows: the verified download and the swap must reach the Versions window'
 	);
-	const installing =
-		'_Updater_NotifyInstallPhase("installing", "", 0, Observation.Observer, Observation.Epoch)';
-	const restarting =
-		'_Updater_NotifyInstallPhase("restarting", "", 0, Observation.Observer, Observation.Epoch)';
+	const installing = '_Updater_NotifyInstallPhase("installing", , Observation)';
+	const restarting = '_Updater_NotifyInstallPhase("restarting", , Observation)';
 	const rejectsMutation = (before, after, reason) => {
 		const changed = poll.replace(before, after);
 		expect(changed !== poll && !windowsProgressOwned(changed), reason);
@@ -408,18 +404,18 @@ function checkWindowsSequence() {
 	);
 	rejectsMutation(
 		installing,
-		installing.replace('Observation.Observer', '_UpdaterInstallObserver'),
+		installing.replace(', Observation)', ')'),
 		'Windows: installing cannot borrow the current global observer'
 	);
 	rejectsMutation(
 		restarting,
-		restarting.replace('Observation.Epoch', '_UpdaterInstallObserverEpoch'),
+		restarting.replace('Observation)', '_Updater_CaptureInstallObservation())'),
 		'Windows: restarting cannot borrow the current admission epoch'
 	);
 	rejectsMutation(
 		restarting,
-		restarting.replace(', Observation.Epoch', ''),
-		'Windows: restarting must retain its observer epoch'
+		restarting.replace(', Observation)', ')'),
+		'Windows: restarting must retain its observer'
 	);
 	const reversed = poll
 		.replace(installing, '__phase_placeholder__')
