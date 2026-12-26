@@ -29,7 +29,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-macos` pushed `5994ed06`, with the lone modifier fix for macOS (`55b8b4b1`).
 - Workflow run going on after a cancel (between `on_step` and `perform`) or after a deadline (`ports.cancel` called before the token is spent): fixed in Lua (`411b385c`, `b041f9bb`, `actions-workflows-lua`, local at 00:38); `runner.ahk` with `actions-workflows-windows`.
 - `tap-hold-windows`: about 45 commits in the hook at 00:38 (branch still at dev's start), quick scores 88 to 99.6 %, three Windows bugs fixed.
-- Windows `ParseTomlFile` keeps a dotted key whole: `keys.KeyF = "ctrl"` under `[home_row]` is refused, macOS and Linux apply it. To give to the lot that owns the reader.
+- Windows `ParseTomlFile` keeps a dotted key whole: `keys.KeyF = "ctrl"` under `[home_row]` is refused, macOS and Linux apply it. Reader: `core/text/engine/toml/helpers.ahk`, to give with `core-windows-b` or `core-windows` (whichever page lists it).
 
 ## Branches
 
