@@ -163,3 +163,38 @@ _MMRL_Staged(Root) {
 }
 Test("manifest refusals: a permanently disabled root row is staged greyed with its reason",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_Staged))
+
+_MMRL_UnsuppliedMaps(Root) {
+	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title"),
+		Map("type", "group", "id", "unbuilt", "i18n", "k.amp"),
+		Map("type", "list", "id", "slot"),
+		Map("type", "command", "id", "d", "i18n", "k.a")]
+	Built := MenuRenderer_Build("m", "Cat", Map(), , , Map("c", (*) => 0, "d", (*) => 0))
+	try AssertEqual("Title|Aye|", _MMFX_Native(Built), "a group and a list without owners draw nothing")
+	finally MenuDispatcher_PruneMenu(Built)
+}
+Test("manifest refusals: a build given no group builder and no provider keeps its other rows",
+	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_UnsuppliedMaps))
+
+_MMRL_UnsuppliedProviders(Root) {
+	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title"), Map("type", "list", "id", "slot")]
+	Root["frame"] := [Map("type", "group", "id", "kids", "i18n", "k.amp")]
+	Binding := Map("manifest_key", "frame", "children_id", "kids",
+		"provider", () => [Map("label", "one", "action", (*) => 1)])
+	Built := MenuRenderer_Build("m", "Cat", Map(), , , Map("c", (*) => 0), , , , Map("slot", Binding))
+	try AssertEqual(2, TrayMenuItemCount(Built), "the declared frame is published with no provider map")
+	finally MenuDispatcher_PruneMenu(Built)
+}
+Test("manifest refusals: a declared frame needs no provider map",
+	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_UnsuppliedProviders))
+
+_MMRL_GreyingShape(Root) {
+	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title")]
+	Message := ""
+	try MenuRenderer_Build("m", "Cat", Map(), , , Map("c", (*) => 0), , , "grey")
+	catch Error as Failure
+		Message := Failure.Message
+	AssertTrue(InStr(Message, "Map") > 0, "a greying fact of another shape is refused by name: " . Message)
+}
+Test("manifest refusals: group greying that is no map is refused",
+	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_GreyingShape))
