@@ -253,17 +253,43 @@ helpers.describe("Linux sequences: how long and when a tap is alone", function()
 		restore()
 	end)
 
-	helpers.it("(mutation-sequences) a Shift pressed while paused and let go after the resume is a tap", function()
+	-- The release of a paused tap was dropped, so the adapter kept the key as
+	-- held and ignored the first tap after the resume.
+	helpers.it("(paused-modifier-tap) the first tap after a paused one counts", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
+		seen.active = false
+		tap(Sequences, seen, Codes.KEY_LEFTSHIFT, 1000)
+		seen.active = true
+		helpers.assert_eq(double(Sequences, seen, Codes.KEY_LEFTSHIFT), "select_line")
+		restore()
+	end)
+
+	helpers.it("(paused-modifier-tap) a tap begun while paused is none, even let go after the resume", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-shift-s" = "select_line"\n')
 		seen.active = false
 		seen.advance(1000)
 		Sequences.on_physical(Codes.KEY_LEFTSHIFT, 1)
 		seen.active = true
 		seen.advance(1040)
 		Sequences.on_physical(Codes.KEY_LEFTSHIFT, 0)
-		tap(Sequences, seen, Codes.KEY_LEFTSHIFT, 1100)
-		seen.advance(2000)
-		helpers.assert_eq(seen.executed, { "select_line" })
+		Sequences.on_key(key("s"))
+		seen.advance(3000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
+	helpers.it("(paused-modifier-tap) a release pair begun while paused runs nothing", function()
+		local Sequences, seen = fixture("")
+		seen.active = false
+		seen.advance(1000)
+		Sequences.on_physical(Codes.KEY_LEFTSHIFT, 1)
+		seen.active = true
+		Sequences.on_physical(Codes.KEY_LEFTCTRL, 1)
+		seen.advance(1040)
+		Sequences.on_physical(Codes.KEY_LEFTSHIFT, 0)
+		Sequences.on_physical(Codes.KEY_LEFTCTRL, 0)
+		seen.advance(3000)
+		helpers.assert_eq(seen.executed, {})
 		restore()
 	end)
 
