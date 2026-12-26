@@ -311,7 +311,10 @@ public class Clavier
 	private boolean numbers;
 	/** Whether this field takes ordinary sentences, that may be corrected. */
 	private boolean plain;
+	/** The word just written by the keys, which is remembered when it turns out to be an address. */
 	private String token = "";
+	/** Whether the bar is made again because the keys just wrote. */
+	private boolean wrote;
 
 	/** Changed by the settings when they rewrote the learned words. */
 	static final String LEARNED = "learnedAt";
@@ -601,9 +604,12 @@ public class Clavier
 	}
 
 	private void done() {
+		token = "";
 		view.used();
 		auto();
+		wrote = true;
 		tips();
+		wrote = false;
 		view.invalidate();
 	}
 
@@ -931,7 +937,9 @@ public class Clavier
 			}
 		);
 		final String w = current();
-		token = w;
+		// The keys wrote it, or the cursor went to a word that was already there: whose that one is is not known.
+		if (wrote) token = w;
+		else if (!w.equals(token)) token = "";
 		seen = around();
 		view.likely.putAll(words.next(before()));
 		final String copied = clips.fresh();

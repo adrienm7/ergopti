@@ -321,4 +321,19 @@ public class GuardTest {
 			for (Clips.Clip k : clips().all) Assert.assertNotEquals("493 021", k.text);
 		}
 	}
+
+	/** The addresses offered are those the user typed, not those the cursor went through. */
+	@Test
+	public void onlyTypedAddressesAreLearned() throws Exception {
+		field(TEXT, 0);
+		write("bob@example.org");
+		t.k.onUpdateSelection(0, 0, 15, 15, -1, -1);
+		field(TEXT, 0);
+		Assert.assertEquals("[]", Mails.known(Store.prefs(t.k)).toString());
+		write("");
+		t.k.value("eve@example.org");
+		t.k.onUpdateSelection(0, 0, 15, 15, -1, -1);
+		field(TEXT, 0);
+		Assert.assertEquals("[eve@example.org]", Mails.known(Store.prefs(t.k)).toString());
+	}
 }
