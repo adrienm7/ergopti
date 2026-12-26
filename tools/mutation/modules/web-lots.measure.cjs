@@ -19,7 +19,7 @@
  *    the source is unchanged, a survivor while its checks are unchanged too.
  *
  * USAGE:
- *   node tools/mutation/modules/web-lots.measure.cjs <lot>.web.json [...]
+ *   node web-lots.measure.cjs <lot>.web.json [...]
  *       [--file=<part of a path>] [--sample=<count per file>] [--budget=<seconds>]
  *       [--workers=<count>] [--retrace] [--report] [--tsv=<folder>]
  * ==============================================================================
@@ -126,7 +126,7 @@ function readTrace() {
 	return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(JSON.parse);
 }
 
-/** The text of a check and of the helpers it requires from tools/test. */
+/** The text of a check and of the helpers it requires from the test folder. */
 function checkText(script, seen = new Set()) {
 	const file = path.resolve(REPO_ROOT, script);
 	if (seen.has(file) || !fs.existsSync(file)) return '';
@@ -184,14 +184,21 @@ async function trace(targets, tree, sandboxes, options) {
 	return found;
 }
 
-/** The checks that can judge one file, quickest first, with what each executed. */
+/**
+ * The checks that can judge one file, quickest first: those whose coverage holds
+ * it, and those that read it and give no coverage of any target, as a page
+ * assembled from several scripts does.
+ */
 function judgesOf(file, traced) {
 	return traced
 		.filter(
 			({ green, ms, reads, scripts }) =>
 				green &&
 				ms <= CHECK_CEILING_MS &&
-				(scripts[file] || (reads.includes(file) && reads.length <= SCANNER_READS))
+				(scripts[file] ||
+					(reads.includes(file) &&
+						reads.length <= SCANNER_READS &&
+						Object.keys(scripts).length === 0))
 		)
 		.map(({ name, args, ms, scripts }) => ({ name, args, ms, ranges: scripts[file]?.ranges }))
 		.sort((left, right) => left.ms - right.ms);
