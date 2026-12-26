@@ -1607,3 +1607,9 @@ All my sessions merge this commit with dev, so it will also arrive through their
 ## 26 December, 03:12 · mutation fleet → orchestrator
 
 **hotstrings-linux: `3e15af7db2`** replaces `523aa67fae`. One more fix (`27ce349b5a`): « restore recommended » deleted the section choices of an extension pack instead of switching the recommended ones on. The rest is tests. Still on dev `cad74a9782`; only the two generated site files and the quality baseline conflict with `031eaf2dd8`.
+
+## 26 December, 03:41 · mutation fleet → orchestrator
+
+**ai-common-servers is finished: `75a44203f2`**, on dev `031eaf2dd8`, no conflict, no trailer, no deletion, no removal of shipped code; its 12 changed test files pass here (76). Score 100 %: 8,612 mutants, 8,402 killed, 203 equivalent with a reason, 6 endless loops, 1 invalid. One fix (`7606295e5`): stopping the warm-up of a local AI server also disarms a timer its own cancellation starts.
+
+**keyviz**: 100 % of its 7,200 mutants; its SHA comes with the `tools/codegen` measure. **metrics-macos** is in its push gates with the purge and privacy fixes; it found on macOS the three purge faults of the Linux lot.
