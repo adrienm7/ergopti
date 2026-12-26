@@ -2322,8 +2322,20 @@ public final class Reglages
 		return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type);
 	}
 
+	/** Opens a file of another application, which may answer nothing or refuse. */
+	private InputStream open(Uri u) throws IOException {
+		InputStream in;
+		try {
+			in = getContentResolver().openInputStream(u);
+		} catch (SecurityException e) {
+			throw new IOException("accès refusé", e);
+		}
+		if (in == null) throw new IOException("fichier inaccessible");
+		return in;
+	}
+
 	private byte[] read(Uri u) throws IOException {
-		InputStream in = getContentResolver().openInputStream(u);
+		InputStream in = open(u);
 		ByteArrayOutputStream o = new ByteArrayOutputStream();
 		byte[] b = new byte[65536];
 		int n;
@@ -2342,7 +2354,7 @@ public final class Reglages
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
-		InputStream in = getContentResolver().openInputStream(u);
+		InputStream in = open(u);
 		OutputStream out = new FileOutputStream(part);
 		byte[] b = new byte[65536];
 		int n;
@@ -2378,6 +2390,7 @@ public final class Reglages
 				ui.say("Réglages importés");
 			} else if (q == SAVE) {
 				OutputStream o = getContentResolver().openOutputStream(d.getData());
+				if (o == null) throw new IOException("fichier inaccessible");
 				try {
 					o.write(Backup.write(this).getBytes("UTF-8"));
 				} finally {
