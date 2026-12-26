@@ -7,6 +7,10 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.core.ui.editors.test_action_picker_answers",
+	"tests.unit.core.ui.editors.test_action_picker_declared_title",
+	"tests.unit.core.ui.editors.test_action_picker_payload",
+	"tests.unit.core.ui.editors.test_action_picker_sessions",
 	"tests.unit.core.ui.editors.test_action_value_prompts",
 	"tests.unit.core.ui.editors.test_sequences_editor_refusals",
 	"tests.unit.keyboard.test_busy_pair_engine",
