@@ -2,6 +2,53 @@
 
 Small dialogs: action picker, news, health check, sequences, first run, updates. Branch `mutation/web-dialogs`. Tests: JavaScript. Rules: [README.md](README.md).
 
+## Progress (2026-12-27, Paris time)
+
+Branch `mutation/web-dialogs-tests`. Tests written for every file of the lot, in
+`tools/test/test-mutation-*.cjs`, run by `npm run test:web-dialogs-pages`.
+
+Scores as measured while each file was written. The survivors left were judged
+unobservable by reading the code; none is recorded as an equivalent.
+
+| File                                         |  Score | Left |
+| -------------------------------------------- | -----: | ---: |
+| `action_picker/script.js`                    | 94.9 % |   91 |
+| `changelog/script.js`                        | 97.6 % |   36 |
+| `onboarding/script.js`                       | 98.6 % |   16 |
+| `onboarding/import_step_view.js`             |  100 % |    0 |
+| `onboarding/practice_step_view.js`           |  100 % |    0 |
+| `release_notes/script.js`                    |  100 % |    0 |
+| `release_notes/pane.js`                      |  100 % |    0 |
+| `healthcheck/script.js`                      | 97.9 % |   12 |
+| `update_check/script.js`                     | 97.6 % |    9 |
+| `field_report/script.js`                     | 97.8 % |    7 |
+| `keep_awake_library/script.js`               | 99.3 % |    3 |
+| `emulation_picker/script.js`                 | 96.9 % |   10 |
+| `numeric_prompt/script.js`                   | 97.8 % |    2 |
+| `token_prompt/script.js`                     |  100 % |    0 |
+| `shortcut_sequences_editor/script.js`        | 99.4 % |    3 |
+| `shortcut_sequences_editor/words.js`         |  100 % |    0 |
+| `shortcut_sequences_editor/step_controls.js` | 98.4 % |    1 |
+| `shortcut_sequences.js`                      | 98.9 % |    5 |
+| `shortcut_sequences_engine.js`               | 96.9 % |   10 |
+| `shortcut_sequences_recorder.js`             | 96.4 % |   10 |
+
+Bugs fixed: the sequence editor's open « Options » panel moved to another
+shortcut after a removal; a configuration folder picked after the wizard left its
+step was kept with the previous folder's values.
+
+Left: measure every file again in one pass after the onboarding fix.
+
+To resume, take the measuring scripts without committing them:
+
+```sh
+for f in web-lots.measure.cjs web-lots.trace.cjs web-dialogs.web.json; do
+  git show origin/mutation/measure-web:tools/mutation/modules/$f > tools/mutation/modules/$f
+done
+node tools/mutation/modules/web-lots.measure.cjs web-dialogs.web.json
+node tools/mutation/modules/web-lots.measure.cjs web-dialogs.web.json --report --tsv=.mutation-cache
+```
+
 ## Work to do
 
 Measured on 2026-12-26 at 17:59 (Paris time): 5,755 mutants of the 8,567 judged in the files a check loads, 3,369 killed (**59 %**), 2,098 survived, 288 that no check executes. Files judged almost in full: 14 of 20; in the others the score is that of a sample spread over the file. Files no check loads: 0. Survivors: [web-dialogs.survivors.tsv](web-dialogs.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
