@@ -2185,7 +2185,7 @@
 				"caption": "Après « jesuis », la touche Espace écrit « je suis »."
 			},
 			"themes": {
-				"alt": "La page des thèmes de l’application, au-dessus du clavier : douze thèmes, chacun avec un aperçu de ses touches.",
+				"alt": "La page des thèmes de l’application : douze thèmes, chacun avec un aperçu de ses touches, puis les couleurs d’accent et le bouton rond qui montre le clavier.",
 				"caption": "Les thèmes"
 			},
 			"list": {
@@ -2220,6 +2220,10 @@
 				"undo": {
 					"title": "Une touche pour annuler",
 					"text": "Un appui sur Retour arrière, juste après, rend ce qui était tapé."
+				},
+				"qu": {
+					"title": "« qu » en une touche",
+					"text": "Un q seul écrit « qu » devant une voyelle, dans toutes les dispositions : « qe » devient « que ». C’est actif dès le départ, et cela peut être coupé."
 				}
 			},
 			"link": "Tout sur les hotstrings"
@@ -2269,7 +2273,7 @@
 		"adjust": {
 			"kicker": "Réglages",
 			"title": "Tout se règle.",
-			"lead": "La page des réglages montre le clavier : chaque changement se voit aussitôt.",
+			"lead": "Un bouton rond, sur chaque page des réglages, montre le clavier pour voir ce que chaque changement donne.",
 			"items": {
 				"shapes": {
 					"title": "Huit formes",

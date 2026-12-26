@@ -2185,7 +2185,7 @@
 				"caption": "“jesuis” is typed: Space writes “je suis”."
 			},
 			"themes": {
-				"alt": "The page of themes in the app, above the keyboard: twelve themes, each with a sample of its keys.",
+				"alt": "The page of themes in the app: twelve themes, each with a sample of its keys, then the accent colors and the round button that shows the keyboard.",
 				"caption": "The themes"
 			},
 			"list": {
@@ -2220,6 +2220,10 @@
 				"undo": {
 					"title": "One key to undo",
 					"text": "Backspace, right after, gives back what you typed."
+				},
+				"qu": {
+					"title": "“qu” from one key",
+					"text": "A q alone writes “qu” before a vowel, on every layout: “qe” becomes “que”. It is on from the start, and you can turn it off."
 				}
 			},
 			"link": "All about hotstrings"
@@ -2269,7 +2273,7 @@
 		"adjust": {
 			"kicker": "Settings",
 			"title": "Everything can be adjusted.",
-			"lead": "The settings page shows your keyboard, so you see each change at once.",
+			"lead": "A round button on every settings page shows your keyboard, so you see what each change does.",
 			"items": {
 				"shapes": {
 					"title": "Eight shapes",

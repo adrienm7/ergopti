@@ -15,7 +15,7 @@
 	const { t, list, link } = pageTranslator();
 	const { count } = $derived(data);
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
-	const HOTSTRINGS = ['ready', 'own', 'undo'];
+	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo'];
 	const HANDS = ['center', 'joined', 'apart'];
 	const WORDS = ['accents', 'glued', 'back', 'left'];
 	const ADJUST = ['shapes', 'keys', 'touch', 'gestures', 'colors', 'bluetooth'];
@@ -57,7 +57,7 @@
 	title={t('phone.hotstrings.title')}
 	lead={t('phone.hotstrings.lead')}
 >
-	<Ideas path="phone.hotstrings.items" ids={HOTSTRINGS} />
+	<Ideas path="phone.hotstrings.items" ids={HOTSTRINGS} pairs />
 	<p class="next-page">
 		<a class="more" {...link(ROUTES.expansion)}>{t('phone.hotstrings.link')}</a>
 	</p>
