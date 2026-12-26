@@ -560,6 +560,13 @@
 			"original": "\"modifier\"",
 			"replacement": "\"\"",
 			"reason": "The kind a hold is spelled as has no reader: the slot takes the first value only."
+		},
+		{
+			"file": "packages/features/tap-hold/src/linux/engine/scope.lua",
+			"source": "local document = Codec.decode(bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text that holds no key decodes to the same empty table as no text."
 		}
 	]
 }

@@ -208,6 +208,20 @@ helpers.describe("tap-hold scope owner: what it is built from (scope-owner)", fu
 		helpers.assert_eq(w.document, {})
 	end)
 
+	case("refuses a tap-hold file outside a folder, and a configuration that decodes to nothing", function(w)
+		local options = {}
+		for key, value in pairs(OPTIONS) do options[key] = value end
+		options.tap_hold_path = "tap_hold.toml"
+		local owner = w.Scope.new(options)
+		local ok, err = pcall(owner.apply, "recommended")
+		helpers.assert_true(not ok and tostring(err):find("tap-hold scope needs tap_hold.toml inside a configuration folder",
+			1, true) ~= nil, tostring(err))
+		w.config = "[[["
+		ok, err = pcall(w.spec.owned_paths)
+		helpers.assert_true(not ok and tostring(err):find("tap-hold scope configuration is malformed", 1, true) ~= nil,
+			tostring(err))
+	end)
+
 	case("refuses a configuration it cannot read", function(w)
 		w.config_status = "error"
 		w.Scope.new(OPTIONS)
@@ -299,6 +313,7 @@ helpers.describe("tap-hold scope owner: the imported layer (scope-owner)", funct
 		helpers.assert_eq(said(w), "acquire import apply:recommended undo release")
 		helpers.assert_eq(w.undone.path, "d/layers.toml")
 		helpers.assert_eq(owner.pending(), false)
+		for _, line in ipairs(w.logs) do helpers.assert_true(line:find("error", 1, true) ~= 1, line) end
 		w.calls = {}
 		owner.apply("clear")
 		helpers.assert_eq(said(w), "acquire apply:clear release", "a clear has no layer to remove")
@@ -326,6 +341,22 @@ helpers.describe("tap-hold scope owner: the imported layer (scope-owner)", funct
 			helpers.assert_eq(said(w), "undo release forget")
 		end)
 	end
+
+	case("forgets the layer of an earlier restore when a later clear refuses", function(w)
+		local owner = w.Scope.new(OPTIONS)
+		owner.apply("recommended")
+		w.apply_answer, w.calls = false, {}
+		owner.apply("clear")
+		helpers.assert_eq(said(w), "acquire apply:clear release")
+	end)
+
+	case("is pending while the transaction is, and retries nothing it cannot hold", function(w)
+		local owner = w.Scope.new(OPTIONS)
+		w.pending, w.held_by, w.retry_answer = true, "someone", true
+		helpers.assert_eq(owner.pending(), true)
+		helpers.assert_eq(owner.retry_restore(), false)
+		helpers.assert_eq(said(w), "acquire")
+	end)
 
 	case("waits for the transaction's own restore before touching the layer", function(w)
 		w.apply_answer = false
@@ -428,7 +459,6 @@ helpers.describe("tap-hold scope: the menu's door (scope-owner)", function()
 	end)
 
 	case("backs each request up under its own name", function(w)
-		w.Scope._reset_for_test()
 		local stamps = {}
 		for _ = 1, 2 do
 			w.Scope.apply("clear")
