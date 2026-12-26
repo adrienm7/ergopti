@@ -8,13 +8,4 @@
 --- The macOS suite runs the same cases.
 --- ==============================================================================
 
-local helpers = require("tests.helpers")
-local Json = require("core.text.engine.json")
-local aes = require("tests.support.metrics.native_aes")
-local random = require("core.crypto.engine.random_source").bytes
-
-require("tests.lua.metrics.transfer.transfer_ports_contract").register(helpers, { json = Json })
-require("tests.lua.metrics.transfer.backup_ports_contract").register(helpers, { json = Json })
-require("tests.lua.metrics.transfer.transfer_service_contract").register(helpers, { json = Json })
-require("tests.lua.metrics.transfer.vault_refusals_contract").register(helpers)
-require("tests.lua.metrics.transfer.vault_transfer_contract").register(helpers, { aes = aes, random = random })
+require("tests.lua.metrics.transfer.transfer_rules").register(require("tests.helpers"), require("tests.support.metrics.native_aes"))

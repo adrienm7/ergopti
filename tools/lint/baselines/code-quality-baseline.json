@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4080,
-		"total": 17594,
+		"files": 4078,
+		"total": 17585,
 		"complex_function": 3020,
-		"dead_export": 455,
+		"dead_export": 448,
 		"long_function": 4876,
-		"duplicate_block": 3300,
+		"duplicate_block": 3298,
 		"long_file": 5635,
 		"import_cycle": 308
 	},
@@ -11536,17 +11536,10 @@
 		"packages/services/metrics/src/common/capture/physical_subscription_lifetime.lua": {
 			"long_function": 1
 		},
-		"packages/services/metrics/src/common/finger_map.lua": {
-			"dead_export": 1
-		},
-		"packages/services/metrics/src/common/local_time.lua": {
-			"dead_export": 1
-		},
 		"packages/services/metrics/src/common/media/identity.lua": {
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/perf/hotpath_segments.lua": {
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/perf/phase_stats_core.lua": {
@@ -11575,7 +11568,6 @@
 		},
 		"packages/services/metrics/src/common/system/window_topology.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/utils.lua": {
@@ -11597,7 +11589,6 @@
 		},
 		"packages/services/metrics/src/common/wpm_widget_model.lua": {
 			"complex_function": 3,
-			"dead_export": 2,
 			"long_file": 4
 		},
 		"packages/services/metrics/src/linux/adapters/wpm_surface.lua": {
@@ -14782,7 +14773,7 @@
 			"long_function": 9
 		},
 		"tools/test/test-metrics-freshness-banner.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-metrics-heatmap-translation.cjs": {
 			"long_file": 1,
@@ -14792,7 +14783,7 @@
 			"complex_function": 1
 		},
 		"tools/test/test-metrics-rebuild-banner.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-metrics-view-states.cjs": {
 			"duplicate_block": 1
