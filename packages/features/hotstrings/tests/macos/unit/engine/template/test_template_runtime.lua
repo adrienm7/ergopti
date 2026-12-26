@@ -187,3 +187,17 @@ helpers.describe("macOS template runtime: ownership and guard, part 2 (template-
 		R.random = previous
 	end)
 end)
+
+helpers.describe("macOS template runtime: the key names (template-runtime-keys)", function()
+	helpers.it("reads the key vocabulary once for every admission (template-runtime-keys)", function()
+		with_build(function(_, stubs)
+			local utils = stubs["hotstrings.engine.expander.utils"]
+			local reads, vocabulary = 0, utils.send_vocabulary
+			utils.send_vocabulary = function() reads = reads + 1; return vocabulary() end
+			local R = runtime()
+			helpers.assert_eq(R.admit({ nodes = {} }), true)
+			helpers.assert_eq(R.admit({ nodes = {} }), true)
+			helpers.assert_eq(reads, 1)
+		end)
+	end)
+end)

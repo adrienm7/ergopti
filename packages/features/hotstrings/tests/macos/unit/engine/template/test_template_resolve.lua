@@ -278,3 +278,110 @@ helpers.describe("macOS template resolution from a timer turn, part 2 (template-
 		helpers.assert_eq(#logged(f, "warn"), 0)
 	end)
 end)
+
+
+helpers.describe("macOS template resolution: what is left of the deadline (template-deadline-left)", function()
+	helpers.it("cancels no timer for a template that armed none (template-deadline-left)", function()
+		local f = world()
+		local cancels = 0
+		f.timer.cancel = function() cancels = cancels + 1 end
+		local _, cancel = resolve(f, "{user}")
+		cancel()
+		helpers.assert_eq(cancels, 0)
+	end)
+
+	helpers.it("answers once when a timer it could not commit fires anyway (template-deadline-left)", function()
+		local f = world()
+		local late
+		f.timer.after = function(_, fn) late = fn return {}, false end
+		local answers = resolve(f, "{selection}")
+		late()
+		helpers.assert_eq(#answers, 1)
+		helpers.assert_eq(answers[1].reason, "cancelled")
+	end)
+end)
+
+helpers.describe("macOS template resolution: a provider answering late or twice (template-late-answers)", function()
+	helpers.it("renders once when stopping a process makes it answer at the deadline (template-late-answers)", function()
+		local f = world({ desktop = { run_osascript = function(_, done)
+			return function() done(false, "", "") end
+		end } })
+		local answers = resolve(f, "{url}")
+		f.timer.run_all()
+		helpers.assert_eq(#answers, 1)
+		helpers.assert_eq(answers[1].ok, false)
+	end)
+
+	helpers.it("answers nothing when a canceled process answers as it is stopped (template-late-answers)", function()
+		local f = world({ desktop = { run_osascript = function(_, done)
+			return function() done(true, "http://a.b/", "") end
+		end } })
+		local answers, cancel = resolve(f, "{url}")
+		f.timer.run_all(1)
+		cancel()
+		helpers.assert_eq(#answers, 0)
+		helpers.assert_eq(#f.notices, 0)
+	end)
+
+	helpers.it("keeps the first answer while the next value is still read (template-late-answers)", function()
+		local held, desktop = held_selection()
+		local asked, answer_url = 0, nil
+		desktop.run_osascript = function(_, done) asked, answer_url = asked + 1, done end
+		local f = world({ desktop = desktop })
+		local answers = resolve(f, "{selection} {url}")
+		f.timer.run_all(1)
+		held.done("one")
+		held.done("two")
+		helpers.assert_eq(asked, 1, "the next provider is asked once")
+		answer_url(true, "http://a.b/", "")
+		helpers.assert_eq(text_of(answers[1]), "one http://a.b/")
+	end)
+
+	helpers.it("never stops a process that answered after a timer turn (template-late-answers)", function()
+		local stopped, answer_url = 0, nil
+		local f = world({ desktop = { run_osascript = function(_, done)
+			answer_url = done
+			return function() stopped = stopped + 1 end
+		end } })
+		local answers, cancel = resolve(f, "{url}{user}")
+		f.timer.run_all(1)
+		answer_url(true, "http://a.b/", "")
+		helpers.assert_eq(#answers, 1)
+		cancel()
+		helpers.assert_eq(stopped, 0)
+	end)
+
+	helpers.it("warns of no deadline after a cancel that could not disarm it (template-late-answers)", function()
+		local f = world({ desktop = { run_osascript = function() return function() end end } })
+		f.timer.cancel = function() error("gone") end
+		local _, cancel = resolve(f, "{url}")
+		f.timer.run_all(1)
+		cancel()
+		f.timer.run_all()
+		helpers.assert_eq(f.timer.delays[2], 1.5, "the deadline still fired")
+		helpers.assert_eq(#logged(f, "warn"), 0)
+	end)
+end)
+
+helpers.describe("macOS template resolution: a provider that must answer at once (template-immediate)", function()
+	helpers.it("fails loudly when a value expected at once does not arrive (template-immediate)", function()
+		local f = world()
+		local executor = f.Executor.new({
+			engine = f.engine,
+			providers = { is_deferred = function() return false end, fetch = function() end },
+			secure_field = function() return false end,
+			translate = function(key) return key end,
+			notice = function() end,
+		})
+		local ok, err = pcall(executor.resolve, f.compile("{user}"), function() error("nothing to answer") end)
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(tostring(err):find("an immediate template provider did not answer at once", 1, true) ~= nil,
+			tostring(err))
+	end)
+
+	helpers.it("logs a refusal under the executor's own name (template-immediate)", function()
+		local f = world()
+		f.executor.refuse("empty_category", "x")
+		helpers.assert_eq(f.lines[#f.lines].tag, "hotstrings.template.executor")
+	end)
+end)

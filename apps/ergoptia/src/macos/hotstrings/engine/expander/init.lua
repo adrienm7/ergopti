@@ -1539,7 +1539,6 @@ local _tc_chars        = ""
 local _tc_char_len     = 1
 local _tc_dt           = 0
 local _tc_complex_mult = 1
-local _tc_is_ignored   = false
 -- An unread field admitted plain hotstrings only (km_utils.window_mode_admits):
 -- the dictionary layer needs a field verdict, like the AI.
 local _tc_window_mode  = false
@@ -1578,7 +1577,6 @@ end
 local function run_trigger_checks()
 	local chars        = _tc_chars
 	local char_len     = _tc_char_len
-	local is_ignored   = _tc_is_ignored
 	local complex_mult = _tc_complex_mult
 
 	-- Pressing ★ is an explicit validation of whatever the tooltip is displaying,
@@ -1634,20 +1632,20 @@ local function run_trigger_checks()
 	-- which try_expand and the corpus replays reach too. An expired winner fires
 	-- nothing else, but the repeat fallback below still applies; a mask ends the
 	-- keystroke.
-	local fired, reason = Expander.expand_typed(chars, char_len, is_ignored, mapping_delay_ok)
+	local fired, reason = Expander.expand_typed(chars, char_len, false, mapping_delay_ok)
 	if fired then return true end
 	if Expander.is_mask_reason(reason) then return false end
 
 	local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
 	if (star_allowed == 0 or _tc_dt <= star_allowed)
-		and Expander.try_repeat_feature(chars, is_ignored) then
+		and Expander.try_repeat_feature(chars, false) then
 		return true
 	end
 
 	-- hotstrings.reminder_mode: a text typed by hand although a hotstring
 	-- produces it is reminded, or in strict mode erased with the character that
 	-- ended it. Only in a field whose verdict is known, as the text is shown.
-	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+	if reason == nil and not cased_magic and not _tc_window_mode
 		and Reminder.on_char(chars, _tc_char_len) then
 		return true
 	end
@@ -1655,7 +1653,7 @@ local function run_trigger_checks()
 	-- The dictionary layer comes last: only an end character no hotstring took,
 	-- not even an expired one, and never under a hotstring preview the user
 	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
-	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+	if reason == nil and not cased_magic and not _tc_window_mode
 		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then
 		local correction = DictionaryLayer.correction_for(
@@ -1666,7 +1664,7 @@ local function run_trigger_checks()
 	end
 
 	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
-	return not is_ignored and TypographyLayer.is_on()
+	return TypographyLayer.is_on()
 		and require("hotstrings.engine.dynamic.typography.typography_output")
 			.try(CoreState, chars, Expander.apply_typography, _tc_window_mode or not LanguageFilter.runs(false))
 end
@@ -2056,7 +2054,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- The cursor stays where it is; the next keystroke starts a fresh run.
 	if keyCode == Keycodes.ESCAPE then
 		CoreState.start_is_word_boundary = true
-		TypedWordOwner.leave(CoreState, "unsure")
+		TypedWordOwner.leave_in_place(CoreState, "unsure")
 		cancel_action_preview_recovery()
 		return LLMBridge.check_escape_reset()
 	end
@@ -2192,6 +2190,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	CoreState.buffer = CoreState.buffer .. chars
 	CoreState.last_typed_sec = now
 	-- A field nobody could classify may be a password: its text is no last word.
+	-- A run typed into an empty buffer starts clean.
+	if buffer_before == "" then CoreState.typed_word_withheld = false end
 	if window_mode then CoreState.typed_word_withheld = true end
 	if #CoreState.buffer > BUFFER_TRIM_BYTE_GATE then
 		local ok, off = pcall(utf8.offset, CoreState.buffer, -BUFFER_MAX_CHARS)

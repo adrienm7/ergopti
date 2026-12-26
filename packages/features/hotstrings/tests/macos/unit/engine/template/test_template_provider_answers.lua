@@ -251,3 +251,18 @@ helpers.describe("macOS template address walk (template-address-walk)", function
 		helpers.assert_eq(walk(at_depth(Providers.AX_WALK_MAX_DEPTH + 1)), nil)
 	end)
 end)
+
+helpers.describe("macOS template address walk: the bound reached (template-address-walk)", function()
+	helpers.it("keeps the page seen before the node bound (template-address-walk)", function()
+		package.loaded["hotstrings.engine.template.providers"] = nil
+		local Providers = require("hotstrings.engine.template.providers")
+		local kids = { { role = "AXWebArea", url = "https://page.example/" } }
+		for index = 2, Providers.AX_WALK_MAX_NODES do kids[index] = { role = "AXGroup" } end
+		helpers.assert_eq(Providers.find_address({ role = "AXWindow", kids = kids }, {
+			role = function(node) return node.role end,
+			url = function(node) return node.url end,
+			value = function() return nil end,
+			children = function(node) return node.kids end,
+		}), "https://page.example/")
+	end)
+end)
