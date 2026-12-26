@@ -172,3 +172,14 @@ _UFE_ReportedFolder(State, Browser) {
 	_UFS_AssertEmpty(Session, "closed")
 }
 _UFE_Test("a report's folder opens until it is closed", _UFE_ReportedFolder)
+
+; The window closes while its script's deadline is being given back.
+_UFE_ReleasedTwice(State, Browser) {
+	Timed := _UFP_Timed(State, Browser)
+	Host := Timed.Host, Work := Host.RenderWork, Cancelled := 0
+	Host.TimerFn := (Callback, Period) => Cancelled += Period == 0
+	AssertEqual(true, Host._ReleaseRenderAcknowledgement(Work))
+	AssertEqual(true, Host._ReleaseRenderAcknowledgement(Work), "nothing is left to give back")
+	AssertEqual(1, Cancelled)
+}
+_UFE_Test("the deadline of a script is given back once", _UFE_ReleasedTwice)

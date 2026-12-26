@@ -331,7 +331,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 
 	; Detach the self-capturing callback before physical cancellation can reenter.
 	_ReleaseRenderAcknowledgement(Work) {
-		if !IsObject(Work)
+		if !IsObject(Work) || !Work.HasOwnProp("ack_timer")
 			return true
 		Timer := Work.ack_timer
 		Work.DeleteProp("ack_timer")
