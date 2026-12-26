@@ -641,6 +641,195 @@ public class KeyboardTest {
 		eq("la maisno est");
 	}
 
+	/** The bar starts and ends with the keys, and its last button stands over the last column. */
+	private void barEnds(String name) throws Exception {
+		Board b = (Board) g("board");
+		RectF first = new RectF(),
+			last = new RectF(),
+			at = new RectF();
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		for (Board.Key q : b.keys)
+			if (q.y == 0) {
+				box.invoke(v, q, at);
+				if (first.isEmpty() || at.left < first.left) first.set(at);
+				if (last.isEmpty() || at.right > last.right) last.set(at);
+			}
+		shot(fr, name);
+		// The margins are the space between two keys, the same on both sides.
+		float gap = KeyboardView.SPACE * v.getResources().getDisplayMetrics().density;
+		Assert.assertEquals(gap, first.left, 1);
+		Assert.assertEquals(gap, v.getWidth() - last.right, 1);
+		Assert.assertEquals(first.left, ((RectF) g("nameBox")).left, 1);
+		Assert.assertEquals(last.centerX(), ((RectF) g("gearBox")).centerX(), 1);
+		ready();
+		after("je suis tr");
+		lay();
+		shot(fr, name + "_words");
+		Assert.assertEquals(last.centerX(), ((RectF) g("emojiBox")).centerX(), 1);
+		Assert.assertEquals(first.centerX(), ((RectF) g("moreBox")).centerX(), 1);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void barEndsFolded() throws Exception {
+		start(1170);
+		barEnds("bar_folded");
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void barEndsOpen() throws Exception {
+		start(1838);
+		barEnds("bar_open");
+	}
+
+	private void field(int type) throws Exception {
+		k.f.e.clear();
+		k.i.inputType = type;
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		lay();
+	}
+
+	private void digits(String s) throws Exception {
+		for (char c : s.toCharArray()) tap(Board.TEXT, String.valueOf(c));
+	}
+
+	/** A field for digits opens the digits; the letters stay one tap away, and a copied code is taken out of its message. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void pad() throws Exception {
+		start(1170);
+		Assert.assertFalse(v.padded());
+		int[] types = {
+			InputType.TYPE_CLASS_NUMBER,
+			InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED,
+			InputType.TYPE_CLASS_PHONE,
+			InputType.TYPE_CLASS_DATETIME,
+			InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+		};
+		String[] typed = { "0123456789", "-12,5.0", "+33*6#", "26/12-9:30", "4821" };
+		for (int i = 0; i < types.length; i++) for (String sides : Pad.SIDE) {
+			set(Pad.SIDES, sides);
+			field(types[i]);
+			Assert.assertTrue(v.padded());
+			digits(typed[i]);
+			eq(typed[i]);
+			tap(Board.BACK, null);
+			eq(typed[i].substring(0, typed[i].length() - 1));
+			if (sides.equals("left")) shot(fr, "pad_" + i);
+			Board b = (Board) g("board");
+			for (Board.Key p : b.keys)
+				for (Board.Key q : b.keys)
+					Assert.assertFalse(
+						p.kind + "/" + q.kind,
+						p != q &&
+							p.x < q.x + q.w - .01f &&
+							q.x < p.x + p.w - .01f &&
+							p.y < q.y + q.h - .01f &&
+							q.y < p.y + p.h - .01f
+					);
+		}
+		set(Pad.SIDES, "left");
+		field(types[0]);
+		tap(Board.PAGE, null);
+		Assert.assertFalse(v.padded());
+		k.onUpdateSelection(0, 0, 0, 0, -1, -1);
+		Assert.assertEquals("Pavé numérique", v.tips.get(0).label);
+		v.tips.get(0).run();
+		Assert.assertTrue(v.padded());
+
+		android.content.ClipboardManager m = (android.content.ClipboardManager) k.getSystemService(
+			Context.CLIPBOARD_SERVICE
+		);
+		m.setPrimaryClip(ClipData.newPlainText("a", "Votre code est 493 021. Ne le donnez à personne."));
+		ShadowLooper.idleMainLooper();
+		k.captured();
+		Assert.assertEquals("493021", v.tips.get(0).label);
+		lay();
+		shot(fr, "pad_code");
+		v.tips.get(0).run();
+		eq("493021");
+
+		for (String s : Pad.SHAPES) {
+			set(Pad.SHAPE, s, Pad.ORDER, Pad.ORDERS[1], Pad.LETTERS, "always");
+			field(types[0]);
+			shot(fr, "pad_shape_" + s);
+		}
+		Store.prefs(k).edit().putBoolean(Pad.MIXED, true).commit();
+		field(types[4]);
+		digits("0123456789");
+		eq("0123456789");
+		Store.prefs(k).edit().putBoolean(Pad.ON, false).commit();
+		field(types[0]);
+		Assert.assertFalse(v.padded());
+		field(InputType.TYPE_CLASS_TEXT);
+		Assert.assertFalse(v.padded());
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void padOpen() throws Exception {
+		start(1838);
+		field(InputType.TYPE_CLASS_NUMBER);
+		digits("42");
+		eq("42");
+		shot(fr, "pad_open");
+	}
+
+	@Test
+	public void codes() {
+		Assert.assertEquals("1234", Pad.code("1234"));
+		Assert.assertEquals("123456", Pad.code("G-123456 est votre code Google"));
+		Assert.assertEquals("123456", Pad.code("Code : 123-456"));
+		Assert.assertEquals("90210", Pad.code("Code postal 90210."));
+		for (String s : new String[] {
+			"rien",
+			"123",
+			"26/12/2026",
+			"12:30",
+			"06 12 34 56 78 90",
+			"1234 ou 5678 9012",
+			"3,1415",
+		})
+			Assert.assertNull(s, Pad.code(s));
+		Assert.assertNull(Pad.code(null));
+	}
+
+	/** The bar is full of words, before and after a space, and the emojis stay in reach at its end. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void fullBar() throws Exception {
+		start(1170);
+		ready();
+		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
+		for (String s : new String[] { "je ", "le chat ", "bon", "je suis tr", "un gâteau" }) {
+			after(s);
+			lay();
+			shot(fr, "full_" + s.replace(' ', '_'));
+			int n = ((java.util.List<?>) g("tipBoxes")).size();
+			RectF emoji = (RectF) g("emojiBox");
+			Assert.assertTrue(s + n, n >= 3);
+			Assert.assertTrue(s, tipBox(n - 1).right <= emoji.left);
+			Assert.assertTrue(s + " " + (emoji.left - tipBox(n - 1).right), emoji.left - tipBox(n - 1).right < 60 * 3);
+		}
+		after("le chat");
+		Assert.assertTrue(bar(), bar().contains("🐱") || bar().contains("🐈"));
+		for (Tip t : v.tips)
+			if (t.left == null && (t.label.equals("🐱") || t.label.equals("🐈"))) {
+				t.run();
+				Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith("le chat "));
+				break;
+			}
+		RectF emoji = (RectF) g("emojiBox");
+		after("bon");
+		lay();
+		ev(0, emoji.centerX(), emoji.centerY());
+		ev(1, emoji.centerX(), emoji.centerY());
+		Assert.assertNotNull(picker());
+	}
+
 	/** The glow of the star goes slowly from blue to red and back; every style stays readable. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -678,7 +867,7 @@ public class KeyboardTest {
 		Assert.assertEquals(0L, g("readied"));
 		k.f.e.clear();
 		chars("ct");
-		ShadowLooper.idleMainLooper(6, java.util.concurrent.TimeUnit.SECONDS);
+		ShadowLooper.idleMainLooper(4, java.util.concurrent.TimeUnit.SECONDS);
 		shot(fr, "star_red");
 	}
 

@@ -59,7 +59,8 @@ public final class Reglages
 		CLIPS = 13,
 		VOICE = 14,
 		BACKUP = 15,
-		PRIVACY = 16;
+		PRIVACY = 16,
+		PAD = 17;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -78,6 +79,7 @@ public final class Reglages
 		"Dictée et lecture",
 		"Sauvegarde",
 		"Vie privée et version",
+		"Pavé numérique",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -97,6 +99,7 @@ public final class Reglages
 		Icons.VOICE,
 		Icons.SAVE,
 		Icons.LOCK,
+		Icons.DIALS,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -277,7 +280,9 @@ public final class Reglages
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
-		pictured = i >= LAYOUTS && i <= STYLE;
+		pictured = (i >= LAYOUTS && i <= STYLE) || i == PAD;
+		picture.pad(i == PAD ? sample : null);
+		redraw();
 		picture();
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
@@ -334,6 +339,9 @@ public final class Reglages
 				break;
 			case BACKUP:
 				backup();
+				break;
+			case PAD:
+				pad();
 				break;
 			default:
 				privacy();
@@ -446,6 +454,7 @@ public final class Reglages
 		int own = mine().size();
 		ui.menu("Écriture");
 		entry(TYPING, "Majuscule, appui long, corrections");
+		entry(PAD, prefs.getBoolean(Pad.ON, true) ? "Codes, montants, téléphone, dates" : "Désactivé");
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
 		entry(HOTSTRINGS, families + " familles actives, " + own + (own > 1 ? " personnelles" : " personnelle"));
@@ -1005,6 +1014,12 @@ public final class Reglages
 				"barStay",
 				false
 			);
+			ui.toggle(
+				"Emojis toujours visibles",
+				"Un bouton au bout de la barre, à côté des mots proposés",
+				KeyboardView.EMOJI_STAYS,
+				true
+			);
 			for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
 				KeyboardView.TOOL_NAMES[i],
 				"",
@@ -1030,7 +1045,7 @@ public final class Reglages
 			0
 		);
 		if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
-		ui.slider("Marge sur les côtés", "", "side" + e, mode.side, 2, 80, 1);
+		ui.slider("Marge sur les côtés", "", "side" + e, mode.side(prefs), 0, 80, 1);
 		ui.slider("Marge sous le clavier", "", "below" + e, 4, 0, 80, 1);
 		reset("height", "width", "hand", "gap", "side", "below");
 	}
@@ -1342,6 +1357,66 @@ public final class Reglages
 		ui.toggle("Même disposition sur ses touches", "", "physical", true);
 	}
 
+	/** The field the preview of the digits stands for. */
+	private Pad.Kind sample = Pad.Kind.DIGITS;
+
+	private void pad() {
+		final Pad.Kind[] kinds = { Pad.Kind.DIGITS, Pad.Kind.AMOUNT, Pad.Kind.PHONE, Pad.Kind.DATE };
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+		p.topMargin = ui.px(12);
+		body.addView(
+			ui.segments(
+				new String[] { "Code", "Montant", "Téléphone", "Date" },
+				Math.max(0, Arrays.asList(kinds).indexOf(sample)),
+				new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int i) {
+						sample = kinds[i];
+						show(page);
+					}
+				}
+			),
+			p
+		);
+		ui.card(
+			"Pavé numérique",
+			"Il s’ouvre seul quand un champ n’attend que des chiffres. « abc » revient aux lettres, et la barre propose le code qui vient d’être copié, même au milieu d’un message."
+		);
+		ui.toggle("L’ouvrir pour les chiffres", "", Pad.ON, true, again);
+		if (!prefs.getBoolean(Pad.ON, true)) return;
+		ui.choice("Ordre des chiffres", "", Pad.ORDER, Pad.ORDERS, Pad.ORDER_NAMES, Pad.ORDERS[0], again);
+		ui.choice("Forme des touches", "", Pad.SHAPE, Pad.SHAPES, Pad.SHAPE_NAMES, Pad.SHAPES[0], again);
+		ui.choice(
+			"Colonnes des côtés",
+			"Outils : lettres, presse-papiers, coller, tout sélectionner",
+			Pad.SIDES,
+			Pad.SIDE,
+			Pad.SIDE_NAMES,
+			Pad.SIDE[0],
+			again
+		);
+		ui.choice(
+			"Lettres sous les chiffres",
+			"ABC, DEF…",
+			Pad.LETTERS,
+			Pad.LETTER,
+			Pad.LETTER_NAMES,
+			Pad.LETTER[0],
+			again
+		);
+		ui.toggle(
+			"Mélanger les chiffres d’un code secret",
+			"Personne ne le devine à la place des doigts ; l’ordre change à chaque fois",
+			Pad.MIXED,
+			false
+		);
+		ui.card("Taille");
+		ui.slider("Hauteur des touches", "", Pad.HEIGHT, Pad.HEIGHT_USUAL, 40, 90, 1);
+		ui.slider("Taille des chiffres", " %", Pad.TEXT, Pad.TEXT_USUAL, 70, 180, 5);
+		ui.card("Écran large");
+		ui.slider("Largeur", " %", Pad.WIDTH, Pad.WIDTH_USUAL, 35, 100, 5);
+		ui.choice("Place", "", Pad.PLACE, Pad.PLACES, Pad.PLACE_NAMES, Pad.PLACES[0], again);
+	}
+
 	private void suggestions() {
 		ui.card(
 			"Langues que j’écris",
@@ -1357,6 +1432,8 @@ public final class Reglages
 			new String[] { "Aucune", "1", "2", "3", "4", "5" },
 			3
 		);
+		ui.toggle("Remplir la barre", "Autant de mots que la largeur le permet", KeyboardView.FILLS, true);
+		ui.toggle("Emojis du mot", "« chat » propose aussi 🐱", Clavier.EMOJI_TIPS, true);
 		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
 		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
 		ui.card(

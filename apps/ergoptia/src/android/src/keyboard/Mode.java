@@ -4,23 +4,22 @@ import android.content.SharedPreferences;
 
 /** The three ways to show the keyboard, each with its own settings: a narrow screen, then two for a wide one. */
 enum Mode {
-	NARROW("Fold", "Écran étroit", "compact", 0, 3, Bottom.COMPACT),
-	SPLIT("Open", "Deux mains", "compact", 14, 8, Bottom.HANDS),
-	WHOLE("Whole", "Fusionné", "compact", 0, 8, Bottom.WIDE);
+	NARROW("Fold", "Écran étroit", "compact", 0, Bottom.COMPACT),
+	SPLIT("Open", "Deux mains", "compact", 14, Bottom.HANDS),
+	WHOLE("Whole", "Fusionné", "compact", 0, Bottom.WIDE);
 
 	/** What ends the names of its settings. */
 	final String key;
 	final String title;
 	/** Its settings until the user changes them. */
 	final String shape, row;
-	final int gap, side;
+	final int gap;
 
-	Mode(String key, String title, String shape, int gap, int side, String row) {
+	Mode(String key, String title, String shape, int gap, String row) {
 		this.key = key;
 		this.title = title;
 		this.shape = shape;
 		this.gap = gap;
-		this.side = side;
 		this.row = row;
 	}
 
@@ -60,6 +59,11 @@ enum Mode {
 			"Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj",
 			"Presse-papiers, couper, copier, coller",
 		};
+
+	/** What is left at both sides of the keys, in dp: the space between two keys until the user chooses. */
+	int side(SharedPreferences p) {
+		return p.getInt("side" + key, p.getInt("space", KeyboardView.SPACE));
+	}
 
 	/** The one a screen shows. */
 	static Mode now(SharedPreferences p, boolean wide) {

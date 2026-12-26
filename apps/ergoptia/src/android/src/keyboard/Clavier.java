@@ -60,6 +60,7 @@ public class Clavier
 		setTheme(R.style.App);
 		super.onCreate();
 		captures = new Captures(this, this);
+		readEmojis();
 		clips = new Clips(this, this);
 		learned = new Learned(this);
 		dictee = new Dictee(this, this);
@@ -180,6 +181,8 @@ public class Clavier
 		view.stop();
 		view.shift = view.alt = 0;
 		view.byHand = false;
+		view.pad(Pad.of(a.inputType));
+		numbers = Pad.of(a.inputType) != null;
 		refresh();
 		fond.live(true);
 		captures.start();
@@ -192,6 +195,8 @@ public class Clavier
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
 	private boolean mails, mailField, siteField, learns;
+	/** Whether this field takes digits: no word, no hotstring and no correction there. */
+	private boolean numbers;
 	/** Whether this field takes ordinary sentences, that may be corrected. */
 	private boolean plain;
 	private String token = "";
@@ -283,7 +288,7 @@ public class Clavier
 
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
-		if (typing != null) {
+		if (typing != null || (numbers && !ch.equals("\n"))) {
 			put(0, ch);
 			return true;
 		}
@@ -666,6 +671,10 @@ public class Clavier
 			);
 		}
 		view.likely.clear();
+		if (numbers && typing == null) {
+			numbers(l);
+			return;
+		}
 		if (secret || typing != null) return;
 		final String w = current();
 		token = w;
@@ -694,6 +703,8 @@ public class Clavier
 			);
 		if (mailField || (mails && w.indexOf('@') > 0)) return;
 		int start = l.size();
+		// What the star writes now comes first; a hotstring with letters left to type waits behind the likeliest words.
+		List<Tip> later = new ArrayList<Tip>();
 		for (Hotstrings.Entry e : hot.suggest(w, most)) {
 			final String text = Hotstrings.cased(e, w);
 			Tip t = new Tip(Hotstrings.shown(e, w), text, null) {
@@ -702,7 +713,8 @@ public class Clavier
 				}
 			};
 			t.left = t.hint.substring(w.length());
-			l.add(t);
+			if (t.starred()) l.add(t);
+			else later.add(t);
 		}
 		for (final String s : learned.suggest(Learned.last(w), most))
 			if (!words.lacksAccents(s)) l.add(
@@ -721,15 +733,34 @@ public class Clavier
 				}
 			);
 		int first = l.size();
+		boolean fills = Store.prefs(this).getBoolean(KeyboardView.FILLS, true);
 		String b = before();
-		if (!w.isEmpty() || (!b.isEmpty() && Store.prefs(this).getBoolean(Learned.NEXT, true))) {
+		boolean next = !b.isEmpty() && Store.prefs(this).getBoolean(Learned.NEXT, true);
+		if (!w.isEmpty() || next) {
 			final int typed = words.word(b).length();
-			int left = most;
-			for (final String s : words.suggest(b))
+			int left = fills ? Math.max(most, FULL - l.size()) : most;
+			for (final String s : words.suggest(b, fills ? FULL : most))
 				if (!offered(l, s) && left-- > 0) l.add(
 					new Tip("", s, null) {
 						public void run() {
 							take(typed, s);
+						}
+					}
+				);
+		}
+		int behind = Math.min(l.size(), first + AHEAD);
+		for (Tip t : later) if (!offered(l, t.label)) l.add(behind++, t);
+		if (emojis != null && (!w.isEmpty() || next) && Store.prefs(this).getBoolean(EMOJI_TIPS, true)) {
+			final boolean apart = !w.isEmpty();
+			int at = Math.min(l.size(), first + AHEAD);
+			for (final Emoji e : emojis.named(Learned.last(b.trim()), emojiUses, 2))
+				if (!offered(l, e.text)) l.add(
+					at++,
+					new Tip("", e.text, null) {
+						public void run() {
+							last = null;
+							put(0, (apart ? " " : "") + e.text + " ");
+							done();
 						}
 					}
 				);
@@ -739,6 +770,37 @@ public class Clavier
 		corrections(fixed);
 		for (Tip x : fixed) for (int i = l.size() - 1; i >= start; i--) if (l.get(i).label.equals(x.label)) l.remove(i);
 		l.addAll(!fixed.isEmpty() && fixed.get(0).sure ? start : Math.min(l.size(), first), fixed);
+	}
+
+	/** For digits: the code just copied, taken out of its message, and the way back to the digits. */
+	private void numbers(List<Tip> l) {
+		if (view.padWaits()) l.add(
+			new Tip("", "Pavé numérique", null) {
+				public void run() {
+					view.padOrLetters();
+					tips();
+				}
+			}
+		);
+		final String copied = clips.fresh(),
+			code = Pad.code(copied);
+		if (code != null) l.add(
+			new Tip(Icons.CLIPS, code, null) {
+				public void run() {
+					clips.used();
+					put(0, code);
+					done();
+				}
+			}
+		);
+		else if (copied != null && !secret && copied.trim().matches("[\\d+*#., /:()-]{1,30}")) l.add(
+			new Tip(Icons.CLIPS, copied.trim(), null) {
+				public void run() {
+					clips.used();
+					paste(copied.trim());
+				}
+			}
+		);
 	}
 
 	/** The cursor put back inside a word, or on one that Space corrected: offers what the word could be instead. */
@@ -786,6 +848,25 @@ public class Clavier
 		c.commitText(text, 1);
 		c.endBatchEdit();
 		done();
+	}
+
+	/** As many suggestions as the widest bar shows. */
+	private static final int FULL = 10;
+	/** The words that stay before the emojis and the unfinished hotstrings. */
+	private static final int AHEAD = 2;
+	static final String EMOJI_TIPS = "emojiTips";
+	/** The emojis by their names, once they are read; and those used the most. */
+	private volatile Emoji.Catalog emojis;
+	private EmojiUses emojiUses;
+
+	private void readEmojis() {
+		emojiUses = new EmojiUses(Store.prefs(this));
+		new Thread("emojis") {
+			@Override
+			public void run() {
+				emojis = Emoji.searchable(Clavier.this);
+			}
+		}.start();
 	}
 
 	private static boolean offered(List<Tip> l, String s) {

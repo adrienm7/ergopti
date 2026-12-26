@@ -50,6 +50,8 @@ final class Board {
 
 		int kind;
 		String code, label;
+		/** Small letters under a digit, as on a telephone. */
+		String under;
 		float x,
 			y,
 			w,
@@ -94,6 +96,13 @@ final class Board {
 
 	/** How far the letters stand from the left when a column of other keys comes before them. */
 	private float shifted;
+
+	/** A key at a place of its own. */
+	Key key(int kind, String code, float x, float y, float w) {
+		Key k = put(kind, code, x, w);
+		k.y = y;
+		return k;
+	}
 
 	private Key put(int kind, String code, float x, float w) {
 		x += shifted;

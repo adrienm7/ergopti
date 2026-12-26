@@ -19,7 +19,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.27.0** (emoji picker and clipboard manager included).
+- [ ] **Land the phone keyboard 0.28.1** (emoji picker and clipboard manager included).
 - [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
 - [ ] Keyboard: a long press on a suggestion forgets it for good.
 - [ ] Keyboard: create a hotstring from the keyboard: select a text, press the star key, choose the abbreviation.

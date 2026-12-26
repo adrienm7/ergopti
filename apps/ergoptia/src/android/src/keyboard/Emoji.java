@@ -20,6 +20,9 @@ final class Emoji {
 		"peau mate",
 		"peau foncée",
 	};
+	/** Words of the search that stand in every sentence and would bring an emoji each time. */
+	private static final String VAGUE =
+		" tres plus bien tout tous avec dans pour sans chez super comme fait bon bonne grand petit very with good well this that have from your what like nice more over open down back left right ";
 	private static final int FIRST_TONE = 0x1f3fb;
 
 	/** What the font of the phone can draw; a test gives its own. */
@@ -77,6 +80,23 @@ final class Emoji {
 				e.words = " " + l.substring(bar + 1) + " ";
 			}
 			searchable = true;
+		}
+
+		/** The emojis a word names by itself, the usual ones first; none for a word that says too little. */
+		List<Emoji> named(String word, EmojiUses uses, int most) {
+			List<Emoji> r = new ArrayList<Emoji>();
+			String w = Words.fold(word);
+			if (!searchable || w.length() < 3 || VAGUE.contains(" " + w + " ")) return r;
+			for (Emoji e : find(w, uses)) {
+				if (r.size() == most) break;
+				if (
+					e.names.contains("; " + w + " ;") ||
+					e.names.startsWith(" " + w + " ;") ||
+					e.names.endsWith("; " + w + " ") ||
+					(w.length() > 3 && e.words.contains(" " + w + " "))
+				) r.add(e);
+			}
+			return r;
 		}
 
 		/** The emoji itself, or null when this font cannot draw it. */

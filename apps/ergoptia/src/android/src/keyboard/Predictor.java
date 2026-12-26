@@ -161,10 +161,14 @@ final class Predictor {
 
 	/** The likeliest words: the next one after a space, else the ends of the one being typed. */
 	List<String> suggest(String before) {
+		return suggest(before, 3);
+	}
+
+	List<String> suggest(String before, int count) {
 		List<String> r = new ArrayList<String>();
 		if (engine == null) return r;
 		boolean ligature = ligated(word(before));
-		for (WordEngine.Suggestion s : engine.suggest(context(before), strength())) {
+		for (WordEngine.Suggestion s : engine.suggest(context(before), strength(), count)) {
 			String w = mark(s.text, before);
 			if (!ligature || ligated(w)) r.add(w);
 		}
