@@ -73,7 +73,9 @@ helpers.describe("an owned process hands its result over once", function()
 			end
 		end
 	end)
+end)
 
+helpers.describe("the result and the end of a process come in any order", function()
 	it("delivers a result that came before the start was confirmed", function(world)
 		local callback, results = recorder()
 		world.queue_process({ during = function(process)
@@ -120,7 +122,9 @@ helpers.describe("an owned process hands its result over once", function()
 		world.processes[1].terminal(true)
 		helpers.assert_eq(#results, 0, "a result after the process was released is stale")
 	end)
+end)
 
+helpers.describe("processes and actions do not mix", function()
 	it("keeps two processes of one parent apart", function(world)
 		local first, first_results = recorder()
 		local second, second_results = recorder()

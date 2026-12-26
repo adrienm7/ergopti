@@ -79,7 +79,9 @@ helpers.describe("a pause settles everything of its parent", function()
 		helpers.assert_eq(world.owner.has_pending("shortcut_bindings"), false)
 		helpers.assert_eq(world.owner.has_pending("gestures"), false)
 	end)
+end)
 
+helpers.describe("the parent a pause names", function()
 	it("takes a missing or unusable parent for the gestures", function(world)
 		for _, parent in ipairs({ "", false, 7, {} }) do
 			world.owner.pause("gestures")
