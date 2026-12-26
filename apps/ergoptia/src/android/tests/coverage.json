@@ -1,5 +1,271 @@
 {
-	"_comment": "The least share of the keyboard its tests run, in percent. It only rises: npm run test:android -- --raise.",
-	"lines": 83.3,
-	"branches": 77.4
+	"_comment": "The least share of the keyboard its tests run, in percent: of the whole, then of each class. It only rises: npm run test:android -- --raise.",
+	"unreachable": {
+		"The application's own files (Store, Scores, Predictor)": "They are always present and whole on a phone: the error is there to stop at once in development.",
+		"UTF-8 and the XML parser (Bottom, Keylayout)": "Java makes every caller foresee that they are missing; every Android has both.",
+		"A storage that refuses a write or a deletion (Clips, Learned)": "The error is written in the log and nothing else is done. No test here can fill the storage or lock the folder of the application.",
+		"A moving GIF and the size of a film (Fond)": "The machine that runs the tests draws no GIF and gives no size to a film: only a phone runs these lines.",
+		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
+		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
+	},
+	"lines": 94.6,
+	"branches": 88.8,
+	"classes": {
+		"Act": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Backup": {
+			"lines": 100,
+			"branches": 97.6
+		},
+		"Board": {
+			"lines": 98.3,
+			"branches": 95.6
+		},
+		"Bottom": {
+			"lines": 90.8,
+			"branches": 90.8
+		},
+		"Captures": {
+			"lines": 97.6,
+			"branches": 88.6
+		},
+		"Center": {
+			"lines": 97.8,
+			"branches": 90.6
+		},
+		"Chooser": {
+			"lines": 100,
+			"branches": 97.1
+		},
+		"Clavier": {
+			"lines": 97.4,
+			"branches": 90.5
+		},
+		"ClipApps": {
+			"lines": 76.2,
+			"branches": 70
+		},
+		"ClipCell": {
+			"lines": 98.6,
+			"branches": 89.7
+		},
+		"ClipChips": {
+			"lines": 100,
+			"branches": 96.4
+		},
+		"ClipFilter": {
+			"lines": 100,
+			"branches": 95.3
+		},
+		"ClipKind": {
+			"lines": 100,
+			"branches": 91.7
+		},
+		"ClipMenu": {
+			"lines": 100,
+			"branches": 100
+		},
+		"ClipPage": {
+			"lines": 91.3,
+			"branches": 73.2
+		},
+		"ClipRows": {
+			"lines": 98.4,
+			"branches": 94.4
+		},
+		"Clips": {
+			"lines": 94.2,
+			"branches": 87.5
+		},
+		"ClipTimes": {
+			"lines": 100,
+			"branches": 90
+		},
+		"Context": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Dialogues": {
+			"lines": 96,
+			"branches": 94.4
+		},
+		"Dictee": {
+			"lines": 93,
+			"branches": 93.3
+		},
+		"Dress": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Emoji": {
+			"lines": 96.5,
+			"branches": 95.8
+		},
+		"EmojiRows": {
+			"lines": 99,
+			"branches": 91.2
+		},
+		"Emojis": {
+			"lines": 94.3,
+			"branches": 77.8
+		},
+		"EmojiTones": {
+			"lines": 100,
+			"branches": 70
+		},
+		"EmojiUses": {
+			"lines": 100,
+			"branches": 93.3
+		},
+		"Floating": {
+			"lines": 94.4,
+			"branches": 50
+		},
+		"Fond": {
+			"lines": 86.3,
+			"branches": 69.6
+		},
+		"Gestes": {
+			"lines": 95.2,
+			"branches": 88.9
+		},
+		"Gifs": {
+			"lines": 72.9,
+			"branches": 52.8
+		},
+		"History": {
+			"lines": 100,
+			"branches": 89.3
+		},
+		"Hotstrings": {
+			"lines": 100,
+			"branches": 94.4
+		},
+		"Icons": {
+			"lines": 98.2,
+			"branches": 96.2
+		},
+		"KeyboardView": {
+			"lines": 93.2,
+			"branches": 86.1
+		},
+		"Keylayout": {
+			"lines": 97.1,
+			"branches": 94.9
+		},
+		"KeyNeighbours": {
+			"lines": 100,
+			"branches": 93.8
+		},
+		"Layers": {
+			"lines": 89.5,
+			"branches": 78.1
+		},
+		"Layout": {
+			"lines": 100,
+			"branches": 90.2
+		},
+		"Learned": {
+			"lines": 95.4,
+			"branches": 88.7
+		},
+		"Lecture": {
+			"lines": 100,
+			"branches": 90
+		},
+		"Letters": {
+			"lines": 98.1,
+			"branches": 91.9
+		},
+		"Mails": {
+			"lines": 100,
+			"branches": 87.5
+		},
+		"Micro": {
+			"lines": 100,
+			"branches": 50
+		},
+		"Mode": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Pad": {
+			"lines": 100,
+			"branches": 97.4
+		},
+		"Page": {
+			"lines": 97.4,
+			"branches": 75
+		},
+		"PageInput": {
+			"lines": 97.8,
+			"branches": 100
+		},
+		"Palette": {
+			"lines": 100,
+			"branches": 97.1
+		},
+		"Partage": {
+			"lines": 96.9,
+			"branches": 85.7
+		},
+		"Predictor": {
+			"lines": 97.6,
+			"branches": 93.8
+		},
+		"Reglages": {
+			"lines": 93.8,
+			"branches": 89.7
+		},
+		"Rows": {
+			"lines": 97.1,
+			"branches": 100
+		},
+		"Rules": {
+			"lines": 100,
+			"branches": 88.9
+		},
+		"Scores": {
+			"lines": 90,
+			"branches": 69.2
+		},
+		"Spoken": {
+			"lines": 100,
+			"branches": 86.4
+		},
+		"Store": {
+			"lines": 84.4,
+			"branches": 87.5
+		},
+		"Tip": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Ui": {
+			"lines": 96.6,
+			"branches": 94.6
+		},
+		"UserWords": {
+			"lines": 60.1,
+			"branches": 47.4
+		},
+		"Vocabulary": {
+			"lines": 97.8,
+			"branches": 96.1
+		},
+		"Web": {
+			"lines": 72,
+			"branches": 47.2
+		},
+		"WordEngine": {
+			"lines": 99.5,
+			"branches": 95.6
+		},
+		"Words": {
+			"lines": 100,
+			"branches": 97.7
+		}
+	}
 }

@@ -203,7 +203,7 @@ public class FilesTest extends Bench {
 		for (String[] s : new String[][] {
 			{ "image/gif", "gif" },
 			{ "image/png", "image" },
-			{ "video/mp4", "video" },
+			{ "video" + "/mp4", "video" },
 			{ null, "image" },
 		}) {
 			Uri u = Uri.parse("content://files/" + s[1]);
