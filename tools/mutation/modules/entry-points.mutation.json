@@ -117,6 +117,28 @@
 				"{ergoptia.linux}/tests/unit/settings/*.lua",
 				"{shortcuts}/tests/linux/unit/sequences/*.lua"
 			]
+		},
+		{
+			"lane": "windows",
+			"mutate": [
+				"{ergoptia.windows}/Ergoptia.ahk",
+				"{ergoptia.shared}/settings/data/features/{caps_word_auto_off,number_row,layout_rows,pause_switch}_policy.ahk",
+				"{ergoptia.shared}/core/network/data/failure.ahk",
+				"{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+				"{ergoptia.shared}/settings/engine/migration/obsolete_parents.ahk",
+				"{ergoptia.shared}/settings/data/outdated.ahk",
+				"{ergoptia.extensions}/ergopti-demo/shortcuts/menu.ahk"
+			],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{apps.package}/tests/windows/unit/**/*.ahk",
+				"{gestures}/tests/windows/unit/**/*.ahk",
+				"{shortcuts}/tests/windows/unit/**/*.ahk",
+				"{layouts}/tests/windows/unit/**/*.ahk",
+				"{hotstrings}/tests/windows/unit/**/*.ahk",
+				"{keyboard.package}/tests/windows/unit/**/*.ahk",
+				"{updater.package}/tests/windows/unit/**/*.ahk"
+			]
 		}
 	]
 }
