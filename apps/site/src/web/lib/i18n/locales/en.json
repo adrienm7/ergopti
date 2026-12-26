@@ -2195,6 +2195,14 @@
 			"start": {
 				"alt": "The first page of the app: the button that turns the keyboard on, a field to try it and the list of settings.",
 				"caption": "The first page of the app"
+			},
+			"side": {
+				"alt": "The keyboard pushed to the right of the screen, with its buttons on the left.",
+				"caption": "For the right hand"
+			},
+			"computer": {
+				"alt": "The keyboard with one more row at the top: Esc, Tab, Ctrl, Alt and arrows.",
+				"caption": "The row for a terminal"
 			}
 		},
 		"layouts": {
@@ -2244,6 +2252,10 @@
 				"apart": {
 					"title": "Separate settings",
 					"text": "The narrow screen and the wide one each keep their own shape, size and keys."
+				},
+				"one": {
+					"title": "One hand, or a small window",
+					"text": "The keyboard can move to one side, or float in a window you place where you like."
 				}
 			}
 		},
@@ -2298,6 +2310,14 @@
 				"bluetooth": {
 					"title": "A real keyboard too",
 					"text": "A Bluetooth or USB keyboard types with the same layout."
+				},
+				"computer": {
+					"title": "The keys of a computer",
+					"text": "A row can hold Esc, Tab, Ctrl, Alt and the arrows, for a terminal. It is off until you turn it on."
+				},
+				"aims": {
+					"title": "Your fingers",
+					"text": "After 200 touches, the areas of the keys move to where your fingers land. The drawing stays still."
 				}
 			}
 		},
@@ -2310,11 +2330,12 @@
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
 				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
 				"emojis": "How often you use each emoji, to show the most used first.",
-				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. What Android marks as a password is not kept."
+				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. What Android marks as a password is not kept.",
+				"touches": "Where your fingers land on each key: an average, never what you typed. You can turn this off and erase it."
 			},
 			"gifs": {
 				"title": "What the search of GIFs sends, once turned on",
-				"words": "When you open it, the last words you typed, four at most, go to Klipy or GIPHY to find pictures. Then it sends those you search. In a password field, it sends no word.",
+				"words": "When you open it, the last words you typed, four at most, are filled in but not sent. They go to Klipy or GIPHY once you touch to search or type there. With no word to fill in, it asks for popular pictures.",
 				"memes": "Imgflip gives its list of memes and receives no word: the search is made on the phone.",
 				"site": "The site you chose sees the address of your connection, and your key if it needs one."
 			},
@@ -2442,6 +2463,10 @@
 				"price": {
 					"question": "What does it cost?",
 					"answer": "Nothing. It has no paid version, no account and no ads."
+				},
+				"permissions": {
+					"question": "Which permissions does it ask for?",
+					"answer": "The microphone, for dictation, and your photos, to offer the last screenshot. You can refuse both. Android grants access to the Internet without asking you: only the search of GIFs uses it."
 				}
 			}
 		}

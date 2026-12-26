@@ -36,6 +36,7 @@ const PERMISSIONS = Object.freeze([
 	'android.permission.INTERNET',
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',
+	'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
 	'android.permission.RECORD_AUDIO'
 ]);
 const LOOKS = ['light', 'dark'];
@@ -86,7 +87,19 @@ assert.ok(!connects(source('Mails')), 'a class without a connection is told apar
 const web = source('Web');
 assert.match(web, /p\.getBoolean\(ON, false\)/, 'the search is off until it is turned on');
 assert.match(web, /w\.length - 4\)/, 'four words at most');
-assert.match(source('Clavier'), /secret \? "" : Web\.asked/, 'no word of a password');
+assert.match(
+	source('Clavier'),
+	/secret \|\| !learns \|\| !plain \? "" : Web\.asked/,
+	'no private word'
+);
+// The words already typed wait for a touch; without any, the popular pictures are asked for.
+assert.match(source('Gifs'), /if \(first\.isEmpty\(\) \|\| source == null\) ask\(\);\s*else \{/);
+assert.match(
+	source('Aims'),
+	/\bLEAST = 200;/,
+	'the page says after how many touches the areas move'
+);
+assert.match(source('AimsPicture'), /getBoolean\(Aims\.ON, true\)/);
 const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
 assert.deepEqual([...new Set(sites)].sort(), ['giphy', 'imgflip', 'klipy']);
 

@@ -16,10 +16,10 @@
 	const { count } = $derived(data);
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
 	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo'];
-	const HANDS = ['center', 'joined', 'apart'];
+	const HANDS = ['center', 'joined', 'apart', 'one'];
 	const WORDS = ['accents', 'glued', 'back', 'left'];
-	const ADJUST = ['shapes', 'keys', 'touch', 'gestures', 'colors', 'bluetooth'];
-	const KEPT = ['words', 'addresses', 'emojis', 'copied'];
+	const ADJUST = ['shapes', 'keys', 'computer', 'touch', 'aims', 'gestures', 'colors', 'bluetooth'];
+	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'touches'];
 	const GIFS = ['words', 'memes', 'site'];
 	const OUTSIDE = ['voice', 'shared'];
 	const SETTINGS = ['layout', 'shape', 'languages', 'hotstrings', 'theme', 'backup'];
@@ -71,7 +71,8 @@
 	lead={t('phone.hands.lead')}
 >
 	<PhonePictures pictures={show('hands')} wide />
-	<Ideas path="phone.hands.items" ids={HANDS} />
+	<Ideas path="phone.hands.items" ids={HANDS} pairs />
+	<PhonePictures pictures={show('side')} />
 </Section>
 
 <Section
@@ -91,8 +92,8 @@
 	title={t('phone.adjust.title')}
 	lead={t('phone.adjust.lead')}
 >
-	<PhonePictures pictures={show('themes', 'list')} />
-	<Ideas path="phone.adjust.items" ids={ADJUST} />
+	<PhonePictures pictures={show('themes', 'list', 'computer')} />
+	<Ideas path="phone.adjust.items" ids={ADJUST} pairs />
 </Section>
 
 <Section
@@ -129,7 +130,9 @@
 	title={t('phone.install.title')}
 	lead={t('phone.install.lead')}
 >
-	<FileSteps file={data.file} steps={list('download.systems.android.steps')} />
+	<article class="install">
+		<FileSteps file={data.file} steps={list('download.systems.android.steps')} />
+	</article>
 	<PhonePictures pictures={show('start')} />
 	<p class="next-page">
 		<a class="more" {...link(`${DOWNLOAD_PAGES.android}#problems`)}>{t('phone.install.link')}</a>
@@ -172,6 +175,10 @@
 
 		.opening .actions {
 			justify-content: center;
+		}
+
+		.install {
+			margin-block-start: var(--gap-large);
 		}
 
 		h3 {
