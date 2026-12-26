@@ -52,17 +52,65 @@ local function opening_settings()
 	return table.concat(pragmas, "\n")
 end
 
+-- An older store: the context row holds typed words, long enough to take pages
+-- of its own, which a rewrite frees
+local OLD_STORE = [[
+import sqlite3, sys
+path, settings, word = sys.argv[1:]
+db = sqlite3.connect(path, isolation_level=None)
+db.execute("CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT)")
+db.execute("INSERT INTO meta VALUES('ngram_ctx_json', ?)", ('{"Editor":{"cur_word":"' + (word + " ") * 2000 + '"}}',))
+db.close()
+db = sqlite3.connect(path, isolation_level=None)
+db.executescript(settings)
+db.close()
+print(open(path, "rb").read().count(word.encode()))
+]]
+
+--- The statements a start runs to rewrite such a row.
+local function rewrite_statements()
+	local written = {}
+	helpers.with_fresh_modules({ "metrics.adapters.saved_context" }, function()
+		local saved_context = helpers.load_with_stubs("metrics.adapters.saved_context")
+		local db = {}
+		function db:nrows()
+			local done = false
+			return function()
+				if not done then done = true; return { value = '{"Editor":{"cur_word":"' .. WORD .. '"}}' } end
+			end
+		end
+		function db:exec(sql) written[#written + 1] = sql; return 0 end
+		assert(saved_context.scrub_all(db, {}), "the scripted row must be rewritten")
+	end)
+	return table.concat(written, "\n")
+end
+
+--- Runs a Python program and answers everything it printed.
+local function python(program, arguments)
+	local parts = { "python3 -c " .. quote(program) }
+	for _, argument in ipairs(arguments) do parts[#parts + 1] = quote(argument) end
+	local pipe = assert(io.popen(table.concat(parts, " ") .. " 2>&1"))
+	local output = pipe:read("*a")
+	pipe:close()
+	return output
+end
+
+helpers.describe("the rewrite of an older store", function()
+	helpers.it("leaves no byte of the words its context row held", function()
+		local path = os.tmpname()
+		os.remove(path)
+		local output = python(OLD_STORE, { path, rewrite_statements(), WORD })
+		os.remove(path)
+		helpers.assert_eq(output, "0\n", "occurrences of the word in the file")
+	end)
+end)
+
 helpers.describe("a purge of the history", function()
 	helpers.it("leaves no byte of a purged word in the store", function()
 		local path = os.tmpname()
 		os.remove(path)
-		local command = "python3 -c " .. quote(PYTHON) .. " " .. quote(path) .. " " .. quote(opening_settings())
-			.. " " .. quote(Paths.shared("metrics/data/db/schema.sql")) .. " "
-			.. quote(Paths.shared("metrics/data/db/media_schema.sql")) .. " "
-			.. quote(Paths.shared("metrics/data/db/purge_schema.sql")) .. " " .. WORD .. " 2>&1"
-		local pipe = assert(io.popen(command))
-		local output = pipe:read("*a")
-		pipe:close()
+		local output = python(PYTHON, { path, opening_settings(), Paths.shared("metrics/data/db/schema.sql"),
+			Paths.shared("metrics/data/db/media_schema.sql"), Paths.shared("metrics/data/db/purge_schema.sql"), WORD })
 		os.remove(path)
 		helpers.assert_eq(output, "0 0\n", "rows left, then occurrences of the word in the file")
 	end)
