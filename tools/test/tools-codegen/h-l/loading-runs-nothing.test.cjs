@@ -19,7 +19,14 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 for (const script of [
 	'codegen-adapter-errors.cjs',
 	'codegen-bootstrap-retry.cjs',
-	'codegen-tap-dance-schema.cjs'
+	'codegen-insertion-policy.cjs',
+	'codegen-keystats-roi-policy.cjs',
+	'codegen-managed-python-release.cjs',
+	'codegen-native-http-failure-stages.cjs',
+	'codegen-reference-keylayouts.cjs',
+	'codegen-tap-dance-schema.cjs',
+	'codegen-terminal-chords.cjs',
+	'gen-architecture-svg.cjs'
 ]) {
 	test(`requiring ${script} writes and prints nothing`, () => {
 		const { writes, logs, errors, exit } = load(script);
