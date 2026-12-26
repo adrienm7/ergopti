@@ -1521,6 +1521,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-b-own.cjs"],
 			"repro": "npm run test:mutation-import-adapters-b-own"
+		},
+		{
+			"id": "mutation-import-adapters-a-raycast",
+			"ordinal": 1232,
+			"name": "Reading a Raycast export translates each placeholder and modifier and lists broken or keywordless snippets.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-raycast.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-raycast"
 		}
 	]
 }
