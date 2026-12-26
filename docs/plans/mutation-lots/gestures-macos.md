@@ -114,21 +114,34 @@ Branch in use: `mutation/gestures-macos-tests`. All six tasks above have their t
 Fixed: a third contact that was refused (one frame, or a thumb placed too far) left the macOS
 scroll blocker armed over the rest of the two-finger scroll (`engine.lua`).
 
-Each author mutated their own files with the tool's `listMutants`, running only their own tests.
-These are **not** the tool's score; a survivor was judged unobservable by reading the code.
+Measured with the tool, every mutant of each file, with the reduced test list described at the end
+(a kill counts; a survivor may still die under the full list). The survivors are in
+`gestures-macos.survivors.tsv`. Their authors judged most of them unobservable; nothing is in
+`equivalents` yet.
 
-| File                   | Mutants | Surviving their tests | Unobservable lines claimed                                                                    |
-| ---------------------- | ------: | --------------------: | --------------------------------------------------------------------------------------------- |
-| `engine/init.lua`      |   1,613 |                    57 | counters, epoch bumps, debt-set values, unread returns, 90-94, 222, 231, 249, 1402-1406, 1616 |
-| `engine/engine.lua`    |   1,573 |             about 155 | initial values, 418-419 (dead `signedDist`), unreachable branches, 559-695 boundaries         |
-| `engine/conflicts.lua` |     787 |                    35 | 61-62, 235-253, 286-390, 416-461, 543-556 (boot dialog never shown), 615, 698                 |
-| `sticky_modifiers.lua` |     357 |                    42 | 51-54, 96-133, 168-202 guards, counters, 306-320                                              |
-| menu `gestures.lua`    |     694 |                    10 | 370-371, 386, 399, 591, 600, 633                                                              |
-| menu `scope.lua`       |     134 |                     4 | 29, 38, 40, 41                                                                                |
-| `conflict_notice.lua`  |      55 |                     0 |                                                                                               |
+| File                                                           | Mutants |   Score | Survivors |
+| -------------------------------------------------------------- | ------: | ------: | --------: |
+| `{gestures}/src/macos/engine/engine.lua`                       |   1,580 |  90.6 % |       149 |
+| `{gestures}/src/macos/engine/init.lua`                         |   1,613 |  96.4 % |        58 |
+| `{gestures}/src/macos/engine/sticky_modifiers.lua`             |     357 |  88.2 % |        42 |
+| `{gestures}/src/macos/engine/conflicts.lua`                    |     787 |  95.6 % |        35 |
+| `{ergoptia.macos}/gestures/ui/menu/gestures.lua`               |     694 |  98.6 % |        10 |
+| `{gestures}/src/macos/adapters/native_app_switcher.lua`        |     158 |  94.9 % |         8 |
+| `{gestures}/src/macos/adapters/native_app_switcher_action.lua` |     143 |  96.5 % |         5 |
+| `{gestures}/src/macos/engine/geometry.lua`                     |     238 |  98.3 % |         4 |
+| `{ergoptia.macos}/gestures/ui/menu/scope.lua`                  |     134 |  97.0 % |         4 |
+| `{gestures}/src/common/direction.lua`                          |     208 |  98.6 % |         3 |
+| `{gestures}/src/common/contact_join.lua`                       |      66 |  97.0 % |         2 |
+| `{gestures}/src/macos/engine/frame_clock.lua`                  |      61 |  96.7 % |         2 |
+| `{gestures}/src/common/incremental.lua`                        |      51 |  98.0 % |         1 |
+| `{gestures}/src/macos/adapters/focused_window.lua`             |       2 | 100.0 % |         0 |
+| `{gestures}/src/macos/adapters/hidden_files.lua`               |      16 | 100.0 % |         0 |
+| `{gestures}/src/macos/adapters/speech.lua`                     |      23 | 100.0 % |         0 |
+| `{gestures}/src/common/sensitivity.lua`                        |      28 | 100.0 % |         0 |
+| `{gestures}/src/macos/engine/frame_evidence.lua`               |      50 | 100.0 % |         0 |
+| `{ergoptia.macos}/gestures/ui/conflict_notice.lua`             |      55 | 100.0 % |         0 |
 
-Geometry, adapters and `common/`: every hand-written mutant killed, but not the tool's list.
-Nothing is in `equivalents` yet.
+Total: 6,264 mutants, 323 survivors, 94.8 %.
 
 Found and left as it is, for the maintainer:
 
@@ -140,7 +153,8 @@ Found and left as it is, for the maintainer:
 - `contact_join.lua`: a missing coordinate on the second or third contact raises a raw Lua error
   instead of the module's message; neither driver passes such a contact.
 
-Left: the tool's measurement of each file, then `equivalents`, then the last steps of the README.
+Left: judge the survivors with the full configuration, kill or list each in `equivalents`, then the
+last steps of the README.
 
 To resume: the lot's configuration runs 1,364 test files, too slow to iterate. Copy it with the
 `macos` tests reduced to `{gestures}/tests/macos/unit/**` and

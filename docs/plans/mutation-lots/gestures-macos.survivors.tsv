@@ -1,296 +1,324 @@
 file	line	state	operator	original	replacement
-{ergoptia.macos}/gestures/ui/conflict_notice.lua	17	survived	string	"gesture_conflict_notice"	""
-{ergoptia.macos}/gestures/ui/conflict_notice.lua	30	survived	boolean	false	true
-{ergoptia.macos}/gestures/ui/conflict_notice.lua	37	survived	comparison	==	~=
-{ergoptia.macos}/gestures/ui/conflict_notice.lua	42	survived	condition	not ok	true
-{ergoptia.macos}/gestures/ui/conflict_notice.lua	44	survived	logic	or	and
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	46	survived	assignment	M.DEFAULT_STATE = { gestures = gestures_mod.DEFAULT_STATE.gestures }	do end
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	127	survived	condition	type(getter) ~= "function" or type(setter) ~= "function"	false
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	155	survived	logic	or	and
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	176	survived	condition	click_change and gestures.finish_click_binding_change(click_change, true) ~= true	true
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	217	survived	string	"button.activate"	""
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	222	survived	string	"rollback"	""
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	263	survived	condition	type(names) == "table"	true
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	265	survived	logic	or	and
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	267	survived	number	1	2
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	269	survived	number	1	2
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	330	survived	assignment	click_change = nil	do end
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	340	survived	condition	not called	false
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	366	survived	logic	or	and
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	370	survived	condition	type(gestures.get_action_parameter_spec) ~= "function"\n\t\t\tor gestures.get_action_parameter_spec(current) ~= "program"	true
 {ergoptia.macos}/gestures/ui/menu/gestures.lua	370	survived	string	"function"	""
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	412	survived	condition	slot:match("swipe")	true
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	448	survived	string	""	"mutated"
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	482	survived	boolean	false	true
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	515	survived	string	"menu.gestures.notify_title"	""
-{ergoptia.macos}/gestures/ui/menu/gestures.lua	517	survived	comparison	~=	==
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	371	survived	string	"program"	""
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	386	survived	string	"free"	""
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	399	survived	condition	slot:match("swipe")	true
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	399	survived	string	"swipe"	""
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	591	survived	condition	type(children) ~= "table"	false
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	591	survived	return	{}	nil
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	600	survived	return	{}	nil
+{ergoptia.macos}/gestures/ui/menu/gestures.lua	633	survived	string	"Gestures"	""
 {ergoptia.macos}/gestures/ui/menu/scope.lua	29	survived	string	"is_enabled"	""
-{ergoptia.macos}/gestures/ui/menu/scope.lua	69	survived	statement	assert(type(snapshot.master) == "boolean", "gesture master snapshot unavailable")	do end
-{gestures}/src/common/contact_join.lua	52	survived	logic	or	and
-{gestures}/src/common/contact_join.lua	63	survived	string	"contact %d is %.1f mm from the nearest (max %.0f)"	""
-{gestures}/src/common/contact_join.lua	68	survived	number	0	1
-{gestures}/src/common/contact_join.lua	76	survived	string	"contact %d major axis %.2f is %.2f times the largest other (max %.2f)"	""
-{gestures}/src/common/direction.lua	150	survived	string	"a displacement needs numeric dx and dy"	""
-{gestures}/src/common/direction.lua	184	survived	statement	assert(vector, "unknown swipe direction: " .. tostring(name))	do end
-{gestures}/src/common/direction.lua	193	survived	statement	assert(type(fingers) == "number" and type(name) == "string", "a swipe slot needs fingers and a direction")	do end
-{gestures}/src/macos/adapters/hidden_files.lua	31	survived	number	0	1
-{gestures}/src/macos/adapters/native_app_switcher.lua	29	survived	logic	and	or
-{gestures}/src/macos/adapters/native_app_switcher.lua	77	survived	logic	or	and
-{gestures}/src/macos/adapters/native_app_switcher.lua	78	survived	return	nil, false	nil
-{gestures}/src/macos/adapters/native_app_switcher.lua	80	survived	logic	or	and
-{gestures}/src/macos/adapters/native_app_switcher.lua	83	survived	logic	and	or
-{gestures}/src/macos/adapters/native_app_switcher.lua	106	survived	arithmetic	+	-
-{gestures}/src/macos/adapters/native_app_switcher_action.lua	22	survived	condition	descriptor == nil	false
-{gestures}/src/macos/adapters/native_app_switcher_action.lua	40	survived	condition	not claim or claim.paused or active or type(publication) ~= "table" or getmetatable(publication) ~= nil or type(publication.current) ~= "function" or type(publication.cached) ~= "function"	false
-{gestures}/src/macos/adapters/native_app_switcher_action.lua	52	survived	logic	and	or
-{gestures}/src/macos/adapters/native_app_switcher_action.lua	57	survived	logic	and	or
-{gestures}/src/macos/adapters/native_app_switcher_action.lua	61	survived	statement	Logger.debug(LOG, "Native switcher completed: %s.", tostring(status))	do end
-{gestures}/src/macos/adapters/speech.lua	39	survived	boolean	false	true
-{gestures}/src/macos/engine/conflicts.lua	34	survived	string	"gestures.conflicts"	""
-{gestures}/src/macos/engine/conflicts.lua	92	survived	string	"com.apple.trackpad.threeFingerVertSwipeGesture"	""
-{gestures}/src/macos/engine/conflicts.lua	129	survived	string	"gestures.conflict_desc_swipe_2"	""
-{gestures}/src/macos/engine/conflicts.lua	147	survived	string	"gestures.conflict_desc_swipe_3_horiz"	""
-{gestures}/src/macos/engine/conflicts.lua	156	survived	string	"swipe_3_down"	""
-{gestures}/src/macos/engine/conflicts.lua	160	survived	string	"com.apple.trackpad.threeFingerVertSwipeGesture"	""
-{gestures}/src/macos/engine/conflicts.lua	166	survived	string	"swipe_5_left"	""
-{gestures}/src/macos/engine/conflicts.lua	176	survived	string	"swipe_4_up_conflict"	""
-{gestures}/src/macos/engine/conflicts.lua	182	survived	string	"gestures.conflict_hint_swipe_4_vert"	""
-{gestures}/src/macos/engine/conflicts.lua	197	survived	string	"TrackpadFourFingerVertSwipeGesture"	""
-{gestures}/src/macos/engine/conflicts.lua	253	survived	logic	or	and
-{gestures}/src/macos/engine/conflicts.lua	254	survived	string	"false"	""
-{gestures}/src/macos/engine/conflicts.lua	277	survived	boolean	true	false
-{gestures}/src/macos/engine/conflicts.lua	286	survived	assignment	probe_cleanup_debt[handle] = nil	do end
-{gestures}/src/macos/engine/conflicts.lua	288	survived	boolean	false	true
-{gestures}/src/macos/engine/conflicts.lua	319	survived	statement	Logger.start(LOG, "Reading system gesture settings asynchronously…")	do end
+{ergoptia.macos}/gestures/ui/menu/scope.lua	38	survived	condition	item.setter	true
+{ergoptia.macos}/gestures/ui/menu/scope.lua	40	survived	condition	item.slot	true
+{ergoptia.macos}/gestures/ui/menu/scope.lua	41	survived	assignment	result = gestures[item.setter](item.value)	do end
+{gestures}/src/common/contact_join.lua	59	survived	comparison	<	<=
+{gestures}/src/common/contact_join.lua	73	survived	comparison	>	>=
+{gestures}/src/common/direction.lua	71	survived	comparison	>	>=
+{gestures}/src/common/direction.lua	72	survived	statement	assert(type(diagonal_minimum) == "number" and diagonal_minimum >= minimum,\n\t\t"the diagonal minimum must be a number no smaller than the swipe minimum")	do end
+{gestures}/src/common/direction.lua	137	survived	number	0	1
+{gestures}/src/common/incremental.lua	52	survived	condition	distance < first	false
+{gestures}/src/macos/adapters/native_app_switcher.lua	21	survived	boolean	true	false
+{gestures}/src/macos/adapters/native_app_switcher.lua	21	survived	number	0	1
+{gestures}/src/macos/adapters/native_app_switcher.lua	24	survived	condition	not captured	false
+{gestures}/src/macos/adapters/native_app_switcher.lua	24	survived	boolean	false	true
+{gestures}/src/macos/adapters/native_app_switcher.lua	62	survived	arithmetic	+	-
+{gestures}/src/macos/adapters/native_app_switcher.lua	62	survived	number	1	2
+{gestures}/src/macos/adapters/native_app_switcher.lua	106	survived	number	1	2
+{gestures}/src/macos/adapters/native_app_switcher.lua	113	survived	number	1	2
+{gestures}/src/macos/adapters/native_app_switcher_action.lua	16	survived	number	0	1
+{gestures}/src/macos/adapters/native_app_switcher_action.lua	74	survived	arithmetic	+	-
+{gestures}/src/macos/adapters/native_app_switcher_action.lua	74	survived	number	1	2
+{gestures}/src/macos/adapters/native_app_switcher_action.lua	86	survived	arithmetic	+	-
+{gestures}/src/macos/adapters/native_app_switcher_action.lua	86	survived	number	1	2
+{gestures}/src/macos/engine/conflicts.lua	61	survived	boolean	false	true
+{gestures}/src/macos/engine/conflicts.lua	62	survived	boolean	false	true
+{gestures}/src/macos/engine/conflicts.lua	235	survived	condition	action_is_active(ga_table[slot])	true
+{gestures}/src/macos/engine/conflicts.lua	237	survived	boolean	false	true
+{gestures}/src/macos/engine/conflicts.lua	253	survived	number	1	2
+{gestures}/src/macos/engine/conflicts.lua	286	survived	condition	probe_cleanup_debt[handle] == debt	true
+{gestures}/src/macos/engine/conflicts.lua	308	survived	condition	on_done	true
+{gestures}/src/macos/engine/conflicts.lua	317	survived	condition	on_done	true
 {gestures}/src/macos/engine/conflicts.lua	327	survived	number	1	2
-{gestures}/src/macos/engine/conflicts.lua	345	survived	arithmetic	+	-
-{gestures}/src/macos/engine/conflicts.lua	362	survived	condition	not ok	true
-{gestures}/src/macos/engine/conflicts.lua	367	survived	logic	or	and
-{gestures}/src/macos/engine/conflicts.lua	369	survived	condition	pending_probe ~= probe	false
+{gestures}/src/macos/engine/conflicts.lua	327	survived	string	""	"mutated"
+{gestures}/src/macos/engine/conflicts.lua	368	survived	sign	-	
+{gestures}/src/macos/engine/conflicts.lua	368	survived	number	1	2
+{gestures}/src/macos/engine/conflicts.lua	368	survived	string	""	"mutated"
+{gestures}/src/macos/engine/conflicts.lua	373	survived	sign	-	
+{gestures}/src/macos/engine/conflicts.lua	373	survived	number	1	2
 {gestures}/src/macos/engine/conflicts.lua	373	survived	string	""	"mutated"
 {gestures}/src/macos/engine/conflicts.lua	379	survived	sign	-	
+{gestures}/src/macos/engine/conflicts.lua	379	survived	number	1	2
+{gestures}/src/macos/engine/conflicts.lua	379	survived	string	""	"mutated"
 {gestures}/src/macos/engine/conflicts.lua	381	survived	sign	-	
+{gestures}/src/macos/engine/conflicts.lua	381	survived	number	1	2
+{gestures}/src/macos/engine/conflicts.lua	381	survived	string	""	"mutated"
+{gestures}/src/macos/engine/conflicts.lua	390	survived	sign	-	
 {gestures}/src/macos/engine/conflicts.lua	390	survived	number	1	2
-{gestures}/src/macos/engine/conflicts.lua	446	survived	boolean	false	true
-{gestures}/src/macos/engine/conflicts.lua	494	survived	condition	logged_posture[grp.key] ~= "disabled"	true
-{gestures}/src/macos/engine/conflicts.lua	517	survived	string	"\n\n"	""
-{gestures}/src/macos/engine/conflicts.lua	530	survived	statement	Logger.error(LOG, "apply_all_overrides(): active_actions must be a table.")	do end
-{gestures}/src/macos/engine/conflicts.lua	535	survived	comparison	~=	==
+{gestures}/src/macos/engine/conflicts.lua	390	survived	string	""	"mutated"
+{gestures}/src/macos/engine/conflicts.lua	416	survived	comparison	>	>=
+{gestures}/src/macos/engine/conflicts.lua	446	survived	condition	grp.always	false
+{gestures}/src/macos/engine/conflicts.lua	461	survived	condition	grp.always	false
+{gestures}/src/macos/engine/conflicts.lua	461	survived	boolean	true	false
 {gestures}/src/macos/engine/conflicts.lua	543	survived	condition	not (group and group.blocks == true)	false
-{gestures}/src/macos/engine/conflicts.lua	578	survived	string	"free"	""
-{gestures}/src/macos/engine/conflicts.lua	607	survived	logic	and	or
-{gestures}/src/macos/engine/conflicts.lua	633	survived	condition	type(state_listener) == "function"	true
-{gestures}/src/macos/engine/conflicts.lua	689	survived	boolean	false	true
-{gestures}/src/macos/engine/conflicts.lua	695	survived	logic	or	and
-{gestures}/src/macos/engine/conflicts.lua	696	survived	comparison	~=	==
-{gestures}/src/macos/engine/conflicts.lua	735	survived	comparison	==	~=
-{gestures}/src/macos/engine/conflicts.lua	743	survived	number	0	1
-{gestures}/src/macos/engine/engine.lua	78	survived	number	8	9
-{gestures}/src/macos/engine/engine.lua	111	survived	number	1	2
-{gestures}/src/macos/engine/engine.lua	163	survived	string	"up"	""
-{gestures}/src/macos/engine/engine.lua	165	survived	string	"up"	""
-{gestures}/src/macos/engine/engine.lua	188	survived	negation	not	
-{gestures}/src/macos/engine/engine.lua	191	survived	assignment	dirs = SLOT_DIRS_HORIZ	do end
-{gestures}/src/macos/engine/engine.lua	193	survived	comparison	==	~=
-{gestures}/src/macos/engine/engine.lua	197	survived	logic	and	or
-{gestures}/src/macos/engine/engine.lua	202	survived	comparison	==	~=
-{gestures}/src/macos/engine/engine.lua	204	survived	string	"none"	""
-{gestures}/src/macos/engine/engine.lua	210	survived	logic	and	or
+{gestures}/src/macos/engine/conflicts.lua	543	survived	logic	and	or
+{gestures}/src/macos/engine/conflicts.lua	544	survived	statement	require("gestures.ui.conflict_notice").show(warning)	do end
+{gestures}/src/macos/engine/conflicts.lua	556	survived	condition	group_has_active_slot(group, actions)	true
+{gestures}/src/macos/engine/conflicts.lua	615	survived	condition	grp.blocks == true	true
+{gestures}/src/macos/engine/conflicts.lua	698	survived	condition	watch_handle == watch	true
+{gestures}/src/macos/engine/engine.lua	130	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	131	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	146	survived	condition	not isBlockingScroll	true
+{gestures}/src/macos/engine/engine.lua	153	survived	condition	isBlockingScroll	true
+{gestures}/src/macos/engine/engine.lua	188	survived	condition	not _state or not _state.ga	false
+{gestures}/src/macos/engine/engine.lua	188	survived	logic	or	and
+{gestures}/src/macos/engine/engine.lua	188	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	235	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	237	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	238	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	242	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	245	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	250	survived	number	0	1
 {gestures}/src/macos/engine/engine.lua	259	survived	number	0	1
-{gestures}/src/macos/engine/engine.lua	293	survived	condition	gs.rejections[gate]	false
-{gestures}/src/macos/engine/engine.lua	306	survived	assignment	gs.cohesive = false	do end
-{gestures}/src/macos/engine/engine.lua	324	survived	string	"%s (%d-finger %s)"	""
-{gestures}/src/macos/engine/engine.lua	338	survived	string	"least contact share %.2f < %.2f since promotion (%d-finger %s)"	""
-{gestures}/src/macos/engine/engine.lua	365	survived	condition	gs.startPos and gs.endPos	false
-{gestures}/src/macos/engine/engine.lua	379	survived	string	"%.0f ms since the pair landed > %.0f ms"	""
-{gestures}/src/macos/engine/engine.lua	418	survived	negation	not	
-{gestures}/src/macos/engine/engine.lua	484	survived	logic	and	or
-{gestures}/src/macos/engine/engine.lua	489	survived	return	slot, dir	nil
-{gestures}/src/macos/engine/engine.lua	494	survived	condition	axis_action and axis_action ~= "none"	true
-{gestures}/src/macos/engine/engine.lua	510	survived	statement	Logger.error(LOG, "Gesture action dispatcher '%s' is unavailable.", method_name)	do end
-{gestures}/src/macos/engine/engine.lua	517	survived	return	"invalid", tostring(verdict)	nil
-{gestures}/src/macos/engine/engine.lua	519	survived	string	"true"	""
-{gestures}/src/macos/engine/engine.lua	558	survived	boolean	false	true
-{gestures}/src/macos/engine/engine.lua	568	survived	string	"\1"	""
-{gestures}/src/macos/engine/engine.lua	593	survived	condition	not gs.hadLiveFire	true
-{gestures}/src/macos/engine/engine.lua	606	survived	logic	or	and
-{gestures}/src/macos/engine/engine.lua	607	survived	string	"none"	""
-{gestures}/src/macos/engine/engine.lua	628	survived	number	1000	1001
-{gestures}/src/macos/engine/engine.lua	648	survived	number	0	1
-{gestures}/src/macos/engine/engine.lua	656	survived	assignment	gs.endPos = {x = pos.x, y = pos.y}	do end
-{gestures}/src/macos/engine/engine.lua	668	survived	comparison	>	>=
-{gestures}/src/macos/engine/engine.lua	726	survived	assignment	gs.stepsCommitted = 0	do end
-{gestures}/src/macos/engine/engine.lua	734	survived	logic	or	and
-{gestures}/src/macos/engine/engine.lua	739	survived	logic	or	and
-{gestures}/src/macos/engine/engine.lua	762	survived	comparison	>=	>
-{gestures}/src/macos/engine/engine.lua	788	survived	condition	geometry_refused	true
-{gestures}/src/macos/engine/engine.lua	796	survived	condition	mf >= 5	false
-{gestures}/src/macos/engine/engine.lua	801	survived	condition	tap_action and tap_action ~= "none" and require("shortcuts.engine.ai_actions").blocked(tap_action)	false
-{gestures}/src/macos/engine/engine.lua	817	survived	condition	elapsed > TAP_MAX_SEC	false
-{gestures}/src/macos/engine/engine.lua	839	survived	condition	gs.lockedDir and gs.lockedDir ~= dir	false
-{gestures}/src/macos/engine/engine.lua	870	survived	condition	diff > 0 and not incrementalCountAdmitted(diff, slot)	true
-{gestures}/src/macos/engine/engine.lua	874	survived	condition	diff > 0	true
-{gestures}/src/macos/engine/engine.lua	876	survived	comparison	>	<=
-{gestures}/src/macos/engine/engine.lua	903	survived	statement	Logger.info(LOG, "COMMIT X1 FIRE slot=%s action=%s sign=%d sd=%.2f (prevLiveSlot=%s prevLiveSign=%s)", slot, action, sign, sd, tostring(gs.liveAxisSlot), tostring(gs.liveAxisSign))	do end
-{gestures}/src/macos/engine/engine.lua	950	survived	assignment	gs.candidateFrames = 0	do end
-{gestures}/src/macos/engine/engine.lua	954	survived	number	0	1
-{gestures}/src/macos/engine/engine.lua	982	survived	comparison	>	>=
-{gestures}/src/macos/engine/engine.lua	1026	survived	logic	or	and
-{gestures}/src/macos/engine/engine.lua	1037	survived	condition	gs.abortedFloorFrames >= FINGER_DROP_CONFIRM_FRAMES or elapsed >= FINGER_DROP_CONFIRM_SEC	true
-{gestures}/src/macos/engine/engine.lua	1040	survived	statement	noteGestureEnd(delivered)	do end
-{gestures}/src/macos/engine/engine.lua	1051	survived	statement	stopScrollBlock()	do end
-{gestures}/src/macos/engine/engine.lua	1056	survived	condition	gs.active	true
-{gestures}/src/macos/engine/engine.lua	1073	survived	assignment	gs.candidateFingers = nil	do end
-{gestures}/src/macos/engine/engine.lua	1085	survived	comparison	>=	>
-{gestures}/src/macos/engine/engine.lua	1108	survived	condition	not gs.lateUpgradeRejected	true
-{gestures}/src/macos/engine/engine.lua	1113	survived	condition	gs.lateUpgradeRejected	false
-{gestures}/src/macos/engine/engine.lua	1144	survived	assignment	gs.peakNLastSeen = now	do end
-{gestures}/src/macos/engine/engine.lua	1156	survived	assignment	gs.peakNFirstSeen = now	do end
-{gestures}/src/macos/engine/engine.lua	1173	survived	arithmetic	+	-
-{gestures}/src/macos/engine/engine.lua	1186	survived	logic	or	and
-{gestures}/src/macos/engine/engine.lua	1198	survived	statement	Logger.debug(LOG, string.format("Finger spike candidate retired (candidate=%d, current=%d).", gs.candidateFingers, n))	do end
-{gestures}/src/macos/engine/engine.lua	1203	survived	arithmetic	-	+
-{gestures}/src/macos/engine/engine.lua	1207	survived	assignment	gs.candidateFrames = 0	do end
-{gestures}/src/macos/engine/engine.lua	1219	survived	arithmetic	+	-
-{gestures}/src/macos/engine/engine.lua	1225	survived	number	0	1
-{gestures}/src/macos/engine/engine.lua	1252	survived	assignment	gs.candidateFrames = 0	do end
-{gestures}/src/macos/engine/engine.lua	1316	survived	assignment	gs.candidateFingers = nil	do end
-{gestures}/src/macos/engine/engine.lua	1322	survived	assignment	gs.candidateFrames = gs.candidateFrames + 1	do end
-{gestures}/src/macos/engine/engine.lua	1331	survived	comparison	>=	>
-{gestures}/src/macos/engine/engine.lua	1342	survived	assignment	gs.fingerCountChangedAt = 0	do end
-{gestures}/src/macos/engine/engine.lua	1359	survived	condition	gs.tentativeLifting	true
-{gestures}/src/macos/engine/engine.lua	1370	survived	condition	not gs.lifting and not gs.tentativeLifting	true
-{gestures}/src/macos/engine/engine.lua	1393	survived	condition	gs.lockedDir	true
-{gestures}/src/macos/engine/engine.lua	1400	survived	logic	and	or
-{gestures}/src/macos/engine/engine.lua	1428	survived	statement	error("eventtap stop is unavailable")	do end
-{gestures}/src/macos/engine/engine.lua	1433	survived	string	"eventtap isEnabled is unavailable"	""
-{gestures}/src/macos/engine/engine.lua	1454	survived	condition	_state == core_state and _actions == actions_mod and scrollBlockerCommitted	true
-{gestures}/src/macos/engine/engine.lua	1458	survived	statement	Logger.error(LOG, "M.init() called with mismatched or incomplete engine ownership.")	do end
-{gestures}/src/macos/engine/engine.lua	1505	survived	string	"eventtap start is unavailable"	""
-{gestures}/src/macos/engine/engine.lua	1543	survived	boolean	true	false
-{gestures}/src/macos/engine/engine.lua	1569	survived	boolean	false	true
-{gestures}/src/macos/engine/engine.lua	1572	survived	assignment	_state = nil	do end
-{gestures}/src/macos/engine/engine.lua	1581	survived	boolean	true	false
-{gestures}/src/macos/engine/frame_clock.lua	70	survived	string	"frame clock: the delivery time must be a finite number"	""
-{gestures}/src/macos/engine/frame_clock.lua	90	survived	assignment	last_time = time	do end
-{gestures}/src/macos/engine/frame_evidence.lua	26	survived	number	0	1
-{gestures}/src/macos/engine/geometry.lua	86	survived	logic	or	and
-{gestures}/src/macos/engine/geometry.lua	99	survived	number	0	1
-{gestures}/src/macos/engine/geometry.lua	100	survived	return	{x=0, y=0}	nil
-{gestures}/src/macos/engine/geometry.lua	104	survived	number	0	1
-{gestures}/src/macos/engine/geometry.lua	119	survived	comparison	==	~=
-{gestures}/src/macos/engine/geometry.lua	128	survived	statement	table.sort(contacts, function(a, b) return a[across] < b[across] end)	do end
-{gestures}/src/macos/engine/geometry.lua	145	survived	number	0	1
-{gestures}/src/macos/engine/geometry.lua	185	survived	logic	or	and
-{gestures}/src/macos/engine/init.lua	94	survived	logic	and	or
-{gestures}/src/macos/engine/init.lua	95	survived	logic	and	or
-{gestures}/src/macos/engine/init.lua	99	survived	statement	assert(count == #list, "gestures: invalid published slot catalogue")	do end
-{gestures}/src/macos/engine/init.lua	121	survived	statement	assert(type(single) == "table" and type(axis) == "table" and getmetatable(single) == nil and getmetatable(axis) == nil, "gestures: invalid published slot catalogue")	do end
-{gestures}/src/macos/engine/init.lua	122	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	262	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	264	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	279	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	286	survived	statement	resetGS()	do end
+{gestures}/src/macos/engine/engine.lua	303	survived	string	"vert"	""
+{gestures}/src/macos/engine/engine.lua	305	survived	assignment	gs.contactsLast = gs.contactsOrigin	do end
+{gestures}/src/macos/engine/engine.lua	364	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	365	survived	condition	gs.startPos and gs.endPos	true
+{gestures}/src/macos/engine/engine.lua	365	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	419	survived	statement	assert(name, "a diagonal swipe needs a diagonal slot, got " .. tostring(slot))	do end
+{gestures}/src/macos/engine/engine.lua	419	survived	string	"a diagonal swipe needs a diagonal slot, got "	""
+{gestures}/src/macos/engine/engine.lua	441	survived	condition	not gs.startPos	false
+{gestures}/src/macos/engine/engine.lua	441	survived	return	0	nil
+{gestures}/src/macos/engine/engine.lua	441	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	503	survived	return	"invalid", "unavailable"	nil
+{gestures}/src/macos/engine/engine.lua	503	survived	string	"invalid"	""
+{gestures}/src/macos/engine/engine.lua	503	survived	string	"unavailable"	""
+{gestures}/src/macos/engine/engine.lua	509	survived	return	"invalid", tostring(verdict)	nil
+{gestures}/src/macos/engine/engine.lua	509	survived	string	"invalid"	""
+{gestures}/src/macos/engine/engine.lua	511	survived	string	"true"	""
+{gestures}/src/macos/engine/engine.lua	515	survived	return	"invalid", tostring(verdict)	nil
+{gestures}/src/macos/engine/engine.lua	515	survived	string	"invalid"	""
+{gestures}/src/macos/engine/engine.lua	536	survived	condition	not action or action == "none"	false
+{gestures}/src/macos/engine/engine.lua	536	survived	logic	or	and
+{gestures}/src/macos/engine/engine.lua	536	survived	string	"none"	""
+{gestures}/src/macos/engine/engine.lua	536	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	551	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	560	survived	string	"\\1"	""
+{gestures}/src/macos/engine/engine.lua	599	survived	condition	not slot or not _state.ga[slot] or _state.ga[slot] == "none"	false
+{gestures}/src/macos/engine/engine.lua	599	survived	logic	or	and
+{gestures}/src/macos/engine/engine.lua	599	survived	logic	or	and
+{gestures}/src/macos/engine/engine.lua	599	survived	string	"none"	""
+{gestures}/src/macos/engine/engine.lua	617	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	626	survived	string	"x1"	""
+{gestures}/src/macos/engine/engine.lua	638	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	638	survived	comparison	<	<=
+{gestures}/src/macos/engine/engine.lua	638	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	638	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	648	survived	assignment	gs.endPos         = {x = pos.x, y = pos.y}	do end
+{gestures}/src/macos/engine/engine.lua	660	survived	condition	diff > 0	true
+{gestures}/src/macos/engine/engine.lua	660	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	669	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	687	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	717	survived	assignment	gs.endPos       = {x = pos.x, y = pos.y}	do end
+{gestures}/src/macos/engine/engine.lua	725	survived	string	"nil"	""
+{gestures}/src/macos/engine/engine.lua	726	survived	string	"nil"	""
+{gestures}/src/macos/engine/engine.lua	731	survived	logic	or	and
+{gestures}/src/macos/engine/engine.lua	751	survived	logic	or	and
+{gestures}/src/macos/engine/engine.lua	788	survived	condition	mf >= 5	true
+{gestures}/src/macos/engine/engine.lua	793	survived	string	"none"	""
+{gestures}/src/macos/engine/engine.lua	821	survived	condition	not dir	false
+{gestures}/src/macos/engine/engine.lua	822	survived	statement	Logger.debug(LOG, "commitGesture: no direction computed — return")	do end
+{gestures}/src/macos/engine/engine.lua	848	survived	string	"none"	""
+{gestures}/src/macos/engine/engine.lua	862	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	862	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	866	survived	condition	diff > 0	true
+{gestures}/src/macos/engine/engine.lua	866	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	872	survived	assignment	gs.stepsCommitted = gs.stepsCommitted + fired	do end
+{gestures}/src/macos/engine/engine.lua	872	survived	arithmetic	+	-
+{gestures}/src/macos/engine/engine.lua	878	survived	comparison	>	>=
+{gestures}/src/macos/engine/engine.lua	878	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	878	survived	comparison	<	<=
+{gestures}/src/macos/engine/engine.lua	878	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	878	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	893	survived	condition	math.abs(sd) >= SWIPE_MIN	true
+{gestures}/src/macos/engine/engine.lua	893	survived	comparison	>=	>
+{gestures}/src/macos/engine/engine.lua	899	survived	statement	Logger.warn(LOG, "commitGesture x1: BELOW THRESHOLD (|sd|=%.2f < SWIPE_MIN=%.2f) — not firing slot %s",\n\t\t\t\tmath.abs(sd), SWIPE_MIN, slot)	do end
+{gestures}/src/macos/engine/engine.lua	920	survived	assignment	gs.aborted        = false	do end
+{gestures}/src/macos/engine/engine.lua	938	survived	assignment	gs.peakNFirstSeen = now	do end
+{gestures}/src/macos/engine/engine.lua	939	survived	assignment	gs.peakNLastSeen  = now	do end
+{gestures}/src/macos/engine/engine.lua	940	survived	assignment	gs.candidateFingers = nil	do end
+{gestures}/src/macos/engine/engine.lua	941	survived	assignment	gs.candidateSince   = nil	do end
+{gestures}/src/macos/engine/engine.lua	942	survived	assignment	gs.candidateFrames  = 0	do end
+{gestures}/src/macos/engine/engine.lua	942	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	943	survived	assignment	gs.lateUpgradeRejected = false	do end
+{gestures}/src/macos/engine/engine.lua	945	survived	assignment	gs.tentativeLiftingSince  = nil	do end
+{gestures}/src/macos/engine/engine.lua	946	survived	assignment	gs.tentativeLiftingFrames = 0	do end
+{gestures}/src/macos/engine/engine.lua	946	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1044	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	1044	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	1048	survived	condition	gs.active	false
+{gestures}/src/macos/engine/engine.lua	1049	survived	statement	Logger.debug(LOG, "process_frame: n=0 but startPos/endPos missing (startPos=%s, endPos=%s)",\n\t\t\t\ttostring(gs.startPos), tostring(gs.endPos))	do end
+{gestures}/src/macos/engine/engine.lua	1064	survived	condition	gs.candidateFingers ~= nil	true
+{gestures}/src/macos/engine/engine.lua	1066	survived	assignment	gs.candidateSince   = nil	do end
+{gestures}/src/macos/engine/engine.lua	1067	survived	assignment	gs.candidateFrames  = 0	do end
+{gestures}/src/macos/engine/engine.lua	1067	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1099	survived	statement	stopScrollBlock()	do end
+{gestures}/src/macos/engine/engine.lua	1112	survived	condition	n >= 2	true
+{gestures}/src/macos/engine/engine.lua	1123	survived	condition	gs.startPos	true
+{gestures}/src/macos/engine/engine.lua	1133	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1136	survived	assignment	gs.peakNLastSeen  = now	do end
+{gestures}/src/macos/engine/engine.lua	1149	survived	assignment	gs.peakNLastSeen  = now	do end
+{gestures}/src/macos/engine/engine.lua	1178	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1197	survived	condition	n == 2 and not gs.hadLiveFire	true
+{gestures}/src/macos/engine/engine.lua	1197	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	1200	survived	assignment	gs.candidateSince   = nil	do end
+{gestures}/src/macos/engine/engine.lua	1201	survived	assignment	gs.candidateFrames  = 0	do end
+{gestures}/src/macos/engine/engine.lua	1201	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1233	survived	condition	not gs.lifting	true
+{gestures}/src/macos/engine/engine.lua	1241	survived	assignment	gs.lifting              = false	do end
+{gestures}/src/macos/engine/engine.lua	1244	survived	assignment	gs.candidateFingers     = nil	do end
+{gestures}/src/macos/engine/engine.lua	1245	survived	assignment	gs.candidateSince       = nil	do end
+{gestures}/src/macos/engine/engine.lua	1246	survived	assignment	gs.candidateFrames      = 0	do end
+{gestures}/src/macos/engine/engine.lua	1246	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1255	survived	assignment	gs.peakNFirstSeen = now	do end
+{gestures}/src/macos/engine/engine.lua	1256	survived	assignment	gs.peakNLastSeen  = now	do end
+{gestures}/src/macos/engine/engine.lua	1269	survived	condition	gs.maxFingers == 2 and not gs.hadLiveFire	true
+{gestures}/src/macos/engine/engine.lua	1269	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	1271	survived	assignment	gs.candidateSince   = nil	do end
+{gestures}/src/macos/engine/engine.lua	1272	survived	assignment	gs.candidateFrames  = 0	do end
+{gestures}/src/macos/engine/engine.lua	1272	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1310	survived	assignment	gs.lifting    = false	do end
+{gestures}/src/macos/engine/engine.lua	1312	survived	assignment	gs.candidateFingers = nil	do end
+{gestures}/src/macos/engine/engine.lua	1313	survived	assignment	gs.candidateSince   = nil	do end
+{gestures}/src/macos/engine/engine.lua	1314	survived	assignment	gs.candidateFrames  = 0	do end
+{gestures}/src/macos/engine/engine.lua	1314	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1333	survived	assignment	gs.lifting    = false	do end
+{gestures}/src/macos/engine/engine.lua	1340	survived	assignment	gs.candidateSince   = nil	do end
+{gestures}/src/macos/engine/engine.lua	1341	survived	assignment	gs.candidateFrames  = 0	do end
+{gestures}/src/macos/engine/engine.lua	1341	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1353	survived	condition	n == gs.maxFingers	true
+{gestures}/src/macos/engine/engine.lua	1358	survived	assignment	gs.tentativeLiftingSince = nil	do end
+{gestures}/src/macos/engine/engine.lua	1359	survived	assignment	gs.tentativeLiftingFrames = 0	do end
+{gestures}/src/macos/engine/engine.lua	1359	survived	number	0	1
+{gestures}/src/macos/engine/engine.lua	1371	survived	string	"vert"	""
+{gestures}/src/macos/engine/engine.lua	1389	survived	condition	gs.lockedDir	true
+{gestures}/src/macos/engine/engine.lua	1396	survived	condition	slot and _state.ga[slot] and _state.ga[slot] ~= "none"	true
+{gestures}/src/macos/engine/engine.lua	1396	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	1396	survived	logic	and	or
+{gestures}/src/macos/engine/engine.lua	1396	survived	string	"none"	""
+{gestures}/src/macos/engine/engine.lua	1421	survived	assignment	isBlockingScroll = false	do end
+{gestures}/src/macos/engine/engine.lua	1440	survived	condition	scrollBlocker == blocker	true
+{gestures}/src/macos/engine/engine.lua	1499	survived	assignment	scrollBlockerCommitted = false	do end
+{gestures}/src/macos/engine/engine.lua	1499	survived	boolean	false	true
+{gestures}/src/macos/engine/engine.lua	1569	survived	assignment	_actions = nil	do end
+{gestures}/src/macos/engine/frame_clock.lua	81	survived	comparison	<	<=
+{gestures}/src/macos/engine/frame_clock.lua	89	survived	comparison	<	<=
+{gestures}/src/macos/engine/geometry.lua	51	survived	number	3	4
+{gestures}/src/macos/engine/geometry.lua	167	survived	comparison	<	<=
+{gestures}/src/macos/engine/geometry.lua	194	survived	comparison	>	>=
+{gestures}/src/macos/engine/geometry.lua	197	survived	arithmetic	*	/
+{gestures}/src/macos/engine/init.lua	94	survived	boolean	true	false
 {gestures}/src/macos/engine/init.lua	214	survived	number	0	1
+{gestures}/src/macos/engine/init.lua	222	survived	assignment	_G.ERGOPTI_SLEEP_WATCHER = _G.ERGOPTI_SLEEP_WATCHER or nil	do end
+{gestures}/src/macos/engine/init.lua	231	survived	assignment	_G.ERGOPTI_GESTURE_PRIMER = _G.ERGOPTI_GESTURE_PRIMER or nil	do end
 {gestures}/src/macos/engine/init.lua	235	survived	number	0	1
-{gestures}/src/macos/engine/init.lua	251	survived	logic	or	and
+{gestures}/src/macos/engine/init.lua	249	survived	return	runtime_live == true	nil
 {gestures}/src/macos/engine/init.lua	258	survived	number	0	1
-{gestures}/src/macos/engine/init.lua	269	survived	string	"hs.asapplescript"	""
-{gestures}/src/macos/engine/init.lua	284	survived	number	1	2
-{gestures}/src/macos/engine/init.lua	291	survived	statement	hs.window.focusedWindow()	do end
-{gestures}/src/macos/engine/init.lua	335	survived	condition	not ok	true
-{gestures}/src/macos/engine/init.lua	346	survived	statement	Logger.error(LOG, "enumerate_devices: touchdevice.devices() failed (ok=%s, type=%s)", tostring(ok), type(devices))	do end
-{gestures}/src/macos/engine/init.lua	397	survived	condition	touch_watcher_tokens[deviceID] == token	true
-{gestures}/src/macos/engine/init.lua	401	survived	comparison	==	~=
+{gestures}/src/macos/engine/init.lua	359	survived	condition	object_type ~= "table" and object_type ~= "userdata"	false
+{gestures}/src/macos/engine/init.lua	371	survived	condition	not running_method	false
+{gestures}/src/macos/engine/init.lua	396	survived	assignment	frame_counters[deviceID] = nil	do end
 {gestures}/src/macos/engine/init.lua	421	survived	condition	not touchdevice	false
-{gestures}/src/macos/engine/init.lua	432	survived	comparison	==	~=
-{gestures}/src/macos/engine/init.lua	433	survived	logic	and	or
-{gestures}/src/macos/engine/init.lua	437	survived	boolean	true	false
-{gestures}/src/macos/engine/init.lua	443	survived	boolean	false	true
-{gestures}/src/macos/engine/init.lua	468	survived	logic	or	and
-{gestures}/src/macos/engine/init.lua	473	survived	number	1	2
-{gestures}/src/macos/engine/init.lua	477	survived	logic	or	and
-{gestures}/src/macos/engine/init.lua	517	survived	boolean	false	true
-{gestures}/src/macos/engine/init.lua	543	survived	condition	stop_owned_watcher(deviceID, candidate) ~= true	true
-{gestures}/src/macos/engine/init.lua	575	survived	statement	Logger.error(LOG, " recycle_watchers: no devices found — gestures will not work")	do end
-{gestures}/src/macos/engine/init.lua	604	survived	logic	and	or
-{gestures}/src/macos/engine/init.lua	646	survived	assignment	M.program_admission_available = Actions.program_admission_available	do end
-{gestures}/src/macos/engine/init.lua	654	survived	assignment	M.isRightClickHeld = Actions.is_right_click_held	do end
-{gestures}/src/macos/engine/init.lua	661	survived	return	Conflicts.open_settings()	nil
-{gestures}/src/macos/engine/init.lua	742	survived	string	""	"mutated"
-{gestures}/src/macos/engine/init.lua	751	survived	condition	n ~= nil	true
-{gestures}/src/macos/engine/init.lua	786	survived	statement	Logger.error(LOG, "Gesture enable refused and cleanup behind global pause remains pending: %s.", tostring(cleanup_result))	do end
-{gestures}/src/macos/engine/init.lua	800	survived	statement	Logger.error(LOG, "Gesture enable cannot rebuild while native rollback debt remains.")	do end
-{gestures}/src/macos/engine/init.lua	811	survived	negation	not	
-{gestures}/src/macos/engine/init.lua	841	survived	condition	gesture_resume_start_required == true	false
+{gestures}/src/macos/engine/init.lua	422	survived	statement	Logger.warn(LOG, "create_watcher: touchdevice unavailable, aborting")	do end
+{gestures}/src/macos/engine/init.lua	423	survived	boolean	false	true
+{gestures}/src/macos/engine/init.lua	463	survived	logic	or	and
+{gestures}/src/macos/engine/init.lua	468	survived	number	0	1
+{gestures}/src/macos/engine/init.lua	525	survived	assignment	frame_counters[deviceID] = 0	do end
+{gestures}/src/macos/engine/init.lua	598	survived	condition	not touchdevice	false
+{gestures}/src/macos/engine/init.lua	602	survived	condition	exists	true
+{gestures}/src/macos/engine/init.lua	804	survived	assignment	CoreState.enabled = true	do end
+{gestures}/src/macos/engine/init.lua	804	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	838	survived	assignment	gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1	do end
+{gestures}/src/macos/engine/init.lua	838	survived	arithmetic	+	-
+{gestures}/src/macos/engine/init.lua	838	survived	number	1	2
 {gestures}/src/macos/engine/init.lua	889	survived	assignment	gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1	do end
-{gestures}/src/macos/engine/init.lua	927	survived	statement	Logger.error(LOG, "Gesture resume cannot rebuild while native cleanup remains pending.")	do end
-{gestures}/src/macos/engine/init.lua	939	survived	condition	not cleanup_ok or cleanup_result ~= true	true
-{gestures}/src/macos/engine/init.lua	946	survived	statement	Logger.debug(LOG, "Gestures resumed by rebuilding the required native runtime.")	do end
-{gestures}/src/macos/engine/init.lua	952	survived	statement	Logger.error(LOG, "Gesture resume refused while action cleanup remains pending: %s.", tostring(resume_result))	do end
-{gestures}/src/macos/engine/init.lua	980	survived	condition	gesture_resume_start_required == true or (touchdevice and runtime_live ~= true)	true
-{gestures}/src/macos/engine/init.lua	1035	survived	assignment	settled = false	do end
-{gestures}/src/macos/engine/init.lua	1048	survived	arithmetic	+	-
-{gestures}/src/macos/engine/init.lua	1075	survived	logic	or	and
-{gestures}/src/macos/engine/init.lua	1124	survived	condition	elapsed > STARTUP_PHASE_TIMEOUT_SEC	true
-{gestures}/src/macos/engine/init.lua	1145	survived	condition	not CoreState.enabled or CoreState.suspended	false
-{gestures}/src/macos/engine/init.lua	1150	survived	condition	recycle_watchers() ~= true	false
-{gestures}/src/macos/engine/init.lua	1169	survived	string	"health check"	""
-{gestures}/src/macos/engine/init.lua	1175	survived	condition	create_watcher(id) ~= true	true
-{gestures}/src/macos/engine/init.lua	1203	survived	arithmetic	-	+
-{gestures}/src/macos/engine/init.lua	1211	survived	statement	hs.timer.doAfter(require("core.timing.engine.timings").sec("gestures", "emergency_recycle_delay_ms"), function() -- CoreState.enabled is the FEATURE flag; CoreState.suspended is the pause. -- Checking only the first let kickstart_hid warp the cursor and post a -- synthetic scroll while the script was paused, which the invariant -- "pause = everything off" forbids — and a cursor that jumps during a -- pause is the most visible way to break it. if emergency_generation ~= discovery_generation then return end if not CoreState.enabled or CoreState.suspended then return end if _G.ERGOPTI_GESTURES_RECEIVED_FIRST_FRAME then Logger.done(LOG, "Emergency recycle ABORTED — first frame arrived in the meantime.") return end Logger.debug(LOG, "EMERGENCY RECYCLE executing now (primer caught gesture event before any frame)") kickstart_hid() if recycle_watchers() ~= true then Logger.error(LOG, "Emergency watcher recycle left cleanup or acquisition debt.") end end)	do end
-{gestures}/src/macos/engine/init.lua	1219	survived	condition	_G.ERGOPTI_GESTURES_RECEIVED_FIRST_FRAME	true
-{gestures}/src/macos/engine/init.lua	1225	survived	boolean	true	false
-{gestures}/src/macos/engine/init.lua	1262	survived	assignment	sleep_watcher_committed = false	do end
-{gestures}/src/macos/engine/init.lua	1265	survived	logic	or	and
-{gestures}/src/macos/engine/init.lua	1271	survived	assignment	sleep_watcher = nil	do end
-{gestures}/src/macos/engine/init.lua	1343	survived	comparison	~=	==
-{gestures}/src/macos/engine/init.lua	1350	survived	logic	or	and
-{gestures}/src/macos/engine/init.lua	1376	survived	condition	gesture_primer or sleep_watcher or discovery_timer or next(discovery_cleanup_debt) ~= nil or next(touch_watchers) ~= nil	true
-{gestures}/src/macos/engine/init.lua	1378	survived	condition	teardown_gesture_runtime(true) ~= true	true
-{gestures}/src/macos/engine/init.lua	1383	survived	condition	CoreState.suspended == true	false
-{gestures}/src/macos/engine/init.lua	1386	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	889	survived	arithmetic	+	-
+{gestures}/src/macos/engine/init.lua	889	survived	number	1	2
+{gestures}/src/macos/engine/init.lua	906	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	1048	survived	number	1	2
+{gestures}/src/macos/engine/init.lua	1053	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	1066	survived	boolean	false	true
+{gestures}/src/macos/engine/init.lua	1068	survived	number	1	2
+{gestures}/src/macos/engine/init.lua	1072	survived	condition	not candidate	false
+{gestures}/src/macos/engine/init.lua	1084	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	1095	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	1205	survived	boolean	false	true
+{gestures}/src/macos/engine/init.lua	1229	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	1234	survived	number	0	1
+{gestures}/src/macos/engine/init.lua	1329	survived	boolean	false	true
+{gestures}/src/macos/engine/init.lua	1334	survived	logic	and	or
+{gestures}/src/macos/engine/init.lua	1395	survived	assignment	gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1	do end
+{gestures}/src/macos/engine/init.lua	1395	survived	arithmetic	+	-
+{gestures}/src/macos/engine/init.lua	1395	survived	number	1	2
+{gestures}/src/macos/engine/init.lua	1402	survived	assignment	gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1	do end
+{gestures}/src/macos/engine/init.lua	1402	survived	arithmetic	+	-
 {gestures}/src/macos/engine/init.lua	1402	survived	number	1	2
-{gestures}/src/macos/engine/init.lua	1422	survived	string	"action lifecycle did not commit: "	""
-{gestures}/src/macos/engine/init.lua	1432	survived	string	"engine reinitialization failed: "	""
-{gestures}/src/macos/engine/init.lua	1442	survived	statement	Logger.info(LOG, "touchdevice top-level keys (%d): %s", #td_keys, table.concat(td_keys, ", "))	do end
-{gestures}/src/macos/engine/init.lua	1454	survived	assignment	_G.ERGOPTI_GESTURES_RECEIVED_FIRST_FRAME = false	do end
-{gestures}/src/macos/engine/init.lua	1460	survived	statement	Logger.info(LOG, "STEP 1/4: pre-warming Hammerspoon dependencies…")	do end
-{gestures}/src/macos/engine/init.lua	1477	survived	string	"beginGesture"	""
-{gestures}/src/macos/engine/init.lua	1478	survived	string	"scrollWheel"	""
-{gestures}/src/macos/engine/init.lua	1495	survived	arithmetic	+	-
-{gestures}/src/macos/engine/init.lua	1503	survived	comparison	>	>=
-{gestures}/src/macos/engine/init.lua	1515	survived	return	reject_attempt("primer construction failed: " .. tostring(new_tap))	nil
-{gestures}/src/macos/engine/init.lua	1527	survived	assignment	primer_enabled_ok, primer_enabled = pcall(function() return gesture_primer:isEnabled() end)	do end
-{gestures}/src/macos/engine/init.lua	1532	survived	logic	or	and
-{gestures}/src/macos/engine/init.lua	1535	survived	condition	not gesture_start_is_current(start_attempt)	false
-{gestures}/src/macos/engine/init.lua	1543	survived	statement	kickstart_hid()	do end
-{gestures}/src/macos/engine/init.lua	1551	survived	string	"startup superseded during touch watcher acquisition"	""
-{gestures}/src/macos/engine/init.lua	1574	survived	condition	not ok_cw or type(cw_module) ~= "table" or type(cw_module.new) ~= "function"	false
-{gestures}/src/macos/engine/init.lua	1575	survived	return	reject_attempt("wake watcher module unavailable: " .. tostring(cw_module))	nil
-{gestures}/src/macos/engine/init.lua	1582	survived	logic	and	or
-{gestures}/src/macos/engine/init.lua	1587	survived	statement	Logger.info(LOG, "Wake-from-sleep detected (event=%d) — recycling watchers", event)	do end
-{gestures}/src/macos/engine/init.lua	1597	survived	return	reject_attempt("wake watcher construction failed: " .. tostring(wake_or_err))	nil
-{gestures}/src/macos/engine/init.lua	1608	survived	string	"wake watcher start failed: "	""
-{gestures}/src/macos/engine/init.lua	1614	survived	statement	Logger.info(LOG, " wake-from-sleep watcher committed")	do end
+{gestures}/src/macos/engine/init.lua	1403	survived	assignment	gesture_start_attempt = nil	do end
+{gestures}/src/macos/engine/init.lua	1404	survived	boolean	true	false
+{gestures}/src/macos/engine/init.lua	1405	survived	assignment	CoreState.enabled = true	do end
+{gestures}/src/macos/engine/init.lua	1406	survived	assignment	CoreState.suspended = true	do end
+{gestures}/src/macos/engine/init.lua	1616	survived	condition	not gesture_start_is_current(start_attempt)	false
+{gestures}/src/macos/engine/init.lua	1617	survived	return	reject_attempt("startup superseded before final commit")	nil
+{gestures}/src/macos/engine/init.lua	1617	survived	string	"startup superseded before final commit"	""
 {gestures}/src/macos/engine/init.lua	1634	survived	assignment	gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1	do end
-{gestures}/src/macos/engine/init.lua	1636	survived	comparison	~=	==
-{gestures}/src/macos/engine/init.lua	1645	survived	boolean	true	false
-{gestures}/src/macos/engine/init.lua	1655	survived	assignment	gesture_resume_start_required = false	do end
-{gestures}/src/macos/engine/init.lua	1657	survived	statement	Logger.success(LOG, "Gestures module stopped.")	do end
-{gestures}/src/macos/engine/init.lua	1670	survived	statement	Logger.info(LOG, " watchers count: %d", count_watchers())	do end
-{gestures}/src/macos/engine/init.lua	1678	survived	logic	and	or
-{gestures}/src/macos/engine/sticky_modifiers.lua	81	survived	comparison	>	<=
-{gestures}/src/macos/engine/sticky_modifiers.lua	87	survived	logic	and	or
-{gestures}/src/macos/engine/sticky_modifiers.lua	101	survived	assignment	_timer_cleanup_debt[handle] = nil	do end
-{gestures}/src/macos/engine/sticky_modifiers.lua	113	survived	string	"string"	""
-{gestures}/src/macos/engine/sticky_modifiers.lua	130	survived	assignment	_timer_committed = false	do end
-{gestures}/src/macos/engine/sticky_modifiers.lua	134	survived	string	"timer replacement"	""
-{gestures}/src/macos/engine/sticky_modifiers.lua	157	survived	statement	Logger.done(LOG, "Sticky modifiers released — %s (%s).", reason, armed_description())	do end
+{gestures}/src/macos/engine/init.lua	1634	survived	arithmetic	+	-
+{gestures}/src/macos/engine/init.lua	1634	survived	number	1	2
+{gestures}/src/macos/engine/init.lua	1653	survived	assignment	gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1	do end
+{gestures}/src/macos/engine/init.lua	1653	survived	arithmetic	+	-
+{gestures}/src/macos/engine/init.lua	1653	survived	number	1	2
+{gestures}/src/macos/engine/sticky_modifiers.lua	51	survived	boolean	false	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	52	survived	number	0	1
+{gestures}/src/macos/engine/sticky_modifiers.lua	54	survived	number	0	1
+{gestures}/src/macos/engine/sticky_modifiers.lua	96	survived	condition	type(handle) ~= "table"	false
+{gestures}/src/macos/engine/sticky_modifiers.lua	96	survived	boolean	true	false
+{gestures}/src/macos/engine/sticky_modifiers.lua	104	survived	logic	or	and
+{gestures}/src/macos/engine/sticky_modifiers.lua	113	survived	string	""	"mutated"
+{gestures}/src/macos/engine/sticky_modifiers.lua	129	survived	number	1	2
+{gestures}/src/macos/engine/sticky_modifiers.lua	133	survived	condition	not handle	false
 {gestures}/src/macos/engine/sticky_modifiers.lua	168	survived	string	""	"mutated"
+{gestures}/src/macos/engine/sticky_modifiers.lua	169	survived	logic	or	and
+{gestures}/src/macos/engine/sticky_modifiers.lua	170	survived	condition	_armed_parent ~= nil and _armed_parent ~= scope_id	false
+{gestures}/src/macos/engine/sticky_modifiers.lua	170	survived	boolean	true	false
+{gestures}/src/macos/engine/sticky_modifiers.lua	183	survived	condition	_sticky_acquisition == attempt	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	187	survived	condition	_sticky_acquisition == attempt	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	189	survived	assignment	_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1	do end
+{gestures}/src/macos/engine/sticky_modifiers.lua	189	survived	arithmetic	+	-
+{gestures}/src/macos/engine/sticky_modifiers.lua	189	survived	number	1	2
 {gestures}/src/macos/engine/sticky_modifiers.lua	191	survived	condition	type(timer_candidate) == "table"	true
-{gestures}/src/macos/engine/sticky_modifiers.lua	193	survived	comparison	==	~=
-{gestures}/src/macos/engine/sticky_modifiers.lua	199	survived	assignment	_armed = attempt.armed	do end
-{gestures}/src/macos/engine/sticky_modifiers.lua	239	survived	statement	Logger.debug(LOG, "toggle(): refused while sibling parent '%s' owns the sticky arm.", tostring(_armed_parent))	do end
-{gestures}/src/macos/engine/sticky_modifiers.lua	257	survived	string	"timer replacement rollback"	""
-{gestures}/src/macos/engine/sticky_modifiers.lua	267	survived	assignment	attempt.armed[name] = true	do end
-{gestures}/src/macos/engine/sticky_modifiers.lua	272	survived	string	"toggled off"	""
-{gestures}/src/macos/engine/sticky_modifiers.lua	279	survived	condition	arm_generation ~= _timer_generation	false
-{gestures}/src/macos/engine/sticky_modifiers.lua	307	survived	logic	and	or
+{gestures}/src/macos/engine/sticky_modifiers.lua	193	survived	condition	_timer == timer_candidate	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	198	survived	condition	_armed_parent == nil and type(attempt.armed) == "table"	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	198	survived	logic	and	or
+{gestures}/src/macos/engine/sticky_modifiers.lua	202	survived	condition	_armed_parent == attempt.parent	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	252	survived	assignment	_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1	do end
+{gestures}/src/macos/engine/sticky_modifiers.lua	252	survived	arithmetic	+	-
+{gestures}/src/macos/engine/sticky_modifiers.lua	252	survived	number	1	2
+{gestures}/src/macos/engine/sticky_modifiers.lua	275	survived	number	1	2
+{gestures}/src/macos/engine/sticky_modifiers.lua	306	survived	assignment	timer_candidate = handle_or_err	do end
+{gestures}/src/macos/engine/sticky_modifiers.lua	307	survived	condition	type(timer_candidate) == "table" and timer_candidate.timer ~= nil\n\t\tand sticky_acquisition_is_current(attempt)	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	307	survived	condition	type(timer_candidate) == "table" and timer_candidate.timer ~= nil\n\t\tand sticky_acquisition_is_current(attempt)	false
+{gestures}/src/macos/engine/sticky_modifiers.lua	307	survived	string	"table"	""
+{gestures}/src/macos/engine/sticky_modifiers.lua	307	survived	comparison	~=	==
+{gestures}/src/macos/engine/sticky_modifiers.lua	308	survived	logic	and	or
+{gestures}/src/macos/engine/sticky_modifiers.lua	309	survived	assignment	_timer = timer_candidate	do end
+{gestures}/src/macos/engine/sticky_modifiers.lua	313	survived	assignment	_timer_generation = _timer_generation + 1	do end
 {gestures}/src/macos/engine/sticky_modifiers.lua	313	survived	arithmetic	+	-
-{gestures}/src/macos/engine/sticky_modifiers.lua	341	survived	comparison	~=	==
+{gestures}/src/macos/engine/sticky_modifiers.lua	313	survived	number	1	2
+{gestures}/src/macos/engine/sticky_modifiers.lua	314	survived	assignment	_timer_committed = false	do end
+{gestures}/src/macos/engine/sticky_modifiers.lua	314	survived	boolean	false	true
+{gestures}/src/macos/engine/sticky_modifiers.lua	320	survived	assignment	_timer = timer_candidate	do end
+{gestures}/src/macos/engine/sticky_modifiers.lua	335	survived	arithmetic	+	-
+{gestures}/src/macos/engine/sticky_modifiers.lua	335	survived	number	1	2
