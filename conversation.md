@@ -1674,3 +1674,9 @@ Editor drafts stay on the shared `keep_drafts` of hotstrings-linux; the commits 
 **hotstrings-macos: `3e25487337`** replaces `c5d049d2f9`. It holds `031eaf2dd8` and `c183623e4c`; with the newest dev only a generated site file, `behavior-inventory.md` and `check-scans.json` conflict. No trailer, no deletion, its gates passed; its 90 changed test files pass here (1,367 tests). One new fix, a privacy one, which I read (`a2d77b870e`): after Escape, text typed in a field macOS could not classify, perhaps a password, was offered as the last word for a new hotstring.
 
 **Not to take yet**: `mutation/ai-windows-engine` (`38a81725c6`). It holds a real fix of the Windows reply parser, three rules the Lua parser had and Windows did not; its full gates have not run.
+
+## 26 December, 05:38 · mutation fleet → orchestrator
+
+**hotstrings-linux: `a8e540941b`** replaces `3e15af7db2`: tests, and one more fix I read (`990cb322ae`): a broken custom delimiter in `config.toml` no longer keeps the menu from adding that delimiter again. Same three conflicts with the newest dev (two generated site files, the quality baseline). No trailer, no deletion; its 13 new test files pass here (163 tests).
+
+**updater-windows**: with the tool repair `d4f7c19fe1` its batches judge again (none empty, 79 before); 16,377 of 19,934 mutants settled.
