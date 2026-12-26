@@ -37,7 +37,7 @@ const { sharedClass } = require('./make-data.cjs');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The word engine that the application compiles with its own sources, and its part generated from the Lua the computers run. */
+/** The word engine, and its part generated from the Lua the computers run. */
 const ENGINE = ['src', '_generated'].map((folder) =>
 	path.join(repoPaths.abs('dictionary.package'), folder, 'android', 'engine')
 );
