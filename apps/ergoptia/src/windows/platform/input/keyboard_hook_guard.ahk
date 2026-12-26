@@ -102,6 +102,9 @@
 ;    half of it: the menu's own navigation (20303 ms, pumping all along) was
 ;    named for that 653 ms hold. A hold the native menu's loop must have
 ;    contained is said to have fallen in a popup's preparation.
+; 19. A lifecycle that covers less than half of the hold is not its culprit
+;    either: a reload step 2 ms old was named for a hold of 3 s that had ended
+;    before it began (hosted Windows, 2026-12-26).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -577,8 +580,8 @@ _KeyboardHookGuardPumpArm(PeriodMs) {
 
 /**
  * The culprit, in words: the slow segment that covers at least half of the
- * hold, else the longest lifecycle that overlapped it, else the slowest timed
- * segment named as a small part of it, else what neither can see.
+ * hold, else the longest lifecycle that overlapped it and covers as much, else
+ * the slowest timed one named as a small part of it, else what neither can see.
  * @param {Object|Integer} Culprit HotPath_TakeStallCulprit's answer.
  * @param {Object|Integer} Work LoggerTakeLongestLifecycle's answer.
  * @param {Number} HoldMs The shortest the hold can have been.
@@ -592,11 +595,17 @@ _KeyboardHookGuardCulpritText(Culprit, Work, HoldMs := 0) {
 		: ""
 	if IsObject(Culprit) && (Culprit.OwnMs * 2 >= HoldMs)
 		return Segment
-	if IsObject(Work)
-		return Format("[{1}] '{2}' ({3:.0f} ms{4})", Work.Tag, Work.Msg, Work.Ms, Work.Running ? ", still running" : "")
+	Step := IsObject(Work)
+		? Format("[{1}] '{2}' ({3:.0f} ms{4})", Work.Tag, Work.Msg, Work.Ms, Work.Running ? ", still running" : "")
+		: ""
+	if IsObject(Work) && (Work.Ms * 2 >= HoldMs)
+		return Step
 	if IsObject(Culprit)
 		return Format("no [HotPath] segment explains it: the slowest timed one, {1}, covers less than half of it; the rest is {2}",
 			Segment, Unseen)
+	if IsObject(Work)
+		return Format("no [HotPath] segment and no logged lifecycle explains it: the longest one, {1}, covers less than half of it; the rest is {2}",
+			Step, Unseen)
 	return "no [HotPath] segment and no logged lifecycle: " . Unseen
 }
 

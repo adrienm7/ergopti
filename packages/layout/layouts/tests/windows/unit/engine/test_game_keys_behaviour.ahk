@@ -406,3 +406,31 @@ _GKB_InstalledLayoutTrust() {
 	AssertFalse(GameKeys_InstalledKlidCurrent(0, 4, 4, 9000, 8000), "a lookup never made is not current")
 }
 Test("game keys behavior: a lookup stays current by the watch's count, else by its age", _GKB_InstalledLayoutTrust)
+
+; A held key's send was no segment: Windows held one for 4 s, and the stall alarm
+; could only say « a call the profiler does not see » (held-send-segment).
+_GKB_HeldSendIsTimed() {
+	global _SendHook
+	Saved := IsSet(_SendHook) ? _SendHook : 0
+	SlowMs := 60
+	_HotPathResetForTest()
+	LoggerSetTestSink((*) => 0)
+	try {
+		_SendHook := (*) => _GKB_HoldThread(SlowMs)
+		_GameKeys_Send("{Blind}{vk49 down}")
+		Culprit := HotPath_TakeStallCulprit()
+		Assert(IsObject(Culprit), "a slow send is offered to the stall alarm")
+		AssertEqual("GameKeys.Send", Culprit.Segment)
+		AssertTrue(Culprit.OwnMs >= SlowMs, "with the time it held the thread: " . Culprit.OwnMs)
+	} finally {
+		_SendHook := Saved
+		LoggerClearTestSink()
+		_HotPathResetForTest()
+	}
+}
+_GKB_HoldThread(Ms) {
+	Started := PerfClockTicks()
+	while (PerfClockTicks() - Started) * 1000 / PerfClockFrequency() < Ms
+		continue
+}
+Test("game keys: the send of a held key is timed, so a stall names it (held-send-segment)", _GKB_HeldSendIsTimed)

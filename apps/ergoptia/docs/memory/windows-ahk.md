@@ -760,6 +760,18 @@ showed only the first. Action: after a change to the exit, start the benchmarks 
 with `reload_losses`, and read losses with `lostPresses`: a plain count lets a doubled
 character hide a lost press.
 
+### project-ahk-reload-bench-late-press
+
+« A press came out nowhere » also names a press that came out seconds late: the pairing
+drops one that waits longer than the later ones can pay for. The last line of its
+timeline, the driver's next one, tells them apart. On 2026-12-26 one hosted Windows held
+the main thread six times for 0.6 to 4 s, mostly waiting. Two green runs had the same
+driver and bench byte for byte, and none of 12 other complete runs held it past 0.4 s.
+Both late presses stopped between the trace of a key-down and the send's return;
+the trace wrote a file there and the send had no segment, so which one waited is not
+known. Action: on the next such red, read `GameKeys.Send` in the stall's culprit. Named,
+Windows held the send; not named, look outside the key's path.
+
 ### project-webview-must-end-before-the-script-does
 
 A WebView2 controller still being created when the driver exits crashes it.
