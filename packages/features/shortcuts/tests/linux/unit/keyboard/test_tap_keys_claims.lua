@@ -8,54 +8,27 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local claim_swaps = require("tests.support.shortcuts.claim_swaps_fixture")
+local Fixture = require("tests.support.shortcuts.tap_keys_fixture")
 local Sandbox = require("tests.lua.settings.unused_keys_contract").sandbox
 local Writer = require("core.text.engine.toml_codec.writer")
 
-local CAPTURE_LEFT = '[shortcuts.tap_keys]\nnumber_row_left = "screen_capture"\n'
 
---- Runs a body over a wired module and a throwaway config.toml.
---- @param content string|nil Initial bytes.
---- @param body function Receives (TapKeys, seen).
-local function with_keys(content, body)
-	local path = os.tmpname()
-	if content then Sandbox.write_bytes(path, content) else os.remove(path) end
-	local restore = helpers.keep_loaded({ "shortcuts.engine.tap_keys", "settings.engine.paths",
-		"gestures.engine.manager" })
-	local seen = { path = path, active = true, blocked = {}, route = path }
-	local routes = { config = function(name) return name == "config.toml" and seen.route or path .. ".other" end }
-	package.loaded["settings.engine.paths"] = routes
-	seen.routes = routes
-	package.loaded["gestures.engine.manager"] = {
-		is_assignable = function(id) return id == "screen_capture" or id == "send_text" end,
-		execute_action = function() end,
-	}
-	package.loaded["shortcuts.engine.tap_keys"] = nil
-	local read = Writer.read_classified
-	local ok, err = pcall(function()
-		local TapKeys = require("shortcuts.engine.tap_keys")
-		seen.ports = {
-			is_active = function(action)
-				if not action and seen.idle then return false end
-				if action and seen.blocked[action] then return false end
-				return seen.active
-			end,
-			defer = function() return true end,
-		}
+local CLAIM_LEFT = { kind = "chord", binding = "tap_key__number_row_left", code = 41, mods = {} }
+local with_keys = Fixture.with_keys
+local CAPTURE_LEFT = Fixture.CAPTURE_LEFT
+
+--- A wired module over the given file.
+local function with_wired(content, body)
+	with_keys(content, function(TapKeys, seen)
 		TapKeys.init(seen.ports)
 		body(TapKeys, seen)
 	end)
-	Writer.read_classified = read
-	restore()
-	os.remove(path)
-	os.remove(path .. ".tmp")
-	if not ok then error(err, 0) end
 end
-
-local CLAIM_LEFT = { kind = "chord", binding = "tap_key__number_row_left", code = 41, mods = {} }
 
 helpers.describe("tap keys: claimed keys", function()
 	helpers.it("tap-claims: only an assigned key that may act now is claimed", function()
-		with_keys(CAPTURE_LEFT, function(TapKeys, seen)
+		with_wired(CAPTURE_LEFT, function(TapKeys, seen)
 			local frame = TapKeys.capture_collision_inventory()
 			helpers.assert_eq(frame.claims, { CLAIM_LEFT })
 			helpers.assert_eq(frame.path, seen.path)
@@ -68,7 +41,7 @@ helpers.describe("tap keys: claimed keys", function()
 			seen.blocked, seen.active = {}, false
 			helpers.assert_eq(TapKeys.capture_collision_inventory().claims, {}, "a paused driver claims nothing")
 		end)
-		with_keys(nil, function(TapKeys)
+		with_wired(nil, function(TapKeys)
 			local frame = TapKeys.capture_collision_inventory()
 			helpers.assert_eq(frame.claims, {}, "unassigned keys stay native")
 			helpers.assert_eq(frame.status, "absent")
@@ -77,7 +50,7 @@ helpers.describe("tap keys: claimed keys", function()
 	end)
 
 	helpers.it("tap-claims: no frame from an unreadable, stale or owned configuration", function()
-		with_keys(CAPTURE_LEFT, function(TapKeys, seen)
+		with_wired(CAPTURE_LEFT, function(TapKeys, seen)
 			TapKeys.get_action("number_row_left")
 			local read = Writer.read_classified
 			Writer.read_classified = function() return nil, "error", "EACCES" end
@@ -91,7 +64,9 @@ helpers.describe("tap keys: claimed keys", function()
 			helpers.assert_eq(TapKeys.capture_collision_inventory(), nil, "owned")
 		end)
 	end)
+end)
 
+helpers.describe("tap keys: how long a claim lasts", function()
 	helpers.it("tap-claims: a frame expires with anything it was read from", function()
 		local changes = {
 			["file content"] = function(_, seen) Sandbox.write_bytes(seen.path, CAPTURE_LEFT .. "\n") end,
@@ -102,21 +77,6 @@ helpers.describe("tap keys: claimed keys", function()
 			["a new owner"] = function(TapKeys) TapKeys.acquire_configuration({}) end,
 			["rewiring"] = function(TapKeys, seen)
 				TapKeys.init({ is_active = function() return true end, defer = seen.ports.defer })
-			end,
-			["another route table"] = function(_, seen)
-				package.loaded["settings.engine.paths"] = { config = seen.routes.config }
-			end,
-			["another route function"] = function(_, seen)
-				local path = seen.path
-				seen.routes.config = function() return path end
-			end,
-			["another reader"] = function()
-				local read = Writer.read_classified
-				Writer.read_classified = function(...) return read(...) end
-			end,
-			["another module"] = function() package.loaded["shortcuts.engine.tap_keys"] = {} end,
-			["a replaced collector"] = function(TapKeys)
-				TapKeys.capture_collision_inventory = function() end
 			end,
 			["another key list"] = function(TapKeys) TapKeys._reset() end,
 			["a rewritten key"] = function(TapKeys) TapKeys.keys()[1].linux = 2 end,
@@ -129,8 +89,9 @@ helpers.describe("tap keys: claimed keys", function()
 				keys[#keys + 1] = { id = "extra", linux = 2 }
 			end,
 		}
+		for name, change in pairs(claim_swaps("shortcuts.engine.tap_keys")) do changes[name] = change end
 		for name, change in pairs(changes) do
-			with_keys(CAPTURE_LEFT, function(TapKeys, seen)
+			with_wired(CAPTURE_LEFT, function(TapKeys, seen)
 				local frame = TapKeys.capture_collision_inventory()
 				helpers.assert_eq(frame.current(), true, name)
 				change(TapKeys, seen)
@@ -141,7 +102,7 @@ helpers.describe("tap keys: claimed keys", function()
 
 	helpers.it("tap-claims: a change during the capture's own reads yields no frame", function()
 		for _, at in ipairs({ 2, 3 }) do
-			with_keys(CAPTURE_LEFT, function(TapKeys, seen)
+			with_wired(CAPTURE_LEFT, function(TapKeys, seen)
 				TapKeys.get_action("number_row_left")
 				local read, count = Writer.read_classified, 0
 				Writer.read_classified = function(path, ...)
@@ -171,7 +132,7 @@ helpers.describe("tap keys: claims cost and admission", function()
 	end
 
 	helpers.it("tap-claims: the driver going idle alone expires a frame", function()
-		with_keys(CAPTURE_LEFT, function(TapKeys, seen)
+		with_wired(CAPTURE_LEFT, function(TapKeys, seen)
 			local frame = TapKeys.capture_collision_inventory()
 			seen.idle = true
 			helpers.assert_eq(frame.current(), false)
@@ -179,7 +140,7 @@ helpers.describe("tap keys: claims cost and admission", function()
 	end)
 
 	helpers.it("tap-claims: an owned configuration and an expired frame read nothing", function()
-		with_keys(CAPTURE_LEFT, function(TapKeys, seen)
+		with_wired(CAPTURE_LEFT, function(TapKeys, seen)
 			TapKeys.get_action("number_row_left")
 			local frame = TapKeys.capture_collision_inventory()
 			local changes = {
@@ -200,7 +161,7 @@ helpers.describe("tap keys: claims cost and admission", function()
 	end)
 
 	helpers.it("tap-claims: no frame from an unreadable file, even with no key assigned", function()
-		with_keys(nil, function(TapKeys)
+		with_wired(nil, function(TapKeys)
 			TapKeys.get_action("number_row_left")
 			local read = Writer.read_classified
 			Writer.read_classified = function() return nil, "error", "EACCES" end
@@ -211,7 +172,7 @@ helpers.describe("tap keys: claims cost and admission", function()
 	end)
 
 	helpers.it("tap-claims: a shorter key list expires a frame", function()
-		with_keys(CAPTURE_LEFT, function(TapKeys)
+		with_wired(CAPTURE_LEFT, function(TapKeys)
 			local frame = TapKeys.capture_collision_inventory()
 			local keys = TapKeys.keys()
 			keys[#keys] = nil

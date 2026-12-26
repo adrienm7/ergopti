@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Fixture = require("tests.support.shortcuts.tap_keys_fixture")
 local logged = require("tests.support.logger_capture")
 local Sandbox = require("tests.lua.settings.unused_keys_contract").sandbox
 local Writer = require("core.text.engine.toml_codec.writer")
@@ -18,56 +19,7 @@ local Paths = require("core.fs.engine.paths")
 local Outdated = require("settings.engine.migration.outdated")
 local Manifest = require("menu.engine.manifest_reader")
 
-local CAPTURE_LEFT = '[shortcuts.tap_keys]\nnumber_row_left = "screen_capture"\n'
 local LEFT = { code = 41, mods = {} }
-
---- Runs a body over a fresh module, a throwaway config.toml and queued work.
---- @param content string|nil Initial bytes; nil leaves the file absent.
---- @param body function Receives (TapKeys, seen).
-local function with_keys(content, body)
-	local path = os.tmpname()
-	if content then Sandbox.write_bytes(path, content) else os.remove(path) end
-	local restore = helpers.keep_loaded({ "shortcuts.engine.tap_keys", "settings.engine.paths",
-		"gestures.engine.manager" })
-	local seen = { path = path, queue = {}, fired = {}, active = true, asked = 0, reads = 0 }
-	local routes = { config = function() return path end }
-	package.loaded["settings.engine.paths"] = routes
-	seen.routes = routes
-	seen.catalogue = {
-		is_assignable = function(id) return id == "screen_capture" or id == "send_text" end,
-		execute_action = function(action) seen.fired[#seen.fired + 1] = action end,
-	}
-	package.loaded["gestures.engine.manager"] = seen.catalogue
-	package.loaded["shortcuts.engine.tap_keys"] = nil
-	local read, shared = Writer.read_classified, Paths.shared
-	Writer.read_classified = function(asked, ...)
-		if asked == path then seen.reads = seen.reads + 1 end
-		return read(asked, ...)
-	end
-	seen.counting_read = Writer.read_classified
-	Outdated.reset_for_tests()
-	local ok, err = pcall(function()
-		local TapKeys = require("shortcuts.engine.tap_keys")
-		seen.ports = {
-			is_active = function() seen.asked = seen.asked + 1 return seen.active end,
-			defer = function(fn) seen.queue[#seen.queue + 1] = fn return true end,
-		}
-		body(TapKeys, seen)
-	end)
-	Writer.read_classified, Paths.shared = read, shared
-	restore()
-	os.remove(path)
-	os.remove(path .. ".tmp")
-	if not ok then error(err, 0) end
-end
-
---- Whether one line of a level holds a text.
-local function has(lines, level, text)
-	for _, line in ipairs(lines) do
-		if line:sub(1, #level + 1) == level .. " " and line:find(text, 1, true) then return true end
-	end
-	return false
-end
 
 --- Points the shared key list at a throwaway file.
 local function redirect_list(content, body)
@@ -83,13 +35,10 @@ local function redirect_list(content, body)
 	os.remove(list)
 	if not ok then error(err, 0) end
 end
-
-local function full_state(TapKeys, left)
-	local assignments = {}
-	for _, key in ipairs(TapKeys.keys()) do assignments[key.id] = "none" end
-	assignments.number_row_left = left or "none"
-	return { assignments = assignments }
-end
+local with_keys = Fixture.with_keys
+local has = Fixture.has
+local full_state = Fixture.full_state
+local CAPTURE_LEFT = Fixture.CAPTURE_LEFT
 
 helpers.describe("tap keys: the shared key list", function()
 	helpers.it("tap-sources: a missing list raises with its path", function()
@@ -209,7 +158,9 @@ helpers.describe("tap keys: stored actions", function()
 				table.concat(lines, "\n"))
 		end)
 	end)
+end)
 
+helpers.describe("tap keys: candidates and edits", function()
 	helpers.it("tap-sources: a candidate checks what a scope wrote and the shipped defaults", function()
 		with_keys(nil, function(TapKeys, seen)
 			local stored = { shortcuts = { tap_keys = { number_row_left = "retired" } } }
@@ -329,7 +280,9 @@ helpers.describe("tap keys: what never reads the file or asks", function()
 			helpers.assert_eq(#seen.queue, 0)
 		end)
 	end)
+end)
 
+helpers.describe("tap keys: a queued press withdrawn", function()
 	helpers.it("tap-sources: a retired press asks the driver nothing more", function()
 		local retirements = {
 			owner = function(TapKeys)
@@ -342,7 +295,7 @@ helpers.describe("tap keys: what never reads the file or asks", function()
 				TapKeys.acquire_configuration(owner)
 				TapKeys.release_configuration(owner)
 				TapKeys.acquire_configuration(owner)
-				TapKeys.apply_configuration(owner, full_state(TapKeys, "screen_capture"))
+				TapKeys.apply_configuration(owner, full_state(TapKeys, { number_row_left = "screen_capture" }))
 				TapKeys.release_configuration(owner)
 			end,
 			rewired = function(TapKeys, seen)
@@ -380,7 +333,9 @@ helpers.describe("tap keys: what never reads the file or asks", function()
 			helpers.assert_eq(seen.fired, {})
 		end)
 	end)
+end)
 
+helpers.describe("tap keys: held read failures", function()
 	helpers.it("tap-sources: an applied map replaces a held read failure for good", function()
 		with_keys("[shortcuts.tap_keys\n", function(TapKeys, seen)
 			local Monotonic = require("core.logger.engine.monotonic")
@@ -389,7 +344,7 @@ helpers.describe("tap keys: what never reads the file or asks", function()
 			helpers.assert_eq(pcall(TapKeys.get_action, "number_row_left"), false)
 			local owner = {}
 			TapKeys.acquire_configuration(owner)
-			helpers.assert_eq(TapKeys.apply_configuration(owner, full_state(TapKeys, "send_text")), true)
+			helpers.assert_eq(TapKeys.apply_configuration(owner, full_state(TapKeys, { number_row_left = "send_text" })), true)
 			TapKeys.release_configuration(owner)
 			Sandbox.write_bytes(seen.path, CAPTURE_LEFT)
 			Activity._reset()
