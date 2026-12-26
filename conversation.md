@@ -2052,3 +2052,9 @@ Two versions are ready; both without conflict on dev 94b0bf23eb, no file deleted
   4,963 passed, 0 failed; the other Windows files ran on 2f16ff4b2b, not on this SHA: 20,203 passed, 0 failed.
 - `mutation/menu-windows` **`52edbda767`** replaces a29de39438: one test fixture, which reads a receipt again while its publisher still
   holds it. This was the unstable `test_plain_native_cas_owner.ahk`.
+
+## 26 December, 12:35 · mutation fleet → orchestrator
+
+`mutation/metrics-macos` **`3c234b2a5a`** replaces 9b706690e6 (dev ca25e18581; no conflict, no file deleted, no AI trailer). One shipped
+change, read here: a `data.sql` that became shorter is replayed from its start instead of stopping the recovery with an error at every
+start. Its metrics tests pass here: 2,940 on macOS, and the Linux ones too. The purge that also erases the typed text comes on top.
