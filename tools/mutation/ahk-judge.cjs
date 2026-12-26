@@ -46,9 +46,10 @@ MutationSet(Number, Log := "") {
 	Held.Close()
 	${SWITCH}.On := Number
 }
-; The verdict of one test, by the rules of RunTests; Why says what failed it.
-MutationPasses(Entry, &Why := "") {
-	Why := ""
+; The verdict of one test, by the rules of RunTests; Why says what failed it, and By
+; whether the test itself did or the runner, for what the test left behind.
+MutationPasses(Entry, &Why := "", &By := "") {
+	Why := "", By := "runner"
 	AuxMark := _TestLlmAuxMark()
 	if TEST_STATE_PUT_BACK
 		TEST_STATE_PUT_BACK.Call()
@@ -64,7 +65,7 @@ MutationPasses(Entry, &Why := "") {
 		if LeakedCritical || _TestLlmAuxLeaked(AuxMark) != ""
 			Passed := false, Why := "it left the script critical or an LLM worker in flight"
 	} catch Any as Raised
-		Passed := false, Why := Raised is Error ? Raised.Message : "it threw " . Type(Raised)
+		Passed := false, By := "test", Why := Raised is Error ? Raised.Message : "it threw " . Type(Raised)
 	Left := _TestResidueLeft(ResidueMark, _TestResidueHeld())
 	if Left != ""
 		Passed := false, Why .= (Why == "" ? "" : "; ") . "it left " . Left
@@ -205,12 +206,12 @@ MutationJudge() {
 				MutationDamaged(Test, Ordinal, Number)
 			Test.tries := 1
 			MutationSet(Number)
-			Red := !MutationPasses(Entry)
+			Red := !MutationPasses(Entry, , &By)
 			MutationSet(0)
 			if !MutationPasses(Entry)
 				MutationDamaged(Test, Ordinal, Number)
 			if Red {
-				State := "killed"
+				State := "killed\`t" . Ordinal . "\`t" . By
 				for At, Killer in Killers
 					if Killer == Ordinal {
 						Killers.RemoveAt(At)

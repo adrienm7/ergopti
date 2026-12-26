@@ -177,17 +177,13 @@ async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
-	const record = (job, state, left) => {
+	const record = (job, state, left, killer) => {
 		const { mutant, id, tests } = job;
 		if (state === 'survived') return;
 		settled.add(job);
 		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED });
 		if (state === 'killed')
-			cache.judged(
-				id,
-				state,
-				tests.map((file) => [file, lane.hashOf(file)])
-			);
+			cache.judged(id, state, killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]));
 		if (Date.now() - told > PROGRESS_MS) {
 			told = Date.now();
 			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
@@ -213,15 +209,11 @@ async function runLane(name, lane, mutants, context) {
 		if (deadline && Date.now() > deadline) mutant.state = mutant.state || 'not run';
 		else if (!job.loads) mutant.state = 'invalid';
 		else {
-			const { state, tests, left, capped } = await judge(lane, job, worker, roots[worker]);
+			const { state, tests, left, capped, killers } = await judge(lane, job, worker, roots[worker]);
 			Object.assign(mutant, { state, tests, left, capped });
 			// The other tests can still kill what a quick look let live.
 			if (state !== UNJUDGED && (!quick || state !== 'survived'))
-				cache.judged(
-					id,
-					state,
-					tests.map((file) => [file, lane.hashOf(file)])
-				);
+				cache.judged(id, state, killers || tests.map((file) => [file, lane.hashOf(file)]));
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {

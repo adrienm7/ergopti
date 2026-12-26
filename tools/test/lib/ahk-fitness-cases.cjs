@@ -43,6 +43,7 @@ const parts = (tests, suite = 's') => ({
 /** What a process that ends by itself gives, but for what a case changes. */
 const ended = (changed) => ({
 	states: new Map(),
+	killers: new Map(),
 	capped: new Map(),
 	stopped: null,
 	ready: true,

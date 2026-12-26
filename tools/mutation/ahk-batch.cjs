@@ -69,8 +69,9 @@ const QUOTED_OUTPUT = 300;
  *   numbers, their places, and the indexes of their tests in the order to run them.
  * @param {(index: number, reached: string) => void} learn Told at once each test that can
  *   judge, with the places it evaluates (ahk-fitness.cjs): it outlives a run that is stopped.
- * @returns {Promise<{states: Map<number, string>, capped: Map<number, {left: number, tried: number}>, stopped: number|null, trying: number|null, running: number|null, suspect: number|null, tried: Map<number, string>, unusable: Map<number, {kind: string, why: string, early: boolean}>, places: number[]|null, refusedLine: number|null, output: string}>}
- *   states holds the settled mutants, capped how many tests the time of one
+ * @returns {Promise<{states: Map<number, string>, killers: Map<number, {index: number, by: string}>, capped: Map<number, {left: number, tried: number}>, stopped: number|null, trying: number|null, running: number|null, suspect: number|null, tried: Map<number, string>, unusable: Map<number, {kind: string, why: string, early: boolean}>, places: number[]|null, refusedLine: number|null, output: string}>}
+ *   states holds the settled mutants, killers which test killed one and whether the test itself
+ *   failed or the runner found what it left, capped how many tests the time of one
  *   left out and the milliseconds it spent on tries; stopped is the one the process ended on;
  *   trying is the index of the test it ended on without any mutant, running that of
  *   the slow one it ended on with one, suspect that of a test this process had not tried
@@ -157,6 +158,7 @@ function readSteps(steps) {
 	const states = new Map();
 	const capped = new Map();
 	const unusable = new Map();
+	const killers = new Map();
 	let stopped = null;
 	let trying = null;
 	let running = null;
@@ -181,12 +183,13 @@ function readSteps(steps) {
 		else if (['killed', 'survived', 'capped'].includes(state)) {
 			if (state === 'capped')
 				capped.set(Number(number), { left: Number(kind), tried: Number(why) });
+			if (state === 'killed') killers.set(Number(number), { index: Number(kind) - 1, by: why });
 			states.set(Number(number), state);
 			stopped = null;
 		}
 	}
 	const ended = { stopped, trying, running, suspect };
-	return { states, capped, ...ended, ready, absent, unusable, tried, places };
+	return { states, capped, killers, ...ended, ready, absent, unusable, tried, places };
 }
 
 /** The line AutoHotkey refused to load the script for, or null. */
@@ -234,8 +237,9 @@ class BatchJudge {
 	 * Judges most of some mutants: first with their likeliest tests, then, those
 	 * still alive, with every test that enters their code.
 	 * @param {{mutant: object}[]} jobs The mutants.
-	 * @param {(job: object, state: string, left: number) => void} record Told « killed »,
-	 *   « survived », or « capped » with the number of tests its time left out; a
+	 * @param {(job: object, state: string, left: number, killer: [string, string]) => void} record Told « killed »,
+	 *   « survived », or « capped » with the number of tests its time left out, and the file
+	 *   of the test that killed it with its state; a
 	 *   mutant it is told nothing of needs its own process.
 	 * @param {number|null} deadline Epoch milliseconds after which no batch starts.
 	 */
@@ -243,15 +247,17 @@ class BatchJudge {
 		const every = (mutant) => this.asked(mutant);
 		const likeliest = (mutant) => this.likeliest(mutant, this.asked(mutant));
 		const alive = [];
-		const first = (job, state) =>
-			state !== 'killed' && !this.met.has(job.mutant) ? alive.push(job) : record(job, state);
+		const first = (job, state, _capped, killer) =>
+			state !== 'killed' && !this.met.has(job.mutant)
+				? alive.push(job)
+				: record(job, state, undefined, killer);
 		await this.round(jobs, likeliest, first, deadline);
 		// A mutant that spent its time trying tests is judged again after the others: they are tried now.
 		const again = [];
-		const second = (job, state, capped) =>
-			capped?.tried > 0 ? again.push(job) : record(job, state, capped?.left);
+		const last = (job, state, capped, killer) => record(job, state, capped?.left, killer);
+		const second = (job, state, capped, killer) =>
+			capped?.tried > 0 ? again.push(job) : last(job, state, capped, killer);
 		await this.round(alive, every, second, deadline);
-		const last = (job, state, capped) => record(job, state, capped?.left);
 		await this.round(again, every, last, deadline);
 		await this.probeAll([...this.met]);
 	}
@@ -367,7 +373,7 @@ class BatchJudge {
 			const judged = new Set(tests.get(job));
 			const met = (test) => judged.has(test) || !this.mayKill(job.mutant, test);
 			if (state === 'survived' && usable.every(met)) this.met.add(job.mutant);
-			record(job, state, result.capped.get(number));
+			record(job, state, result.capped.get(number), this.killer(result, number));
 		}
 		const lists = [cloth.full, ...openMutants(cloth, result)];
 		// The same mutants again only without the test this process ended on, or once it is tried.
@@ -406,7 +412,16 @@ class BatchJudge {
 			fitness.note(mutant, known[result.trying], 'endless', '', result.states.size === 0);
 		for (const [index, { kind, why, early }] of result.unusable)
 			fitness.note(mutant, known[index], kind, why, early);
-		return result;
+		return { ...result, tests: known };
+	}
+
+	/** The file of the test that killed a mutant, with the state its failure depends on. */
+	killer({ killers, tests }, number) {
+		if (!killers.has(number)) return undefined;
+		const { index, by } = killers.get(number);
+		const { file } = tests[index];
+		// What the runner found left behind depends on the whole of it.
+		return [file, by === 'test' ? this.killStates(file) : this.hashes.get(file)];
 	}
 
 	/** Runs a woven source once beside the test files it needs, and puts the source back. */

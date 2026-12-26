@@ -22,6 +22,7 @@ const {
 } = require('../../mutation/ahk-batch.cjs');
 const { judging } = require('../../mutation/ahk-judge.cjs');
 const { checkComposing } = require('./ahk-composing-cases.cjs');
+const { checkKillStates } = require('./ahk-kill-state-cases.cjs');
 const { checkFitness, ended, keeper, parts } = require('./ahk-fitness-cases.cjs');
 const { AhkLane, capStages, stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
@@ -30,13 +31,14 @@ const { listMutants } = require('../../mutation/mutants.cjs');
 function checkBatches() {
 	assert.deepEqual(
 		readSteps(
-			'ready\ntrying\t1\ntried\t1\t3-5\ntrying\t2\nunusable\t2\tfirst\tgone\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'
+			'ready\ntrying\t1\ntried\t1\t3-5\ntrying\t2\nunusable\t2\tfirst\tgone\n4\tstarted\n4\tkilled\t1\ttest\n5\tstarted\n5\tsurvived\n6\tstarted\n'
 		),
 		{
 			states: new Map([
 				[4, 'killed'],
 				[5, 'survived']
 			]),
+			killers: new Map([[4, { index: 0, by: 'test' }]]),
 			capped: new Map(),
 			stopped: 6,
 			ready: true,
@@ -272,6 +274,7 @@ async function checkVerdicts() {
 	await checkBlockedTest();
 	await checkFitness();
 	await checkComposing();
+	await checkKillStates();
 	await checkAlone();
 }
 
