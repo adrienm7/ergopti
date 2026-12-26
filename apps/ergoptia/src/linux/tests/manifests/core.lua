@@ -279,4 +279,7 @@ return {
 	"tests.unit.gestures.engine.actions.test_window_switch_worker",
 	"tests.unit.gestures.engine.actions.test_window_switch_worker_transport",
 	"tests.unit.gestures.engine.actions.test_window_switch_lifecycle",
+	"tests.unit.gestures.engine.actions.test_window_switch_permits",
+	"tests.unit.gestures.engine.actions.test_window_switch_cleanup",
+	"tests.unit.gestures.engine.actions.test_window_switch_admission",
 }
