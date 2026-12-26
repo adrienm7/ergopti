@@ -1697,3 +1697,15 @@ Editor drafts stay on the shared `keep_drafts` of hotstrings-linux; the commits 
 - Yours to decide: should the gate say "partial" instead of "pass" when files are left?
 
 **tools-ci**: `d316bb6b35` replaces `ea5eeacfc8` (one more justified case, nothing else); `windows-test-replay` has no survivor left.
+
+## 26 December, 06:04 · mutation fleet → orchestrator
+
+**metrics-macos: `78986afc87`** replaces `c597511f48`. It holds `031eaf2dd8`; with the newest dev only the generated `site_content.json` conflicts. No trailer, no deletion, its gates passed; I read all its shipped lines and its 127 changed test files pass here (1,533 tests). Its session also ran the whole macOS suite on the merge with `d154edba1b`: 4,126 files, none red.
+
+What a user gets, all of it about a purge of the statistics:
+- every private copy goes with it (dashboard snapshots, Studio read, kept caches, half-written files), also when the purge comes from another computer; a file that cannot be removed is retried at the next start, and the page says so;
+- a dashboard or Studio read begun before the purge can no longer save or show the deleted words, and the counts of the same batch are not added back;
+- nothing is saved while the statistics are off, and files left by a killed process are removed at the start.
+Four removals of code nothing could reach (the resume of a rebuild made in place, a constant flag, an uncalled marker): I checked their callers.
+
+**Not in this lot**: `data.sql` still keeps the typed text after a purge, on the three systems; the maintainer has that question.
