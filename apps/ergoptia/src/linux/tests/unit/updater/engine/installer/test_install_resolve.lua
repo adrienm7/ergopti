@@ -99,6 +99,10 @@ helpers.describe("installation origin kinds", function()
 		for _, source in ipairs({ "/x.lua", "/opt/ergopti/macos/updater/engine/manager.lua", "/linux/a.lua" }) do
 			helpers.assert_eq(refusal(resolve(source)), layout, source)
 		end
+		-- An installation swaps its whole tree, so a tree directly under / is
+		-- refused. macOS swaps one .app and its swap script names / as that
+		-- bundle's parent; Windows replaces a single executable: neither swaps a
+		-- tree, so neither has this case.
 		local unsafe = { "unmanaged", Errors.UPDATER_INSTALL_ROOT_UNSAFE }
 		for _, source in ipairs({ "/linux/updater/engine/manager.lua", "/a/linux/updater/engine/manager.lua",
 			"/a/b/linux/updater/engine/manager.lua" }) do
