@@ -158,6 +158,10 @@ ListsUserWindows() {
 	for Id in [50, 30, 40, 10, 20]
 		Window(Id)
 	Eq("10,20,30,40,50", Join(GestureGetCyclableWindows()), "stable ascending order")
+	Reset()
+	for Id in [50, 40, 30, 20, 10]
+		Window(Id)
+	Eq("10,20,30,40,50", Join(GestureGetCyclableWindows()), "the same order from the opposite one")
 }
 LeavesOthersOut() {
 	Window(1, {Title: ""})
