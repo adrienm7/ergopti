@@ -185,7 +185,7 @@ helpers.describe("a Quit tells every other owner", function()
 
 	helpers.it("and a menu that no longer redraws", function()
 		local facts = { args = { "--device", "/d", "--config", "/c", "--tray" },
-			prepare = Optional.with({ "tray", "menu" }) }
+			prepare = Optional.with({ "tray_icon", "menu_builder" }) }
 		World.ready(facts, function(world)
 			world.idle()
 			local before = world.count("menu.build")

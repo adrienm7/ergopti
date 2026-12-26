@@ -18,8 +18,8 @@ local NAMES = {
 	prediction = "ai.engine.prediction.engine", dynamic = "hotstrings.engine.dynamic.manager",
 	shortcuts = "shortcuts.engine.manager", gestures = "gestures.engine.manager",
 	window = "platform.focus.window_info", lifecycle = "core.process.adapters.lifecycle",
-	notifier = "platform.focus.application_notifier", tray = "tray.adapters.menu",
-	menu = "menu.ui.builder.builder", webview = "core.ui.ui.webview_manager",
+	notifier = "platform.focus.application_notifier", tray_icon = "tray.adapters.menu",
+	menu_builder = "menu.ui.builder.builder", webview = "core.ui.ui.webview_manager",
 	updater = "updater.engine.manager", watchers = "core.fs.engine.file_watchers",
 }
 
@@ -133,7 +133,7 @@ function BUILDERS.notifier(world)
 	})
 end
 
-function BUILDERS.tray(world)
+function BUILDERS.tray_icon(world)
 	return recorder(world, "tray", { "setPaused", "setFallbackMenu", "pump", "destroy" }, {
 		start = function() Ports.note(world, "tray.start"); return world.tray_starts ~= false end,
 		setMenu = function(items) Ports.note(world, "tray.setMenu", items); return true end,
@@ -141,7 +141,7 @@ function BUILDERS.tray(world)
 	})
 end
 
-function BUILDERS.menu(world)
+function BUILDERS.menu_builder(world)
 	package.loaded["core.ui.engine.gui_stack"] = Ports.quiet({
 		check_at_start = function(options) world.gui = options; return world.gui_refusal end })
 	package.loaded["tray.host_check"] = { schedule = function(options) world.host_check = options end }

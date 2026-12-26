@@ -96,7 +96,7 @@ helpers.describe("the script controller and the focus status", function()
 
 	helpers.it("publishes the automation mode and redraws the tray for a lasting notice", function()
 		local facts = { args = { "--device", "/d", "--config", "/c", "--tray" },
-			prepare = Optional.with({ "tray", "menu" }) }
+			prepare = Optional.with({ "tray_icon", "menu_builder" }) }
 		World.ready(facts, function(world)
 			helpers.assert_eq(world.count("status.bind"), 1)
 			world.guard_options.on_state("window", "why")

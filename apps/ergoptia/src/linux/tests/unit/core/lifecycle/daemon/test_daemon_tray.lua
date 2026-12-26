@@ -17,7 +17,7 @@ local function i18n() return require("core.i18n.engine.i18n") end
 
 --- Boots with a tray, its menu builder and the named capabilities.
 local function tray(names, facts, body)
-	local all = { "tray", "menu", "notifier" }
+	local all = { "tray_icon", "menu_builder", "notifier" }
 	for _, name in ipairs(names) do all[#all + 1] = name end
 	facts.args = facts.args or TRAY
 	facts.prepare = Optional.with(all, function(world)
@@ -35,6 +35,9 @@ local function redraws(world, callback)
 	world.idle()
 	return world.count("menu.build") > before
 end
+
+-- Any module can stand for the owner of a reading choice; its setter is replaced.
+local OWNER = "shortcuts.engine.workflows"
 
 helpers.describe("the tray menu", function()
 	helpers.it("is drawn by the loop's first turn and redrawn on a change", function()
@@ -88,7 +91,7 @@ helpers.describe("the tray menu", function()
 
 	helpers.it("stops the daemon when the toolkit refuses it, and tells a failed icon", function()
 		local facts = { args = TRAY, gui_refusal = 3 }
-		facts.prepare = Optional.with({ "tray", "menu" })
+		facts.prepare = Optional.with({ "tray_icon", "menu_builder" })
 		World.run(facts, function(world)
 			helpers.assert_eq(world.exit, 3)
 			helpers.assert_eq(world.count("tray.start"), 0)
@@ -112,14 +115,14 @@ helpers.describe("the tray menu (2)", function()
 		World.ready({ args = TRAY }, function(world)
 			helpers.assert_true(world.logged("warn", "the tray adapter could not load"))
 		end)
-		local facts = { args = { "--device", "/d", "--config", "/c" }, prepare = Optional.with({ "tray" }) }
+		local facts = { args = { "--device", "/d", "--config", "/c" }, prepare = Optional.with({ "tray_icon" }) }
 		World.ready(facts, function(world)
 			helpers.assert_eq(world.count("tray.start"), 0)
 		end)
 	end)
 
 	helpers.it("falls back to a title and a Quit row without the menu builder", function()
-		local facts = { args = TRAY, prepare = Optional.with({ "tray" }, function()
+		local facts = { args = TRAY, prepare = Optional.with({ "tray_icon" }, function()
 			package.loaded["core.ui.engine.gui_stack"] = { check_at_start = function() end, record_windows_missing = function() end }
 			package.loaded["tray.host_check"] = { schedule = function() end }
 			package.loaded["tray.adapters.status_notifier_host"] = {}
@@ -286,16 +289,17 @@ helpers.describe("what the menu's rows do (3)", function()
 			settings.set = function() return false end
 			helpers.assert_eq(redraws(world, function() helpers.assert_eq(menu.on_set_log_level("INFO"), false) end), false)
 			local saved = true
-			package.loaded["test.reading_owner"] = { set = function() return saved end }
+			local previous = package.loaded[OWNER]
+			package.loaded[OWNER] = { set = function() return saved end }
 			helpers.assert_true(redraws(world, function()
-				helpers.assert_eq(menu.on_set_reading_preference("test.reading_owner", "on"), true)
+				helpers.assert_eq(menu.on_set_reading_preference(OWNER, "on"), true)
 			end))
 			saved = false
 			helpers.assert_eq(redraws(world, function()
-				helpers.assert_eq(menu.on_set_reading_preference("test.reading_owner", "off"), false)
+				helpers.assert_eq(menu.on_set_reading_preference(OWNER, "off"), false)
 			end), false)
 			helpers.assert_true(world.logged("error", "Reading choice off could not be saved"))
-			package.loaded["test.reading_owner"] = nil
+			package.loaded[OWNER] = previous
 		end)
 	end)
 end)

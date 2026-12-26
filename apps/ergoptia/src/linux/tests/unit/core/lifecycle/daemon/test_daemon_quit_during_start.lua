@@ -13,7 +13,7 @@ local Optional = require("tests.support.core.daemon_optional")
 
 local ARGS = { "--device", "/d", "--config", "/c", "--tray" }
 
-local CAPABILITIES = { "tray", "menu", "preview", "overlay", "gestures", "shortcuts", "webview", "updater",
+local CAPABILITIES = { "tray_icon", "menu_builder", "preview", "overlay", "gestures", "shortcuts", "webview", "updater",
 	"watchers", "lifecycle", "notifier" }
 
 --- Makes one function deliver TERM when it runs, then answer as before.

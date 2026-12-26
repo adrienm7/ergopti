@@ -87,7 +87,7 @@ helpers.describe("a reload in place", function()
 
 	helpers.it("lets an older Reload click join it", function()
 		local facts = { args = { "--device", "/d", "--config", "/c", "--tray" }, prepare =
-			Optional.with({ "tray", "menu", "webview", "watchers" }, function(world)
+			Optional.with({ "tray_icon", "menu_builder", "webview", "watchers" }, function(world)
 				package.loaded["menu.ui.builder.builder"].build = function()
 					return { { title = "Reload", joins_reload = true, fn = function() world.reloads = (world.reloads or 0) + 1 end } }
 				end

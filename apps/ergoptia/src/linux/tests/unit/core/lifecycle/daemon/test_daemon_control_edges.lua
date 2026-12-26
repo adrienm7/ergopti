@@ -204,7 +204,7 @@ helpers.describe("the AI ports, at their edges", function()
 
 	helpers.it("redraw the tray for every change the AI and its warmup report", function()
 		local facts = { args = TRAY }
-		facts.prepare = Optional.with({ "prediction", "tray", "menu" }, function(world)
+		facts.prepare = Optional.with({ "prediction", "tray_icon", "menu_builder" }, function(world)
 			package.loaded["ai.ui.model_browser.bridge"] = { reproject_current = function() end }
 			package.loaded["ai.engine.local_servers.warmup"] = { schedule = function() end,
 				init = function(options) world.warmup = options; return true end, shutdown = function() return true end }

@@ -19,7 +19,7 @@ local function i18n() return require("core.i18n.engine.i18n") end
 --- Boots with a tray and its menu, plus what a case prepares.
 local function tray(names, prepare, body, facts)
 	facts = facts or {}
-	local all = { "tray", "menu", "notifier" }
+	local all = { "tray_icon", "menu_builder", "notifier" }
 	for _, name in ipairs(names) do all[#all + 1] = name end
 	facts.args = facts.args or TRAY
 	facts.prepare = Optional.with(all, prepare)
