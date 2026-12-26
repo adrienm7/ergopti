@@ -665,6 +665,83 @@
 			"original": "nil, nil",
 			"replacement": "nil",
 			"reason": "A missing second return value reads as nil, the same as a returned one."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "if modifier and modifier ~= \"\" then return modifier, \"modifier\" end",
+			"original": "\"modifier\"",
+			"replacement": "\"\"",
+			"reason": "canonical_hold is only used to assign its first result to the field; the kind it returns beside it is never read."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The kind is never read, and an empty canonical layer comes from a value whose trimmed text is empty too."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
+			"original": "\"layer\"",
+			"replacement": "\"\"",
+			"reason": "The kind is never read, and an empty canonical layer comes from a value whose trimmed text is empty too."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "return require(\"core.text.engine.utils_core\").trim(value), \"action\"",
+			"original": "\"action\"",
+			"replacement": "\"\"",
+			"reason": "canonical_hold is only used to assign its first result to the field; the kind it returns beside it is never read."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
+			"source": "local told = key_id .. \"|\" .. field",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"reason": "The field names all begin with tap_action_ or hold_after_taps_, so key and field stay unambiguous without the separator."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"source": "local HANDS = { left = \"left\", right = \"right\" }",
+			"original": "\"left\"",
+			"replacement": "\"\"",
+			"reason": "Only the keys and the presence of each value are read: a hand is stored as the pairs key, never as this value."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"source": "local HANDS = { left = \"left\", right = \"right\" }",
+			"original": "\"right\"",
+			"replacement": "\"\"",
+			"reason": "Only the keys and the presence of each value are read: a hand is stored as the pairs key, never as this value."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"source": "keys[code] = nil",
+			"original": "keys[code] = nil",
+			"replacement": "do end",
+			"reason": "keys starts empty and each code is visited once, so the entry removed here was never set."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The serial only makes window tokens differ from each other; where it starts changes no comparison."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"source": "_serial = _serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The serial only makes window tokens differ from each other; any step above zero keeps them unique."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"source": "return type(value) == \"table\" and value[1] == nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-element list that passes this test is still refused: its numeric keys are no setting, key or hand name."
 		}
 	]
 }
