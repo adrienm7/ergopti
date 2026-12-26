@@ -15,7 +15,8 @@ local function with_module(body)
 	local logs = {}
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "info", "error" }) do
-		logger[level] = function(_, message, detail, more)
+		logger[level] = function(tag, message, detail, more)
+			assert(tag == "ScriptActions", "a log line names its owner: " .. tostring(tag))
 			logs[#logs + 1] = level .. ": " .. string.format(message, detail, more)
 		end
 	end

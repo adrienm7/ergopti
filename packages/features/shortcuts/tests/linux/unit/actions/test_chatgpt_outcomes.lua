@@ -27,7 +27,8 @@ local function with_chatgpt(world, body)
 	local seen = { logs = {}, outdated = {}, commands = {}, writes = {} }
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "info", "warn", "error" }) do
-		logger[level] = function(_, message, detail)
+		logger[level] = function(tag, message, detail)
+			assert(tag == "shortcuts.engine.chatgpt", "a log line names its owner: " .. tostring(tag))
 			seen.logs[#seen.logs + 1] = level .. ": " .. string.format(message, detail)
 		end
 	end
@@ -133,7 +134,9 @@ helpers.describe("ChatGPT address outcomes", function()
 			helpers.assert_contains(err, "ChatGPT configuration is unreadable: permission denied")
 		end)
 		with_chatgpt({ content = "[[[" }, function(Chat)
-			helpers.assert_eq((pcall(Chat.get_url)), false)
+			local ok, err = pcall(Chat.get_url)
+			helpers.assert_eq(ok, false)
+			helpers.assert_contains(err, "ChatGPT configuration is malformed")
 		end)
 	end)
 

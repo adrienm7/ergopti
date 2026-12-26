@@ -21,10 +21,13 @@ local DEPENDENCIES = {
 local function with_note(world, body)
 	local saved = {}
 	for _, name in ipairs(DEPENDENCIES) do saved[name] = package.loaded[name] or false end
-	local seen = { commands = {}, launches = {}, notices = {}, logs = {}, appended = {} }
+	local seen = { commands = {}, launches = {}, notices = {}, logs = {}, tags = {}, appended = {} }
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "info", "warn", "error" }) do
-		logger[level] = function(_, message) seen.logs[#seen.logs + 1] = level .. ": " .. message end
+		logger[level] = function(tag, message)
+			seen.logs[#seen.logs + 1] = level .. ": " .. message
+			seen.tags[#seen.tags + 1] = tag
+		end
 	end
 	package.loaded["core.logger.engine.shim"] = logger
 	package.loaded["core.process.adapters.shell_runner"] = {
@@ -69,6 +72,7 @@ local function refused(world, key, log)
 		helpers.assert_eq(seen.notices, { { "text of " .. key, { level = "error" } } })
 		helpers.assert_eq(#seen.logs, 1)
 		helpers.assert_contains(seen.logs[1], log)
+		helpers.assert_eq(seen.tags, { "shortcuts.engine.take_note" }, "the log line names its owner")
 		if world.launch_answer == nil then helpers.assert_eq(seen.launches, {}, "nothing is launched") end
 	end)
 end

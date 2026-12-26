@@ -34,9 +34,13 @@ local function ports(workflows, nodes)
 		menu_nodes = function() return nodes or {} end }
 end
 
+--- Every entry after the first `count`, at its own position, so that a gap in
+--- the list is seen rather than closed up.
 local function tail(items, count)
 	local out = {}
-	for index = count + 1, #items do out[#out + 1] = items[index] end
+	for index, item in pairs(items) do
+		if index > count then out[index - count] = item end
+	end
 	return out
 end
 
