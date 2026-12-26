@@ -388,4 +388,46 @@ public class WindowsTest extends Options {
 		turned.onSaveInstanceState(b);
 		Assert.assertEquals(Reglages.VOICE, b.getInt("page"));
 	}
+
+	/** A word sent away by a long press is listed, and a tap there offers it again. */
+	@Test
+	public void sentAway() throws Exception {
+		open(1170);
+		quiet();
+		write("Zorblax Zorblax Zorblax ");
+		java.lang.reflect.Method m = Clavier.class.getDeclaredMethod("learned");
+		m.setAccessible(true);
+		((Learned) m.invoke(k)).ban("Zorblax");
+		k.onFinishInputView(true);
+		press(Reglages.SUGGESTIONS, "Mots oubliés");
+		Assert.assertEquals("zorblax", dialog().getListView().getAdapter().getItem(0));
+		dialog().getListView().performItemClick(null, 0, 0);
+		settle(a);
+		Assert.assertTrue(new Learned(k).banned().isEmpty());
+		a.show(Reglages.SUGGESTIONS);
+		settle(a);
+		for (View w : body()) Assert.assertFalse(words(w).startsWith("Mots oubliés"));
+	}
+
+	/** The key of a site is written in a window that also leads to the site, and stays until it is erased. */
+	@Test
+	public void siteKey() throws Exception {
+		open(1170);
+		p.edit().putBoolean(Web.ON, true).commit();
+		Web.Source s = Web.Source.GIPHY;
+		press(Reglages.GIFS, "Clé " + s.name);
+		answer(OTHER);
+		Intent site = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
+		Assert.assertEquals(s.site, site.getDataString());
+		Assert.assertFalse(s.ready(p));
+		press(Reglages.GIFS, "Clé " + s.name);
+		fill("Clé " + s.name, "  abc123 ");
+		answer(YES);
+		Assert.assertEquals("abc123", p.getString(Web.KEY + s.key, ""));
+		Assert.assertTrue(s.ready(p));
+		press(Reglages.GIFS, "Clé " + s.name);
+		fill("Clé " + s.name, "autre");
+		answer(NO);
+		Assert.assertEquals("abc123", p.getString(Web.KEY + s.key, ""));
+	}
 }
