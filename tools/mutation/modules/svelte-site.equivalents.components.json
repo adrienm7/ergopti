@@ -26,5 +26,26 @@
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",
 		"reason": "The fallback is only looked up among LEGACY_PAGES, whose keys all start with a slash: neither the empty string nor the mutant is one."
+	},
+	{
+		"file": "lib/islands/playground/Playground.svelte",
+		"source": "const catalogueFiles = import.meta.glob(['#hotstrings-catalogue/*.json', '!**/labels.json'], {",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "a JSON module also exports each of its top keys by name, and the loader reads those keys only, so the module reads as its default does"
+	},
+	{
+		"file": "lib/islands/playground/Playground.svelte",
+		"source": "import: 'default'",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "a JSON module also exports each of its top keys by name, and the loader reads those keys only, so the module reads as its default does"
+	},
+	{
+		"file": "lib/islands/playground/Playground.svelte",
+		"source": "const turn = ++build;",
+		"mutator": "UpdateOperator",
+		"replacement": "--build",
+		"reason": "a turn number is only compared for equality, and counting down keeps them distinct"
 	}
 ]
