@@ -1409,6 +1409,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-breevy.cjs"],
 			"repro": "npm run test:mutation-import-adapters-a-breevy"
+		},
+		{
+			"id": "mutation-palette-actions",
+			"ordinal": 1218,
+			"name": "The hotstring palette actions menu and New form answer their keys and clicks, refuse an incomplete hotstring and send once.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-palette-actions.cjs"],
+			"repro": "npm run test:mutation-palette-actions"
 		}
 	]
 }
