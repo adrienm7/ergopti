@@ -1,0 +1,1929 @@
+file	line	state	original	replacement
+{ai.package}/src/windows/adapters/automation.ahk	15	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/automation.ahk	45	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/automation.ahk	74	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/automation.ahk	89	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/automation.ahk	91	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/automation.ahk	103	equivalent-recorded	Enabled	(true)
+{ai.package}/src/windows/adapters/automation.ahk	114	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	296	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	512	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	550	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	585	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	599	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	675	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	684	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	684	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	709	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	709	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	921	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	928	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	952	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	952	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	958	equivalent-recorded	CanPublish	(true)
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	965	equivalent-recorded	true	false
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	966	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	966	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	978	equivalent-recorded	true	false
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	979	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	979	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	992	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1000	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1004	equivalent-recorded	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1006	equivalent-recorded	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1039	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1051	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1082	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1082	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1111	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1122	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1138	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1156	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1183	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1186	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1201	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1207	equivalent-recorded	true	false
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1220	equivalent-recorded	true	false
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1235	equivalent-recorded	true	false
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1264	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1285	equivalent-recorded	9	10
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1297	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1298	equivalent-recorded	-	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1298	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1298	equivalent-recorded	1	2
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1304	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1323	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1349	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1350	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1354	equivalent-recorded	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1355	equivalent-recorded	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1357	equivalent-recorded	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1383	equivalent-recorded	1	2
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1416	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1453	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1472	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1491	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1629	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1644	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1750	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1765	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1776	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1787	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1793	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1793	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1830	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1862	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1862	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1862	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1863	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1880	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1884	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1890	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1902	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1911	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1912	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1918	equivalent-recorded	BreakDrain := true	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1918	equivalent-recorded	true	false
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1921	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1922	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1927	equivalent-recorded	BreakDrain := true	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1927	equivalent-recorded	true	false
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1939	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1960	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1971	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1971	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1997	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	1997	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2046	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2046	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2047	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2047	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2062	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2083	equivalent-recorded	>	>=
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2096	equivalent-recorded	"On"	""
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2106	equivalent-recorded	1	2
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2120	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2120	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	2627	equivalent-recorded	Func.Prototype.Call.Call(OriginalUnknown, Frame)	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3471	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3471	equivalent-recorded	24	25
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3618	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3618	equivalent-recorded	28	29
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3653	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3690	equivalent-recorded	12	13
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3690	equivalent-recorded	12	13
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3732	equivalent-recorded	12	13
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3732	equivalent-recorded	9	10
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3758	equivalent-recorded	24	25
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3848	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3848	equivalent-recorded	40	41
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3888	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3888	equivalent-recorded	24	25
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3902	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3902	equivalent-recorded	16	17
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3910	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	3910	equivalent-recorded	12	13
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	2	3
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	3	4
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4421	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	4	5
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	5	6
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	6	7
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	9	10
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/adapters/nav_event_owner.ahk	4422	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/adapters/ollama_identity.ahk	41	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/ollama_identity.ahk	43	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/adapters/ollama_identity.ahk	51	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/ollama_identity.ahk	51	equivalent-recorded	32	33
+{ai.package}/src/windows/adapters/ollama_identity.ahk	56	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/ollama_identity.ahk	59	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/adapters/ollama_identity.ahk	64	equivalent-recorded	4	5
+{ai.package}/src/windows/adapters/ollama_identity.ahk	64	equivalent-recorded	<	<=
+{ai.package}/src/windows/adapters/ollama_identity.ahk	66	equivalent-recorded	0	1
+{ai.package}/src/windows/adapters/ollama_identity.ahk	68	equivalent-recorded	4	5
+{ai.package}/src/windows/adapters/ollama_identity.ahk	68	equivalent-recorded	<	<=
+{ai.package}/src/windows/adapters/ollama_identity.ahk	90	equivalent-recorded	true	false
+{ai.package}/src/windows/data/api_url_template.ahk	59	equivalent-recorded	true	false
+{ai.package}/src/windows/data/api_url_template.ahk	76	equivalent-recorded	>	>=
+{ai.package}/src/windows/data/api_url_template.ahk	116	equivalent-recorded	0	1
+{ai.package}/src/windows/data/api_url_template.ahk	116	equivalent-recorded	0	1
+{ai.package}/src/windows/data/api_url_template.ahk	142	equivalent-recorded	<=	<
+{ai.package}/src/windows/data/display_policy.ahk	112	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	31	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	32	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	32	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	34	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	40	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	53	equivalent-recorded	1	2
+{ai.package}/src/windows/data/enable_admission.ahk	57	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	58	equivalent-recorded	0	1
+{ai.package}/src/windows/data/enable_admission.ahk	62	equivalent-recorded	1	2
+{ai.package}/src/windows/data/enable_admission.ahk	65	equivalent-recorded	-	
+{ai.package}/src/windows/data/enable_admission.ahk	65	equivalent-recorded	1	2
+{ai.package}/src/windows/data/enable_admission.ahk	66	equivalent-recorded	1	2
+{ai.package}/src/windows/data/local_model_policy.ahk	36	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_model_policy.ahk	38	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_model_policy.ahk	41	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_model_policy.ahk	63	equivalent-recorded	!(Result is Map)	(false)
+{ai.package}/src/windows/data/local_model_policy.ahk	65	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_model_policy.ahk	68	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_model_policy.ahk	68	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_model_policy.ahk	68	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_model_policy.ahk	73	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_model_policy.ahk	75	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	25	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	25	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	31	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	34	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	52	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	58	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	59	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	61	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	66	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	70	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	87	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	99	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	118	equivalent-recorded	false	true
+{ai.package}/src/windows/data/local_server_auth.ahk	143	line-changed-since	Views.CaseSense := "On"	
+{ai.package}/src/windows/data/local_server_auth.ahk	147	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	148	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	148	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	149	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	154	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	155	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_auth.ahk	155	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	34	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	35	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	36	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	57	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	62	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	94	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	118	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	123	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	139	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	154	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	163	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	163	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/data/local_server_discovery.ahk	182	line-changed-since	Seen.CaseSense := "On"	
+{ai.package}/src/windows/data/local_server_discovery.ahk	186	equivalent-recorded	true	false
+{ai.package}/src/windows/data/local_server_discovery.ahk	189	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	212	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	227	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	232	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	233	survived-later-tests-not-rerun	"Off"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	239	equivalent-recorded	!this._TicketCurrent(Sweep, Record)	(false)
+{ai.package}/src/windows/data/local_server_discovery.ahk	248	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	250	survived-later-tests-not-rerun	Sweep["generation"] != this.Generation || Record["settled"]	(false)
+{ai.package}/src/windows/data/local_server_discovery.ahk	250	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/data/local_server_discovery.ahk	270	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	272	survived-later-tests-not-rerun	Sweep["generation"] != this.Generation	(false)
+{ai.package}/src/windows/data/local_server_discovery.ahk	280	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	280	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	286	equivalent-recorded	"On"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	286	equivalent-recorded	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/data/local_server_discovery.ahk	297	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	298	survived-later-tests-not-rerun	HasMethod(Publish, "Call")	(true)
+{ai.package}/src/windows/data/local_server_discovery.ahk	325	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	325	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_discovery.ahk	327	equivalent-recorded	"`n"	""
+{ai.package}/src/windows/data/local_server_discovery.ahk	327	equivalent-recorded	1	2
+{ai.package}/src/windows/data/local_server_discovery.ahk	371	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	33	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	38	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	60	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	61	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	61	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	69	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	72	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	127	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	127	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	130	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	133	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	137	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	138	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	143	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_fingerprint.ahk	143	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_menu.ahk	44	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_menu.ahk	58	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_server_menu.ahk	109	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_server_menu.ahk	141	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_server_menu.ahk	145	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/local_server_ports.ahk	59	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	61	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	62	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	100	equivalent-recorded	0	""
+{ai.package}/src/windows/data/local_server_ports.ahk	100	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	103	equivalent-recorded	0	""
+{ai.package}/src/windows/data/local_server_ports.ahk	103	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	129	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	147	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	288	equivalent-recorded	0	1
+{ai.package}/src/windows/data/local_server_ports.ahk	364	equivalent-recorded	true	false
+{ai.package}/src/windows/data/local_server_ports.ahk	395	equivalent-recorded	Listed := ""	
+{ai.package}/src/windows/data/model_capabilities.ahk	77	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	86	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	138	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	138	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	144	equivalent-recorded	1	2
+{ai.package}/src/windows/data/model_capabilities.ahk	148	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	148	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	152	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	154	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	155	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	159	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/model_capabilities.ahk	160	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	175	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/model_capabilities.ahk	183	equivalent-recorded	0	1
+{ai.package}/src/windows/data/model_capabilities.ahk	232	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/model_capabilities.ahk	236	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/model_capabilities.ahk	239	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	60	equivalent-recorded	1	2
+{ai.package}/src/windows/data/thinking_off.ahk	60	equivalent-recorded	1	2
+{ai.package}/src/windows/data/thinking_off.ahk	61	equivalent-recorded	1	2
+{ai.package}/src/windows/data/thinking_off.ahk	61	equivalent-recorded	1	2
+{ai.package}/src/windows/data/thinking_off.ahk	67	equivalent-recorded	1	2
+{ai.package}/src/windows/data/thinking_off.ahk	67	equivalent-recorded	1	2
+{ai.package}/src/windows/data/thinking_off.ahk	94	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	106	equivalent-recorded	1	2
+{ai.package}/src/windows/data/thinking_off.ahk	111	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	120	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	126	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	129	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	130	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	130	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	261	equivalent-recorded	true	false
+{ai.package}/src/windows/data/thinking_off.ahk	282	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	282	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	282	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	316	equivalent-recorded	0	""
+{ai.package}/src/windows/data/thinking_off.ahk	366	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	426	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	460	equivalent-recorded	>	>=
+{ai.package}/src/windows/data/thinking_off.ahk	483	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	483	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	483	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/data/thinking_off.ahk	483	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	483	equivalent-recorded	0	1
+{ai.package}/src/windows/data/thinking_off.ahk	493	equivalent-recorded	true	false
+{ai.package}/src/windows/data/thinking_off.ahk	493	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/action.ahk	99	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	110	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	119	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	120	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	121	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	122	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	123	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	124	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	125	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	126	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	127	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	165	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	190	line-changed-since	Reason := ""	
+{ai.package}/src/windows/engine/agent/action.ahk	274	survived-later-tests-not-rerun	LoggerInfo("LLM", "AI agent mode set to '{1}'.", Normalized)	
+{ai.package}/src/windows/engine/agent/action.ahk	313	survived-later-tests-not-rerun	LoggerDebug("LLM", "AI agent setting '{1}' committed.", Key)	
+{ai.package}/src/windows/engine/agent/action.ahk	321	survived-later-tests-not-rerun	LoggerInfo("LLM", "AI agent automatic mode refused: System 1 is not usable ({1}).", Reason)	
+{ai.package}/src/windows/engine/agent/action.ahk	326	survived-later-tests-not-rerun	LoggerInfo("LLM", "AI agent automatic mode refused: System 2 is not usable ({1}).", Reason)	
+{ai.package}/src/windows/engine/agent/action.ahk	440	survived-later-tests-not-rerun	LoggerInfo("LLM", "AI agent #{1} skipped: nothing is selected.", Generation)	
+{ai.package}/src/windows/engine/agent/action.ahk	491	survived-later-tests-not-rerun	LoggerStart("LLM", "AI agent #{1}: {2} character(s) of {3} to System 2 '{4}' ({5}).",\n\t\tFlow["generation"], StrLen(Text), Flow["source"], Flow["backend"]["backend"],\n\t\tFlow["backend"]["model"])	
+{ai.package}/src/windows/engine/agent/action.ahk	523	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	523	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/agent/action.ahk	528	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	552	equivalent-recorded	Types := ""	
+{ai.package}/src/windows/engine/agent/action.ahk	559	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	640	survived-later-tests-not-rerun	LoggerStart("LLM", "AI agent #{1}: running the {2} connector.", Flow["generation"], Action["type"])	
+{ai.package}/src/windows/engine/agent/action.ahk	664	survived-later-tests-not-rerun	Out := ""	
+{ai.package}/src/windows/engine/agent/action.ahk	710	survived-later-tests-not-rerun	"system1_revision"	""
+{ai.package}/src/windows/engine/agent/action.ahk	756	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	769	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	776	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	776	survived-later-tests-not-rerun	Minutes := ""	
+{ai.package}/src/windows/engine/agent/action.ahk	780	survived-later-tests-not-rerun	LoggerDebug("LLM", "AI agent: neither a Windows time zone id nor an offset is available.")	
+{ai.package}/src/windows/engine/agent/action.ahk	783	survived-later-tests-not-rerun	LoggerDebug("LLM", "AI agent: no Windows time zone id, the UTC offset stands in.")	
+{ai.package}/src/windows/engine/agent/action.ahk	830	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	831	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/agent/action.ahk	856	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/agent/action.ahk	893	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	934	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	941	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	954	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	976	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/agent/action.ahk	993	survived-later-tests-not-rerun	LoggerDebug("LLM", "AI agent: no triage, a system is not usable ({1}).", Reason)	
+{ai.package}/src/windows/engine/agent/action.ahk	1001	survived-later-tests-not-rerun	LoggerDebug("LLM", "AI agent: no triage, this sentence was already triaged.")	
+{ai.package}/src/windows/engine/agent/action.ahk	1005	survived-later-tests-not-rerun	LoggerInfo("LLM", "AI agent: no triage in a secure field.")	
+{ai.package}/src/windows/engine/agent/action.ahk	1010	survived-later-tests-not-rerun	LoggerDebug("LLM", "AI agent: no triage, the application is excluded.")	
+{ai.package}/src/windows/engine/agent/action.ahk	1024	survived-later-tests-not-rerun	IsSet(TypingGuard)	(false)
+{ai.package}/src/windows/engine/agent/action.ahk	1025	survived-later-tests-not-rerun	"typing_guard"	""
+{ai.package}/src/windows/engine/agent/action.ahk	1025	survived-later-tests-not-rerun	Flow["typing_guard"] := TypingGuard	
+{ai.package}/src/windows/engine/agent/action.ahk	1026	survived-later-tests-not-rerun	IsSet(TypingProbe)	(false)
+{ai.package}/src/windows/engine/agent/action.ahk	1027	survived-later-tests-not-rerun	"typing_probe"	""
+{ai.package}/src/windows/engine/agent/action.ahk	1027	survived-later-tests-not-rerun	Flow["typing_probe"] := TypingProbe	
+{ai.package}/src/windows/engine/agent/action.ahk	1028	survived-later-tests-not-rerun	LoggerInfo("LLM", "AI agent #{1}: triage of {2} character(s) by System 1 '{3}'.", Generation,\n\t\tStrLen(Sentence), System1["backend"])	
+{ai.package}/src/windows/engine/agent/action.ahk	1070	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/action.ahk	1129	equivalent-recorded	IsSet(LLM_Bridge_ResetAgentFeed)	(true)
+{ai.package}/src/windows/engine/agent/action.ahk	1169	equivalent-recorded	IsSet(LLM_Bridge_ResetAgentFeed)	(true)
+{ai.package}/src/windows/engine/agent/action.ahk	1184	line-changed-since	(Period == 0)	(false)
+{ai.package}/src/windows/engine/agent/action.ahk	1184	line-changed-since	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	1197	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/agent/action.ahk	1220	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/agent/action.ahk	1231	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/engine/agent/action.ahk	1273	line-changed-since	0	1
+{ai.package}/src/windows/engine/agent/action.ahk	1324	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	1324	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	1325	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	1325	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/action.ahk	1371	survived-later-tests-not-rerun	LoggerDebug("LLM", "AI agent: learned thresholds of {1} application(s) written.", _LLM_Agent_Learning["apps"].Count)	
+{ai.package}/src/windows/engine/agent/agent.ahk	77	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	93	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	100	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	101	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	108	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	111	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	116	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	120	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	127	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	136	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	143	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	147	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	152	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	160	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	174	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/agent.ahk	174	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/agent.ahk	174	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/agent.ahk	174	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/agent.ahk	175	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	175	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	175	equivalent-recorded	"type"	""
+{ai.package}/src/windows/engine/agent/agent.ahk	205	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	224	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	274	survived-later-tests-not-rerun	Out := ""	
+{ai.package}/src/windows/engine/agent/agent.ahk	290	equivalent-recorded	Text := ""	
+{ai.package}/src/windows/engine/agent/agent.ahk	360	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	360	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	365	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	371	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	372	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/agent/agent.ahk	374	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	383	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	396	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	396	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	529	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	549	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	583	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	585	survived-later-tests-not-rerun	!(Raw is String)	(false)
+{ai.package}/src/windows/engine/agent/agent.ahk	590	survived-later-tests-not-rerun	!At	(false)
+{ai.package}/src/windows/engine/agent/agent.ahk	594	line-changed-since	true	false
+{ai.package}/src/windows/engine/agent/agent.ahk	595	line-changed-since	(!First || !Last || Last < First)	(false)
+{ai.package}/src/windows/engine/agent/agent.ahk	595	line-changed-since	<	<=
+{ai.package}/src/windows/engine/agent/agent.ahk	595	line-changed-since	||	&&
+{ai.package}/src/windows/engine/agent/agent.ahk	595	line-changed-since	||	&&
+{ai.package}/src/windows/engine/agent/agent.ahk	600	line-changed-since	!(List is Array)	(false)
+{ai.package}/src/windows/engine/agent/agent.ahk	601	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	648	survived-later-tests-not-rerun	Reason := ""	
+{ai.package}/src/windows/engine/agent/agent.ahk	653	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	658	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	662	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	668	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	674	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	680	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	688	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	697	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/agent/agent.ahk	729	line-changed-since	<	<=
+{ai.package}/src/windows/engine/agent/agent.ahk	743	equivalent-recorded	Text := ""	
+{ai.package}/src/windows/engine/agent/agent.ahk	790	equivalent-recorded	Text := ""	
+{ai.package}/src/windows/engine/agent/agent.ahk	808	equivalent-recorded	Query := ""	
+{ai.package}/src/windows/engine/agent/agent.ahk	884	line-changed-since	0x80	129
+{ai.package}/src/windows/engine/agent/agent.ahk	884	line-changed-since	<	<=
+{ai.package}/src/windows/engine/agent/agent.ahk	910	line-changed-since	<	<=
+{ai.package}/src/windows/engine/agent/agent.ahk	912	line-changed-since	>	>=
+{ai.package}/src/windows/engine/agent/connectors.ahk	49	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/connectors.ahk	49	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/agent/connectors.ahk	59	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/connectors.ahk	68	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/connectors.ahk	71	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/connectors.ahk	74	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/connectors.ahk	216	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/connectors.ahk	219	equivalent-recorded	Hex := ""	
+{ai.package}/src/windows/engine/agent/connectors.ahk	262	equivalent-recorded	6	7
+{ai.package}/src/windows/engine/agent/connectors.ahk	293	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/agent/connectors.ahk	293	equivalent-recorded	>=	>
+{ai.package}/src/windows/engine/agent/connectors.ahk	294	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/agent/connectors.ahk	318	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/agent/connectors.ahk	318	equivalent-recorded	(Sorted != "")	(true)
+{ai.package}/src/windows/engine/api/common.ahk	107	equivalent-recorded	-	+
+{ai.package}/src/windows/engine/api/common.ahk	141	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/api/common.ahk	203	equivalent-recorded	-	+
+{ai.package}/src/windows/engine/api/common.ahk	218	equivalent-recorded	-	+
+{ai.package}/src/windows/engine/api/common.ahk	287	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/common.ahk	290	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/common.ahk	298	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/common.ahk	311	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/common.ahk	348	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/api/common.ahk	349	equivalent-recorded	0.0	1
+{ai.package}/src/windows/engine/api/common.ahk	349	equivalent-recorded	delta := 0.0	
+{ai.package}/src/windows/engine/api/common.ahk	358	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/api/common.ahk	364	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api/common.ahk	368	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/api/common.ahk	385	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/api/common.ahk	542	equivalent-recorded	K.Has("cancel")	(true)
+{ai.package}/src/windows/engine/api/common.ahk	546	equivalent-recorded	K.Has("http")	(true)
+{ai.package}/src/windows/engine/api/option_validation.ahk	87	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	105	equivalent-recorded	Chord := ""	
+{ai.package}/src/windows/engine/api/option_validation.ahk	119	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/option_validation.ahk	124	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/option_validation.ahk	124	equivalent-recorded	(Value == "")	(false)
+{ai.package}/src/windows/engine/api/option_validation.ahk	130	equivalent-recorded	Out := ""	
+{ai.package}/src/windows/engine/api/option_validation.ahk	214	line-changed-since	Copy["batch"] := Batch == 1	
+{ai.package}/src/windows/engine/api/option_validation.ahk	216	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	261	equivalent-recorded	"Id"	""
+{ai.package}/src/windows/engine/api/option_validation.ahk	264	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	280	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api/option_validation.ahk	328	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api/option_validation.ahk	347	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api/option_validation.ahk	348	line-changed-since	(Value is Integer) || (Value is Float)	(true)
+{ai.package}/src/windows/engine/api/option_validation.ahk	349	line-changed-since	+	-
+{ai.package}/src/windows/engine/api/option_validation.ahk	351	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api/option_validation.ahk	360	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/api/option_validation.ahk	389	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	390	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	390	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	391	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	391	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	398	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	398	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	399	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	399	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	400	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	400	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	401	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	401	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	402	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	403	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	403	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	404	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/option_validation.ahk	407	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/option_validation.ahk	437	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api/option_validation.ahk	467	line-changed-since	||	&&
+{ai.package}/src/windows/engine/api/option_validation.ahk	468	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api/option_validation.ahk	498	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/option_validation.ahk	498	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api/option_validation.ahk	520	survived-later-tests-not-rerun	Normalized := false	
+{ai.package}/src/windows/engine/api/remote.ahk	67	equivalent-recorded	"images"	""
+{ai.package}/src/windows/engine/api/remote.ahk	68	equivalent-recorded	"images"	""
+{ai.package}/src/windows/engine/api/remote.ahk	72	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/remote.ahk	72	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/remote.ahk	153	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	153	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	165	equivalent-recorded	"added"	""
+{ai.package}/src/windows/engine/api/remote.ahk	168	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	201	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	207	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	215	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	240	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	240	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	240	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	246	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	246	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	353	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	396	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	415	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	439	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	459	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	470	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	481	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	525	equivalent-recorded	!(Body is String) || Body == ""	(false)
+{ai.package}/src/windows/engine/api/remote.ahk	525	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	525	equivalent-recorded	||	&&
+{ai.package}/src/windows/engine/api/remote.ahk	534	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	554	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	573	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	598	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	615	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	621	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	630	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	630	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	689	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	729	equivalent-recorded	5	6
+{ai.package}/src/windows/engine/api/remote.ahk	780	equivalent-recorded	"decisions"	""
+{ai.package}/src/windows/engine/api/remote.ahk	780	equivalent-recorded	(Format == "decisions")	(false)
+{ai.package}/src/windows/engine/api/remote.ahk	780	equivalent-recorded	(Format == "decisions")	(true)
+{ai.package}/src/windows/engine/api/remote.ahk	780	equivalent-recorded	==	!==
+{ai.package}/src/windows/engine/api/remote.ahk	818	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	818	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	818	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	868	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api/remote.ahk	931	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	938	equivalent-recorded	<=	<
+{ai.package}/src/windows/engine/api/remote.ahk	953	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	993	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1000	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1023	equivalent-recorded	"The owned managed transport refused dispatch."	""
+{ai.package}/src/windows/engine/api/remote.ahk	1071	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	1096	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1119	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	1204	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	1241	equivalent-recorded	entry.Has("http")	(true)
+{ai.package}/src/windows/engine/api/remote.ahk	1254	equivalent-recorded	entry.Has("http")	(true)
+{ai.package}/src/windows/engine/api/remote.ahk	1329	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	1358	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1358	equivalent-recorded	>=	>
+{ai.package}/src/windows/engine/api/remote.ahk	1361	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1361	equivalent-recorded	>=	>
+{ai.package}/src/windows/engine/api/remote.ahk	1392	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	1392	equivalent-recorded	(body == "")	(false)
+{ai.package}/src/windows/engine/api/remote.ahk	1441	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api/remote.ahk	1453	equivalent-recorded	oldest_entry.Has("http")	(true)
+{ai.package}/src/windows/engine/api/remote.ahk	1472	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1588	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1588	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1607	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	1612	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api/remote.ahk	1631	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	1651	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	1654	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api/remote.ahk	1717	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1717	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1759	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	1828	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1837	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1847	equivalent-recorded	"The exact readiness Job refused dispatch."	""
+{ai.package}/src/windows/engine/api/remote.ahk	1888	equivalent-recorded	IsSet(Http)	(true)
+{ai.package}/src/windows/engine/api/remote.ahk	1906	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	1961	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	1988	equivalent-recorded	InStr(sys, "{context}")	(true)
+{ai.package}/src/windows/engine/api/remote.ahk	2060	equivalent-recorded	"decisions"	""
+{ai.package}/src/windows/engine/api/remote.ahk	2060	equivalent-recorded	(Format == "decisions")	(false)
+{ai.package}/src/windows/engine/api/remote.ahk	2060	equivalent-recorded	(Format == "decisions")	(true)
+{ai.package}/src/windows/engine/api/remote.ahk	2060	equivalent-recorded	==	!==
+{ai.package}/src/windows/engine/api/remote.ahk	2088	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2242	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2266	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2273	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2279	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2280	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2298	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2303	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2330	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2359	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote.ahk	2391	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2393	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2411	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2496	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2499	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2549	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2552	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2638	equivalent-recorded	1.7976931348623157e308	1.7976931348623157e+308
+{ai.package}/src/windows/engine/api/remote.ahk	2743	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2746	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2781	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2802	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/remote.ahk	2855	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2878	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	2907	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2919	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	2945	equivalent-recorded	LLM_API_PROVIDER_ORDER := []	
+{ai.package}/src/windows/engine/api/remote.ahk	2946	equivalent-recorded	LLM_REMOTE_MODEL_PRICES := Map()	
+{ai.package}/src/windows/engine/api/remote.ahk	2947	equivalent-recorded	LLM_REMOTE_TEST_REQUEST := Map()	
+{ai.package}/src/windows/engine/api/remote.ahk	2948	equivalent-recorded	LLM_REMOTE_DECISIONS_TEST := Map()	
+{ai.package}/src/windows/engine/api/remote.ahk	3005	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	3012	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	3017	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/remote.ahk	3061	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	3061	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/remote.ahk	3064	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	3068	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	3068	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	3069	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	3072	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/api/remote.ahk	3084	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote.ahk	3128	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote.ahk	3129	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	17	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	62	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	64	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	65	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	76	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	85	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	85	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	95	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	152	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	152	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	159	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	180	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	182	equivalent-recorded	!_LLMRemote_BackboardCurrent(Owner)	(false)
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	183	equivalent-recorded	"id"	""
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	183	equivalent-recorded	Owner["id"]	""
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	208	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	208	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	210	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	210	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	212	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk	220	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api/remote_formats.ahk	124	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	148	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_formats.ahk	148	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_formats.ahk	166	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	167	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	171	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	175	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	179	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	222	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	222	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	314	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	314	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	317	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/remote_formats.ahk	317	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/remote_formats.ahk	334	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	70	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	74	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	74	equivalent-recorded	Values := 0	
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	142	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	214	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	342	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	346	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	400	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	418	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	423	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	470	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	470	equivalent-recorded	>=	>
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	523	survived-later-tests-not-rerun	"UTF-8"	""
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	524	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/api/rs256_signer.ahk	525	survived-later-tests-not-rerun	"UTF-8"	""
+{ai.package}/src/windows/engine/api/token_crypto.ahk	66	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_crypto.ahk	210	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_crypto.ahk	210	equivalent-recorded	2	3
+{ai.package}/src/windows/engine/api/token_crypto.ahk	222	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_crypto.ahk	222	equivalent-recorded	2	3
+{ai.package}/src/windows/engine/api/token_crypto.ahk	234	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_crypto.ahk	239	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	55	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	120	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	124	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	127	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	156	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	163	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	167	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	172	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	180	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	207	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	210	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	241	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	302	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	313	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	338	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	351	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api/token_exchange.ahk	357	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api/token_exchange.ahk	373	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	394	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	410	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	448	survived-later-tests-not-rerun	"`n"	""
+{ai.package}/src/windows/engine/api/token_exchange.ahk	488	survived-later-tests-not-rerun	<	<=
+{ai.package}/src/windows/engine/api/token_exchange.ahk	493	survived-later-tests-not-rerun	!Slot["pending"]	(false)
+{ai.package}/src/windows/engine/api/token_exchange.ahk	500	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api/token_exchange.ahk	506	survived-later-tests-not-rerun	LoggerInfo("LLM.remote", "Access token of provider '{1}' not asked: the driver is paused.", ProviderId)	
+{ai.package}/src/windows/engine/api/token_exchange.ahk	514	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	517	survived-later-tests-not-rerun	LoggerError("LLM.remote", "Access token of provider '{1}' cannot be asked: {2}.", ProviderId, Refusal)	
+{ai.package}/src/windows/engine/api/token_exchange.ahk	538	line-changed-since	false	true
+{ai.package}/src/windows/engine/api/token_exchange.ahk	539	survived-later-tests-not-rerun	LoggerInfo("LLM.remote", "Access token of provider '{1}' cancelled because the driver was paused.", ProviderId)	
+{ai.package}/src/windows/engine/api/token_exchange.ahk	545	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	545	survived-later-tests-not-rerun	Decoded := 0	
+{ai.package}/src/windows/engine/api/token_exchange.ahk	546	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api/token_exchange.ahk	548	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	592	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api/token_exchange.ahk	612	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk	20	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk	29	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk	43	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk	43	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk	57	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk	59	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	63	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	64	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	65	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	69	survived-later-tests-not-rerun	LoggerError("LLM", "Auxiliary timer cleanup failed: {1}.", Err.Message)	
+{ai.package}/src/windows/engine/api_ollama/init.ahk	75	survived-later-tests-not-rerun	LoggerError("LLM", "Auxiliary timer cleanup failed: {1}.", Err.Message)	
+{ai.package}/src/windows/engine/api_ollama/init.ahk	90	survived-later-tests-not-rerun	LoggerError("LLM", "Auxiliary work cancellation failed: {1}.", Err.Message)	
+{ai.package}/src/windows/engine/api_ollama/init.ahk	98	survived-later-tests-not-rerun	LoggerError("LLM", "Auxiliary resource finalization failed: {1}.", Err.Message)	
+{ai.package}/src/windows/engine/api_ollama/init.ahk	108	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	123	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/init.ahk	141	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	146	equivalent-recorded	"running"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	154	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	159	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	159	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/init.ahk	168	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	194	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	194	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/init.ahk	196	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	197	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	222	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	231	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	233	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	255	line-changed-since	Retired is Map	(true)
+{ai.package}/src/windows/engine/api_ollama/init.ahk	261	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	268	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	289	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	307	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	332	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	338	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	339	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	343	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	385	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	422	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	428	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	446	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	508	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/init.ahk	572	survived-later-tests-not-rerun	5000	5001
+{ai.package}/src/windows/engine/api_ollama/init.ahk	613	survived-later-tests-not-rerun	port := NormalizedPort	
+{ai.package}/src/windows/engine/api_ollama/init.ahk	615	equivalent-recorded	"ollama_port"	""
+{ai.package}/src/windows/engine/api_ollama/init.ahk	618	survived-later-tests-not-rerun	LoggerDebug("LLM", "Ollama endpoint set to {1}.", LLM_OLLAMA_BASE_URL)	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	48	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	59	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	59	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	71	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	87	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	92	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	112	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	117	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	127	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	140	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	157	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	157	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	177	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	184	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	184	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	234	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	242	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	256	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	256	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	256	equivalent-recorded	2	3
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	258	equivalent-recorded	68	69
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	260	equivalent-recorded	16	17
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	260	equivalent-recorded	24	25
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	288	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	292	line-changed-since	ProcessOwner is Map	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	297	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	345	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	364	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	369	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	369	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	372	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	372	line-changed-since	Handle := 0	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	373	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	380	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	409	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	409	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	416	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	416	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	422	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	428	line-changed-since	NewDebt := false	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	428	line-changed-since	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	429	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	446	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	446	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	452	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	456	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	473	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	481	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	486	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	486	line-changed-since	ExitCode := 0	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	487	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	487	line-changed-since	Diagnostic := ""	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	494	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	504	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	504	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	545	line-changed-since	"The curl terminal body reader must return raw bytes."	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	559	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	656	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	668	equivalent-recorded	"on_result"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	669	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	685	equivalent-recorded	"Selected-origin version ownership is no longer current."	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	696	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	696	line-changed-since	pid := 0	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	698	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	701	equivalent-recorded	"Selected-origin version dispatch was superseded."	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	704	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	707	line-changed-since	"process_owner"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	709	survived-later-tests-not-rerun	Owner	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	715	line-changed-since	ProcessOwner is Map	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	717	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	726	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	742	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	746	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	750	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	770	equivalent-recorded	||	&&
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	772	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	772	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	785	line-changed-since	Committed := true	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	785	line-changed-since	true	false
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	790	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	790	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	793	line-changed-since	&&	||
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	795	equivalent-recorded	-	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	823	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	823	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	854	equivalent-recorded	-	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	891	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	900	equivalent-recorded	"on_result"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	901	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	923	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	923	line-changed-since	pid := 0	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	925	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	931	line-changed-since	"process_owner"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	933	survived-later-tests-not-rerun	Owner	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	936	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	939	line-changed-since	ProcessOwner is Map	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	961	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	966	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	980	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	981	survived-later-tests-not-rerun	!LLM_AuxIsCurrent(Owner)	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	989	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	989	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1002	equivalent-recorded	-	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1018	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1018	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1023	equivalent-recorded	"on_result"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1034	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1034	line-changed-since	tmp_payload := ""	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1035	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1035	line-changed-since	tmp_out := ""	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1036	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1073	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1073	line-changed-since	pid := 0	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1076	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1088	line-changed-since	"process_owner"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1090	survived-later-tests-not-rerun	Owner	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1094	survived-later-tests-not-rerun	Owner	""
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1099	line-changed-since	ProcessOwner is Map	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1118	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1120	survived-later-tests-not-rerun	!LLM_AuxIsCurrent(Owner)	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1135	survived-later-tests-not-rerun	LoggerWarn("LLM.ollama", "Ollama delete '{1}' timed out.", tag)	
+{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk	1141	equivalent-recorded	-	
+{ai.package}/src/windows/engine/api_ollama/ollama_payload.ahk	87	line-changed-since	InStr(sys, "{context}")	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_payload.ahk	104	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_payload.ahk	104	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_payload.ahk	104	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	53	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	53	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	53	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	53	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	53	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	53	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	59	line-changed-since	HasMethod(CurrentFn, "Call")	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	97	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	98	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	239	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	239	line-changed-since	Period == 0	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	246	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	361	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	409	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	410	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	413	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	415	survived-later-tests-not-rerun	!_LLM_Ollama_Async.Has(req_id)	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	441	line-changed-since	ProcessOwner is Map	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	454	survived-later-tests-not-rerun	!(entry is Map)	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	491	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	565	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	573	line-changed-since	"complete"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	573	line-changed-since	"exit"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	574	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	574	line-changed-since	"body"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	574	line-changed-since	"body_read"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	574	line-changed-since	"status"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	574	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	574	line-changed-since	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	582	survived-later-tests-not-rerun	entry["cancelled"]	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	602	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	606	survived-later-tests-not-rerun	LoggerWarn("LLM.ollama", "Rejected an Ollama missing-model response for an unrequested model (request={1}).", req_id)	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	633	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	653	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	677	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	745	line-changed-since	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	745	line-changed-since	ready := false	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	798	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	851	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	851	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	851	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	851	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	851	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	855	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	873	survived-later-tests-not-rerun	on_partial := LLM_OllamaInvokeOriginCurrent.Bind(Custody, Origin, on_partial, "on_partial")	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	874	survived-later-tests-not-rerun	on_success := LLM_OllamaInvokeOriginCurrent.Bind(Custody, Origin, on_success, "on_success")	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	886	equivalent-recorded	"on_fail"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	887	survived-later-tests-not-rerun	handle	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	912	equivalent-recorded	"on_fail"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	914	survived-later-tests-not-rerun	handle	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	918	equivalent-recorded	"on_fail"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	927	equivalent-recorded	"on_fail"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	948	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	948	survived-later-tests-not-rerun	ProcessOwner := 0	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	950	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	953	survived-later-tests-not-rerun	launch_blocked := true	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	953	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	962	line-changed-since	IsSet(ProcessOwner) and ProcessOwner is Map	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	962	line-changed-since	and	or
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	964	equivalent-recorded	"on_fail"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	967	survived-later-tests-not-rerun	handle	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	969	survived-later-tests-not-rerun	launch_blocked	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	972	equivalent-recorded	"on_fail"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1030	line-changed-since	<=	<
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1030	line-changed-since	BytesRead <= 0	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1031	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1077	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1085	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1085	line-changed-since	Raw.Size == 0	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1087	equivalent-recorded	"UTF-8"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1111	survived-later-tests-not-rerun	_LLM_Ollama_StopStaleStream(handle, on_fail)	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1117	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1184	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1186	survived-later-tests-not-rerun	_LLM_Ollama_StopStaleStream(handle, on_fail)	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1226	line-changed-since	more_to_read := true	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1226	line-changed-since	true	false
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1248	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1343	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1377	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1377	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1377	line-changed-since	1	2
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1377	line-changed-since	>	<=
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1377	line-changed-since	>	>=
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1378	line-changed-since	"`n"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1378	line-changed-since	(last_char != "`n")	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1398	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1398	line-changed-since	Parsed["token"] != ""	(true)
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1417	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1429	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1437	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1448	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1452	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1457	equivalent-recorded	Nonce := ""	
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1520	equivalent-recorded	"F"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1522	equivalent-recorded	"F"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1531	equivalent-recorded	"F"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1533	equivalent-recorded	"F"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk	1551	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	64	line-changed-since	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	68	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	68	survived-later-tests-not-rerun	1	2
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	69	line-changed-since	1	2
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	69	line-changed-since	payload := RegExReplace(payload, '"num_predict":\\d+', '"num_predict":1', , 1)	
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	70	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	75	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	81	line-changed-since	!Published	(false)
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	142	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	148	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	153	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	173	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	180	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk	180	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/bridge.ahk	99	line-changed-since	0	1
+{ai.package}/src/windows/engine/bridge.ahk	99	line-changed-since	0	1
+{ai.package}/src/windows/engine/bridge.ahk	107	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	150	survived-later-tests-not-rerun	Secure := true	
+{ai.package}/src/windows/engine/bridge.ahk	150	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/bridge.ahk	158	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	159	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	169	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	262	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	277	equivalent-recorded	IsSet(LLM_Agent_InvalidateTyping)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	296	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	297	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	303	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/bridge.ahk	336	equivalent-recorded	IsSet(LLM_Agent_InvalidateTyping)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	352	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	461	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	504	line-changed-since	!IsSet(_PrefixCommitInputContext) or !IsSet(_PrefixFinishInputContext)	(false)
+{ai.package}/src/windows/engine/bridge.ahk	504	line-changed-since	or	and
+{ai.package}/src/windows/engine/bridge.ahk	505	line-changed-since	"Prefix/HSE paired commit owner is unavailable."	""
+{ai.package}/src/windows/engine/bridge.ahk	519	line-changed-since	IsSet(_LSCResetFrom)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	530	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	535	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	546	line-changed-since	!IsSet(_PrefixCommitInputContext) or !IsSet(_PrefixFinishInputContext)	(false)
+{ai.package}/src/windows/engine/bridge.ahk	546	line-changed-since	or	and
+{ai.package}/src/windows/engine/bridge.ahk	547	line-changed-since	"prefix=paired commit owner unavailable"	""
+{ai.package}/src/windows/engine/bridge.ahk	547	line-changed-since	Failures.Push("prefix=paired commit owner unavailable")	
+{ai.package}/src/windows/engine/bridge.ahk	569	equivalent-recorded	Message := ""	
+{ai.package}/src/windows/engine/bridge.ahk	611	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	611	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	663	line-changed-since	(Modifiers is String)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	670	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	698	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	727	survived-later-tests-not-rerun	>	>=
+{ai.package}/src/windows/engine/bridge.ahk	728	survived-later-tests-not-rerun	>	>=
+{ai.package}/src/windows/engine/bridge.ahk	729	line-changed-since	>	>=
+{ai.package}/src/windows/engine/bridge.ahk	730	line-changed-since	>	>=
+{ai.package}/src/windows/engine/bridge.ahk	823	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/bridge.ahk	835	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	843	line-changed-since	!Joined	(true)
+{ai.package}/src/windows/engine/bridge.ahk	847	equivalent-recorded	!_LLM_Accept_IsAllowed(\n\t\t\t\tTabProvenance, Modifiers, InputSnapshot,\n\t\t\t\tPresented.AcceptSource)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	882	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	889	survived-later-tests-not-rerun	!IsSet(AcceptFn)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	1018	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1133	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1220	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	1223	line-changed-since	!IsSet(HookDispatcher) or !IsSet(HookDispatcherConst)	(false)
+{ai.package}/src/windows/engine/bridge.ahk	1223	line-changed-since	or	and
+{ai.package}/src/windows/engine/bridge.ahk	1224	line-changed-since	"HookDispatcher is unavailable for the LLM keyboard fallback."	""
+{ai.package}/src/windows/engine/bridge.ahk	1230	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	1244	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1252	line-changed-since	+	-
+{ai.package}/src/windows/engine/bridge.ahk	1280	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1315	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	1401	line-changed-since	||	&&
+{ai.package}/src/windows/engine/bridge.ahk	1423	line-changed-since	!CapturedSecure || !_LLM_Engine.Get("disable_password_fields", true)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	1423	line-changed-since	true	false
+{ai.package}/src/windows/engine/bridge.ahk	1425	line-changed-since	true	false
+{ai.package}/src/windows/engine/bridge.ahk	1431	line-changed-since	!Active && !RejectedPrivate	(true)
+{ai.package}/src/windows/engine/bridge.ahk	1431	line-changed-since	&&	||
+{ai.package}/src/windows/engine/bridge.ahk	1432	line-changed-since	!CapturedSecure	(true)
+{ai.package}/src/windows/engine/bridge.ahk	1459	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	1469	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1525	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	1559	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1625	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	1644	line-changed-since	(IsObject(SurfaceToken)\n\t\tand !TooltipSurfaceTokenIsCurrent(SurfaceToken))	(false)
+{ai.package}/src/windows/engine/bridge.ahk	1654	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/bridge.ahk	1669	survived-later-tests-not-rerun	!(Source is Map)	(false)
+{ai.package}/src/windows/engine/bridge.ahk	1683	survived-later-tests-not-rerun	LoggerDebug("LLM", "Hotstring chain scheduled in {1:.3f}s.", delaySec)	
+{ai.package}/src/windows/engine/bridge.ahk	1690	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	1714	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1732	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1736	line-changed-since	||	&&
+{ai.package}/src/windows/engine/bridge.ahk	1778	line-changed-since	&&	||
+{ai.package}/src/windows/engine/bridge.ahk	1778	line-changed-since	1	2
+{ai.package}/src/windows/engine/bridge.ahk	1778	line-changed-since	2	3
+{ai.package}/src/windows/engine/bridge.ahk	1778	line-changed-since	==	!==
+{ai.package}/src/windows/engine/bridge.ahk	1778	line-changed-since	==	!==
+{ai.package}/src/windows/engine/bridge.ahk	1778	line-changed-since	StrLen(ch) == 1 && StrLen(CompletedScalar) == 2	(false)
+{ai.package}/src/windows/engine/bridge.ahk	1778	line-changed-since	StrLen(ch) == 1 && StrLen(CompletedScalar) == 2	(true)
+{ai.package}/src/windows/engine/bridge.ahk	1783	survived-later-tests-not-rerun	!IsObject(Source)	(false)
+{ai.package}/src/windows/engine/bridge.ahk	1800	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/bridge.ahk	1808	equivalent-recorded	IsSet(LLM_Agent_InvalidateTyping)	(true)
+{ai.package}/src/windows/engine/bridge.ahk	1829	survived-later-tests-not-rerun	LoggerDebug("LLM.tt", "DISMISS: typing while a prediction was shown.")	
+{ai.package}/src/windows/engine/bridge.ahk	1843	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/bridge.ahk	1885	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1894	line-changed-since	||	&&
+{ai.package}/src/windows/engine/bridge.ahk	1909	line-changed-since	true	false
+{ai.package}/src/windows/engine/bridge.ahk	1936	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	1936	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	1967	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1981	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	1983	line-changed-since	||	&&
+{ai.package}/src/windows/engine/bridge.ahk	2005	equivalent-recorded	false	true
+{ai.package}/src/windows/engine/bridge.ahk	2056	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/bridge.ahk	2061	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	2130	survived-later-tests-not-rerun	LoggerDebug("LLM.tt", "ResetPredictions: cancelling generation + hiding any tooltip.")	
+{ai.package}/src/windows/engine/bridge.ahk	2149	survived-later-tests-not-rerun	"?"	""
+{ai.package}/src/windows/engine/bridge.ahk	2168	survived-later-tests-not-rerun	"?"	""
+{ai.package}/src/windows/engine/bridge.ahk	2171	survived-later-tests-not-rerun	LoggerDebug("LLM.tt", "DISMISS: user activity ({1}) — cancelling in-progress generation + tooltip.", Activity)	
+{ai.package}/src/windows/engine/bridge.ahk	2232	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	2250	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	2256	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	2272	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	2296	survived-later-tests-not-rerun	_LLM_PointerWatch_CleanupPending := false	
+{ai.package}/src/windows/engine/bridge.ahk	2337	survived-later-tests-not-rerun	_LLM_PointerWatch_ActivityFn := unset	
+{ai.package}/src/windows/engine/bridge.ahk	2339	survived-later-tests-not-rerun	_LLM_PointerWatch_CleanupPending := false	
+{ai.package}/src/windows/engine/bridge.ahk	2340	survived-later-tests-not-rerun	_LLM_PointerWatch_Armed := false	
+{ai.package}/src/windows/engine/bridge.ahk	2345	survived-later-tests-not-rerun	LoggerDebug("LLM", "Pointer-dismiss watcher armed.")	
+{ai.package}/src/windows/engine/bridge.ahk	2355	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	2358	survived-later-tests-not-rerun	!_LLM_PointerWatch_Armed	(false)
+{ai.package}/src/windows/engine/bridge.ahk	2367	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	2370	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	2371	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/bridge.ahk	2372	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/bridge.ahk	2394	survived-later-tests-not-rerun	LoggerDebug("LLM", "Pointer-dismiss watcher stopped.")	
+{ai.package}/src/windows/engine/bridge.ahk	2407	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/defaults.ahk	78	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/defaults.ahk	111	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/defaults.ahk	144	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	32	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	33	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	34	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	35	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	38	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	47	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	50	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	59	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	60	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	61	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	62	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	65	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	66	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	66	survived-later-tests-not-rerun	this.WriteClaim := 0	
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	70	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	89	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	101	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	102	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	102	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	103	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	124	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	132	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	132	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	133	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	133	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	134	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	135	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	135	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	144	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	145	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	145	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	168	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	177	equivalent-recorded	+=	-=
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	177	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	178	equivalent-recorded	+=	-=
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	178	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	180	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	230	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	248	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	267	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	294	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	305	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	318	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	321	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	322	survived-later-tests-not-rerun	!(Request is Map)	(true)
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	353	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	367	line-changed-since	"generation"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	367	line-changed-since	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	372	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	392	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	401	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	402	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	425	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	440	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	441	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	444	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	462	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	474	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	489	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	515	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	518	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	518	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	519	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	519	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	526	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	535	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	537	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	545	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	547	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	557	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	565	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	579	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	587	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	602	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	607	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	613	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	614	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	625	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	634	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	636	equivalent-recorded	+=	-=
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	636	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	647	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	661	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	661	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	666	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	674	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	688	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	695	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	702	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	724	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	732	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	739	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	767	equivalent-recorded	-	
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	767	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	769	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	770	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	770	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	771	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	775	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	791	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	804	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	822	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	835	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	849	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	864	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	869	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	887	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	898	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	917	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	946	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	947	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	948	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	953	equivalent-recorded	++	--
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	965	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	970	equivalent-recorded	+=	-=
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	970	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	981	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	983	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	987	equivalent-recorded	+=	-=
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	987	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	992	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	995	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1007	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1019	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1023	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1024	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1027	equivalent-recorded	+=	-=
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1027	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1032	survived-later-tests-not-rerun	"settle"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1032	survived-later-tests-not-rerun	Job["settle"] := 0	
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1088	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1117	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1129	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1152	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1162	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1171	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1174	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1191	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1202	equivalent-recorded	+=	-=
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1202	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1205	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/local_servers.ahk	1240	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	31	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	32	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	34	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	38	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	58	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	60	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/local_servers/models.ahk	60	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/local_servers/models.ahk	74	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/models.ahk	78	equivalent-recorded	++	--
+{ai.package}/src/windows/engine/local_servers/models.ahk	79	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	140	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	147	survived-later-tests-not-rerun	"Off"	""
+{ai.package}/src/windows/engine/local_servers/models.ahk	162	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/models.ahk	186	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/models.ahk	213	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/models.ahk	271	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/models.ahk	287	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/models.ahk	304	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/local_servers/models.ahk	342	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/port_scan.ahk	74	equivalent-recorded	"handle"	""
+{ai.package}/src/windows/engine/local_servers/port_scan.ahk	74	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/port_scan.ahk	74	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/port_scan.ahk	80	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/port_scan.ahk	87	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/port_scan.ahk	110	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/local_servers/port_scan.ahk	125	equivalent-recorded	State["timer"]	(true)
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	121	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	136	survived-later-tests-not-rerun	LoggerInfo("LLM", "Preempting silent check in progress — user asked for visible install.")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	139	survived-later-tests-not-rerun	LoggerInfo("LLM", "CheckAndInstall — already in progress, skipping.")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	156	survived-later-tests-not-rerun	LoggerInfo("LLM", "Scheduling async Ollama reachability check…")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	190	survived-later-tests-not-rerun	LoggerInfo("LLM", "DoCheck — checking if Ollama is running…")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	195	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	195	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	202	survived-later-tests-not-rerun	LoggerInfo("LLM", "DoCheck_Result — stale epoch " captured_epoch " (current=" _LLM_Deps_Epoch "), discarding.")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	205	survived-later-tests-not-rerun	LoggerInfo("LLM", "DoCheck — Ollama reachability check took " TickElapsed(t_start) " ms, result=" (running ? "running" : "not running") ".")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	218	survived-later-tests-not-rerun	LoggerInfo("LLM", "Ollama already running — fast path, state → ready.")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	230	survived-later-tests-not-rerun	LoggerInfo("LLM", "Ollama not running and show_ui=false — restarting the owned runtime silently.")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	234	survived-later-tests-not-rerun	LoggerInfo("LLM", "Ollama not running — launching installer…")	
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	289	survived-later-tests-not-rerun	captured_epoch && captured_epoch != _LLM_Deps_Epoch	(false)
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	297	equivalent-recorded	"error"	""
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	297	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	307	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	321	survived-later-tests-not-rerun	captured_epoch && captured_epoch != _LLM_Deps_Epoch	(false)
+{ai.package}/src/windows/engine/ollama/deps_checker.ahk	322	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	23	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	28	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	29	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	33	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	41	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	41	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	41	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	46	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	70	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	102	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	168	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	168	equivalent-recorded	8	9
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	170	survived-later-tests-not-rerun	"GetDiskFreeSpaceExW"	""
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	170	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/engine/ollama/install_errors.ahk	170	survived-later-tests-not-rerun	1	2
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	30	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	31	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	32	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	36	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	39	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	64	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	65	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	69	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	70	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	73	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	105	line-changed-since	IsObject(Record["terminal"])	(true)
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	128	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	205	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	209	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	209	survived-later-tests-not-rerun	PreviousRetired := IsSet(Retired) ? Retired : 0	
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	230	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	239	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	279	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	305	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/install_files_port.ahk	306	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/local_model_offer.ahk	73	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/local_model_offer.ahk	105	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/local_model_offer.ahk	122	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	60	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	96	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	97	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	98	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	99	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	99	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	101	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	105	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	126	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	134	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	138	reason-not-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	144	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	162	line-changed-since	!HasMethod(Custody, "Call")	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	220	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	239	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	262	line-changed-since	"Error:"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	264	line-changed-since	-	+
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	300	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	309	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	328	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	329	equivalent-recorded	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	330	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	338	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	339	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	350	survived-later-tests-not-rerun	"aux_generation"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	350	survived-later-tests-not-rerun	this.AuxGeneration := Port["aux_generation"].Call()	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	352	survived-later-tests-not-rerun	"_Tick"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	359	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	360	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	360	survived-later-tests-not-rerun	"enabled"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	360	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	361	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	365	survived-later-tests-not-rerun	"arm64"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	365	survived-later-tests-not-rerun	"windows-arm64"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	381	equivalent-recorded	Inventory := ""	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	391	equivalent-recorded	RuntimeInventory := ""	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	394	equivalent-recorded	!this.Sources.Has(Path)	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	398	survived-later-tests-not-rerun	65536	65537
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	399	survived-later-tests-not-rerun	65536	65537
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	442	survived-later-tests-not-rerun	FileExist(Relay)	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	451	survived-later-tests-not-rerun	"on_error"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	466	survived-later-tests-not-rerun	"_RuntimeRetired"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	467	survived-later-tests-not-rerun	"_Tick"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	468	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	491	survived-later-tests-not-rerun	!	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	491	survived-later-tests-not-rerun	!this.Files.HasOwner()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	491	survived-later-tests-not-rerun	!this.Files.HasOwner()	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	492	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	492	survived-later-tests-not-rerun	this.LastReceipt := 0	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	505	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	512	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	524	equivalent-recorded	"withdrawn"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	527	equivalent-recorded	"withdrawn"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	533	equivalent-recorded	"withdrawn"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	539	equivalent-recorded	"withdrawn"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	543	equivalent-recorded	"withdrawn"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	546	equivalent-recorded	"withdrawn"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	549	equivalent-recorded	"withdrawn"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	561	line-changed-since	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	561	line-changed-since	Source := 0	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	569	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	569	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	570	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	570	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	585	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	587	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	587	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	588	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	589	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	589	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	590	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	592	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	593	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	599	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	602	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	603	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	613	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	613	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	614	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	616	survived-later-tests-not-rerun	this.Port is Map	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	620	survived-later-tests-not-rerun	Source := _LLM_Menu_EnableReadSource(), MenuIntent := _LLM_Menu	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	655	reason-not-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	703	survived-later-tests-not-rerun	this.UiShown	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	704	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	704	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	721	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	724	line-changed-since	Tail is String	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	744	equivalent-recorded	"error"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	804	survived-later-tests-not-rerun	this.Cancelled || this.Failed	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	804	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	807	survived-later-tests-not-rerun	this.Cancel()	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	809	survived-later-tests-not-rerun	this.SourceBusySince	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	819	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	824	survived-later-tests-not-rerun	this.SourceBusySince	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	834	line-changed-since	this._DeadlineExpired()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	835	line-changed-since	"runtime_timeout"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	835	line-changed-since	this._Fail("runtime_timeout")	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	853	survived-later-tests-not-rerun	!this._Current()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	855	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	858	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	865	survived-later-tests-not-rerun	"not_applicable"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	870	survived-later-tests-not-rerun	!this._Current()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	871	survived-later-tests-not-rerun	this.Cancel()	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	874	survived-later-tests-not-rerun	"backend"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	874	survived-later-tests-not-rerun	"endpoint"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	874	survived-later-tests-not-rerun	"ollama"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	874	survived-later-tests-not-rerun	"version"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	894	survived-later-tests-not-rerun	"backend"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	894	survived-later-tests-not-rerun	"models"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	894	survived-later-tests-not-rerun	"ollama"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	895	survived-later-tests-not-rerun	"endpoint"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	895	survived-later-tests-not-rerun	"identity"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	900	survived-later-tests-not-rerun	!this._Current()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	902	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	914	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	915	survived-later-tests-not-rerun	"ollama.downloading"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	915	survived-later-tests-not-rerun	this._Ui("ollama.downloading")	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	916	survived-later-tests-not-rerun	this.Port is Map	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	918	survived-later-tests-not-rerun	this._BootstrapPull()	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	926	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	926	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	949	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	983	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1011	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1028	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1029	survived-later-tests-not-rerun	HasMethod(Listener, "Call")	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1035	survived-later-tests-not-rerun	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1035	survived-later-tests-not-rerun	Percent := ""	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1040	survived-later-tests-not-rerun	HasMethod(Listener, "Call")	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1066	survived-later-tests-not-rerun	!(Operation is Map) || this.MenuPull != Operation || Operation["failed"]	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1066	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1066	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1068	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1079	survived-later-tests-not-rerun	this.MenuPull != Operation || Operation["failed"]	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1079	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1080	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1084	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1084	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1088	survived-later-tests-not-rerun	this.MenuPull != Operation	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1089	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1092	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1095	equivalent-recorded	"error"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1096	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1107	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1113	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1125	equivalent-recorded	"error"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1141	survived-later-tests-not-rerun	"backend"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1141	survived-later-tests-not-rerun	"models"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1141	survived-later-tests-not-rerun	"ollama"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1142	survived-later-tests-not-rerun	"endpoint"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1142	survived-later-tests-not-rerun	"identity"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1147	survived-later-tests-not-rerun	!this._MenuPullCurrent(Operation)	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1148	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1149	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1149	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1153	survived-later-tests-not-rerun	Operation.Get("window", false)	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1153	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1156	survived-later-tests-not-rerun	HasMethod(OnDone, "Call")	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1187	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1209	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1209	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1211	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1211	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1226	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1226	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1226	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1248	survived-later-tests-not-rerun	this._MenuPullFail(MenuOperation)	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1254	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1254	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1263	survived-later-tests-not-rerun	"task"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1263	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1263	survived-later-tests-not-rerun	Owner["task"] := 0	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1265	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1270	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1270	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1291	survived-later-tests-not-rerun	this.Port is Map	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1293	survived-later-tests-not-rerun	this._BootstrapPull()	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1306	survived-later-tests-not-rerun	!this._Current()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1307	survived-later-tests-not-rerun	this.Cancel()	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1310	survived-later-tests-not-rerun	!this._ArmPolling()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1311	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1312	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1316	survived-later-tests-not-rerun	HasMethod(this.OnReady, "Call")	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1344	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1344	survived-later-tests-not-rerun	this.LastReceipt := 0	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1345	equivalent-recorded	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1345	survived-later-tests-not-rerun	this.CleanupRunning := false	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1376	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1377	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1378	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1395	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1401	survived-later-tests-not-rerun	this.Target != Captured	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1402	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1408	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1413	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1413	equivalent-recorded	"`r"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1415	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1418	reason-not-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1418	reason-not-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1422	line-changed-since	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1422	reason-not-recorded	-	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1422	reason-not-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1426	line-changed-since	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1426	reason-not-recorded	-	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1426	reason-not-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1434	survived-later-tests-not-rerun	this.Cancelled	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1435	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1444	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1456	equivalent-recorded	-	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1456	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1458	survived-later-tests-not-rerun	this.Debts.Has(Ticket)	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1471	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1478	equivalent-recorded	-	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1478	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1480	survived-later-tests-not-rerun	this.Runtime.Stop()	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1488	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1490	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1490	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1491	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1492	survived-later-tests-not-rerun	SetTimer(this.Timer, TimingsGet("llm", "managed_session_poll_ms"))	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1500	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1502	survived-later-tests-not-rerun	!this.Cancelled || this.Files.HasOwner() || this.Runtime.HasOwner()\n\t\t\t\t\t|| IsObject(this.PullTask) || this.Debts.Count	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1502	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1502	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1503	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1503	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1504	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1506	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1508	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1522	survived-later-tests-not-rerun	this.MenuPull is Map	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1528	survived-later-tests-not-rerun	IsObject(this.Timer)	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1533	line-changed-since	AuxStopped := LLM_AuxRetryCleanupDebt()	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1546	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1546	line-changed-since	PullStopped := PullStopped && !Owner["building"]	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1552	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1552	line-changed-since	FilesStopped && this.Debts.Count	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1553	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1554	line-changed-since	!(AuxStopped && PullStopped && FilesStopped && RuntimeStopped && this.Debts.Count == 0)\n\t\t\t\t|| !this.CanReplace()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1554	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1554	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1554	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1554	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1555	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1570	survived-later-tests-not-rerun	_LLM_Deps_State := "pending"	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1586	survived-later-tests-not-rerun	LoggerError("LLM.managed", "The managed root's free space is unreadable: {1}.", Err.Message)	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1604	equivalent-recorded	"error"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1622	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1622	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1632	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1632	equivalent-recorded	"error"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1634	line-changed-since	this.Cancelled || A_IsSuspended || this.Epoch != _LLM_Deps_Epoch	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1634	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1634	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1638	line-changed-since	!this.Failed	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1639	survived-later-tests-not-rerun	!(this.Port is Map)	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1643	line-changed-since	Claimed := false	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1643	line-changed-since	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1644	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1646	line-changed-since	!this.Cancelled && !this.Failed && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1646	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1646	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1646	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1651	line-changed-since	!Claimed	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1652	survived-later-tests-not-rerun	this.Cancel()	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1653	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1658	line-changed-since	!this.Cancelled && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1658	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1658	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1659	survived-later-tests-not-rerun	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1661	line-changed-since	!this.Cancelled && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1661	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1661	line-changed-since	&&	||
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1662	survived-later-tests-not-rerun	HasMethod(this.OnFailed, "Call")	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1679	survived-later-tests-not-rerun	!	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1679	survived-later-tests-not-rerun	!HasMethod(Ready, "Call")	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1679	survived-later-tests-not-rerun	!HasMethod(Ready, "Call")	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1679	survived-later-tests-not-rerun	"Call"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1680	survived-later-tests-not-rerun	Ready := unset	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1681	survived-later-tests-not-rerun	!	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1681	survived-later-tests-not-rerun	!HasMethod(Failed, "Call")	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1681	survived-later-tests-not-rerun	!HasMethod(Failed, "Call")	(true)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1681	survived-later-tests-not-rerun	"Call"	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1687	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1688	line-changed-since	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1691	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1697	survived-later-tests-not-rerun	!this._ArmPolling()	(false)
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1708	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1710	survived-later-tests-not-rerun	"Managed acquisition cannot allocate its unique ticket."	""
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1711	equivalent-recorded	Result := ""	
+{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk	1713	survived-later-tests-not-rerun	1	2
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	30	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	31	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	32	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	35	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	36	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	40	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	44	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	47	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	50	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	53	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	55	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	57	line-changed-since	"on_retired"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	61	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	75	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	75	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	87	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	88	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	92	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	101	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	113	survived-later-tests-not-rerun	Target := Record["target"]	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	161	line-changed-since	Record["terminal"]	(false)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	161	line-changed-since	Record["terminal"]	(true)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	191	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	195	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	195	survived-later-tests-not-rerun	PreviousRetired := IsSet(Retired) ? Retired : 0	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	205	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	218	survived-later-tests-not-rerun	!this._Owns(Record)	(false)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	220	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	223	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	223	survived-later-tests-not-rerun	"on_exit"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	223	survived-later-tests-not-rerun	Record["on_exit"] := 0	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	224	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	224	survived-later-tests-not-rerun	"on_ready"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	224	survived-later-tests-not-rerun	Record["on_ready"] := 0	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	233	survived-later-tests-not-rerun	Stopped := false	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	236	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	236	survived-later-tests-not-rerun	PreviousCritical := Critical("On")	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	239	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	257	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	259	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	264	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	267	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	268	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	270	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	270	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	271	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	272	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	281	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	294	survived-later-tests-not-rerun	!this._Owns(Record)	(false)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	301	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	303	survived-later-tests-not-rerun	!this._Owns(Record)	(false)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	306	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	309	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	309	survived-later-tests-not-rerun	"on_exit"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	309	survived-later-tests-not-rerun	Record["on_exit"] := 0	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	315	line-changed-since	!Record["building"]	(true)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	323	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	326	survived-later-tests-not-rerun	!Record["retirement_acked"]	(true)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	335	line-changed-since	"retirement_acked"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	335	line-changed-since	Record["retirement_acked"] := false	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	340	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	342	survived-later-tests-not-rerun	!this._Owns(Record) || Record["building"] || IsObject(Record["task"])	(false)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	342	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	342	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	343	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	344	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	345	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	345	survived-later-tests-not-rerun	"on_exit"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	345	survived-later-tests-not-rerun	Record["on_exit"] := 0	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	363	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	366	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	373	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	376	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	377	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	378	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	379	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	379	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	380	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	381	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	383	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	385	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	385	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	385	survived-later-tests-not-rerun	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	392	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	392	survived-later-tests-not-rerun	"on_ready"	""
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	392	survived-later-tests-not-rerun	Record["on_ready"] := 0	
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	404	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	405	line-changed-since	||	&&
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	409	line-changed-since	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	423	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	450	line-changed-since	!FileExist(Path)	(false)
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	460	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	464	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	467	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	470	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	472	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	475	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	476	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	477	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	490	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	518	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	519	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_owner.ahk	522	survived-later-tests-not-rerun	"Native host architecture observation was refused."	""
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	59	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	113	survived-later-tests-not-rerun	false	true
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	169	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	181	survived-later-tests-not-rerun	LoggerInfo("LLM.managed", "Deleted {1} model(s) of Ergopti's Ollama.", Tags.Length)	
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	216	survived-later-tests-not-rerun	LoggerInfo("LLM.managed", "Ergopti's Ollama folder is already absent.")	
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	249	survived-later-tests-not-rerun	LoggerInfo("LLM.managed", "Ergopti's Ollama files are removed (models {1}).", RemoveModels ? "removed" : "kept")	
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	277	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	277	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	289	survived-later-tests-not-rerun	==	!==
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	289	survived-later-tests-not-rerun	LoggerStart("LLM.managed", "Uninstalling Ergopti's Ollama (models {1})…", Choice == "Yes" ? "removed" : "kept")	
+{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk	295	survived-later-tests-not-rerun	LoggerSuccess("LLM.managed", "Ergopti's Ollama is uninstalled.")	
+{ai.package}/src/windows/engine/ollama/webview.ahk	57	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/webview.ahk	58	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/webview.ahk	64	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/webview.ahk	194	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	198	equivalent-recorded	"queue"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	199	equivalent-recorded	"pending_flush"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	206	equivalent-recorded	"webview"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	229	equivalent-recorded	Retired.Has("controller")	(true)
+{ai.package}/src/windows/engine/ollama/webview.ahk	231	equivalent-recorded	Retired.Has("gui")	(true)
+{ai.package}/src/windows/engine/ollama/webview.ahk	245	equivalent-recorded	!IsSet(_OllamaWV_Gui)	(false)
+{ai.package}/src/windows/engine/ollama/webview.ahk	271	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	304	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/ollama/webview.ahk	304	equivalent-recorded	16	17
+{ai.package}/src/windows/engine/ollama/webview.ahk	325	equivalent-recorded	IsSet(_OllamaWV_Controller)	(true)
+{ai.package}/src/windows/engine/ollama/webview.ahk	432	equivalent-recorded	FileExist(json_path)	(true)
+{ai.package}/src/windows/engine/ollama/webview.ahk	459	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	497	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	525	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	550	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	578	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	612	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	636	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/ollama/webview.ahk	738	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/webview.ahk	764	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/webview.ahk	770	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/ollama/webview.ahk	770	equivalent-recorded	this.Epoch := -1	
+{ai.package}/src/windows/engine/prediction/keystats.ahk	33	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/prediction/keystats.ahk	64	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/prediction/keystats.ahk	165	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/keystats.ahk	183	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/keystats.ahk	190	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/prediction/keystats.ahk	198	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/prediction/keystats.ahk	217	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/prediction/keystats.ahk	243	equivalent-recorded	(IsSet(_LLM_Ollama_Async))	(true)
+{ai.package}/src/windows/engine/prediction/keystats.ahk	249	equivalent-recorded	(IsSet(_LLM_Remote_Async))	(true)
+{ai.package}/src/windows/engine/prediction/keystats.ahk	264	equivalent-recorded	IsSet(LLM_Bridge_CancelPrefixObserver)	(true)
+{ai.package}/src/windows/engine/prediction/keystats.ahk	266	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/prediction/keystats.ahk	267	equivalent-recorded	-	
+{ai.package}/src/windows/engine/prediction/keystats.ahk	267	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/prediction/keystats.ahk	267	equivalent-recorded	NewRequestId := -1	
+{ai.package}/src/windows/engine/prediction/keystats.ahk	270	equivalent-recorded	IsSet(_LLM_Engine)	(true)
+{ai.package}/src/windows/engine/prediction/keystats.ahk	307	equivalent-recorded	"On"	""
+{ai.package}/src/windows/engine/prediction/keystats.ahk	311	equivalent-recorded	IsSet(_LLM_Engine)	(true)
+{ai.package}/src/windows/engine/prediction/live.ahk	42	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/live.ahk	73	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/live.ahk	75	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/live.ahk	92	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/live.ahk	208	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/live.ahk	260	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/live.ahk	262	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/prediction/rewrite.ahk	93	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/rewrite.ahk	94	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/rewrite.ahk	109	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/prediction/rewrite.ahk	109	equivalent-recorded	>=	>
+{ai.package}/src/windows/engine/prediction/rewrite.ahk	116	equivalent-recorded	>=	>
+{ai.package}/src/windows/engine/prediction/rewrite.ahk	122	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/prediction/rewrite.ahk	144	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/tone.ahk	91	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/prediction/tone.ahk	91	equivalent-recorded	<	<=
+{ai.package}/src/windows/engine/prediction/tone.ahk	105	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/tone.ahk	114	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/tone.ahk	114	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	53	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	54	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	55	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	56	equivalent-recorded	true	false
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	65	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	66	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	67	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	68	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	216	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	218	survived-later-tests-not-rerun	LoggerStart("LLM", "Screen reading #{1}: {2} capture for '{3}' ({4}), {5}.",\n\t\tFlow["generation"], Kind, Parsed["backend"], Model, AnswersKey)	
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	303	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	382	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	398	survived-later-tests-not-rerun	"Id"	""
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	426	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	428	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	444	survived-later-tests-not-rerun	true	false
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	507	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	525	survived-later-tests-not-rerun	LoggerInfo("LLM", "Screen reading #{1}: {2} character(s) transcribed.", Flow["generation"], StrLen(Screen))	
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	532	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	555	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	559	equivalent-recorded	"ollama"	""
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	571	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	577	survived-later-tests-not-rerun	"format"	""
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	577	survived-later-tests-not-rerun	"ollama"	""
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	613	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	638	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	718	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	730	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/prediction/vision_action.ahk	730	survived-later-tests-not-rerun	-	
+{ai.package}/src/windows/engine/settings/models.ahk	150	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	150	equivalent-recorded	(display_name == "")	(false)
+{ai.package}/src/windows/engine/settings/models.ahk	199	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	221	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	221	equivalent-recorded	(tag == "")	(false)
+{ai.package}/src/windows/engine/settings/models.ahk	242	equivalent-recorded	(info.Has("ram_gb") and info["ram_gb"] > 0)	(true)
+{ai.package}/src/windows/engine/settings/models.ahk	242	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/settings/models.ahk	242	equivalent-recorded	and	or
+{ai.package}/src/windows/engine/settings/models.ahk	266	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	266	equivalent-recorded	(models_path == "")	(false)
+{ai.package}/src/windows/engine/settings/models.ahk	370	equivalent-recorded	"S)"	""
+{ai.package}/src/windows/engine/settings/models.ahk	380	equivalent-recorded	"S)"	""
+{ai.package}/src/windows/engine/settings/models.ahk	386	equivalent-recorded	"S)"	""
+{ai.package}/src/windows/engine/settings/models.ahk	386	equivalent-recorded	"S)"	""
+{ai.package}/src/windows/engine/settings/models.ahk	438	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	439	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	442	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	443	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	495	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	511	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/models.ahk	511	equivalent-recorded	"N/A"	""
+{ai.package}/src/windows/engine/settings/models.ahk	515	equivalent-recorded	+	-
+{ai.package}/src/windows/engine/settings/models.ahk	550	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/settings/models.ahk	552	survived-later-tests-not-rerun	0	1
+{ai.package}/src/windows/engine/settings/profiles.ahk	114	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/engine/settings/profiles.ahk	114	equivalent-recorded	prompt := ""	
+{ai.package}/src/windows/engine/settings/profiles.ahk	195	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/settings/profiles.ahk	195	equivalent-recorded	obj_start := 0	
+{ai.package}/src/windows/engine/settings/profiles.ahk	205	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/settings/profiles.ahk	205	equivalent-recorded	>	>=
+{ai.package}/src/windows/engine/settings/profiles.ahk	206	equivalent-recorded	1	2
+{ai.package}/src/windows/engine/settings/profiles.ahk	209	equivalent-recorded	0	1
+{ai.package}/src/windows/engine/settings/profiles.ahk	209	equivalent-recorded	obj_start := 0	
+{ai.package}/src/windows/graph_off.ahk	40	equivalent-recorded	false	true
+{ai.package}/src/windows/graph_off.ahk	67	equivalent-recorded	false	true
+{ai.package}/src/windows/graph_off.ahk	81	equivalent-recorded	false	true
+{ai.package}/src/windows/graph_off.ahk	86	equivalent-recorded	false	true
+{ai.package}/src/windows/graph_off.ahk	87	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	106	equivalent-recorded	false	true
+{ai.package}/src/windows/graph_off.ahk	110	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	113	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	123	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/graph_off.ahk	133	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/graph_off.ahk	149	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	171	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	175	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/graph_off.ahk	175	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	175	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	179	equivalent-recorded	""	"mutated"
+{ai.package}/src/windows/graph_off.ahk	179	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	191	equivalent-recorded	"answers"	""
+{ai.package}/src/windows/graph_off.ahk	258	equivalent-recorded	"unspecified"	""
+{ai.package}/src/windows/graph_off.ahk	330	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	330	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	330	equivalent-recorded	0	1
+{ai.package}/src/windows/graph_off.ahk	331	equivalent-recorded	1	2
+{ai.package}/src/windows/off_variant.ahk	135	equivalent-recorded	A_IsCompiled	(false)
+{ai.package}/src/windows/off_variant.ahk	136	equivalent-recorded	true	false

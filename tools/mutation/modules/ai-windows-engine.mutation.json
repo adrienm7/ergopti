@@ -589,6 +589,13 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "SelectFn := IsSet(LLM_Menu_SetProfile) ? LLM_Menu_SetProfile : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a driver without the AI menu reads it, and neither number can be called: the selection is refused either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "SelectionCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -4221,6 +4228,909 @@
 			"reason": "neither text is JSON"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk",
+			"source": "\"cleanup_debt_id\", 0, \"tree\", 0, \"terminal\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk",
+			"source": "_LLM_CurlTreeCompleted(Owner, ExitCode, Stdout := \"\", Stderr := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the two outputs are there for the caller's signature: only the exit code is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk",
+			"source": "} else if !(ProcessOwner.Get(\"terminal\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "\"running\", false)",
+			"original": "\"running\"",
+			"replacement": "\"\"",
+			"reason": "every reader takes an absent mark for false"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "CancelFn := Resources.Get(\"cancel\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "FinalizerFn := Resources.Get(\"finalizer\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "LLM_AuxBegin(Kind, Context := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "LLM_AuxInvalidate(\"ollama_port\")",
+			"original": "\"ollama_port\"",
+			"replacement": "\"\"",
+			"reason": "the reason is only handed to a reset function, and this call gives none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "LLM_AuxInvalidate(Reason := \"\", ResetFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "LLM_AuxSchedule(Owner, Callback, Period, ScheduleFn := 0, RetainOnFailure := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "LLM_Ollama_LoadDefaults(SetPortFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "OldTimerCancelFn := Owner.Get(\"timer_cancel\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "ResetError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "Retired := _LLM_AuxOwners.Has(Kind) ? _LLM_AuxOwners[Kind] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "ScheduleError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "TimerCancelFn := Resources.Get(\"timer_cancel\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "if HasMethod(Owner.Get(Key, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a larger or differently filled buffer holds the same text and its end mark"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a larger or differently filled buffer holds the same text and its end mark"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "a larger or differently filled buffer holds the same text and its end mark"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "Environment := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "ExitCode := ProcessOwner[\"terminal\"].Get(\"exit\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an Integer is an exit code"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "LLM_CurlCleanupPaths(Paths, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "LLM_OllamaDeleteModel_Async(tag, on_result, Port := 0, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "LLM_OllamaIsRunning_Async(on_result, Owner := 0, Structured := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "LLM_OllamaListModels_Async(on_result, Owner := 0, Strict := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "OnRetired := Owner.Get(\"on_retired\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "ProcessInfo := Buffer(A_PtrSize == 8 ? 24 : 16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "only a 32-bit build reads this size, and the driver is 64-bit"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "ProcessInfo := Buffer(A_PtrSize == 8 ? 24 : 16, 0)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "Windows writes the first 24 bytes of a larger buffer alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "ProcessOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "ProcessPort := Structured ? _LLM_OllamaPingAcknowledgedPort(ProcessOwner) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "ReadFn := 0, SizeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "Result[\"body\"] := Count > 0 ? StrGet(Raw.Ptr + Offset, -Count, \"UTF-8\") : \"\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "reading no byte gives the empty text too"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "StartupInfo := Buffer(A_PtrSize == 8 ? 104 : 68, 0)",
+			"original": "68",
+			"replacement": "69",
+			"reason": "only a 32-bit build reads this size, and the driver is 64-bit"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "Structured ? _LLM_OllamaPingAcknowledgedPort(ProcessOwner) : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "Ticket := Owner.Get(\"ping_delivery\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_CurlAdoptProcess(Pid, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_CurlMaxFileSizeArg(CurlExe := \"\", VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_CurlProcessExited(ProcessOwner, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_CurlReleaseEntryProcess(Entry, Terminate := false, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_CurlReleaseProcess(ProcessOwner, Terminate := false, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_CurlRunOwned(RunFn, Command, WorkingDir, Options, &Pid, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_CurlTryReleaseProcess(ProcessOwner, Terminate := false, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_OllamaAuxDeletePaths(Paths, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_OllamaInvokeCurrentAuxCallback.Bind(Owner, on_result), \"on_result\")",
+			"original": "\"on_result\"",
+			"replacement": "\"\"",
+			"reason": "the wrapped call catches its own failure and names it itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_OllamaPingAcknowledgedPort(ProcessOwner, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_OllamaPingDeliver(Owner, Callback, Result, Structured, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_Ollama_DeletePoll(ProcessOwner, tmp_payload, tmp_out, tmp_status, tmp_exit, tag, on_result, start_tick, Owner, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_Ollama_PingPoll(ProcessOwner, tmp_out, tmp_status, tmp_exit, on_result, start_tick, Owner, Port := 0, Structured := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_Ollama_TagsPoll(ProcessOwner, tmp_out, terminal[\"status\"], terminal[\"exit\"], on_result, A_TickCount, Owner, 0, Strict)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "_LLM_Ollama_TagsPoll(ProcessOwner, tmp_out, tmp_status, tmp_exit, on_result, start_tick, Owner, Port := 0, Strict := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "if !Handle && !IsObject(ProcessOwner.Get(\"tree\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "if !LLM_AuxRetryCleanupDebt() || !LLM_CurlRetryCleanupDebt()",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the commit below refuses again while either debt is left"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "if !LLM_AuxSchedule(Owner, Retry, -150, Ticket[\"schedule\"], true) {",
+			"original": "-",
+			"replacement": "",
+			"reason": "the scheduler takes the absolute value of the period"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "if (Record.Get(\"kind\", \"\") == \"process\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the kind of a process debt"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "if Owner.Get(\"on_retired\", 0) == OnRetired",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "on_result, start_tick, Owner, Port, Strict), -150)",
+			"original": "-",
+			"replacement": "",
+			"reason": "the scheduler takes the absolute value of the period"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "on_result, start_tick, Owner, Port, Structured), -150)",
+			"original": "-",
+			"replacement": "",
+			"reason": "the scheduler takes the absolute value of the period"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "or (!ProcessOwner.Get(\"handle\", 0) && !IsObject(ProcessOwner.Get(\"tree\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "return ProcessOwner.Get(\"terminal\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "throw Error(\"Selected-origin version dispatch was superseded.\")",
+			"original": "\"Selected-origin version dispatch was superseded.\"",
+			"replacement": "\"\"",
+			"reason": "the log gives the type of a setup failure and never its text, which may hold a secret"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "throw Error(\"Selected-origin version ownership is no longer current.\")",
+			"original": "\"Selected-origin version ownership is no longer current.\"",
+			"replacement": "\"\"",
+			"reason": "the log gives the type of a setup failure and never its text, which may hold a secret"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
+			"source": "tmp_exit, tag, on_result, start_tick, Owner, Port), -LLM_OLLAMA_POLL_MS)",
+			"original": "-",
+			"replacement": "",
+			"reason": "the scheduler takes the absolute value of the period"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_payload.ahk",
+			"source": "LLM_BuildOllamaPayload(model, system_prompt, full_text, temperature, streaming := false, stop_sequences := \"\", max_tokens := \"\", is_batch := false, tail_text := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an output cap that is no number is the default one, whatever the text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "? LLM_LocalModelResponseFailure(Terminal, entry[\"base_url\"]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "Busy := false, Queued := false, displaced := \"\", Entry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the whole buffer or the folder is refused"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "Headers := StrGet(Raw.Ptr, -Raw.Size, \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "only the status line and the line ends are read, which every code page writes alike"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "LLM_OllamaGenerate_Async(model, system_prompt, full_text, temperature, on_success, on_fail, stop_sequences := \"\", max_tokens := \"\", is_batch := false, tail_text := \"\", payload := \"\", CurrentFn := 0, Concurrent := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "LLM_OllamaGenerate_Streaming(model, system_prompt, full_text, temperature, on_partial, on_success, on_fail, stop_sequences := \"\", max_tokens := \"\", is_batch := false, tail_text := \"\", Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "Nonce := \"\"",
+			"original": "Nonce := \"\"",
+			"replacement": "",
+			"reason": "the loop runs sixteen times and joins to a variable without a value as to an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "ProcessOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
+			"original": "\"on_fail\"",
+			"replacement": "\"\"",
+			"reason": "the callback bound to its server catches its own failure and names it itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "_LLM_OllamaParseAsyncBody(body, on_success, on_fail, entry := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a request entry: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "_LLM_Ollama_DoSpawn(req_id, payload, tmp_payload, tmp_stdout, job, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "_LLM_Ollama_PollCurl(req_id, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "_LLM_Ollama_Preflight(req_id, payload, job, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "_LLM_Ollama_StreamFinalFlush(handle, state, on_partial, on_success, on_fail, ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "and ((now - _LLM_Ollama_LastSweepTick + 0x100000000) & 0xFFFFFFFF) < _LLM_OLLAMA_ORPHAN_SWEEP_MS)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the mask keeps 32 bits, which adding or subtracting 2^32 does not change"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "entry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "global _LLM_Ollama_StreamCounter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to differ from one stream to the next"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "if (id < oldest_id)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "each request number is in the registry once"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "loop files, RootDir . \"\\ergopti_ollama_*\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files alone are the default of this loop"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "loop files, RootDir . \"\\ergopti_remote_*\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files alone are the default of this loop"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "loop files, inst_dir . \"\\ergopti_ollama_*\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files alone are the default of this loop"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "loop files, inst_dir . \"\\ergopti_remote_*\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files alone are the default of this loop"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "try Raw := FileRead(Handle.TmpHeaders, \"RAW m\" . (HTTP_CURL_MAX_HEADER_BYTES + 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one byte past the ceiling is enough to refuse, and so are two"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk",
+			"source": "Request := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk",
+			"source": "_LLM_Ollama_OnWarmupDone(status, gen := 0, body := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is Ollama's message about a model it cannot load"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "ActivityFn := IsSet(_LLM_PointerWatch_ActivityFn) ? _LLM_PointerWatch_ActivityFn : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called, so nothing is given back"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "Conclusive := FreshFocus.Get(\"NativeConclusive\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing half is refused by the Integer check that follows, whatever the text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "DeleteCount := DeleteAll ? 0 : Max(0, DeleteFromEnd)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a complete deletion keeps no character, whatever the count"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "EditCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "Entries := (Token is Map) ? Token.Get(\"entries\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an Array is a list of entries: both texts are none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "EntryCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "FirstError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "LLM_Bridge_DeferTooltipHide(accepted := false, ExpectedRecord := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "LLM_Bridge_MirrorAgentEdit(0, \"\", true)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the edit clears the whole context and reads neither argument"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "LLM_Bridge_MirrorAgentEdit(0, \"\", true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the edit clears the whole context and reads neither argument"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "LLM_Bridge_ScheduleAfterHotstring(items, SurfaceToken := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "LifecycleGeneration: _PrefixDeferredGeneration, Timer: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the timer is set by the next statement"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "Message := \"\"",
+			"original": "Message := \"\"",
+			"replacement": "",
+			"reason": "the loop runs at least once and joins to a variable without a value as to an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "MoveFn := IsSet(_LLM_PointerWatch_MoveFn) ? _LLM_PointerWatch_MoveFn : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called, so nothing is given back"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "NativeSecure := FreshFocus.Get(\"NativeSecure\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing half is refused by the Integer check that follows, whatever the text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "PrefixCommit := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "PresentedRecord := 0, PresentedLifecycle := 0, Edit := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "Remaining := RemainingLen > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the first 0 characters of a text are the empty text too"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "Source.Get(\"input_element_id\", \"\"), &Secure, , AllowNativeNegative)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the identity of a field that was read, so there is no verdict"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "TimerFn := UseNativeTimer ? 0 : Port[\"timer\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the native timer never reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "_LLM_Bridge_InvalidateIncompleteTyping(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the bridge is stopped whenever the agent alone is fed, and only a running one has a prediction to invalidate"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "_LLM_Bridge_RecoverInjectedState(Transaction, CommitError := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the parameter is there for its caller's signature: it is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "_LLM_Bridge_RegisterDispatcherFallback(Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "_LLM_PointerWatch_Start(Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "_LLM_PointerWatch_Stop(Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "_PointerCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "else if IsSet(LLM_Agent_InvalidateTyping)",
+			"original": "IsSet(LLM_Agent_InvalidateTyping)",
+			"replacement": "(true)",
+			"reason": "the module that owns this function is always loaded: the check is always true"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "if !(TabProvenance is Map) || TabProvenance.Get(\"kind\", \"\") != \"tap_hold_tap\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the kind of a tap-hold tap"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "if !HasMethod(Port.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called, so the missing port is refused"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "if (((now - _LLM_Bridge_LastLogTick + 0x100000000) & 0xFFFFFFFF) > 2000) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the mask keeps 32 bits, which adding or subtracting 2^32 does not change"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "if (minDur == 0 or D < minDur)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "an equal delay replaces the shortest by itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "if IsSet(LLM_Agent_InvalidateTyping)",
+			"original": "IsSet(LLM_Agent_InvalidateTyping)",
+			"replacement": "(true)",
+			"reason": "the module that owns this function is always loaded: the check is always true"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "local _c := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "} else if !_LLM_Accept_IsAllowed(",
+			"original": "!_LLM_Accept_IsAllowed(\n\t\t\t\tTabProvenance, Modifiers, InputSnapshot,\n\t\t\t\tPresented.AcceptSource)",
+			"replacement": "(true)",
+			"reason": "the gate computed there applies the same policy and is empty for a Tab it admits"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/defaults.ahk",
 			"source": "pos  := 1",
 			"original": "1",
@@ -5108,6 +6018,566 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "only something callable is asked: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "\"api_entry_id\", _LLM_Menu.Get(\"api_entry_id\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "\"model\", _LLM_Menu.Get(\"model\", \"\"), \"enabled\", _LLM_Menu.Get(\"enabled\", false),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "? \"current\" : \"withdrawn\"",
+			"original": "\"withdrawn\"",
+			"replacement": "\"\"",
+			"reason": "the callers tell \"current\" and \"busy\" apart: any other text is a withdrawal"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "ActiveRuntime := Active is OllamaManagedBootstrap ? Active.Runtime : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Currency(Action, Expected := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Digest := JsonParse(Text).Get(\"exe_sha256\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Generation := IsObject(Runtime) && Runtime.HasOwnProp(\"Generation\") ? Runtime.Generation : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a runtime without a generation is refused by name before this value is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the whole buffer or the ticket is refused"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Inventory := \"\"",
+			"original": "Inventory := \"\"",
+			"replacement": "",
+			"reason": "the loop runs at least once and joins to a variable without a value as to an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "IsSet(OnFailed) ? OnFailed : 0, 0, Silent)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called or held as an object, so there is none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Level := InstallClass != \"\" ? LLM_OllamaPullInstallLevel(InstallClass) : \"error\"",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "only \"info\" is told apart: any other level is an error"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Level := this._DownloadNetworkKind(Receipt) == \"offline\" ? \"info\" : \"error\"",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "only \"info\" is told apart: any other level is an error"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Lines := StrSplit(Trim(Terminal.Get(\"stdout\", \"\")), \"`n\", \"`r\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Lines := StrSplit(Trim(Terminal.Get(\"stdout\", \"\")), \"`n\", \"`r\")",
+			"original": "\"`r\"",
+			"replacement": "\"\"",
+			"reason": "the JSON reader skips the carriage return as white space"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "MenuOperation := HasMethod(OnDone, \"Call\") && this.MenuPull is Map ? this.MenuPull : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Native := Receipt is Map ? Receipt.Get(\"network_receipt\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Owner := Map(\"task\", 0, \"building\", true, \"accepted\", false, \"terminal\", 0, \"callback\", OnDone)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "PullModel(Model, OnDone := 0, CurrentFn := 0, Repair := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called or held as an object, so there is none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Record := IsObject(Runtime) && Runtime.HasOwnProp(\"Record\") ? Runtime.Record : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "RecordTarget := Record is Map ? Record.Get(\"target\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Removed := Receipt is Map && Receipt.Get(\"removed\", 0) is Array ? Receipt[\"removed\"].Length : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Result := \"\"",
+			"original": "Result := \"\"",
+			"replacement": "",
+			"reason": "the loop runs at least once and joins to a variable without a value as to an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Runtime := Flow is OllamaManagedBootstrap ? Flow.Runtime : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "RuntimeInventory := \"\"",
+			"original": "RuntimeInventory := \"\"",
+			"replacement": "",
+			"reason": "the loop runs at least once and joins to a variable without a value as to an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "SetTimer(() => this._Run(\"retire_runtime\", Request, ObjBindMethod(this, \"_ReceiptRetired\")), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one or two milliseconds both mean the next turn"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "SetTimer(ObjBindMethod(this, \"Cancel\"), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one or two milliseconds both mean the next turn"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "SourceCurrent := Operation.Get(\"source_current\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Tail := \"\", Percent := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "either text only says that the download still runs"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Target := Flow is OllamaManagedBootstrap ? Flow.Target : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "Tickets[Name] := Target.Get(Name, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_Fail(Phase, MessageKey := \"ollama.runtime_repair_failed\", Model := \"\", Level := \"error\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_Fail(Phase, MessageKey := \"ollama.runtime_repair_failed\", Model := \"\", Level := \"error\") {",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "only \"info\" is told apart: any other level is an error"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_InstallFailureKey(Receipt, Level := \"error\") {",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "only \"info\" is told apart: any other level is an error"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_MenuPullFail(Operation, MessageKey := \"ollama.runtime_repair_failed\", Level := \"error\") {",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "only \"info\" is told apart: any other level is an error"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_MenuPullWindow(Action, Operation, Value := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_MenuPulled(Operation, ExitCode, Stdout := \"\", *) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_Message(Key, Model := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_NativePull(Model := unset, OnDone := 0, SpawnFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called or held as an object, so there is none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_PullResult(ExitCode, Stdout := \"\", Stderr := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_Pulled(Owner, ExitCode, Stdout := \"\", Stderr := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "_Ui(Key, Model := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without this argument the text is not read: it names no error line, no value to show and no model of its message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "__New(Model, Epoch, OnReady, OnFailed, Port := 0, Silent := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called or held as an object, so there is none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if !(Receipt is Map) || !(Receipt.Get(\"ok\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if !(Receipt is Map) || !this._True(Receipt.Get(\"ok\", false)) || !(Receipt.Get(\"names\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if !(Target.Get(Name, 0) is String) || !(Target[Name] == Captured[Name])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if !this.Sources.Has(Path)",
+			"original": "!this.Sources.Has(Path)",
+			"replacement": "(true)",
+			"reason": "hashing the same file again gives the same digest"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if (Terminal.Get(\"exit\", \"\") is Integer) && Terminal[\"exit\"] == 0 && Receipt is Map",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if (this.MenuPull != Operation || this.PullTask != PullOwner || !IsObject(PullOwner.Get(\"task\", 0))) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if Owner[\"accepted\"] && HasMethod(Owner.Get(\"callback\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if Record[\"target\"].Get(Name, \"\") != Target[Name] || Target[Name] != this.Target[Name]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if Terminal.Get(\"exit\", -1) != 0 || !this._True(this.LastReceipt.Get(\"ok\", false))",
+			"original": "-",
+			"replacement": "",
+			"reason": "an ending without an exit code only has to differ from 0"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if Terminal.Get(\"exit\", -1) != 0 || !this._True(this.LastReceipt.Get(\"ok\", false))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "an ending without an exit code only has to differ from 0"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if Terminal.Get(\"exit\", -1) == 0 && this._True(this.LastReceipt.Get(\"ok\", false)) {",
+			"original": "-",
+			"replacement": "",
+			"reason": "an ending without an exit code only has to differ from 0"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if Terminal.Get(\"exit\", -1) == 0 && this._True(this.LastReceipt.Get(\"ok\", false)) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "an ending without an exit code only has to differ from 0"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if Terminal.Get(\"kind\", \"\") == \"undispatched\" && Terminal.Get(\"dispatched\", true) == false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "if this.PullTask != PullOwner || !IsObject(PullOwner.Get(\"task\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "return \"withdrawn\"",
+			"original": "\"withdrawn\"",
+			"replacement": "\"\"",
+			"reason": "the callers tell \"current\" and \"busy\" apart: any other text is a withdrawal"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "return (Terminal.Get(\"exit\", \"\") is Integer) && Terminal[\"exit\"] == 0 && Receipt is Map && this._True(Receipt.Get(\"ok\", false)) && this._Current()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "return Request.Get(\"ManagedRoot\", \"\") == this.Plan[\"ManagedRoot\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "return this._ReadyIntentCurrent(_LLM_Menu, LLM_AuxGeneration()) ? \"current\" : \"withdrawn\"",
+			"original": "\"withdrawn\"",
+			"replacement": "\"\"",
+			"reason": "the callers tell \"current\" and \"busy\" apart: any other text is a withdrawal"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.CleanupRunning := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the first file action sets it, and only a running file action reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.EnableHandoff := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.LastReceipt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.MenuIntent := Map(\"backend\", _LLM_Menu.Get(\"backend\", \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.PullStartedTick := Max(this._Now(), 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the clock only has to be told from 0, its value for none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.PullTask := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.SourceBusySince := Max(this._Now(), 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the clock only has to be told from 0, its value for none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.Target := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this.Timer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a Map is one: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this._Drain(() => true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the answer of a finished cleanup is not read here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "this._PollArchivePercent(Request[\"TicketId\"], -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "either number is below every percentage"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| !(Expected is Map) || !(Expected.Get(\"bytes\", 0) is Buffer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| !(Record.Get(\"cancelled\", \"\") is Integer) || Record[\"cancelled\"] != false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| !(Record.Get(\"terminal\", \"\") is Integer) || Record[\"terminal\"] != false || !(Record.Get(\"target\", 0) is Map)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| !(Record.Get(\"terminal\", \"\") is Integer) || Record[\"terminal\"] != false || !(Record.Get(\"target\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| !(this.Target is Map) || Origin != this.Target[\"origin\"] || Owner.Get(\"endpoint\", \"\") != Origin",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| (Owner.Get(\"kind\", \"\") != this.AuxPrefix . \"version\" && Owner.Get(\"kind\", \"\") != this.AuxPrefix . \"models\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| Expected.Get(\"path\", \"\") != Source[\"path\"] || IsObject(this.EnableHandoff)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent value is refused either way: neither text is a valid one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
+			"source": "|| Record.Get(\"target\", 0) != RecordTarget || Record.Get(\"task\", 0) != Task",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check or the comparison beside it refuses either way"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
