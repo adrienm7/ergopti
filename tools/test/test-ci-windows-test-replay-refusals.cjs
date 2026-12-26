@@ -97,6 +97,8 @@ function anExecutionSaysWhatItRefuses() {
 		);
 	const broken = good.replace('1..2', '1..3');
 	assert.throws(() => validateExecution(broken, names), /^Error: incomplete native manifest: \S/);
+	// Every reason of the validator is told, one after the other.
+	assert.throws(() => validateExecution(broken, names), /incomplete native manifest: [^;]+; \S/);
 	const failed = good
 		.replace('ok 1', 'not ok 1')
 		.replace('# 2 passed, 0 failed.', '# 1 passed, 1 failed.');
@@ -198,7 +200,7 @@ async function anInvocationRecordsWhatItSaw(directory) {
 		sha256: crypto.createHash('sha256').update('out').digest('hex')
 	});
 	await invoke(directory, 'edge', writes(-999));
-	await assert.rejects(invoke(directory, 'old', writes(-1001)), says('stale native TAP receipt'));
+	await assert.rejects(invoke(directory, 'old', writes(-1000.5)), says('stale native TAP receipt'));
 	assert.equal(receiptOf(directory, 'old').status, 'failed');
 	assert.equal(receiptOf(directory, 'old').error, 'stale native TAP receipt');
 	await assert.rejects(
@@ -254,7 +256,13 @@ async function aReplayRefusesWrongReceipts(directory) {
 	assert.ok(!silent.lines.some((line) => line.startsWith('Native observations')));
 	const labels = silent.summary.children.map((child) => child.label);
 	assert.deepEqual(labels.slice(0, 3), ['discovery', 'case-1', 'case-2']);
-	assert.ok(fs.existsSync(path.join(silent.output, 'case-1.list.txt')));
+	const listed = (name) => fs.readFileSync(path.join(silent.output, name), 'utf8');
+	assert.equal(listed('case-1.list.txt'), `${quiet.names[0]}\n`);
+	assert.equal(listed('case-2.list.txt'), `${quiet.names[1]}\n`);
+	const shortest = plantedRuntime(directory);
+	const brief = await replayed(directory, shortest.file, ['--timeout-ms', '1']);
+	assert.equal(brief.error, null);
+	assert.equal(shortest.calls[0].options.timeout, 1);
 	for (const discovery of [
 		(text) => text.replace('# dry-run - skipping execution.\n', ''),
 		(text) => `${text}RUNNING 1/1 - x\n`,

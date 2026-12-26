@@ -1367,6 +1367,90 @@
 			"original": "/",
 			"replacement": "*",
 			"reason": "A larger page bound is never reached: the count checks end the census first."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "fs.closeSync(descriptor);",
+			"original": "fs.closeSync(descriptor)",
+			"replacement": "void 0",
+			"reason": "A descriptor left open is freed with the process and changes no result."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "for (const descriptor of descriptors) fs.closeSync(descriptor);",
+			"original": "fs.closeSync(descriptor)",
+			"replacement": "void 0",
+			"reason": "A descriptor left open is freed with the process and changes no result."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "return validateAhkSuiteManifest(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a buffer, which decodes as UTF-8 where it is used."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "const selection = JSON.parse(fs.readFileSync(selectionPath, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a buffer, which decodes as UTF-8 where it is used."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "demand(rows.length > 0 && rows[0] !== '', 'native discovery plan is empty');",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Splitting a text always gives at least one row, so only the empty first row can refuse."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "demand(rows.length > 0 && rows[0] !== '', 'native discovery plan is empty');",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Splitting a text always gives at least one row, so only the empty first row can refuse."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "manifest.failed === 0 && manifest.passed === expected.length,",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The validator counts every executed test as passed or failed, so no failure leaves all passed."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "(match) => `${match[1] ? 'start' : 'end'}:${match[2] || match[3]}`",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A RUNNING line captures both groups or neither."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "entry.duration_ms = Number(process.hrtime.bigint() - clock) / 1e6;",
+			"original": "1e6",
+			"replacement": "1000001",
+			"reason": "One part in a million of a measured duration cannot be observed."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "demand(Date.now() < deadline, 'total replay deadline exceeded');",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The clock reading the deadline exactly is one millisecond wide."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "fs.writeFileSync(list, `${selected[index]}\\n`, { flag: 'wx' });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The output folder is new, so no list file can exist before it is written."
+		},
+		{
+			"file": "{tools}/ci/windows-test-replay.cjs",
+			"source": "fs.writeFileSync(list, `${selected.join('\\n')}\\n`, { flag: 'wx' });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The output folder is new, so no list file can exist before it is written."
 		}
 	]
 }
