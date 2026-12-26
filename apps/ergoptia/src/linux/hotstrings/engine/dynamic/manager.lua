@@ -86,6 +86,7 @@ local _enabled      = false        -- builtin availability and desired master
 local _rules_count  = 0            -- how many rules were registered
 local _info         = {}           -- parsed [info] table
 local _letters      = {}           -- parsed [letters] map
+local _tag_fields   = {}           -- registered "@x" suffix -> field, one per typed case
 local _info_path    = nil          -- active personal_info.toml owner
 local _info_generation = 0
 local _info_edits = setmetatable({}, { __mode = "k" })
@@ -274,6 +275,7 @@ function M.init(opts)
 	local staged_info, staged_letters = _parse_personal_info_toml(info_path)
 
 	-- Register @-tag letter shortcuts (e.g. "@p" → first_name).
+	local staged_tag_fields = {}
 	for letter, field in pairs(staged_letters) do
 		local alias_length = strict_codepoint_length(letter)
 		-- Alias keys are exact codepoints. Precomposed aliases such as NFC "é"
@@ -291,6 +293,7 @@ function M.init(opts)
 				local twin = staged_letters[typed]
 				if strict_codepoint_length(typed) == 1 and (typed == letter or twin == nil) then
 					local cased = NamedTags.cased_value(typed, value)
+					staged_tag_fields["@" .. typed] = field
 					Engine.add_rule(
 						"@" .. typed,                        -- suffix: "@p" / "@P"
 						PERSONAL_SECTION,                     -- section
@@ -322,6 +325,7 @@ function M.init(opts)
 	-- change instead of accumulating the previous initialisation's total.
 	_info = staged_info
 	_letters = staged_letters
+	_tag_fields = staged_tag_fields
 	_rules_count = staged_rules_count
 	_info_path = info_path
 
@@ -771,10 +775,9 @@ function M.preview_candidates(buffer, start_is_boundary)
 	if match then
 		local suffix = match.rule.suffix
 		if match.rule.section == PERSONAL_SECTION then
-			-- `field` is what the preview masks the value against; the alias letter
-			-- follows the "@" of the registered suffix. A row without it would be
-			-- shown unmasked, so none is offered.
-			local field = _letters[suffix:sub(2)]
+			-- `field` is what the preview masks the value against. A row without it
+			-- would be shown unmasked, so none is offered.
+			local field = _tag_fields[suffix]
 			if type(field) ~= "string" then
 				Logger.error(LOG, "Personal preview withheld: a registered @-tag names no field.")
 				return rows

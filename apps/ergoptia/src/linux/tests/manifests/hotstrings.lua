@@ -26,6 +26,7 @@ return {
 	"tests.unit.hotstrings.engine.dynamic.test_manager_trigger",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_combo",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_preview",
+	"tests.unit.hotstrings.engine.dynamic.test_manager_capital_preview",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_controls",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_save",
 	"tests.unit.hotstrings.adapters.test_user_hotstring_destination_identity",
