@@ -17,6 +17,8 @@
 ; 4. Only this device's own files: each computer cleans its own when it reads the purge.
 ; 5. With the metrics off, the journal is opened for the cleaning alone and closed again:
 ;    someone who turned them off may never turn them on again.
+; 6. The copy in the folder the user chose follows (transfer/backup.ahk): that it must is
+;    recorded before the purge is called done.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -164,7 +166,7 @@ KL_LedgerPurge_Run() {
 	if KLLedgerPurge.active
 		return false
 	KLLedgerPurge.active := true
-	Scope := 0
+	Scope := 0, Asked := "", Cleaned := false
 	try {
 		; An unfinished encryption rewrite is a copy of the old text, and would replace the new file.
 		KL_Mig_Cancel()
@@ -174,16 +176,18 @@ KL_LedgerPurge_Run() {
 		_KL_LedgerPurge_Settle(Scope.Token)
 		Said := Keystats.ledger_purge, Own := _KL_LedgerPurge_Look(Keystats.data_sql_path)
 		Asked := KL_LedgerPurge_Later(LTrim(Said, KLLedgerPurge.UNKNOWN), Own.Instant)
-		if Asked != ""
+		if Asked != "" {
 			_KL_LedgerPurge_Clean(Scope.Token, Asked, Own)
+			if !KL_Backup_Purged(Keystats.device_id)
+				throw Error("the refresh of the statistics copy could not be recorded")
+		}
 		_KL_LedgerPurge_Done(Said)
 		if Asked != ""
 			LoggerSuccess("Keystats", "The history file no longer holds what the purge deleted.")
-		return true
+		Cleaned := true
 	} catch as Err {
 		LoggerError("Keystats", "The files of a metrics purge could not all be cleaned: {1}. They are tried again.", RTrim(Err.Message, "."))
 		KL_LedgerPurge_Arm(TimingsGet("keystats", "ledger_purge_retry_ms"))
-		return false
 	} finally {
 		if IsObject(Scope)
 			_KL_JournalLeave(Scope)
@@ -191,6 +195,10 @@ KL_LedgerPurge_Run() {
 		; What was canceled starts again, over the new file
 		KL_Mig_RequestPostureSync()
 	}
+	; Whatever happens to the copy, this computer's files are clean
+	if Cleaned && Asked != ""
+		KL_Backup_Refresh(RTrim(Keystats.metrics_dir, "\"))
+	return Cleaned
 }
 
 ; Stores every row of today.log first: nothing newer than the purge may be lost with it.

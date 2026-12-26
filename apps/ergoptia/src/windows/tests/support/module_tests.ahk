@@ -1301,6 +1301,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/perf/test_phase_summary.ahk"] := true
 		Names["unit/metrics/engine/perf/test_segment_nesting.ahk"] := true
 		Names["unit/metrics/engine/perf/test_short_segments.ahk"] := true
+		Names["unit/metrics/engine/privacy/test_backup_refresh.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_backup_rules.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_cipher_refusals.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_cipher_words.ahk"] := true
@@ -2969,6 +2970,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/perf/test_phase_summary.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/perf/test_segment_nesting.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/perf/test_short_segments.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_backup_refresh.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_backup_rules.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_cipher_refusals.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_cipher_words.ahk

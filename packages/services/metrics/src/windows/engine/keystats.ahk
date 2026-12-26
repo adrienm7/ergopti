@@ -1329,6 +1329,7 @@ KL_LiveStop() {
 	; Metrics that are off keep no typed word of a dead driver in the temporary folder.
 	; The dashboards' own snapshots stay, as the history they show does.
 	KLPF_InitializeCleanup()
+	KL_Backup_ArmWhileOff(RTrim(Keystats.metrics_dir, "\"))
 	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")
 	return true
 }
@@ -1343,6 +1344,7 @@ KL_CleanWhileOff(MetricsDir) {
 	if !DirExist(MetricsDir)
 		return
 	_KL_CleanLeft(MetricsDir)
+	KL_Backup_ArmWhileOff(MetricsDir, KL_MIG_BOOT_DELAY_MS)
 	Host := KL_HostSignature()
 	loop files MetricsDir . "\by_device\*", "D" {
 		Device := KL_JsonDecode(FSRead(A_LoopFileFullPath . "\device.json"))

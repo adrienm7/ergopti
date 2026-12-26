@@ -29,6 +29,7 @@ global KL_TRANSFER_SLICE_BYTES := 1048576
 global KL_BACKUP_STATE_FILE := "metrics_backup.json"
 global KL_BACKUP_INTERVAL_SECONDS := 86400
 global KL_BACKUP_RETRY_SECONDS := 3600
+global KL_BACKUP_PURGE_RETRY_SECONDS := 60
 global KL_BACKUP_NO_FOLDER := "no-backup-folder"
 global KL_BACKUP_VAULT_LOCKED := "vault-locked"
 global KL_BACKUP_COPY_FAILED := "copy-failed:"
