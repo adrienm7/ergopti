@@ -16,8 +16,42 @@ import org.robolectric.shadows.*;
 public class RandomTest extends Bench {
 
 	static final String[] SNIPPETS = {
-		"a", "e", "é", "n", "s", "t", " ", " ", ".", ",", "?", "'", "’", "-", "@", "★", "★", "1", "😀", "👨‍👩‍👧", "\u0301", "ß", "İ", "ﬁ", "ع", "עָ",
-		"\u00a0", "\u202f", ":", ";", "bjr★", "ct★", "etait ", "maisno ", "zq★", "mel ",
+		"a",
+		"e",
+		"é",
+		"n",
+		"s",
+		"t",
+		" ",
+		" ",
+		".",
+		",",
+		"?",
+		"'",
+		"’",
+		"-",
+		"@",
+		"★",
+		"★",
+		"1",
+		"😀",
+		"👨‍👩‍👧",
+		"\u0301",
+		"ß",
+		"İ",
+		"ﬁ",
+		"ع",
+		"עָ",
+		"\u00a0",
+		"\u202f",
+		":",
+		";",
+		"bjr★",
+		"ct★",
+		"etait ",
+		"maisno ",
+		"zq★",
+		"mel ",
 	};
 
 	/** What a field tells the keyboard after each change, as Android does. */
@@ -32,7 +66,10 @@ public class RandomTest extends Bench {
 		for (int i = 0; i < s.length(); i++) {
 			boolean high = Character.isHighSurrogate(s.charAt(i));
 			if (high && i + 1 < s.length() && Character.isLowSurrogate(s.charAt(i + 1))) i++;
-			else Assert.assertFalse(where + " leaves half a character in " + s, high || Character.isLowSurrogate(s.charAt(i)));
+			else Assert.assertFalse(
+				where + " leaves half a character in " + s,
+				high || Character.isLowSurrogate(s.charAt(i))
+			);
 		}
 	}
 
@@ -123,7 +160,9 @@ public class RandomTest extends Bench {
 		Layout l = (Layout) g("layout");
 		List<Board.Key> letters = new ArrayList<>();
 		for (Board.Key q : ((Board) g("board")).keys)
-			if (q.kind == Board.SPACE || (q.kind == Board.CHAR && l.at(q.code, 0) != null && !Layout.isDead(l.at(q.code, 0)))) letters.add(q);
+			if (
+				q.kind == Board.SPACE || (q.kind == Board.CHAR && l.at(q.code, 0) != null && !Layout.isDead(l.at(q.code, 0)))
+			) letters.add(q);
 		StringBuilder want = new StringBuilder();
 		// Fast fingers: the next one comes down before the last one is up.
 		Board.Key held = null;
@@ -159,23 +198,22 @@ public class RandomTest extends Bench {
 		Layout l = (Layout) g("layout");
 		int written = 0;
 		for (String word : "bonjour maison voiture demain toujours personne regarder ensemble histoire".split(" "))
-			for (int n = 2; n < word.length(); n++)
-				for (int box = 0; box < 4; box++) {
-					k.f.e.clear();
-					write(word.substring(0, n));
-					fr.draw(new android.graphics.Canvas(paper));
-					List<?> boxes = (List<?>) g("tipBoxes");
-					if (box >= boxes.size()) break;
-					String label = v.tips.get(box).label;
-					RectF at = (RectF) boxes.get(box);
-					String next = word.substring(n, n + 1);
-					Board.Key key = null;
-					for (Board.Key q : ((Board) g("board")).keys) if (q.kind == Board.CHAR && next.equals(l.at(q.code, 0))) key = q;
-					roll(at(Board.CHAR, key.code), new float[] { at.centerX(), at.centerY() }, true);
-					String now = k.f.e.toString();
-					if (now.equals(label + " ")) written++;
-					else Assert.assertEquals(label + " was seen", word.substring(0, n + 1), now);
-				}
+			for (int n = 2; n < word.length(); n++) for (int box = 0; box < 4; box++) {
+				k.f.e.clear();
+				write(word.substring(0, n));
+				fr.draw(new android.graphics.Canvas(paper));
+				List<?> boxes = (List<?>) g("tipBoxes");
+				if (box >= boxes.size()) break;
+				String label = v.tips.get(box).label;
+				RectF at = (RectF) boxes.get(box);
+				String next = word.substring(n, n + 1);
+				Board.Key key = null;
+				for (Board.Key q : ((Board) g("board")).keys) if (q.kind == Board.CHAR && next.equals(l.at(q.code, 0))) key = q;
+				roll(at(Board.CHAR, key.code), new float[] { at.centerX(), at.centerY() }, true);
+				String now = k.f.e.toString();
+				if (now.equals(label + " ")) written++;
+				else Assert.assertEquals(label + " was seen", word.substring(0, n + 1), now);
+			}
 		Assert.assertTrue("" + written, written > 20);
 	}
 
@@ -281,5 +319,9 @@ public class RandomTest extends Bench {
 		whole("" + did, k.f.e);
 	}
 
-	final android.graphics.Bitmap paper = android.graphics.Bitmap.createBitmap(300, 300, android.graphics.Bitmap.Config.ARGB_8888);
+	final android.graphics.Bitmap paper = android.graphics.Bitmap.createBitmap(
+		300,
+		300,
+		android.graphics.Bitmap.Config.ARGB_8888
+	);
 }

@@ -55,7 +55,9 @@ final class Known {
 		},
 		ENGINE = new Rule() {
 			boolean takes(Object v) {
-				return Dictee.LOCAL.equals(v) || Dictee.SYSTEM.equals(v) || (v instanceof String && ((String) v).indexOf('/') > 0);
+				return (
+					Dictee.LOCAL.equals(v) || Dictee.SYSTEM.equals(v) || (v instanceof String && ((String) v).indexOf('/') > 0)
+				);
 			}
 		},
 		/** « emoji score day;… » */
@@ -147,21 +149,55 @@ final class Known {
 	static {
 		put(
 			YES,
-			"whole", "bar", "barName", "barGear", "barStay", "heavy", "capitals", "bubble", "bumps", "momentary", "caps",
-			"swipe", "glide", "point", "undo", "vibrate", "sound", "physical", "tipSpace", "tipInput", "captures", "voiceNetwork",
-			KeyboardView.CORNER_SHIFT, KeyboardView.CORNER_ALT, KeyboardView.CORNER_BOTH, KeyboardView.TIP_AS_KEYS,
-			KeyboardView.EMOJI_STAYS, KeyboardView.FILLS, Clavier.EMOJI_TIPS, Learned.ON, Learned.NEXT, Mails.ON, Mails.LEARN,
-			Layers.LOCKED, Pad.ON, Pad.MIXED, Web.ON, Web.SAFE, Selected.ON, Lessons.ON, Autofills.ON, Aims.ON, Clavier.PLAIN_PASTE,
+			"whole",
+			"bar",
+			"barName",
+			"barGear",
+			"barStay",
+			"heavy",
+			"capitals",
+			"bubble",
+			"bumps",
+			"momentary",
+			"caps",
+			"swipe",
+			"glide",
+			"point",
+			"undo",
+			"vibrate",
+			"sound",
+			"physical",
+			"tipSpace",
+			"tipInput",
+			"captures",
+			"voiceNetwork",
+			KeyboardView.CORNER_SHIFT,
+			KeyboardView.CORNER_ALT,
+			KeyboardView.CORNER_BOTH,
+			KeyboardView.TIP_AS_KEYS,
+			KeyboardView.EMOJI_STAYS,
+			KeyboardView.FILLS,
+			Clavier.EMOJI_TIPS,
+			Learned.ON,
+			Learned.NEXT,
+			Mails.ON,
+			Mails.LEARN,
+			Layers.LOCKED,
+			Pad.ON,
+			Pad.MIXED,
+			Web.ON,
+			Web.SAFE,
+			Selected.ON,
+			Lessons.ON,
+			Autofills.ON,
+			Aims.ON,
+			Clavier.PLAIN_PASTE,
 			Reglages.PREVIEW
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
-		put(
-			TEXT,
-			"layout", "last", "mine", "dictationLanguage", "voiceEngine", Mails.KNOWN,
-			Web.SOURCE, PerApp.SEEN
-		);
+		put(TEXT, "layout", "last", "mine", "dictationLanguage", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		put(COUNTED, EmojiUses.COUNTS);
 		put(TONED, EmojiUses.TONES);
 		put(ENGINE, "dictation");

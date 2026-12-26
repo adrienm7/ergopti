@@ -27,7 +27,11 @@ public class OldestTest extends Bench {
 				Store.prefs(k).edit().putString("look", look).putString("style", style).commit();
 				ShadowLooper.idleMainLooper();
 				lay();
-				fr.draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(300, 300, android.graphics.Bitmap.Config.ARGB_8888)));
+				fr.draw(
+					new android.graphics.Canvas(
+						android.graphics.Bitmap.createBitmap(300, 300, android.graphics.Bitmap.Config.ARGB_8888)
+					)
+				);
 			}
 		android.view.accessibility.AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
 		Assert.assertTrue(n.createAccessibilityNodeInfo(-1).getChildCount() > 40);
@@ -42,7 +46,11 @@ public class OldestTest extends Bench {
 		for (Runnable p : pages) {
 			p.run();
 			settle();
-			fr.draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(300, 300, android.graphics.Bitmap.Config.ARGB_8888)));
+			fr.draw(
+				new android.graphics.Canvas(
+					android.graphics.Bitmap.createBitmap(300, 300, android.graphics.Bitmap.Config.ARGB_8888)
+				)
+			);
 			Assert.assertEquals(3, fr.getChildCount());
 			k.close();
 		}

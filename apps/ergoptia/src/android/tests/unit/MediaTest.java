@@ -30,7 +30,10 @@ public class MediaTest extends Bench {
 		start(1170);
 		List<MediaPlayer> players = new ArrayList<>();
 		ShadowMediaPlayer.setCreateListener((p, s) -> players.add(p));
-		ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource(Fond.file(k).getPath()), new ShadowMediaPlayer.MediaInfo(5000, 0));
+		ShadowMediaPlayer.addMediaInfo(
+			DataSource.toDataSource(Fond.file(k).getPath()),
+			new ShadowMediaPlayer.MediaInfo(5000, 0)
+		);
 		Store.write(Fond.file(k), "film");
 		Store.prefs(k).edit().putString("back", "video").putLong("backAt", 1).commit();
 		settle();
@@ -89,7 +92,12 @@ public class MediaTest extends Bench {
 
 		/** What a provider with nothing to give answers; the test gives the pictures by their number. */
 		@Override
-		public android.content.res.AssetFileDescriptor openTypedAssetFile(Uri u, String type, android.os.Bundle b, android.os.CancellationSignal s) {
+		public android.content.res.AssetFileDescriptor openTypedAssetFile(
+			Uri u,
+			String type,
+			android.os.Bundle b,
+			android.os.CancellationSignal s
+		) {
 			return null;
 		}
 
@@ -148,9 +156,10 @@ public class MediaTest extends Bench {
 		ShadowContentResolver.registerProviderInternal("media", photos);
 		ByteArrayOutputStream png = new ByteArrayOutputStream();
 		Bitmap.createBitmap(600, 900, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, png);
-		for (long id : new long[] { 1, 2, 3, 5 }) Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(photo(id), () ->
-			new ByteArrayInputStream(png.toByteArray())
-		);
+		for (long id : new long[] { 1, 2, 3, 5 })
+			Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(photo(id), () ->
+				new ByteArrayInputStream(png.toByteArray())
+			);
 		Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(photo(4), () ->
 			new InputStream() {
 				public int read() throws IOException {
@@ -293,7 +302,11 @@ public class MediaTest extends Bench {
 
 	static String keys(String body) {
 		StringBuilder b = new StringBuilder();
-		for (int i = 0; i < 25; i++) b.append("<key code='").append(i).append("' output='").append((char) ('a' + i)).append("'/>");
+		for (int i = 0; i < 25; i++) b.append("<key code='")
+			.append(i)
+			.append("' output='")
+			.append((char) ('a' + i))
+			.append("'/>");
 		return b + body;
 	}
 
@@ -307,7 +320,9 @@ public class MediaTest extends Bench {
 			"<keyMapSelect mapIndex='1'><modifier keys='anyShift caps?'/></keyMapSelect>" +
 			"<keyMapSelect mapIndex='2'><modifier keys='anyOption'/></keyMapSelect></modifierMap>" +
 			"<keyMapSet id='base'><keyMap index='0'>" +
-			keys("<key code='32' action='u'/><key code='34' action='gone'/><key code='31' output=''/><key code='35'><action><when state='none' output='p'/></action></key>") +
+			keys(
+				"<key code='32' action='u'/><key code='34' action='gone'/><key code='31' output=''/><key code='35'><action><when state='none' output='p'/></action></key>"
+			) +
 			"</keyMap><keyMap index='1'><key code='0' output='A'/></keyMap><keyMap index='2'><key code='0' action='dead'/></keyMap></keyMapSet>" +
 			"<keyMapSet id='small'><keyMap index='0' baseMapSet='base' baseIndex='0'><key code='1' output='S!'/></keyMap>" +
 			"<keyMap index='1' baseMapSet='base' baseIndex='1'><key code='1' output='Z'/></keyMap>" +
@@ -344,7 +359,10 @@ public class MediaTest extends Bench {
 			Assert.assertTrue(e.getMessage(), e.getMessage().contains("Modificateurs"));
 		}
 		// Two maps that borrow from each other end.
-		String loop = first.replace("<keyMap index='1'><key code='0' output='A'/></keyMap>", "<keyMap index='1' baseMapSet='small' baseIndex='1'><key code='9' output='A'/></keyMap>");
+		String loop = first.replace(
+			"<keyMap index='1'><key code='0' output='A'/></keyMap>",
+			"<keyMap index='1' baseMapSet='small' baseIndex='1'><key code='9' output='A'/></keyMap>"
+		);
 		Assert.assertEquals("A", Layout.parse("x", Keylayout.read(loop.getBytes("UTF-8")).toString()).at("KeyA", 1));
 	}
 }

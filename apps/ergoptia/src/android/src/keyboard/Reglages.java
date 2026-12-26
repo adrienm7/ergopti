@@ -213,7 +213,8 @@ public final class Reglages
 		);
 		ui.press(peek, ui.hot, ui.px(PEEK / 2));
 		peek.setElevation(ui.px(6));
-		Ui.tap(peek,
+		Ui.tap(
+			peek,
 			new Act() {
 				void run() {
 					prefs.edit().putBoolean(PREVIEW, !prefs.getBoolean(PREVIEW, false)).apply();
@@ -1346,7 +1347,8 @@ public final class Reglages
 			tile.addView(name, new LinearLayout.LayoutParams(-2, -2));
 			tile.setContentDescription("Thème " + Palette.THEME_NAMES[i]);
 			tile.setSelected(now);
-			Ui.tap(tile,
+			Ui.tap(
+				tile,
 				new Act() {
 					void run() {
 						prefs.edit().putString("theme", id).remove("cHot").apply();
@@ -1370,7 +1372,8 @@ public final class Reglages
 			b.setContentDescription("Accent " + Palette.ACCENT_NAMES[i]);
 			b.setSelected(c == now);
 			b.setBackground(Ui.shape(c, ui.px(24)));
-			Ui.tap(b,
+			Ui.tap(
+				b,
 				new Act() {
 					void run() {
 						prefs.edit().putInt("cHot", c).apply();
@@ -1401,7 +1404,8 @@ public final class Reglages
 			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ui.px(64), ui.px(56));
 			p.rightMargin = ui.px(8);
 			l.addView(b, p);
-			Ui.tap(b,
+			Ui.tap(
+				b,
 				new Act() {
 					void run() {
 						prefs
@@ -1429,7 +1433,8 @@ public final class Reglages
 		dot.setMinimumHeight(ui.px(32));
 		LinearLayout r = ui.row(name, "", dot);
 		dot.setLayoutParams(new LinearLayout.LayoutParams(ui.px(32), ui.px(32)));
-		Ui.tap(r,
+		Ui.tap(
+			r,
 			new Act() {
 				void run() {
 					ask.color(
@@ -2435,7 +2440,11 @@ public final class Reglages
 				int left = Backup.read(this, new String(read(d.getData()), "UTF-8"));
 				ui.say(
 					"Réglages importés" +
-						(left == 0 ? "" : left == 1 ? ", sauf 1 que cette version ne connaît pas" : ", sauf " + left + " que cette version ne connaît pas")
+						(left == 0
+							? ""
+							: left == 1
+								? ", sauf 1 que cette version ne connaît pas"
+								: ", sauf " + left + " que cette version ne connaît pas")
 				);
 			} else if (q == SAVE) {
 				OutputStream o = getContentResolver().openOutputStream(d.getData());

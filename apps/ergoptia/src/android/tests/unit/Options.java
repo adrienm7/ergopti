@@ -51,7 +51,9 @@ public abstract class Options extends Bench {
 		if (w instanceof TextView) return "" + ((TextView) w).getText();
 		if (!(w instanceof ViewGroup)) return "" + w.getContentDescription();
 		StringBuilder b = new StringBuilder();
-		for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) b.append(words(((ViewGroup) w).getChildAt(i))).append(' ');
+		for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) b.append(words(((ViewGroup) w).getChildAt(i))).append(
+			' '
+		);
 		return b.toString().trim();
 	}
 
@@ -200,7 +202,10 @@ public abstract class Options extends Bench {
 		ListView l = d.getListView();
 		if (l == null) {
 			Button yes = d.getButton(DialogInterface.BUTTON_POSITIVE);
-			(yes != null && yes.getVisibility() == View.VISIBLE ? yes : d.getButton(DialogInterface.BUTTON_NEGATIVE)).performClick();
+			(yes != null && yes.getVisibility() == View.VISIBLE
+				? yes
+				: d.getButton(DialogInterface.BUTTON_NEGATIVE)
+			).performClick();
 			settle(a);
 			if (dialog() == d) d.dismiss();
 			return;

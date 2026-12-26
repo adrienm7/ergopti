@@ -84,7 +84,11 @@ public class LayoutsTest extends Bench {
 			.putInt("tips", 0)
 			.putString("mine", "")
 			.commit();
-		for (Store.Family f : Store.FAMILIES) Store.prefs(k).edit().putBoolean("family_" + f.id, false).commit();
+		for (Store.Family f : Store.FAMILIES)
+			Store.prefs(k)
+				.edit()
+				.putBoolean("family_" + f.id, false)
+				.commit();
 		ShadowLooper.idleMainLooper();
 		k.onStartInput(k.i, false);
 		v.shift = 0;

@@ -54,7 +54,18 @@ public class FilesTest extends Bench {
 	@Test
 	public void namesOfLayouts() throws Exception {
 		Set<String> ids = new HashSet<>();
-		String[] names = { "Русская", "العربية", "日本語", "Ελληνικά", "Ma disposition", "Ma-disposition 2", "😀", "--", "Cle\u0301", "\u0301" };
+		String[] names = {
+			"Русская",
+			"العربية",
+			"日本語",
+			"Ελληνικά",
+			"Ma disposition",
+			"Ma-disposition 2",
+			"😀",
+			"--",
+			"Cle\u0301",
+			"\u0301",
+		};
 		for (String n : names) {
 			String id = Store.importLayout(app(), "", utf(layout(n, "é")));
 			Assert.assertTrue(id, id.matches("own-[a-z0-9-]*"));
@@ -77,7 +88,9 @@ public class FilesTest extends Bench {
 		}
 		boolean kept = before.equals(Store.prefs(app()).getAll());
 		if (kept && (said.startsWith("Rien n’a changé") || said.startsWith("Fichier refusé"))) return;
-		wrong.add(new String(file, java.nio.charset.StandardCharsets.UTF_8) + " => " + said + (kept ? "" : " and changed settings"));
+		wrong.add(
+			new String(file, java.nio.charset.StandardCharsets.UTF_8) + " => " + said + (kept ? "" : " and changed settings")
+		);
 		SharedPreferences.Editor e = Store.prefs(app()).edit().clear();
 		for (Map.Entry<String, ?> x : before.entrySet()) e.putInt(x.getKey(), (Integer) x.getValue());
 		e.commit();
@@ -90,7 +103,8 @@ public class FilesTest extends Bench {
 		Store.prefs(app()).edit().putInt("round", 7).commit();
 		String good = Backup.write(app()),
 			own = layout("Une", "é");
-		String select = "<modifierMap id='m' defaultIndex='0'><keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect></modifierMap>";
+		String select =
+			"<modifierMap id='m' defaultIndex='0'><keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect></modifierMap>";
 		String[] layouts = {
 			"",
 			"x",
@@ -263,7 +277,16 @@ public class FilesTest extends Bench {
 	@Test
 	public void countedBadly() throws Exception {
 		SharedPreferences p = Store.prefs(app());
-		for (String s : new String[] { "😀", "😀 1", "😀 a b", "😀 1 2;😁", " ", "😀 NaN 1", "😀 1 Infinity", "😀 1 2 3" }) {
+		for (String s : new String[] {
+			"😀",
+			"😀 1",
+			"😀 a b",
+			"😀 1 2;😁",
+			" ",
+			"😀 NaN 1",
+			"😀 1 Infinity",
+			"😀 1 2 3",
+		}) {
 			p.edit().clear().putString(EmojiUses.COUNTS, s).commit();
 			start(1170);
 			Assert.assertFalse(s, p.contains(EmojiUses.COUNTS));
@@ -339,7 +362,11 @@ public class FilesTest extends Bench {
 			for (boolean gone : new boolean[] { false, true }) {
 				if (gone) Fond.file(app()).delete();
 				else Store.write(Fond.file(app()), "not a picture");
-				Store.prefs(app()).edit().putString("back", kind).putLong("backAt", gone ? 1 : 2).commit();
+				Store.prefs(app())
+					.edit()
+					.putString("back", kind)
+					.putLong("backAt", gone ? 1 : 2)
+					.commit();
 				ShadowLooper.idleMainLooper();
 				lay();
 				shot(fr, "x");
@@ -401,7 +428,14 @@ public class FilesTest extends Bench {
 		Assert.assertEquals("image/png", p.getType(Uri.parse("content://x/capture.png")));
 		Assert.assertEquals("image/jpeg", p.getType(Uri.parse("content://x/capture-1.jpg")));
 		Assert.assertEquals("image/webp", p.getType(Uri.parse("content://x/capture.webp")));
-		for (String s : new String[] { "", "/", "/clavier.xml", "/..%2Fshared_prefs%2Fclavier.xml", "/capture.png%2F..%2Fa", "/capture-x.png" })
+		for (String s : new String[] {
+			"",
+			"/",
+			"/clavier.xml",
+			"/..%2Fshared_prefs%2Fclavier.xml",
+			"/capture.png%2F..%2Fa",
+			"/capture-x.png",
+		})
 			Assert.assertNull(s, p.query(Uri.parse("content://x" + s), null, null, null, null));
 		Uri any = Partage.uri(app(), now);
 		for (int i = 0; i < 3; i++) try {

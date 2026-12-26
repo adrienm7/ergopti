@@ -42,7 +42,10 @@ public final class Suites {
 			}
 		);
 		Result r = core.run(Class.forName("keyboard." + name));
-		Files.write(mine, (r.getRunCount() + " " + r.getFailureCount() + " " + r.getIgnoreCount() + " " + r.getRunTime()).getBytes("UTF-8"));
+		Files.write(
+			mine,
+			(r.getRunCount() + " " + r.getFailureCount() + " " + r.getIgnoreCount() + " " + r.getRunTime()).getBytes("UTF-8")
+		);
 		return r.getFailureCount();
 	}
 }

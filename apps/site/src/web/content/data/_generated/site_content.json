@@ -52558,8 +52558,8 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1203,
-			"windows_ahk_files": 3393,
+			"js_checks": 1204,
+			"windows_ahk_files": 3394,
 			"macos_lua_files": 4385,
 			"linux_lua_files": 2827,
 			"shared_lua_files": 4

@@ -39,8 +39,7 @@ final class Keylayout {
 
 	static JSONObject read(byte[] file) throws IOException, JSONException {
 		// The mark of UTF-16, in the order of either kind of processor: old Macs wrote the other one.
-		boolean wide =
-			file.length > 1 && ((file[0] == -1 && file[1] == -2) || (file[0] == -2 && file[1] == -1));
+		boolean wide = file.length > 1 && ((file[0] == -1 && file[1] == -2) || (file[0] == -2 && file[1] == -1));
 		return new Keylayout().parse(new String(file, wide ? "UTF-16" : "UTF-8"));
 	}
 

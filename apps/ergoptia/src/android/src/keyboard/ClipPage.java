@@ -81,7 +81,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "Rechercher une copie", Icons.SEARCH);
-		Ui.tap(field,
+		Ui.tap(
+			field,
 			new OnClickListener() {
 				public void onClick(View v) {
 					search();
@@ -89,7 +90,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			}
 		);
 		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
-		Ui.tap(clear,
+		Ui.tap(
+			clear,
 			new OnClickListener() {
 				public void onClick(View v) {
 					browse();

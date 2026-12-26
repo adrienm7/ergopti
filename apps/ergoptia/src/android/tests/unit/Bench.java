@@ -61,8 +61,14 @@ public abstract class Bench {
 				int p = Selection.getSelectionEnd(e);
 				if (k.getKeyCode() == 67 && p > 0) e.delete(Character.isLowSurrogate(e.charAt(p - 1)) ? p - 2 : p - 1, p);
 				if (k.getKeyCode() == 112 && p < e.length()) e.delete(p, p + Character.charCount(Character.codePointAt(e, p)));
-				if (k.getKeyCode() == 21 && p > 0) Selection.setSelection(e, p - Character.charCount(Character.codePointBefore(e, p)));
-				if (k.getKeyCode() == 22 && p < e.length()) Selection.setSelection(e, p + Character.charCount(Character.codePointAt(e, p)));
+				if (k.getKeyCode() == 21 && p > 0) Selection.setSelection(
+					e,
+					p - Character.charCount(Character.codePointBefore(e, p))
+				);
+				if (k.getKeyCode() == 22 && p < e.length()) Selection.setSelection(
+					e,
+					p + Character.charCount(Character.codePointAt(e, p))
+				);
 			}
 			return true;
 		}

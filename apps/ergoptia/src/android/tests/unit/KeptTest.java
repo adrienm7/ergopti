@@ -1,8 +1,8 @@
 package keyboard;
 
 import android.content.*;
-import android.graphics.*;
 import android.content.ClipboardManager;
+import android.graphics.*;
 import android.view.*;
 import android.view.accessibility.*;
 import android.view.inputmethod.*;
@@ -40,7 +40,14 @@ public class KeptTest extends Bench {
 			Assert.assertEquals("après", new Clips(k, k).all.get(0).text);
 			again.stop();
 		}
-		for (String cut : new String[] { "", "[", "{}", "[]", "{\"words\":{\"a\":3}}", words.substring(0, words.length() / 2) }) {
+		for (String cut : new String[] {
+			"",
+			"[",
+			"{}",
+			"[]",
+			"{\"words\":{\"a\":3}}",
+			words.substring(0, words.length() / 2),
+		}) {
 			Store.write(Learned.file(k), cut);
 			Learned again = new Learned(k);
 			for (int i = 0; i < 3; i++) again.typed("le Quux");
@@ -188,8 +195,12 @@ public class KeptTest extends Bench {
 		named(c, "Trier : Nom").performClick();
 		settle();
 		Assert.assertEquals("another order starts at its top", 0, list(c).getFirstVisiblePosition());
-		for (int i = 1; i < c.listed().size(); i++)
-			Assert.assertTrue(c.listed().get(i - 1).name.compareToIgnoreCase(c.listed().get(i).name) <= 0);
+		for (int i = 1; i < c.listed().size(); i++) Assert.assertTrue(
+			c
+				.listed()
+				.get(i - 1)
+				.name.compareToIgnoreCase(c.listed().get(i).name) <= 0
+		);
 		ListView l = list(c);
 		String id = c.listed().get(2).id;
 		l.performItemClick(l.getAdapter().getView(2, null, l), 2, 2);
@@ -224,7 +235,9 @@ public class KeptTest extends Bench {
 	}
 
 	static ListView list(ViewGroup w) {
-		for (int i = 0; i < w.getChildCount(); i++) if (w.getChildAt(i) instanceof ListView) return (ListView) w.getChildAt(i);
+		for (int i = 0; i < w.getChildCount(); i++) if (w.getChildAt(i) instanceof ListView) return (ListView) w.getChildAt(
+			i
+		);
 		return null;
 	}
 
@@ -263,7 +276,10 @@ public class KeptTest extends Bench {
 			Assert.assertTrue(x.isAccessibilityFocused() && x.isClickable() && x.isEnabled());
 			Rect r = new Rect();
 			x.getBoundsInParent(r);
-			Assert.assertTrue(x.getContentDescription() + " " + r, r.width() > 0 && r.height() > 0 && r.right <= v.getWidth() && r.bottom <= v.getHeight());
+			Assert.assertTrue(
+				x.getContentDescription() + " " + r,
+				r.width() > 0 && r.height() > 0 && r.right <= v.getWidth() && r.bottom <= v.getHeight()
+			);
 		}
 		Assert.assertFalse(n.performAction(0, leave, null));
 		Assert.assertTrue(n.performAction(all - 1, leave, null));
