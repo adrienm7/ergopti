@@ -10,6 +10,8 @@
  * FEATURES & RATIONALE:
  * 1. Android only lets a probe into an app signed with the same key, so this signs
  *    out/test.apk again with the key it makes for the probe. Neither is published.
+ * 2. out/test.apks are the APKs a store makes from the App Bundle of the same build,
+ *    with that key too, so that a phone can prove them.
  *
  * USAGE:  node {ergoptia.android}/tools/build-probe.cjs   (after build-apk.cjs --test-key)
  * ==============================================================================
@@ -22,6 +24,7 @@ const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest } = require('#products');
 const { OUT, TEST_APK, run, testKey } = require('./build-apk.cjs');
+const { TEST_APKS, testApks } = require('./build-bundle.cjs');
 const libraries = require('./libraries.cjs');
 
 const SOURCES = repoPaths.abs('ergoptia.android', 'tests', 'device');
@@ -62,7 +65,8 @@ function main() {
 			...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
 			path.join(OUT, apk)
 		]);
-	console.log(`${PROBE_APK} and ${TEST_APK}, signed with one key`);
+	testApks(key);
+	console.log(`${PROBE_APK}, ${TEST_APK} and ${TEST_APKS}, signed with one key`);
 }
 
 if (require.main === module) libraries.runTool(main);

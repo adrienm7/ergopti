@@ -2,7 +2,8 @@
 
 # Types with the Android keyboard on emulated phones, from the oldest Android the
 # app accepts to the newest: with gestures and with three buttons, upright and on
-# the side, then in the fields of real applications. One push that changes how it
+# the side, then with the APKs made from the App Bundle, then in the fields of
+# real applications. One push that changes how it
 # is tested is one run; nothing else starts it. It holds no secret: the app is
 # signed with a key made for the run alone.
 
@@ -16,6 +17,7 @@ on:
       - apps/*/src/android/tests/device/**
       - apps/*/src/android/tools/phone.cjs
       - apps/*/src/android/tools/type-*.cjs
+      - apps/*/src/android/tools/build-*.cjs
   workflow_dispatch:
 
 permissions:
@@ -62,6 +64,7 @@ jobs:
           path: |
             apps/*/src/android/out/test.apk
             apps/*/src/android/out/probe.apk
+            apps/*/src/android/out/test.apks
           if-no-files-found: error
           retention-days: 7
 
@@ -96,7 +99,7 @@ jobs:
           set -euo pipefail
           out="$(echo apps/*/src/android)/out"
           mkdir -p "$out"
-          find "$RUNNER_TEMP/apps" -name '*.apk' -exec cp {} "$out/" \;
+          find "$RUNNER_TEMP/apps" -name '*.apk*' -exec cp {} "$out/" \;
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -107,6 +110,7 @@ jobs:
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
 
       - name: Start it
+        id: phone
         run: |
           set -euo pipefail
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -128,8 +132,12 @@ jobs:
       - name: Type with each bar, upright and on the side
         run: node apps/*/src/android/tools/type-on-systems.cjs
 
+      - name: Install from the App Bundle and type
+        if: always() && steps.phone.outcome == 'success'
+        run: node apps/*/src/android/tools/type-from-bundle.cjs
+
       - name: Type in the fields of real applications
-        if: always() && matrix.api == 34
+        if: always() && steps.phone.outcome == 'success' && matrix.api == 34
         run: node apps/*/src/android/tools/type-in-fields.cjs
 
       - name: Read what Android said
@@ -144,6 +152,7 @@ jobs:
           path: |
             apps/*/src/android/out/systems/
             apps/*/src/android/out/e2e/
+            apps/*/src/android/out/from-bundle/
             ${{ runner.temp }}/emulator/
           if-no-files-found: warn
           retention-days: 7

@@ -553,6 +553,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-finished-branches.cjs"],
 			"repro": "node tools/test/test-finished-branches.cjs"
+		},
+		{
+			"id": "android-systems",
+			"ordinal": 1206,
+			"name": "a key under the bar of a recent Android is a red, the oldest and the newest Android are tried, and the App Bundle stays off the release page",
+			"cmd": "node",
+			"args": ["tools/test/test-android-systems.cjs"],
+			"repro": "npm run test:android-systems"
 		}
 	]
 }

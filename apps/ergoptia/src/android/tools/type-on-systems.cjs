@@ -230,16 +230,21 @@ function useMode({ name, overlay, setting }) {
 	sleep(SETTLE_MS);
 }
 
-/** Starts the probe in the keyboard's process, then the keyboard, with another one beside it. */
-function start() {
-	for (const file of ['test.apk', 'probe.apk']) Phone.install(file);
+/**
+ * Starts the probe in the keyboard's process, then the keyboard, with another one beside it.
+ * @param {() => void} install How the keyboard comes on the phone.
+ * @returns {object} The first answer of the probe.
+ */
+function start(install) {
+	install();
+	Phone.install('probe.apk');
 	shell('am', 'instrument', `${APP}.probe/probe.Probe`);
 	for (const other of Phone.keyboards().filter((id) => id !== SERVICE))
 		shell('ime', 'enable', other);
 	Phone.choose();
 	shell('settings', 'put', 'system', 'accelerometer_rotation', '0');
 	openField();
-	until('The keyboard', look);
+	return until('The keyboard', look);
 }
 
 function main() {
@@ -247,7 +252,7 @@ function main() {
 	fs.mkdirSync(SYSTEMS, { recursive: true });
 	adb(['logcat', '-c']);
 	const api = Number(shell('getprop', 'ro.build.version.sdk'));
-	start();
+	start(() => Phone.install('test.apk'));
 	console.log(`Android ${api}, keyboards: ${shell('ime', 'list', '-s').trim().split(/\s+/)}`);
 	const rows = [];
 	for (const mode of api < GESTURES_SINCE ? MODES.slice(1) : MODES) {
@@ -270,4 +275,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ barsOf, buttonsOf, covered });
+module.exports = Object.freeze({ WANTED, barsOf, buttonsOf, covered, start, type });

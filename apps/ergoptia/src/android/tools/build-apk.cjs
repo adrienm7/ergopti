@@ -65,8 +65,9 @@ function required(name, what) {
 	return process.env[name];
 }
 
-/** The absolute path of a tool found on PATH. */
+/** The absolute path of a tool found on PATH, or given with its path. */
 function tool(name) {
+	if (path.isAbsolute(name)) return name;
 	const found = (process.env.PATH || '')
 		.split(path.delimiter)
 		.map((folder) => path.join(folder, name))
@@ -193,7 +194,9 @@ function main() {
 		...['package', '-f', '-m', '-J', 'out/gen', '-M', 'out/AndroidManifest.xml'],
 		...['--custom-package', 'keyboard', '-S', 'out/res', '-A', 'out/assets'],
 		// The recent Android, since the packaged platform does not know the attributes added after it.
-		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc']
+		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc'],
+		// The numbers of the resources, which the bundle must keep: the classes hold them.
+		...['--output-text-symbols', 'out']
 	]);
 	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass());
 	const sources = [
@@ -225,5 +228,5 @@ if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
 	...{ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
-	...{ run, testKey }
+	...{ releaseKey, run, testKey }
 });

@@ -11,8 +11,9 @@
  *   node {tools.build}/android.cjs libraries          downloads the locked libraries
  *   node {tools.build}/android.cjs test [--raise]     builds the app and runs its suites
  *   node {tools.build}/android.cjs bench [options]    measures what the keyboard costs
- *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with
- *                                                     its checksum, and prints its version
+ *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with its
+ *                                                     checksum, and the App Bundle of Google
+ *                                                     Play, and prints its version
  * ==============================================================================
  */
 
@@ -33,15 +34,18 @@ function run(name, args) {
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/** Signs the APK and puts it in a folder of its own beside its checksum. */
+/** Signs the APK and puts it in a folder of its own beside its checksum and its App Bundle. */
 function release(folder) {
 	run('build-apk.cjs', []);
+	run('build-bundle.cjs', []);
 	const { APK, OUT, VERSION_NAME } = require(tool('build-apk.cjs'));
 	fs.mkdirSync(folder, { recursive: true });
 	const signed = fs.readFileSync(path.join(OUT, APK));
 	fs.writeFileSync(path.join(folder, APK), signed);
 	const digest = crypto.createHash('sha256').update(signed).digest('hex');
 	fs.writeFileSync(path.join(folder, `${APK}.sha256`), `${digest}  ${APK}\n`);
+	const { BUNDLE } = require(tool('build-bundle.cjs'));
+	fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
 	console.log(`${APK} ${VERSION_NAME}`);
 }
 

@@ -93,7 +93,7 @@ function missing(uses) {
 
 /**
  * The files of one use, downloaded when they are missing.
- * @param {string} use A `use` of the lock: api, sdk, test or coverage.
+ * @param {string} use A `use` of the lock: api, sdk, test, coverage, bundle or aapt2.
  * @returns {string[]} Their absolute paths, in the order of the lock.
  */
 function files(use) {
