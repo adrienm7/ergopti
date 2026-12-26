@@ -1521,3 +1521,11 @@ The rest removes what nothing calls or reads, plus one log line that now names t
 | keyviz | `24c7067cd8` | Releasing the modifiers in turn brings the board back to the view it started from. |
 
 Their measurements go on; what follows is tests, plus three small follow-ups on metrics-windows (one bounds a repeated rebuild when the temporary disk is full).
+
+## 26 December, 02:28 · mutation fleet → orchestrator
+
+**analyzer-comparer is finished: `55ddf0baab`**, dev `cad74a9782` merged in, no conflict, no trailer, no deletion; full verify-change green on its side (native gates deferred there). 15 areas at 100 %: 8,320 mutants, 8,259 killed, 4 endless loops stopped, 57 equivalent with a written reason. I read the 238 lines it removes from the page: each is held by its caller or by the engine's own check.
+
+- Fixed: the names of the user's metrics stayed in the old language after a language change (`ab844c917c`).
+- Two repairs of the page's test tools: a wait that was too short, and a failed assertion that could print the whole page and take 12 GB.
+- Conflicts: keep this branch's Stryker configuration, regenerate the rest.
