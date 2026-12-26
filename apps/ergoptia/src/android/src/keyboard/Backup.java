@@ -23,10 +23,14 @@ final class Backup {
 		Mails.KNOWN,
 		Clavier.LEARNED,
 		PerApp.SEEN,
-		// The keys of the sites are secrets.
-		Web.KEY + "klipy",
-		Web.KEY + "giphy"
+		// The network is turned on by hand, on each phone.
+		Web.ON
 	);
+
+	/** Whether a setting stays on this phone: no file holds it, and none changes it. The keys of the sites are secrets. */
+	private static boolean local(String name) {
+		return LOCAL.contains(name) || name.startsWith(Web.KEY);
+	}
 
 	private Backup() {}
 
@@ -36,7 +40,7 @@ final class Backup {
 			texts = new JSONObject(),
 			layouts = new JSONObject();
 		for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet()) {
-			if (LOCAL.contains(e.getKey())) continue;
+			if (local(e.getKey())) continue;
 			Object v = e.getValue();
 			(v instanceof Boolean ? yes : v instanceof Integer ? numbers : texts).put(
 				e.getKey(),
@@ -69,13 +73,13 @@ final class Backup {
 		if (o.getInt("format") != FORMAT) throw new JSONException("version inconnue");
 		SharedPreferences p = Store.prefs(c);
 		SharedPreferences.Editor e = p.edit();
-		for (String k : p.getAll().keySet()) if (!LOCAL.contains(k)) e.remove(k);
+		for (String k : p.getAll().keySet()) if (!local(k)) e.remove(k);
 		int left = 0;
 		for (JSONObject kind : new JSONObject[] { yes, numbers, texts })
 			for (Iterator<String> i = kind.keys(); i.hasNext(); ) {
 				String k = i.next();
 				Object v = kind.get(k);
-				if (LOCAL.contains(k) || !Known.takes(k, v)) left++;
+				if (local(k) || !Known.takes(k, v)) left++;
 				else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
 				else if (v instanceof Integer) e.putInt(k, (Integer) v);
 				else e.putString(k, (String) v);
