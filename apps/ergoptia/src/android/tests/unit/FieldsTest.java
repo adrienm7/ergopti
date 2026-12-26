@@ -369,6 +369,32 @@ public class FieldsTest extends Bench {
 		eq("😀un");
 	}
 
+	/** Backspace gives back what a hotstring replaced, however long what it wrote. */
+	@Test
+	public void undoneHotstring() {
+		StringBuilder much = new StringBuilder();
+		while (much.length() < 300) much.append("un texte assez long ");
+		for (String out : new String[] { "court", much.toString().trim(), "deux\nlignes", much + "\n" + much + "fin" }) {
+			open();
+			Store.prefs(k)
+				.edit()
+				.putString("mine", "zq★ = " + out.replace("\n", "\\n"))
+				.commit();
+			ShadowLooper.idleMainLooper();
+			write("a zq★");
+			eq("a " + out);
+			k.back();
+			eq("a zq");
+			// Once only: the next one erases a letter.
+			k.back();
+			eq("a z");
+			write("q★");
+			ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(7));
+			k.back();
+			eq("a " + out.substring(0, out.length() - 1));
+		}
+	}
+
 	KeyEvent pressed(int code, int scan, int meta) {
 		return new KeyEvent(0, 0, 0, code, 0, meta, 1, scan);
 	}
