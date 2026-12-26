@@ -72,6 +72,7 @@
 
 	const pick = (list, app) => (list || []).find((binding) => inScope(binding.scope, app)) || null;
 	const live = (node, app) => node !== undefined && pick(node.leaves, app) !== null;
+	const longer = (node, app) => [...node.children.values()].some((child) => live(child, app));
 
 	/** The engine (engine.lua): decisions for a timed stream of steps. */
 	class Engine {
@@ -159,7 +160,7 @@
 			for (const [step, child] of this.node.children) {
 				if (!live(child, app)) continue;
 				const done = pick(child.bindings, app);
-				if (done && child.children.size === 0)
+				if (done && !longer(child, app))
 					list.push({ step, action: done.action, trigger: done.trigger });
 				else
 					list.push({ step, prefix: [DATA.sequence_kind, ...child.display].join(DATA.separator) });
@@ -261,7 +262,7 @@
 			const child = this.node.children.get(step);
 			if (live(child, app)) {
 				const done = pick(child.bindings, app);
-				if (!done || child.children.size > 0) return this.waitAt(child, nowMs, decision);
+				if (!done || longer(child, app)) return this.waitAt(child, nowMs, decision);
 				this.resetSequence();
 				return Object.assign(decision, { consume: true, fire: done });
 			}

@@ -179,8 +179,11 @@ const branching = () =>
 		binding('seq-primary_k-b-c', 'deeper', only('y'))
 	]);
 
-test('a step that also goes further waits, and is offered as a prefix', () => {
-	const engine = branching();
+test('a step that also goes further here waits, and is offered as a prefix', () => {
+	const engine = make([
+		binding('seq-primary_k-b', 'here', only('x')),
+		binding('seq-primary_k-b-c', 'deeper', only('x'))
+	]);
 	press(engine, 'primary_k', 0, { app: 'x' });
 	assert.deepEqual(plain(engine.hints('x')), [{ step: 'b', prefix: 'seq-primary_k-b' }]);
 	assert.deepEqual(press(engine, 'b', 10, { app: 'x' }), { consume: true, waiting: true });
