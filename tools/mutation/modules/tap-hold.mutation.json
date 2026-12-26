@@ -294,6 +294,13 @@
 			"original": "role == SWALLOWED",
 			"replacement": "true",
 			"reason": "After release_all every role still set is SWALLOWED: it swallowed each held key, and a key that left a hold lost its role."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/lone_tap.lua",
+			"source": "if lone_modifier and window_ms > threshold_ms then return window_ms end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At a window equal to the threshold both branches return that same number."
 		}
 	]
 }
