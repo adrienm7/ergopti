@@ -250,15 +250,11 @@ local function request_maintenance(generation, webview, action, maintenance_id)
 	local function answer(success, path, state)
 		local encoded_path = type(path) == "string" and encode_delivery(generation, webview, "metrics maintenance", path)
 		submit_javascript(generation, webview, "metrics maintenance completion", string.format(
-			"window.complete_metrics_maintenance&&window.complete_metrics_maintenance(%d,%s,%s%s);",
+			"window.complete_metrics_maintenance&&window.complete_metrics_maintenance(%d,%s,%s%s);%s",
 			maintenance_id, tostring(success == true), encoded_path or "null",
-			(state == "held" or state == "recorded") and ",'" .. state .. "'" or ""))
-		-- The page resets its cache itself after a success. A purge that is recorded
-		-- while data.sql keeps its text answers "failed", with its figures deleted.
-		if state == "recorded" then
-			submit_javascript(generation, webview, "metrics maintenance reset",
-				"window.request_cache_reset&&window.request_cache_reset();")
-		end
+			(state == "held" or state == "recorded") and ",'" .. state .. "'" or "",
+			-- The page resets itself only after a success; a recorded purge deleted its figures too
+			state == "recorded" and "window.request_cache_reset&&window.request_cache_reset();" or ""))
 	end
 	local accepted = _get_log_manager().request_metrics_maintenance(MAINTENANCE[action], answer)
 	if accepted ~= true then answer(false) end
