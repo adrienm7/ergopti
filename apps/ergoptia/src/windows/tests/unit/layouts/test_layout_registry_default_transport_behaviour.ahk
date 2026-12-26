@@ -42,9 +42,16 @@ _LRDT_Schedule() {
 		while !Calls.Length && A_TickCount < Deadline
 			Sleep(10)
 		AssertEqual(1, Calls.Length, "it runs after the delay")
-		; Several further periods: a repeating timer would have fired again.
-		Sleep(300)
-		AssertEqual(1, Calls.Length, "and only once")
+		; A later one-shot timer is the event to wait for: a repeating callback
+		; would have fired again several times before it.
+		Later := []
+		Sentinel := () => Later.Push(true)
+		SetTimer(Sentinel, -300)
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
+		while !Later.Length && A_TickCount < Deadline
+			Sleep(10)
+		AssertEqual(1, Later.Length, "the later timer fired")
+		AssertEqual(1, Calls.Length, "and the callback ran only once")
 	} finally {
 		SetTimer(Tick, 0)
 	}
