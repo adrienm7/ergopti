@@ -218,10 +218,52 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if not member_ok then return false, false end",
+			"source": "if not timer then return false, false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "watchdog_is_running never receives a nil timer: a committed watchdog always holds one. Applies to both operands."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled then",
+			"original": "m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled",
+			"replacement": "false",
+			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled then",
+			"original": "not",
+			"replacement": "",
+			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return \"other\"",
+			"original": "\"other\"",
+			"replacement": "\"\"",
+			"reason": "Every caller compares the kind with \"terminal\" or \"browser\"; an empty string answers both like \"other\"."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _key_down_context = { keycode = nil, stale = false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The wrapper writes both context fields before every call of the only reader, so the initial value is never read."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
