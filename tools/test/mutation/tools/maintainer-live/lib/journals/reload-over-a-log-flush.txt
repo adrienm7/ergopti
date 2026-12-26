@@ -1,0 +1,7 @@
+# Sent to the driver by reload-over-a-log-flush
+flush: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+flush: start
+flush: run hold_log_flush
+flush: run click ["re:Reload$"] {"followReload":true}
+flush: quiesce 100
+flush: run dialogs
