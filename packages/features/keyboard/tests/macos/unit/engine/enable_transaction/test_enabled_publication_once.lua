@@ -108,9 +108,13 @@ helpers.describe("the Karabiner switch behind a settings change", function()
 		World.with_world({}, function(world)
 			local deployed = {}
 			world.remap.regenerate = function(on_done) deployed[#deployed + 1] = on_done; return true end
+			local file = { path = "/remap/tap_hold.toml", candidate = "NEW", source = { status = "ok", content = "OLD" } }
+			world.script_saves({ { true, file } })
 			helpers.assert_eq(world.remap.clear_tap_hold_bindings(), true)
 			assert_busy(world, "candidate-regeneration-pending")
 			helpers.assert_eq(#deployed, 1, "a change on its way is left alone")
+			helpers.assert_eq(world.inverse.settlements, 0, "and so is its file")
+			world.inverse.restores = true
 			deployed[1](false, "deploy-failed")
 			helpers.assert_eq(#deployed, 2, "the previous rules are put back")
 			deployed[2](false, "deploy-failed")

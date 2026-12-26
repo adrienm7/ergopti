@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.keyboard.enabled_state_world")
+local with_remap = require("tests.support.guardian_recovery_fixture").with_remap
 
 --- Enables a bridge up to its saved choice, its regeneration in the test's hands.
 --- @param saves table|nil Saves of the enable, as World.script_saves takes them.
@@ -162,6 +163,18 @@ helpers.describe("turning Karabiner off releases what waited to deploy", functio
 			world.remap.set_enabled(false)
 			helpers.assert_eq(built, { { false, "integration-disable-requested" } })
 			helpers.assert_eq(world.calls.build, 0)
+		end)
+	end)
+
+	helpers.it("a regeneration that waits for the guardian", function()
+		with_remap({ enabled = true, initial_phase = "idle", guardian_status = "requires_approval",
+			guardian_probe_default_status = "requires_approval" }, function(remap, calls)
+			local on_built, built = World.recorder()
+			remap.regenerate(on_built)
+			helpers.assert_eq(built, {}, "the reproduction must keep the regeneration waiting")
+			remap.set_enabled(false)
+			helpers.assert_eq(built, { { false, "integration-disable-requested" } })
+			helpers.assert_eq(calls.builds, 0)
 		end)
 	end)
 

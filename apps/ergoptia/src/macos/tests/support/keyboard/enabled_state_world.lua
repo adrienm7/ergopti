@@ -55,8 +55,11 @@ end
 --- the real settings writer returns, and an inverse the test lets through.
 --- @param world table World under construction.
 local function add_publication(world)
-	world.inverse = { attempts = 0, restores = false }
-	package.loaded[INVERSE] = { settle_publication = function() return true end, restore = function(file)
+	world.inverse = { attempts = 0, settlements = 0, restores = false }
+	package.loaded[INVERSE] = { settle_publication = function()
+		world.inverse.settlements = world.inverse.settlements + 1
+		return true
+	end, restore = function(file)
 		world.inverse.attempts = world.inverse.attempts + 1
 		world.inverse.file = file
 		return world.inverse.restores

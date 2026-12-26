@@ -142,7 +142,9 @@ helpers.describe("the offer to remove legacy rules, with no dialog to show it", 
 			helpers.assert_eq(world.shown, 0)
 		end)
 	end)
+end)
 
+helpers.describe("the offer to remove legacy rules, with no timer to make it", function()
 	helpers.it("that no timer takes is reported, its timer released, and made at the next refusal", function()
 		-- The first timer belongs to the first-run wizard, the second to the offer.
 		for index, outcome in ipairs({ false, "nil", "throw" }) do
@@ -164,6 +166,17 @@ helpers.describe("the offer to remove legacy rules, with no dialog to show it", 
 				helpers.assert_eq(world.shown, 1, "case " .. index)
 			end)
 		end
+	end)
+
+	helpers.it("releases nothing when no timer was handed over at all", function()
+		with_refusals({}, function(world, refuse)
+			local scheduler, released = package.loaded["core.events.timer_scheduler"], 0
+			scheduler.after = function() return nil, false end
+			scheduler.cancel = function() released = released + 1; return true end
+			refuse(CAPS_WORD)
+			helpers.assert_eq(released, 0)
+			helpers.assert_eq(world.logged("error", "timer-not-committed"), 1)
+		end)
 	end)
 
 	helpers.it("says so when the timer it could not use does not go away", function()
