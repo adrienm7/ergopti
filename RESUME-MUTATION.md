@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:03 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:10 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -15,6 +15,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - After every lot: sort `tools/build` and `tools/diagnostics` (`TODO.md`, branch `reorg/tools-build-diagnostics`).
 - Bug under way: a sequence scoped to one app never fires when a longer one with the same prefix exists for another app. Lua: commit 4cdb8512 of `shortcuts-lua`; page `shortcut_sequences_engine.js`: `web-dialogs`; Windows `engine.ahk`, about lines 475 and 614: `shortcuts-windows`. The three must behave alike.
 - Fixed in the container of `tools-build-python-b`: `tools/compact_data_sql.py` lost four kinds of statistics for good on a second run.
+- **Serious, under way:** the workflow editor refuses save, test, approve and export on Linux and macOS (« bad_type /workflows »: the mark of JSON arrays is lost before `workflows/src/common/engine/model.lua:394`). `keyboard-linux` owns the whole fix (page, `editor_host.lua`, macOS menu, Linux bridge); to check on Windows too, the page is common.
+- Reported, to check: Windows `workflows/engine/editor_host.ahk` 380 and 420 keeps a pending binding after the window closes (`actions-workflows-windows`); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`); macOS pair bound to an AI action taken with AI off (`keyboard-macos-engine`); Windows `combinations.ahk` lost letter on suspend, error when the last pair is removed (`keyboard-windows`).
+- Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
 
 ## Branches
 
@@ -23,8 +26,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-macos-shortcuts-tests` | 26/12 23:02 | 1 | `5eb13162c2` | test(actions): measure every shortcut engine test folder |
 | `mutation/actions-workflows-lua-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
+| `mutation/gestures-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-macos-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/keyboard-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
 | `mutation/tap-hold-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
