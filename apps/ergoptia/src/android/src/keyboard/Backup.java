@@ -19,7 +19,7 @@ final class Backup {
 		"back",
 		"backAt",
 		"captureSeen",
-		"lastEmoji",
+		EmojiUses.COUNTS,
 		Mails.KNOWN,
 		Clavier.LEARNED
 	);

@@ -974,7 +974,7 @@ final class KeyboardView extends View {
 		return d < 26 * dp * 26 * dp ? best : null;
 	}
 
-	private void buzz(int kind) {
+	void buzz(int kind) {
 		if (prefs().getBoolean("sound", false)) (
 			(android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE)
 		).playSoundEffect(android.media.AudioManager.FX_KEYPRESS_STANDARD);

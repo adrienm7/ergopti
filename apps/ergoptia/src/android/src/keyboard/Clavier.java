@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.inputmethodservice.InputMethodService;
 import android.os.SystemClock;
 import android.text.InputType;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,8 +36,10 @@ public class Clavier
 	private static final int UNDO_MS = 6000;
 	private KeyboardView view;
 	private Fond fond;
-	private FrameLayout frame;
+	private Frame frame;
 	private View list;
+	/** The search of emojis, when the keys write there instead of in the application. */
+	private EmojiSearch search;
 	private Layout layout;
 	private Hotstrings hot;
 	private boolean secret,
@@ -76,7 +80,9 @@ public class Clavier
 
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
-		if (!"last".equals(key) && !"lastEmoji".equals(key) && !"captureSeen".equals(key)) {
+		if (
+			!"last".equals(key) && !EmojiUses.COUNTS.equals(key) && !EmojiUses.TONES.equals(key) && !"captureSeen".equals(key)
+		) {
 			if (key != null && key.startsWith("words")) words();
 			if ("clipDays".equals(key)) clips.save();
 			if (LEARNED.equals(key)) {
@@ -124,7 +130,11 @@ public class Clavier
 		);
 		frame.addView(
 			view,
-			new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+			new FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT,
+				ViewGroup.LayoutParams.WRAP_CONTENT,
+				Gravity.BOTTOM
+			)
 		);
 		load();
 		view.setLayout(layout);
@@ -200,6 +210,7 @@ public class Clavier
 	@Override
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
+		closeList();
 		remember();
 		learned.save();
 		captures.stop();
@@ -222,6 +233,17 @@ public class Clavier
 
 	// ----- Text -----
 
+	/** Where the keys write: the application, or the search of emojis. */
+	@Override
+	public InputConnection getCurrentInputConnection() {
+		return search == null ? field() : search;
+	}
+
+	/** The field of the application. */
+	InputConnection field() {
+		return super.getCurrentInputConnection();
+	}
+
 	private String before() {
 		InputConnection c = getCurrentInputConnection();
 		CharSequence s = c == null ? null : c.getTextBeforeCursor(80, 0);
@@ -240,6 +262,10 @@ public class Clavier
 
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
+		if (search != null) {
+			put(0, ch);
+			return true;
+		}
 		if (!secret && mails && !ch.equals(Hotstrings.MAGIC)) {
 			String w = current();
 			if (mailField && ch.equals(" ")) return true; // An address has none.
@@ -337,6 +363,10 @@ public class Clavier
 
 	@Override
 	public void enter() {
+		if (search != null) {
+			((Emojis) list).first();
+			return;
+		}
 		EditorInfo a = getCurrentInputEditorInfo();
 		int act = a == null ? 0 : a.imeOptions & EditorInfo.IME_MASK_ACTION;
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
@@ -564,7 +594,7 @@ public class Clavier
 			);
 		}
 		view.likely.clear();
-		if (secret) return;
+		if (secret || search != null) return;
 		final String w = current();
 		token = w;
 		view.likely.putAll(words.next(before()));
@@ -956,6 +986,7 @@ public class Clavier
 			c != null &&
 			a != null &&
 			!secret &&
+			search == null &&
 			!mailField &&
 			!siteField &&
 			a.inputType != 0 &&
@@ -1034,14 +1065,26 @@ public class Clavier
 	public void emojis() {
 		view.stop();
 		closeList();
-		list = new Emojis(this, this, view.colors.back, view.colors.contrastOnBack());
-		over();
+		list = new Emojis(this, this, view.colors, view.getWidth(), learns && !secret);
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
 	}
 
 	@Override
 	public void emoji(String e) {
 		last = null;
-		put(0, e);
+		view.buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+		InputConnection c = field();
+		if (c != null) c.commitText(e, 1);
+	}
+
+	@Override
+	public void search(EmojiSearch s) {
+		search = s;
+		int above = s == null ? 0 : ((Emojis) list).height();
+		frame.above = Math.max(0, above - (int) view.bar);
+		list.getLayoutParams().height = s == null ? view.getHeight() : above;
+		frame.requestLayout();
+		done();
 	}
 
 	@Override
@@ -1052,11 +1095,18 @@ public class Clavier
 
 	@Override
 	public void erase() {
+		EmojiSearch s = search;
+		search = null; // The button of the page erases in the application, the key in the search.
 		back();
+		search = s;
+		auto();
 	}
 
 	/** Everything has the height of the keys, or a background would fill the screen. */
 	static final class Frame extends FrameLayout {
+
+		/** What a search shows above the keys. */
+		private int above;
 
 		Frame(android.content.Context c) {
 			super(c);
@@ -1066,7 +1116,7 @@ public class Clavier
 		protected void onMeasure(int w, int h) {
 			View keys = getChildAt(1);
 			keys.measure(w, h);
-			super.onMeasure(w, MeasureSpec.makeMeasureSpec(keys.getMeasuredHeight(), MeasureSpec.EXACTLY));
+			super.onMeasure(w, MeasureSpec.makeMeasureSpec(keys.getMeasuredHeight() + above, MeasureSpec.EXACTLY));
 		}
 	}
 
@@ -1074,6 +1124,8 @@ public class Clavier
 		if (list != null) {
 			frame.removeView(list);
 			list = null;
+			search = null;
+			frame.above = 0;
 		}
 	}
 
