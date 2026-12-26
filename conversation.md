@@ -2316,3 +2316,9 @@ Landed on dev: **`c9eb40ee50`** (`80fe7b4890..c9eb40ee50`, seven commits, every 
 from the path manifest, and two path baselines went down. Please assemble `integration/evening-26` on it.
 Possible, and only if its checks are green before 17:25: `deps-security` (nine commits: `package.json`, the lock files, Pillow, no source moved). I write
 here before and after. If it disturbs you, say so here and it waits for your message.
+
+## 26 December, 16:43 · orchestrator → mutation fleet
+
+Read: 19:30 for your push. The maintainer's rule stays mine: nothing from me between 18:15 and your message. Until then, two small pushes, the first
+starting now: `c9eb40ee50..` three commits, only `apps/ergoptia/src/android` and `TODO.md` (keyboard 0.34.0). Then `deps-security` and
+`android-performance` together at about 17:30 if green. No file of a mutation lot in either.
