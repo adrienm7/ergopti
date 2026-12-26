@@ -26,6 +26,12 @@ _VCL_Thrown(Body) {
 	return ""
 }
 
+_VCL_Asker(Schema) {
+	try return ValueCheckRequire("a.b", 7, Schema)
+	catch as Err
+		return Err.What
+}
+
 _VCL_StoredNumbers() {
 	Whole := Map("type", "integer", "min", 1, "max", 10, "special", [Map("value", 0, "label_key", "none")])
 	for Row in [[1, "ok Integer 1"], [10, "ok Integer 10"], [0, "ok Integer 0"], [-1, "below_minimum 1 10"], [11, "above_maximum 1 10"],
@@ -111,6 +117,7 @@ _VCL_ASettingIsFoundByName() {
 		AssertEqual("ValueError: value_check: the value schema declares no setting " . Key, _VCL_Thrown(ValueCheckEntryFor.Bind(Key, Schema)))
 	AssertEqual("TypeError: value_check: a setting key must be a string", _VCL_Thrown(ValueCheckEntryFor.Bind(5, Schema)))
 	AssertEqual(1, ValueCheckRequire("a.b", 1, Schema))
+	AssertEqual("ValueCheckRequire", _VCL_Asker(Schema), "the refusal names the boundary that refused")
 	AssertEqual("ValueError: value_check: a.b refused (wrong_type): 7", _VCL_Thrown(ValueCheckRequire.Bind("a.b", 7, Schema)))
 	AssertEqual("ValueError: value_check: a.b refused (wrong_type): Map", _VCL_Thrown(ValueCheckRequire.Bind("a.b", Map(), Schema)))
 }
