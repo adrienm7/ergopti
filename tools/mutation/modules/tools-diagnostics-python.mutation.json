@@ -16,7 +16,6 @@
 				"{tools}/diagnostics/macos_sparkle_archive_fixture.py",
 				"{tools}/diagnostics/program_actions/run_signed_query_probe.py",
 				"{tools}/diagnostics/macos_tooltip_canvas_observer.py",
-				"{tools}/diagnostics/vhd_daemon_report_xctest_receiver.py",
 				"{tools}/diagnostics/hs274_hammerspoon.py",
 				"{tools}/diagnostics/macos_cold_bootstrap.py",
 				"{tools}/diagnostics/hs_karabiner_config_probe.py",
@@ -30,13 +29,10 @@
 				"{tools}/diagnostics/native_global_switcher/run_native_probe.py",
 				"{tools}/diagnostics/macos_owned_process.py",
 				"{tools}/diagnostics/macos-release-launch.py",
-				"{tools}/diagnostics/apple_shortcuts_cold_cli_probe.py",
 				"{tools}/diagnostics/macos_tsm_refusal.py",
 				"{tools}/diagnostics/hs274_baseline.py",
-				"{tools}/diagnostics/apple_shortcuts_probe/chosen_id_backend.py",
 				"{tools}/diagnostics/native_notification_constructors/run_native.py",
 				"{tools}/diagnostics/windows_update_proof.py",
-				"{tools}/diagnostics/macos_pty_process_group_native.py",
 				"{tools}/diagnostics/hs274_stream.py",
 				"{tools}/diagnostics/macos_layout_manager_pool.py",
 				"{tools}/diagnostics/linux_update_proof.py",
@@ -56,16 +52,13 @@
 				"{tools}/diagnostics/run_installed_sdk_software_controls.py",
 				"{tools}/diagnostics/hs274_capture.py",
 				"{tools}/diagnostics/macos_launch_reset.py",
-				"{tools}/diagnostics/hs274_helper_environment.py",
 				"{tools}/diagnostics/keyboard_geometry_xctest_receipt.py",
 				"{tools}/diagnostics/macos_app_relocation.py",
 				"{tools}/diagnostics/ollama_native_tiny_gguf.py",
 				"{tools}/diagnostics/native_notification_constructors/receipt.py",
-				"{tools}/diagnostics/apple_shortcuts_probe/run_chosen_id_probe.py",
 				"{tools}/diagnostics/macos_qualified_outgoing_worker.py",
 				"{tools}/diagnostics/hs274_accessibility.py",
 				"{tools}/diagnostics/native_global_switcher/native_controller_owner.py",
-				"{tools}/diagnostics/macos_native_helper.py",
 				"{tools}/diagnostics/hs274_services.py",
 				"{tools}/diagnostics/hs274_accounts.py",
 				"{tools}/diagnostics/hs274_raw_patch.py",
@@ -79,8 +72,6 @@
 				"{tools}/diagnostics/hs274_inventory.py",
 				"{tools}/diagnostics/apple_shortcuts_installed_target/run_controls.py",
 				"{tools}/diagnostics/published_releases.py",
-				"{tools}/diagnostics/journal_native_append_receipt.py",
-				"{tools}/diagnostics/hs274_baseline_contract.py",
 				"{tools}/diagnostics/hs274_repeat.py",
 				"{tools}/diagnostics/hs274_hammerspoon_registration.py",
 				"{tools}/diagnostics/hs274_target.py",
@@ -91,7 +82,8 @@
 				"{tools}/diagnostics/hs274_disconnect.py",
 				"{tools}/diagnostics/hs274_accessibility_auth.py",
 				"{tools}/diagnostics/macos_engine.py",
-				"{tools}/diagnostics/application_logs.py"
+				"{tools}/diagnostics/application_logs.py",
+				"{tools}/diagnostics/journal_native_append_receipt.py"
 			],
 			"tests": [
 				"{tools}/diagnostics/**/*_test.py",
@@ -142,7 +134,8 @@
 				"{tools.test}/test-windows-update-proof.cjs",
 				"{tools.test}/test_automation_query_ci_publisher.py",
 				"{tools.test}/test_input_source_xctest_isolation.py",
-				"{tools.test}/test_keyboard_geometry_xctest_receipt.py"
+				"{tools.test}/test_keyboard_geometry_xctest_receipt.py",
+				"{tools.test}/test-macos-journal-native-receipt.cjs"
 			]
 		}
 	]

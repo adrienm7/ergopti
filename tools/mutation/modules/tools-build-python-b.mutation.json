@@ -80,7 +80,10 @@
 				"{tools.test}/test_windows_key_combination_source_roster.py",
 				"{tools}/ci/prepare_windows_key_combination_cohort_inputs_mutation_test.py",
 				"{tools}/format_toml_hotstrings_mutation_test.py",
-				"{tools}/format_toml_mutation_test.py"
+				"{tools}/format_toml_mutation_test.py",
+				"{tools}/diagnostics/core_sdk_entrypoint_test.py",
+				"{tools}/diagnostics/hs274_persistence_test.py",
+				"{tools}/diagnostics/run_installed_sdk_software_controls_mutation_test.py"
 			]
 		}
 	]
