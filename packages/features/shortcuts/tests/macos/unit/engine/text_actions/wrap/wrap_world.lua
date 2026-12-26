@@ -163,6 +163,9 @@ local function scheduler_port(world)
 		return true
 	end
 
+	--- Settles a native handle a refused stop had retained, without firing it.
+	world.settle = settle
+
 	--- Timers still armed, oldest first.
 	function world.armed()
 		local list = {}
