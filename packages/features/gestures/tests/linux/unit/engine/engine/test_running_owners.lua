@@ -208,6 +208,8 @@ helpers.describe("owners: the window switch", function()
 			helpers.assert_eq(s.windows.done, done)
 			helpers.assert_eq(world.M.execute_action("alt_tab_monitor", "tap_4"), true)
 			helpers.assert_eq(s.windows.calls[2], { "run", "tap_4" })
+			world.M.execute_action("run_program", "tap_5")
+			helpers.assert_eq(s.programs.calls[#s.programs.calls], { "run", "tap_5" })
 			helpers.assert_eq(world.M.set_window_switch_paused(true), true)
 			s.windows.refuses = true
 			helpers.assert_eq(world.M.set_window_switch_paused(true), false)
