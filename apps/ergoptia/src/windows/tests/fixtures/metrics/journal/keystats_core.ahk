@@ -132,6 +132,7 @@ KLPF_ReapLeftCopies(Folder) {
 	if Child.answers.Has("left-copies")
 		throw Error(Child.answers["left-copies"])
 }
+_KLPF_DropLeftWrites(Path) => true
 KLPF_DeletePrivateStage(Path, DeleteFn) => DeleteFn.Call(Path)
 
 KLWV_NotifyIngest(Args*) => Called("notify", Args*)

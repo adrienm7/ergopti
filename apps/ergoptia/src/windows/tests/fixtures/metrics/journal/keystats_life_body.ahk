@@ -77,6 +77,31 @@ Case_NewComputer() {
 	Same(true, StopTimers())
 }
 
+; What an older version kept in the state leaves at the start, with the metrics on or off.
+Case_TypedState() {
+	Old := '{"next_event_id":7,"ngram_ctx":{"contexts":{"editor.exe":{"prev_word":"secret"}}}}'
+	Folder := Closed_()
+	Same(true, KL_Init(Folder, true)), StopTimers()
+	Path := Keystats.state_json_path, Mine := Keystats.by_device_dir
+	Write(Text) => (FileOpen(Path, "w", "UTF-8-RAW").Write(Text), Path)
+	Keystats.initialized := false, Write(Old)
+	Same(true, KL_Init(Folder, true)), StopTimers()
+	Same(0, InStr(FileRead(Path), "secret"), "before anything is counted")
+	Keystats.initialized := false, Write(Old)
+	Other := Folder . "\by_device\other", Cut := Folder . "\.device-a.importing"
+	DirCopy(RTrim(Mine, "\"), Other), DirCreate(Cut), FileSetTime("20250101", Cut, "M", "D")
+	FileOpen(Other . "\device.json", "w").Write('{"host_signature":"elsewhere"}')
+	KL_CleanWhileOff(Folder)
+	Same("0 1", (InStr(FileRead(Path), "secret") ? 1 : 0) . " " . (InStr(FileRead(Other . "\state.json"), "secret") ? 1 : 0),
+		"this computer's own, not another's")
+	Same("-", FileExist(Cut) || "-", "and what a stopped driver left")
+	Same(Folder, LeftCopiesOf)
+	Child.logs := [], KL_CleanWhileOff(Folder . "\absent")
+	Same(0, Child.logs.Length, "metrics that never ran")
+	Child.answers["left-copies"] := "a file is missing", KL_CleanWhileOff(Folder)
+	Same("error Keystats The files a stopped driver left could not all be looked for (a file is missing).", Child.logs[1])
+}
+
 Case_Deferred() {
 	Same(false, (Keystats.initialized := false) || KL_IngestStart(), "metrics are off")
 	Child.answers["left-copies"] := "a file is missing"
@@ -368,6 +393,6 @@ Case_Midnight() {
 	KL_Stop()
 }
 
-Child_Main([Case_NewComputer, Case_Deferred, Case_Identities, Case_Refused, Case_NoLedger, Case_Modules, Case_Stop, Case_StopRefused,
+Child_Main([Case_NewComputer, Case_TypedState, Case_Deferred, Case_Identities, Case_Refused, Case_NoLedger, Case_Modules, Case_Stop, Case_StopRefused,
 	Case_StopDebts, Case_StopHandedOver, Case_StopWhilePaused, Case_Midnight])
 ExitApp(0)

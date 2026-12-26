@@ -1119,6 +1119,7 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_MkdirP(KL_ResolveTmpdir() . "ergopti_metrics\" . Keystats.device_id)
     ; What cannot be looked for never keeps the journal closed.
     try {
+        KL_ForgetTypedState(Keystats.state_json_path)
         KL_Transfer_ReapImports(metrics_dir)
         KLPF_ReapLeftCopies(metrics_dir)
     } catch as Err
@@ -1321,6 +1322,30 @@ KL_LiveStop() {
 	KLPF_InitializeCleanup()
 	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")
 	return true
+}
+
+/**
+ * Removes what a start with the metrics on removes, when they are off: what a stopped driver
+ * left of the typed words, and what an older version kept in this computer's state. The
+ * history stays.
+ * @param MetricsDir {String} The metrics folder.
+ */
+KL_CleanWhileOff(MetricsDir) {
+	try {
+		if !DirExist(MetricsDir)
+			return
+		KL_Transfer_ReapImports(MetricsDir)
+		KLPF_ReapLeftCopies(MetricsDir)
+		Host := KL_HostSignature()
+		loop files MetricsDir . "\by_device\*", "D" {
+			Document := A_LoopFileFullPath . "\device.json"
+			Device := FSExists(Document) ? KL_JsonDecode(FileRead(Document, "UTF-8")) : 0
+			; Another computer writes its own state.
+			if Device is Map && Device.Get("host_signature", "") == Host
+				KL_ForgetTypedState(A_LoopFileFullPath . "\state.json")
+		}
+	} catch as Err
+		LoggerError("Keystats", "The files a stopped driver left could not all be looked for ({1}).", Err.Message)
 }
 
 /** Emits shutdown stage resources without including event contents or foreground context. */

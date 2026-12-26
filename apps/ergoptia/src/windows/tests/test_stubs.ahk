@@ -1012,6 +1012,7 @@ KL_BumpMouseDistance(px) {
 
 class Keystats {
     static rollover_pending := 0
+    static state_json_path := ""
     static data_sql_receipt := 0
     static synth_active := 0
     static synth_type   := "none"

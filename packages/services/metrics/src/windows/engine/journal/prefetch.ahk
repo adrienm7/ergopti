@@ -2155,6 +2155,7 @@ KLPF_ForgetPurged(metrics_dir, KeepImage := false) {
 		Forget(KLR_StudioSnapshotPath(metrics_dir), (*) => KLR_StudioSnapshotRetire(metrics_dir))
 		Forget(KLR_CachePath(metrics_dir), (*) => KeepImage || KLR_CacheRetire(metrics_dir))
 		KLPF_MANIFEST_CACHE := unset
+		Forget(Keystats.state_json_path, KL_ForgetTypedState)
 		Forget(KLPF_RebuildProgressPath(metrics_dir))
 		for which in ["typing", "apps"] {
 				Path := KLPF_PrefetchPath(which, metrics_dir)

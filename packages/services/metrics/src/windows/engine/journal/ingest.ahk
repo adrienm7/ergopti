@@ -51,8 +51,27 @@ KL_LoadState() {
 	return false
 }
 
-; Holds nothing typed: the words are read again from the rows, and a file an older
-; version wrote loses the last characters it kept in clear at the first save.
+; Removes from a state file the last characters typed in each application, which an older
+; version kept there in clear, and what an unfinished write of it left.
+; @param Path {String} A state.json of this computer.
+; @returns {Boolean} True when none is left.
+KL_ForgetTypedState(Path) {
+	Gone := _KLPF_DropLeftWrites(Path)
+	if !FSExists(Path)
+		return Gone
+	State := KL_JsonDecode(FileRead(Path, "UTF-8"))
+	if !(State is Map) || !State.Has("ngram_ctx")
+		return Gone
+	; An open journal knows newer positions than its file.
+	if Keystats.initialized && Path = Keystats.state_json_path
+		return KL_SaveState() && Gone
+	State.Delete("ngram_ctx")
+	KL_WriteAtomic(Path, KL_JsonEncode(State))
+	LoggerInfo("Keystats", "The characters an older version kept in the journal state are removed.")
+	return Gone
+}
+
+; Holds nothing typed: the words are read again from the rows.
 KL_SaveState() {
     s := Map(
         "next_event_id",    Keystats.next_event_id,

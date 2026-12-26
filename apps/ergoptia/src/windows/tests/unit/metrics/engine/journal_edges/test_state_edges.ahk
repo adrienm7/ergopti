@@ -54,6 +54,37 @@ _KSE_RoundTrip(Home) {
 }
 Test("Journal state: what is saved comes back whole (journal-state-edges)", JournalHome_Run.Bind(_KSE_RoundTrip))
 
+; A former version kept typed characters there; nothing may leave them on the disk.
+global _KSE_OLD := '{"next_event_id":7,"today_log_offset":5,"later_field":[1,"x"],"ngram_ctx":{"contexts":{"editor.exe":{"prev_word":"secret"}}}}'
+_KSE_Forgets(Home) {
+	Path := Keystats.state_json_path, Left := Path . ".4294967295-3.tmp"
+	AssertTrue(KL_ForgetTypedState(Path), "no file holds nothing")
+	; The journal is closed: every other field stays as it is
+	Keystats.initialized := false, _KSE_Write(_KSE_OLD), FileAppend(_KSE_OLD, Left)
+	AssertTrue(KL_ForgetTypedState(Path))
+	AssertEqual('{"later_field":[1,"x"],"next_event_id":7,"today_log_offset":5}', FileRead(Path, "UTF-8"))
+	AssertEqual(0, FSExists(Left), "nor in an unfinished copy of it")
+	AssertEqual(1, JournalHome_Logged(Home, "The characters an older version kept in the journal state are removed."))
+	Before := FileGetTime(Path), FileSetTime("20250101", Path)
+	AssertTrue(KL_ForgetTypedState(Path))
+	AssertEqual("20250101000000", FileGetTime(Path), "a clean file is not written again")
+	for Text in ["not json", "[1]"] {
+		_KSE_Write(Text)
+		AssertTrue(KL_ForgetTypedState(Path))
+		AssertEqual(Text, FileRead(Path, "UTF-8"))
+	}
+	; It is open: the positions reached since are kept
+	Keystats.initialized := true, _KSE_Write(_KSE_OLD), Keystats.today_log_offset := 90
+	AssertTrue(KL_ForgetTypedState(Path))
+	State := KL_JsonDecode(FileRead(Path, "UTF-8"))
+	AssertEqual("0 90", State.Has("ngram_ctx") . " " . State["today_log_offset"])
+	; The deletion of the history
+	_KSE_Write(_KSE_OLD)
+	KLPF_ForgetPurged(Home.Root)
+	AssertFalse(InStr(FileRead(Path, "UTF-8"), "secret"), "the deletion of the history removes them")
+}
+Test("Journal state: the characters an older version kept there are removed (journal-state-typed)", JournalHome_Run.Bind(_KSE_Forgets))
+
 _KSE_Unusable(Home) {
 	for Text in ["", "[1]", "3", "not json", "{}", '{"next_event_id":0}', '{"next_event_id":-1}', '{"next_event_id":"7"}',
 		'{"next_event_id":1.5}', '{"next_event_id":7,"data_sql_receipt":0}', '{"next_event_id":7,"data_sql_receipt":{"volume":1}}',

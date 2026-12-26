@@ -1668,7 +1668,8 @@ if MetricsShortcuts.enabled {
 		; HookDispatcher is already started unconditionally above.
 		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
 			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
-}
+} else
+		KL_CleanWhileOff(KL_MetricsDirFor(_ConfigDir))
 
 BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
 BootProfile_Mark("Metrics/keystats started")
