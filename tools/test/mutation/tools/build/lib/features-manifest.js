@@ -76,7 +76,9 @@ export function loadBuilder({
 			path: path.posix,
 			url,
 			'../lib/paths.cjs': { shared: (...parts) => ['/shared', ...parts].join('/') },
-			'../lib/configuration-scopes.cjs': { normalizeScopes: (scopes) => ({ normalized: scopes }) },
+			'../lib/features/configuration-scopes.cjs': {
+				normalizeScopes: (scopes) => ({ normalized: scopes })
+			},
 			'../lib/_generated/config_keys.cjs': {
 				KEY: {
 					LAYOUT_ERGOPTI_VARIANT: 'layout.ergopti_variant',
@@ -84,8 +86,8 @@ export function loadBuilder({
 				}
 			},
 			'../lib/lua-literal.cjs': luaText,
-			'../lib/config-template-projection.cjs': { ...ConfigTemplate, ...template },
-			'../lib/feature-family-rule.cjs': { ...familyRule, familyRuleViolations: violations }
+			'../lib/features/config-template-projection.cjs': { ...ConfigTemplate, ...template },
+			'../lib/features/feature-family-rule.cjs': { ...familyRule, familyRuleViolations: violations }
 		},
 		globals: { console, process: { argv } }
 	});

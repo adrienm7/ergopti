@@ -288,7 +288,7 @@ function rewriteRelative(text, oldFile, newFile, places, exists, late) {
 		return `\0${held.length - 1}\0`;
 	});
 	// A name built after the dots ('../{}/') is no path this can follow.
-	const relative = /(?<![\w.*])\.\.?\/(?:[\w@.-]+\/)*[\w@.-]*(?![\w@.{$<%*-])/g;
+	const relative = /(?<![\w.*\\])\.\.?\/(?:[\w@.-]+\/)*[\w@.-]*(?![\w@.{$<%*-])/g;
 	out = out.replace(relative, (match) => {
 		const [chain, tail] = /^[./]+$/.test(match) ? [match, ''] : splitTail(match);
 		const to = point(chain);

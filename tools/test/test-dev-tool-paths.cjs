@@ -69,7 +69,7 @@ const PUBLIC_JOIN_RE = new RegExp(
 	String.raw`['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)`
 );
 const IDENTIFIERS_IMPORT_RE =
-	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/identifiers\.cjs'\);/;
+	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/product\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(
 	fs.readFileSync(
 		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),

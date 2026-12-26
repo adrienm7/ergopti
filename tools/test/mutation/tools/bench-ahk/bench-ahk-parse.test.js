@@ -95,7 +95,7 @@ function harness(t, { args = [], answer, ahkMissing = false, env, entry, duratio
 				return { windows, close: () => seen.closed++ };
 			}
 		},
-		'../../lib/ahk-include-merge.cjs': {
+		'../../lib/drivers/ahk-include-merge.cjs': {
 			mergeIncludes: (file, options) => {
 				seen.merges.push([file, options]);
 				return { text: 'é'.repeat(options.strip ? 512 : 1280), files: options.strip ? 2 : 9 };

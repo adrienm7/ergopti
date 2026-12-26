@@ -455,7 +455,7 @@ function checkChoiceProjection() {
 				'grey header without reason',
 				'platforms = ["hs"]\nunavailable = "grey"',
 				'menu.metrics.privacy_header',
-				/greyed row needs/
+				/grayed row needs/
 			],
 			['empty reason', 'reason_key = ""', 'menu.metrics.privacy_header', /section header needs/],
 			['numeric reason', 'reason_key = 7', 'menu.metrics.privacy_header', /section header needs/],
@@ -568,12 +568,12 @@ function checkChoiceProjection() {
 			[
 				'empty caption getter',
 				original.replace('caption_getter = "tap_hold_key_tap_caption"', 'caption_getter = ""'),
-				/caption_getter needs a labelled command, check or group/
+				/caption_getter needs a labeled command, check or group/
 			],
 			[
 				'numeric caption getter',
 				original.replace('caption_getter = "tap_hold_key_tap_caption"', 'caption_getter = 42'),
-				/caption_getter needs a labelled command, check or group/
+				/caption_getter needs a labeled command, check or group/
 			],
 			[
 				'empty checkbox caption getter',
@@ -581,7 +581,7 @@ function checkChoiceProjection() {
 					'caption_getter = "tap_hold_key_global_delay_caption"',
 					'caption_getter = ""'
 				),
-				/caption_getter needs a labelled command, check or group/
+				/caption_getter needs a labeled command, check or group/
 			],
 			[
 				'numeric checkbox caption getter',
@@ -589,7 +589,7 @@ function checkChoiceProjection() {
 					'caption_getter = "tap_hold_key_global_delay_caption"',
 					'caption_getter = 42'
 				),
-				/caption_getter needs a labelled command, check or group/
+				/caption_getter needs a labeled command, check or group/
 			],
 			[
 				'unsupported caption row',
@@ -597,7 +597,7 @@ function checkChoiceProjection() {
 					'[[menu.tap_hold_key_head]]\ntype = "command"',
 					'[[menu.tap_hold_key_head]]\ntype = "list"'
 				),
-				/caption_getter needs a labelled command, check or group/
+				/caption_getter needs a labeled command, check or group/
 			]
 		]) {
 			assert.notEqual(source, original, name + ': mutation targets a real declaration');

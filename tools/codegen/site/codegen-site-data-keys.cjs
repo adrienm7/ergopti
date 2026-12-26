@@ -52,7 +52,7 @@ const { ANALYZER_ENGINE, loadAnalyzer } = require('../../lib/site/site-analyzer-
 const ROOT = repoPaths.REPO_ROOT;
 
 /** This generator, as its output and its messages name it. */
-const SCRIPT = repoPaths.rel('tools.codegen', path.basename(__filename));
+const SCRIPT = repoPaths.rel('tools.codegen', 'site', path.basename(__filename));
 
 /** The folder of the site's generated data. */
 const GENERATED = 'content/data/_generated';

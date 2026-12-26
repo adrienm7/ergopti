@@ -110,10 +110,10 @@ test('the AHK palette is a BOM-prefixed function returning the same rows in orde
 test('a malformed theme reaches no driver', (t) => {
 	const swap = (from, to) => ({ theme: THEME.replace(from, to) });
 	const cases = [
-		[{ theme: '[download_accent]\nmodel = "#000000"\n' }, /must list at least one colour/],
+		[{ theme: '[download_accent]\nmodel = "#000000"\n' }, /must list at least one color/],
 		[
 			{ theme: 'hotstring_palette = []\n[download_accent]\nm = "#000000"\n' },
-			/must list at least one colour/
+			/must list at least one color/
 		],
 		[swap('hex = "#AA0000"\n', ''), /"red" needs exactly one of hex and hex_from/],
 		[swap('hex = "#AA0000"', 'hex = "#AA0000"\nhex_from = "personal"'), /"red" needs exactly one/],

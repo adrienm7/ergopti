@@ -5,8 +5,8 @@
  * MODULE: Folder Splitter Test
  * DESCRIPTION:
  * The split-folder command and its two libraries must place every file the map names, let a
- * late file of a branch follow through a `*` row, refuse a lost or doubled
- * place, rewrite each spelling of a moved file and nothing that only looks like
+ * late file of a branch follow through a `*` row, list a lost file, refuse
+ * a doubled place, rewrite each spelling of a moved file and nothing that only looks like
  * one, keep the depth hops of a moved file true, and change nothing when it
  * runs a second time.
  * ==============================================================================
@@ -54,7 +54,7 @@ assert.deepEqual(moves, [
 	{ from: 'kit/box/a.cjs', to: 'kit/box/one/a.cjs' },
 	{ from: 'kit/box/x-list.json', to: 'kit/box/lists/x-list.json' }
 ]);
-assert.throws(() => planSplit(rows, tracked.slice(1)), /neither it nor/);
+assert.deepEqual(planSplit(rows, tracked.slice(1)).gone, ['kit/box/a.cjs'], 'removed since');
 assert.throws(() => planSplit(rows, [...tracked, 'kit/box/one/a.cjs']), /both exist/);
 assert.throws(
 	() => planSplit(parseMap('kit/box/a.cjs\tz\nkit/box/b.cjs\tz\n'), tracked),

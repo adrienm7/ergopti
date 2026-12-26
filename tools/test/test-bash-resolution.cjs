@@ -230,7 +230,7 @@ function code(file) {
 
 const BASH_EXE = /bash\.exe/;
 const PY_WHICH_BASH = /\bwhich\s*\(\s*(['"])bash\1/;
-const JS_CONSUMER = /require\(\s*['"][./]*(?:lib|tools\/lib)\/git-bash\.cjs['"]\s*\)/;
+const JS_CONSUMER = /require\(\s*['"][./]*(?:lib|tools\/lib)\/host\/git-bash\.cjs['"]\s*\)/;
 const PY_CONSUMER = /\bbash_executable\s*\(\s*\)/;
 
 let jsConsumers = 0;
@@ -241,12 +241,14 @@ for (const file of scanned) {
 	const text = code(file);
 	if (file.endsWith('.py')) {
 		if (PY_WHICH_BASH.test(text))
-			errors.push(`${file}: asks PATH for bash; use tools.lib.git_bash.bash_executable()`);
+			errors.push(`${file}: asks PATH for bash; use tools.lib.host.git_bash.bash_executable()`);
 		if (spawnsBareShell(text, PY_SPAWN_ARGUMENT))
-			errors.push(`${file}: spawns a bare "bash"/"sh"; use tools.lib.git_bash.bash_executable()`);
+			errors.push(
+				`${file}: spawns a bare "bash"/"sh"; use tools.lib.host.git_bash.bash_executable()`
+			);
 		if (BASH_EXE.test(text))
 			errors.push(
-				`${file}: names a bash executable itself; use tools.lib.git_bash.bash_executable()`
+				`${file}: names a bash executable itself; use tools.lib.host.git_bash.bash_executable()`
 			);
 		if (PY_CONSUMER.test(text)) pyConsumers++;
 		continue;

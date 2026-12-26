@@ -26,7 +26,10 @@ function checkWorkflow(text) {
 		assert.equal(pipeline.stepField(body, 'continue-on-error'), null);
 		assert.equal(pipeline.stepField(body, 'if'), null);
 		assert.equal(script.split('New-AhkTapFollower -Path $resultsFile').length, 2);
-		assert.match(script, /\. "\$\{\{ github\.workspace \}\}\\tools\\ci\\ahk-tap-follower\.ps1"/);
+		assert.match(
+			script,
+			/\. "\$\{\{ github\.workspace \}\}\\tools\\ci\\windows\\ahk-tap-follower\.ps1"/
+		);
 		assert.match(script, /\$null = \$proc\.Handle/);
 		const loop = pipeline.scriptBlock(lines, 'while (-not $proc.HasExited) {').join('\n');
 		assert.match(loop, /if \(\$null -eq \$tapFailure\)/);

@@ -851,7 +851,7 @@ function siteGuardRoot(file) {
 /**
  * Whether a quoted string a site source holds reads a file: the file itself, a
  * folder above it below its guard root, or a glob over it (a template
- * placeholder counts as a wildcard, a leading slash or ./ as the repository root).
+ * placeholder counts as a wildcard, a leading slash or ../ as the repository root).
  * @param {string} read The quoted string, without its quotes.
  * @param {string} file Repo-relative path.
  * @returns {boolean}

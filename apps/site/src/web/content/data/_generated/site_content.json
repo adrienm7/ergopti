@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"generator": "tools/codegen/codegen-site-content.cjs",
+	"generator": "tools/codegen/site/codegen-site-content.cjs",
 	"locale": "en",
 	"products": {
 		"layout": {

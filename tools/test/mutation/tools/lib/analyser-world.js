@@ -220,7 +220,7 @@ function analyserWorld(options = {}) {
 					rel: (...parts) => parts.join('/'),
 					abs: (...parts) => `/abs/${parts.join('/')}`
 				},
-				'../../lib/text-escape.cjs': textEscape,
+				'../../lib/text/text-escape.cjs': textEscape,
 				...options.requires
 			}
 		});

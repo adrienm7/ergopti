@@ -13,7 +13,7 @@
  * FEATURES & RATIONALE:
  * 1. One source per value: the copyright holder, the first year and the license
  *    come from LICENSE, the website from CNAME, the repository from
- *    _shared/updater/data/defaults.json, the product name through lib/identifiers.cjs
+ *    _shared/updater/data/defaults.json, the product name through ./identifiers.cjs
  *    and the rest from _shared/core/text/data/app_metadata.json, so no build
  *    retypes a notice that would then drift from the license it states.
  * 2. The copyright's end year is the year of the commit being built (Paris

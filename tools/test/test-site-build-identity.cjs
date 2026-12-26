@@ -568,10 +568,10 @@ async function main() {
 								throw new Error('unexpected Git actor');
 							}
 						};
-					if (name === '../dev/site/site-context.cjs')
+					if (name.endsWith('/dev/site/site-context.cjs'))
 						return require('../dev/site/site-context.cjs');
-					if (name === '../lib/repo-paths.cjs') return require('../lib/repo-paths.cjs');
-					if (name === '../lib/product/products.cjs') return require('../lib/product/products.cjs');
+					if (name.endsWith('/lib/repo-paths.cjs')) return require('../lib/repo-paths.cjs');
+					if (name.endsWith('/product/products.cjs')) return require('../lib/product/products.cjs');
 					if (PAGE_LISTS.includes(name)) return require(name);
 					assert.ok(['node:path', 'node:crypto', 'node:assert/strict'].includes(name));
 					return require(name);

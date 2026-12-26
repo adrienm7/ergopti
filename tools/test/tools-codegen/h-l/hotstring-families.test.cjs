@@ -196,7 +196,7 @@ test('a shipped category without a family or a doubled group stops the build', a
 		[
 			'pack category',
 			(f) => (f.index = f.index.replace('["magickey"]', '["magickey", "nothing"]')),
-			/french_nothing specialises no family\./
+			/french_nothing specializes no family\./
 		],
 		[
 			'alias spelled twice',

@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"generator": "tools/codegen/codegen-site-data-keys.cjs",
+	"generator": "tools/codegen/site/codegen-site-data-keys.cjs",
 	"keys": {
 		"alphabet.en_wikipedia_1m.distance": {
 			"value": 14.5,

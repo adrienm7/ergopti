@@ -125,7 +125,7 @@ validating([toggle, reader])();
 assert.throws(validating([toggle, toggle]), /one enable row/);
 assert.throws(validating([reader]), /gated menu/);
 assert.throws(validating([toggle, { ...reader, type: 'check' }]), /gated menu/);
-assert.throws(validating([toggle, { ...reader, disabled_when: ['x'] }]), /grey on state/);
+assert.throws(validating([toggle, { ...reader, disabled_when: ['x'] }]), /gray on state/);
 assert.throws(validating([{ ...toggle, submenu_off_value: 'off' }]), /toggle, or a choice/);
 assert.throws(
 	validating([

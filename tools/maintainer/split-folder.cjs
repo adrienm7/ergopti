@@ -170,12 +170,16 @@ function main() {
 	const { rows, unplaced } = opts.map
 		? { rows: parseMap(fs.readFileSync(opts.map, 'utf8')), unplaced: [] }
 		: readRange(opts.range, tracked);
-	const { places, moves } = planSplit(rows, tracked);
+	const { places, moves, gone } = planSplit(rows, tracked);
 	const mapRel = opts.map && posix.relative(ROOT, path.resolve(opts.map).replaceAll('\\', '/'));
 
 	const { rewrites, mentions } = followReferences(tracked, moves, places, mapRel);
 	console.log(opts.apply ? 'Splitting:' : 'Dry run (add --apply to act):');
-	console.log(`  ${moves.length} files to move, ${places.size - moves.length} already in place`);
+	console.log(
+		`  ${moves.length} files to move, ${places.size - moves.length - gone.length} already in place`
+	);
+	console.log(`Rows whose file is at neither place: ${gone.length}`);
+	for (const file of gone) console.log(`  ${file}`);
 	console.log(`  ${rewrites.length} files with references to rewrite`);
 	console.log(`Added files with no single place to go: ${unplaced.length}`);
 	for (const { file, folders } of unplaced) console.log(`  ${file}: ${folders.join(', ')}`);

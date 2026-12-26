@@ -96,7 +96,7 @@ function rowErrors(where, row) {
 			);
 		if (!Array.isArray(row.disabled_when) || row.disabled_when.length === 0)
 			errors.push(`${where}: disabled_reason_key needs the disabled_when that greys the row.`);
-		if (typeof row.i18n !== 'string') errors.push(`${where}: a greyed row needs an i18n label.`);
+		if (typeof row.i18n !== 'string') errors.push(`${where}: a grayed row needs an i18n label.`);
 	}
 	if (row.unavailable === undefined) return errors;
 	if (row.unavailable !== 'hide' && row.unavailable !== 'grey')
@@ -108,8 +108,8 @@ function rowErrors(where, row) {
 		errors.push(`${where}: a hidden row carries no reason_key.`);
 	if (row.unavailable === 'grey') {
 		if (typeof row.reason_key !== 'string')
-			errors.push(`${where}: a greyed row needs a reason_key.`);
-		if (typeof row.i18n !== 'string') errors.push(`${where}: a greyed row needs an i18n label.`);
+			errors.push(`${where}: a grayed row needs a reason_key.`);
+		if (typeof row.i18n !== 'string') errors.push(`${where}: a grayed row needs an i18n label.`);
 	}
 	return errors;
 }
@@ -278,7 +278,7 @@ function scanManifest(source, tables, sink) {
 	assert.ok(missing.every((error) => /has no text for r\.absent/.test(error)));
 	const unreasoned = [];
 	assert.equal(scanManifest({ fixture: [greyedRow(undefined)] }, tables, unreasoned).greyed, 0);
-	assert.ok(unreasoned.some((error) => /greyed row needs a reason_key/.test(error)));
+	assert.ok(unreasoned.some((error) => /grayed row needs a reason_key/.test(error)));
 }
 
 const { declared, greyed, disabledWithReason } = scanManifest(manifest, locales, errors);
@@ -743,11 +743,11 @@ console.log(
 		[{ unavailable: 'hide', platforms: PLATFORMS }, /unavailable needs platforms/],
 		[{ unavailable: 'hide', platforms: 'linux' }, /unavailable needs platforms/],
 		[{ unavailable: 'hide', type: 'invented' }, /known menu row type/],
-		[{ unavailable: 'hide', id: '' }, /labelled command identity/],
-		[{ unavailable: 'hide', i18n: '' }, /labelled command identity/],
-		[{ unavailable: 'grey' }, /greyed row needs its reason_key/],
-		[{ unavailable: 'grey', reason_key: '' }, /greyed row needs its reason_key/],
-		[{ unavailable: 'grey', reason_key: 'r', i18n: '' }, /greyed row needs an i18n label/],
+		[{ unavailable: 'hide', id: '' }, /labeled command identity/],
+		[{ unavailable: 'hide', i18n: '' }, /labeled command identity/],
+		[{ unavailable: 'grey' }, /grayed row needs its reason_key/],
+		[{ unavailable: 'grey', reason_key: '' }, /grayed row needs its reason_key/],
+		[{ unavailable: 'grey', reason_key: 'r', i18n: '' }, /grayed row needs an i18n label/],
 		[{ disabled_reason_key: 'r', disabled_when: [] }, /needs the disabled_when/],
 		[
 			{ disabled_reason_key: 'r', disabled_when: ['ready'], type: 'label' },

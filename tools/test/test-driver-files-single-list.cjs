@@ -5,7 +5,7 @@
  * MODULE: Driver Files Are Listed In One Place — Gate
  * DESCRIPTION:
  * Refuses a check that reads the unit tests of a driver after listing them with
- * its own code. lib/driver-files.cjs lists them, so a test kept elsewhere than the
+ * its own code. driver-files.cjs lists them, so a test kept elsewhere than the
  * driver's tests folder stays read by every check.
  *
  * FEATURES & RATIONALE:

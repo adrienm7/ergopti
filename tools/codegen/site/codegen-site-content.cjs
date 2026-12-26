@@ -63,7 +63,7 @@ const { manifest: stages, stageOf } = require('../../lib/platform-stages.cjs');
 const ROOT = repoPaths.REPO_ROOT;
 
 /** This generator, as its output and its messages name it. */
-const SCRIPT = repoPaths.rel('tools.codegen', path.basename(__filename));
+const SCRIPT = repoPaths.rel('tools.codegen', 'site', path.basename(__filename));
 
 /** The model this generator writes. */
 const OUTPUT = repoPaths.rel('site', 'content/data/_generated/site_content.json');
