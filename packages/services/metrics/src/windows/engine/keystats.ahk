@@ -1117,8 +1117,12 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_ResolvePaths(metrics_dir, Keystats.device_id)
     KL_MkdirP(Keystats.by_device_dir)
     KL_MkdirP(KL_ResolveTmpdir() . "ergopti_metrics\" . Keystats.device_id)
-    KLPF_ReapLeftCopies(metrics_dir)
-    KL_Transfer_ReapImports(metrics_dir)
+    ; What cannot be looked for never keeps the journal closed.
+    try {
+        KL_Transfer_ReapImports(metrics_dir)
+        KLPF_ReapLeftCopies(metrics_dir)
+    } catch as Err
+        LoggerError("Keystats", "The files a stopped driver left could not all be looked for ({1}).", Err.Message)
     KL_EnsureGitignore()
     KL_WriteDeviceJson(obj)
     ; The metrics vault's file sits at the folder's root, shared by every

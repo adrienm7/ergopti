@@ -326,10 +326,12 @@ KLPF_InitializeCleanup() {
 ; finish it: the next write of the same copy may never come.
 ; @param metrics_dir {String} Absolute metrics store directory.
 KLPF_ReapLeftCopies(metrics_dir) {
-	for Path in [KLR_StudioSnapshotPath(metrics_dir), KLR_CachePath(metrics_dir), KLPF_RebuildProgressPath(metrics_dir),
+	for Path in [KLR_CachePath(metrics_dir), KLPF_RebuildProgressPath(metrics_dir),
 			KLPF_PrefetchPath("typing", metrics_dir), KLPF_PrefetchPath("apps", metrics_dir),
 			KLPF_PartialSnapshotPath("typing", metrics_dir), KLPF_PartialSnapshotPath("apps", metrics_dir)]
 		_KLPF_DropLeftWrites(Path)
+	; Last: its name is in a file that a damaged installation may lack.
+	_KLPF_DropLeftWrites(KLR_StudioSnapshotPath(metrics_dir))
 }
 
 ; @returns {Boolean} False while another process may still be writing one, or one is held.

@@ -79,7 +79,9 @@ Case_NewComputer() {
 
 Case_Deferred() {
 	Same(false, (Keystats.initialized := false) || KL_IngestStart(), "metrics are off")
-	Same(true, KL_Init(Closed_(), true))
+	Child.answers["left-copies"] := "a file is missing"
+	Same(true, KL_Init(Closed_(), true), "it opens whatever could not be cleaned")
+	Same("error Keystats The files a stopped driver left could not all be looked for (a file is missing).", Child.logs[1])
 	Same("111 1", HasTimers() . " " . Keystats._ingest_deferred)
 	Same("categories-ready, span KL.IngestTick", Calls())
 	Critical(23)

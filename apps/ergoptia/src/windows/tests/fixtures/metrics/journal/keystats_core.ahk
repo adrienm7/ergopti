@@ -129,6 +129,8 @@ KLPF_InitializeCleanup() => Called("leftovers")
 global LeftCopiesOf := ""
 KLPF_ReapLeftCopies(Folder) {
 	global LeftCopiesOf := Folder
+	if Child.answers.Has("left-copies")
+		throw Error(Child.answers["left-copies"])
 }
 KLPF_DeletePrivateStage(Path, DeleteFn) => DeleteFn.Call(Path)
 
