@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height] and `touches` x, y for each letter, in the same unit. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height] and `touches` x, y for each letter, in the same unit; count is how many suggestions are asked for when it is not the bar's. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -127,6 +127,92 @@
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",
+			"before": "cœ",
+			"answer": ["cœur"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "œ",
+			"answer": ["œil", "œuvre", "œufs"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "mœ",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "coe",
+			"answer": ["cœur", "corps", "ciel"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis ",
+			"count": 8,
+			"answer": ["pas", "en", "un", "désolé", "très", "allé", "sûr", "de"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bon",
+			"count": 6,
+			"answer": ["non", "bonne", "bonjour", "bonnes", "vont", "bons"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "mdr",
+			"answer": ["merci"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu fais quoi ce ",
+			"answer": ["truc", "que", "soir"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu viens ",
+			"answer": ["de", "avec", "d’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je t’",
+			"answer": ["ai", "aime", "en"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "on se voit ",
+			"answer": ["dans", "demain", "sur"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ok pour ",
+			"answer": ["le", "la", "les"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
 			"before": "",
 			"answer": ["Je", "Il", "J’"]
 		},
@@ -205,7 +291,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "evene",
-			"answer": ["événements", "événement"]
+			"answer": ["événement", "événements"]
 		},
 		{
 			"languages": ["fr"],
@@ -226,7 +312,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "tr",
-			"answer": ["très", "trop", "travail"]
+			"answer": ["trop", "très", "truc"]
 		},
 		{
 			"languages": ["fr"],
@@ -247,7 +333,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "qu",
-			"answer": ["que", "quand", "qu’"]
+			"answer": ["que", "qu’", "quand"]
 		},
 		{
 			"languages": ["fr"],
@@ -342,6 +428,62 @@
 		}
 	],
 	"correct": [
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "mdr",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tkt",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "slt",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "c’est bon pr",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "j’arrive dsl",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "lol",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "omg",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "see you tmrw",
+			"answer": []
+		},
 		{
 			"languages": ["fr"],
 			"keyboard": "azerty",
@@ -853,7 +995,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "je mange ",
-						"answer": ["tofu", "des", "un"]
+						"answer": ["tofu", "des", "du"]
 					}
 				},
 				{
@@ -884,7 +1026,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange ",
-						"answer": ["tofou", "le", "ta"]
+						"answer": ["tofou", "ta", "tes"]
 					}
 				},
 				{
@@ -896,7 +1038,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange tof",
-						"answer": ["ton"]
+						"answer": []
 					}
 				},
 				{
@@ -905,7 +1047,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange ",
-						"answer": ["le", "ta", "ce"]
+						"answer": ["ta", "tes", "le"]
 					}
 				},
 				{
@@ -1001,7 +1143,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "",
-			"answer": ["ljice"]
+			"answer": ["jlicet"]
 		},
 		{
 			"languages": ["fr"],

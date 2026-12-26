@@ -29,7 +29,7 @@ cost_neighbour = 4
 cost_doubled = 4
 cost_swapped = 5
 cost_missing = 9
-cost_other = 34
+cost_other = 40
 # A word stopped before its end (« bonj »): the longer word it starts competes
 # at this cost, and wins by leaving it alone.
 cost_unfinished = 15
@@ -66,6 +66,18 @@ min_count_unlisted = 20
 # Written with a capital this often inside a sentence, a word is shown with it.
 capital_share = 0.7
 
+# The part a table of real messages (context_sources.json) takes in how frequent
+# a word is alone. The table has the most frequent words only, which make about
+# this share (coverage) of all the words typed.
+message_share = 0.5
+message_coverage = 0.8
+
+[chatty]
+# A sentence of an input marked chatty counts this many times when it reads like
+# a message: no more words than this, with one of the language's chatty words.
+max_words = 12
+weight = 1.5
+
 [pairs]
 max_words = 40
 # What the context must bring over the score without it.
@@ -89,9 +101,11 @@ key_word_min_length = 4
 [languages.fr]
 # How often a context, and a word after it, must have been seen to be kept.
 # Occurrences count with the weight of their text (context_sources.json).
-pairs = { min_context = 5, min_count = 6 }
-triples = { min_context = 40, min_count = 8 }
-vocabulary = { min_count_unlisted = 60 }
+pairs = { min_context = 5, min_count = 7 }
+triples = { min_context = 40, min_count = 9 }
+vocabulary = { max_words = 25000, min_count_unlisted = 60 }
+# The first and the second person, greetings and answers.
+chatty = ["je", "j’", "tu", "t’", "moi", "toi", "on", "vous", "mon", "ma", "mes", "ton", "ta", "tes", "oui", "non", "merci", "salut", "bonjour"]
 ligature = true
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
@@ -101,6 +115,7 @@ stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni",
 [languages.en]
 pairs = { min_context = 5, min_count = 3 }
 triples = { min_context = 20, min_count = 4 }
+chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]
 ligature = false
 elisions = []
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]

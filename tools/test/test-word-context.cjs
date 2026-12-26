@@ -22,10 +22,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { execFile, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { promisify } = require('node:util');
 
 const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -56,6 +57,17 @@ function run(command, args, input) {
 }
 
 /**
+ * Starts a program and answers its output once it ends, failing with it otherwise.
+ * @param {string} command Program.
+ * @param {string[]} args Arguments.
+ * @returns {Promise<string>} Standard output.
+ */
+const start = (command, args) =>
+	promisify(execFile)(command, args, { encoding: 'utf8', maxBuffer: 1 << 26 }).then(
+		({ stdout }) => stdout
+	);
+
+/**
  * The shared cases as the lines of ReplayContextCases, each with where its answer goes.
  * @returns {{line: string, expected?: string, where: string}[]} The lines.
  */
@@ -72,7 +84,8 @@ function replayLines() {
 			c.keyboard,
 			c.strength,
 			c.before,
-			c.touches?.join(',') ?? ''
+			c.touches?.join(',') ?? '',
+			c.count ?? ''
 		].join('\t');
 	for (const c of vectors.context) {
 		lines.push({
@@ -155,7 +168,10 @@ async function checkData() {
 			`${source.language}: license in the file`
 		);
 		assert.ok(
-			source.attribution && source.inputs.every((input) => input.licence_url),
+			source.attribution &&
+				[...source.inputs, ...(source.spoken ? [source.spoken.input] : [])].every(
+					(input) => input.licence_url
+				),
 			`${source.language}: attribution`
 		);
 		const words = text.slice(text.indexOf('@words'), text.indexOf('@pairs')).split(/[\s:]+/);
@@ -211,30 +227,33 @@ async function main() {
 		});
 		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
 
-		for (const source of sources) {
-			const measured = figures(
-				run('java', [
+		const texts = sources.flatMap((source) => [
+			{ source, held: source.held_out, floor: source.language },
+			...(source.spoken
+				? [{ source, held: source.spoken, floor: `${source.language}_spoken` }]
+				: [])
+		]);
+		const measures = await Promise.all(
+			texts.map(({ source, held }) =>
+				start('java', [
 					...jvm,
 					'ergopti.dictionary.Measure',
 					CATALOG,
 					source.language,
 					path.basename(path.dirname(source.context.path)),
-					expand(source.held_out.path)
+					expand(held.path)
 				])
-			);
-			for (const [name, floor] of Object.entries(floors[source.language].at_least)) {
-				assert.ok(
-					measured[name] >= floor,
-					`${source.language}: ${name} ${measured[name]} < ${floor}`
-				);
+			)
+		);
+		texts.forEach(({ floor: name }, i) => {
+			const measured = figures(measures[i]);
+			for (const [figure, floor] of Object.entries(floors[name].at_least)) {
+				assert.ok(measured[figure] >= floor, `${name}: ${figure} ${measured[figure]} < ${floor}`);
 			}
-			for (const [name, limit] of Object.entries(floors[source.language].at_most)) {
-				assert.ok(
-					measured[name] <= limit,
-					`${source.language}: ${name} ${measured[name]} > ${limit}`
-				);
+			for (const [figure, limit] of Object.entries(floors[name].at_most)) {
+				assert.ok(measured[figure] <= limit, `${name}: ${figure} ${measured[figure]} > ${limit}`);
 			}
-		}
+		});
 		console.log(`word context: data, ${lines.length} replayed lines and quality are as recorded.`);
 	} finally {
 		fs.rmSync(classes, { recursive: true, force: true });

@@ -37,7 +37,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { parse } = require('smol-toml');
 
-const { normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
+const { fold, normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const LANGUAGES_DIR = repoPaths.abs('dictionary.package', 'catalog/languages');
@@ -100,6 +100,38 @@ function hash(text) {
 	value ^= value >>> 13;
 	value = Math.imul(value, 0x5bd1e995);
 	return (value ^ (value >>> 15)) >>> 0;
+}
+
+/**
+ * Whether a sentence reads like a message: short, and between two people.
+ * @param {string[]} tokens The sentence.
+ * @param {{max_words: number}} rule The [chatty] table.
+ * @param {Set<string>} markers The language's words of the first and second person, of greeting and of answer.
+ * @returns {boolean} Whether it does.
+ */
+function isChatty(tokens, rule, markers) {
+	return (
+		tokens.length <= rule.max_words && tokens.some((token) => markers.has(token.toLowerCase()))
+	);
+}
+
+/**
+ * The spoken lines of a transcript, without who speaks, what the transcriber
+ * noted, the hesitations, the words left unfinished, and what a transcriber or
+ * a speaker put twice in a row.
+ * @param {string} text « [speaker001:] words (laugh) » per line.
+ * @returns {string[]} The lines.
+ */
+function spokenLines(text) {
+	return text
+		.replace(/\[[^\]]*\]|\([^)]*\)/g, '')
+		.replace(/(?<!\p{L})(?:euh|hum)(?!\p{L})[ ,.]*/giu, '')
+		.replace(/(?<!\p{L})\p{L}+-(?= )/gu, '')
+		.replace(/ {2,}/g, ' ')
+		.replace(/(?<!\S)(\S+(?: \S+){1,40}?)(?: \1)+(?!\S)/g, '$1')
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean);
 }
 
 /**
@@ -214,9 +246,10 @@ function spelling(word, counts, share) {
  * @param {{words: Set<string>, frequent: Map<string, number>}} dictionary The language's dictionary.
  * @param {Set<string>} refused Words never offered.
  * @param {object} rules The [vocabulary] table.
+ * @param {Map<string, number>} inMessages The share of messages' words each frequent one takes.
  * @returns {{word: string, shown: string, score: number}[]} Most frequent first.
  */
-function chooseVocabulary(counts, dictionary, refused, rules) {
+function chooseVocabulary(counts, dictionary, refused, rules, inMessages) {
 	const chosen = [];
 	const charset = readCharset();
 	for (const [word, count] of counts.words) {
@@ -231,7 +264,11 @@ function chooseVocabulary(counts, dictionary, refused, rules) {
 		const there = dictionary.frequent.has(word)
 			? 10 ** (dictionary.frequent.get(word) / 10) / PER_BILLION
 			: here;
-		chosen.push({ word, shown, count, score: score((here + there) / 2) });
+		const written = (here + there) / 2;
+		const alone = inMessages.has(word)
+			? written + rules.message_share * (inMessages.get(word) - written)
+			: written;
+		chosen.push({ word, shown, count, score: score(alone) });
 	}
 	chosen.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : 1));
 	return chosen
@@ -333,21 +370,29 @@ function buildLanguage(language, source, texts, constants) {
 	const chosen = constants.languages[language];
 	const { elisions, ligature, stock_names: stock } = chosen;
 	const names = new Set(stock);
+	const markers = new Set(chosen.chatty);
 	const refused = new Set([...stock, ...readWords(source.never_suggested)]);
 	const learned = [];
 	const aside = [];
-	for (const [i, { lines, weight }] of texts.entries()) {
+	for (const [i, { lines, weight, chatty }] of texts.entries()) {
 		for (const line of lines) {
 			const tokens = tokenise(line, elisions, ligature);
-			if (!isHeldOut(tokens, constants.held_out, names)) learned.push({ tokens, weight });
+			const twice = isChatty(tokens, constants.chatty, markers) ? constants.chatty.weight : 1;
+			if (!isHeldOut(tokens, constants.held_out, names))
+				learned.push({ tokens, weight: weight * (chatty ? twice : 1) });
 			else if (i === 0) aside.push(ligature ? line.replace(/\p{L}+/gu, withLigature) : line);
 		}
 	}
 	const counts = countWords(learned);
-	const vocabulary = chooseVocabulary(counts, readDictionary(language), refused, {
-		...constants.vocabulary,
-		...chosen.vocabulary
-	});
+	const rules = { ...constants.vocabulary, ...chosen.vocabulary };
+	const dictionary = readDictionary(language);
+	const messages = readMessageShares(
+		source.message_words,
+		rules.message_coverage,
+		chosen,
+		dictionary.frequent.keys()
+	);
+	const vocabulary = chooseVocabulary(counts, dictionary, refused, rules, messages);
 	const alone = new Map(vocabulary.map(({ word, score: value }) => [word, value]));
 	const known = (word) => alone.has(word);
 	const step = constants.ranking.fallback_cost;
@@ -386,6 +431,36 @@ function readWords(template) {
 		.readFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.expand(template)), 'utf8')
 		.split('\n')
 		.filter((line) => line && !line.startsWith('#'));
+}
+
+/**
+ * The share of the words of real messages that each of the most frequent takes.
+ * Messages leave accents out, so a word that only accents tell from another
+ * (« a », « à ») is left to the other sources.
+ * @param {string|undefined} template A count table of the corpus, or nothing.
+ * @param {number} coverage The share of all the words its words make together.
+ * @param {{elisions: string[], ligature: boolean}} rules How the language is cut into words.
+ * @param {Iterable<string>} dictionary The frequent words of the language.
+ * @returns {Map<string, number>} The shares; empty without a table.
+ */
+function readMessageShares(template, coverage, { elisions, ligature }, dictionary) {
+	const shares = new Map();
+	if (!template) return shares;
+	const file = path.join(repoPaths.REPO_ROOT, repoPaths.expand(template));
+	const words = Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')).words);
+	const total = words.reduce((sum, [, count]) => sum + count, 0) / coverage;
+	for (const [word, count] of words) {
+		for (const token of tokenise(word, elisions, ligature).slice(1)) {
+			bump(shares, token.toLowerCase(), count / total);
+		}
+	}
+	const charset = readCharset();
+	const spellings = new Map();
+	for (const word of dictionary) bump(spellings, fold(word, charset), 1);
+	for (const word of shares.keys()) {
+		if (spellings.get(fold(word, charset)) > 1) shares.delete(word);
+	}
+	return shares;
 }
 
 /**
@@ -428,7 +503,9 @@ async function readInput(input, folder) {
 	if (sha256(bytes) !== input.sha256) {
 		throw new Error(`${file}: SHA-256 ${sha256(bytes)}, pinned ${input.sha256}`);
 	}
-	return [...new Set(zlib.gunzipSync(bytes).toString('utf8').split('\n').filter(Boolean))];
+	const text = (file.endsWith('.gz') ? zlib.gunzipSync(bytes) : bytes).toString('utf8');
+	const lines = input.transcript ? spokenLines(text) : text.split('\n').filter(Boolean);
+	return [...new Set(lines)];
 }
 
 /**
@@ -444,7 +521,7 @@ async function main(argv) {
 	const document = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
 	const problems = [];
 	for (const source of document.languages) {
-		const outputs = [source.context, source.held_out];
+		const outputs = [source.context, source.held_out, source.spoken].filter(Boolean);
 		const files = outputs.map(({ path: template }) =>
 			path.join(repoPaths.REPO_ROOT, repoPaths.expand(template))
 		);
@@ -452,10 +529,14 @@ async function main(argv) {
 		if (folder) {
 			const read = [];
 			for (const input of source.inputs) {
-				read.push({ lines: await readInput(input, folder), weight: input.weight });
+				const { weight, chatty } = input;
+				read.push({ lines: await readInput(input, folder), weight, chatty });
 			}
 			const built = buildLanguage(source.language, source, read, constants);
 			texts.push(built.context, built.heldOut);
+			if (source.spoken) {
+				texts.push(`${(await readInput(source.spoken.input, folder)).join('\n')}\n`);
+			}
 		}
 		outputs.forEach((output, i) => {
 			if (!check) {

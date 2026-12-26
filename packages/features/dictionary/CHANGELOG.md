@@ -5,5 +5,7 @@
 ## Unreleased
 
 - Words in context: the next word, completion and correction ranked from the words before them,
-  with learning on the device, for the Android keyboard.
+  with learning on the device, for the Android keyboard. In French they also learn from free
+  conversations and from how often words come up in text messages.
+- Words written on purpose in messages (« mdr », « tkt », « lol ») are known, so never corrected.
 - Moved out of the application: the shared engine, the word lists and each driver's layer.
