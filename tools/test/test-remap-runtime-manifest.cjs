@@ -238,7 +238,7 @@ const publisher = fs.readFileSync(PUBLISHER, 'utf8');
 const prefixSource = /^FILE_PREFIX = _PRODUCTS\["app\.file_stem"\] \+ "([^"]+)"$/m.exec(publisher);
 const prefix = prefixSource && [
 	prefixSource[0],
-	require('../lib/products.cjs').name('app', 'file_stem') + prefixSource[1]
+	require('../lib/product/products.cjs').name('app', 'file_stem') + prefixSource[1]
 ];
 const suffix = /^FILE_SUFFIX = "([^"]+)"$/m.exec(publisher);
 const tagPrefix = /^RELEASE_TAG_PREFIX = "([^"]+)"$/m.exec(publisher);

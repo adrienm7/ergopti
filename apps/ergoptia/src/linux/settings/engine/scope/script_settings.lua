@@ -63,7 +63,7 @@ local function declaration()
 	return entry
 end
 
---- Normalises and validates one canonical log-level token.
+--- Normalizes and validates one canonical log-level token.
 --- @param value any
 --- @return string|nil
 local function canonical(value)

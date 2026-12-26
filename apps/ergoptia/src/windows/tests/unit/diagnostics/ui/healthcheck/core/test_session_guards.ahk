@@ -107,7 +107,7 @@ _HCSG_Perform(Session) {
 	AssertEqual("pending", Snapshot["probes"]["a"]["cleanup"])
 	AssertEqual("ok", Snapshot["probes"]["b"]["state"])
 }
-Test("diagnostics session: the page's cancel and untick act on the live window only (healthcheck-session-actions)",
+Test("diagnostics session: the page's cancel and uncheck act on the live window only (healthcheck-session-actions)",
 	(*) => _HCSG_With(_HCSG_Perform))
 
 _HCSG_Reuse() {

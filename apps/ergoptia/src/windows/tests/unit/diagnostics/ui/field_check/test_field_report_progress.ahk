@@ -131,8 +131,8 @@ _FRW_Cancel() {
 		Box.CancelOk := 0
 		Progress.Lost("because")
 		AssertEqual(1, Box.Cancels)
-		AssertFalse(_FRW_Logged(Lines, "its window is gone"), "a run that could not be cancelled is not told stopped")
-		AssertTrue(_FRW_Logged(Lines, "The field report run could not be cancelled"))
+		AssertFalse(_FRW_Logged(Lines, "its window is gone"), "a run that could not be canceled is not told stopped")
+		AssertTrue(_FRW_Logged(Lines, "The field report run could not be canceled"))
 		Box.CancelOk := 1
 		Progress.Bind(_FRW_Window(Box))
 		Progress.OnReady()

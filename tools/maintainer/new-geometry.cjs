@@ -31,7 +31,7 @@ const KEYVIZ = `${repoPaths.rel('packages')}/layout/keyviz`;
 const DIR = `${KEYVIZ}/src/common/geometries`;
 const INDEX_REL = `${DIR}/index.js`;
 const CATALOGUE_TEST_REL = `${KEYVIZ}/tests/common/unit/geometry.test.js`;
-const TARBALLS_REL = repoPaths.rel('tools.ci', 'package-tarballs.json');
+const TARBALLS_REL = repoPaths.rel('tools.ci', 'publishing/package-tarballs.json');
 const SOURCES = Object.freeze(['staggered.js', 'ergonomic.js']);
 const DECLARATION = /export const ([A-Z0-9_]+) = freezeGeometry\(\{\s*id: '([a-z0-9_]+)'/g;
 

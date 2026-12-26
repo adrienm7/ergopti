@@ -17,7 +17,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const YAML = require('yaml');
 const { abs } = require('../lib/repo-paths.cjs');
-const { COMPLETE_ONLY_JOBS, complete } = require('../ci/ci-stage-status.cjs');
+const { COMPLETE_ONLY_JOBS, complete } = require('../ci/verdicts/ci-stage-status.cjs');
 
 // The jobs of each lane, written here apart from the module under test.
 const LANES = {
@@ -99,10 +99,14 @@ for (const [lane, names] of Object.entries(LANES)) {
 }
 
 const command = (needs) =>
-	spawnSync(process.execPath, [abs('tools.ci', 'ci-stage-status.cjs'), 'complete', 'windows'], {
-		encoding: 'utf8',
-		env: { ...process.env, NEEDS: JSON.stringify(needs), COMPLETE: 'false' }
-	});
+	spawnSync(
+		process.execPath,
+		[abs('tools.ci', 'verdicts/ci-stage-status.cjs'), 'complete', 'windows'],
+		{
+			encoding: 'utf8',
+			env: { ...process.env, NEEDS: JSON.stringify(needs), COMPLETE: 'false' }
+		}
+	);
 assert.equal(command(needsOf('windows')).status, 0);
 const red = command(needsOf('windows', { 'e2e-ahk': 'failure' }));
 assert.equal(red.status, 1);

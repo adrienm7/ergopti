@@ -44,7 +44,7 @@ var LayerModel = (function () {
 	const SECTION_ALL = 'all';
 	const BOM = '﻿';
 
-	// The layer-file format, as tools/lib/keymap-layers.cjs states it.
+	// The layer-file format, as tools/lib/layouts/keymap-layers.cjs states it.
 	const CONTROL_CHARACTER = /[\u0000-\u0008\u000A-\u001F\u007F]/;
 	// The s flag: U+2028 and U+2029 end no TOML line, but stop a plain `.`.
 	const TABLE_HEADER =

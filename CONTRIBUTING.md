@@ -195,7 +195,7 @@ Managed by [Husky](https://typicode.github.io/husky/)
 
 A commit subject is `<type>(<scope>): <description>`. The scope comes from a
 closed list, derived and never typed by hand (`manifest/commit-scopes.json`,
-`tools/lib/commit-scopes.cjs`):
+`tools/lib/modules/commit-scopes.cjs`):
 
 - the root scopes `ci`, `deps`, `docs`, `release` and `repo`;
 - the name of every module, from its `module.json`;

@@ -721,7 +721,7 @@ _check_or_install() {
 	ergopti_msg_with "  ✔  " install.capability_verified "${cmd}"
 }
 
-# Inline LuaJIT probes are app-owned entry points as well: initialise the
+# Inline LuaJIT probes are app-owned entry points as well: initialize the
 # literal owner without changing LUA_INIT or host processes.
 _lua_app_probe() {
 	local bootstrap="local d=os.getenv('ERGOPTI_LITERAL_DRIVER_ROOT'); if d and d~='' then assert(loadfile(d..'/core/lifecycle/engine/literal_module_loader.lua'))().install(d,assert(os.getenv('ERGOPTI_LITERAL_SHARED_ROOT')),os.getenv('ERGOPTI_RUNTIME_PREFIX')) end; "
@@ -1105,7 +1105,7 @@ ergopti_msg_with "  → " install.lua_deps_done
 
 # After lgi, which is how the windows reach WebKit: the typelib is useless to a
 # luajit that cannot load lgi, and the probe needs both. lgi.core loads the
-# typelib WITHOUT initialising GTK: `lgi.WebKit2` would call gtk_init, which
+# typelib WITHOUT initializing GTK: `lgi.WebKit2` would call gtk_init, which
 # fails with no display — i.e. during every install over SSH or from a TTY.
 _ensure_desktop_backend webkit "$(ergopti_text install.label_webkit)" \
 	"local core=require('lgi.core'); os.exit(core.gi.require('WebKit2') and 0 or 1)"
@@ -1564,7 +1564,7 @@ if $INSTALL_SERVICE; then
 
 	# Guarded, because systemd is not universal: Alpine runs OpenRC, Void runs
 	# runit, and Gentoo may run either. Those systems get the XDG autostart entry
-	# below instead, which every desktop environment honours regardless of init.
+	# below instead, which every desktop environment honors regardless of init.
 	# `command -v systemctl` is the wrong question, and an Arch container proved
 	# it: the binary is there and the SESSION BUS is not, so every --user call
 	# fails and the script aborted under `set -e` having already copied the files.

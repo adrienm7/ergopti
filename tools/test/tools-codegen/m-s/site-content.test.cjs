@@ -14,7 +14,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
+const { name: productName } = require('../../../lib/product/products.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
@@ -43,7 +43,7 @@ test('the model is written as tab-indented JSON and --check guards it', (t) => {
 	const text = repo.read(OUTPUT);
 	assert.match(
 		text,
-		/^\{\n\t"schema_version": 1,\n\t"generator": "tools\/codegen\/codegen-site-content\.cjs",/
+		/^\{\n\t"schema_version": 1,\n\t"generator": "tools\/codegen\/site\/codegen-site-content\.cjs",/
 	);
 	assert.equal(text.endsWith('}\n'), true);
 	assert.equal(text, load(repo).render());

@@ -43,7 +43,7 @@ _DSL_Home() {
 	AssertEqual("D:\x", DiagSnapshot_RedactHome("D:\x", ""))
 	AssertEqual("", DiagSnapshot_RedactHome("", Home))
 }
-Test("diagnostic snapshot: a home folder is hidden, a neighbour is not (diag-snapshot-home)", _DSL_Home)
+Test("diagnostic snapshot: a home folder is hidden, a neighbor is not (diag-snapshot-home)", _DSL_Home)
 
 _DSL_Count() {
 	Counts := DiagSnapshot_CountFeatures(Map("a", 1, "b", 0, "c", "text", "d", 7,

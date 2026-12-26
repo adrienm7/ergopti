@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Choice Prompt Dialog (Linux)
 --- DESCRIPTION:
---- Asks the user to pick one value among labelled choices in Ergopti's own
+--- Asks the user to pick one value among labeled choices in Ergopti's own
 --- list dialog (core/ui/ui/native_dialog.lua), so a closed set is chosen instead of
 --- typed from a list printed in the prompt.
 ---

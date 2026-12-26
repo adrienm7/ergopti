@@ -20,7 +20,7 @@ const sharp = require('sharp');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { sandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-tray-paused-icons.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/menu/codegen-tray-paused-icons.cjs`;
 const LOGO = repoPaths.rel('site_img', 'logo');
 const SVG = `${LOGO}/logo_simple.svg`;
 const GREY = `${LOGO}/logo_simple_disabled.png`;
@@ -62,7 +62,7 @@ async function tree() {
 	return sandbox({
 		copy: [
 			SCRIPT,
-			`${repoPath('{tools.codegen}')}/codegen-windows-app-icons.cjs`,
+			`${repoPath('{tools.codegen}')}/app/codegen-windows-app-icons.cjs`,
 			`${repoPath('{tools.lib}')}/paths.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
 			'manifest/paths.json'

@@ -7,7 +7,7 @@
 --- existing native path/file owners. No OS-specific routing fallback is stored.
 --- Every route decision receives the user's proxy override (Issue #101 point 2,
 --- core/network/engine/proxy_override.lua), read from storage at decision time, so managed
---- downloads and the managed Ollama daemon honour it before the desktop proxy.
+--- downloads and the managed Ollama daemon honor it before the desktop proxy.
 --- ==============================================================================
 
 local M = {}

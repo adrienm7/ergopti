@@ -23,7 +23,7 @@ ships in its assigned section with its captured output and flags; a deliberate
 change to one of them requires an explicit review of its reference entry.
 
 `common_autocorrection_migration.toml` fans a legacy `autocorrection.caps`
-override (delay, colour, tooltip, priority) out to every current neutral
+override (delay, color, tooltip, priority) out to every current neutral
 section, an explicit choice in a current section winning. The sections are
 sorted alphabetically inside each file, not in the capture's interleaved
 order: the neutral triggers are unique, so registration order decides no

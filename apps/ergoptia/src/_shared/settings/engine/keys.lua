@@ -6,8 +6,8 @@
 --- ==============================================================================
 --- MODULE: Config-Key and Menu-Command Constants
 --- DESCRIPTION:
---- One constant per configuration key, leaf and menu command id. A misspelt
---- string key reads as nil and the default silently applies; a misspelt
+--- One constant per configuration key, leaf and menu command id. A misspelled
+--- string key reads as nil and the default silently applies; a misspelled
 --- constant fails at the first access, because every table below refuses a
 --- name it does not hold.
 --- ==============================================================================

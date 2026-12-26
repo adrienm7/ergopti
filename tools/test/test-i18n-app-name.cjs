@@ -28,7 +28,7 @@ const path = require('path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const LOCALES = repoPaths.abs('ergoptia.shared', 'core', 'i18n', 'data', 'locales');
-const products = require('../lib/products.cjs').manifest.products;
+const products = require('../lib/product/products.cjs').manifest.products;
 const LAYOUT = products.layout.current.display;
 const APP = products.app.current.display;
 

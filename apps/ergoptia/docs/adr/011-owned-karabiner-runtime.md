@@ -50,7 +50,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
 3. **Coexistence (question 1).** When the runtime runs, Ergopti quits any other
    active Karabiner, under a menu option « close other Karabiner instances »
    that is on by default. A user keeps their own Karabiner by turning Ergopti's
-   Tap-Hold off or unticking the option. This deliberately overrides R3 for that
+   Tap-Hold off or unchecking the option. This deliberately overrides R3 for that
    explicit, default-on option only. With the option off, the owned runtime does
    not fight another grabber: it reports an explicit, named unavailable state.
    Confirmed by the maintainer on 2026-10-27 under the owned-runtimes rule
@@ -65,7 +65,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
    it back. No feature switch (Tap-Hold or another) takes part; the consent
    row « close other Karabiner apps while Ergopti is running (restored when
    paused or quit) » stays, on by default (`[karabiner] close_other_instances`),
-   and unticked it keeps ours from running beside theirs. Because one Lua VM cannot start a
+   and unchecked it keeps ours from running beside theirs. Because one Lua VM cannot start a
    second capture (decision 8), a resume after a pause reloads the driver.
    The owner is `platform/remap/runtime_activation.lua`.
 4. **Branding and signing (question 2).** The pqrs branding of the
@@ -145,7 +145,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
 
 - Shared mode (the official 16.0.0 install and merged rules) stays the
   production path until the owned runtime passes native and real-Mac
-  acceptance. New flags default to today's behaviour and use key names no older
+  acceptance. New flags default to today's behavior and use key names no older
   build ever wrote, so shared-mode generator output and boot stay identical.
   **Revised by the maintainer for the release after 1.0.9:** owned becomes the
   default (`Config.RUNTIME_DEFAULT`), shared stays readable as a hand-written
@@ -192,7 +192,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
   `static/ergopti_plus/macos/tests/meta/architecture/test_karabiner_stock_process_isolation.lua`.
   The one exception, the consented closer, is `adapters/karabiner_coexistence.lua`,
   which uses Karabiner's own helper and is pinned by its own unit test; the
-  isolation test needed no rewrite because no Ergopti-labelled launchd call was
+  isolation test needed no rewrite because no Ergopti-labeled launchd call was
   added to the driver (the uninstall's launchd calls run in the launcher, on
   Ergopti labels only, and `test_owned_runtime_uninstall_scope.lua` pins them).
 - The artifact pin is `static/ergopti_plus/macos/vendor/remap-runtime/manifest.json`,

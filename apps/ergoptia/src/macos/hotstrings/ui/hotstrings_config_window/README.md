@@ -2,7 +2,7 @@
 
 ## Purpose
 
-WKWebView-based editor for per-group and per-section hotstring expansion delay and tooltip colour. A three-tier selector (Commun / Personnel / extension) routes saves to the correct backing store. Round-trips through `modules.hotstrings_config` so the persisted file format stays consistent with the AHK driver. Changes apply immediately without a full driver reload.
+WKWebView-based editor for per-group and per-section hotstring expansion delay and tooltip color. A three-tier selector (Commun / Personnel / extension) routes saves to the correct backing store. Round-trips through `modules.hotstrings_config` so the persisted file format stays consistent with the AHK driver. Changes apply immediately without a full driver reload.
 
 ## Key files
 

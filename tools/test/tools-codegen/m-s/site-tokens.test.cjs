@@ -23,7 +23,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-site-tokens.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/site/codegen-site-tokens.cjs`;
 const DESIGN = `${repoPath('{site.lib}')}/design`;
 const OUTPUT = `${DESIGN}/_generated/tokens.css`;
 const CSS =

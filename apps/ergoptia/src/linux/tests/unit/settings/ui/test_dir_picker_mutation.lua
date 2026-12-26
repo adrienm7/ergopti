@@ -172,7 +172,7 @@ helpers.describe("folder picker: dialog (dir-picker-mutation)", function()
 	helpers.it("never selects from a failed or silent command", function()
 		for _, answer in ipairs({ { false, "/x\n" }, { "yes", "/x\n" }, { nil, "/x\n" }, { true, nil }, { true, 4 } }) do
 			local outcome = pick(answer, { current = "/now" })
-			helpers.assert_eq(outcome.values, { nil, "folder selection was cancelled or refused" })
+			helpers.assert_eq(outcome.values, { nil, "folder selection was canceled or refused" })
 		end
 	end)
 
@@ -187,7 +187,7 @@ helpers.describe("folder picker: dialog (dir-picker-mutation)", function()
 	helpers.it("treats an empty or relative answer as cancelled", function()
 		for _, output in ipairs({ "", "\n", "rel\n" }) do
 			local outcome = pick({ true, output }, { current = "/now" })
-			helpers.assert_eq(outcome.values, { nil, "folder selection was cancelled" })
+			helpers.assert_eq(outcome.values, { nil, "folder selection was canceled" })
 		end
 	end)
 end)

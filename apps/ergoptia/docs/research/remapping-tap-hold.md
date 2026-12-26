@@ -40,7 +40,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
 | Feature                                              | QMK                                                         | ZMK                                      | Kanata                                                        | KMonad                            | keyd                                                  | xremap                                                     | Karabiner-Elements                                | PowerToys KM                          | Hammerspoon                                    | AHK (TapHoldManager)            |
 | ---------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------- | ------------------------------------- | ---------------------------------------------- | ------------------------------- |
 | Tap-hold (dual-role) key                             | Yes `MT`/`LT` [R1]                                          | Yes `&mt`/`&lt`/custom hold-tap [R9]     | Yes `tap-hold` family [R19]                                   | Yes `tap-hold`, `tap-next*` [R26] | Yes `overload*`, `timeout` [R28]                      | Yes multi-purpose key [R32]                                | Yes `to_if_alone` + `to_if_held_down` [R34][R35]  | Partial: tap-alone only (0.102) [R42] | Partial: user code on `hs.eventtap` [R51][R59] | Partial: library [R43]          |
-| Several decision flavours                            | Yes: default, permissive hold, hold on other key press [R1] | Yes: 4 flavours [R9]                     | Yes: >10 variants [R19]                                       | Yes: 7 variants [R26]             | Yes: overload, overloadt, overloadt2, overloadi [R28] | Partial: tap-preferred/hold-preferred via thresholds [R32] | Partial: assembled from primitives [R40]          | No [R41][R42]                         | Partial (user code)                            | Partial: timing only [R43]      |
+| Several decision flavors                             | Yes: default, permissive hold, hold on other key press [R1] | Yes: 4 flavors [R9]                      | Yes: >10 variants [R19]                                       | Yes: 7 variants [R26]             | Yes: overload, overloadt, overloadt2, overloadi [R28] | Partial: tap-preferred/hold-preferred via thresholds [R32] | Partial: assembled from primitives [R40]          | No [R41][R42]                         | Partial (user code)                            | Partial: timing only [R43]      |
 | Per-key timing                                       | Yes `get_tapping_term()` [R1]                               | Yes per behavior instance [R9]           | Yes per action [R19]                                          | Yes per button [R26]              | Yes per binding (timeouts are arguments) [R28]        | Yes per key [R32]                                          | Yes per manipulator parameters [R35]              | Unknown                               | Partial (user code)                            | Yes per key in `Add()` [R43]    |
 | Quick-tap (tap, then re-press held = repeat tap)     | Yes `QUICK_TAP_TERM`, default = `TAPPING_TERM` [R1]         | Yes `quick-tap-ms`, off by default [R10] | Yes `$tap-repress-timeout` (1st param) [R19]                  | Partial `:timeout-button` [R26]   | Unknown                                               | Unknown                                                    | Unknown                                           | No                                    | Partial                                        | Partial (multi-tap count) [R43] |
 | Require-prior-idle / typing-streak tap               | Yes Flow Tap (`FLOW_TAP_TERM`) [R1]                         | Yes `require-prior-idle-ms` [R9]         | Yes `tap-hold-require-prior-idle` + per action [R19]          | Unknown                           | Yes `overloadi`, `lettermod` [R28]                    | Unknown                                                    | No (needs variables) [R40]                        | No                                    | Partial                                        | No                              |
@@ -64,7 +64,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
 | App-specific rules     | No (firmware)                         | No (firmware)                            | Partial: external via TCP server [R20]                          | No                                          | Partial: `keyd-application-mapper` (X, sway, GNOME) [R29] | Yes; GNOME/KDE Wayland need integrations [R31] | Yes (conditions)                         | Yes, process name [R41]               | Yes (user code) | Yes (`#HotIf`, window filter) [R43] |
 | Per-device rules       | n/a                                   | n/a                                      | Yes `linux-dev*`, `macos-dev-names-*`, Interception HWIDs [R19] | Unknown                                     | Yes `[ids]` [R29]                                         | Yes [R31]                                      | Yes                                      | No (no device API) [R41]              | Partial         | Partial: via Interception [R43]     |
 
-### 2.3 Platform, packaging, licence
+### 2.3 Platform, packaging, license
 
 | Item                 | QMK                                                 | ZMK                                    | Kanata                                                | KMonad                 | keyd                                | xremap                   | Karabiner                            | PowerToys KM       | Hammerspoon          | AHK                                     |
 | -------------------- | --------------------------------------------------- | -------------------------------------- | ----------------------------------------------------- | ---------------------- | ----------------------------------- | ------------------------ | ------------------------------------ | ------------------ | -------------------- | --------------------------------------- |
@@ -76,7 +76,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
 | Config format        | C + `keyboard.json` [R1]                            | Devicetree `.keymap` [R9]              | Lisp-like `.kbd` [R19]                                | Lisp-like `.kbd` [R26] | INI-like [R28]                      | YAML/JSON [R31]          | JSON (+ generators) [R38]            | GUI / JSON         | Lua                  | AHK script                              |
 | GUI                  | Partial: third-party configurators (Unknown detail) | Partial: ZMK Studio, alpha [R16]       | Partial: tray and third-party tools [R20]             | No                     | No                                  | No                       | Yes                                  | Yes [R41]          | No (console)         | No                                      |
 | Live reload          | No (reflash)                                        | Partial: Studio edits at runtime [R16] | Yes `lrld`; device settings excluded [R19]            | Unknown                | Yes `keyd reload`, `bind` [R28]     | Unknown                  | Yes, watches `karabiner.json` [R38]  | Yes, on Save [R41] | Yes (`hs.reload`)    | Yes (`Reload`)                          |
-| Licence              | GPL-2.0 [R61]                                       | MIT [R62]                              | LGPL-3.0 [R20]                                        | MIT [R63]              | MIT [R64]                           | MIT [R65]                | Public domain (Unlicense text) [R66] | MIT [R67]          | MIT [R68]            | GPL-2.0 [R69]; TapHoldManager MIT [R43] |
+| License              | GPL-2.0 [R61]                                       | MIT [R62]                              | LGPL-3.0 [R20]                                        | MIT [R63]              | MIT [R64]                           | MIT [R65]                | Public domain (Unlicense text) [R66] | MIT [R67]          | MIT [R68]            | GPL-2.0 [R69]; TapHoldManager MIT [R43] |
 
 ## 3. Decision algorithms and timing defaults
 
@@ -151,7 +151,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
     `hold-trigger-on-release` are false.
 - `&mt` uses hold-preferred with a 200 ms `tapping-term-ms`. `&lt` uses
   tap-preferred with 200 ms [R9].
-- Flavours [R9]:
+- Flavors [R9]:
   - `hold-preferred`: hold when the term expires _or_ another key is pressed
     (QMK `HOLD_ON_OTHER_KEY_PRESS`).
   - `balanced`: hold when the term expires or another key is pressed _and
@@ -160,7 +160,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
   - `tap-unless-interrupted`: hold _only_ if another key is pressed before
     the term. Otherwise it taps, even when held long. ZMK notes that this
     inverts the term logic.
-  - In every flavour, releasing TH before a hold decision produces the tap.
+  - In every flavor, releasing TH before a hold decision produces the tap.
 - `quick-tap-ms` is measured press-to-press, unlike QMK's release-to-press.
   ZMK suggests a larger value than you would use in QMK for that reason [R9].
 - `require-prior-idle-ms` forces a tap when TH is pressed within that window
@@ -170,7 +170,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
   - It changes nothing once the term has expired.
   - With `hold-trigger-on-release`, the check runs on that key's release, so
     same-hand mods can be combined [R9].
-- `hold-while-undecided` presses the hold behaviour immediately and releases
+- `hold-while-undecided` presses the hold behavior immediately and releases
   it before a tap. Combos on the same position delay it until their timeouts
   expire [R9].
 - **Urob's "timeless" home-row mods** [R18]:
@@ -199,7 +199,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
   - `-press-timeout` / `-release-timeout`: a separate `$timeout-action` when
     the timeout fires. `release-timeout` also takes optional
     `reset-timeout-on-press`.
-  - `tap-hold-release-keys`: release behaviour plus an early tap when a
+  - `tap-hold-release-keys`: release behavior plus an early tap when a
     listed key is pressed.
   - `tap-hold-release-tap-keys-release`: adds a second list that taps on
     press then release.
@@ -208,7 +208,7 @@ user code or a third-party add-on; No = not available; Unknown = not verified.
   - `tap-hold-tap-keys`: early tap on listed keys, never an early hold. Full
     timeout, aimed at home-row mods.
   - `tap-hold-keys`: named lists `tap-on-press`, `tap-on-press-release`,
-    `hold-on-press`. Any other key gives permissive-hold behaviour.
+    `hold-on-press`. Any other key gives permissive-hold behavior.
   - `tap-hold-order`: no timeout. Release order decides, after a
     `$buffer-ms` tap-only grace window.
 - **`tap-hold-opposite-hand`** (needs `defhands`) [R19]:
@@ -322,7 +322,7 @@ T = tap, numbers are ms) [R26]:
 
 - **PowerToys** [R41][R42]:
   - Remaps keys, shortcuts and text. Remaps fire on key-down.
-  - Has no hold or layer behaviour.
+  - Has no hold or layer behavior.
   - PowerToys 0.102 (2026-10-21) added "tap-alone" remaps: a lone tap
     triggers another action, while the key keeps its normal role in
     shortcuts and mouse combinations. No timeout is documented.
@@ -350,7 +350,7 @@ T = tap, numbers are ms) [R26]:
 | Karabiner      | alone 1000 ms; held_down 500 ms [R36]    | n/a                                    | n/a                                      | 50 ms [R36]                    | n/a                                | delayed action 500 ms [R36]                     |
 | TapHoldManager | 150 ms [R43]                             | multi-tap 150 ms [R43]                 | n/a                                      | n/a                            | n/a                                | n/a                                             |
 
-### 3.4 Canonical timelines × flavours (regression-test oracle)
+### 3.4 Canonical timelines × flavors (regression-test oracle)
 
 **Setup.** TH = `A` with tap `a` and hold Shift. B = plain `b`. Term = 200 ms
 unless stated. Output uses `B` for Shift+b and `⇧` for a lone Shift
@@ -401,13 +401,13 @@ press/release. "Source" gives the citation, or marks the cell Inferred.
 
 **xremap and Karabiner.**
 
-| ID  | xremap default (`held_threshold` 0, `tap_timeout` 1000) | xremap tap-preferred (threshold 200, timeout 200) | Karabiner `to: shift` + `to_if_alone: a` (defaults)       |
-| --- | ------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
-| T1  | `a` [R32]                                               | `a` [R32]                                         | `a` on release [R34]                                      |
-| T2  | `a`: 300 < 1000, released alone [R32][R33]              | `⇧`: hold at 200 [R32]                            | `a` on release, after ⇧ down/up: 300 < 1000 [R34][R36]    |
-| T3  | `B`: interrupt → hold [R32]                             | `ab`, tap emitted immediately at B↓ [R32]         | `B`: Shift already down, alone cancelled (Inferred) [R34] |
-| T4  | `B` [R32]                                               | `ab` [R32]                                        | `B` (Inferred) [R34]                                      |
-| T7  | Unknown                                                 | Unknown                                           | Unknown                                                   |
+| ID  | xremap default (`held_threshold` 0, `tap_timeout` 1000) | xremap tap-preferred (threshold 200, timeout 200) | Karabiner `to: shift` + `to_if_alone: a` (defaults)      |
+| --- | ------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| T1  | `a` [R32]                                               | `a` [R32]                                         | `a` on release [R34]                                     |
+| T2  | `a`: 300 < 1000, released alone [R32][R33]              | `⇧`: hold at 200 [R32]                            | `a` on release, after ⇧ down/up: 300 < 1000 [R34][R36]   |
+| T3  | `B`: interrupt → hold [R32]                             | `ab`, tap emitted immediately at B↓ [R32]         | `B`: Shift already down, alone canceled (Inferred) [R34] |
+| T4  | `B` [R32]                                               | `ab` [R32]                                        | `B` (Inferred) [R34]                                     |
+| T7  | Unknown                                                 | Unknown                                           | Unknown                                                  |
 
 **Notes for test authors.**
 
@@ -633,8 +633,8 @@ press/release. "Source" gives the citation, or marks the cell Inferred.
   - The tables are clear, reproducible and directly testable. They are the
     best model for Ergoptia's own documentation and tests.
 - **ZMK** [R9]:
-  - One sentence per flavour, plus a comparison diagram (SVG) of the four
-    flavours against the term.
+  - One sentence per flavor, plus a comparison diagram (SVG) of the four
+    flavors against the term.
   - An explicit "Comparison to QMK" box, including the quick-tap reference
     point difference.
   - Worked press/release sequences for positional hold-tap.
@@ -660,7 +660,7 @@ press/release. "Source" gives the citation, or marks the cell Inferred.
     community write-ups [R40].
 - **KeyPath** [R54]:
   - Explains home-row mods to non-experts with a hand grid (same hand gives
-    letters, opposite hand gives the mod), sliders labelled by feel, and
+    letters, opposite hand gives the mod), sliders labeled by feel, and
     per-finger bars.
   - It shows how to present the same algorithms in a GUI for Ergoptia's
     menus.

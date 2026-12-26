@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Download Sites Test
  * DESCRIPTION:
- * Runs tools/ci/download-sites.cjs on this checkout (every driver source that
+ * Runs tools/ci/security/download-sites.cjs on this checkout (every driver source that
  * can start a download is registered with its trigger and guard, the AI-off
  * boot gates of Windows, macOS and Linux hold, and AI is disabled by default),
  * then proves each check can fail: an unregistered download, a count that
@@ -18,7 +18,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const Gate = require('../ci/download-sites.cjs');
+const Gate = require('../ci/security/download-sites.cjs');
 
 const raw = JSON.parse(fs.readFileSync(Gate.POLICY_PATH, 'utf8'));
 const policy = Gate.validatePolicy(raw);

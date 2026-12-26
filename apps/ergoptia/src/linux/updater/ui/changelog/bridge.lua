@@ -7,7 +7,7 @@
 ---
 --- The page never reaches the network on Linux: this handler fetches the
 --- release list through the shared curl adapter (bounded, proxy variables
---- honoured by curl), trying the GitHub API first and the public Atom feed
+--- honored by curl), trying the GitHub API first and the public Atom feed
 --- second (_shared/updater/engine/release_sources.lua), then pushes the result or
 --- a translated error key back through window.__hostBridgeResponse.
 ---
@@ -201,7 +201,7 @@ load_sources = function()
 	return sources, nil
 end
 
---- Default transport: the shared asynchronous curl adapter. curl itself honours
+--- Default transport: the shared asynchronous curl adapter. curl itself honors
 --- https_proxy/all_proxy/no_proxy from the daemon environment.
 --- @param url string
 --- @param headers table

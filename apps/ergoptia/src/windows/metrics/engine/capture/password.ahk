@@ -194,7 +194,6 @@ KL_PwClassStyleVerdict(Cls, Style, &Conclusive) {
 ; a window that cannot be read leaves it false so the caller fails safe.
 KL_DetectPasswordCheap(hwnd, &Conclusive) {
 		Conclusive := false
-		Cls := ""
 		Style := 0
 		try {
 				Cls := WinGetClass("ahk_id " . hwnd)
@@ -251,13 +250,11 @@ KL_PasswordFocusTrackingStart() {
 		}
 		if IsSet(_AHK_DRY_RUN)
 				return false
-		CallbackPtr := 0
 		try CallbackPtr := CallbackCreate(KL_PasswordFocusEventCallback, "F", 7)
 		catch as err {
 				try LoggerError("Keystats", "Password focus tracking callback creation failed: {1}.", err.Message)
 				return false
 		}
-		Hook := 0
 		try Hook := DllCall("SetWinEventHook",
 				"UInt", 0x8005,  ; EVENT_OBJECT_FOCUS
 				"UInt", 0x8005,

@@ -5,7 +5,7 @@
 			"lane": "macos",
 			"mutate": ["{hotstrings}/src/macos/**/*.lua", "{ergoptia.macos}/hotstrings/ui/**/*.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/hotstrings/**/*.lua",
+				"{hotstrings}/tests/macos/unit/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/**/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/**/*.lua"
 			]

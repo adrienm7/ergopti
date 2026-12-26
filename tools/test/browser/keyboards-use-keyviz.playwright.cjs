@@ -34,7 +34,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
+const { SITE_ROUTES } = require('../../ci/release/site-artifact.cjs');
 const {
 	APP_SERVE_ROOT,
 	APP_FOLDER,

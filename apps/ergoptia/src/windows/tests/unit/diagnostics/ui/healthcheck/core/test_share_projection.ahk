@@ -4,7 +4,7 @@
 ; MODULE: Diagnostics Sharing Projection Rules
 ; DESCRIPTION:
 ; What may leave the machine: the closed grammar of configuration rows, the
-; typed leaves of the sharing policy and their bounds, the recognised technical
+; typed leaves of the sharing policy and their bounds, the recognized technical
 ; error messages and the installed-page check records.
 ; ==============================================================================
 

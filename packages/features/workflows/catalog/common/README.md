@@ -75,12 +75,12 @@ check, toggle or feature row `on`, `off` or `toggle`, and `value` picks one
 value of a choice row; a step carries `switch` or `value`, never both
 (`bad_menu_item`). The file check is syntax only, like `run_action`; the
 driver resolves the row against its manifest when the step runs and runs it
-through the tray row's own handler. A row it refuses (unknown, hidden, greyed,
+through the tray row's own handler. A row it refuses (unknown, hidden, grayed,
 drawn once per entry) is notified with its reason and stops the run with
 `menu_item_refused`. The editor lists the published tray's rows by menu path.
 
 `run_action` runs any action of the catalogue the system has. The value of a
-parameterised one is the step's `parameter`, spelled as a binding of the same
+parameterized one is the step's `parameter`, spelled as a binding of the same
 action stores it. The file check bounds its size only (`parameter_bytes`), so
 a file from another system still opens; the driver checks it with the action's
 own rule when the step runs, and the step fails when it is missing or invalid.

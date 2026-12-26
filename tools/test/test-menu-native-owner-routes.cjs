@@ -14,15 +14,15 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated constant
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { COMMAND } = require('../lib/_generated/config_keys.cjs');
-const download = require('../lib/menu-native-download-binding.cjs');
-const personal = require('../lib/menu-native-personal-info-binding.cjs');
-const layout = require('../lib/menu-native-layout-binding.cjs');
-const startup = require('../lib/menu-native-startup-binding.cjs');
+const download = require('../lib/menu/menu-native-download-binding.cjs');
+const personal = require('../lib/menu/menu-native-personal-info-binding.cjs');
+const layout = require('../lib/menu/menu-native-layout-binding.cjs');
+const startup = require('../lib/menu/menu-native-startup-binding.cjs');
 
 const macos = (file) => fs.readFileSync(repoPaths.abs('ergoptia.macos', file), 'utf8');
 const MENU = JSON.parse(
@@ -371,7 +371,7 @@ function edited(source, statement, into) {
 	for (const source of [null, 'const = 1', '']) assert.equal(startup.generatorHook(source), false);
 	const dropped = [
 		...generator.matchAll(
-			/^(?:import .*from '(?:smol-toml|fs|\.\.\/lib\/(?:paths|codegen-startup-tray)\.cjs)'|const (?:MANIFEST_PATH|MENU_SOURCE_PATH|OUT_PATH) =.*|build\(\)|\t(?:projectChoices|validate(?:GreyedRows|ChildTemplates|ProviderStatus)|writeFileSync|console\.log)\(.*);$/gm
+			/^(?:import .*from '(?:smol-toml|fs|\.\.\/lib\/(?:paths|menu\/codegen-startup-tray)\.cjs)'|const (?:MANIFEST_PATH|MENU_SOURCE_PATH|OUT_PATH) =.*|build\(\)|\t(?:projectChoices|validate(?:GreyedRows|ChildTemplates|ProviderStatus)|writeFileSync|console\.log)\(.*);$/gm
 		)
 	];
 	assert.ok(dropped.length >= 14, String(dropped.length));

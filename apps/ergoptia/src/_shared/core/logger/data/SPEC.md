@@ -2,7 +2,7 @@
 
 This document is the **single source of truth** for the logger contract shared by
 **all three** drivers. `windows/core/logger/engine/logger.ahk`,
-`macos/core/logger/engine/logger.lua` and `_shared/core/logger/engine/init.lua` MUST conform to every behaviour described here.
+`macos/core/logger/engine/logger.lua` and `_shared/core/logger/engine/init.lua` MUST conform to every behavior described here.
 Divergences are listed explicitly in
 [§ Driver-specific extensions](#driver-specific-extensions) and are intentional.
 
@@ -17,20 +17,20 @@ Divergences are listed explicitly in
 
 ## 1. The 8 Variants
 
-The logger exposes exactly **8 variants** organised on two axes:
+The logger exposes exactly **8 variants** organized on two axes:
 _importance_ (DEBUG vs INFO vs WARNING vs ERROR) and
 _lifecycle role_ (misc, start, end).
 
-| Variant   | Axis    | Role            | Severity | Colour (guidance) |
-| --------- | ------- | --------------- | -------- | ----------------- |
-| `debug`   | DEBUG   | misc            | 10       | grey              |
-| `trace`   | DEBUG   | lifecycle start | 10       | dim cyan          |
-| `done`    | DEBUG   | lifecycle end   | 10       | dim green         |
-| `info`    | INFO    | misc            | 20       | near-black        |
-| `start`   | INFO    | lifecycle start | 20       | bright cyan       |
-| `success` | INFO    | lifecycle end   | 20       | bright green      |
-| `warn`    | WARNING | misc            | 30       | orange            |
-| `error`   | ERROR   | misc            | 40       | red               |
+| Variant   | Axis    | Role            | Severity | Color (guidance) |
+| --------- | ------- | --------------- | -------- | ---------------- |
+| `debug`   | DEBUG   | misc            | 10       | gray             |
+| `trace`   | DEBUG   | lifecycle start | 10       | dim cyan         |
+| `done`    | DEBUG   | lifecycle end   | 10       | dim green        |
+| `info`    | INFO    | misc            | 20       | near-black       |
+| `start`   | INFO    | lifecycle start | 20       | bright cyan      |
+| `success` | INFO    | lifecycle end   | 20       | bright green     |
+| `warn`    | WARNING | misc            | 30       | orange           |
+| `error`   | ERROR   | misc            | 40       | red              |
 
 ### 1.1 When to use each
 
@@ -199,7 +199,7 @@ The menus set the level through one switch, Debug > « Detailed log »
 (maintainer, 2026-11-24), over the same `script.log_level` value: it reads
 ticked when the stored level's threshold lets through more than the default's
 (DEBUG, TRACE, DONE), and a click stores the default when ticked, else DEBUG.
-Any other declared value stays valid in `config.toml` and reads unticked.
+Any other declared value stays valid in `config.toml` and reads unchecked.
 Windows owns it in `LoggerIsDetailed` and `LoggerDetailedToggleTarget`, macOS
 and Linux in `level_setting.lua` (`is_detailed`, `detailed_toggle_target`);
 the `detailed_log` cases of `parity_vectors.json` hold the three to it.
@@ -259,7 +259,7 @@ in between, or one whose arguments change. Repeat collapsing does.
   ```
 
   The `(last: …)` clause appears only when the last formatted body differs from
-  the key text. Streaks closed together are summarised in the order they opened.
+  the key text. Streaks closed together are summarized in the order they opened.
 
 - **Owners.** Each driver arms the layer once, runs the periodic flush on a
   timer that is never the input path, and runs the terminal flush at exit and
@@ -446,7 +446,7 @@ name and the scrub rules are declared once in
   and writes how many lines it missed first; the shared core reports the lines
   a raising sink lost in a `[WARNING] [logger]` line after the next accepted
   one (the `sink_failure` cases of `parity_vectors.json`).
-- The file handle is kept open for the process lifetime to minimise I/O overhead.
+- The file handle is kept open for the process lifetime to minimize I/O overhead.
 
 ---
 
@@ -471,14 +471,14 @@ not affected.
 Log messages MUST follow these punctuation conventions:
 
 - **In-progress / starting:** end with `…` (ellipsis) — `"Loading model…"`
-- **Completed / asserted:** end with `.` (full stop) — `"Model loaded successfully."`
+- **Completed / asserted:** end with `.` (period) — `"Model loaded successfully."`
 - **Lifecycle `start`/`trace`:** always end with `…`
 - **Lifecycle `success`/`done`:** always end with `.`
-- **Inline comments in code:** MUST NOT end with a full stop.
+- **Inline comments in code:** MUST NOT end with a period.
 
 ---
 
-## 9. Initialisation
+## 9. Initialization
 
 ### 9.1 AHK
 
@@ -508,7 +508,7 @@ contract. Both drivers are free to keep or remove them independently.
 
 | Feature                      | AHK | HS  | Notes                                                               |
 | ---------------------------- | --- | --- | ------------------------------------------------------------------- |
-| Coloured console output      | ✗   | ✓   | `hs.console.printStyledText()` with per-variant RGB colour          |
+| Colored console output       | ✗   | ✓   | `hs.console.printStyledText()` with per-variant RGB color           |
 | DEBUG-axis indentation       | ✗   | ✓   | 10-space prefix on DEBUG / TRACE / DONE lines in console            |
 | Error notification callback  | ✗   | ✓   | Optional handler passed to `set_error_notification_handler()`       |
 | Stall-tolerant ACK transport | ✗   | ✓   | Fatal after `stall_fatal_ms` without ACK; sheds DEBUG while stalled |
@@ -533,7 +533,7 @@ Test-runner integration:
   replaced).
 - **HS**: `macos/tests/unit/core/logger/engine/test_logger.lua` does the same via `require("lib.json")`.
 - **Linux**: `linux/tests/unit/core/logger/test_contract.lua` replays the vectors through the
-  shared core, and `linux/tests/meta/corpus/test_corpus_logger_behaviour.lua` replays the behaviour corpus.
+  shared core, and `linux/tests/meta/corpus/test_corpus_logger_behaviour.lua` replays the behavior corpus.
 
 ---
 
@@ -542,7 +542,7 @@ Test-runner integration:
 ### 12.1 Diagnostic snapshot
 
 Once boot completes, every driver logs exactly one `INFO` line tagged
-`[Diagnostics]` that summarises its environment. The field list, its order and
+`[Diagnostics]` that summarizes its environment. The field list, its order and
 the rendering rules are data in
 [`diagnostic_snapshot.json`](./diagnostic_snapshot.json), replayed by each
 driver suite and pinned by `tools/test/test-diagnostic-snapshot-parity.cjs`:

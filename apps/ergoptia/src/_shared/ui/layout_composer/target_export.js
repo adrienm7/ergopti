@@ -7,7 +7,7 @@
  * The one owner of the Linux XKB and Windows KLC exports of a layout source:
  * what each export admits or refuses, the converter request it builds, the
  * files it writes and the per-target report. The repository tool
- * (tools/lib/layout-source-xkb.cjs, layout-source-klc.cjs) and the layout
+ * (tools/lib/layouts/layout-source-xkb.cjs, layout-source-klc.cjs) and the layout
  * editor page load this same script; only the Lua step differs in how it
  * runs (the `lua` process for the tool, fengari in the page) and both run the
  * shared Lua adapter _shared/layouts/engine/composer/source_export.lua.

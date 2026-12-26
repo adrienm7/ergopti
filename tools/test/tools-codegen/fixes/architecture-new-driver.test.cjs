@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/gen-architecture-diagram.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/repository/gen-architecture-diagram.cjs`;
 
 test('a new driver folder is drawn without an edit (architecture-new-driver)', (t) => {
 	const tree = makeTree(t, [SCRIPT]);

@@ -119,7 +119,8 @@ _PWST_Case(Mode) {
 		throw ExportFailure
 }
 
-for _PWST_Mode in ["current", "close-create", "close-create-reject", "reopen-create", "reopen-create-reject"]
+for _PWST_Mode in ["current", "close-create", "close-create-reject", "reopen-create", "reopen-create-reject",
+	"unavailable", "close-environment", "close-mapping"]
 	Test("Paths editor startup: " . _PWST_Mode . " retains only its current owner (paths-editor-startup-owner)",
 		_PWST_Case.Bind(_PWST_Mode))
 

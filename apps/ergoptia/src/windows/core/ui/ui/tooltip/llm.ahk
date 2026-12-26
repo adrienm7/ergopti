@@ -507,15 +507,6 @@ LLM_TooltipShow(payload, active := 1, is_final := false,
 	RenderGeneration := Reservation["generation"]
 	RenderRequestSerial := Reservation["request_serial"]
 
-	; Detect whether any slot carries diff chunks — if so use the rich Gui path.
-	has_chunks := false
-	for _, s in slots {
-		if IsObject(s) and s.HasOwnProp("Chunks") and s.Chunks.Length > 0 {
-			has_chunks := true
-			break
-		}
-	}
-
 	LLM_TooltipRefreshChainTiming()
 	; A formatting error must be logged and leave a clean hidden state. The rich
 	; builder is detached, so it never destroys the currently active surface; its
@@ -1602,11 +1593,8 @@ _LLM_TooltipMeasureHeader(Items) {
 ; @returns { W, H, ContentW, ZoneW, RowY[], SepY, Mode, CombinedY, HintY, InfoY }
 _LLM_TooltipLayout(PredRows, Footer, Style) {
 	WidestLine := 0
-	PredsH := 0
-	for , Row in PredRows {
+	for , Row in PredRows
 		WidestLine := Max(WidestLine, Row.W)
-		PredsH += Row.H
-	}
 	Column := _LLM_TooltipShortcutColumn(WidestLine, Style.ShortcutW, Style.LabelGap, Style.MaxPredsW)
 	PredsW := Column.PredsW
 	HintW := IsObject(Footer.Hint) ? Footer.Hint.W : 0

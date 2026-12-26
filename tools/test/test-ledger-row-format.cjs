@@ -32,7 +32,7 @@ const metaKeys = new Set(Object.keys(catalog.meta_keys));
 
 const codegen = spawnSync(
 	process.execPath,
-	[repoPaths.abs('tools.codegen', 'codegen-ledger-rows.cjs'), '--check'],
+	[repoPaths.abs('tools.codegen', 'metrics/codegen-ledger-rows.cjs'), '--check'],
 	{
 		encoding: 'utf8'
 	}

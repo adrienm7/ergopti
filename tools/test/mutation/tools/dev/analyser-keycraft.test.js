@@ -108,7 +108,7 @@ async function keycraft({
 					],
 				isReference: reference
 			},
-			'../../codegen/codegen-layout-analysis-data-js.cjs': {
+			'../../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				corpusText: (corpus) => `counted ${corpus.id}`
 			}
 		}

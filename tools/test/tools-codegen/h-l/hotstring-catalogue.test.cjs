@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { sandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-hotstring-catalogue-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-hotstring-catalogue-js.cjs`;
 const CATALOG = repoPath('{hotstrings.catalog}');
 const EXT = `${repoPath('{layouts.registry}')}/ergopti`;
 const SHARED = repoPath('{ergoptia.shared}');
@@ -212,8 +212,8 @@ const box = sandbox({
 		SCRIPT,
 		`${repoPath('{tools.lib}')}/paths.cjs`,
 		`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-		`${repoPath('{tools.lib}')}/products.cjs`,
-		`${repoPath('{tools.lib}')}/hotstring-catalogue.cjs`,
+		`${repoPath('{tools.lib}')}/product/products.cjs`,
+		`${repoPath('{tools.lib}')}/hotstrings/hotstring-catalogue.cjs`,
 		`${repoPath('{tools.lib}')}/_generated/config_keys.cjs`,
 		'manifest/paths.json',
 		'manifest/products.json',

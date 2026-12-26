@@ -57,7 +57,7 @@ runs:
         DEADLINE_SECONDS: ${{ inputs.deadline_seconds }}
       run: |
         set -euo pipefail
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" "--deadline-seconds=$DEADLINE_SECONDS" -y --no-install-recommends wine wine64 xvfb unzip
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" "--deadline-seconds=$DEADLINE_SECONDS" -y --no-install-recommends wine wine64 xvfb unzip
         node tools/test/lib/wine-host.cjs --install
 
     - name: Name the used Ubuntu archive set

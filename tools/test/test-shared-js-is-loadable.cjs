@@ -129,7 +129,7 @@ for (const abs of walk(SHARED)) {
 	errors.push(
 		`${rel}: exports only via module.exports, and no tool loads it. In an ESM package that ` +
 			'means it exports nothing to anyone — require() rejects it and import() yields an empty ' +
-			'namespace, silently. Give it a consumer (tools/lib/load-cjs-module.cjs), convert it to ' +
+			'namespace, silently. Give it a consumer (tools/lib/host/load-cjs-module.cjs), convert it to ' +
 			'ESM `export`, or record it in SPEC_ONLY with the reason it is read only by humans.'
 	);
 }

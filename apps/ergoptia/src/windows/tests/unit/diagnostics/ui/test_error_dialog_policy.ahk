@@ -49,12 +49,12 @@ _EDX_Logged() {
 	return Text
 }
 
-; Initialises the window with timers captured instead of armed.
+; Initializes the window with timers captured instead of armed.
 _EDX_Init(Enabled := 1) {
 	global _ED_TimerFn
 	Timers := []
 	_ED_TimerFn := (Fn, Period) => Timers.Push({ Fn: Fn, Period: Period })
-	Assert(ErrorDialog_Init(Map("script", Map("show_error_dialog", Enabled))), "the shipped policy initialises")
+	Assert(ErrorDialog_Init(Map("script", Map("show_error_dialog", Enabled))), "the shipped policy initializes")
 	return Timers
 }
 
@@ -64,7 +64,7 @@ _EDX_Init(Enabled := 1) {
 
 ; =============================================
 ; =============================================
-; ======= 2/ Setting And Initialisation =======
+; ======= 2/ Setting And Initialization =======
 ; =============================================
 ; =============================================
 
@@ -94,7 +94,7 @@ _EDX_InitRefusalsBody() {
 	AssertEqual(true, ErrorDialog_IsEnabled())
 	AssertContains(_EDX_Logged(), "Error window ready (enabled).")
 	First := _ED_Policy
-	AssertFalse(ErrorDialog_Init(Map("script", Map("show_error_dialog", 0))), "a second initialisation is refused")
+	AssertFalse(ErrorDialog_Init(Map("script", Map("show_error_dialog", 0))), "a second initialization is refused")
 	AssertContains(_EDX_Logged(), "initialised twice")
 	AssertTrue(_ED_Policy == First, "the first policy is kept")
 	AssertEqual(true, ErrorDialog_IsEnabled(), "and so is the setting")
@@ -109,7 +109,7 @@ _EDX_PublishBody() {
 	AssertEqual(4, _ED_Folded)
 	_ErrorDialog_PublishEnabled(false)
 	AssertEqual(false, _ED_Enabled)
-	AssertEqual(0, _ED_PendingRecord, "unticking drops the pending window")
+	AssertEqual(0, _ED_PendingRecord, "unchecking drops the pending window")
 	AssertEqual(false, _ED_Busy)
 	AssertEqual(0, _ED_Folded)
 	_ED_Busy := true, _ED_Folded := 2
@@ -117,7 +117,7 @@ _EDX_PublishBody() {
 	AssertEqual(true, _ED_Busy, "an open window is not forgotten: nothing was pending")
 	AssertEqual(2, _ED_Folded)
 }
-Test("error window: unticking cancels only a window not yet opened (error-dialog-publish)", _EDX_Isolated.Bind(_EDX_PublishBody))
+Test("error window: unchecking cancels only a window not yet opened (error-dialog-publish)", _EDX_Isolated.Bind(_EDX_PublishBody))
 
 _EDX_RebuildBody() {
 	global ConfigurationFile

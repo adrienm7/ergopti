@@ -5,12 +5,12 @@
 			"lane": "linux",
 			"mutate": ["{ai.package}/src/linux/**/*.lua", "{ergoptia.linux}/ai/ui/**/*.lua"],
 			"tests": [
-				"{ergoptia.linux}/tests/unit/ai/**/*.lua",
+				"{ai.package}/tests/linux/unit/**/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/**/*.lua",
-				"{ergoptia.linux}/tests/unit/updater/**/*.lua",
-				"{ergoptia.linux}/tests/unit/shortcuts/**/*.lua"
+				"{updater.package}/tests/linux/unit/**/*.lua",
+				"{shortcuts}/tests/linux/unit/**/*.lua"
 			]
 		}
 	],

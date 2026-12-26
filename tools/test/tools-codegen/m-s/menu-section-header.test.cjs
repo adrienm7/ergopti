@@ -28,7 +28,7 @@ const AHK = path.join(
 );
 
 const generate = (format) =>
-	load('codegen-menu-section-header.cjs', {
+	load('menu/codegen-menu-section-header.cjs', {
 		files: { [SOURCE]: JSON.stringify({ format }) }
 	});
 

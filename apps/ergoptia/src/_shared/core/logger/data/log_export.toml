@@ -5,7 +5,7 @@
 # DESCRIPTION:
 # What « Export the logs (zip) » in the Debug menu puts in its one archive, on
 # every driver (maintainer decision, 2026-11-25: testers had to send dozens of
-# log files). tools/codegen/codegen-log-export.cjs emits this file for the
+# log files). tools/codegen/metrics/codegen-log-export.cjs emits this file for the
 # shared Lua tree (macOS and Linux) and for AutoHotkey; no driver parses it at
 # runtime.
 #

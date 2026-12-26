@@ -1,0 +1,248 @@
+// tools/test/test-android-app.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android App Pipeline Gate
+ * DESCRIPTION:
+ * Holds how the Android keyboard is tested and published: which changes run it,
+ * what happens without its tools, its network or its key, and that a signing key
+ * reaches the two steps that need it alone.
+ *
+ * ROOT CAUSES:
+ * 1. A change to the app was a « shared application tree »: it ran the three
+ *    desktop lanes and never built the app.
+ * 2. EngineCheck printed its differences and ended with success, so no run of it
+ *    could fail.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const YAML = require('yaml');
+const repoPaths = require('../lib/repo-paths.cjs');
+const Android = require('../lib/android-app.cjs');
+const Impact = require('../ci/scope/change-impact.cjs');
+const { ANDROID_JOB, runParts } = require('../ci/scope/part-plan.cjs');
+const { lotsOf } = require('../ci/scope/common-lots.cjs');
+const products = require('../lib/product/products.cjs');
+
+const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
+const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
+const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
+const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
+
+/** The app's files run its job and no desktop lane; the data it reads runs its job too. */
+function checkScope() {
+	const ports = {
+		domains: [],
+		closure: Object.fromEntries(Impact.LANES.map((lane) => [lane, new Set()])),
+		named: () => false,
+		siteClosure: new Set(),
+		siteRead: () => false
+	};
+	const source = app('src', 'keyboard', 'Board.java');
+	const plan = Impact.planImpact([source], ports);
+	assert.equal(plan.android, source);
+	assert.deepEqual(plan.lanes, { windows: false, macos: false, linux: false });
+	assert.equal(plan.site, false);
+	for (const file of [
+		repoPaths.rel('layouts.registry', 'ergopti', 'ergopti.keylayout'),
+		repoPaths.expand('{packages}/features/hotstrings/_generated/web/catalogue/index.json')
+	])
+		assert.equal(Impact.planImpact([file], ports).android, file, 'Shared data reaches the app');
+	for (const file of [app('README.md'), repoPaths.rel('ergoptia.macos', 'init.lua')])
+		assert.equal(Impact.planImpact([file], ports).android, '', `${file} runs no Android job`);
+	for (const input of Android.INPUTS)
+		assert.ok(fs.existsSync(path.join(repoPaths.REPO_ROOT, input)), `${input} exists`);
+}
+
+/**
+ * What a dev push decides for the app, against two past runs: the older proved every part, the
+ * newer one ended the app's job as told.
+ */
+function pushAfter(conclusion, changed) {
+	const dev = 'refs/heads/dev';
+	const heads = ['b', 'a'].map((letter) => letter.repeat(40));
+	const proofs = Object.values(runParts(lotsOf(dev))).map(({ proof }) => proof);
+	const jobs = {
+		2: [{ name: ANDROID_JOB, conclusion }],
+		1: proofs.map((name) => ({ name, conclusion: 'success' }))
+	};
+	const values = {};
+	Impact.main(
+		{
+			...Object.fromEntries(Impact.LANES.map((lane) => [`CI_LANE_${lane.toUpperCase()}`, 'true'])),
+			GITHUB_REPOSITORY: 'owner/name',
+			CI_EVENT: 'push',
+			CI_REF: dev,
+			CI_RELEASE: 'false'
+		},
+		{
+			output: (line) => {
+				const [, name, value] = /^(\w+)=(.*)\n$/.exec(line);
+				values[name] = value;
+			},
+			summary: () => {},
+			log: () => {},
+			readApi: (endpoint) => {
+				const run = /\/runs\/(\d+)\/jobs/.exec(endpoint);
+				if (run) return { total_count: jobs[run[1]].length, jobs: jobs[run[1]] };
+				return {
+					workflow_runs: heads.map((sha, index) => ({
+						id: 2 - index,
+						head_sha: sha,
+						conclusion: 'success',
+						event: 'push'
+					}))
+				};
+			},
+			repo: {
+				changedSince: () => changed,
+				// The real reads: a folder above the app, which every driver names, is none of it.
+				repositoryPorts: (files) => Impact.repositoryPorts(files),
+				unitScope: () => assert.fail('no desktop lane is scoped'),
+				commonChecks: () => new Set()
+			}
+		}
+	);
+	return values;
+}
+
+/** The plan runs the app for its change and for an older red, and never a desktop lane. */
+function checkPlan() {
+	const source = app('src', 'keyboard', 'Act.java');
+	const changed = pushAfter('success', [source]);
+	assert.equal(changed.android, 'true');
+	for (const lane of Impact.LANES) assert.equal(changed[`lane_${lane}`], 'false', lane);
+	assert.equal(changed.common_site, 'false');
+	assert.equal(pushAfter('success', ['TODO.md']).android, 'false');
+	const carried = pushAfter('failure', ['TODO.md']);
+	assert.equal(carried.android, 'true', 'An older red runs it again');
+	assert.equal(carried.carried_reds, ANDROID_JOB);
+}
+
+/** Runs a part of libraries.cjs with a curl of ours, and an empty folder of libraries. */
+function fetchWith(curl) {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-app-'));
+	try {
+		const bin = path.join(folder, 'bin');
+		fs.mkdirSync(bin);
+		fs.writeFileSync(path.join(bin, 'curl'), `#!/bin/sh\n${curl}\n`, { mode: 0o755 });
+		const kept = path.join(folder, 'libraries');
+		const { status, stderr } = spawnSync(
+			process.execPath,
+			[
+				'-e',
+				`const l = require(${JSON.stringify(path.join(TOOLS, 'libraries.cjs'))}); l.runTool(() => l.files('api'));`
+			],
+			{
+				encoding: 'utf8',
+				env: {
+					...process.env,
+					ANDROID_LIBRARIES: kept,
+					PATH: `${bin}${path.delimiter}${process.env.PATH}`
+				}
+			}
+		);
+		return { status, stderr, kept: fs.readdirSync(kept) };
+	} finally {
+		fs.rmSync(folder, { recursive: true });
+	}
+}
+
+/** The network's refusals and a wrong file are two different answers, and neither is kept. */
+function checkDownloads() {
+	const refused = fetchWith('echo "could not resolve host" >&2; exit 6');
+	assert.equal(refused.status, Android.NETWORK_EXIT);
+	assert.match(refused.stderr, /^Network: https:.*could not resolve host/m);
+	assert.deepEqual(refused.kept, []);
+	const wrong = fetchWith('while [ "$1" != -o ]; do shift; done; echo other > "$2"');
+	assert.equal(wrong.status, 1);
+	assert.match(wrong.stderr, /not the locked/);
+	assert.deepEqual(wrong.kept, []);
+	const names = LOCK.libraries.map((library) => path.posix.basename(library.path));
+	assert.equal(new Set(names).size, names.length, 'Each library has a file name of its own');
+	for (const { sha256, repository, path: file } of LOCK.libraries) {
+		assert.match(sha256, /^[0-9a-f]{64}$/, file);
+		assert.ok(Object.hasOwn(LOCK.repositories, repository), file);
+	}
+}
+
+/** A host without the tools says what to install. */
+function checkHost() {
+	assert.match(Android.unavailable('/nowhere'), /aapt.*apt-get install aapt /);
+}
+
+function checkAction() {
+	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-android/action.yml'), 'utf8');
+	assert.ok(text.includes(`node ${repoPaths.rel('tools.lib', 'android-app.cjs')} packages`));
+	const { steps } = YAML.parse(text).runs;
+	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
+	assert.deepEqual(
+		keyed.map(({ name }) => name),
+		['Require the signing key of a release', 'Sign the APK of the release'],
+		'The key reaches no test and no package'
+	);
+	const upload = steps.find((step) => step.with?.name === 'assets-android');
+	assert.equal(upload.if, "inputs.release == 'true'");
+	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
+	assert.deepEqual(upload.with.path.trim().split('\n'), [
+		`\${{ runner.temp }}/android-apk/*${suffix}`,
+		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`
+	]);
+}
+
+/** The step of a job that runs the action. */
+function call(file, job) {
+	const body = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8')).jobs[
+		job
+	];
+	const step = body.steps.find(
+		({ uses }) => uses === `./${repoPaths.rel('github', 'actions/build-android')}`
+	);
+	assert.ok(step, `${file}: ${job} builds the app`);
+	return { body, step };
+}
+
+/** A change's red is fatal; a release goes on without the app, and says it. */
+function checkCallers() {
+	const tests = call('ci.yml', 'android');
+	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
+	assert.equal(tests.step['continue-on-error'], undefined);
+	assert.deepEqual(tests.step.with, { release: 'false' });
+	for (const [file, job, publisher] of [
+		['ci-release.yml', 'android-apk', 'release'],
+		['prerelease-fast.yml', 'android', 'publish']
+	]) {
+		const { step } = call(file, job);
+		assert.equal(step['continue-on-error'], true, `${file}: the release goes on`);
+		assert.equal(step.with.release, 'true');
+		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
+		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
+	}
+}
+
+/** EngineCheck can fail: each of its findings is counted, and a count ends it in error. */
+function checkEngineCheck() {
+	const java = fs.readFileSync(
+		repoPaths.abs('ergoptia.android', 'tests', 'unit', 'EngineCheck.java'),
+		'utf8'
+	);
+	for (const word of ['DIFF', 'LOST', 'OUT', 'OVERLAP', 'MISSING', 'STAR', 'NOTHING'])
+		assert.match(java, new RegExp(`problem\\(\\s*"${word}`), `${word} is counted`);
+	assert.match(java, /if \(problems > 0\) \{[^}]*System\.exit\(1\);/);
+}
+
+checkScope();
+checkPlan();
+checkDownloads();
+checkHost();
+checkAction();
+checkCallers();
+checkEngineCheck();
+console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);

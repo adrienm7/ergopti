@@ -17,8 +17,8 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const replay = require('../lib/hotstring-web-replay.cjs');
-const catalogue = require('../lib/hotstring-catalogue.cjs');
+const replay = require('../lib/hotstrings/hotstring-web-replay.cjs');
+const catalogue = require('../lib/hotstrings/hotstring-catalogue.cjs');
 
 const base = { trigger: 'a', output: 'b', expand: 'terminator', terminator: 'echo' };
 for (const [rule, expected] of [

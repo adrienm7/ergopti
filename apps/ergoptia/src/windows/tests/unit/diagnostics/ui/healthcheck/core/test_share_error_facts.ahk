@@ -1,7 +1,7 @@
 ﻿; tests/unit/diagnostics/ui/healthcheck/core/test_share_error_facts.ahk
 
 ; ==============================================================================
-; MODULE: Recognised Error Facts And Page Checks
+; MODULE: Recognized Error Facts And Page Checks
 ; DESCRIPTION:
 ; A log line leaves the machine only as a listed code and a bounded number; a
 ; page check record is retained only when it has the exact shape the schema
@@ -141,7 +141,7 @@ _HCEF_PageShapes() {
 	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("reason", "not_embedded")), "an ok check has no other reason")
 	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("ms", "<delete>")), "a finished check has a duration")
 	AssertTrue(_HCEF_Judge("redaction", _HCEF_Set("state", "cancelled", "ms", "<delete>")))
-	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("state", "cancelled")), "a cancelled check has no duration")
+	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("state", "cancelled")), "a canceled check has no duration")
 	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("state", "cancelled", "ms", "<delete>",
 		"reason", "opt_in_required")))
 	AssertTrue(_HCEF_Judge("redaction", _HCEF_Set("state", "not_run", "ms", "<delete>",
@@ -153,7 +153,7 @@ _HCEF_PageShapes() {
 	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("extra", 1)))
 	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("ms", "3")), "a refused leaf refuses the record")
 }
-Test("diagnostics page checks: a finished, cancelled or unrun row has its exact shape (healthcheck-page-shapes)",
+Test("diagnostics page checks: a finished, canceled or unrun row has its exact shape (healthcheck-page-shapes)",
 	_HCEF_PageShapes)
 
 _HCEF_PageIsolatedAndCensus() {

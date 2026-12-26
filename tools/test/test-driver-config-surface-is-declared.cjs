@@ -41,8 +41,8 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
-const { driverNames } = require('../lib/driver-roots.cjs');
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+const { driverNames } = require('../lib/drivers/driver-roots.cjs');
 const { compareKnownDebt, reportKnownDebt } = require('./lib/known-debt.cjs');
 
 const fs = require('fs');
@@ -50,8 +50,8 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const os = require('node:os');
 const { parse: parseToml } = require('smol-toml');
-const { normalizeScopes } = require('../lib/configuration-scopes.cjs');
-const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
+const { normalizeScopes } = require('../lib/features/configuration-scopes.cjs');
+const { stripComments, scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

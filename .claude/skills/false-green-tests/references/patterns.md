@@ -3,7 +3,7 @@
 The catalogue behind skill `false-green-tests`. `find-false-greens.cjs`
 reports patterns 1, 2, 3, 5, 7, 8 and 9 (plus `corpus-skip`, an early return
 when a corpus could not load, and `unfloored-scan`, a scan loop that never
-asserts it matched); patterns 4 and 6 need human judgement.
+asserts it matched); patterns 4 and 6 need human judgment.
 
 ### 1. The tautology — `AssertTrue(true)`
 
@@ -54,7 +54,7 @@ lands in `TEST_REGISTRY` but never in `ActiveTests`: it never executes, and the
 plan count never mentions it. No error, no warning, plan matches, suite green.
 
 The historical instance: in
-`tests/unit/hotstrings/engine/engine/test_domain_expander.ahk`, two test
+`packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_expander.ahk`, two test
 functions and their registrations were spliced into the middle of `_DE_Add`'s
 body:
 
@@ -71,7 +71,7 @@ AHK v2 accepts this (nested functions are legal closures), so nothing complains.
 that helper at top level — that is how the corpus files emit one test per JSON
 vector. The distinction is whether anything reaches the enclosing function.
 
-### 4. The stub that answers for the code under test — human judgement only
+### 4. The stub that answers for the code under test — human judgment only
 
 No tool finds this. It is the shape that has cost this repo the most.
 
@@ -93,7 +93,7 @@ return arity — nothing more, nothing less. When you stub a singleton
 against the real module before trusting the test.
 
 Two guards already exist; do not weaken them.
-`tests/unit/ai/engine/prediction/test_engine.lua` asserts StreamingHandler
+`packages/services/ai/tests/macos/unit/engine/prediction/test_engine.lua` asserts StreamingHandler
 exposes **no** `ngram_predict` and that `perform_check` reaches
 `fetch_llm_prediction`. `tests/meta/lua_safety/test_fs_dir_iterator_contract.lua`
 pins the stub to the faithful `(iterator, state)` shape.
@@ -125,7 +125,7 @@ supposed to no-op, assert zero side effects — count the calls.
 
 ### 6. The source-grep that pins the spelling, not the invariant
 
-Also human judgement only. A meta-test asserting what the code _says_ has two
+Also human judgment only. A meta-test asserting what the code _says_ has two
 failure modes, and the second is the dangerous one.
 
 It breaks on any legitimate refactor — annoying but loud. Worse: **if the bug is
@@ -141,7 +141,7 @@ keyboard freeze the fix removed, and the test stays green.
 
 When you write a source-scan test, ask three questions:
 
-- Would a rename that preserves behaviour break this? Then it pins spelling.
+- Would a rename that preserves behavior break this? Then it pins spelling.
 - Would the bug still be possible via another route? Then scope the scan to the
   whole tree (`_DriverSourceNoComments()`), not one function body.
 - Does the string I am asserting encode the fix, or the mechanism of the fix?

@@ -54,7 +54,7 @@ Test("game chat ports: an AltGr chord is bound under its criterion, the global c
 _PGC_FrameOfALiveWindow() {
 	PlatformChildExpect("ports.ahk", "frame", "0", "0", "0", "4 1 2 3 4", "4 1 2 3 4")
 }
-Test("game chat ports: a window frame, none for a gone or minimised window", _PGC_FrameOfALiveWindow)
+Test("game chat ports: a window frame, none for a gone or minimized window", _PGC_FrameOfALiveWindow)
 
 _PGC_CoverNeedsEveryEdge() {
 	PlatformChildExpect("ports.ahk", "covers",

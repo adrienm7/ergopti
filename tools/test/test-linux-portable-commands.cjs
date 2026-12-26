@@ -87,7 +87,8 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { trackedUnder } = require('../lib/driver-files.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX_DIR = 'apps/ergoptia/src/linux';
@@ -2253,7 +2254,7 @@ function scopeOf(rel) {
 		HOST_FILES.has(rel)
 	)
 		return 'host';
-	return rel.startsWith(`${LINUX_DIR}/tests/`) ? 'test' : 'driver';
+	return runnerPath(rel).startsWith(`${LINUX_DIR}/tests/`) ? 'test' : 'driver';
 }
 
 /** The scanner that reads a file, or null for a kind this gate does not cover. */

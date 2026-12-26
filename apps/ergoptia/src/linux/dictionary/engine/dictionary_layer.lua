@@ -80,7 +80,7 @@ local _offer = nil
 ---   record_completion = function(typed, output, erase, category) ledgers an accepted completion,
 ---   engine = the hotstring engine, dry_run = boolean }
 function M.init(ports)
-	if _ports ~= nil then error("the dictionary layer is already initialised", 2) end
+	if _ports ~= nil then error("the dictionary layer is already initialized", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end
 	for _, name in ipairs({ LEAF.TYPED_LANGUAGES, "typed_language_lists", "defer", "translate",
 		"capture_text_owner", "blocks_text", "inject", "decode_toml", "record_completion" }) do
@@ -181,7 +181,7 @@ end
 --- @param reason string What asked, for the log.
 --- @return string state "off", "ready" or "pending".
 function M.apply_settings(reason)
-	if _ports == nil then error("the dictionary layer is not initialised", 2) end
+	if _ports == nil then error("the dictionary layer is not initialized", 2) end
 	local settings = _ports.settings.current()
 	if not (settings.autocorrect or settings.completion) then
 		release(reason)

@@ -861,7 +861,7 @@ end
 --- stays out of every later prompt.
 --- @param buffer string The hotstring buffer after the private replacement.
 function M.mark_private_context(buffer)
-	if not require_state("mark_private_context") then error("keymap LLM bridge is not initialised", 2) end
+	if not require_state("mark_private_context") then error("keymap LLM bridge is not initialized", 2) end
 	if type(buffer) ~= "string" then error("private context buffer must be a string", 2) end
 	_state.llm_private_mark = buffer
 	LlmContext.mark_private(_state)

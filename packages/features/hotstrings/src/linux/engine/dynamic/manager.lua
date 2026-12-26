@@ -48,6 +48,10 @@ local DYNAMIC_GROUP = "dynamichotstrings"
 -- are, which is everything that is not one of these three.
 local DATE_RULE_COUNT = 3
 
+--- The local day the date rules write, one reading for all its components.
+--- @return table day
+local function local_day() return os.date("*t") end
+
 -- U+21E5 RIGHTWARDS ARROW TO BAR, between two fields of a multi-field preview
 -- row. The expansion types a real Tab keystroke there (the values land in
 -- consecutive form fields) and a literal tab is invisible in a bubble, so the
@@ -308,7 +312,7 @@ function M.init(opts)
 	end
 
 	-- Register date rules (td, dt, date).
-	Engine.register_date_rules(_trigger_char)
+	Engine.register_date_rules(_trigger_char, local_day)
 	local registered_rules = Engine.get_rules()
 	if type(registered_rules) ~= "table" then
 		Logger.error(LOG, "Dynamic rule registration returned no readable rule set.")
@@ -1094,7 +1098,7 @@ local function _family_label(family)
 
 	local ok_eng, Engine = pcall(require, "hotstrings.engine.dynamic.core")
 	if not ok_eng or not Engine then return label end
-	local today = Engine.today_date_strings()
+	local today = Engine.today_date_strings(local_day)
 	local value = today and today[field]
 	if type(value) ~= "string" then return label end
 

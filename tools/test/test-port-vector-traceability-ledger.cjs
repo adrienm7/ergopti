@@ -28,7 +28,7 @@ const MIRROR = `${MIRROR_DIR}/test_adapter_contract_vectors_input_and_system.lua
 const INPUTS = [
 	GATE,
 	LEDGER,
-	'tools/lib/load-cjs-module.cjs',
+	'tools/lib/host/load-cjs-module.cjs',
 	'apps/ergoptia/src/_shared/core/ports',
 	MIRROR_DIR,
 	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk',

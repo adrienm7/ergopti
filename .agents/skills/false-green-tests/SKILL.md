@@ -22,7 +22,7 @@ Run `node tools/test/find-false-greens.cjs` first. It reports the mechanical
 patterns; every count is at zero in `tools/test/false-greens-baseline.json`, so
 any finding is new and must be fixed, not baselined. Patterns 4 (a stub that
 answers for the code under test) and 6 (a source-grep that pins the spelling)
-need human judgement and are the two that have actually shipped bugs here —
+need human judgment and are the two that have actually shipped bugs here —
 read them in [references/patterns.md](references/patterns.md) even when the
 tool is green.
 

@@ -23,7 +23,7 @@ const repoPaths = require('#paths');
 const products = require('#products');
 const { BUILD, ROOT, load } = harness;
 const check = require(path.join(BUILD, 'check-appimage-update.cjs'));
-const { md4 } = require(repoPaths.abs('tools.lib', 'md4.cjs'));
+const { md4 } = require(repoPaths.abs('tools.lib', 'host/md4.cjs'));
 
 const APP = products.name('app', 'asset_stem');
 const FORMER_APP = products.manifest.products.app.former[0].asset_stem;

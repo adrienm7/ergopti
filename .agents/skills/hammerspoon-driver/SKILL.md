@@ -13,7 +13,7 @@ and most of them shipped **green**. Paths are relative to
 
 The unit suite never loads `init.lua` (running it needs a live Hammerspoon), so
 boot-path logic is only reachable through static source tests — that is why so
-many guards here are meta-tests rather than behavioural ones
+many guards here are meta-tests rather than behavioral ones
 (`tests/meta/boot/test_lua_sources_compile.lua` exists because a stray `end` in
 `init.lua` shipped with CI green).
 
@@ -118,7 +118,7 @@ it.** Two limits worth knowing:
   audit.
 
 Because of this, a regression test for anything async must encode the root cause
-**behaviourally**. A "the call chain exists" grep is a false green; two
+**behaviorally**. A "the call chain exists" grep is a false green; two
 regressions have already hidden behind one.
 
 ## `hs.fs.dir` returns TWO values, and throws
@@ -130,7 +130,7 @@ the first step). It also **throws** on a missing or permission-denied directory.
 
 So `local ok, it = pcall(hs.fs.dir, dir)` followed by `for x in it do` drops the
 state and crashes at boot. The only blessed form is the iterator expression
-directly in a generic-for, inside a pcall'ed closure — already centralised in
+directly in a generic-for, inside a pcall'ed closure — already centralized in
 `core/fs/engine/dir.lua`. Use its `entries(dir)` (or `try_entries`) rather than
 re-deriving it.
 

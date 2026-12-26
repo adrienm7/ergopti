@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const {
 	ownPhase,
 	requestActiveCancellation,
@@ -97,7 +97,7 @@ async function run({
 		const snapshot = path.join(work, 'source');
 		const inputs = [
 			'tools/build/stage-linux-network-runtime.py',
-			'tools/lib/git_bash.py',
+			'tools/lib/host/git_bash.py',
 			'tools/__init__.py',
 			'tools/test/run-linux-managed-http-phase.py',
 			'tools/test/fixtures/linux-explicit-crypto-staging.py',

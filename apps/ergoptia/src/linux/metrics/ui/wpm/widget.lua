@@ -4,12 +4,12 @@
 --- MODULE: Floating WPM Widget (Linux)
 --- DESCRIPTION:
 --- The small always-on-top readout of the live typing speed, as on macOS: a
---- pill with the number over its unit, or a graph of the last seconds, coloured
+--- pill with the number over its unit, or a graph of the last seconds, colored
 --- by where the text came from, shown while typing, hidden when the user goes
 --- back to the mouse, and left wherever the user drags it.
 ---
 --- FEATURES & RATIONALE:
---- 1. Everything it decides is shared. What to draw, in which colour, when to
+--- 1. Everything it decides is shared. What to draw, in which color, when to
 ---    show and where by default comes from _shared/metrics/engine/wpm_widget_model.lua
 ---    and _shared/metrics/data/wpm_widget/constants.toml, the same code and file
 ---    macOS uses; this module holds only the user's choices and the timing.
@@ -48,7 +48,7 @@ local PREF_PATHS = {
 -- Where the pill was left is kept in Storage under the two keys the shared
 -- canon names ([position]), the same on every driver.
 
--- The refresh, colour hold and idle hide, from the shared timings.
+-- The refresh, color hold and idle hide, from the shared timings.
 local UPDATE_S    = Timings.sec("ui", "wpm_widget_update_ms")
 local HOLD_S      = Timings.sec("ui", "wpm_color_hold_ms")
 local IDLE_HIDE_S = Timings.sec("ui", "wpm_widget_idle_hide_ms")
@@ -205,11 +205,11 @@ end
 
 -- =========================================
 -- =========================================
--- ======= 2/ Colours and text =============
+-- ======= 2/ Colors and text =============
 -- =========================================
 -- =========================================
 
---- A hotstring group's colour: its TOML _meta.color plus the user's override.
+--- A hotstring group's color: its TOML _meta.color plus the user's override.
 --- @param group string
 --- @return string|nil
 local function group_colour(group)
@@ -217,7 +217,7 @@ local function group_colour(group)
 	if not ok or type(Config) ~= "table" or type(Config.resolve) ~= "function" then return nil end
 	local ledger = Constants.ledger()
 	if not ledger then return nil end
-	-- A dictionary source takes its category's colour (Model.colour_group).
+	-- A dictionary source takes its category's color (Model.colour_group).
 	local resolved = Config.resolve(Model.colour_group(group, ledger), nil)
 	return type(resolved) == "table" and resolved.color or nil
 end
@@ -399,7 +399,7 @@ function M.set_use_source_colors(enabled)
 	if _restore_debt or not Preferences.admit() then return false end
 	local wanted = enabled and true or false
 	if not store_bool("source_colors", wanted) then
-		Logger.error(LOG, "The source-colour state could not be persisted — it was not changed.")
+		Logger.error(LOG, "The source-color state could not be persisted — it was not changed.")
 		return false
 	end
 	_state.use_source_colors = wanted

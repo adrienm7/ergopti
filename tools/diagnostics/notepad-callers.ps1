@@ -39,7 +39,7 @@ function New-OwnedRunner {
     foreach ($Line in [IO.File]::ReadAllLines($RunnerPath)) {
         if ($Line -notmatch '^#Include\s+(.+)$') { continue }
         $RelativeInclude = $Matches[1].Trim()
-        if ($RelativeInclude -match '^(unit|meta|e2e)/') { continue }
+        if ($RelativeInclude -match '^(unit|meta|e2e)/' -or $RelativeInclude -eq 'support/module_tests.ahk') { continue }
         if ($RelativeInclude -match '[%<>]' -or $RelativeInclude.Contains("`r") -or $RelativeInclude.Contains("`n") -or $RelativeInclude.StartsWith('*')) { throw 'Unsupported dynamic/optional include in the canonical test graph.' }
         $IncludePath = [IO.Path]::GetFullPath((Join-Path $TestsRoot $RelativeInclude))
         if ((!$IncludePath.StartsWith($WindowsRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) -and !$IncludePath.StartsWith($SharedModulesRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) -or [IO.Path]::GetExtension($IncludePath) -ine '.ahk' -or [IO.Path]::GetFileName($IncludePath) -ieq 'Ergoptia.ahk') { throw 'The canonical include leaves the headless Windows/shared module graph.' }
@@ -51,7 +51,7 @@ function New-OwnedRunner {
     if ($Includes.IndexOf($Framework) -ne 0 -or $Includes.IndexOf($Stubs) -le 0) { throw 'The canonical framework/stub initialization order changed.' }
     $Profiler = Join-Path $WindowsRoot 'metrics/engine/perf/hotpath_profiler.ahk'
     if (!$Includes.Contains($Profiler)) { $Includes.Add($Profiler) }
-    $Fixtures = @('unit/ai/navigation/test_accept_injects_exact_text.ahk','unit/hotstrings/engine/engine/test_hse_send_failure_transaction.ahk') | ForEach-Object { Join-Path $TestsRoot $_ }
+    $Fixtures = @('services/ai/tests/windows/unit/navigation/test_accept_injects_exact_text.ahk','features/hotstrings/tests/windows/unit/engine/engine/test_hse_send_failure_transaction.ahk') | ForEach-Object { Join-Path (Join-Path $Repository 'packages') $_ }
     $Lines = [Collections.Generic.List[string]]::new()
     foreach ($Line in @('#Requires AutoHotkey v2.0','#SingleInstance Off','#Warn All, StdOut','#Warn VarUnset, Off','OnError(CallerFatal)','global _OWNED_NOTEPAD_DIAGNOSTIC_RUNNER := true')) { $Lines.Add($Line) }
     $Lines.Add('SetWorkingDir(' + (ConvertTo-AhkLiteral $TestsRoot) + ')')

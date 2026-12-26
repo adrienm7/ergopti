@@ -25,7 +25,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');

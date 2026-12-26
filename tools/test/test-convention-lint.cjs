@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { rel, expand } = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
 const { main, TREES, checkNoCoAuthor } = require('../lint/lint-conventions.js');

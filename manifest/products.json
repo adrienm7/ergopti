@@ -1,5 +1,5 @@
 {
-	"_comment": "The one definition of every product name and identifier (docs/plans/rename-ergopti-products.md phase 0a, moved to manifest/ by restructure decision R5). current holds the names shipped today; target holds the names the maintainer settled on 2026-12-14 (section 3.7), applied by tools/maintainer/rename-product.cjs, which moves each replaced value to former. tools/codegen/codegen-repo-paths.cjs projects the current names into every language; tools/test/test-product-name-literals.cjs holds every other file to a shrinking baseline of typed copies.",
+	"_comment": "The one definition of every product name and identifier (docs/plans/rename-ergopti-products.md phase 0a, moved to manifest/ by restructure decision R5). current holds the names shipped today; target holds the names the maintainer settled on 2026-12-14 (section 3.7), applied by tools/maintainer/rename-product.cjs, which moves each replaced value to former. tools/codegen/repository/codegen-repo-paths.cjs projects the current names into every language; tools/test/test-product-name-literals.cjs holds every other file to a shrinking baseline of typed copies.",
 	"schema": 1,
 	"reverse_dns": {
 		"current": "fr.ergopti",
@@ -96,7 +96,7 @@
 		}
 	},
 	"text_placeholders": {
-		"_comment": "The product names a user-facing text spells through a placeholder, never typed (maintainer decision 2026-12-17: a name is not translated). A locale value writes {@NAME}; every catalogue reader (Lua, AutoHotkey, the shared web pages, Swift, Python, AppleScript, the Node codegens) fills it from tools/codegen/codegen-identifiers.cjs, which projects this table through the current names into every language. Each value is PRODUCT.FIELD of products.",
+		"_comment": "The product names a user-facing text spells through a placeholder, never typed (maintainer decision 2026-12-17: a name is not translated). A locale value writes {@NAME}; every catalogue reader (Lua, AutoHotkey, the shared web pages, Swift, Python, AppleScript, the Node codegens) fills it from tools/codegen/app/codegen-identifiers.cjs, which projects this table through the current names into every language. Each value is PRODUCT.FIELD of products.",
 		"app": "app.display",
 		"app_file": "app.file_stem",
 		"layout": "layout.display",
@@ -163,9 +163,9 @@
 			"docs/plans/**",
 			"packages/layout/layouts/catalog/platforms/linux/**",
 			"apps/site/src/web/content/data/catalog/layout_metrics_selection.json",
-			"tools/ci/package-tarballs.json",
+			"tools/ci/publishing/package-tarballs.json",
 			"**/feed_install_vectors.json",
-			"tools/ci/windows-key-combination-cohort-original-inputs.json",
+			"tools/ci/windows/windows-key-combination-cohort-original-inputs.json",
 			"tools/diagnostics/fixtures/**",
 			"tools/test/fixtures/**/*.frozen",
 			".claude/**"

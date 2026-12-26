@@ -101,7 +101,7 @@ function reportCli(
 		if (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };
 		if (name === './lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };
 		// The range's changed paths, as Git's inventory reader returns them.
-		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [...files] };
+		if (name === '../lib/host/git-paths.cjs') return { gitPaths: () => [...files] };
 		if (name === 'node:child_process')
 			return {
 				execFileSync: (command) => {

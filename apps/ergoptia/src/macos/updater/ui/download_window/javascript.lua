@@ -71,30 +71,19 @@ function M.execute(view, code, context)
 	return not context.retired
 end
 
---- Runs `on_loaded` once the page defines one of its own functions, for a page
---- whose navigation event has not come. A delay alone proves nothing: on a busy
---- first start the page took three seconds, and what one second had sent to the
---- blank view was lost, so the window kept its default title and no step.
+--- Runs `on_loaded` once the page defines setKind, when its navigation event has not come.
 --- @param view table|userdata Exact native WebView being loaded.
---- @param name string A function the page's script defines.
 --- @param context table State returned by new_context for the owning operation.
 --- @param waiting function Returns true while the page is still awaited.
---- @param on_loaded function Called once, with the page able to run its functions.
-function M.when_loaded(view, name, context, waiting, on_loaded)
-	local function ask_later() M.when_loaded(view, name, context, waiting, on_loaded) end
-	local delay = require("core.timing.engine.timings").sec("ui", "download_window_flush_safety_ms")
-	require("core.timing.engine.deferred_work").after(delay, function()
-		if not waiting() then return end
-		local ok, result = pcall(function()
-			return view:evaluateJavaScript("typeof " .. name, function(answer)
-				if not waiting() then return end
-				if answer == "function" then on_loaded() else ask_later() end
-			end)
-		end)
-		if ok and result == view then return end
-		report(context, ok and "submission refused" or "submission raised")
-		ask_later()
-	end, "download_window.ready_fallback")
+--- @param on_loaded function Called with the page able to run its functions.
+function M.when_loaded(view, context, waiting, on_loaded)
+	require("core.ui.adapters.page_loaded").follow(view, {
+		name = "setKind",
+		seconds = require("core.timing.engine.timings").sec("ui", "download_window_flush_safety_ms"),
+		label = "download_window.ready_fallback",
+		waiting = waiting, on_loaded = on_loaded,
+		on_refused = function(category) report(context, category) end,
+	})
 end
 
 return M

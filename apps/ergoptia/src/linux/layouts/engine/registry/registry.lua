@@ -666,6 +666,8 @@ M._default_deps = default_deps
 local _entries = RegistryEntries.install(M, {
 	store = Store, read_shared_json = read_shared_json, logger = Logger, tag = LOG, platform = PLATFORM,
 	settings = function() return M.settings() end,
+	shared_root = function() return require("core.fs.engine.paths").shared_root() end,
+	getenv = os.getenv,
 	default_deps = default_deps,
 	scope = scoped_deps,
 	config_dir = function() return ConfigPaths.config("") .. "/" end,
@@ -914,7 +916,7 @@ end
 --- the Ergopti layouts the system XKB installer knows, unless this
 --- installation cannot run it (SystemInstall.capability). « Use » (select)
 --- already adds a layout to the desktop's input sources (the installer's
---- activate), so the separate add button is greyed with a reason that points
+--- activate), so the separate add button is grayed with a reason that points
 --- to it.
 --- @param deps table|nil Resolved collaborators; nil when they are unusable.
 --- @return table { install_system, add_source }
@@ -1804,10 +1806,10 @@ require("layouts.engine.composer.export_step").registry_entry(M,
 -- studio_workspace_save (the editor's tabs), built once for both Lua drivers.
 require("layouts.engine.composer.studio_store").document_entries(M, with_studio, M.FAILURE_WRITE)
 
---- Revokes every registry workflow before cancelling its external transports.
+--- Revokes every registry workflow before canceling its external transports.
 --- HTTP and digest cancellation fence delivery only; this ACK covers the native
 --- install/activation helpers owned by ProcessRunner, not network retirement.
---- Cancelled workflows deliberately never invoke their business callbacks.
+--- Canceled workflows deliberately never invoke their business callbacks.
 --- @return boolean acknowledged Every install/activation helper physically retired.
 function M.shutdown()
 	if not _stopping then _stopping = true; _epoch = _epoch + 1 end

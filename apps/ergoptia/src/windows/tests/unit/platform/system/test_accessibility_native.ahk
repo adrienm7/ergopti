@@ -4,7 +4,7 @@
 ; MODULE: Accessibility Native Call Tests
 ; DESCRIPTION:
 ; What platform/system/accessibility.ahk asks of Windows and answers: each
-; setting's flag and failure, the text scale bounds, the colour order, the
+; setting's flag and failure, the text scale bounds, the color order, the
 ; screen reader flag put back, and the annotations of a named or announced
 ; window. The native boundary is recorded in a child process
 ; (fixtures/platform_child_accessibility.ahk); the live calls are exercised by
@@ -52,7 +52,7 @@ _AXN_ColorsAreRedFirst() {
 		"registry HKCU\Software\Microsoft\Accessibility TextScaleFactor 100", "color 24", "color 23",
 		"1 150 112233 112233")
 }
-Test("a11y native: a system colour reads RRGGBB and the state gathers the tooltip pair", _AXN_ColorsAreRedFirst)
+Test("a11y native: a system color reads RRGGBB and the state gathers the tooltip pair", _AXN_ColorsAreRedFirst)
 
 _AXN_Name(Text) => "annotate slot 7 ComValue 640 4294967292 0 {608d3df8-8128-4aa7-a428-f55e49267291} WStr "
 	. Text . " of 10"

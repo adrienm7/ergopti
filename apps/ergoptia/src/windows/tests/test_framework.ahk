@@ -355,7 +355,7 @@ _DriverGeneratedConstants() {
 }
 
 ; A pin on a literal must survive that literal moving to its generated constant,
-; as tools/lib/config-key-tokens.cjs does for the Node gates: each reference reads
+; as tools/lib/drivers/config-key-tokens.cjs does for the Node gates: each reference reads
 ; as the quoted string it stands for. A name the table does not hold stays, so a
 ; misspelt constant still fails its pin, and one inside a string stays as written.
 _DriverResolveConstants(Src) {
@@ -905,9 +905,7 @@ global TEST_MODULE_GROUPS := [
 ; The test category of a registering test file; a file no category declares is refused.
 _TestModuleOf(File) {
 	global TEST_MODULE_GROUPS
-	Relative := StrLower(StrReplace(File, "\", "/"))
-	if Position := InStr(Relative, "/windows/tests/")
-		Relative := SubStr(Relative, Position + StrLen("/windows/tests/"))
+	Relative := _TestFileKey(File)
 	for Group in TEST_MODULE_GROUPS {
 		if RegExMatch(Relative, Group[2])
 			return Group[1]
@@ -991,9 +989,13 @@ _SelectListed(Tests, ListFile, InListOrder := false) {
 }
 
 ; The path of a registering test file below windows/tests/, lowercase with
-; forward slashes, the spelling --files lists use.
+; forward slashes, the spelling --files lists use. A test a module keeps in its
+; own folder has the name it would have here: packages/<group>/<module>/tests/
+; windows/unit/ is unit/<module>/.
 _TestFileKey(File) {
 	Relative := StrLower(StrReplace(File, "\", "/"))
+	if RegExMatch(Relative, "/packages/[^/]+/([^/]+)/tests/windows/unit/(.+)$", &Kept)
+		return "unit/" . StrReplace(Kept[1], "-", "_") . "/" . Kept[2]
 	if Position := InStr(Relative, "/windows/tests/")
 		Relative := SubStr(Relative, Position + StrLen("/windows/tests/"))
 	return Relative
@@ -1016,8 +1018,11 @@ _SelectFiles(Tests, FilesList) {
 	if Wanted.Count == 0
 		throw ValueError("The --files list names no test file: " . FilesList)
 	SplitPath(A_LineFile, , &TestsDir)
+	; Named at run time: a child script that includes this framework alone has no list
+	; of the modules' tests, and #Warn would stop it on the missing function.
+	IsKept := "IsModuleTest"
 	for Key in Wanted {
-		if !FileExist(TestsDir . "\" . StrReplace(Key, "/", "\"))
+		if !FileExist(TestsDir . "\" . StrReplace(Key, "/", "\")) && !%IsKept%(Key)
 			throw ValueError("A --files entry names no test file: " . Key)
 	}
 	Selected := []

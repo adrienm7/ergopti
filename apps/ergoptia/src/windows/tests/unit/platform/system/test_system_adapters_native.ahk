@@ -44,7 +44,7 @@ _SAN_ColourIsRgb() {
 			"COLORREF " . Index . " is stored blue last, a Gui takes red first")
 	}
 }
-Test("a11y system: a system colour is written red, green, blue (a11y-system-colour)", _SAN_ColourIsRgb)
+Test("a11y system: a system color is written red, green, blue (a11y-system-colour)", _SAN_ColourIsRgb)
 
 _SAN_TextScale() {
 	global A11Y_TEXT_SCALE_KEY, A11Y_TEXT_SCALE_VALUE

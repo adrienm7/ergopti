@@ -72,6 +72,9 @@ jobs:
       - name: Check the proof's own decisions
         run: python3 tools/diagnostics/macos_update_proof_test.py
 
+      - name: Check that the pinned remap runtime accepts this application's engine
+        run: python3 tools/build/remap_runtime_engine_folders.py --pinned
+
       - name: Choose the published releases to update from
         id: releases
         env:

@@ -114,7 +114,7 @@ Early-stage rewrite, also on the web at o2.oxey.dev [3].
   needs the hand to change at both steps [3].
 - The inward-direction table lists `(RP, RP | RM | RI | RT)`, so a right-pinky
   to right-pinky step counts as inward, while RP to RR does not. This looks
-  like a typo for RR, but it is the shipped behaviour [3].
+  like a typo for RR, but it is the shipped behavior [3].
 - Finger weights in `analyzer-config.toml`: lp 77, lr 32, lm 24, li 21, lt 46
   (mirrored on the right) [3].
 
@@ -178,7 +178,7 @@ Python Discord bot used by the AKL server [7].
   mt-quotes, reddit, shai, …) [7]. The fallback corpus is `mt-quotes`; users
   choose their own, and most entries in `corpora.json` pick `monkeyracer` or
   `shai` [7]. The build script collapses whitespace and drops every n-gram
-  that contains a space [7]. The source texts and their licences are not
+  that contains a space [7]. The source texts and their licenses are not
   documented.
 - SFB: bigrams whose two letters are on the same finger, excluding repeats
   (`gram[0] == gram[1]`) and space, divided by the sum of _all_ bigrams in the
@@ -277,7 +277,7 @@ repeated same finger") [12].
 ### Hands Down (Alan Reiser)
 
 Reiser reports finger and hand load, SFB per finger with a total, the five
-worst SFBs and the five worst neighbour-finger bigrams [14]. Reiser uses the
+worst SFBs and the five worst neighbor-finger bigrams [14]. Reiser uses the
 Colemak-DH analysis tool with default settings for those tables, KLAnext on a
 60 kB mixed English, code and "Proglish" corpus, and other KLAs [14]. Reiser's rules
 of thumb: hand imbalance under about 3–4% feels balanced, and more than 0.3%
@@ -338,7 +338,7 @@ Kalamine (@a9724bf) ships a copy of it and adds a Leipzig
   one-dead-key adds a stroke). Shift and AltGr add no stroke; their level only
   breaks ties between two ways of typing a character [24]. Typographic
   apostrophe, guillemets and dashes are substituted by ASCII forms first [24].
-- Every two-key window is normalised by the total of all windows, including
+- Every two-key window is normalized by the total of all windows, including
   windows from n-grams with an unsupported character [24].
 - Digram classes [24]: SKB (same key, reported as SKU), SFB (same finger,
   different key, reported as SFU), hand change, scissor, extended scissor,
@@ -374,12 +374,12 @@ published [27].
 C genetic optimizer scoring every digraph [28].
 
 - Digraph cost is the sum of independent terms on the same hand: inward roll −40
-  (adjacent fingers, same row, no centre or outer column), outward roll 5, same
+  (adjacent fingers, same row, no center or outer column), outward roll 5, same
   hand 5, same finger (pinky 150, ring 140, middle 110, index 90, thumb 100),
   row change down 10 or up 15, hand warp 25, hand smooth −5, home-row jump 100
   (−90 when the index is on the bottom row), double jump 220, ring jump 40,
-  to-centre 30, to-outside 30; shift 100, double shift 150 [28].
-- Same finger returns 0 for the same key, so repeats are not penalised [28].
+  to-center 30, to-outside 30; shift 100, double shift 150 [28].
+- Same finger returns 0 for the same key, so repeats are not penalized [28].
 - Finger overload: maxima of 9/11.5/22/22/18% per finger from pinky to thumb
   (7.5/10/20/20/18% in Kinesis mode), penalties 40/30/20/20/20 [28].
 - The 30-key distance grid in `values.c` is
@@ -448,7 +448,7 @@ C genetic optimizer scoring every digraph [28].
   [1][7][8][24]. Oxeylyzer counts the middle finger as "bad", and so does cmini
   for thumbs [1][7]. genkey and Oxeylyzer 2 have no such class [3][4].
 - **Distance.** Euclidean in current Oxeylyzer and km_metrics [1][6];
-  1.4·dx² + dy² without root in genkey [4]; centre distance via home row in
+  1.4·dx² + dy² without root in genkey [4]; center distance via home row in
   Arensito [26]; fixed grids in carpalx, Dickens and Halmak [10][28][29].
 - **Row awareness.** cmini uses fingers only, so it cannot see Colemak-DH's
   changes or scissors [7].
@@ -595,7 +595,7 @@ on `french_no_space.json`, AZERTY 7.312, Bépo 2.127, Optimot 1.276, Ergo-L
 | -------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | MonkeyRacer raw text       | `static/text/monkeyracer/mr.txt` in [1]                               | 2,294,644 bytes                                               | MonkeyType + TypeRacer quotes [8]; SHA-256 `6fee92e8b4ff0e3eaedb813ce36e8d0f91d7e893126188b7f32c8c93c31aead9` |
 | MonkeyRacer n-grams        | `language_data/monkeyracer.json` in [2]; `corpora/monkeyracer` in [7] | 1,911,891 chars (Oxeylyzer)                                   | pre-processed only                                                                                            |
-| Shai / iweb raw text       | colemak.com `iweb-corpus-samples-cleaned.txt.xz` [31]                 | 137,530,428 bytes compressed (HEAD, last modified 2021-03-20) | licence not stated [31]                                                                                       |
+| Shai / iweb raw text       | colemak.com `iweb-corpus-samples-cleaned.txt.xz` [31]                 | 137,530,428 bytes compressed (HEAD, last modified 2021-03-20) | license not stated [31]                                                                                       |
 | Shai n-grams               | `shai.json` in [1]; `shai-iweb.json` in [4]; `corpora/shai` in [7]    | 449.8 M chars (Oxeylyzer)                                     | no space; Oxeylyzer adds shift                                                                                |
 | Ergo-L `fr`, `en`, `en+fr` | `corpus/` in [24]                                                     | 2.1 MB, 2.3 MB, 4.5 MB text                                   | Gutenberg Don Quixote in two languages                                                                        |
 | Leipzig French 2012        | `kalamine/www/corpus/` in [25]                                        | 1 M sentences                                                 | JSON stats only in the repo                                                                                   |

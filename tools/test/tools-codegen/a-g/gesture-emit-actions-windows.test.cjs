@@ -16,7 +16,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { sandbox } = require('../helpers/script-tree-lua.cjs');
 
-const SCRIPT = 'codegen-gesture-emit-actions.cjs';
+const SCRIPT = 'actions/codegen-gesture-emit-actions.cjs';
 const SOURCE = `${repoPath('{ergoptia.shared}')}/shortcuts/data/actions/actions.toml`;
 const OUT = `${repoPath('{ergoptia.windows}')}/_generated/gesture_emit_actions.ahk`;
 

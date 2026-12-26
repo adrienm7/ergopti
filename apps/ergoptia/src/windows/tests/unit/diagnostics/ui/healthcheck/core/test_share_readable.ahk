@@ -117,7 +117,7 @@ _HCRR_Issues() {
 	Facts["observed"] := 0, Facts["events"] := []
 	Safe["sections"]["developer"]["detailed_log"] := 1
 	AssertEqual("## section.issues`nfield.warn_count: 2`nexport.recent_errors_read: value.unknown`n",
-		_HCRR_Text(["issues"], Safe), "an unread source is no count and names nothing unrecognised")
+		_HCRR_Text(["issues"], Safe), "an unread source is no count and names nothing unrecognized")
 	Facts["observed"] := 1, Facts["excluded_entries"] := 0, Facts["examined_entries"] := 0
 	Safe["sections"].Delete("developer")
 	AssertEqual("## section.issues`nfield.warn_count: 2`nexport.recent_errors_read: 0 (recent_source.ring)`n",
@@ -125,7 +125,7 @@ _HCRR_Issues() {
 	Safe["sections"]["issues"].Delete("recent_error_facts")
 	AssertEqual("## section.issues`nfield.warn_count: 2`n", _HCRR_Text(["issues"], Safe))
 }
-Test("diagnostics report: recent errors, recognised codes and the DEBUG hint (healthcheck-report-issues)",
+Test("diagnostics report: recent errors, recognized codes and the DEBUG hint (healthcheck-report-issues)",
 	_HCRR_Issues)
 
 _HCRR_Checks() {

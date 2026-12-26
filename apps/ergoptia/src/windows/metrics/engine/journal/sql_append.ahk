@@ -41,14 +41,11 @@ _KL_DataSqlReceiptValid(Receipt) {
 ; @returns {Integer} The discarded byte count.
 KL_DataSqlRepairTail(Path, Receipt, FlushFn := 0) {
 	Fh := FileOpen(Path, "a-w", "UTF-8-RAW")
-	if !IsObject(Fh)
-		throw Error("data.sql could not be opened for tail repair")
 	try {
 		if !(Receipt is Map)
 			return 0
+		; Unknown, it has no such field: the ledger is then not admitted.
 		Snapshot := FSHandleSnapshot(Fh.Handle)
-		if !Snapshot.Get("ok", false)
-			throw Error("data.sql identity is unavailable")
 		for Name in ["volume", "index_high", "index_low"]
 			if Snapshot[Name] != Receipt[Name]
 				return 0
@@ -152,23 +149,15 @@ KL_DataSqlShutdownReady() {
 	}
 }
 
-; Appends one complete SQL batch and does not acknowledge it until both the
-; native write and the Windows cache have crossed the stable-storage boundary.
-; The offset checkpoint is published only after this receipt, so a hard power
-; fault can leave either a replayable old offset or a durable transaction, but
-; never a durable checkpoint that skips missing SQL bytes.
+; Cuts a file back to the length it had before an append, through its own writer.
+; @returns {Boolean} False unless the cut reached the disk.
 KL_RollbackDataSqlAppend(Fh, OriginalLength, FlushFn := 0) {
-	if !IsObject(Fh) || !IsInteger(OriginalLength) || OriginalLength < 0
-		return false
 	ResolvedFlush := HasMethod(FlushFn, "Call") ? FlushFn : FSFlushFileBuffers
 	try {
 		; Rewind the same native owner and retract its unacknowledged prefix.
 		Handle := Fh.Handle
-		NewPosition := 0
 		if !DllCall("kernel32\SetFilePointerEx", "Ptr", Handle,
-			"Int64", OriginalLength, "Int64*", &NewPosition, "UInt", 0, "Int")
-			return false
-		if (NewPosition != OriginalLength)
+			"Int64", OriginalLength, "Ptr", 0, "UInt", 0, "Int")
 			return false
 		if !DllCall("kernel32\SetEndOfFile", "Ptr", Handle, "Int")
 			return false
@@ -178,11 +167,15 @@ KL_RollbackDataSqlAppend(Fh, OriginalLength, FlushFn := 0) {
 	}
 }
 
+; Appends one complete SQL batch and does not acknowledge it until both the
+; native write and the Windows cache have crossed the stable-storage boundary.
+; The offset checkpoint is published only after this receipt, so a hard power
+; fault can leave either a replayable old offset or a durable transaction, but
+; never a durable checkpoint that skips missing SQL bytes.
 KL_AppendDataSqlDurable(Path, Body, OpenFn := 0, FlushFn := 0, WriteFn := 0) {
 	global _KL_SQL_APPEND_DEBTS, _KL_SQL_APPEND_OWNERS, _KL_SQL_ACTIVE_APPENDS, _KL_SQL_APPEND_RECEIPTS
 	ResolvedOpen := HasMethod(OpenFn, "Call") ? OpenFn : FileOpen
 	ResolvedFlush := HasMethod(FlushFn, "Call") ? FlushFn : FSFlushFileBuffers
-	Fh := 0
 	Key := StrLower(Path)
 	PreviousCritical := Critical("On")
 	try {
@@ -200,8 +193,6 @@ KL_AppendDataSqlDurable(Path, Body, OpenFn := 0, FlushFn := 0, WriteFn := 0) {
 			throw Error("data.sql append repair is still pending")
 		; Compensation must never retract a competing writer's acknowledged bytes
 		Fh := ResolvedOpen.Call(Path, "a-w", "UTF-8-RAW")
-		if !IsObject(Fh)
-			throw Error("data.sql could not be opened for append")
 		OriginalLength := Fh.Length
 		try {
 			; A new-file BOM belongs to this same checked write and rollback, not
@@ -217,7 +208,7 @@ KL_AppendDataSqlDurable(Path, Body, OpenFn := 0, FlushFn := 0, WriteFn := 0) {
 				try {
 					_KL_SQL_APPEND_DEBTS[Key] := {
 						File: Fh, Boundary: OriginalLength, Repairing: false}
-					Fh := 0
+					Fh := unset
 				} finally {
 					Critical(PreviousCritical)
 				}
@@ -229,12 +220,10 @@ KL_AppendDataSqlDurable(Path, Body, OpenFn := 0, FlushFn := 0, WriteFn := 0) {
 		_KL_SQL_APPEND_RECEIPTS[Key] := !Snapshot.Get("ok", false) ? 0 : Map(
 			"volume", Snapshot["volume"], "index_high", Snapshot["index_high"],
 			"index_low", Snapshot["index_low"], "end", Fh.Length)
-		Fh.Close()
-		Fh := 0
 		return true
 	} finally {
-		if IsObject(Fh)
-			try Fh.Close()
+		if IsSet(Fh)
+			Fh.Close()
 		PreviousCritical := Critical("On")
 		try {
 			_KL_SQL_APPEND_OWNERS.Delete(Key)

@@ -26,7 +26,7 @@ const INPUTS = [
 	rel('tools', 'diagnostics', 'macos_owned_process.py'),
 	rel('tools', 'diagnostics', 'macos_release_stage_route_test.py'),
 	rel('ergoptia.macos', 'updater', 'adapters', 'release_stage.sh'),
-	rel('tools.lib', 'python.cjs'),
+	rel('tools.lib', 'host/python.cjs'),
 	rel('tools', 'diagnostics', 'macos_release_stage_native_receiving.cjs')
 ];
 
@@ -264,7 +264,7 @@ function load(faults = {}) {
 		'node:path': path,
 		'node:crypto': crypto,
 		'node:child_process': childProcess,
-		'../lib/python.cjs': { pythonExecutable: () => '/usr/bin/python-fake' }
+		'../lib/host/python.cjs': { pythonExecutable: () => '/usr/bin/python-fake' }
 	};
 	return new Promise((resolve, reject) => {
 		const timer = setTimeout(() => reject(new Error('the script never reported')), 300);

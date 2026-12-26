@@ -15,8 +15,8 @@
 
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { readmeParts, changelogReleases, luaApi } = require('../lib/site-content.cjs');
-const translation = require('../lib/readme-translation.cjs');
+const { readmeParts, changelogReleases, luaApi } = require('../lib/site/site-content.cjs');
+const translation = require('../lib/modules/readme-translation.cjs');
 
 const text = (...lines) => lines.join('\n');
 

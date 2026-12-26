@@ -1,0 +1,51 @@
+// tools/build/android.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android App Commands
+ * DESCRIPTION:
+ * Runs a tool of the Android keyboard from its folder in the paths manifest, so
+ * that package.json and the workflows name none of its files.
+ *
+ * USAGE:
+ *   node {tools.build}/android.cjs libraries          downloads the locked libraries
+ *   node {tools.build}/android.cjs test [--raise]     builds the app and runs its suites
+ *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with
+ *                                                     its checksum, and prints its version
+ * ==============================================================================
+ */
+
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const tool = (name) => repoPaths.abs('ergoptia.android', 'tools', name);
+
+/** Runs a tool; its exit code, which tells a refused download from a red, is ours. */
+function run(name, args) {
+	const result = spawnSync(process.execPath, [tool(name), ...args], { stdio: 'inherit' });
+	if (result.error) throw result.error;
+	if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+/** Signs the APK and puts it in a folder of its own beside its checksum. */
+function release(folder) {
+	run('build-apk.cjs', []);
+	const { APK, OUT, VERSION_NAME } = require(tool('build-apk.cjs'));
+	fs.mkdirSync(folder, { recursive: true });
+	const signed = fs.readFileSync(path.join(OUT, APK));
+	fs.writeFileSync(path.join(folder, APK), signed);
+	const digest = crypto.createHash('sha256').update(signed).digest('hex');
+	fs.writeFileSync(path.join(folder, `${APK}.sha256`), `${digest}  ${APK}\n`);
+	console.log(`${APK} ${VERSION_NAME}`);
+}
+
+const [command, ...args] = process.argv.slice(2);
+if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
+else if (command === 'test') run('run-tests.cjs', args);
+else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
+else throw new Error('usage: android.cjs libraries | test [--raise] | release <folder>');

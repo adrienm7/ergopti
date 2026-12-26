@@ -39,7 +39,7 @@ const inputs = [
 	'tools/test/run-linux-managed-http-phase.py',
 	'tools/build/stage-linux-network-runtime.py',
 	'tools/build/build-linux-native-output.sh',
-	'tools/lib/git-bash.cjs',
+	'tools/lib/host/git-bash.cjs',
 	'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_temp_ownership_receipts.py',
 	'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_temp_allocation_receipts.py',
 	'apps/ergoptia/src/linux/updater/engine/manager.lua',

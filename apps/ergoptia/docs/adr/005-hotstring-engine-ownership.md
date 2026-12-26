@@ -29,15 +29,15 @@ specification existed that both drivers could be validated against.
 
 ## Decision
 
-The **canonical behavioural specification** for the hotstring engine lives in
+The **canonical behavioral specification** for the hotstring engine lives in
 `static/ergopti_plus/_shared/core/text/data/domain/` as a set of JavaScript spec files
 (`HotstringMatcher.spec.js`, `Expander.spec.js`, `Registry.spec.js`,
 `Terminators.spec.js`). These specs define the expected input/output
-behaviour for every component of the pipeline via test vectors.
+behavior for every component of the pipeline via test vectors.
 
 Both the AHK and Hammerspoon driver tests are required to pass the same
 logical assertions expressed in those specs (either directly or via the
-cross-driver corpus — see ADR-006). If a driver's behaviour diverges from the
+cross-driver corpus — see ADR-006). If a driver's behavior diverges from the
 spec, the driver is wrong, not the spec.
 
 New algorithm changes must first update the `_shared/core/text/data/domain/` spec, then be
@@ -47,7 +47,7 @@ propagated to both driver implementations.
 
 ### Positive
 
-- A single document of truth governs hotstring behaviour across all drivers.
+- A single document of truth governs hotstring behavior across all drivers.
 - Bugs are now fixed in one place and the fix is verified against both drivers.
 - New drivers (Linux, Espanso) inherit the spec automatically and can
   self-certify by running the shared corpus (ADR-006).

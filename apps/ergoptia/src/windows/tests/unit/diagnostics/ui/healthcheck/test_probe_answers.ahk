@@ -133,7 +133,7 @@ _HCPA_Finish() {
 	AssertEqual(30, Published[1][3]["ms"])
 	AssertEqual(0, Published[1][4].Count, "no sections is an empty map")
 	_HC_ProbeFinish(_HCPA_Publisher(Published, true), "x", 0, Map("state", "ok"), 0, 1)
-	AssertEqual(1, Published.Length, "a cancelled run publishes nothing")
+	AssertEqual(1, Published.Length, "a canceled run publishes nothing")
 	_HC_ProbeFinish({ Epoch: 1, Cancelled: false, Publish: (*) => _HCC_Raise() }, "x", 0, Map("state", "ok"), 0, 1)
 	Published.Length := 0
 	_HC_ProbeCpuSample(_HCPA_Publisher(Published), Map("idle", 0, "kernel", 0, "user", 0, "process", 0), A_TickCount)

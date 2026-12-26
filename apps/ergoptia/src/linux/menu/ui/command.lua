@@ -63,7 +63,7 @@ end
 --- @param prompt string The kind's prompt (plain text).
 --- @param prior string|nil The stored reference.
 --- @param deps table|nil { pick, tree } (tests).
---- @return string|nil value The reference; nil when cancelled.
+--- @return string|nil value The reference; nil when canceled.
 function M.ask(title, prompt, prior, deps)
 	deps = deps or {}
 	local pick = deps.pick or require("core.ui.ui.choice_prompt").pick

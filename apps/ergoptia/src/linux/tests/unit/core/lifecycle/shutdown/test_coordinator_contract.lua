@@ -219,6 +219,15 @@ helpers.describe("shutdown coordinator: order of the owners", function()
 		coordinator.request("quit")
 		helpers.assert_eq({ answers, native.calls }, { { false, false, 1 }, 1 })
 	end)
+
+	helpers.it("asks each retained owner once per poll, even when one polls in its turn", function()
+		local coordinator
+		local second = owner({ false }, { wait_for_ack = true })
+		local first = { name = "polling", wait_for_ack = true, stop = function() if coordinator then coordinator.poll() end; return false end }
+		coordinator = load_coordinator().new((options({ pre_wait = { first, second } })))
+		coordinator.request("quit")
+		helpers.assert_eq({ second.calls, coordinator.poll(), second.calls }, { 1, false, 2 })
+	end)
 end)
 
 helpers.describe("shutdown coordinator: reports", function()

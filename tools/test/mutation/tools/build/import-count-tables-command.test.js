@@ -15,7 +15,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 import loader from './lib/tool-loader.cjs';
-import Analysis from '../../../../codegen/codegen-layout-analysis-data-js.cjs';
+import Analysis from '../../../../codegen/layouts/codegen-layout-analysis-data-js.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { LAYOUTS, hash, shardOf, books, measuring } from './lib/count-tables.cjs';
 
@@ -207,7 +207,7 @@ function command({ tables, argv = [], sources = {}, files = {}, register = {}, .
 				...memory,
 				createReadStream: (file) => Readable.from([memory.store.get(file)])
 			},
-			'../codegen/codegen-layout-analysis-data-js.cjs': {
+			'../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				ENGINE_PATH: '/engine.js',
 				COUNT_TABLE_FORMAT: 'f',
 				COUNT_TABLE_VERSION: 9,

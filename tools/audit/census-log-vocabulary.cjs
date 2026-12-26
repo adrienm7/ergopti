@@ -27,7 +27,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const Scan = require('../lib/log-vocabulary-scan.cjs');
+const Scan = require('../lib/drivers/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 

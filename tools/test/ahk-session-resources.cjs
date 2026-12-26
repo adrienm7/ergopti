@@ -18,7 +18,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const EXCLUSIVE_MARKER = /^[ \t]*;[ \t]*ahk-parallel:[ \t]*session-exclusive[ \t]+\S/m;
 const OPERATOR_MARKER = /^[ \t]*;[ \t]*ahk-parallel:[ \t]*operator-only[ \t]+\S/m;

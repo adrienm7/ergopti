@@ -163,7 +163,7 @@ _EDW_EventsBody() {
 	Epoch := _ED_WindowEpoch
 	_ErrorDialog_OnSize(Epoch, Window, -1, 700, 500)
 	_ErrorDialog_OnSize(Epoch - 1, Window, 0, 700, 500)
-	AssertEqual("", _EDW_Join(Calls), "a minimise or a stale resize moves nothing")
+	AssertEqual("", _EDW_Join(Calls), "a minimize or a stale resize moves nothing")
 	_ErrorDialog_OnSize(Epoch, Window, 0, 700, 500)
 	AssertEqual("ErrorDialogContent;move 0 0 700 500;fill;", _EDW_Join(Calls))
 	Calls.Length := 0

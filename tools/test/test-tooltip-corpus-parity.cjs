@@ -21,7 +21,7 @@
  * private CommonJS-in-ESM loader; the tooltip modules had no such consumer, so
  * their declared source of truth was unreachable from every tool in the repo.
  *
- * That loader is now tools/lib/load-cjs-module.cjs, and this gate uses it to do
+ * That loader is now tools/lib/host/load-cjs-module.cjs, and this gate uses it to do
  * what its name always claimed.
  *
  * WHAT IS COMPARED:
@@ -36,7 +36,7 @@
 const assert = require('node:assert').strict;
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
-const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 
 const root = path.resolve(__dirname, '../../apps/ergoptia/src');
 const tooltipDir = path.join(root, '_shared/core/ui/data/tooltip');

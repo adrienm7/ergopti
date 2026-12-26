@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { addressedWords } = require('../lib/french-voice.cjs');
+const { addressedWords } = require('../lib/text/french-voice.cjs');
 
 for (const [text, words] of [
 	['Installer la disposition.', []],
