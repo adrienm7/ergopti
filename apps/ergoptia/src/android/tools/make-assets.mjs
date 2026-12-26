@@ -155,11 +155,26 @@ function cases(list, options) {
 	fs.writeFileSync(path.join(OUT, 'cases.tsv'), lines.join('\n'));
 }
 
+/**
+ * A dictionary without the lines of its completions, which the desktop engines read and the phone's does not: it ranks
+ * its own. The two marks stay, since they end the section before.
+ */
+function withoutCompletions(dictionary) {
+	const mark = '\n@completions\n';
+	const from = dictionary.indexOf(mark);
+	const to = dictionary.indexOf('\n@end\n', from);
+	if (from < 0 || to < 0) throw new Error('dictionary: its completions were not found');
+	return dictionary.slice(0, from + mark.length - 1) + dictionary.slice(to);
+}
+
 /** The dictionary of a language, and the words it expects after others. */
 function words(language, folder) {
 	const from = (...file) => feature('dictionary/catalog', ...file);
 	const to = (name) => path.join(ASSETS, 'words', name);
-	fs.copyFileSync(from('common/dictionaries', `${language}.txt`), to(`${language}.txt`));
+	fs.writeFileSync(
+		to(`${language}.txt`),
+		withoutCompletions(read(from('common/dictionaries', `${language}.txt`)))
+	);
 	fs.copyFileSync(from('languages', folder, 'context.txt'), to(`${language}-context.txt`));
 }
 
