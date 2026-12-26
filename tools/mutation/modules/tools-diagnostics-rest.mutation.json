@@ -18,6 +18,26 @@
 				"{tools}/diagnostics/windows_group7_receipt.cjs"
 			],
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{tools}/diagnostics/hs_karabiner_config_native.lua",
+				"{tools}/diagnostics/hs274-context.lua",
+				"{tools}/diagnostics/hs274-context-probe.lua",
+				"{tools}/diagnostics/macos_action_picker_pool_observer.lua",
+				"{tools}/diagnostics/macos_layout_manager_pool_observer.lua",
+				"{tools}/diagnostics/macos_webview_binding.lua",
+				"{tools}/diagnostics/native_hs_program_providers/fixture.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/keyboard/engine/lifecycle/test_native_karabiner_config_fixture.lua",
+				"{ergoptia.macos}/tests/unit/metrics/engine/context_tracker/test_native_context_probe.lua",
+				"{ergoptia.macos}/tests/unit/metrics/engine/physical/test_native_physical_context_owner.lua",
+				"{ergoptia.macos}/tests/unit/shortcuts/ui/test_native_private_observer.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/editors/lifecycle/test_layout_manager_controller_pool.lua",
+				"{ergoptia.macos}/tests/unit/core/process/test_program_providers.lua"
+			]
 		}
 	],
 	"equivalents": []
