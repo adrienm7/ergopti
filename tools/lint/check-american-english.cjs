@@ -13,7 +13,7 @@
  * 1. What a user reads is checked whole, with the texts of every folder listed
  *    under [surfaces]. The rest of the repository (comments, logs, documents) is
  *    checked on the lines a commit adds: it holds thousands of older forms, and
- *    no list of them is kept to hide them.
+ *    no list of them is kept to hide them. A merge adds what no parent holds.
  * 2. --write rewrites what the same options would refuse.
  *
  * USAGE:
@@ -110,17 +110,30 @@ function americanized(text, found) {
 	return result + text.slice(at);
 }
 
-const git = (...command) =>
-	execFileSync('git', command, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: GIT_OUTPUT_BYTES });
+const gitIn = (root, ...command) =>
+	execFileSync('git', command, { cwd: root, encoding: 'utf8', maxBuffer: GIT_OUTPUT_BYTES });
+const git = (...command) => gitIn(REPO_ROOT, ...command);
 
-/** The lines the next commit adds to a file. */
-function addedLines(file) {
-	const lines = new Set();
-	for (const [, first, count = '1'] of git('diff', '--cached', '-U0', '--', file).matchAll(
-		/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm
-	))
-		for (let line = Number(first); line < Number(first) + Number(count); line++) lines.add(line);
-	return lines;
+/** What the next commit is compared with: the last one and, in a merge, each merged branch. */
+function parentsOfNextCommit(root) {
+	const merged = path.resolve(root, gitIn(root, 'rev-parse', '--git-path', 'MERGE_HEAD').trim());
+	const heads = fs.existsSync(merged) ? fs.readFileSync(merged, 'utf8').split('\n') : [];
+	return ['HEAD', ...heads.filter(Boolean)];
+}
+
+/**
+ * The lines the next commit adds to a file. A merge adds none of the lines one of
+ * its parents holds: they are that branch's, which its own commits checked.
+ */
+function addedLines(file, root = REPO_ROOT) {
+	const [first, ...others] = parentsOfNextCommit(root).map((parent) => {
+		const lines = new Set();
+		const diff = gitIn(root, 'diff', '--cached', '-U0', parent, '--', file);
+		for (const [, start, count = '1'] of diff.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm))
+			for (let line = Number(start); line < Number(start) + Number(count); line++) lines.add(line);
+		return lines;
+	});
+	return new Set([...first].filter((line) => others.every((lines) => lines.has(line))));
 }
 
 /** The files a mode reads. */
@@ -187,4 +200,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { americanized, britishOf, isForUsers, isLeftOut, pathPattern };
+module.exports = { addedLines, americanized, britishOf, isForUsers, isLeftOut, pathPattern };
