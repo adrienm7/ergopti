@@ -122,7 +122,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	221	killed-before	boolean	false	true
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	222	killed-before	assignment	Succeeded := false
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	222	killed-before	boolean	false	true
-{ergoptia.windows}/core/fs/adapters/file_system.ahk	224	killed-before	assignment	Handle := DllCall("kernel32\\CreateFileW",\n\t\t\t"Str", Path,\n\t\t\t"UInt", GENERIC_WRITE,\n\t\t\t"UInt", 0,\n\t\t\t"Ptr", 0,\n\t\t\t"UInt", CREATE_NEW,\n\t\t\t"UInt", FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH,\n\t\t\t"Ptr", 0,\n\t\t\t"Ptr")
+{ergoptia.windows}/core/fs/adapters/file_system.ahk	224	killed-before	assignment	Handle := DllCall("kernel32\\CreateFileW",\n\t\t\t"Str", Path,\n\t\t\t"UInt", GENERIC_WRITE,\n\t\t\t"UInt", 0,\n\t\t\t"Ptr", 0,\n\t\t\t"UInt", CREATE_NEW,\n\t\t…
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	224	killed-before	string	"kernel32\\CreateFileW"	""
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	225	killed-before	string	"Str"	""
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	226	killed-before	string	"UInt"	""
@@ -163,8 +163,8 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	241	killed-before	comparison	<	>=
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	242	killed-before	assignment	Written := 0
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	242	killed-before	number	0	1
-{ergoptia.windows}/core/fs/adapters/file_system.ahk	243	killed-before	condition	!DllCall("kernel32\\WriteFile",\n\t\t\t\t\t"Ptr", Handle,\n\t\t\t\t\t"Ptr", Utf8.Ptr + Offset,\n\t\t\t\t\t"UInt", ByteCount - Offset,\n\t\t\t\t\t"UInt*", &Written,\n\t\t\t\t\t"Ptr", 0,\n\t\t\t\t\t"Int") or Written <= 0	(true)
-{ergoptia.windows}/core/fs/adapters/file_system.ahk	243	not-judged	condition	!DllCall("kernel32\\WriteFile",\n\t\t\t\t\t"Ptr", Handle,\n\t\t\t\t\t"Ptr", Utf8.Ptr + Offset,\n\t\t\t\t\t"UInt", ByteCount - Offset,\n\t\t\t\t\t"UInt*", &Written,\n\t\t\t\t\t"Ptr", 0,\n\t\t\t\t\t"Int") or Written <= 0	(false)
+{ergoptia.windows}/core/fs/adapters/file_system.ahk	243	killed-before	condition	!DllCall("kernel32\\WriteFile",\n\t\t\t\t\t"Ptr", Handle,\n\t\t\t\t\t"Ptr", Utf8.Ptr + Offset,\n\t\t\t\t\t"UInt", ByteCount - Offset,\n\t\t\t\t\t"UInt*", &Writt…	(true)
+{ergoptia.windows}/core/fs/adapters/file_system.ahk	243	not-judged	condition	!DllCall("kernel32\\WriteFile",\n\t\t\t\t\t"Ptr", Handle,\n\t\t\t\t\t"Ptr", Utf8.Ptr + Offset,\n\t\t\t\t\t"UInt", ByteCount - Offset,\n\t\t\t\t\t"UInt*", &Writt…	(false)
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	243	killed-before	negation	!
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	243	killed-before	string	"kernel32\\WriteFile"	""
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	244	killed-before	string	"Ptr"	""
@@ -294,7 +294,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	995	killed-before	number	0x7FFFFFFF	2147483648
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	1002	killed-before	arithmetic	-	+
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	1003	killed-before	number	0	1
-{ergoptia.windows}/core/fs/adapters/file_system.ahk	1004	not-judged	condition	!DllCall("kernel32\\ReadFile",\n\t\t\t\t"Ptr", Handle,\n\t\t\t\t"Ptr", Raw.Ptr + Offset,\n\t\t\t\t"UInt", Chunk,\n\t\t\t\t"UInt*", &ReadCount,\n\t\t\t\t"Ptr", 0,\n\t\t\t\t"Int") || ReadCount <= 0	(false)
+{ergoptia.windows}/core/fs/adapters/file_system.ahk	1004	not-judged	condition	!DllCall("kernel32\\ReadFile",\n\t\t\t\t"Ptr", Handle,\n\t\t\t\t"Ptr", Raw.Ptr + Offset,\n\t\t\t\t"UInt", Chunk,\n\t\t\t\t"UInt*", &ReadCount,\n\t\t\t\t"Ptr", 0…	(false)
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	1006	killed-before	arithmetic	+	-
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	1010	not-judged	comparison	||	&&
 {ergoptia.windows}/core/fs/adapters/file_system.ahk	1010	not-judged	comparison	<=	<
@@ -587,11 +587,11 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	190	not-judged	condition	(_AppIdentityProcessError != "")	(false)
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	190	not-judged	comparison	!=	=
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	190	not-judged	string	""	"mutated"
-{ergoptia.windows}/core/lifecycle/engine/boot.ahk	191	not-judged	statement	LoggerError("Boot", "The application identity of this process was refused: {1}. Windows names its notifications after the executable.",\n\t\t_AppIdentityProcessError)
+{ergoptia.windows}/core/lifecycle/engine/boot.ahk	191	not-judged	statement	LoggerError("Boot", "The application identity of this process was refused: {1}. Windows names its notifications after the executable.",\n\t\t_AppIdentityProcess…
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	195	not-judged	condition	AppIdentity_RegisterDriver(IconPath)	(true)
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	195	not-judged	condition	AppIdentity_RegisterDriver(IconPath)	(false)
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	196	not-judged	statement	LoggerInfo("Boot", "Application identity '{1}' registered with its name and icon.", AppIdentity_Id())
-{ergoptia.windows}/core/lifecycle/engine/boot.ahk	198	not-judged	statement	LoggerError("Boot", "The application identity could not be registered: {1}. Windows names the notifications after the executable.",\n\t\t\t_AppIdentityErr.Message)
+{ergoptia.windows}/core/lifecycle/engine/boot.ahk	198	not-judged	statement	LoggerError("Boot", "The application identity could not be registered: {1}. Windows names the notifications after the executable.",\n\t\t\t_AppIdentityErr.Messa…
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	202	not-judged	condition	(_DriverStartupSmokeDir != "")	(true)
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	202	not-judged	condition	(_DriverStartupSmokeDir != "")	(false)
 {ergoptia.windows}/core/lifecycle/engine/boot.ahk	202	not-judged	comparison	!=	=
@@ -779,7 +779,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	225	not-judged	string	"Call"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	225	not-judged	comparison	||	&&
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	225	not-judged	string	"Call"	""
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	226	not-judged	statement	LoggerError("Lifecycle", "Reload refused because successor pid {1} is already pending and this request carries its own callbacks.",\n\t\t\t\tPending["successor"]["pid"])
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	226	not-judged	statement	LoggerError("Lifecycle", "Reload refused because successor pid {1} is already pending and this request carries its own callbacks.",\n\t\t\t\tPending["successor"…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	228	not-judged	boolean	false	true
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	230	not-judged	statement	LoggerInfo("Lifecycle", "Reload already under way (successor pid {1}); this request joins it.",\n\t\t\tPending["successor"]["pid"])
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	232	not-judged	boolean	true	false
@@ -832,8 +832,8 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	271	not-judged	number	0	1
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	274	not-judged	assignment	ReleaseFn := OwnBundle ? _ConfigWriteTerminalRelease.Bind(OwnerBundle) : 0
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	274	not-judged	number	0	1
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	275	not-judged	assignment	ReloadFn := ReloadTerminalInvoke.Bind(OwnerBundle, SuccessFn,\n\t\t\t(*) => LifecycleLaunchSuccessor(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,\n\t\t\t_ReloadPreservingSuspendRefused.Bind(RefusedFn), ReleaseFn, RetractFn)
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	280	not-judged	assignment	Launched := SuspendHandoffReload(A_IsSuspended, Path,\n\t\t\t(MarkerPath) => _SuspendHandoffCarryPausedChords() && _SuspendHandoffPrepareMarker(MarkerPath, Intent), ReloadFn,\n\t\t\t\tReadyFn, ReportStage, _SuspendHandoffCancelMarker)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	275	not-judged	assignment	ReloadFn := ReloadTerminalInvoke.Bind(OwnerBundle, SuccessFn,\n\t\t\t(*) => LifecycleLaunchSuccessor(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,\n\t…
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	280	not-judged	assignment	Launched := SuspendHandoffReload(A_IsSuspended, Path,\n\t\t\t(MarkerPath) => _SuspendHandoffCarryPausedChords() && _SuspendHandoffPrepareMarker(MarkerPath, Inte…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	281	not-judged	comparison	&&	||
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	285	not-judged	condition	(Launched is Integer) && Launched == 1 && !HasMethod(StageFailureFn, "Call")	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	285	not-judged	condition	(Launched is Integer) && Launched == 1 && !HasMethod(StageFailureFn, "Call")	(false)
@@ -877,7 +877,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	324	not-judged	statement	ReloadRefusalDeliver(CallerRefusedFn, Reason)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	338	not-judged	statement	LifecycleRetireWorkers()
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	339	not-judged	assignment	Offer := ReloadHandover_Offer(Bundle)
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	342	not-judged	return	ReloadHandover_LaunchWith(ReloadHandover_OfferEnv(), Offer,\n\t\t() => ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,\n\t\t\tA_AhkPath, A_ScriptFullPath, Offer != ""), A_InitialWorkingDir)))	""
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	342	not-judged	return	ReloadHandover_LaunchWith(ReloadHandover_OfferEnv(), Offer,\n\t\t() => ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled…	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	344	not-judged	comparison	!=	=
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	344	not-judged	string	""	"mutated"
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	358	not-judged	assignment	PrefetchStopped := false
@@ -896,7 +896,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	368	not-judged	condition	!(PrefetchStopped && UiaStopped)	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	368	not-judged	negation	!
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	368	not-judged	comparison	&&	||
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	369	not-judged	statement	LoggerWarn("Lifecycle", "A detached worker was not confirmed stopped before the reload successor launched (metrics projection stopped={1}, UIA probe stopped={2}).",\n\t\t\tPrefetchStopped ? "true" : "false", UiaStopped ? "true" : "false")
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	369	not-judged	statement	LoggerWarn("Lifecycle", "A detached worker was not confirmed stopped before the reload successor launched (metrics projection stopped={1}, UIA probe stopped={2}…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	371	not-judged	return	PrefetchStopped && UiaStopped	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	371	not-judged	comparison	&&	||
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	378	not-judged	condition	(Path != "")	(true)
@@ -938,7 +938,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	443	not-judged	assignment	_ScriptShortcutPausedChordsFromReload := false
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	443	not-judged	boolean	false	true
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	444	not-judged	statement	LoggerError("Lifecycle", "The suspend marker could not be probed for the chords of pause time: {1}.", Err.Message)
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	446	not-judged	return	SuspendHandoffConsume(Path, A_IsSuspended,\n\t\t\t\tFSStrictExists, FSMove, FSDeleteStrict, ToggleSuspend,\n\t\t\t\t_SuspendHandoffBeforeToggle, _SuspendHandoffFailure)	""
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	446	not-judged	return	SuspendHandoffConsume(Path, A_IsSuspended,\n\t\t\t\tFSStrictExists, FSMove, FSDeleteStrict, ToggleSuspend,\n\t\t\t\t_SuspendHandoffBeforeToggle, _SuspendHandoff…	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	452	not-judged	statement	LoggerInfo("Lifecycle", "Restoring the pause that a menu-driven Reload would otherwise have dropped.")
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	459	not-judged	condition	!IsSet(LLM_NavEventOwner_QuiesceForLifecycle)	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	459	not-judged	condition	!IsSet(LLM_NavEventOwner_QuiesceForLifecycle)	(false)
@@ -1014,7 +1014,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	533	not-judged	condition	!_SuspendPrefixesAreClear()	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	533	not-judged	condition	!_SuspendPrefixesAreClear()	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	533	not-judged	negation	!
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	534	not-judged	statement	LoggerError("Lifecycle", "Suspend deferral timed out after {1} ms — prefix key(s) still held ({2}); suspending anyway. Cycle that key if a layer stays latched.",\n\t\t\t\t\t\t\t\tSUSPEND_DEFER_TIMEOUT_MS, Held)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	534	not-judged	statement	LoggerError("Lifecycle", "Suspend deferral timed out after {1} ms — prefix key(s) still held ({2}); suspending anyway. Cycle that key if a layer stays latched."…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	537	not-judged	statement	LoggerWarn("Lifecycle", "Suspend deferral cleared a phantom latch on {1} after {2} ms.",\n\t\t\t\t\t\t\t\tHeld, SUSPEND_DEFER_TIMEOUT_MS)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	541	not-judged	assignment	_SuspendPending := false
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	541	not-judged	boolean	false	true
@@ -1036,7 +1036,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	554	not-judged	boolean	true	false
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	555	not-judged	assignment	PreviousCritical := Critical("On")
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	555	not-judged	string	"On"	""
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	556	not-judged	return	!IsObject(UIASWState.handle) && UIASWState.worker_hwnd == 0\n\t\t&& UIASWState.worker_process_handle == 0 && !IsObject(UIASWState.pending)\n\t\t&& !IsObject(UIASWState.start_deadline_fn) && UIASWState.start_failure_tick == 0\n\t\t&& UIASWState.cleanup_debt.Length == 0 && UIASWState.process_cleanup_debt.Length == 0\n\t\t&& !UIASWState.cleanup_draining && !UIASWState.process_cleanup_draining	""
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	556	not-judged	return	!IsObject(UIASWState.handle) && UIASWState.worker_hwnd == 0\n\t\t&& UIASWState.worker_process_handle == 0 && !IsObject(UIASWState.pending)\n\t\t&& !IsObject(UIA…	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	556	not-judged	negation	!
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	556	not-judged	comparison	&&	||
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	556	not-judged	comparison	==	!==
@@ -1346,8 +1346,8 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	867	not-judged	condition	IsSet(Updater_OnSuspendResume)	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	868	not-judged	statement	_LifecycleRunRequiredStep(Transition, "updater",\n\t\t\t\t\tUpdater_OnSuspendResume)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	868	not-judged	string	"updater"	""
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	873	not-judged	condition	IsSet(Features) and Features.Has("shortcuts")\n\t\t\tand Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)\n\t\t\tand Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]	(true)
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	873	not-judged	condition	IsSet(Features) and Features.Has("shortcuts")\n\t\t\tand Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)\n\t\t\tand Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]	(false)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	873	not-judged	condition	IsSet(Features) and Features.Has("shortcuts")\n\t\t\tand Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)\n\t\t\tand Features["shortcuts"][ConfigLeaf…	(true)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	873	not-judged	condition	IsSet(Features) and Features.Has("shortcuts")\n\t\t\tand Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)\n\t\t\tand Features["shortcuts"][ConfigLeaf…	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	873	not-judged	logic	and	or
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	873	not-judged	string	"shortcuts"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	874	not-judged	logic	and	or
@@ -1425,7 +1425,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	963	not-judged	condition	_TransitionBusy	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	963	not-judged	condition	_TransitionBusy	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	965	not-judged	boolean	true	false
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	967	not-judged	statement	_LLM_NavEventOwnerApplyExternalSuspendTransition(\n\t\t\t\t\tA_IsSuspended, Ergopti_OnSuspendEnter,\n\t\t\t\t\tErgopti_OnSuspendResume, Suspend, UpdateTrayIcon,\n\t\t\t\t\tLifecycleTransitionNeedsCompensation.Bind("suspend"))
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	967	not-judged	statement	_LLM_NavEventOwnerApplyExternalSuspendTransition(\n\t\t\t\t\tA_IsSuspended, Ergopti_OnSuspendEnter,\n\t\t\t\t\tErgopti_OnSuspendResume, Suspend, UpdateTrayIcon,…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	970	not-judged	string	"suspend"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	972	not-judged	assignment	_TransitionBusy := false
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	972	not-judged	boolean	false	true
@@ -1502,7 +1502,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1096	not-judged	return	1	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1096	not-judged	number	1	2
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1098	not-judged	assignment	Released := _LifecycleForceReleaseHeldInput()
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1099	not-judged	statement	LoggerError("Lifecycle",\n\t\t"Shutdown veto budget exhausted after {1} refusals (last gate: {2}); "\n\t\t. "exiting anyway. Held input release was {3}.",\n\t\t_LifecycleShutdownVetoAttempts, Gate,\n\t\tReleased == 1 ? "proven" : "INCOMPLETE")
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1099	not-judged	statement	LoggerError("Lifecycle",\n\t\t"Shutdown veto budget exhausted after {1} refusals (last gate: {2}); "\n\t\t. "exiting anyway. Held input release was {3}.",\n\t\t…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1103	not-judged	comparison	==	!==
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1103	not-judged	number	1	2
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1104	not-judged	return	0	""
@@ -1550,7 +1550,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1138	not-judged	boolean	true	false
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1139	not-judged	assignment	Deadline := _LifecycleExitRetryStarted + LIFECYCLE_FLUSH_EXIT_BUDGET_MS
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1139	not-judged	arithmetic	+	-
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1141	not-judged	statement	TimerArmOneShotMs(() => KL_AwaitFlushHandoff(_LifecycleRetryExitNow.Bind(Code, ExitKind, Gate),\n\t\t_LifecycleAbandonExitRetry.Bind(Gate), Deadline, LIFECYCLE_FLUSH_EXIT_POLL_MS, TimerArmOneShotMs, 0, SettledFn),\n\t\tLIFECYCLE_FLUSH_EXIT_POLL_MS)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1141	not-judged	statement	TimerArmOneShotMs(() => KL_AwaitFlushHandoff(_LifecycleRetryExitNow.Bind(Code, ExitKind, Gate),\n\t\t_LifecycleAbandonExitRetry.Bind(Gate), Deadline, LIFECYCLE_…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1142	not-judged	number	0	1
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1145	not-judged	assignment	_LifecycleFlushExitRetryArmed := false
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1145	not-judged	boolean	false	true
@@ -1632,7 +1632,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1249	not-judged	string	""	"mutated"
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1250	not-judged	assignment	ActiveExe := WinGetProcessName("A")
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1250	not-judged	string	"A"	""
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1251	not-judged	statement	LoggerInfo("Lifecycle", "Exit requested: reason={1} code={2} by={3}; last hotkey '{4}' {5} ms ago, active app '{6}'.",\n\t\tReason, Code, Requester, A_ThisHotkey, A_TimeSinceThisHotkey, ActiveExe)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1251	not-judged	statement	LoggerInfo("Lifecycle", "Exit requested: reason={1} code={2} by={3}; last hotkey '{4}' {5} ms ago, active app '{6}'.",\n\t\tReason, Code, Requester, A_ThisHotke…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1261	not-judged	return	ExitMayInterruptKey() && (ReloadTerminalHandoffClaim(Reason) is Map)	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1261	not-judged	comparison	&&	||
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1269	not-judged	assignment	KeyInterrupted := false
@@ -1741,7 +1741,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1349	not-judged	number	0	1
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1351	not-judged	assignment	RetainedTransition := ((TerminalHandoff is Map)\n\t\t\t\t|| (SupersededReload is Map))\n\t\t\t? false : ConfigTransitionRetainedBarrier()
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1352	not-judged	comparison	||	&&
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1354	not-judged	assignment	ShutdownOwners := (TerminalHandoff is Map)\n\t\t\t? TerminalHandoff["bundle"]\n\t\t\t: ((SupersededReload is Map)\n\t\t\t\t? SupersededReload["bundle"]\n\t\t\t\t: ((RetainedTransition is Object)\n\t\t\t\t\t? RetainedTransition : ConfigWriteAcquireLifecycleBundle()))
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1354	not-judged	assignment	ShutdownOwners := (TerminalHandoff is Map)\n\t\t\t? TerminalHandoff["bundle"]\n\t\t\t: ((SupersededReload is Map)\n\t\t\t\t? SupersededReload["bundle"]\n\t\t\t\…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1355	not-judged	string	"bundle"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1357	not-judged	string	"bundle"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1360	not-judged	condition	!(ShutdownOwners is Object)	(true)
@@ -1979,13 +1979,13 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1571	not-judged	condition	(TerminalHandoff is Map) && LoggerSettles	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1571	not-judged	comparison	&&	||
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1572	not-judged	assignment	LoggerRetry := _LifecycleReloadRetry(LoggerFlushSettled, code)
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1573	not-judged	statement	LoggerInfo("Lifecycle",\n\t\t\t\t\t"Reload deferred while the log flush it interrupted settles (phase={1}, flush_active={2}, append_owners={3}).",\n\t\t\t\t\tLoggerRefusal["phase"], LoggerRefusal["flush_active"], LoggerRefusal["append_owners"])
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1573	not-judged	statement	LoggerInfo("Lifecycle",\n\t\t\t\t\t"Reload deferred while the log flush it interrupted settles (phase={1}, flush_active={2}, append_owners={3}).",\n\t\t\t\t\tLo…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1576	not-judged	condition	LoggerSettles && _LifecycleArmFlushExitRetry(reason, code, LoggerFlushSettled, "log flush")	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1576	not-judged	condition	LoggerSettles && _LifecycleArmFlushExitRetry(reason, code, LoggerFlushSettled, "log flush")	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1576	not-judged	comparison	&&	||
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1576	not-judged	string	"log flush"	""
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1577	not-judged	statement	LoggerInfo("Lifecycle",\n\t\t\t\t\t"Shutdown deferred while the log flush it interrupted settles (phase={1}, flush_active={2}, append_owners={3}).",\n\t\t\t\t\tLoggerRefusal["phase"], LoggerRefusal["flush_active"], LoggerRefusal["append_owners"])
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1581	not-judged	statement	LoggerError("Lifecycle",\n\t\t\t\t\t"Shutdown refused because diagnostic records are not durable yet (phase={1}, flush_active={2}, append_owners={3}, last_append_failure={4}).",\n\t\t\t\t\tLoggerRefusal is Map ? LoggerRefusal["phase"] : "raised",\n\t\t\t\t\tLoggerRefusal is Map ? LoggerRefusal["flush_active"] : "?",\n\t\t\t\t\tLoggerRefusal is Map ? LoggerRefusal["append_owners"] : "?",\n\t\t\t\t\tLoggerRefusal is Map ? LoggerRefusal["last_append_failure"] : "?")
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1577	not-judged	statement	LoggerInfo("Lifecycle",\n\t\t\t\t\t"Shutdown deferred while the log flush it interrupted settles (phase={1}, flush_active={2}, append_owners={3}).",\n\t\t\t\t\t…
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1581	not-judged	statement	LoggerError("Lifecycle",\n\t\t\t\t\t"Shutdown refused because diagnostic records are not durable yet (phase={1}, flush_active={2}, append_owners={3}, last_appen…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1588	not-judged	statement	KL_CancelShutdown()
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1589	not-judged	statement	_Updater_DeferExitIntentRetry()
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1590	not-judged	statement	_Updater_DeferRecoveryHandoffRetry()
@@ -2269,8 +2269,8 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1904	not-judged	sign	-
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1905	not-judged	statement	BootProfile_Mark("Configured tray menu published")
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1905	not-judged	string	"Configured tray menu published"	""
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1913	not-judged	condition	!InputPending && _TrayRootBootIaPopulationNeeded() && _TrayRootScheduleBootProjectionIfDisabled(\n\t\t\t_LLM_Menu["enabled"], LLM_Menu_RequestBuild.Bind("boot"),\n\t\t\tSetTimer, LLM_MENU_BUILD_DEFER_MS)	(true)
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1913	not-judged	condition	!InputPending && _TrayRootBootIaPopulationNeeded() && _TrayRootScheduleBootProjectionIfDisabled(\n\t\t\t_LLM_Menu["enabled"], LLM_Menu_RequestBuild.Bind("boot"),\n\t\t\tSetTimer, LLM_MENU_BUILD_DEFER_MS)	(false)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1913	not-judged	condition	!InputPending && _TrayRootBootIaPopulationNeeded() && _TrayRootScheduleBootProjectionIfDisabled(\n\t\t\t_LLM_Menu["enabled"], LLM_Menu_RequestBuild.Bind("boot")…	(true)
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1913	not-judged	condition	!InputPending && _TrayRootBootIaPopulationNeeded() && _TrayRootScheduleBootProjectionIfDisabled(\n\t\t\t_LLM_Menu["enabled"], LLM_Menu_RequestBuild.Bind("boot")…	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1913	not-judged	negation	!
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1913	not-judged	comparison	&&	||
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1913	not-judged	comparison	&&	||
@@ -2292,7 +2292,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1932	not-judged	condition	IsSet(AiOffVariant_ScheduleRefresh)	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1932	not-judged	condition	IsSet(AiOffVariant_ScheduleRefresh)	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1933	not-judged	statement	AiOffVariant_ScheduleRefresh()
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1934	not-judged	statement	LoggerInfo("BootProfile", "Complete configured menu usable at {1} ms since process start; input initialization pending={2}.",\n\t\tBootProfile_TotalBootMs(), InputPending ? "true" : "false")
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1934	not-judged	statement	LoggerInfo("BootProfile", "Complete configured menu usable at {1} ms since process start; input initialization pending={2}.",\n\t\tBootProfile_TotalBootMs(), In…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1938	not-judged	condition	IsSet(_TrayStartupClick) && !InputPending	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1938	not-judged	condition	IsSet(_TrayStartupClick) && !InputPending	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1938	not-judged	comparison	&&	||
@@ -2319,7 +2319,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1962	not-judged	condition	_TrayRootErrorIsSilent(e)	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1962	not-judged	condition	_TrayRootErrorIsSilent(e)	(false)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1963	not-judged	boolean	false	true
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1964	not-judged	statement	LoggerError("TrayMenu", "Deferred tray-menu build failed: {1} [{2} at {3}:{4}]",\n\t\t\te.Message,\n\t\t\t(e.HasProp("What") ? e.What : "?"),\n\t\t\t(e.HasProp("File") ? e.File : "?"),\n\t\t\t(e.HasProp("Line") ? e.Line : "?"))
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1964	not-judged	statement	LoggerError("TrayMenu", "Deferred tray-menu build failed: {1} [{2} at {3}:{4}]",\n\t\t\te.Message,\n\t\t\t(e.HasProp("What") ? e.What : "?"),\n\t\t\t(e.HasProp(…
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1969	not-judged	boolean	false	true
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1978	not-judged	condition	A_IsSuspended	(true)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1978	not-judged	condition	A_IsSuspended	(false)
@@ -2333,7 +2333,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1992	not-judged	statement	TrayPublishStateTip(A_IsSuspended)
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	1993	not-judged	statement	MenuPopulation_Resume()
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2000	not-judged	statement	ReloadPreservingSuspend()
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2006	not-judged	return	QuitRequest_Run(Map(\n\t\t\t\t"facts", _LifecycleQuitFacts,\n\t\t\t\t"schedule", _LifecycleQuitSchedule,\n\t\t\t\t"now", () => A_TickCount,\n\t\t\t\t"timeout", LIFECYCLE_USER_QUIT_DEADLINE_MS,\n\t\t\t\t"poll", LIFECYCLE_USER_QUIT_POLL_MS,\n\t\t\t\t"warn", (Text) => LoggerWarn("Lifecycle", "{1}", Text),\n\t\t\t\t"exit", () => (LifecycleNoteExitRequester("the user's Quit (tray or script_quit)"), ExitApp()),\n\t\t\t\t"retry_owned", _LifecycleQuitRetryOwned,\n\t\t\t\t"notify", NotifyQuitRefused))	""
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2006	not-judged	return	QuitRequest_Run(Map(\n\t\t\t\t"facts", _LifecycleQuitFacts,\n\t\t\t\t"schedule", _LifecycleQuitSchedule,\n\t\t\t\t"now", () => A_TickCount,\n\t\t\t\t"timeout", …	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2007	not-judged	string	"facts"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2008	not-judged	string	"schedule"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2009	not-judged	string	"now"	""
@@ -2344,7 +2344,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2013	not-judged	string	"the user's Quit (tray or script_quit)"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2014	not-judged	string	"retry_owned"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2015	not-judged	string	"notify"	""
-{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2021	not-judged	return	Map("owner_available", 1,\n\t\t\t\t"exit_pending", _LifecycleQuitRetryOwned() ? 1 : 0,\n\t\t\t\t"reload_pending", (ReloadTerminalHandoffPending() is Map) ? 1 : 0,\n\t\t\t\t"writer_active", MenuCommandConfigBusy() ? 1 : 0,\n\t\t\t\t"publication_pending", (HSE_TerminalTransactionPending() || _ConfigFullSaveHasPending()) ? 1 : 0)	""
+{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2021	not-judged	return	Map("owner_available", 1,\n\t\t\t\t"exit_pending", _LifecycleQuitRetryOwned() ? 1 : 0,\n\t\t\t\t"reload_pending", (ReloadTerminalHandoffPending() is Map) ? 1 : …	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2021	not-judged	string	"owner_available"	""
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2021	not-judged	number	1	2
 {ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk	2022	not-judged	string	"exit_pending"	""
@@ -2544,7 +2544,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	212	killed-before	assignment	_ReloadTerminalHandoff := false
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	240	killed-before	return	_ReloadTerminalHandoffCancelNonCritical(Record)	""
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	246	killed-before	assignment	PreviousCritical := Critical("On")
-{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	248	killed-before	condition	!(_ReloadTerminalHandoff is Map) || (_ReloadTerminalHandoff != Record)\n\t\t\t\t|| Record["state"] != "authorized"\n\t\t\t\t|| _ReloadTerminalSuccessorValid(Record["successor"])	(true)
+{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	248	killed-before	condition	!(_ReloadTerminalHandoff is Map) || (_ReloadTerminalHandoff != Record)\n\t\t\t\t|| Record["state"] != "authorized"\n\t\t\t\t|| _ReloadTerminalSuccessorValid(Rec…	(true)
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	248	killed-before	negation	!
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	248	killed-before	comparison	!=	=
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	249	killed-before	string	"state"	""
@@ -2747,7 +2747,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	900	not-judged	string	"compensation_done"	""
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	900	not-judged	boolean	true	false
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	901	killed-before	assignment	AbortOk := _ReloadTerminalHandoffRunAbort(Record)
-{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	902	not-judged	assignment	RetractOk := Record["stop_mode"] == "refuse"\n\t\t&& (Record["stop_origin"] == "committed" || Record["stop_origin"] == "commit_failed")\n\t\t? _ReloadTerminalHandoffRunRetract(Record) : true
+{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	902	not-judged	assignment	RetractOk := Record["stop_mode"] == "refuse"\n\t\t&& (Record["stop_origin"] == "committed" || Record["stop_origin"] == "commit_failed")\n\t\t? _ReloadTerminalHa…
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	902	not-judged	string	"stop_mode"	""
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	903	killed-before	string	"stop_origin"	""
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	903	killed-before	string	"stop_origin"	""
@@ -2781,7 +2781,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	943	killed-before	negation	!
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	943	killed-before	string	"id"	""
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	945	killed-before	assignment	PreviousCritical := Critical("On")
-{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	946	killed-before	return	((_ReloadTerminalHandoff is Map) && _ReloadTerminalHandoff == Record)\n\t\t|| (_ReloadTerminalRetirements.Has(Record["id"]) && _ReloadTerminalRetirements[Record["id"]] == Record)	""
+{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	946	killed-before	return	((_ReloadTerminalHandoff is Map) && _ReloadTerminalHandoff == Record)\n\t\t|| (_ReloadTerminalRetirements.Has(Record["id"]) && _ReloadTerminalRetirements[Record…	""
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	946	killed-before	comparison	==	!==
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	947	killed-before	comparison	||	&&
 {ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk	947	killed-before	string	"id"	""
@@ -3043,7 +3043,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/json.ahk	909	not-judged	string	":"	""
 {ergoptia.windows}/core/text/engine/json.ahk	910	killed-before	assignment	Member := Ws . Key . MemberTail
 {ergoptia.windows}/core/text/engine/json.ahk	911	killed-before	assignment	Element := Ws . Level2 . Ws
-{ergoptia.windows}/core/text/engine/json.ahk	912	killed-before	assignment	Sets[WellFormed] := Map(\n\t\t\t"members", _JsonSkipRunPattern(Member, "\\}"),\n\t\t\t"elements", _JsonSkipRunPattern(Element, "\\]"),\n\t\t\t"value", "\\G" . Level2,\n\t\t\t"plain", Plain, "ws", Ws, "member_tail", MemberTail,\n\t\t\t"member_key", "\\G" . Ws . '"(' . Plain . '*+)"' . Ws . ":" . Ws,\n\t\t\t"scalar", "\\G" . Level0)
+{ergoptia.windows}/core/text/engine/json.ahk	912	killed-before	assignment	Sets[WellFormed] := Map(\n\t\t\t"members", _JsonSkipRunPattern(Member, "\\}"),\n\t\t\t"elements", _JsonSkipRunPattern(Element, "\\]"),\n\t\t\t"value", "\\G" . L…
 {ergoptia.windows}/core/text/engine/json.ahk	913	not-judged	string	"members"	""
 {ergoptia.windows}/core/text/engine/json.ahk	914	not-judged	string	"elements"	""
 {ergoptia.windows}/core/text/engine/json.ahk	914	killed-before	string	"\\]"	""
@@ -3072,7 +3072,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/json.ahk	939	not-judged	string	'(?:"('	""
 {ergoptia.windows}/core/text/engine/json.ahk	939	not-judged	string	'*+)"(*MARK:s)|(-?(?:0|[1-9][0-9]{0,17}))(?![0-9.eE+\\-])(*MARK:i)'	""
 {ergoptia.windows}/core/text/engine/json.ahk	940	not-judged	string	"|true(*MARK:t)|false(*MARK:f)|null(*MARK:n))"	""
-{ergoptia.windows}/core/text/engine/json.ahk	941	killed-before	assignment	Sets[WellFormed] := Map(\n\t\t\t"member", "\\G" . Key . Scalar . Ws . "([,}])",\n\t\t\t"key", "\\G" . Key,\n\t\t\t"element", "\\G()" . Ws . Scalar . Ws . "([,\\]])")
+{ergoptia.windows}/core/text/engine/json.ahk	941	killed-before	assignment	Sets[WellFormed] := Map(\n\t\t\t"member", "\\G" . Key . Scalar . Ws . "([,}])",\n\t\t\t"key", "\\G" . Key,\n\t\t\t"element", "\\G()" . Ws . Scalar . Ws . "([,\\…
 {ergoptia.windows}/core/text/engine/json.ahk	943	not-judged	string	"key"	""
 {ergoptia.windows}/core/text/engine/json.ahk	943	not-judged	string	"\\G"	""
 {ergoptia.windows}/core/text/engine/json.ahk	946	not-judged	return	Sets[WellFormed]	""
@@ -3303,7 +3303,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	769	not-judged	statement	LoggerStart("TomlConfigLoader", "Applying v2 config from '{1}'…", FilePath)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	779	not-judged	number	1	2
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	780	killed-before	statement	LoggerError("TomlConfigLoader", "Semantic configuration at '{1}' could not be admitted; applying NOTHING.", FilePath)
-{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	786	not-judged	statement	LoggerError("TomlConfigLoader",\n\t\t\t"v2 config at '{1}' exists but could not be read — applying NOTHING and blocking config persistence so the defaults now in memory cannot overwrite it.", FilePath)
+{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	786	not-judged	statement	LoggerError("TomlConfigLoader",\n\t\t\t"v2 config at '{1}' exists but could not be read — applying NOTHING and blocking config persistence so the defaults now i…
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	794	killed-before	condition	!Snapshot.Present	(false)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	795	killed-before	statement	LoggerDebug("TomlConfigLoader", "v2 config.toml not found at '{1}' — skipping.", FilePath)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	812	not-judged	string	""	"mutated"
@@ -3315,7 +3315,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	837	not-judged	comparison	==	!==
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	837	not-judged	string	"retired"	""
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	838	not-judged	statement	TomlConfigReportRetiredGestureParameter(FilePath, Key)
-{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	850	killed-before	statement	LoggerDebug("TomlConfigLoader",\n\t\t\t\t"[{1}].{2} is owned by {3}; Features apply skipped ({4}).",\n\t\t\t\tCurrentSection, Key, ForeignOwner, TomlConfigLogValue(Value))
+{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	850	killed-before	statement	LoggerDebug("TomlConfigLoader",\n\t\t\t\t"[{1}].{2} is owned by {3}; Features apply skipped ({4}).",\n\t\t\t\tCurrentSection, Key, ForeignOwner, TomlConfigLogVa…
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	861	not-judged	assignment	OutdatedNames .= (OutdatedNames == "" ? "" : ", ") . "[" . CurrentSection . "]." . Key
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	861	not-judged	comparison	==	!==
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	861	not-judged	string	""	"mutated"
@@ -3340,14 +3340,14 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	917	not-judged	condition	(Node.Has(Key) and (Node[Key] is Map) != (Value is Map))	(false)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	918	not-judged	comparison	+=	-=
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	918	not-judged	number	1	2
-{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	919	not-judged	statement	LoggerWarn("TomlConfigLoader",\n\t\t\t\t\t\t"v2 override skipped - [{1}].{2} would change Map/scalar shape; keeping the manifest-seeded node.", CurrentSection, Key)
+{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	919	not-judged	statement	LoggerWarn("TomlConfigLoader",\n\t\t\t\t\t\t"v2 override skipped - [{1}].{2} would change Map/scalar shape; keeping the manifest-seeded node.", CurrentSection, …
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	924	not-judged	condition	IsObject(Node)	(true)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	924	not-judged	condition	IsObject(Node)	(false)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	927	not-judged	statement	LoggerError("TomlConfigLoader",\n\t\t\t\t\t"v2 override skipped — '[{1}]' resolved to a scalar, not an object — check the manifest shape.", CurrentSection)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	929	not-judged	comparison	+=	-=
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	929	not-judged	number	1	2
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	933	killed-before	comparison	&&	||
-{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	935	not-judged	statement	LoggerInfo("TomlConfigLoader",\n\t\t\t\t"migrated legacy boolean [{1}].{2} = {3}; the next save persists it as canonical true/false.",\n\t\t\t\tCurrentSection, Key, TomlConfigLogValue(Value))
+{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	935	not-judged	statement	LoggerInfo("TomlConfigLoader",\n\t\t\t\t"migrated legacy boolean [{1}].{2} = {3}; the next save persists it as canonical true/false.",\n\t\t\t\tCurrentSection, …
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	939	not-judged	statement	LoggerDebug("TomlConfigLoader", "[{1}].{2} = {3}.",\n\t\t\tCurrentSection, Key, TomlConfigLogValue(Value))
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	942	killed-before	comparison	+=	-=
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	942	not-judged	number	1	2
@@ -3359,7 +3359,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	966	not-judged	condition	UnknownKeys > 0	(true)
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	966	killed-before	comparison	>	>=
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	976	killed-before	condition	RejectedOverrides	(false)
-{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	977	not-judged	statement	LoggerError("TomlConfigLoader",\n\t\t\t"v2 config only partially applied ({1} value(s), {2} rejected override(s)); this tree must not replace the original configuration.",\n\t\t\tApplied, RejectedOverrides)
+{ergoptia.windows}/core/text/engine/toml/config_loader.ahk	977	not-judged	statement	LoggerError("TomlConfigLoader",\n\t\t\t"v2 config only partially applied ({1} value(s), {2} rejected override(s)); this tree must not replace the original confi…
 {ergoptia.windows}/core/text/engine/toml/config_loader.ahk	983	not-judged	condition	MigratedOverrides	(true)
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	19	not-judged	number	0	1
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	26	not-judged	number	0	1
@@ -3377,7 +3377,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	70	not-judged	condition	Snapshot.Cache != Cache	(false)
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	71	killed-before	string	"The early configuration reader lost its admitted cache"	""
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	72	not-judged	number	0	1
-{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	90	not-judged	condition	IsObject(Served) && IsSet(ConfigMigrateBootReadProof) && ConfigMigrateBootReadProof.open\n\t\t\t&& IsSet(ConfigurationFile) && Path == ConfigurationFile\n\t\t\t&& _ConfigTomlSnapshots.Has(Path) && _ConfigTomlSnapshots[Path] == Served\n\t\t\t&& _ParseTomlCache.Has(Path) && _ParseTomlCache[Path] == Served.Cache	(false)
+{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	90	not-judged	condition	IsObject(Served) && IsSet(ConfigMigrateBootReadProof) && ConfigMigrateBootReadProof.open\n\t\t\t&& IsSet(ConfigurationFile) && Path == ConfigurationFile\n\t\t\t…	(false)
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	90	not-judged	comparison	&&	||
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	90	not-judged	comparison	&&	||
 {ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk	91	not-judged	comparison	&&	||
@@ -4014,7 +4014,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/helpers.ahk	1027	not-judged	boolean	true	false
 {ergoptia.windows}/core/text/engine/toml/helpers.ahk	1043	not-judged	comparison	&&	||
 {ergoptia.windows}/core/text/engine/toml/helpers.ahk	1062	not-judged	condition	TOML_ReadFailed(Path)	(false)
-{ergoptia.windows}/core/text/engine/toml/helpers.ahk	1063	not-judged	statement	LoggerError("TomlWrite", "Refusing to write '{1}': the current contents could not be read, and rewriting from an unread file would discard every setting it holds.", Path)
+{ergoptia.windows}/core/text/engine/toml/helpers.ahk	1063	not-judged	statement	LoggerError("TomlWrite", "Refusing to write '{1}': the current contents could not be read, and rewriting from an unread file would discard every setting it hold…
 {ergoptia.windows}/core/text/engine/toml/helpers.ahk	1064	not-judged	boolean	false	true
 {ergoptia.windows}/core/text/engine/toml/helpers.ahk	1091	killed-before	number	0	1
 {ergoptia.windows}/core/text/engine/toml/helpers.ahk	1091	killed-before	comparison	&&	||
@@ -4119,7 +4119,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	67	not-judged	string	"^\\[+([^\\[\\]]+)\\]+$"	""
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	84	not-judged	assignment	StrBody := '[^"\\\\]*(?:\\\\.[^"\\\\]*)*'
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	84	killed-before	string	'[^"\\\\]*(?:\\\\.[^"\\\\]*)*'	""
-{ergoptia.windows}/core/text/engine/toml/loader.ahk	85	not-judged	assignment	Member := '(?:output\\s*=\\s*"' . StrBody . '"'\n\t\t. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\\s*=\\s*(?:true|false)'\n\t\t. '|priority\\s*=\\s*[0-9]+|template\\s*=\\s*(?:true|false)|enabled\\s*=\\s*(?:true|false)'\n\t\t; The other results of a template entry and how one is taken (results.ahk).\n\t\t. '|alternatives\\s*=\\s*\\[\\s*(?:"' . StrBody . '"\\s*(?:,\\s*"' . StrBody . '"\\s*)*,?\\s*)?\\]|pick\\s*=\\s*"' . StrBody . '"'\n\t\t. '|(?:action|workflow)\\s*=\\s*"' . StrBody . '"|erase_trigger\\s*=\\s*(?:true|false)'\n\t\t; A bundled entry's language tag (tools/build/tag-hotstring-conflicts.cjs),\n\t\t; read by HS_EntryLineConflicts.\n\t\t. '|conflicts\\s*=\\s*\\[\\s*(?:"[a-z]{2}"\\s*(?:,\\s*"[a-z]{2}"\\s*)*)?\\])'
+{ergoptia.windows}/core/text/engine/toml/loader.ahk	85	not-judged	assignment	Member := '(?:output\\s*=\\s*"' . StrBody . '"'\n\t\t. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\\s*=\\s*(?:true|false)'…
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	85	killed-before	string	'(?:output\\s*=\\s*"'	""
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	85	not-judged	string	'"'	""
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	86	killed-before	string	'|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\\s*=\\s*(?:true|false)'	""
@@ -4134,7 +4134,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	94	not-judged	assignment	Skip := '\\{\\s*(?:' . Member . '\\s*,\\s*)*?'
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	94	not-judged	string	'\\{\\s*(?:'	""
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	94	not-judged	string	'\\s*,\\s*)*?'	""
-{ergoptia.windows}/core/text/engine/toml/loader.ahk	96	killed-before	assignment	Pattern := 'i)^(?|"(' . StrBody . ')"|([A-Za-z0-9_\\-]+))\\s*=\\s*'\n\t\t. '(?=(?:' . Skip . 'output\\s*=\\s*"(' . StrBody . ')")?)'\n\t\t. '(?=' . Skip . '(?:output|action|workflow|erase_trigger)\\s*=)'
+{ergoptia.windows}/core/text/engine/toml/loader.ahk	96	killed-before	assignment	Pattern := 'i)^(?|"(' . StrBody . ')"|([A-Za-z0-9_\\-]+))\\s*=\\s*'\n\t\t. '(?=(?:' . Skip . 'output\\s*=\\s*"(' . StrBody . ')")?)'\n\t\t. '(?=' . Skip . '(?:o…
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	96	not-judged	string	'i)^(?|"('	""
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	96	killed-before	string	')"|([A-Za-z0-9_\\-]+))\\s*=\\s*'	""
 {ergoptia.windows}/core/text/engine/toml/loader.ahk	97	not-judged	string	'(?=(?:'	""

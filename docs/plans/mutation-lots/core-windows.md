@@ -29,7 +29,8 @@ Of the 24,159 mutants, read from the verdict cache with the tests of this branch
 
 6 of the 45 files have no mutant left to judge or confirm. No survivor of a finished
 judgment is left without a test or a reason. `core-windows.survivors.tsv` lists the mutants of the
-last three kinds under `killed-by-later-test`, `killed-before` and `not-judged`.
+last three kinds under `killed-by-later-test`, `killed-before` and `not-judged`. A text of more than 160
+characters is cut there and ends with « … ».
 
 The branch holds `dev` 13354d2a44 and the tool of 7d6e0e2101. It does not hold the `dev` that
 moved the tests beside their modules (80fe7b4890): the merge is to be done, with
