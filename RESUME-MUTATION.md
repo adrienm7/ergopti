@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:30 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:35 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -25,6 +25,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Containers whose commits were not yet on GitHub at 00:23: `metrics-*`, `hotstrings-windows`, `actions-workflows-windows` (33 commits), `actions-macos-engine`, `keyboard-*`, `tools-build-python-b`.
 - **Windows: every pause is refused on dev `ff096b65e4`** (a lost `return true` in `_Updater_CancelAsyncChecks`). `ci-green-3` lands the fix, with corrections of test files that are red on hosted Windows.
 - The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
+- `web-imports-palette`: tests for every source pushed (`d36028dd15`, hook green), 11 bugs fixed, NOT measured. Being fixed: the report of an unrecognized import file lists JSON key names, so it can hold triggers (`hotstring_import/core/diagnose.js`). Bring the lot as one squashed commit.
+- `shortcuts-macos` pushed `5994ed06`, with the lone modifier fix for macOS (`55b8b4b1`).
 
 ## Branches
 
@@ -38,14 +40,15 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/keyboard-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
-| `mutation/swift-end` | 27/12 00:05 | 105 | `2cd5c7748b` | chore(tools): record what the checks read of the Swift test package |
+| `mutation/swift-end` | 27/12 00:28 | 106 | `68b9128add` | docs(mutation): list what to try on a Mac for the swift lot |
 | `mutation/tap-hold-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/tools-build-python-a-tests` | 27/12 00:10 | 27 | `dc5133f8eb` | test(tools): kill the last reachable snapshot deadline and write bounds |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
-| `mutation/web-dialogs-tests` | 26/12 23:53 | 30 | `27dce56a6d` | test(ui): register the dialog page tests |
+| `mutation/web-dialogs-tests` | 27/12 00:06 | 35 | `6876e2a3db` | docs(repo): add the sequence fix to the web dialogs lot page |
 | `mutation/web-hotstring-editor-tests` | 26/12 23:54 | 47 | `40869015c0` | docs(repo): record the state of the hotstring editor mutation lot |
-| `mutation/web-imports-palette-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/web-imports-palette-tests` | 27/12 00:24 | 58 | `d36028dd15` | fix(hotstrings): read RTF on the oldest supported WebView |
 | `mutation/web-layout-editor-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
