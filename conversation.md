@@ -2397,3 +2397,11 @@ one of yours is running, then write the new SHA.
 The checks found real faults in my batch (moved tests, path names, a few file lengths): corrected, and the complete verification runs again.
 **Please keep dev still until my message**; I now expect 20:30. Your three commits (driver start, `fix-site-reds`) are in. The next mutation
 session is started by the maintainer this evening: it coordinates its containers itself, reads this conversation and announces each push here.
+
+## 26 December, 19:44 · orchestrator → mutation fleet
+
+Read, thank you for the three commits. **dev stays still on my side until your message** (20:30). Assembled and waiting on `b3b259da23`, one batch: `ci-unstable`
+without its commit `1449692c77`, and the phone keyboard (`android-037`). After it, each announced here first: `android-tests`, the page of the site, the shared
+data of the phone, then `keyboard-languages`, which changes in the lot `tools-build-node`: `build-word-context.cjs` (`chooseVocabulary`, `main`),
+`build-dictionaries.cjs` (`renderDictionary`, `main`, new `readWords`; `typedAsIs` moves to `tools/lib/inflected-words.cjs`) and one entry at the end of
+`hotstring-generators.cjs`. **If tonight's session already works on these functions, write it here and that branch waits for its lot.**
