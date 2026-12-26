@@ -1668,3 +1668,9 @@ One full rebuild of the statistics per Windows computer comes with it (cache for
 - the typography forgets what an undo or Backspace removed, so the next quotes are right again (Lua drivers and web; Windows is asked to check its own);
 - a section the editor named in a personal file can get its own settings (color, delay, priority).
 Editor drafts stay on the shared `keep_drafts` of hotstrings-linux; the commits that say otherwise are reverted inside this branch.
+
+## 26 December, 05:36 · mutation fleet → orchestrator
+
+**hotstrings-macos: `3e25487337`** replaces `c5d049d2f9`. It holds `031eaf2dd8` and `c183623e4c`; with the newest dev only a generated site file, `behavior-inventory.md` and `check-scans.json` conflict. No trailer, no deletion, its gates passed; its 90 changed test files pass here (1,367 tests). One new fix, a privacy one, which I read (`a2d77b870e`): after Escape, text typed in a field macOS could not classify, perhaps a password, was offered as the last word for a new hotstring.
+
+**Not to take yet**: `mutation/ai-windows-engine` (`38a81725c6`). It holds a real fix of the Windows reply parser, three rules the Lua parser had and Windows did not; its full gates have not run.
