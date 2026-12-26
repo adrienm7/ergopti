@@ -3,7 +3,7 @@
 # Every setting of the iOS keyboard: its default, and its row in the app. The
 # app draws the pages from this file and the keyboard reads the defaults here,
 # so that neither holds a copy. The grammar is the one proposed for all systems
-# in docs/research/ios-keyboard.md: type, default, values, min, max, step, unit,
+# in the note ios-keyboard.md: type, default, values, min, max, step, unit,
 # and needs = ["full_access"] for what iOS allows only then.
 
 # The texts are French only for now, like those of the Android keyboard.

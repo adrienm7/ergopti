@@ -149,6 +149,9 @@ const HEADER = /^\s*(?:#|\/\/|--|;|<!--|\/\*)\s*(\S+?)\s*(?:-->|\*\/)?\s*$/;
 /** A step's local action or reusable workflow, which GitHub reads only as a literal. */
 const LOCAL_USES = /^\s*(?:-\s+)?uses:\s*['"]?\.\/\S+?['"]?\s*$/;
 
+/** What must stand on the first line, before the header: a shebang, or the version of the Swift tools. */
+const REQUIRED_FIRST = /^(#!|\/\/ swift-tools-version:)/;
+
 /**
  * Blanks the structurally required path lines: the first-line header naming
  * the file's own path (the line after a shebang), and in workflow and action
@@ -159,7 +162,7 @@ const LOCAL_USES = /^\s*(?:-\s+)?uses:\s*['"]?\.\/\S+?['"]?\s*$/;
  */
 function blankRequiredLines(rel, text) {
 	const lines = text.split('\n');
-	const first = lines[0]?.startsWith('#!') ? 1 : 0;
+	const first = REQUIRED_FIRST.test(lines[0] ?? '') ? 1 : 0;
 	const header = HEADER.exec(lines[first] ?? '');
 	if (header && header[1] === rel) lines[first] = '';
 	if (/^\.github\/.*\.ya?ml$/.test(rel))
@@ -210,6 +213,8 @@ function selfTest() {
 	const ci = (name) => repoPaths.rel('tools.ci', name);
 	const test = (name) => repoPaths.rel('tools.test', name);
 	assert.deepEqual(count(ci('zz.sh'), `#!/usr/bin/env bash\n# ${ci('zz.sh')}\n`), {});
+	const swift = `// swift-tools-version: 6.0\n// ${ci('zz.swift')}\n`;
+	assert.deepEqual(count(ci('zz.swift'), swift), {});
 	assert.deepEqual(count(test('zz.cjs'), `// ${test('zz.cjs')}\n`), {});
 	assert.deepEqual(count(test('zz.cjs'), `// ${test('other.cjs')}\n`), { slash: 1 });
 	assert.deepEqual(count(test('zz.cjs'), `'use strict';\n// ${test('zz.cjs')}\n`), { slash: 1 });

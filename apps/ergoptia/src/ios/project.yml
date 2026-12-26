@@ -1,6 +1,6 @@
 # apps/ergoptia/src/ios/project.yml
 #
-# The Xcode project, described for XcodeGen: tools/make-project.mjs gives it the
+# The Xcode project, described for XcodeGen: make-project.mjs gives it the
 # names and the version, which come from manifest/ and data/release.json, and
 # writes the project into out/. Nobody opens Xcode to change it.
 
@@ -24,7 +24,7 @@ packages:
   KeyboardCore:
     path: ${APP_ROOT}
 targets:
-  Ergoptia:
+  App:
     type: application
     platform: iOS
     sources:
@@ -36,8 +36,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}
-        PRODUCT_NAME: ${APP_NAME}
-        PRODUCT_MODULE_NAME: ErgoptiaApp
         GENERATE_INFOPLIST_FILE: NO
     info:
       path: Info/App.plist
@@ -97,16 +95,16 @@ targets:
     sources:
       - path: ${APP_ROOT}/tests/ui
     dependencies:
-      - target: Ergoptia
+      - target: App
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.uitests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  Ergoptia:
+  App:
     build:
       targets:
-        Ergoptia: all
+        App: all
         KeyboardUITests: [test]
     test:
       config: Debug

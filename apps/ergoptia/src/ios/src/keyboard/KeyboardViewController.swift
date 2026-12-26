@@ -205,7 +205,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		case .nextKeyboard: advanceToNextInputMode()
 		case .hide: dismissKeyboard()
 		// Apple forbids a keyboard to open an app other than the system settings.
-		case .settings, .layouts: bar.say("Les réglages sont dans l’application Ergoptia")
+		case .settings, .layouts: bar.say("Les réglages sont dans l’application du clavier")
 		case .copy: copy()
 		case .cut: if copy() { proxy.deleteBackward() }
 		case .paste: if hasFullAccess, let text = UIPasteboard.general.string { model.write(text) }

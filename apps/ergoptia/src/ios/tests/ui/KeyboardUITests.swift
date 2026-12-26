@@ -3,7 +3,7 @@
 import XCTest
 
 /// Types with the real keyboard in the app, and keeps a picture of each screen for the maintainer to judge.
-/// The job turns the keyboard on before it starts them (tools/run-simulator.mjs).
+/// The job turns the keyboard on before it starts them (run-simulator.mjs).
 @MainActor
 final class KeyboardUITests: XCTestCase {
 	private static let patience = 20.0

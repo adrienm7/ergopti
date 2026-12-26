@@ -1,15 +1,20 @@
-// apps/ergoptia/src/ios/src/app/ErgoptiaApp.swift
+// apps/ergoptia/src/ios/src/app/KeyboardApp.swift
 
 import KeyboardCore
 import SwiftUI
 
 @main
-struct ErgoptiaApp: App {
+struct KeyboardApp: App {
 	@StateObject private var model = AppModel()
 
 	var body: some Scene {
 		WindowGroup { HomeView().environmentObject(model) }
 	}
+}
+
+extension Bundle {
+	/// The name of the app, as the phone shows it.
+	static let appName = main.object(forInfoDictionaryKey: "CFBundleDisplayName") as! String
 }
 
 /// The settings as the pages change them: each change is saved at once, and the keyboard reads it when it opens.

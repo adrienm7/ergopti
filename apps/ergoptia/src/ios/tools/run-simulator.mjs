@@ -59,7 +59,7 @@ async function xcodebuild(name, args) {
  * @returns {string} Its identifier.
  */
 function prepare(type, app) {
-	const device = simctl('create', `Ergoptia ${type}`, type);
+	const device = simctl('create', `Keyboard ${type}`, type);
 	simctl('bootstatus', device, '-b');
 	simctl('install', device, app);
 	const write = (...args) => simctl('spawn', device, 'defaults', 'write', '-g', ...args);
@@ -100,7 +100,7 @@ execFileSync('defaults', [
 	...['ConnectHardwareKeyboard', '-bool', 'NO']
 ]);
 const project = [
-	...['-project', path.join(OUT, 'Keyboard.xcodeproj'), '-scheme', 'Ergoptia'],
+	...['-project', path.join(OUT, 'Keyboard.xcodeproj'), '-scheme', 'App'],
 	...['-derivedDataPath', BUILD, '-skipPackagePluginValidation']
 ];
 await xcodebuild('build', [
@@ -111,7 +111,7 @@ await xcodebuild('build', [
 	'ONLY_ACTIVE_ARCH=YES',
 	`ARCHS=${process.arch === 'arm64' ? 'arm64' : 'x86_64'}`
 ]);
-const app = path.join(BUILD, 'Build', 'Products', 'Debug-iphonesimulator', 'Ergoptia.app');
+const app = path.join(BUILD, 'Build', 'Products', 'Debug-iphonesimulator', 'App.app');
 const runs = await Promise.allSettled(
 	types.map(async (type) => {
 		const device = prepare(type, app);

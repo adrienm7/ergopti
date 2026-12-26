@@ -100,9 +100,13 @@ const countSpellings = makeCounter(products.spellings());
  */
 function count(rel, text) {
 	const lines = text.split('\n');
-	// A header naming the file's own path (`// Sources/X/y.swift`) follows the file.
-	const header = /^\uFEFF?\s*(?:\/\/|#|;|--+|<!--)\s*([^\s]+?)(?:\s*-->)?\s*$/.exec(lines[0] || '');
-	if (header && header[1].includes('/') && rel.endsWith(header[1])) lines[0] = '';
+	// A header naming the file's own path (`// Sources/X/y.swift`) follows the file. In a
+	// Package.swift it stands second: the version of the Swift tools must come first.
+	const first = /^\/\/ swift-tools-version:/.test(lines[0]) ? 1 : 0;
+	const header = /^\uFEFF?\s*(?:\/\/|#|;|--+|<!--)\s*([^\s]+?)(?:\s*-->)?\s*$/.exec(
+		lines[first] || ''
+	);
+	if (header && header[1].includes('/') && rel.endsWith(header[1])) lines[first] = '';
 	const body = lines
 		.join('\n')
 		.replace(/^\s*(?:@testable\s+)?import\s+[A-Za-z_]\w*\s*$/gm, '')
@@ -142,6 +146,9 @@ function selfTest() {
 	const stem = app.file_stem;
 	const swift = `// Tests/${stem}Tests/x.swift\n@testable import ${stem}\nlet a = "${stem}"\n`;
 	assert.deepEqual(count(`launcher/Tests/${stem}Tests/x.swift`, swift), { app: 1 });
+	const manifest = `// swift-tools-version: 6.0\n// ${root}/Package.swift\n`;
+	assert.equal(count(`${root}/Package.swift`, manifest).app ?? 0, 0);
+	assert.equal(count('other/Package.swift', manifest).app, 1);
 	// Elsewhere the header names another file: it counts, the import still not.
 	assert.equal(count('other/x.swift', swift).app, 2);
 }

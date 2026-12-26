@@ -24,7 +24,7 @@ struct HomeView: View {
 					Text("Activer le clavier")
 				} footer: {
 					Text("""
-						Dans « Claviers », activer Ergoptia. « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
+						Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
 						sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
 						""")
 				}
@@ -45,7 +45,7 @@ struct HomeView: View {
 					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
 				}
 			}
-			.navigationTitle("Ergoptia")
+			.navigationTitle(Bundle.appName)
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {
 				Text(model.problem ?? "")

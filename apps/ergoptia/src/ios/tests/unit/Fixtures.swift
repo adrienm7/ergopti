@@ -6,7 +6,7 @@ import XCTest
 
 @testable import KeyboardCore
 
-/// What the build wrote in out/ (tools/make-resources.mjs), which the tests read as the keyboard does.
+/// What the build wrote in out/ (make-resources.mjs), which the tests read as the keyboard does.
 enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
