@@ -166,9 +166,9 @@ enum OwnedRuntimeDownloadedHelper {
 	}
 
 	/// Why a receipt does not hold exactly the expected text, or nil when it does. A link is not followed and
-	/// a non-regular file is not trusted.
+	/// a non-regular file is not trusted; without O_NONBLOCK, a pipe of that name held the install request for ever.
 	private static func receiptRefusal(_ path: String, expected: String) -> Refusal? {
-		let descriptor = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+		let descriptor = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
 		guard descriptor >= 0 else { return errno == ENOENT ? .downloadAbsent : .receiptMismatch }
 		defer { close(descriptor) }
 		var info = stat()

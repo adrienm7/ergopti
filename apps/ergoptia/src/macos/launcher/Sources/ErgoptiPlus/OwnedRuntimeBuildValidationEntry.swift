@@ -29,7 +29,8 @@ enum OwnedRuntimeBuildValidationEntry {
 		} catch { return false }
 	}
 	private static func certificateBytes(at url: URL) throws -> Data {
-		let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+		// Without O_NONBLOCK, a pipe given as the certificate held the validator for ever.
+		let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
 		guard fd >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }
 		var descriptorOwned = true
 		defer { if descriptorOwned { close(fd) } }
