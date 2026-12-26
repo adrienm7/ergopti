@@ -315,11 +315,11 @@ def _inventory(root, relative, pin, absolute_deadline):
             "inventory",
             "Source path escapes its checkout",
         )
-        try:
-            ancestor = path.parent.resolve(strict=True)
-        except (OSError, RuntimeError) as error:
-            raise PatchRefusal("unsafe_path", "Source ancestor is unavailable") from error
-        _require(ancestor == path.parent, "unsafe_path", "Source ancestor redirects")
+        _require(
+            path.parent.resolve(strict=True) == path.parent,
+            "unsafe_path",
+            "Source ancestor redirects",
+        )
         if mode == "160000" and kind == "commit":
             _require(oid in {CPM, VHD}, "pin", "Unknown source submodule pin")
             seals.append(
