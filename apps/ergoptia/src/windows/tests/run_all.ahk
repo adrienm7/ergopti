@@ -1134,6 +1134,9 @@ _LLM_Deps_State := "ready"
 #Include unit/core/process/test_uia_probe_requests.ahk
 #Include unit/core/process/test_uia_probe_caret.ahk
 #Include unit/core/process/test_uia_probe_follow.ahk
+#Include unit/core/process/test_uia_worker_start.ahk
+#Include unit/core/process/test_uia_worker_place.ahk
+#Include unit/core/process/test_uia_worker_feed.ahk
 #Include unit/core/process/test_system_programs_open.ahk
 #Include unit/core/process/test_system_programs_callers.ahk
 #Include unit/core/process/test_program_inventory.ahk
