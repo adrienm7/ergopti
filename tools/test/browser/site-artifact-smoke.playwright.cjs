@@ -142,8 +142,10 @@ function githubFixture(url) {
 	if (url === repo) return { stargazers_count: 123 };
 	if (url === repo + '/releases/latest') return { ...release, prerelease: false };
 	if (url === repo + '/releases?per_page=100&page=1') return [release];
-	if (url === repo + '/releases?per_page=20')
-		return [{ ...release, tag_name: 'v0.0.0-smoke-stable', prerelease: false }, release];
+	const newest = [{ ...release, tag_name: 'v0.0.0-smoke-stable', prerelease: false }, release];
+	if (url === repo + '/releases?per_page=20') return newest;
+	// The Android page asks for the newest few: its file may be in a prerelease only.
+	if (url === repo + '/releases?per_page=5') return newest;
 	return null;
 }
 
