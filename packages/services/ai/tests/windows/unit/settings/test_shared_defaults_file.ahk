@@ -70,7 +70,8 @@ _LSDF_Rows() {
 		[MenuCommand.LLM_AFTER_HOTSTRING, "false", false], [MenuCommand.LLM_RESET_ON_NAV, "true", true],
 		["llm_auto_raise_temp", "false", false], ["llm_disable_url_bars", "true", true],
 		["llm_disable_password_fields", "true", true], ["llm_num_predictions", "11", 11], ["llm_debounce_ms", "12", 12],
-		["llm_context_length", "13", 13], ["llm_min_words", "14", 14], ["llm_max_words", "15", 15], ["llm_pred_indent", "-3", -3],
+		["llm_context_length", "13", 13], ["llm_min_request_interval_ms", "18", 18],
+		["llm_min_words", "14", 14], ["llm_max_words", "15", 15], ["llm_pred_indent", "-3", -3],
 		["llm_ollama_port", "16", 16], ["llm_ollama_owned_port", "17", 17], ["llm_active_profile", '"résumé"', "résumé"],
 		["llm_ollama_keep_alive", '"5m"', "5m"], ["llm_test_prediction_temperature", "0.3", 0.3], ["llm_temperature", "0.1", "0.10"],
 		["llm_nav_modifiers", "[]", ""], ["llm_val_modifiers", '["alt","ctrl"]', "alt+ctrl"]]
