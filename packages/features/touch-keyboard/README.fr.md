@@ -26,7 +26,7 @@ n’est téléchargé ni modifié sur le téléphone.
 
 ## Données
 
-<!-- translates: 674b919430e1 -->
+<!-- translates: 542ef343507c -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -39,6 +39,8 @@ n’est téléchargé ni modifié sur le téléphone.
   dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
+- `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
+  activée tant que l’utilisateur n’a rien choisi.
 
 ## Tests
 

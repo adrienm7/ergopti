@@ -28,6 +28,10 @@
 		{
 			"task": "Change the colors and the themes of the phone keyboard",
 			"path": "catalog/common/look.json"
+		},
+		{
+			"task": "Offer a family of hotstrings on the phones",
+			"path": "catalog/common/hotstrings.json"
 		}
 	]
 }

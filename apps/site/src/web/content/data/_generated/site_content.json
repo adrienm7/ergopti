@@ -8412,6 +8412,10 @@
 				{
 					"task": "Change the colors and the themes of the phone keyboard",
 					"path": "catalog/common/look.json"
+				},
+				{
+					"task": "Offer a family of hotstrings on the phones",
+					"path": "catalog/common/hotstrings.json"
 				}
 			],
 			"readme": {
@@ -8428,7 +8432,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries.\n- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs\n  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.\n- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows\n  and centers, and what fills the row of digits.\n- `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are\n  derived from an accent and a neutral, and moved until they reach the contrast given here."
+						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries.\n- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs\n  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.\n- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows\n  and centers, and what fills the row of digits.\n- `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are\n  derived from an accent and a neutral, and moved until they reach the contrast given here.\n- `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until\n  the user chooses."
 					},
 					{
 						"heading": "Tests",
@@ -8461,7 +8465,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte.\n- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).\n  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.\n- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les\n  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.\n- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs\n  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici."
+							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte.\n- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).\n  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.\n- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les\n  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.\n- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs\n  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.\n- `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est\n  activée tant que l’utilisateur n’a rien choisi."
 						},
 						{
 							"heading": "Tests",

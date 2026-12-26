@@ -35,27 +35,29 @@ final class Store {
 	static final class Family {
 
 		String id, name, hint;
+		/** Whether it is on until the user chooses. */
+		boolean on;
 
-		Family(String i, String n, String h) {
+		Family(String i, String n, String h, boolean on) {
 			id = i;
 			name = n;
 			hint = h;
+			this.on = on;
 		}
 	}
 
-	static final Family[] FAMILIES = {
-		new Family("distances_reduction.qu", "Q écrit QU devant une voyelle", "qa → qua, qe → que, q’ → qu’"),
-		new Family("french_autocorrection", "Accents français", "etait → était"),
-		new Family("french_magickey", "Abréviations françaises avec ★", "bjr★ → bonjour"),
-		new Family("autocorrection", "Marques et sigles", "youtube → YouTube"),
-		new Family("magic_key", "Symboles et émojis avec ★", "Flèches, exposants, git"),
-		new Family("english_autocorrection", "Corrections anglaises", "recieve → receive"),
-		new Family("rolls", "Rolls", "Pensés pour Ergopti"),
-		new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
-		new Family("distances_reduction", "Moins de distance", "Virgule et ê, pensés pour Ergopti"),
-		new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti"),
-	};
-	private static JSONObject families;
+	static final Family[] FAMILIES = families();
+
+	private static Family[] families() {
+		Family[] l = new Family[Shared.Hotstrings.FAMILIES_ID.length];
+		for (int i = 0; i < l.length; i++) l[i] = new Family(
+			Shared.Hotstrings.FAMILIES_ID[i],
+			Shared.Hotstrings.FAMILIES_NAME[i],
+			Shared.Hotstrings.FAMILIES_HINT[i],
+			Shared.Hotstrings.FAMILIES_ON[i]
+		);
+		return l;
+	}
 
 	static final String LAYOUT = "ergopti";
 	/** From this width in dp the screen counts as open. */
@@ -83,16 +85,10 @@ final class Store {
 		return c.getSharedPreferences("clavier", Context.MODE_PRIVATE);
 	}
 
-	/** Whether a hotstring family is on: the user's choice, or that of data/families.json. */
-	static synchronized boolean family(Context c, String id) {
-		try {
-			if (families == null) families = new JSONObject(asset(c, "families.json"));
-			return prefs(c).getBoolean("family_" + id, families.getBoolean(id));
-		} catch (IOException e) {
-			throw new IllegalStateException("families", e);
-		} catch (JSONException e) {
-			throw new IllegalStateException("family " + id, e);
-		}
+	/** Whether a hotstring family is on: the user's choice, or that of the shared data. */
+	static boolean family(Context c, String id) {
+		for (Family f : FAMILIES) if (f.id.equals(id)) return prefs(c).getBoolean("family_" + id, f.on);
+		throw new IllegalArgumentException("family " + id);
 	}
 
 	static String asset(Context c, String path) throws IOException {
