@@ -110,8 +110,38 @@ helpers.describe("Linux Encryptor program (encryptor-program)", function()
 		helpers.assert_eq(#seen.runs, 1)
 	end)
 
+	helpers.it("probes for OpenSSL without running it", function()
+		-- « false » fails when run: only its presence is asked.
+		for _, openssl in ipairs({ helpers.program("false"), "false" }) do
+			local status, seen = main_with(openssl)
+			helpers.assert_eq(status, 0, openssl)
+			helpers.assert_eq(#seen.runs, 1, openssl)
+		end
+	end)
+
+	helpers.it("prints nothing while it looks for an openssl given by name", function()
+		local script = os.tmpname()
+		local file = assert(io.open(script, "wb"))
+		file:write("package.path = " .. string.format("%q", package.path) .. "\n" .. [[
+package.loaded["apps.dialogs"] = { new = function() return {} end }
+package.loaded["apps.strings"] = { load = function() return function(key) return key end end }
+package.loaded["apps.encryptor_core"] = { load_format = function() return {} end, run = function() end }
+package.loaded["settings.engine.preferences.owned_programs"] = { resolve = function() return "sh" end }
+os.exit(require("apps.encryptor").main({ "--locales-dir", "/l" }))
+]])
+		file:close()
+		local interpreter, index = arg[-1], -1
+		while arg[index - 1] do index = index - 1 interpreter = arg[index] end
+		local pipe = assert(io.popen(helpers.program(interpreter:match("[^/]*$")) .. " " .. script .. "; echo status $?"))
+		local printed = pipe:read("*a")
+		pipe:close()
+		os.remove(script)
+		helpers.assert_eq(printed, "status 0\n")
+	end)
+
 	helpers.it("says the cipher is unavailable, with status 69, and converts nothing", function()
-		for _, openssl in ipairs({ "/nowhere/openssl", "ergopti-no-such-program" }) do
+		-- « /etc/passwd » is a file that is there and cannot be run.
+		for _, openssl in ipairs({ "/nowhere/openssl", "/etc/passwd", "ergopti-no-such-program" }) do
 			local status, seen = main_with(openssl)
 			helpers.assert_eq(status, 69, openssl)
 			helpers.assert_eq(seen.messages, { { "error", "[apps.encryptor.title_encrypt]",
@@ -146,6 +176,10 @@ helpers.describe("Linux Encryptor program (encryptor-program)", function()
 		with_modules({}, function(written)
 			helpers.assert_eq(load_as({ [0] = "/x/apps/encryptor.lua", "a", "--nope" }), 64)
 			helpers.assert_eq(table.concat(written), "encryptor.lua: unknown option --nope\n")
+		end)
+		with_modules({}, function(written)
+			helpers.assert_eq(load_as({ [0] = "/x/apps/encryptor.lua" }), 64)
+			helpers.assert_eq(table.concat(written), "encryptor.lua: --locales-dir is required\n")
 		end)
 		helpers.assert_nil(load_as({ [0] = "/x/apps/other.lua" }))
 		helpers.assert_nil(load_as({}))
