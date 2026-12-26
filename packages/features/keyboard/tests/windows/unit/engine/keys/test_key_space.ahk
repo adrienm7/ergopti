@@ -23,6 +23,7 @@ _KSP_Holds() => KeyFileExpect("_SpaceTap", [
 	["held as Shift", "mod.space=shift;ms.space=350;tap=0", "SC039", "roll_hold(space,SC039,LShift,350)"],
 	["tapped under Shift", "mod.space=shift", "SC039", "roll_hold(space,SC039,LShift,200) " . _KSP_SPACE],
 	["tapped under Shift with an action", "tap.space=launch;mod.space=shift", "SC039", "roll_hold(space,SC039,LShift,200) tap(space) action:launch"],
+	["tapped under Shift with Space as its own action", "tap.space=space;mod.space=shift", "SC039", "roll_hold(space,SC039,LShift,200) " . _KSP_SPACE],
 	["typed before Shift was decided", "mod.space=shift;early=1", "SC039", "roll_hold(space,SC039,LShift,200) early: " . _KSP_SPACE],
 	["Shift with the layer on", "mod.space=shift;on=layer", "SC039", "native"],
 	["held as the layer", "layer.space=nav;ms.space=350;tap=0", "SC039", "roll_layer(space,SC039,350) last(Space)"],

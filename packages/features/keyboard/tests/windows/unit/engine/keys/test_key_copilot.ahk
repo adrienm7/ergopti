@@ -74,3 +74,11 @@ _KCO_BrokenOwner() {
 	}
 }
 Test("copilot key: an owner's result without a duration is refused (keyboard-windows)", _KCO_BrokenOwner)
+
+_KCO_CallersThreshold() {
+	Warned := []
+	AssertTrue(CopilotReportRelease(Map("elapsed_ms", 100), (Ms) => Warned.Push(Ms), 1000), "a slower keyboard has its own threshold")
+	AssertEqual(1, Warned.Length)
+	AssertEqual(100, Warned[1])
+}
+Test("copilot key: the threshold a caller gives wins over the registry's (keyboard-windows)", _KCO_CallersThreshold)
