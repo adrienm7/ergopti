@@ -310,4 +310,4 @@ _PHB_Published(Home) {
 	}
 }
 Test("Latency records: the counted operations are told by owner (latency-published)", PerfHome_Run.Bind(_PHB_Published))
-Test("Latency records: exact times, with no driver around the profiler (latency-alone)", ChildCases_Run.Bind("perf\profiler_alone_body.ahk", 6))
+Test("Latency records: exact times, with no driver around the profiler (latency-alone)", ChildCases_Run.Bind("system\profiler_alone_body.ahk", 6))

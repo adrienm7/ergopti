@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/perf/profiler_alone_body.ahk
+﻿; tests/fixtures/metrics/system/profiler_alone_body.ahk
 
 ; ==============================================================================
 ; MODULE: Profiler Alone Child
