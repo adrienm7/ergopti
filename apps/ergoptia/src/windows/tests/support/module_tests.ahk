@@ -1518,6 +1518,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_auto_click_correlation_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_images_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_matcher.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_search_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_clipboard_history_paste.ahk"] := true
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
@@ -3206,6 +3207,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_correlation_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_images_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_matcher.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_search_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_clipboard_history_paste.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
