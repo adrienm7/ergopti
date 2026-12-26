@@ -18,7 +18,7 @@ import vm from 'node:vm';
 import textEscape from '../../../../lib/text-escape.cjs';
 import { REPO, load, tool, fakeProcess, fakeConsole } from './load-source.js';
 
-const TOOL = tool('dev', 'verify-analyser-scores.cjs');
+const TOOL = tool('dev', 'measure/verify-analyser-scores.cjs');
 
 /** A small stable number in [1, 100) from any JSON value. */
 const seeded = (value) =>
@@ -212,15 +212,15 @@ function analyserWorld(options = {}) {
 				vm: fakeVm,
 				https: { get: (url, how, done) => (note('get', url, how), options.get(url, done)) },
 				child_process: { spawn, spawnSync },
-				'../lib/paths.cjs': {
+				'../../lib/paths.cjs': {
 					REPO_ROOT: '/repo',
 					shared: (...parts) => `/${parts.join('/')}`
 				},
-				'../lib/repo-paths.cjs': {
+				'../../lib/repo-paths.cjs': {
 					rel: (...parts) => parts.join('/'),
 					abs: (...parts) => `/abs/${parts.join('/')}`
 				},
-				'../lib/text-escape.cjs': textEscape,
+				'../../lib/text-escape.cjs': textEscape,
 				...options.requires
 			}
 		});

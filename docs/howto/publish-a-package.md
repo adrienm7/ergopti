@@ -43,7 +43,7 @@ the workflow asks again before it publishes. The same check refuses `any` in the
 API of a prepared package: it hides such changes, so give the name a type in its JSDoc.
 
 A private package needs none: its first publication sets its version. Until
-`packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool
+`packages/features/hotstrings/web` is a workspace of the root `package.json`, the tool
 does not see it: bump its version and write its `CHANGELOG.md` entry by hand.
 
 ## The first version of a package
@@ -78,7 +78,7 @@ npm does not know, with a notice, and exits without an error.
    ```sh
    node tools/ci/pack-package.cjs packages/layout/keyviz ../npm
    node tools/ci/pack-package.cjs packages/features/tap-hold ../npm
-   node tools/ci/pack-package.cjs packages/features/hotstrings-web ../npm
+   node tools/ci/pack-package.cjs packages/features/hotstrings/web ../npm
    node tools/ci/pack-package.cjs packages/layout/layouts ../npm
    node tools/ci/pack-package.cjs packages/analysis/analyzer ../npm
    ```

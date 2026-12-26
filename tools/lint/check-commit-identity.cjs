@@ -43,7 +43,7 @@ const FORBIDDEN_TRAILER = /^\s*(co-authored-by:.*(claude|anthropic)|claude-sessi
 const FIXTURE_EMAIL = /\.invalid$/i;
 // The history of a long pushed range does not fit the default 1 MiB.
 const LOG_BYTES = 256 * 1024 * 1024;
-const EXCEPTIONS = require('./commit-identity-exceptions.json');
+const EXCEPTIONS = require('./baselines/commit-identity-exceptions.json');
 const commitScopes = require('../lib/commit-scopes.cjs');
 /** The full commit ids exempt from the fixture-identity refusal, and no other. */
 const FIXTURE_EXEMPT = new Set(EXCEPTIONS.fixture_identity.commits);

@@ -204,7 +204,7 @@ held(() => {
 });
 // A ratchet baseline: Common, without the property and mutation suites.
 held(() => {
-	const run = after(rel('tools') + '/lint/code-quality-baseline.json');
+	const run = after(rel('tools') + '/lint/baselines/code-quality-baseline.json');
 	assert.deepEqual(run.lanes, {});
 	assert.equal(run.site, false);
 	assert.deepEqual(run.common.lots.properties, []);

@@ -28,10 +28,14 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const products = require('../lib/products.cjs');
 const { stripComments } = require('../lib/script-source.cjs');
 const { escapeTableCell } = require('../lib/text-escape.cjs');
 const Census = require('./structure/census.cjs');
 const Rules = require('./structure/rules.cjs');
+
+/** A literal that names the application or the project. */
+const BRAND = new RegExp(products.brandSource(), 'i');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PREFIX = `${Census.BASE}/`;
@@ -136,7 +140,7 @@ function kindOf(name, value) {
 		if (/^#?[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(value.literal)) return 'color';
 		if (
 			/\.(toml|json|log|db|sqlite3?|lua|ahk|txt|plist|ini|lock|md)$/i.test(value.literal) ||
-			/ErgoptiPlus|ergopti/i.test(value.literal)
+			BRAND.test(value.literal)
 		)
 			return 'path_name';
 		if (/^[a-z][a-z0-9_.-]*$/.test(value.literal)) return 'enum_name';

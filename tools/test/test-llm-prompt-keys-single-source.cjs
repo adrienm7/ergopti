@@ -25,6 +25,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PLUS = 'apps/ergoptia/src';
@@ -118,21 +119,14 @@ check('the shared port row label', () => {
 check('no source reads a retired key', () => {
 	const roots = [`${PLUS}/windows`, `${PLUS}/macos`, `${PLUS}/linux`, `${PLUS}/_shared`];
 	const hits = [];
-	const walk = (dir) => {
-		for (const entry of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
-			const relative = `${dir}/${entry.name}`;
-			if (entry.isDirectory()) {
-				if (!['node_modules', 'locales', '.git'].includes(entry.name)) walk(relative);
-			} else if (
-				/\.(lua|ahk|js|json|toml)$/.test(entry.name) &&
-				!/run_all_.*tmp/.test(entry.name)
-			) {
-				const text = read(relative);
-				for (const key of RETIRED) if (text.includes(key)) hits.push(`${relative} reads ${key}`);
-			}
-		}
-	};
-	roots.forEach(walk);
+	const skipped = (name) => ['node_modules', 'locales', '.git'].includes(name);
+	for (const file of roots.flatMap((dir) => filesUnder(path.join(ROOT, dir), skipped))) {
+		const name = path.basename(file);
+		if (!/\.(lua|ahk|js|json|toml)$/.test(name) || /run_all_.*tmp/.test(name)) continue;
+		const relative = path.relative(ROOT, file).split(path.sep).join('/');
+		const text = read(relative);
+		for (const key of RETIRED) if (text.includes(key)) hits.push(`${relative} reads ${key}`);
+	}
 	assert.deepStrictEqual(hits, [], hits.join('; '));
 });
 

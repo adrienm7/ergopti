@@ -58,7 +58,7 @@ global _LayEdWin_StudioCache := 0
 
 global LAYOUT_EDITOR_WINDOW_ACTIONS := Map("ready", true, "close", true,
 	"composer_open", true, "composer_save", true, "composer_emulate", true,
-	"source_open", true, "source_save", true, "source_pick", true, "source_export", true,
+	"source_open", true, "source_save", true, "source_pick", true, "source_saved", true, "source_export", true,
 	"nav_save", true, "keystats_ngrams", true, "open_link", true,
 	"studio_layouts", true, "studio_layout_save", true, "studio_layout_remove", true, "studio_corpus", true,
 	"studio_profile_load", true, "studio_profile_save", true, "studio_workspace_load", true,
@@ -116,7 +116,7 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 			"state", LayoutManager_PageState(Deps["local_dir"], Deps.Get("registry", 0)),
 			"source_editor", LayMgrJsonBool_Of(true), "source_pick", LayMgrJsonBool_Of(false),
 			"nav_apply", LayMgrJsonBool_Of(true), "emulate", LayMgrJsonBool_Of(true),
-			"source_export", LayMgrJsonBool_Of(true), "keystats", LayMgrJsonBool_Of(true),
+			"source_export", LayMgrJsonBool_Of(true), "source_saved", LayMgrJsonBool_Of(true), "keystats", LayMgrJsonBool_Of(true),
 			"studio_store", LayMgrJsonBool_Of(true), "studio_workspace", LayMgrJsonBool_Of(true),
 			"lua_export", LayMgrJsonBool_Of(LayoutEditorWindow_LuaExportHost(Deps["vendor_dir"]) is Map),
 			"setup_stub", LayMgrJsonBool_Of(true), "studio_hotstrings", LayMgrJsonBool_Of(true),
@@ -129,6 +129,8 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 	}
 	if (Action == "keystats_ngrams")
 		return LayoutEditorWindow_ReadKeystats(Deps)
+	if (Action == "source_saved")
+		return LayoutEditorWindow_SavedSources(Payload, Deps)
 	if (Action == "studio_layouts" || Action == "studio_layout_save" || Action == "studio_layout_remove")
 		return LayoutEditorWindow_StudioLayouts(Action, Payload, Deps)
 	if (Action == "studio_corpus")
@@ -249,6 +251,41 @@ _LayEdWin_OnStudioTerminal(Deps, Codes, MetricsDir, Stamp, Generation, Status, S
 ; Hands one projection JSON (encoded by SQLite, never re-parsed) to the page.
 _LayEdWin_PushNgrams(Deps, Json) {
 	Deps["push_raw"].Call("keystatsNgrams", '{"ok":true,"ngrams":' . Json . "}")
+}
+
+/**
+ * Answers source_saved { request [, filename] } with sourceSaved { request,
+ * ok, sources | filename, text | code, detail }: the sources the editor saved,
+ * or one of them, for the « Start from » panel
+ * (_shared/layouts/engine/manager_bridge.lua handle_saved).
+ * @param {Map} Payload - The message; request is the page's request number.
+ * @param {Map} Deps - "push" (FunctionName, Payload), "config_dir" and
+ *   optionally "source_ports".
+ * @returns {Boolean} Whether the message was accepted.
+ */
+LayoutEditorWindow_SavedSources(Payload, Deps) {
+	Request := Payload.Get("request", 0), Name := Payload.Get("filename", "")
+	if !(Request is Integer) || Request < 1 || !(Name is String) {
+		LoggerWarn("LayoutEditorWindow", "Refused a saved layouts request without its request number.")
+		return false
+	}
+	Settings := SourceStore_SharedSettings(), Ports := Deps.Get("source_ports", 0)
+	Answer := Map("request", Request, "ok", LayMgrJsonBool_Of(true))
+	try {
+		if (Name != "") {
+			Answer["text"] := SourceStore_SavedText(Settings, Deps["config_dir"], Name, Ports)
+			Answer["filename"] := Name
+		} else {
+			Answer["sources"] := []
+			for Entry in SourceStore_Saved(Settings, Deps["config_dir"], "", Ports)
+				Answer["sources"].Push(Map("file", Entry["file"], "name", Entry["name"]))
+		}
+	} catch as Err {
+		LoggerError("LayoutEditorWindow", "The saved layout sources cannot be read: {1}.", Err.Message)
+		Answer := Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+			"code", Settings["failures"]["saved"], "detail", Err.Message)
+	}
+	return Deps["push"].Call("sourceSaved", Answer)
 }
 
 /**
@@ -592,7 +629,7 @@ _LayEdWin_PushRefusal(Deps, Code) {
 }
 
 /**
- * The editor's export step host this build ships (windows/shortcuts/native/ergopti_lua_export.c,
+ * The editor's export step host this build ships (windows/platform/script_native/ergopti_lua_export.c,
  * committed with its identity in vendor/ by the same path as the PAC evaluator),
  * checked against that identity's SHA-256 before it is offered or run.
  * @param {String} VendorDir - The driver's vendor folder.

@@ -59,7 +59,7 @@ function generate(options = {}, today, extra) {
 				super(...(args.length ? args : [today]));
 			}
 		};
-	const loaded = load(tool('dev', 'gen-demo-metrics.cjs'), {
+	const loaded = load(tool('dev', 'site/gen-demo-metrics.cjs'), {
 		extra,
 		console: console_,
 		process: fakeProcess(),
@@ -71,7 +71,7 @@ function generate(options = {}, today, extra) {
 			'#paths': {
 				rel: (key) => ({ site_demo: 'demo', analyzer: 'an', 'ergoptia.shared': 'sh' })[key]
 			},
-			'../lib/cli-option.cjs': {
+			'../../lib/cli-option.cjs': {
 				cliOption: (name, fallback) => {
 					asked.push(name);
 					return Object.hasOwn(options, name) ? options[name] : fallback;

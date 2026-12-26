@@ -20,8 +20,8 @@ A developer build runs the Lua of your clone, so an edit is live after a
 Reload, while keeping the launcher's native logger, Karabiner and helper roles:
 
 ```bash
-bash tools/dev/run-macos-dev-app.sh             # build, then open (npm run dev:macos-app)
-bash tools/dev/run-macos-dev-app.sh --open-only # reopen it after a Quit
+bash tools/dev/run-app/run-macos-dev-app.sh             # build, then open (npm run dev:macos-app)
+bash tools/dev/run-app/run-macos-dev-app.sh --open-only # reopen it after a Quit
 ```
 
 The runner wraps `ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native bash
@@ -53,8 +53,8 @@ the switch, the build produces no release archive, and every entry of
 stages (LuaSocket) are read from the developer app's own payload; everything else
 comes from the clone, including the commit shown in About (from `.git`).
 
-Linux and Windows have the same mode (`tools/dev/run-linux-dev.sh`,
-`tools/dev/run-windows-dev.ps1`); `apps/ergoptia/docs/design/developer-mode.md` lists, per OS,
+Linux and Windows have the same mode (`tools/dev/run-app/run-linux-dev.sh`,
+`tools/dev/run-app/run-windows-dev.ps1`); `apps/ergoptia/docs/design/developer-mode.md` lists, per OS,
 what still differs from the built app.
 
 ## Abrupt launcher termination

@@ -96,7 +96,7 @@ if (order.length > 0) {
 }
 
 // ── 5. The film + Linux read the shared file (do not roll their own order) ───────
-const film = read(repoPaths.abs('video', 'src', 'common', 'scripts', 'driver-facts.mjs'));
+const film = read(repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'));
 if (!/locale_order\.json/.test(film)) {
 	errors.push(
 		'driver-facts.mjs does not read locale_order.json — it must single-source the order.'

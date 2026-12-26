@@ -795,7 +795,7 @@ RebuildTrayMenu(PublishAuthorizeFn := 0, WorkerFn := 0,
 }
 
 ; The macOS and Linux line of a tray rebuild and its budget, so one pattern of
-; tools/dev/field-log-analyse.py judges every driver. A refused pass rebuilt nothing.
+; tools/dev/field-report/field-log-analyse.py judges every driver. A refused pass rebuilt nothing.
 ; @param ElapsedMs {Number} What the rebuild took.
 ; @param TopLevelItems {Integer} The rows of the published root.
 _TrayRootReportRebuild(ElapsedMs, TopLevelItems) {

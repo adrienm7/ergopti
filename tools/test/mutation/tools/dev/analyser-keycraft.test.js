@@ -99,7 +99,7 @@ async function keycraft({
 		corpus: () => raw,
 		spawnSync: (exe, args) => rank(args.slice(7), args),
 		requires: {
-			'../build/import-keycraft-layouts.cjs': {
+			'../../build/import-keycraft-layouts.cjs': {
 				readKlf: (file) =>
 					KLF[
 						file
@@ -109,7 +109,7 @@ async function keycraft({
 					],
 				isReference: reference
 			},
-			'../codegen/codegen-layout-analysis-data-js.cjs': {
+			'../../codegen/codegen-layout-analysis-data-js.cjs': {
 				corpusText: (corpus) => `counted ${corpus.id}`
 			},
 			...requires
@@ -261,7 +261,7 @@ test('keycraft refuses a missing tool or folder and reads its ranking strictly',
 test('only the .klf files are keycraft layouts, read from its data folder', async () => {
 	const read = [];
 	const requires = {
-		'../build/import-keycraft-layouts.cjs': {
+		'../../build/import-keycraft-layouts.cjs': {
 			readKlf: (file) => {
 				read.push(file);
 				return KLF[

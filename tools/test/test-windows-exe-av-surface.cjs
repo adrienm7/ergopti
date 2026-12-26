@@ -751,7 +751,7 @@ assert.match(
 const visionBuilder = readRepo('tools/build/build_windows_screen_vision.ps1');
 for (const source of ['ergopti_screen_vision_matcher.cs', 'ergopti_screen_vision_capture.cs']) {
 	assert.ok(
-		fs.existsSync(path.join(root, 'apps/ergoptia/src/windows/shortcuts/native', source)),
+		fs.existsSync(path.join(root, 'apps/ergoptia/src/windows/platform/script_native', source)),
 		`${source} is a native build source`
 	);
 	assert.ok(visionBuilder.includes(`"${source}"`), `the builder compiles ${source}`);

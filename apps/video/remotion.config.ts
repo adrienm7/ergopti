@@ -2,11 +2,11 @@
 //
 // Remotion CLI settings shared by the studio and every render. The public
 // folder is the app's public/, a set of links into the repository's static/
-// created by src/common/scripts/prepare.mjs, so the driver windows render from their
+// created by src/node/scripts/prepare.mjs, so the driver windows render from their
 // own files instead of copies.
 
 import { Config } from '@remotion/cli/config';
-import { keyvizWebpack } from './src/common/scripts/keyviz-webpack.mjs';
+import { keyvizWebpack } from './src/node/scripts/keyviz-webpack.mjs';
 
 Config.setVideoImageFormat('jpeg');
 Config.setJpegQuality(92);

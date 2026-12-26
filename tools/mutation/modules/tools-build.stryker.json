@@ -777,42 +777,6 @@
 			"reason": "an absent file differs from the rendered text under either placeholder"
 		},
 		{
-			"file": "build/build-lua-export-host.cjs",
-			"line": 82,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (at === -1) return false;",
-			"replacement": "false",
-			"reason": "an index of -1 makes the first comparison fail and answer false as well"
-		},
-		{
-			"file": "build/build-lua-export-host.cjs",
-			"line": 84,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (line === '') {",
-			"replacement": "false",
-			"reason": "for an empty line both branches compare the header line with the empty string"
-		},
-		{
-			"file": "build/build-lua-export-host.cjs",
-			"line": 84,
-			"column": 16,
-			"mutator": "StringLiteral",
-			"source": "if (line === '') {",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "for an empty line both branches compare the header line with the empty string"
-		},
-		{
-			"file": "build/build-lua-export-host.cjs",
-			"line": 96,
-			"column": 51,
-			"mutator": "StringLiteral",
-			"source": "const pin = JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));",
-			"replacement": "\"\"",
-			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
-		},
-		{
 			"file": "build/build-menu-manifest.js",
 			"line": 216,
 			"column": 3,
@@ -2919,7 +2883,7 @@
 			"reason": "staging an empty list runs no git command"
 		},
 		{
-			"file": "dev/ahk-reload-report.cjs",
+			"file": "dev/ahk/ahk-reload-report.cjs",
 			"line": 31,
 			"column": 83,
 			"mutator": "ArrayDeclaration",
@@ -2928,7 +2892,7 @@
 			"reason": "without a match the day and time stay undefined with either fallback"
 		},
 		{
-			"file": "dev/ahk-reload-report.cjs",
+			"file": "dev/ahk/ahk-reload-report.cjs",
 			"line": 68,
 			"column": 16,
 			"mutator": "MethodExpression",
@@ -2937,7 +2901,7 @@
 			"reason": "a blank line has no kind, so it neither counts nor changes a reload"
 		},
 		{
-			"file": "dev/ahk-reload-report.cjs",
+			"file": "dev/ahk/ahk-reload-report.cjs",
 			"line": 68,
 			"column": 52,
 			"mutator": "MethodExpression",
@@ -2946,7 +2910,7 @@
 			"reason": "a blank line has no kind, so it neither counts nor changes a reload"
 		},
 		{
-			"file": "dev/ahk-reload-report.cjs",
+			"file": "dev/ahk/ahk-reload-report.cjs",
 			"line": 69,
 			"column": 63,
 			"mutator": "StringLiteral",
@@ -2955,7 +2919,7 @@
 			"reason": "every kind is one letter, so the first character is the first field"
 		},
 		{
-			"file": "dev/ahk-reload-report.cjs",
+			"file": "dev/ahk/ahk-reload-report.cjs",
 			"line": 181,
 			"column": 23,
 			"mutator": "ConditionalExpression",
@@ -2964,7 +2928,7 @@
 			"reason": "with nothing waiting the difference is not a number, which is never the longest"
 		},
 		{
-			"file": "dev/ahk-reload-trace.cjs",
+			"file": "dev/ahk/ahk-reload-trace.cjs",
 			"line": 135,
 			"column": 32,
 			"mutator": "EqualityOperator",
@@ -2973,7 +2937,7 @@
 			"reason": "a drift past the bound is rejected when it is kept"
 		},
 		{
-			"file": "dev/ahk-reload-trace.cjs",
+			"file": "dev/ahk/ahk-reload-trace.cjs",
 			"line": 157,
 			"column": 27,
 			"mutator": "MethodExpression",
@@ -2982,7 +2946,7 @@
 			"reason": "a blank line has no kind and no tick, so no reader keeps it"
 		},
 		{
-			"file": "dev/ahk-reload-trace.cjs",
+			"file": "dev/ahk/ahk-reload-trace.cjs",
 			"line": 157,
 			"column": 61,
 			"mutator": "MethodExpression",
@@ -2991,7 +2955,7 @@
 			"reason": "a blank line has no kind and no tick, so no reader keeps it"
 		},
 		{
-			"file": "dev/ahk-reload-trace.cjs",
+			"file": "dev/ahk/ahk-reload-trace.cjs",
 			"line": 196,
 			"column": 59,
 			"mutator": "StringLiteral",
@@ -3000,16 +2964,7 @@
 			"reason": "joining the buffers turns each into the same UTF-8 text"
 		},
 		{
-			"file": "dev/bench-ahk-compare.cjs",
-			"line": 156,
-			"column": 48,
-			"mutator": "BooleanLiteral",
-			"source": "fs.rmSync(scratch, { recursive: true, force: true });",
-			"replacement": "false",
-			"reason": "the scratch folder exists when it is removed, so force changes nothing"
-		},
-		{
-			"file": "dev/bench-ahk-keystroke.cjs",
+			"file": "dev/ahk/bench-ahk-keystroke.cjs",
 			"line": 130,
 			"column": 42,
 			"mutator": "Regex",
@@ -3018,7 +2973,7 @@
 			"reason": "the AutoHotkey body keeps its BOM (encoding gate), and the first match is that BOM either way"
 		},
 		{
-			"file": "dev/bench-ahk-parse.cjs",
+			"file": "dev/ahk/bench-ahk-parse.cjs",
 			"line": 51,
 			"column": 3,
 			"mutator": "StringLiteral",
@@ -3027,7 +2982,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/bench-ahk-reload.cjs",
+			"file": "dev/ahk/bench-ahk-reload.cjs",
 			"line": 118,
 			"column": 68,
 			"mutator": "ArrayDeclaration",
@@ -3036,7 +2991,7 @@
 			"reason": "without a match the name and value stay undefined with either fallback"
 		},
 		{
-			"file": "dev/bench-ahk-reload.cjs",
+			"file": "dev/ahk/bench-ahk-reload.cjs",
 			"line": 205,
 			"column": 17,
 			"mutator": "Regex",
@@ -3045,7 +3000,7 @@
 			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
 		},
 		{
-			"file": "dev/bench-ahk-reload.cjs",
+			"file": "dev/ahk/bench-ahk-reload.cjs",
 			"line": 243,
 			"column": 22,
 			"mutator": "ObjectLiteral",
@@ -3054,7 +3009,7 @@
 			"reason": "the folder that holds the build folder already exists and the build folder is new"
 		},
 		{
-			"file": "dev/bench-ahk-reload.cjs",
+			"file": "dev/ahk/bench-ahk-reload.cjs",
 			"line": 243,
 			"column": 35,
 			"mutator": "BooleanLiteral",
@@ -3063,7 +3018,7 @@
 			"reason": "the folder that holds the build folder already exists and the build folder is new"
 		},
 		{
-			"file": "dev/bench-ahk-reload.cjs",
+			"file": "dev/ahk/bench-ahk-reload.cjs",
 			"line": 256,
 			"column": 36,
 			"mutator": "Regex",
@@ -3072,7 +3027,7 @@
 			"reason": "the script name ends in its only \".ahk\""
 		},
 		{
-			"file": "dev/bench-ahk-reload.cjs",
+			"file": "dev/ahk/bench-ahk-reload.cjs",
 			"line": 283,
 			"column": 59,
 			"mutator": "StringLiteral",
@@ -3081,7 +3036,7 @@
 			"reason": "joining the buffers turns each into the same UTF-8 text"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 65,
 			"column": 71,
 			"mutator": "StringLiteral",
@@ -3090,7 +3045,7 @@
 			"reason": "every system but linux has the same folder name"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 66,
 			"column": 66,
 			"mutator": "StringLiteral",
@@ -3099,7 +3054,7 @@
 			"reason": "every system but linux has the same folder name"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 204,
 			"column": 9,
 			"mutator": "ConditionalExpression",
@@ -3108,7 +3063,7 @@
 			"reason": "the variant folder is written again before the next boot that wants it"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 223,
 			"column": 20,
 			"mutator": "EqualityOperator",
@@ -3117,7 +3072,7 @@
 			"reason": "the pairs step by two over an even count"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 247,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -3126,7 +3081,7 @@
 			"reason": "the copy that holds the wrapper is deleted next"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 247,
 			"column": 53,
 			"mutator": "ObjectLiteral",
@@ -3135,7 +3090,7 @@
 			"reason": "the copy that holds the wrapper is deleted next"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 247,
 			"column": 62,
 			"mutator": "BooleanLiteral",
@@ -3144,7 +3099,7 @@
 			"reason": "the copy that holds the wrapper is deleted next"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 321,
 			"column": 12,
 			"mutator": "ConditionalExpression",
@@ -3153,7 +3108,7 @@
 			"reason": "the record of the preparation boot is never used"
 		},
 		{
-			"file": "dev/bench-ahk-startup.cjs",
+			"file": "dev/ahk/bench-ahk-startup.cjs",
 			"line": 321,
 			"column": 23,
 			"mutator": "StringLiteral",
@@ -3162,22 +3117,139 @@
 			"reason": "the record of the preparation boot is never used"
 		},
 		{
-			"file": "dev/coordinator/backport-mount-edits.cjs",
-			"line": 74,
-			"column": 3,
-			"mutator": "MethodExpression",
-			"source": "git(root, [...args, '-z', '--', ...dirs])",
-			"replacement": "git(root, [...args, '-z', '--', ...dirs]).toString().split('\\0')",
-			"reason": "the empty path belongs to no mount and is skipped"
+			"file": "dev/ahk/install-ahk-watcher.js",
+			"line": 78,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (args[0] !== 'ping') {",
+			"replacement": "true",
+			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
 		},
 		{
-			"file": "dev/coordinator/backport-mount-edits.cjs",
-			"line": 137,
-			"column": 7,
-			"mutator": "EqualityOperator",
-			"source": "if (homes.length > 1) break;",
-			"replacement": "homes.length >= 1",
-			"reason": "exactly one home has already returned, so only zero reaches this line"
+			"file": "dev/ahk/install-ahk-watcher.js",
+			"line": 78,
+			"column": 18,
+			"mutator": "StringLiteral",
+			"source": "if (args[0] !== 'ping') {",
+			"replacement": "\"\"",
+			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
+		},
+		{
+			"file": "dev/ahk/remove_ahk_personal_configuration.js",
+			"line": 16,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/ahk/remove_ahk_personal_configuration.js",
+			"line": 24,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/ahk/remove_ahk_personal_configuration.js",
+			"line": 37,
+			"column": 10,
+			"mutator": "Regex",
+			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
+			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "dev/ahk/remove_ahk_personal_configuration.js",
+			"line": 37,
+			"column": 10,
+			"mutator": "Regex",
+			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n))/m",
+			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 52,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "what precedes this point already ends a line"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 54,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
+			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
+			"reason": "in the second banner group every line already starts after a line break"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 66,
+			"column": 40,
+			"mutator": "Regex",
+			"source": "const after2Match = after2Slice.match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
+			"reason": "what precedes this point already ends a line"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 67,
+			"column": 48,
+			"mutator": "StringLiteral",
+			"source": "const extra2 = after2Match ? after2Match[0] : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the block is only compared, and both sides get the same placeholder"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 82,
+			"column": 24,
+			"mutator": "StringLiteral",
+			"source": "let publicForCompare = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "both are read only after the public file has filled them"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 83,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "let publicContent = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "both are read only after the public file has filled them"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 113,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "/\\uFEFF/",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 113,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "dev/ahk/sync-private-ahk.js",
+			"line": 113,
+			"column": 64,
+			"mutator": "StringLiteral",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
 		},
 		{
 			"file": "dev/coordinator/renumber-suite-ordinals.cjs",
@@ -3198,87 +3270,6 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse decodes as UTF-8, so the parsed suite is the same."
 		},
 		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 37,
-			"column": 16,
-			"mutator": "Regex",
-			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
-			"replacement": "/url\\((?:[^()'\"]|'[']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
-			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 37,
-			"column": 16,
-			"mutator": "Regex",
-			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
-			"replacement": "/url\\((?:[^()'\"]|'[^']'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
-			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 37,
-			"column": 16,
-			"mutator": "Regex",
-			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
-			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
-			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 37,
-			"column": 16,
-			"mutator": "Regex",
-			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
-			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[^\"]\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
-			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 86,
-			"column": 67,
-			"mutator": "MethodExpression",
-			"source": "if (!rule.selectors.some((selector) => /^(?:html|:root)$/i.test(selector.trim()))) return;",
-			"replacement": "selector",
-			"reason": "postcss already trims each selector"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 96,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (r.count) {",
-			"replacement": "true",
-			"reason": "writing back the same text keeps the source bytes"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 102,
-			"column": 34,
-			"mutator": "Regex",
-			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
-			"replacement": "/^media/i",
-			"reason": "only media and container rules reach this line"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 102,
-			"column": 34,
-			"mutator": "Regex",
-			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
-			"replacement": "/media$/i",
-			"reason": "only media and container rules reach this line"
-		},
-		{
-			"file": "dev/css-px-to-rem.cjs",
-			"line": 103,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (r.count) {",
-			"replacement": "true",
-			"reason": "writing back the same text keeps the source bytes"
-		},
-		{
 			"file": "dev/doctor.cjs",
 			"line": 54,
 			"column": 28,
@@ -3295,222 +3286,6 @@
 			"source": "const match = text === null ? null : /(\\d+\\.\\d+(?:\\.\\d+)?)/.exec(text);",
 			"replacement": "false",
 			"reason": "exec(null) reads the word \"null\", which holds no version number"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 71,
-			"column": 3,
-			"mutator": "StringLiteral",
-			"source": "'utf8'",
-			"replacement": "\"\"",
-			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 80,
-			"column": 79,
-			"mutator": "StringLiteral",
-			"source": "throw new Error(`--days needs an integer of at least 2, got ${option('days', '90')}`);",
-			"replacement": "\"\"",
-			"reason": "the fallback of an option given on the command line is never used"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 82,
-			"column": 90,
-			"mutator": "StringLiteral",
-			"source": "if (Number.isNaN(LAST_DAY.getTime())) throw new Error(`--end is no date: ${option('end', '')}`);",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "the fallback of an option given on the command line is never used"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 635,
-			"column": 3,
-			"mutator": "StringLiteral",
-			"source": "'utf8'",
-			"replacement": "\"\"",
-			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 843,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (present.length === 0) continue;",
-			"replacement": "false",
-			"reason": "two applications have a weekday and one a weekend presence of one, so no day is empty"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 925,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (hs_input_chars > 0) {",
-			"replacement": "true",
-			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 925,
-			"column": 7,
-			"mutator": "EqualityOperator",
-			"source": "if (hs_input_chars > 0) {",
-			"replacement": "hs_input_chars >= 0",
-			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 930,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (llm_input_chars > 0) {",
-			"replacement": "true",
-			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 930,
-			"column": 7,
-			"mutator": "EqualityOperator",
-			"source": "if (llm_input_chars > 0) {",
-			"replacement": "llm_input_chars >= 0",
-			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1162,
-			"column": 41,
-			"mutator": "ArithmeticOperator",
-			"source": "sequenceTotal(BIGRAM_WEIGHTS, c_dict, totals.chars * 0.8),",
-			"replacement": "totals.chars / 0.8",
-			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1174,
-			"column": 42,
-			"mutator": "ArithmeticOperator",
-			"source": "sequenceTotal(TRIGRAM_WEIGHTS, c_dict, totals.chars * 0.55),",
-			"replacement": "totals.chars / 0.55",
-			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1219,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (count <= 0) return;",
-			"replacement": "false",
-			"reason": "every count passed here comes from a table that holds it above zero"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1219,
-			"column": 7,
-			"mutator": "EqualityOperator",
-			"source": "if (count <= 0) return;",
-			"replacement": "count < 0",
-			"reason": "every count passed here comes from a table that holds it above zero"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1221,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (!kc_dict[key]) kc_dict[key] = ngram_item(0, 0, 0, 0, 0);",
-			"replacement": "true",
-			"reason": "each keycode is added once: the characters and the special keys map to different codes"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1231,
-			"column": 69,
-			"mutator": "ObjectLiteral",
-			"source": "add_kc(KEYCODE_TAB, c_dict['[TAB]'].c + Math.round((sc_dict.tab || { c: 0 }).c));",
-			"replacement": "{}",
-			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1236,
-			"column": 44,
-			"mutator": "ObjectLiteral",
-			"source": "add_kc(KEYCODE_ESCAPE, (sc_dict.escape || { c: 0 }).c);",
-			"replacement": "{}",
-			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1237,
-			"column": 40,
-			"mutator": "ObjectLiteral",
-			"source": "add_kc(KEYCODE_LEFT, (sc_dict.left || { c: 0 }).c);",
-			"replacement": "{}",
-			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1238,
-			"column": 42,
-			"mutator": "ObjectLiteral",
-			"source": "add_kc(KEYCODE_RIGHT, (sc_dict.right || { c: 0 }).c);",
-			"replacement": "{}",
-			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1239,
-			"column": 36,
-			"mutator": "ObjectLiteral",
-			"source": "add_kc(KEYCODE_UP, (sc_dict.up || { c: 0 }).c);",
-			"replacement": "{}",
-			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1240,
-			"column": 40,
-			"mutator": "ObjectLiteral",
-			"source": "add_kc(KEYCODE_DOWN, (sc_dict.down || { c: 0 }).c);",
-			"replacement": "{}",
-			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1537,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (today_day && today_day.is_today) {",
-			"replacement": "true",
-			"reason": "the last day of the window is always present and marked today"
-		},
-		{
-			"file": "dev/gen-demo-metrics.cjs",
-			"line": 1537,
-			"column": 6,
-			"mutator": "LogicalOperator",
-			"source": "if (today_day && today_day.is_today) {",
-			"replacement": "today_day || today_day.is_today",
-			"reason": "the last day of the window is always present and marked today"
-		},
-		{
-			"file": "dev/install-ahk-watcher.js",
-			"line": 78,
-			"column": 6,
-			"mutator": "ConditionalExpression",
-			"source": "if (args[0] !== 'ping') {",
-			"replacement": "true",
-			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
-		},
-		{
-			"file": "dev/install-ahk-watcher.js",
-			"line": 78,
-			"column": 18,
-			"mutator": "StringLiteral",
-			"source": "if (args[0] !== 'ping') {",
-			"replacement": "\"\"",
-			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
 		},
 		{
 			"file": "dev/lib/ahk-boot-profile.cjs",
@@ -3531,7 +3306,7 @@
 			"reason": "Lines before the first header belong to no used section under either value."
 		},
 		{
-			"file": "dev/measure-issue-url-limits.cjs",
+			"file": "dev/measure/measure-issue-url-limits.cjs",
 			"line": 37,
 			"column": 86,
 			"mutator": "StringLiteral",
@@ -3540,7 +3315,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 103,
 			"column": 53,
 			"mutator": "StringLiteral",
@@ -3549,7 +3324,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 154,
 			"column": 9,
 			"mutator": "EqualityOperator",
@@ -3558,7 +3333,7 @@
 			"reason": "a zero move has already returned"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 161,
 			"column": 17,
 			"mutator": "MethodExpression",
@@ -3567,13 +3342,409 @@
 			"reason": "the other reader of the list only sums over it"
 		},
 		{
-			"file": "dev/rank-graded-costs.cjs",
+			"file": "dev/measure/rank-graded-costs.cjs",
 			"line": 200,
 			"column": 35,
 			"mutator": "EqualityOperator",
 			"source": ".sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));",
 			"replacement": "x[0] <= y[0]",
 			"reason": "two entries never share a name"
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 224,
+			"column": 14,
+			"mutator": "MethodExpression",
+			"source": "const args = process.argv.slice(2);",
+			"replacement": "process.argv",
+			"reason": "The arguments are only searched by their « --name= » prefix, which the interpreter and script paths never have."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 318,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (char !== null)",
+			"replacement": "true",
+			"reason": "Only keys equal to the moved character are cleared: a null character or a read past the end clears nothing more."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 320,
+			"column": 21,
+			"mutator": "EqualityOperator",
+			"source": "for (let k = 0; k < row.length; k++) if (row[k] === char) row[k] = null;",
+			"replacement": "k <= row.length",
+			"reason": "Only keys equal to the moved character are cleared: a null character or a read past the end clears nothing more."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 427,
+			"column": 19,
+			"mutator": "MethodExpression",
+			"source": "const blocks = out.split(/^Score: .*$/m).slice(0, OXEYLYZER_LAYOUTS.length);",
+			"replacement": "out.split(/^Score: .*$/m)",
+			"reason": "Only the first blocks are indexed, and the greedy dot already ends at the line end."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 427,
+			"column": 29,
+			"mutator": "Regex",
+			"source": "const blocks = out.split(/^Score: .*$/m).slice(0, OXEYLYZER_LAYOUTS.length);",
+			"replacement": "/^Score: .*/m",
+			"reason": "Only the first blocks are indexed, and the greedy dot already ends at the line end."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 470,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "line",
+			"replacement": "line",
+			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 472,
+			"column": 11,
+			"mutator": "Regex",
+			"source": ".split(/\\s+/)",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 479,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "line",
+			"replacement": "line",
+			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 479,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "line",
+			"replacement": "line.trim().split(/\\s+/)",
+			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 481,
+			"column": 11,
+			"mutator": "Regex",
+			"source": ".split(/\\s+/)",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 485,
+			"column": 44,
+			"mutator": "MethodExpression",
+			"source": "const keys = lines.slice(1, 4).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "l",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 485,
+			"column": 59,
+			"mutator": "Regex",
+			"source": "const keys = lines.slice(1, 4).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 486,
+			"column": 47,
+			"mutator": "MethodExpression",
+			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "l",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 486,
+			"column": 62,
+			"mutator": "Regex",
+			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 531,
+			"column": 8,
+			"mutator": "Regex",
+			"source": "if (!/^Corpus = .*$/m.test(config)) throw new Error('genkey config.toml has no Corpus line');",
+			"replacement": "/^Corpus = .*/m",
+			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 532,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "const withCorpus = (name) => config.replace(/^Corpus = .*$/m, `Corpus = \"${name}\"`);",
+			"replacement": "/^Corpus = .*/m",
+			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 542,
+			"column": 30,
+			"mutator": "ObjectLiteral",
+			"source": ".map((f) => Object.assign({ file: f }, genkeyLayout(path.join(data, 'layouts', f))))",
+			"replacement": "{}",
+			"reason": "Only the layout and usable fields of these entries are read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 553,
+			"column": 43,
+			"mutator": "Regex",
+			"source": "for (const m of run(['rank']).matchAll(/^(.*?)\\s+(-?[0-9.]+)\\s*$/gm))",
+			"replacement": "/(.*?)\\s+(-?[0-9.]+)\\s*$/gm",
+			"reason": "matchAll starts each line at its start, and the name is trimmed, so the anchor and a single space before the number change nothing."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 553,
+			"column": 43,
+			"mutator": "Regex",
+			"source": "for (const m of run(['rank']).matchAll(/^(.*?)\\s+(-?[0-9.]+)\\s*$/gm))",
+			"replacement": "/^(.*?)\\s(-?[0-9.]+)\\s*$/gm",
+			"reason": "matchAll starts each line at its start, and the name is trimmed, so the anchor and a single space before the number change nothing."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 638,
+			"column": 13,
+			"mutator": "StringLiteral",
+			"source": "let out = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The placeholder prefix matches neither the score pattern nor the word the exit handler looks for."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 727,
+			"column": 20,
+			"mutator": "MethodExpression",
+			"source": "const fingers = fingerList.trim().split(/\\s+/).map(Number);",
+			"replacement": "fingerList",
+			"reason": "The pattern has already consumed leading spaces and a trailing empty piece pairs with no key."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 733,
+			"column": 20,
+			"mutator": "Regex",
+			"source": "const letter = /^[a-z]$/i.test(chars[0]);",
+			"replacement": "/[a-z]$/i",
+			"reason": "The tested string is one character, so the anchors change nothing."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 733,
+			"column": 20,
+			"mutator": "Regex",
+			"source": "const letter = /^[a-z]$/i.test(chars[0]);",
+			"replacement": "/^[a-z]/i",
+			"reason": "The tested string is one character, so the anchors change nothing."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 740,
+			"column": 27,
+			"mutator": "Regex",
+			"source": "keyboards[file.replace(/\\.conf$/, '')] = {",
+			"replacement": "/\\.conf/",
+			"reason": "A keyboard is only read by a listed id, and no other file name becomes one by removing its first « .conf »."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 891,
+			"column": 35,
+			"mutator": "ArrayDeclaration",
+			"source": "const row = layout.rows[code] || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The placeholder entry is longer than one character, so it gives the same empty cells."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 911,
+			"column": 26,
+			"mutator": "ConditionalExpression",
+			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
+			"replacement": "true",
+			"reason": "Past the last line the pattern tests the word undefined, which ends the loop."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 911,
+			"column": 26,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
+			"replacement": "i <= lines.length",
+			"reason": "Past the last line the pattern tests the word undefined, which ends the loop."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1269,
+			"column": 30,
+			"mutator": "StringLiteral",
+			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
+			"replacement": "\"\"",
+			"reason": "Characters before the brace change no depth and the one past the end is undefined."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1269,
+			"column": 43,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
+			"replacement": "i <= source.length",
+			"reason": "Characters before the brace change no depth and the one past the end is undefined."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1292,
+			"column": 18,
+			"mutator": "EqualityOperator",
+			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
+			"replacement": "to <= 0",
+			"reason": "The second index is searched from the first, so it is never zero once the first was found."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1294,
+			"column": 18,
+			"mutator": "ObjectLiteral",
+			"source": "const sandbox = { console: { log() {} }, Reflect, Math, isNaN, Object, JSON };",
+			"replacement": "{}",
+			"reason": "A new context has its own console, Reflect, Math, Object and JSON, the console printing nothing."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1341,
+			"column": 16,
+			"mutator": "ConditionalExpression",
+			"source": "if (row && typeof row[0] === 'string' && Array.from(row[0]).length === 1 && row[0] !== ' ')",
+			"replacement": "true",
+			"reason": "A value that is not a string has no single code point here, which the next test refuses."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1352,
+			"column": 46,
+			"mutator": "Regex",
+			"source": "for (const word of text.toLowerCase().split(/\\s+/u))",
+			"replacement": "/\\s/u",
+			"reason": "The empty words a single-space split adds are skipped by the next line."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1555,
+			"column": 42,
+			"mutator": "Regex",
+			"source": "if (keys.some((c) => c.length !== 0 && !/^[\\x21-\\x7e ]$/.test(c))) return null;",
+			"replacement": "/[\\x21-\\x7e ]$/",
+			"reason": "A lower-cased single code point ending in ASCII also starts with it."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1585,
+			"column": 16,
+			"mutator": "MethodExpression",
+			"source": "const lines = run.stdout.split('\\n').filter((line) => /^[^,]*,/.test(line));",
+			"replacement": "run.stdout.split('\\n')",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1585,
+			"column": 56,
+			"mutator": "Regex",
+			"source": "const lines = run.stdout.split('\\n').filter((line) => /^[^,]*,/.test(line));",
+			"replacement": "/[^,]*,/",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1593,
+			"column": 42,
+			"mutator": "StringLiteral",
+			"source": "const cells = line.replace(/\"[^\"]*\"/g, '').split(',');",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "false",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "false",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 7,
+			"mutator": "LogicalOperator",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "cells[1] === 'Weight' && cells[1] === ''",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "\"\"",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 32,
+			"mutator": "ConditionalExpression",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "false",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 45,
+			"mutator": "StringLiteral",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/measure/verify-analyser-scores.cjs",
+			"line": 1597,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (i >= 3) row[name] = Number(cells[i]);",
+			"replacement": "true",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
 		},
 		{
 			"file": "dev/regen-staged.cjs",
@@ -3594,517 +3765,283 @@
 			"reason": "Only a staged path that begins with the mutator's placeholder text could match the added entry; no other path does."
 		},
 		{
-			"file": "dev/remove_ahk_personal_configuration.js",
-			"line": 16,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
-		},
-		{
-			"file": "dev/remove_ahk_personal_configuration.js",
-			"line": 24,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
-		},
-		{
-			"file": "dev/remove_ahk_personal_configuration.js",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 37,
-			"column": 10,
+			"column": 16,
 			"mutator": "Regex",
-			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
-			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
-			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
 		},
 		{
-			"file": "dev/remove_ahk_personal_configuration.js",
+			"file": "dev/site/css-px-to-rem.cjs",
 			"line": 37,
-			"column": 10,
+			"column": 16,
 			"mutator": "Regex",
-			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
-			"replacement": "/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n))/m",
-			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 52,
+			"file": "dev/site/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "dev/site/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[^\"]\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "dev/site/css-px-to-rem.cjs",
+			"line": 86,
+			"column": 67,
+			"mutator": "MethodExpression",
+			"source": "if (!rule.selectors.some((selector) => /^(?:html|:root)$/i.test(selector.trim()))) return;",
+			"replacement": "selector",
+			"reason": "postcss already trims each selector"
+		},
+		{
+			"file": "dev/site/css-px-to-rem.cjs",
+			"line": 96,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (r.count) {",
+			"replacement": "true",
+			"reason": "writing back the same text keeps the source bytes"
+		},
+		{
+			"file": "dev/site/css-px-to-rem.cjs",
+			"line": 102,
+			"column": 34,
+			"mutator": "Regex",
+			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
+			"replacement": "/^media/i",
+			"reason": "only media and container rules reach this line"
+		},
+		{
+			"file": "dev/site/css-px-to-rem.cjs",
+			"line": 102,
+			"column": 34,
+			"mutator": "Regex",
+			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
+			"replacement": "/media$/i",
+			"reason": "only media and container rules reach this line"
+		},
+		{
+			"file": "dev/site/css-px-to-rem.cjs",
+			"line": 103,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (r.count) {",
+			"replacement": "true",
+			"reason": "writing back the same text keeps the source bytes"
+		},
+		{
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 71,
 			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "what precedes this point already ends a line"
-		},
-		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 54,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
-		},
-		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 66,
-			"column": 40,
-			"mutator": "Regex",
-			"source": "const after2Match = after2Slice.match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
-			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
-			"reason": "what precedes this point already ends a line"
-		},
-		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 67,
-			"column": 48,
 			"mutator": "StringLiteral",
-			"source": "const extra2 = after2Match ? after2Match[0] : '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "the block is only compared, and both sides get the same placeholder"
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 80,
+			"column": 79,
+			"mutator": "StringLiteral",
+			"source": "throw new Error(`--days needs an integer of at least 2, got ${option('days', '90')}`);",
+			"replacement": "\"\"",
+			"reason": "the fallback of an option given on the command line is never used"
+		},
+		{
+			"file": "dev/site/gen-demo-metrics.cjs",
 			"line": 82,
-			"column": 24,
+			"column": 90,
 			"mutator": "StringLiteral",
-			"source": "let publicForCompare = '';",
+			"source": "if (Number.isNaN(LAST_DAY.getTime())) throw new Error(`--end is no date: ${option('end', '')}`);",
 			"replacement": "\"Stryker was here!\"",
-			"reason": "both are read only after the public file has filled them"
+			"reason": "the fallback of an option given on the command line is never used"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 83,
-			"column": 21,
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 635,
+			"column": 3,
 			"mutator": "StringLiteral",
-			"source": "let publicContent = '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "both are read only after the public file has filled them"
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 113,
-			"column": 47,
-			"mutator": "Regex",
-			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
-			"replacement": "/\\uFEFF/",
-			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
-		},
-		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 113,
-			"column": 58,
-			"mutator": "StringLiteral",
-			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
-		},
-		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 113,
-			"column": 64,
-			"mutator": "StringLiteral",
-			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 224,
-			"column": 14,
-			"mutator": "MethodExpression",
-			"source": "const args = process.argv.slice(2);",
-			"replacement": "process.argv",
-			"reason": "The arguments are only searched by their « --name= » prefix, which the interpreter and script paths never have."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 318,
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 843,
 			"column": 7,
 			"mutator": "ConditionalExpression",
-			"source": "if (char !== null)",
+			"source": "if (present.length === 0) continue;",
+			"replacement": "false",
+			"reason": "two applications have a weekday and one a weekend presence of one, so no day is empty"
+		},
+		{
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 925,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (hs_input_chars > 0) {",
 			"replacement": "true",
-			"reason": "Only keys equal to the moved character are cleared: a null character or a read past the end clears nothing more."
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 320,
-			"column": 21,
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 925,
+			"column": 7,
 			"mutator": "EqualityOperator",
-			"source": "for (let k = 0; k < row.length; k++) if (row[k] === char) row[k] = null;",
-			"replacement": "k <= row.length",
-			"reason": "Only keys equal to the moved character are cleared: a null character or a read past the end clears nothing more."
+			"source": "if (hs_input_chars > 0) {",
+			"replacement": "hs_input_chars >= 0",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 427,
-			"column": 19,
-			"mutator": "MethodExpression",
-			"source": "const blocks = out.split(/^Score: .*$/m).slice(0, OXEYLYZER_LAYOUTS.length);",
-			"replacement": "out.split(/^Score: .*$/m)",
-			"reason": "Only the first blocks are indexed, and the greedy dot already ends at the line end."
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 930,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (llm_input_chars > 0) {",
+			"replacement": "true",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 427,
-			"column": 29,
-			"mutator": "Regex",
-			"source": "const blocks = out.split(/^Score: .*$/m).slice(0, OXEYLYZER_LAYOUTS.length);",
-			"replacement": "/^Score: .*/m",
-			"reason": "Only the first blocks are indexed, and the greedy dot already ends at the line end."
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 930,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (llm_input_chars > 0) {",
+			"replacement": "llm_input_chars >= 0",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 470,
-			"column": 3,
-			"mutator": "MethodExpression",
-			"source": "line",
-			"replacement": "line",
-			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1162,
+			"column": 41,
+			"mutator": "ArithmeticOperator",
+			"source": "sequenceTotal(BIGRAM_WEIGHTS, c_dict, totals.chars * 0.8),",
+			"replacement": "totals.chars / 0.8",
+			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 472,
-			"column": 11,
-			"mutator": "Regex",
-			"source": ".split(/\\s+/)",
-			"replacement": "/\\s/",
-			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1174,
+			"column": 42,
+			"mutator": "ArithmeticOperator",
+			"source": "sequenceTotal(TRIGRAM_WEIGHTS, c_dict, totals.chars * 0.55),",
+			"replacement": "totals.chars / 0.55",
+			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 479,
-			"column": 3,
-			"mutator": "MethodExpression",
-			"source": "line",
-			"replacement": "line",
-			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1219,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (count <= 0) return;",
+			"replacement": "false",
+			"reason": "every count passed here comes from a table that holds it above zero"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 479,
-			"column": 3,
-			"mutator": "MethodExpression",
-			"source": "line",
-			"replacement": "line.trim().split(/\\s+/)",
-			"reason": "An untrimmed or blank line only adds an empty piece, which filter(Boolean) drops or which reads as the first column's finger, zero."
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1219,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (count <= 0) return;",
+			"replacement": "count < 0",
+			"reason": "every count passed here comes from a table that holds it above zero"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 481,
-			"column": 11,
-			"mutator": "Regex",
-			"source": ".split(/\\s+/)",
-			"replacement": "/\\s/",
-			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1221,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!kc_dict[key]) kc_dict[key] = ngram_item(0, 0, 0, 0, 0);",
+			"replacement": "true",
+			"reason": "each keycode is added once: the characters and the special keys map to different codes"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 485,
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1231,
+			"column": 69,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_TAB, c_dict['[TAB]'].c + Math.round((sc_dict.tab || { c: 0 }).c));",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1236,
 			"column": 44,
-			"mutator": "MethodExpression",
-			"source": "const keys = lines.slice(1, 4).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
-			"replacement": "l",
-			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 485,
-			"column": 59,
-			"mutator": "Regex",
-			"source": "const keys = lines.slice(1, 4).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
-			"replacement": "/\\s/",
-			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 486,
-			"column": 47,
-			"mutator": "MethodExpression",
-			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
-			"replacement": "l",
-			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 486,
-			"column": 62,
-			"mutator": "Regex",
-			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
-			"replacement": "/\\s/",
-			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 531,
-			"column": 8,
-			"mutator": "Regex",
-			"source": "if (!/^Corpus = .*$/m.test(config)) throw new Error('genkey config.toml has no Corpus line');",
-			"replacement": "/^Corpus = .*/m",
-			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 532,
-			"column": 47,
-			"mutator": "Regex",
-			"source": "const withCorpus = (name) => config.replace(/^Corpus = .*$/m, `Corpus = \"${name}\"`);",
-			"replacement": "/^Corpus = .*/m",
-			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 542,
-			"column": 30,
 			"mutator": "ObjectLiteral",
-			"source": ".map((f) => Object.assign({ file: f }, genkeyLayout(path.join(data, 'layouts', f))))",
+			"source": "add_kc(KEYCODE_ESCAPE, (sc_dict.escape || { c: 0 }).c);",
 			"replacement": "{}",
-			"reason": "Only the layout and usable fields of these entries are read."
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 553,
-			"column": 43,
-			"mutator": "Regex",
-			"source": "for (const m of run(['rank']).matchAll(/^(.*?)\\s+(-?[0-9.]+)\\s*$/gm))",
-			"replacement": "/(.*?)\\s+(-?[0-9.]+)\\s*$/gm",
-			"reason": "matchAll starts each line at its start, and the name is trimmed, so the anchor and a single space before the number change nothing."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 553,
-			"column": 43,
-			"mutator": "Regex",
-			"source": "for (const m of run(['rank']).matchAll(/^(.*?)\\s+(-?[0-9.]+)\\s*$/gm))",
-			"replacement": "/^(.*?)\\s(-?[0-9.]+)\\s*$/gm",
-			"reason": "matchAll starts each line at its start, and the name is trimmed, so the anchor and a single space before the number change nothing."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 638,
-			"column": 13,
-			"mutator": "StringLiteral",
-			"source": "let out = '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "The placeholder prefix matches neither the score pattern nor the word the exit handler looks for."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 727,
-			"column": 20,
-			"mutator": "MethodExpression",
-			"source": "const fingers = fingerList.trim().split(/\\s+/).map(Number);",
-			"replacement": "fingerList",
-			"reason": "The pattern has already consumed leading spaces and a trailing empty piece pairs with no key."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 733,
-			"column": 20,
-			"mutator": "Regex",
-			"source": "const letter = /^[a-z]$/i.test(chars[0]);",
-			"replacement": "/[a-z]$/i",
-			"reason": "The tested string is one character, so the anchors change nothing."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 733,
-			"column": 20,
-			"mutator": "Regex",
-			"source": "const letter = /^[a-z]$/i.test(chars[0]);",
-			"replacement": "/^[a-z]/i",
-			"reason": "The tested string is one character, so the anchors change nothing."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 740,
-			"column": 27,
-			"mutator": "Regex",
-			"source": "keyboards[file.replace(/\\.conf$/, '')] = {",
-			"replacement": "/\\.conf/",
-			"reason": "A keyboard is only read by a listed id, and no other file name becomes one by removing its first « .conf »."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 891,
-			"column": 35,
-			"mutator": "ArrayDeclaration",
-			"source": "const row = layout.rows[code] || [];",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "The placeholder entry is longer than one character, so it gives the same empty cells."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 911,
-			"column": 26,
-			"mutator": "ConditionalExpression",
-			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
-			"replacement": "true",
-			"reason": "Past the last line the pattern tests the word undefined, which ends the loop."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 911,
-			"column": 26,
-			"mutator": "EqualityOperator",
-			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
-			"replacement": "i <= lines.length",
-			"reason": "Past the last line the pattern tests the word undefined, which ends the loop."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1269,
-			"column": 30,
-			"mutator": "StringLiteral",
-			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
-			"replacement": "\"\"",
-			"reason": "Characters before the brace change no depth and the one past the end is undefined."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1269,
-			"column": 43,
-			"mutator": "EqualityOperator",
-			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
-			"replacement": "i <= source.length",
-			"reason": "Characters before the brace change no depth and the one past the end is undefined."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1292,
-			"column": 18,
-			"mutator": "EqualityOperator",
-			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
-			"replacement": "to <= 0",
-			"reason": "The second index is searched from the first, so it is never zero once the first was found."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1294,
-			"column": 18,
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1237,
+			"column": 40,
 			"mutator": "ObjectLiteral",
-			"source": "const sandbox = { console: { log() {} }, Reflect, Math, isNaN, Object, JSON };",
+			"source": "add_kc(KEYCODE_LEFT, (sc_dict.left || { c: 0 }).c);",
 			"replacement": "{}",
-			"reason": "A new context has its own console, Reflect, Math, Object and JSON, the console printing nothing."
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1341,
-			"column": 16,
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1238,
+			"column": 42,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_RIGHT, (sc_dict.right || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1239,
+			"column": 36,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_UP, (sc_dict.up || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1240,
+			"column": 40,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_DOWN, (sc_dict.down || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1537,
+			"column": 6,
 			"mutator": "ConditionalExpression",
-			"source": "if (row && typeof row[0] === 'string' && Array.from(row[0]).length === 1 && row[0] !== ' ')",
+			"source": "if (today_day && today_day.is_today) {",
 			"replacement": "true",
-			"reason": "A value that is not a string has no single code point here, which the next test refuses."
+			"reason": "the last day of the window is always present and marked today"
 		},
 		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1352,
-			"column": 46,
-			"mutator": "Regex",
-			"source": "for (const word of text.toLowerCase().split(/\\s+/u))",
-			"replacement": "/\\s/u",
-			"reason": "The empty words a single-space split adds are skipped by the next line."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1555,
-			"column": 42,
-			"mutator": "Regex",
-			"source": "if (keys.some((c) => c.length !== 0 && !/^[\\x21-\\x7e ]$/.test(c))) return null;",
-			"replacement": "/[\\x21-\\x7e ]$/",
-			"reason": "A lower-cased single code point ending in ASCII also starts with it."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1585,
-			"column": 16,
-			"mutator": "MethodExpression",
-			"source": "const lines = run.stdout.split('\\n').filter((line) => /^[^,]*,/.test(line));",
-			"replacement": "run.stdout.split('\\n')",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1585,
-			"column": 56,
-			"mutator": "Regex",
-			"source": "const lines = run.stdout.split('\\n').filter((line) => /^[^,]*,/.test(line));",
-			"replacement": "/[^,]*,/",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1593,
-			"column": 42,
-			"mutator": "StringLiteral",
-			"source": "const cells = line.replace(/\"[^\"]*\"/g, '').split(',');",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1594,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"replacement": "false",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1594,
-			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"replacement": "false",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1594,
-			"column": 7,
+			"file": "dev/site/gen-demo-metrics.cjs",
+			"line": 1537,
+			"column": 6,
 			"mutator": "LogicalOperator",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"replacement": "cells[1] === 'Weight' && cells[1] === ''",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1594,
-			"column": 20,
-			"mutator": "StringLiteral",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"replacement": "\"\"",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1594,
-			"column": 32,
-			"mutator": "ConditionalExpression",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"replacement": "false",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1594,
-			"column": 45,
-			"mutator": "StringLiteral",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
-		},
-		{
-			"file": "dev/verify-analyser-scores.cjs",
-			"line": 1597,
-			"column": 8,
-			"mutator": "ConditionalExpression",
-			"source": "if (i >= 3) row[name] = Number(cells[i]);",
-			"replacement": "true",
-			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+			"source": "if (today_day && today_day.is_today) {",
+			"replacement": "today_day || today_day.is_today",
+			"reason": "the last day of the window is always present and marked today"
 		},
 		{
 			"file": "diagnostics/apple_shortcuts_probe/discover.js",

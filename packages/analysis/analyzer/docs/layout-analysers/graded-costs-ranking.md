@@ -48,7 +48,7 @@ compared with the engine of `bc92b83ce7`).
 
 ## Method
 
-`node tools/dev/rank-graded-costs.cjs --all` ranks the 783 layouts of the
+`node tools/dev/measure/rank-graded-costs.cjs --all` ranks the 783 layouts of the
 library twice on each corpus, on the Comparer's default board (ISO) and
 format, each model in an engine whose defaults it is (so the ways of typing
 follow it, as they do once shipped): the flat model, then the proposed scale

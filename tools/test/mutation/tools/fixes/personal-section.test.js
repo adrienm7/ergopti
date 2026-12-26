@@ -24,7 +24,7 @@ test('adjacent banners come out as they went in, run after run', () => {
 	const content = `${banner('2/ PERSONAL SHORTCUTS')}\n${banner('3/ LAYOUT MODIFICATION')}\n#InputLevel 2\n`;
 	const fs = fakeFs({ [file]: content });
 	fs.readdirSync = () => ['a.ahk'];
-	load(tool('dev', 'remove_ahk_personal_configuration.js'), {
+	load(tool('dev', 'ahk/remove_ahk_personal_configuration.js'), {
 		console: fakeConsole(),
 		fakes: { fs, path }
 	});
@@ -41,7 +41,7 @@ test('a banner line that ends a code line opens no section', () => {
 	const fs = fakeFs({ [file]: content });
 	fs.readdirSync = () => ['a.ahk'];
 	const console = fakeConsole();
-	load(tool('dev', 'remove_ahk_personal_configuration.js'), {
+	load(tool('dev', 'ahk/remove_ahk_personal_configuration.js'), {
 		console,
 		fakes: { fs, path }
 	});
@@ -61,7 +61,7 @@ test('each of the two section banners must open its own line', () => {
 	]) {
 		const fs = fakeFs({ [file]: content });
 		fs.readdirSync = () => ['a.ahk'];
-		load(tool('dev', 'remove_ahk_personal_configuration.js'), {
+		load(tool('dev', 'ahk/remove_ahk_personal_configuration.js'), {
 			console: fakeConsole(),
 			fakes: { fs, path }
 		});
