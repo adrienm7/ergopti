@@ -344,6 +344,26 @@ function git(args, options = {}) {
 	return out.stdout;
 }
 
+/**
+ * Refuses a plan that would stop half way: every move is checked against what the
+ * earlier ones leave, before the first one runs.
+ * @param {{from: string, to: string}[]} moves Physical moves, in order.
+ * @param {Set<string>} known Tracked files and folders.
+ * @returns {void}
+ */
+function refuseBlocked(moves, known) {
+	for (const [index, { from, to }] of moves.entries()) {
+		const earlier = moves.slice(0, index);
+		const outer = earlier.find((m) => from.startsWith(`${m.from}/`));
+		if (outer) throw new Error(`${from} leaves with ${outer.from}; move it in a second run.`);
+		if (!known.has(from)) throw new Error(`${from} holds no tracked file.`);
+		const freed = earlier.some((m) => m.from === to);
+		const taken = earlier.some((m) => m.to === to);
+		if (taken || (!freed && fs.existsSync(path.join(ROOT, to))))
+			throw new Error(`${to} already exists.`);
+	}
+}
+
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
 	const manifest = repoPaths.manifest;
@@ -384,8 +404,8 @@ function main() {
 
 	const dirty = git(['status', '--porcelain', '--', ...moves.map((m) => m.from)]);
 	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
+	refuseBlocked(moves, known);
 	for (const m of moves) {
-		if (fs.existsSync(path.join(ROOT, m.to))) throw new Error(`${m.to} already exists.`);
 		fs.mkdirSync(path.dirname(path.join(ROOT, m.to)), { recursive: true });
 		git(['mv', '--', m.from, m.to]);
 	}
