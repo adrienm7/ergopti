@@ -24,9 +24,11 @@ public class KeptTest extends Bench {
 		start(1170);
 		Clips c = (Clips) f(k, "clips");
 		c.add("avant");
+		written();
 		String clips = Store.text(Clips.file(k));
 		write("Zorblax Zorblax Zorblax ");
 		k.onFinishInputView(true);
+		written();
 		String words = Store.text(Learned.file(k));
 		Assert.assertTrue(words.contains("Zorblax"));
 		for (String cut : new String[] { "", "{", "[]", "[1,2]", "{}", "null", clips.substring(0, clips.length() / 2) }) {
@@ -34,6 +36,7 @@ public class KeptTest extends Bench {
 			Clips again = new Clips(k, k);
 			Assert.assertEquals(cut, 0, again.all.size());
 			again.add("après");
+			written();
 			Assert.assertEquals("après", new Clips(k, k).all.get(0).text);
 			again.stop();
 		}
@@ -42,6 +45,7 @@ public class KeptTest extends Bench {
 			Learned again = new Learned(k);
 			for (int i = 0; i < 3; i++) again.typed("le Quux");
 			again.save();
+			written();
 			Assert.assertTrue(cut, new Learned(k).known().contains("Quux"));
 		}
 	}
@@ -59,6 +63,7 @@ public class KeptTest extends Bench {
 			l.typed("le " + w + "qx");
 		}
 		l.save();
+		written();
 		int words = new org.json.JSONObject(Store.text(Learned.file(k))).getJSONObject("words").length();
 		Assert.assertTrue(words + " words", words > 1000 && words <= Learned.MOST_WORDS);
 		Assert.assertTrue(new Learned(k).known().contains("Zorblax"));

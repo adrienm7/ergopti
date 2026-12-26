@@ -110,7 +110,9 @@ public class MediaTest extends Bench {
 
 	/** Waits for the search, which has its own thread. */
 	void looked() throws Exception {
-		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("captures")) t.join();
+		java.lang.reflect.Field work = Captures.class.getDeclaredField("work");
+		work.setAccessible(true);
+		((java.util.concurrent.ExecutorService) work.get(f(k, "captures"))).submit(() -> {}).get();
 		ShadowLooper.idleMainLooper();
 		Assert.assertEquals("the search stopped the keyboard", "[]", stopped.toString());
 	}
@@ -176,6 +178,7 @@ public class MediaTest extends Bench {
 			}
 		);
 		v.tips.get(0).run();
+		looked();
 		Assert.assertTrue(bar(), bar().contains("Capture illisible"));
 		photos.all.add(0, new Object[] { 4L, "/sdcard/Pictures/Screenshots/c.png", null });
 		k.onStartInputView(k.i, false);
