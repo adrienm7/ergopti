@@ -206,7 +206,7 @@ Swipe() {
 }
 
 Claims() {
-	global Timers
+	global Timers, _RawTouchpadOwner
 	Claim("swipe_3_right")
 	RawTouchpadStart()
 	Out("---")
@@ -220,9 +220,12 @@ Claims() {
 	Out("--- still")
 	Deliver(10, [3, 0], [3, 0])
 	Claim("swipe_3_left")
+	; The reader's clock is the last frame's age: frames still arriving, then
+	; a silence one handoff window long, with no wait either way.
+	_RawTouchpadOwner._last_frame := A_TickCount + 60000
 	Timers["_RawTouchpadWatchdog"].Call()
 	Out("waited")
-	Sleep(400)
+	_RawTouchpadOwner._last_frame := A_TickCount - 300
 	Timers["_RawTouchpadWatchdog"].Call()
 	Drain()
 	Out("--- stopped")
