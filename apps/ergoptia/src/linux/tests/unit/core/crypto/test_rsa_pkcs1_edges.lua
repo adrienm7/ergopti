@@ -118,6 +118,15 @@ helpers.describe("the RS256 signer under extreme keys", function()
 		end
 	end)
 
+	helpers.it("keeps the modulus length for a signature far below the modulus", function()
+		-- The signature of "m225" is below 2^2040: two leading zero bytes that
+		-- the limbs of the result no longer hold, and that a verifier expects
+		local signature = assert(Rsa.sign_sha256(assert(Keys.read(Keys.TINY_PRIME)), "m225"))
+		helpers.assert_eq(#signature, 257)
+		helpers.assert_eq(signature:sub(1, 2), "\0\0")
+		helpers.assert_eq(Sha256.hex(signature), "56e65678ff416244720afe865d4edfce07b3dcd869aa26b4f83ca317ee57a03c")
+	end)
+
 	helpers.it("signs whatever the sizes of the primes", function()
 		for name, case in pairs({
 			["a prime far below the other"] = { LOW_PRIME, "abc", 257, "96d8adf92c7acceb92e5a43d7826fa21d512693bd17616fa9c9838a82e36bad9" },

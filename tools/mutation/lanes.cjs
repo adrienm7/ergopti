@@ -17,14 +17,14 @@ const { listMutants } = require('./mutants.cjs');
 const { openNodeLane } = require('./node-lane.cjs');
 const { listNodeMutants } = require('./node-mutants.cjs');
 const { openPythonLane } = require('./python-lane.cjs');
-const { listSwiftMutants, openSwiftLane } = require('./swift-lane.cjs');
 
 const LISTERS = {
 	'.lua': (source) => listMutants(source, 'lua'),
 	'.ahk': (source) => listMutants(source, 'ahk'),
 	'.py': (source) => listMutants(source, 'python'),
 	'.go': (_source, file) => listGoMutants(file),
-	'.swift': (_source, file) => listSwiftMutants(file),
+	// The Swift lane reads the launcher's package as it loads.
+	'.swift': (_source, file) => require('./swift-lane.cjs').listSwiftMutants(file),
 	'.cjs': listNodeMutants,
 	'.mjs': listNodeMutants,
 	'.js': listNodeMutants
@@ -34,7 +34,7 @@ const OPENERS = {
 	windows: (options) => require('./ahk-lane.cjs').openAhkLane(options),
 	python: openPythonLane,
 	go: openGoLane,
-	swift: openSwiftLane,
+	swift: (options) => require('./swift-lane.cjs').openSwiftLane(options),
 	node: openNodeLane
 };
 
