@@ -16,4 +16,19 @@ types with any layout of the repository's library and expands the shipped hotstr
 - `tests/unit/EngineCheck.java` compares the engine with the web engine and lays out
   every layout; `KeyboardTest.java` runs the keyboard under Robolectric.
 
-It is a prototype: French texts only, and no gate runs it yet.
+## Build and test
+
+`npm run test:android` builds the app with a throwaway key, runs both suites over that
+build and holds their coverage to `tests/coverage.json`, which only rises
+(`tools/run-tests.cjs --raise`). It needs the Ubuntu packages listed in
+`tools/lib/android-app.cjs` and a JDK 17; `tools/libraries.cjs` downloads the locked
+libraries of `tools/libraries.json` once. CI runs the same command
+(`.github/workflows/ci-android.yml`) for a change to this folder or to the shared data
+the build reads.
+
+A release carries `Ergoptia-android.apk` when the repository secrets
+`ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` are set; without them it goes on
+without the APK and says so. The version is the one of `data/release.json`, whose `code`
+must grow with each published version.
+
+The texts are French only for now.

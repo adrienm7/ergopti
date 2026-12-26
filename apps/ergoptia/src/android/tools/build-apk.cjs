@@ -7,29 +7,44 @@
  * Builds and signs the app with free packages only:
  *   apt-get install aapt apksigner dalvik-exchange libandroid-23-java zipalign
  * and one jar of Maven Central, org.robolectric:android-all (Apache 2.0), which
- * holds the classes of a recent Android; the packaged platform holds the resources.
+ * holds the classes of a recent Android (libraries.cjs downloads it); the packaged
+ * platform holds the resources.
  *
  * FEATURES & RATIONALE:
  * 1. Names, identifier and version come from the manifests; none is typed here.
  * 2. The signing key never enters the repository: ANDROID_KEYSTORE names its file
  *    and ANDROID_KEYSTORE_PASS its password. One key signs every version, or
  *    Android refuses to update the installed app.
+ * 3. --test-key signs with a key made for this build alone, for the checks: the file
+ *    is then named out/test.apk, so that it is never taken for the published one.
+ *
+ * USAGE:  node {ergoptia.android}/tools/build-apk.cjs [--test-key]
  * ==============================================================================
  */
 
 'use strict';
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
-const { manifest } = require('#products');
+const { manifest, name: productName } = require('#products');
+const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
+const libraries = require('./libraries.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
 const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
+
+/** The published file: the name the site and the release ask for. */
+const APK = `${productName('app', 'asset_stem')}-android.apk`;
+const TEST_APK = 'test.apk';
+/** The version as Android shows it, with the release stage of the app until it is stable. */
+const { shown: STAGE } = stageOf('android');
+const VERSION_NAME = STAGE ? `${VERSION.name}-${STAGE}` : VERSION.name;
 
 const LOGO = repoPaths.abs('site_img', 'logo', 'logo_simple_square.svg');
 const ANDROID_XML = 'xmlns:android="http://schemas.android.com/apk/res/android"';
@@ -64,7 +79,7 @@ function resources() {
 	const values = {
 		application_id: `${manifest.reverse_dns.current}.clavier`,
 		version_code: String(VERSION.code),
-		version_name: VERSION.name,
+		version_name: VERSION_NAME,
 		app_label: manifest.products.app.current.display
 	};
 	const text = fs
@@ -132,10 +147,31 @@ function vector(scale, inside) {
 	return `<vector ${ANDROID_XML} android:width="${size}dp" android:height="${size}dp" android:viewportWidth="${size}" android:viewportHeight="${size}">${groups(`translate(${size / 2} ${size / 2}) scale(${scale})`, inside)}</vector>\n`;
 }
 
-function main() {
-	const key = path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
+/** The key of a build nobody installs, thrown away with it. */
+function testKey() {
+	const file = path.join(OUT, 'test.jks');
+	fs.mkdirSync(OUT, { recursive: true });
+	fs.rmSync(file, { force: true });
+	process.env.ANDROID_KEYSTORE_PASS = crypto.randomBytes(16).toString('hex');
+	run('keytool', [
+		...['-genkeypair', '-keystore', file, '-alias', 'test', '-dname', 'CN=test'],
+		...['-keyalg', 'RSA', '-validity', '1', '-storepass:env', 'ANDROID_KEYSTORE_PASS']
+	]);
+	return file;
+}
+
+/** The signing key of the published app. */
+function releaseKey() {
 	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key');
-	const api = path.resolve(required('ANDROID_API_JAR', 'the android-all jar'));
+	return path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
+}
+
+function main() {
+	const [option, ...rest] = process.argv.slice(2);
+	if (rest.length > 0 || (option !== undefined && option !== '--test-key'))
+		throw new Error('usage: build-apk.cjs [--test-key]');
+	const key = option ? testKey() : releaseKey();
+	const [api] = libraries.files('api');
 	run('node', [
 		'--experimental-strip-types',
 		'--no-warnings',
@@ -163,13 +199,15 @@ function main() {
 	]);
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], OUT);
 	run('zipalign', ['-f', '-p', '4', 'raw.apk', 'aligned.apk'], OUT);
-	const apk = path.join(OUT, 'keyboard.apk');
+	const apk = path.join(OUT, option ? TEST_APK : APK);
 	run('apksigner', [
 		...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
 		...['--out', apk, 'out/aligned.apk']
 	]);
 	run('apksigner', ['verify', '--min-sdk-version', '26', apk]);
-	console.log(`${path.relative(repoPaths.REPO_ROOT, apk)}: ${VERSION.name} (${VERSION.code})`);
+	console.log(`${path.relative(repoPaths.REPO_ROOT, apk)}: ${VERSION_NAME} (${VERSION.code})`);
 }
 
-main();
+if (require.main === module) libraries.runTool(main);
+
+module.exports = Object.freeze({ APK, OUT, TEST_APK, VERSION, VERSION_NAME, run });

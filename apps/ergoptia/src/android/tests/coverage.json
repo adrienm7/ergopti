@@ -1,0 +1,5 @@
+{
+	"_comment": "The least share of the keyboard its tests run, in percent. It only rises: tools/run-tests.cjs --raise.",
+	"lines": 78.7,
+	"branches": 74.8
+}
