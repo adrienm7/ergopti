@@ -28,7 +28,9 @@ types with any layout of the repository's library and expands the shipped hotstr
 
 `npm run test:android` builds the app with a throwaway key, runs both suites over that
 build and holds their coverage to `tests/coverage.json`, which only rises
-(`npm run test:android -- --raise`). It needs the Ubuntu packages listed in
+(`npm run test:android -- --raise`). It also runs the lint of Android: an error fails, and
+each rule keeps at most the warnings of `tests/lint.json`. `npm run format` formats the
+Java files with the options of `.java-format.json`. It needs the Ubuntu packages listed in
 `tools/lib/android-app.cjs` and a JDK 17; `tools/libraries.cjs` downloads the locked
 libraries of `tools/libraries.json` once. CI runs the same command
 (`.github/actions/build-android`) for a change to this folder or to the shared data

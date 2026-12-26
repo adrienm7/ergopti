@@ -33,6 +33,7 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
+const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
@@ -185,7 +186,8 @@ function checkDownloads() {
 		'case " $* " in *" --connect-timeout "*" --speed-time "*) echo bounded >&2;; esac; exit 28'
 	);
 	assert.match(bounded.stderr, /bounded/, 'A download that stands still is given up');
-	const names = LOCK.libraries.map((library) => path.posix.basename(library.path));
+	const kept = new Map(LOCK.libraries.map((library) => [library.path, library.sha256]));
+	const names = [...kept.keys()].map((file) => path.posix.basename(file));
 	assert.equal(new Set(names).size, names.length, 'Each library has a file name of its own');
 	for (const { sha256, repository, path: file } of LOCK.libraries) {
 		assert.match(sha256, /^[0-9a-f]{64}$/, file);
@@ -247,6 +249,22 @@ function checkCallers() {
 	}
 }
 
+/** An error of the lint is refused, and so is one warning more than a rule has left. */
+function checkLint() {
+	const issue = (id, severity, file) =>
+		`<issue\n id="${id}"\n severity="${severity}"\n message="Why">\n<location\n file="/a/${file}"/></issue>`;
+	const found = Lint.findings(
+		`<issues>${issue('Slow', 'Warning', 'A.java')}${issue('Slow', 'Warning', 'B.java')}${issue('Broken', 'Error', 'C.java')}</issues>`
+	);
+	assert.equal(found.length, 3);
+	assert.deepEqual(Lint.refused(found, { Slow: 2, Broken: 9 }), ['C.java: Why [Broken]']);
+	assert.deepEqual(Lint.refused(found.slice(0, 2), { Slow: 1 }), [
+		'A.java: Why [Slow]',
+		'B.java: Why [Slow]'
+	]);
+	assert.deepEqual(Lint.refused(found.slice(0, 1), {}), ['A.java: Why [Slow]']);
+}
+
 /** EngineCheck can fail: each of its findings is counted, and a count ends it in error. */
 function checkEngineCheck() {
 	const java = fs.readFileSync(
@@ -265,5 +283,6 @@ checkDownloads();
 checkHost();
 checkAction();
 checkCallers();
+checkLint();
 checkEngineCheck();
 console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);

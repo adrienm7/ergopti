@@ -38,7 +38,10 @@ const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
 /** The word engine of the dictionary module, that the application compiles with its own sources. */
 const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 'engine');
-const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
+/** Where Ubuntu puts its Android platform. */
+const UBUNTU_SDK = '/usr/lib/android-sdk';
+const PLATFORM =
+	process.env.ANDROID_JAR || path.join(UBUNTU_SDK, 'platforms', 'android-23', 'android.jar');
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
 
 /** The published file: the name the site and the release ask for. */
@@ -214,4 +217,4 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ APK, OUT, TEST_APK, VERSION, VERSION_NAME, run });
+module.exports = Object.freeze({ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME, run });
