@@ -156,8 +156,8 @@ local function read_defaults()
 	if path then raw, status = Writer.read_classified(path) end
 	if status ~= "ok" then return nil, "the shared updater defaults are unreadable" end
 	-- The codec answers nil for broken text, it does not raise.
-	local decoded = Json.decode(raw)
-	if decoded == nil then return nil, "the shared updater defaults are not JSON" end
+	local ok, decoded = pcall(Json.decode, raw)
+	if not ok or decoded == nil then return nil, "the shared updater defaults are not JSON" end
 	return decoded
 end
 
@@ -224,7 +224,8 @@ local _binding = Binding.new({
 	log = LOG,
 	defaults = read_defaults,
 	json = { encode = Json.encode, decode = function(text)
-		local value = Json.decode_lossless(text)
+		local ok, value = pcall(Json.decode_lossless, text)
+		if not ok then return nil, tostring(value) end
 		-- Legacy empty manifests can use {}, but an explicit null is no file list.
 		if type(value) == "table" and Json.is_null(value.files) then return nil, "null file list" end
 		return value

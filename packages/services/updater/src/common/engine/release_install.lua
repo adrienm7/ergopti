@@ -195,14 +195,15 @@ function M.new(ports)
 					message.operation, message.failure_epoch = current.id, current.epoch
 					message.failure_report = safe
 				else
-					terminal = nil
+					if terminal == current then terminal = nil end
 					Logger.error(LOG, "Managed-network native capability inspection failed; no failure actions admitted.")
 				end
 			else
 				Logger.error(LOG, "The canonical managed-network policy is unavailable; no failure actions admitted.")
 			end
 		end
-		-- report() drops this message when a native observer replaced the operation.
+		-- Logging may invoke a native observer; never publish into its successor.
+		if not publication_current() then return end
 		report(message, operation)
 	end
 
@@ -377,7 +378,9 @@ function M.new(ports)
 			if not owner_ok then
 				if running == current then running = nil end
 				Logger.error(LOG, "The Versions native failure owner could not be inspected.")
-				report({ tag = tag, phase = "failed", reason_key = M.REASON.unexpected }, current)
+				if not retired and last_operation == current and running == nil then
+					report({ tag = tag, phase = "failed", reason_key = M.REASON.unexpected }, current)
+				end
 				return false
 			end
 			current.native_owner = native_owner

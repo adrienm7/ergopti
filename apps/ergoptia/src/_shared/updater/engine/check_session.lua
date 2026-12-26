@@ -320,6 +320,7 @@ function M.new(opts)
 	function session.retire()
 		retired = true
 		cancel_report()
+		generation = generation + 1
 	end
 
 	--- The page's current state message (nil before start).

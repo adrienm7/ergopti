@@ -33,6 +33,125 @@
 	],
 	"equivalents": [
 		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "generation = generation + 1",
+			"original": "generation = generation + 1",
+			"replacement": "do end",
+			"reason": "retire() sets retired for good, and every reader of the generation also reads retired or calls a callback that does."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not publication_current() or terminal ~= current then return end",
+			"original": "not publication_current() or terminal ~= current",
+			"replacement": "false",
+			"reason": "Each publication check is backed by the next one and by report(), which refuses a retired or replaced operation."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if terminal == current then terminal = nil end",
+			"original": "terminal == current",
+			"replacement": "true",
+			"reason": "The line above returns unless terminal is this operation, and nothing runs in between."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not publication_current() then return end",
+			"original": "not publication_current()",
+			"replacement": "false",
+			"reason": "Each publication check is backed by the next one and by report(), which refuses a retired or replaced operation."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not retired and last_operation == current and running == nil then",
+			"original": "not retired and last_operation == current and running == nil",
+			"replacement": "true",
+			"reason": "report() itself refuses a retired or replaced operation, and a new one always replaces last_operation."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not retired and last_operation == current and running == nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "report() itself refuses a retired or replaced operation, and a new one always replaces last_operation."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/transfer_budget.lua",
+			"source": "if not integer(cap) or cap == 0 or total > MAX_INTEGER - cap then return nil end",
+			"original": "-",
+			"replacement": "+",
+			"reason": "An over-large total is refused by the next line: now is never negative and MAX_INTEGER - total is then negative."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/transfer_budget.lua",
+			"source": "if not index then return nil end",
+			"original": "not index",
+			"replacement": "false",
+			"reason": "A missing index equals no phase number and is not phase + 1, so the next test returns nil."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/transfer_budget.lua",
+			"source": "return record.phase > 0 and name ~= nil and names[record.phase] == name",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Phase 0 names nothing (names[0] is nil) and a nil name is refused beside it."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "run.cancelled = true",
+			"original": "run.cancelled = true",
+			"replacement": "do end",
+			"reason": "cancel() also clears active in the same block, so alive() already answers false."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "run.cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cancel() also clears active in the same block, so alive() already answers false."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "if active ~= run then return end",
+			"original": "active ~= run",
+			"replacement": "false",
+			"reason": "fail() and finish() hold the same test and every caller checks alive() first: either one is enough."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "if not alive() then return end",
+			"original": "not alive()",
+			"replacement": "false",
+			"reason": "A late answer only reaches pure parsing, a stat of the removed stage or a next step that checks alive() itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/config_backup.lua",
+			"source": "if not ok then return nil, tostring(value) end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "The codec answers nil for broken, over-deep and non-finite JSON; it does not raise."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/config_backup.lua",
+			"source": "if not ok then return nil, tostring(value) end",
+			"original": "nil, tostring(value)",
+			"replacement": "nil",
+			"reason": "The codec answers nil for broken, over-deep and non-finite JSON; it does not raise."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/ownership_receipt.lua",
+			"source": "if not called then return nil, \"error\" end",
+			"original": "not called",
+			"replacement": "false",
+			"reason": "A raised lstat leaves a message that is not a table, which the next type test refuses."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/ownership_receipt.lua",
+			"source": "if type(fact) ~= \"table\" or fact.type ~= \"file\" then return nil, \"error\" end",
+			"original": "type(fact) ~= \"table\" or fact.type ~= \"file\"",
+			"replacement": "false",
+			"reason": "read_checked() runs lstat again and takes a regular file only, so a link or folder is still refused."
+		},
+		{
 			"file": "{updater.package}/src/common/engine/channels.lua",
 			"source": "local dash = text:find(\"-\", 1, true)",
 			"original": "1",
