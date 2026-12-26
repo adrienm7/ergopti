@@ -1502,6 +1502,8 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/capsword/test_capsword_auto_off_ownership.ahk"] := true
 		Names["unit/shortcuts/engine/capsword/test_capsword_state.ahk"] := true
 		Names["unit/shortcuts/engine/capsword/test_capsword_touch.ahk"] := true
+		Names["unit/shortcuts/engine/desktop/test_backlight_policy.ahk"] := true
+		Names["unit/shortcuts/engine/desktop/test_pointer_bounds.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_release_chord.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_corpus.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_listing.ahk"] := true
@@ -3162,6 +3164,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/capsword/test_capsword_auto_off_ownership.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/capsword/test_capsword_state.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/capsword/test_capsword_touch.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_backlight_policy.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_pointer_bounds.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_release_chord.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_corpus.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing.ahk
