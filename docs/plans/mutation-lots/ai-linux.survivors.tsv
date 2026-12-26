@@ -1,0 +1,531 @@
+file	line	state	operator	original	replacement
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	14	survived	string	"ai.ui.menu.parent"	""
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	71	survived	condition	key ~= "__index"	false
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	116	survived	number	0	1
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	131	survived	condition	type(getter) ~= "function"	false
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	137	survived	condition	type(getter) ~= "function"	false
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	150	survived	condition	type(getter) ~= "function"	false
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	205	survived	string	"build"	""
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	205	survived	string	"render_rows"	""
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	205	survived	string	"template_rows"	""
+apps/ergoptia/src/linux/ai/ui/menu/parent.lua	230	survived	condition	not rawequal(api_method(renderer, method), owner)	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	31	killed-by-later-test	string	"ai.ui.menu.agent_rows"	""
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	47	survived	string	""	"mutated"
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	68	equivalent-recorded	string	""	"mutated"
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	92	survived	condition	not off	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	92	equivalent-recorded	return	current_label, nil	nil
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	103	killed-by-later-test	condition	not record	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	103	equivalent-recorded	return	current_label, nil	nil
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	110	equivalent-recorded	condition	not parsed	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	120	killed-by-later-test	statement	Logger.warn(LOG, "Agent %s model refused: not a model name.", system)	do end
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	131	killed-by-later-test	condition	not model_rows	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	131	equivalent-recorded	return	current_label, nil	nil
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	181	killed-by-later-test	condition	key	true
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	206	killed-by-later-test	condition	not rows	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	206	equivalent-recorded	return	#apps, nil	nil
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	217	equivalent-recorded	condition	answer == ""	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	217	equivalent-recorded	string	""	"mutated"
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	222	equivalent-recorded	comparison	>	>=
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	263	killed-by-later-test	condition	not rows	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	263	equivalent-recorded	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	283	killed-by-later-test	condition	not rows	false
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	283	equivalent-recorded	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua	305	equivalent-recorded	string	"Agent"	""
+apps/ergoptia/src/linux/ai/ui/menu/local_server_rows.lua	11	survived	string	"ai.ui.menu.local_server_rows"	""
+apps/ergoptia/src/linux/ai/ui/menu/local_server_rows.lua	28	survived	condition	type(context) ~= "table"	false
+apps/ergoptia/src/linux/ai/ui/menu/local_server_rows.lua	38	survived	condition	type(context) ~= "table" or not page_owned()	false
+apps/ergoptia/src/linux/ai/ui/menu/local_server_rows.lua	40	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/menu/local_server_rows.lua	47	survived	condition	type(llm.is_enabled) ~= "function"	false
+packages/services/ai/src/linux/engine/scope.lua	27	killed-by-later-test	statement	assert(Preferences.with_configuration(native_token, source, function() return true end), "invalid AI source")	do end
+packages/services/ai/src/linux/engine/scope.lua	27	equivalent-recorded	string	"invalid AI source"	""
+packages/services/ai/src/linux/engine/scope.lua	70	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/scope.lua	75	equivalent-recorded	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	22	survived	string	"bridge.model_browser"	""
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	71	survived	string	"actions"	""
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	74	survived	condition	type(item.run) == "function"	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	79	survived	condition	type(action.run) == "function"	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	116	survived	assignment	models, inventory_known = {}, false	do end
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	116	survived	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	120	survived	condition	not ok	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	120	survived	assignment	models, inventory_known, inventory_identity = {}, false, nil	do end
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	120	survived	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	135	survived	condition	tag	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	148	survived	condition	row.current	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	162	survived	comparison	==	~=
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	162	survived	logic	and	or
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	162	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	167	survived	string	"tool"	""
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	174	survived	string	"tool"	""
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	181	survived	condition	b.id == "mtplx"	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	195	survived	string	""	"mutated"
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	223	survived	condition	not known	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	223	survived	boolean	true	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	231	survived	number	0	1
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	231	survived	arithmetic	+	-
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	231	survived	number	1	2
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	236	survived	condition	not owned_projection()	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	238	survived	condition	not owned_projection()	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	240	survived	condition	not ok_json or type(encoded) ~= "string" or not owned_projection()	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	240	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	240	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	267	survived	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	279	survived	condition	not projection_current(frame)	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	279	survived	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	285	survived	boolean	true	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	295	survived	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	308	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	324	survived	condition	type(state.llm[name]) == "function"	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	332	survived	return	frame	nil
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	396	survived	statement	Logger.warn(LOG, "Refused installing Ollama from the page: it is not offered now.")	do end
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	400	survived	statement	Logger.info(LOG, "Installing Ollama from the model selector page through the AI enable.")	do end
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	424	survived	statement	Logger.warn(LOG, "Model selector action '%s' refused: Ollama cannot run now.", tostring(payload.action))	do end
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	429	survived	statement	Logger.warn(LOG, "Refused adding '%s': not a valid Ollama name.", payload.name)	do end
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	462	survived	condition	not projection_current(frame)	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	464	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	464	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	464	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	465	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	470	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	470	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	475	survived	logic	and	or
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	477	survived	condition	not retained(frame)	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	511	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	520	survived	statement	Logger.warn(LOG, "Refused model source URL outside the active catalogue.")	do end
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	544	survived	condition	not ok_json or type(encoded) ~= "string"	false
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	544	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	544	survived	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	583	survived	string	"model_browser bridge bind requires dialogs and delete_model"	""
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	583	survived	number	2	3
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	586	survived	string	"model_browser bridge bind requires "	""
+apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua	586	survived	number	2	3
+packages/services/ai/src/linux/engine/prediction/translation.lua	138	survived	boolean	true	false
+packages/services/ai/src/linux/engine/settings/enable_admission.lua	83	equivalent-recorded	condition	not request.operation	false
+packages/services/ai/src/linux/engine/settings/enable_admission.lua	99	new-test-not-rerun	logic	or	and
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	59	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	180	survived	condition	not current()	false
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	323	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	423	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	500	survived	condition	not create_ready()	false
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	541	survived	condition	type(ProfileSettings.list_user) ~= "function"	false
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	626	survived	comparison	>	>=
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	633	survived	boolean	true	false
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	645	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	650	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	779	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	780	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	781	survived	return	rows	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	828	survived	string	""	"mutated"
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	836	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	845	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	987	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1006	survived	condition	not row	false
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1006	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1017	survived	condition	not ok_profiles	false
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1018	survived	statement	Logger.error(LOG, "LLM profile settings unavailable — the suggestion count row cannot be built: %s.",     tostring(ProfileSettings))	do end
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1039	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1050	survived	condition	not ok_profiles	false
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1053	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1058	survived	return	{}	nil
+apps/ergoptia/src/linux/ai/ui/menu/llm.lua	1173	survived	return	{}	nil
+packages/services/ai/src/linux/engine/agent/connectors.lua	36	survived	string	"ai.engine.agent.connectors"	""
+packages/services/ai/src/linux/engine/agent/connectors.lua	66	survived	logic	or	and
+packages/services/ai/src/linux/engine/agent/connectors.lua	70	survived	condition	_stopping or not job.result	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	70	survived	logic	or	and
+packages/services/ai/src/linux/engine/agent/connectors.lua	76	survived	condition	not delivered	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	126	survived	comparison	<=	<
+packages/services/ai/src/linux/engine/agent/connectors.lua	127	survived	boolean	true	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	152	survived	return	ShellRunner.has_command(name)	nil
+packages/services/ai/src/linux/engine/agent/connectors.lua	156	survived	return	false, nil, nil, false	nil
+packages/services/ai/src/linux/engine/agent/connectors.lua	237	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	239	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	244	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	246	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	249	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	290	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	290	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	291	survived	boolean	true	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	298	survived	statement	retire_job(job)	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	301	survived	condition	not called	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	302	survived	assignment	job.uncertain = true	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	302	survived	boolean	true	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	308	survived	condition	not _stopping	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	312	survived	assignment	job.uncertain = true	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	312	survived	boolean	true	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	321	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	321	survived	statement	pcall(job.cancel, operation)	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	334	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	334	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	338	survived	condition	not _desktop_jobs[job]	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	356	survived	condition	not _stopping	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	359	survived	assignment	job.operation = operation	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	370	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	370	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	372	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	372	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	378	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	378	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	388	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	388	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	390	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	390	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	396	survived	condition	type(remove_owned) == "function"	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	397	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	397	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	403	survived	statement	M.cleanup()	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	408	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	408	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	418	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	418	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	435	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	435	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	436	survived	statement	Logger.info(LOG, "Opening a mail draft through xdg-email (%d recipient(s)).", #(action.to or {}))	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	437	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	437	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	441	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	441	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	442	survived	statement	Logger.info(LOG, "Opening a mail draft through a mailto: link (xdg-email is not installed).")	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	443	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	443	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	454	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	454	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	455	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	457	survived	condition	candidate == name	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	459	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	459	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	460	survived	condition	known	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	466	survived	condition	candidate == name	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	469	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	469	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	476	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	476	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	477	survived	statement	Logger.info(LOG, "Running an agent tool (%s an input).", input and "with" or "without")	do end
+packages/services/ai/src/linux/engine/agent/connectors.lua	477	survived	logic	and	or
+packages/services/ai/src/linux/engine/agent/connectors.lua	477	survived	logic	or	and
+packages/services/ai/src/linux/engine/agent/connectors.lua	478	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	478	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	489	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	490	survived	number	2	3
+packages/services/ai/src/linux/engine/agent/connectors.lua	491	survived	number	2	3
+packages/services/ai/src/linux/engine/agent/connectors.lua	502	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	502	survived	boolean	false	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	506	survived	number	2	3
+packages/services/ai/src/linux/engine/agent/connectors.lua	509	survived	number	1	2
+packages/services/ai/src/linux/engine/agent/connectors.lua	510	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	512	survived	condition	_stopping	false
+packages/services/ai/src/linux/engine/agent/connectors.lua	515	survived	condition	not delivered	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	533	survived	condition	_jobs[job] and job.operation and type(job.cancel) == "function"	true
+packages/services/ai/src/linux/engine/agent/connectors.lua	533	survived	logic	and	or
+packages/services/ai/src/linux/engine/agent/connectors.lua	533	survived	logic	and	or
+packages/services/ai/src/linux/engine/agent/connectors.lua	547	survived	number	0	1
+packages/services/ai/src/linux/engine/agent/connectors.lua	547	survived	number	2	3
+packages/services/ai/src/linux/engine/agent/connectors.lua	549	survived	assignment	_deps = DEFAULT_DEPS	do end
+apps/ergoptia/src/linux/ai/ui/prompt_editor/bridge.lua	87	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/prompt_editor/bridge.lua	87	survived	logic	or	and
+apps/ergoptia/src/linux/ai/ui/prompt_editor/bridge.lua	95	survived	logic	or	and
+packages/services/ai/src/linux/engine/agent/learning.lua	116	survived	statement	Logger.error(LOG, "The agent's learning read or close was refused; mutations are blocked.")	do end
+packages/services/ai/src/linux/engine/agent/learning.lua	124	survived	condition	_load_blocked	false
+packages/services/ai/src/linux/engine/agent/learning.lua	125	survived	statement	Logger.error(LOG, "The agent's learning source could not be preserved; mutations are blocked.")	do end
+packages/services/ai/src/linux/engine/agent/learning.lua	197	survived	statement	Logger.error(LOG, "The agent's learning write or close was refused.")	do end
+packages/services/ai/src/linux/engine/agent/learning.lua	203	survived	statement	Logger.warn(LOG, "The agent's learning source or staging file changed; save refused.")	do end
+packages/services/ai/src/linux/engine/bridge.lua	201	survived	condition	type(response_body) ~= "string"	false
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	39	survived	string	"ai.ui.menu.backend_rows"	""
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	131	survived	statement	Logger.info(LOG, "API test of '%s' found no network (cause %s): %s.", name, tostring(report.cause), text)	do end
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	157	survived	condition	admit == nil	false
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	157	survived	boolean	true	false
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	170	survived	string	"API test"	""
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	219	survived	statement	Logger.error(LOG, "API entry address refused: the '%s' value cannot fill it.", optional.field)	do end
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	248	survived	condition	not page_owned()	false
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	248	survived	boolean	false	true
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	258	survived	condition	not page_owned()	false
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	276	survived	condition	chat	true
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	323	survived	condition	chat and not published_current()	false
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	412	survived	statement	Logger.error(LOG, "Remote API modules unavailable — the page lists no provider model.")	do end
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	454	survived	statement	Logger.error(LOG, "Remote API modules unavailable — the page lists no API entry.")	do end
+apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua	522	survived	condition	not active_commands_ready()	false
+packages/services/ai/src/linux/engine/settings/display_settings.lua	19	survived	string	"ai.engine.settings.display_settings"	""
+packages/services/ai/src/linux/engine/settings/display_settings.lua	47	survived	statement	Logger.error(LOG, "Manifest default for '%s' is unavailable or has the wrong type.", def.path)	do end
+packages/services/ai/src/linux/engine/settings/display_settings.lua	94	survived	statement	Logger.error(LOG, "Refused invalid display setting %s=%s.", tostring(name), tostring(value))	do end
+packages/services/ai/src/linux/engine/settings/display_settings.lua	99	survived	statement	Logger.error(LOG, "No storage; display setting '%s' was not changed.", name)	do end
+packages/services/ai/src/linux/engine/settings/display_settings.lua	112	survived	statement	Logger.error(LOG, "Display setting '%s' could not be persisted; live state is unchanged.", name)	do end
+packages/services/ai/src/linux/engine/settings/display_settings.lua	120	survived	statement	Logger.info(LOG, "%s: %s.", name, tostring(value))	do end
+packages/services/ai/src/linux/engine/settings/display_settings.lua	145	survived	condition	type(current) ~= "boolean"	false
+packages/services/ai/src/linux/engine/settings/display_settings.lua	157	survived	assignment	_defaults = {}	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	74	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	83	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	84	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	85	killed-by-later-test	string	"k"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	90	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	92	survived	string	"k"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	114	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	125	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	142	survived	return	os.time()	nil
+packages/services/ai/src/linux/engine/prediction/engine.lua	150	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	296	equivalent-recorded	condition	not timer	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	296	equivalent-recorded	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	297	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	320	survived	statement	_debounce.plan:on_cancel()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	321	equivalent-recorded	condition	timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	344	equivalent-recorded	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	358	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	363	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	396	equivalent-recorded	condition	url_enabled == nil	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	396	equivalent-recorded	assignment	url_enabled = HttpBridge.DEFAULT_DISABLE_URL_BARS	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	427	survived	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	437	survived	assignment	_suggestion_context = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	438	equivalent-recorded	assignment	_offer_notified = false	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	438	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	451	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	496	survived	condition	path	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	522	survived	condition	not _live	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	571	equivalent-recorded	condition	type(provider) ~= "function"	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	582	survived	condition	not _debounce.drain_retired() or _runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	582	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	582	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	586	survived	logic	and	or
+packages/services/ai/src/linux/engine/prediction/engine.lua	617	equivalent-recorded	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	617	equivalent-recorded	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	619	survived	condition	_debounce.plan:on_timer(arm.token)[1].action ~= "fire"	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	634	survived	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	638	survived	assignment	_pending_trigger = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	639	survived	statement	_debounce.plan:on_cancel()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	650	equivalent-recorded	arithmetic	+	-
+packages/services/ai/src/linux/engine/prediction/engine.lua	650	equivalent-recorded	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	660	survived	assignment	_model_consent_owner = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	672	killed-by-later-test	statement	M.drop_agent_triage("engine reinitialised")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	672	killed-by-later-test	string	"engine reinitialised"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	673	equivalent-recorded	condition	_rate_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	675	killed-by-later-test	assignment	_rate_timer = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	679	survived	assignment	Collision.construction = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	681	equivalent-recorded	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	681	equivalent-recorded	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	683	survived	condition	_enable_admission and _enable_admission.cancel() ~= true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	683	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	684	equivalent-recorded	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	684	equivalent-recorded	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	684	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	694	survived	condition	_overlay == nil or getmetatable(_overlay) == nil	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	694	survived	comparison	==	~=
+packages/services/ai/src/linux/engine/prediction/engine.lua	725	equivalent-recorded	arithmetic	+	-
+packages/services/ai/src/linux/engine/prediction/engine.lua	725	equivalent-recorded	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	727	survived	assignment	_debounce.tone_inflight = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	730	killed-by-later-test	statement	_debounce.cancel()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	731	survived	statement	M.drop_agent_triage("engine initialised")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	731	survived	string	"engine initialised"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	732	killed-by-later-test	assignment	_agent_triaged = {}	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	748	survived	assignment	_pending_trigger = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	758	killed-by-later-test	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	758	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	781	killed-by-later-test	condition	_predicting or #_suggestions > 0	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	781	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	781	killed-by-later-test	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	781	killed-by-later-test	statement	M.dismiss()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	794	equivalent-recorded	string	"typing"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	798	killed-by-later-test	statement	_debounce.cancel()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	825	equivalent-recorded	condition	config	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	826	equivalent-recorded	statement	Logger.debug(LOG, "No live prediction asked for this keystroke: live mode has no usable configuration.")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	837	killed-by-later-test	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	837	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	892	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	892	survived	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	900	survived	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	903	survived	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	961	killed-by-later-test	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	961	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	978	killed-by-later-test	condition	not admission_current()	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	979	survived	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	982	survived	condition	not admission_current()	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1011	survived	string	"temperature"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	1024	equivalent-recorded	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1081	killed-by-later-test	assignment	_offer_notified = false	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1107	equivalent-recorded	condition	partial	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1107	killed-by-later-test	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	1110	equivalent-recorded	condition	concurrent.streaming[index]	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1110	survived	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	1120	equivalent-recorded	condition	#visible > 0 or meta.loading	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1120	equivalent-recorded	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1122	killed-by-later-test	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1136	survived	condition	_runtime_closed or _scope_owner or epoch ~= _request_epoch	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1136	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1136	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1170	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	1170	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1182	equivalent-recorded	condition	#candidates > 0	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1182	equivalent-recorded	number	0	1
+packages/services/ai/src/linux/engine/prediction/engine.lua	1206	survived	condition	not request_current(false)	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1206	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1213	survived	assignment	cancel_timer = _scheduler.cancel	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1216	survived	condition	_rate_timer ~= timer	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1220	killed-by-later-test	assignment	_rate_timer = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1222	killed-by-later-test	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1222	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1225	survived	statement	_debounce.own(timer, cancel_timer)	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1228	equivalent-recorded	condition	_rate_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1229	killed-by-later-test	assignment	_rate_timer = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1242	survived	condition	_agent_triage and _agent_triage.chat.module == backend	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1242	survived	comparison	==	~=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1243	survived	statement	M.drop_agent_triage("a prediction needs the backend")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1243	survived	string	"a prediction needs the backend"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	1274	equivalent-recorded	condition	concurrent.on	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1283	equivalent-recorded	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1300	equivalent-recorded	condition	concurrent.on	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1348	equivalent-recorded	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1408	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1409	equivalent-recorded	assignment	_inflight_backend = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1410	killed-by-later-test	condition	concurrent.answered	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1416	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1419	killed-by-later-test	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1420	survived	assignment	_inflight_backend = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1423	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1434	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	1435	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	1437	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	1440	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	1562	killed-by-later-test	statement	_debounce.cancel()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1575	killed-by-later-test	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1575	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1575	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1593	killed-by-later-test	condition	_predicting or #_suggestions > 0	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1593	killed-by-later-test	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1598	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1598	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1598	survived	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	1600	killed-by-later-test	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	1600	survived	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1602	killed-by-later-test	number	3	4
+packages/services/ai/src/linux/engine/prediction/engine.lua	1612	survived	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1612	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1687	survived	arithmetic	+	-
+packages/services/ai/src/linux/engine/prediction/engine.lua	1687	survived	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	1688	equivalent-recorded	condition	_cancel_selection	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1694	equivalent-recorded	condition	not _focus_id	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1722	survived	arithmetic	+	-
+packages/services/ai/src/linux/engine/prediction/engine.lua	1722	survived	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	1732	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	1739	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	1803	equivalent-recorded	string	"superseded"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	1843	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1854	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1859	killed-by-later-test	condition	_predicting or #_suggestions > 0	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1859	killed-by-later-test	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1876	survived	condition	_runtime_closed or _scope_owner or generation ~= _tone_generation	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1876	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1876	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	1910	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1914	equivalent-recorded	return	called and accepted == true	nil
+packages/services/ai/src/linux/engine/prediction/engine.lua	1914	equivalent-recorded	logic	and	or
+packages/services/ai/src/linux/engine/prediction/engine.lua	1914	equivalent-recorded	comparison	==	~=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1914	equivalent-recorded	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	1923	equivalent-recorded	arithmetic	+	-
+packages/services/ai/src/linux/engine/prediction/engine.lua	1923	equivalent-recorded	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	1943	equivalent-recorded	logic	and	or
+packages/services/ai/src/linux/engine/prediction/engine.lua	1961	survived	statement	_debounce.cancel()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	1963	survived	condition	superseded or _predicting or #_suggestions > 0	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	1963	survived	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	1971	survived	assignment	_offer_notified = false	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	2016	killed-by-later-test	condition	not LocalModelPolicy.is_missing(failure)	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	2026	survived	negation	not	
+packages/services/ai/src/linux/engine/prediction/engine.lua	2038	equivalent-recorded	condition	stage == "after"	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	2041	equivalent-recorded	condition	stage == "refused"	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	2086	survived	assignment	_inflight_backend = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	2117	survived	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	2122	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2157	survived	boolean	true	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	2167	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2233	survived	assignment	_suggestion_context = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	2272	survived	condition	not config	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	2291	killed-by-later-test	condition	flow and _vision_flow == flow	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	2291	equivalent-recorded	logic	and	or
+packages/services/ai/src/linux/engine/prediction/engine.lua	2299	killed-by-later-test	condition	_predicting or #_suggestions > 0	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	2299	killed-by-later-test	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	2381	survived	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	2381	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	2387	survived	assignment	_inflight_backend = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	2396	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2400	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2411	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2632	equivalent-recorded	condition	not _focused_window	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	2645	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2684	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2722	survived	condition	decision.allowed	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	2800	survived	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	2859	survived	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3053	equivalent-recorded	arithmetic	+	-
+packages/services/ai/src/linux/engine/prediction/engine.lua	3053	equivalent-recorded	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	3054	equivalent-recorded	condition	_agent_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3136	equivalent-recorded	condition	_agent_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3165	survived	statement	Logger.info(LOG, "Sending agent request (source=typing, backend=%s, model=%s, %d byte(s), %d tool(s)).",    chat.backend, chat.model, #sentence, #tools)	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3169	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	3170	survived	statement	Logger.info(LOG, "Agent answer ignored: typing superseded it.")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3186	killed-by-later-test	statement	Logger.info(LOG, "Agent answer holds no action.")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3212	killed-by-later-test	statement	Logger.debug(LOG, "Agent triage skipped: the application is excluded.")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3222	killed-by-later-test	statement	Logger.debug(LOG, "Agent triage suppressed: secure field or excluded context.")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3246	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	3247	killed-by-later-test	statement	Logger.info(LOG, "Agent triage ignored: typing superseded it.")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3262	killed-by-later-test	statement	Logger.info(LOG, "Agent triage: %s at %.2f, below %.2f.", triage.intent, triage.probability, threshold)	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3269	survived	statement	Logger.info(LOG, "Agent triage: %s at %.2f (threshold %.2f); asking System 2.", triage.intent,     triage.probability, threshold)	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3292	survived	condition	_agent_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3314	survived	condition	_agent_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3360	survived	comparison	>	>=
+packages/services/ai/src/linux/engine/prediction/engine.lua	3370	survived	condition	timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3411	survived	condition	_rate_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3411	survived	condition	_rate_timer	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	3413	survived	assignment	_rate_timer = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3414	survived	statement	_debounce.retire(timer)	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3468	equivalent-recorded	condition	current()	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3480	survived	logic	and	or
+packages/services/ai/src/linux/engine/prediction/engine.lua	3491	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	3492	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	3510	survived	condition	_on_output	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3514	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	3516	survived	condition	_request_epoch == retired_epoch	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3529	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	3532	survived	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	3534	survived	condition	current()	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3687	equivalent-recorded	string	""	"mutated"
+packages/services/ai/src/linux/engine/prediction/engine.lua	3723	survived	condition	_runtime_request == request	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3752	survived	condition	_rate_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	3754	survived	assignment	_rate_timer = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	3788	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	3801	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	3802	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	3802	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	3879	survived	return	nil, "runtime_cancelled"	nil
+packages/services/ai/src/linux/engine/prediction/engine.lua	3879	survived	string	"runtime_cancelled"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	3887	survived	return	nil, "runtime_composition_unavailable"	nil
+packages/services/ai/src/linux/engine/prediction/engine.lua	3887	survived	string	"runtime_composition_unavailable"	""
+packages/services/ai/src/linux/engine/prediction/engine.lua	3929	survived	statement	Logger.info(LOG, "Prediction engine enabled after current admission.")	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	4013	survived	condition	not self.operation	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4019	survived	condition	not self.operation	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4195	killed-by-later-test	condition	type(admit) ~= "function"	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4201	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4210	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4215	survived	condition	not current()	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4232	survived	condition	_runtime_closed or _scope_owner ~= expected_owner or held.revision ~= _enable_generation   or held.epoch ~= _runtime_app_epoch	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4232	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4232	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4233	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4241	equivalent-recorded	condition	type(source_current) ~= "function"	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4256	equivalent-recorded	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4256	equivalent-recorded	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4280	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	4294	killed-by-later-test	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4298	equivalent-recorded	assignment	Collision.api_selections[receipt] = nil	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	4345	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4458	survived	condition	_runtime_closed or _scope_owner	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4458	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4471	survived	condition	not current()	false
+packages/services/ai/src/linux/engine/prediction/engine.lua	4582	equivalent-recorded	condition	_pending_trigger	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	4585	survived	statement	_debounce.plan:on_cancel()	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	4588	survived	condition	_rate_timer	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	4593	survived	assignment	_tone_generation = _tone_generation + 1	do end
+packages/services/ai/src/linux/engine/prediction/engine.lua	4593	survived	arithmetic	+	-
+packages/services/ai/src/linux/engine/prediction/engine.lua	4593	survived	number	1	2
+packages/services/ai/src/linux/engine/prediction/engine.lua	4606	equivalent-recorded	boolean	false	true
+packages/services/ai/src/linux/engine/prediction/engine.lua	4614	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4615	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4665	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4672	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4672	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4674	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4674	survived	logic	or	and
+packages/services/ai/src/linux/engine/prediction/engine.lua	4675	survived	logic	or	and
