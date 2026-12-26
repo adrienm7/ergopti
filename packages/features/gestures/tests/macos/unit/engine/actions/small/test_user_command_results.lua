@@ -53,7 +53,7 @@ local function install(world)
 		return world.written
 	end }
 	package.loaded["platform.input.synthetic_input"] = { emit_key_strokes = function(text)
-		if world.typing_raises then error("the keyboard is locked") end
+		if world.emitted == "raise" then error("the keyboard is locked") end
 		world.typed = text
 		return world.emitted
 	end }
@@ -237,7 +237,7 @@ helpers.describe("the output of a command goes where it was asked", function()
 			helpers.assert_eq(#world.logs, 2)
 		end
 		world.clear()
-		world.typing_raises = true
+		world.emitted = "raise"
 		helpers.assert_eq(world.user.deliver_output("text", "type", 5, "Label"), false)
 		helpers.assert_true(world.logged("error", "Label", "the keyboard is locked"))
 	end)
