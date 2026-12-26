@@ -70,6 +70,7 @@ return {
 	"tests.unit.hotstrings.engine.common.personal.test_adoption_and_scope",
 	"tests.unit.hotstrings.engine.common.personal.test_adoption_cohort",
 	"tests.unit.hotstrings.engine.common.personal.test_descriptor_admission",
+	"tests.unit.hotstrings.engine.common.personal.test_readable_source",
 	"tests.unit.hotstrings.engine.common.personal.test_import_and_editor_requests",
 	"tests.unit.hotstrings.engine.common.personal.test_metadata_controls",
 	"tests.unit.hotstrings.engine.common.personal.test_shared_personal_contracts",
