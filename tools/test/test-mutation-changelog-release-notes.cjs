@@ -21,7 +21,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { FakeNode, makeText, byTag, pageScripts } = require('./support/changelog-page-dom.cjs');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 
-const SHARED_UI = path.resolve(__dirname, '..', '..', repoPaths.rel('lab.ui'));
+const SHARED_UI = path.join(repoPaths.REPO_ROOT, repoPaths.rel('lab.ui'));
 const PAGE = path.join(SHARED_UI, 'release_notes');
 const STUBBED = new Set(['host_bridge.js', 'i18n.js']);
 const SEEDED = { owner: 'someone', repo: 'project', session: 'session-7' };
