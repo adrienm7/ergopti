@@ -1511,6 +1511,9 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/sequences/test_release_chord.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_corpus.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_listing.ahk"] := true
+		Names["unit/shortcuts/engine/system_native/test_sysa3_apps.ahk"] := true
+		Names["unit/shortcuts/engine/system_native/test_sysa3_files.ahk"] := true
+		Names["unit/shortcuts/engine/system_native/test_sysa3_folder.ahk"] := true
 		Names["unit/shortcuts/engine/system_native/test_sysa3_power.ahk"] := true
 		Names["unit/shortcuts/engine/system_native/test_sysa3_quit.ahk"] := true
 		Names["unit/shortcuts/engine/system_native/test_sysa3_radio.ahk"] := true
@@ -3205,6 +3208,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_release_chord.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_corpus.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/system_native/test_sysa3_apps.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/system_native/test_sysa3_files.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/system_native/test_sysa3_folder.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/system_native/test_sysa3_power.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/system_native/test_sysa3_quit.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/system_native/test_sysa3_radio.ahk
