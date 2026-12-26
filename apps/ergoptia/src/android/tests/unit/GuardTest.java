@@ -21,7 +21,7 @@ public class GuardTest {
 	private static final int TEXT = InputType.TYPE_CLASS_TEXT,
 		PASSWORD = TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
 	/** The keyboard, its view and its fake field, with what presses its keys. */
-	private final KeyboardTest t = new KeyboardTest();
+	private final Bench t = new Bench() {};
 	private final Web.Net net = Web.net;
 
 	@Before
@@ -173,13 +173,13 @@ public class GuardTest {
 		Thread.sleep(100);
 		t.k.i.contentMimeTypes = new String[] { "image/*" };
 		field(TEXT, 0);
-		KeyboardTest.sent = null;
+		Bench.sent = null;
 		slow.countDown();
 		settle();
-		Assert.assertNull(KeyboardTest.sent);
+		Assert.assertNull(Bench.sent);
 		take(gifs());
 		settle();
-		Assert.assertNotNull("in its own field it is written", KeyboardTest.sent);
+		Assert.assertNotNull("in its own field it is written", Bench.sent);
 	}
 
 	@Test
@@ -590,11 +590,11 @@ public class GuardTest {
 			field(TEXT, 0);
 			c.uri = u;
 			c.mime = "image/png";
-			KeyboardTest.sent = null;
+			Bench.sent = null;
 			take.invoke(t.k, true);
 			if (leaves) field(TEXT, 0);
 			settle();
-			Assert.assertEquals(leaves, KeyboardTest.sent == null);
+			Assert.assertEquals(leaves, Bench.sent == null);
 		}
 	}
 

@@ -35,7 +35,7 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const { byClass, measured } = require(path.join(TOOLS, 'run-tests.cjs'));
+const { byClass, measured, readQueue } = require(path.join(TOOLS, 'run-tests.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
@@ -295,7 +295,35 @@ function checkCoverage() {
 		}
 }
 
+/** A suite that was lost, is empty, leaves a test out or fails is a red, whatever its worker said. */
+function checkQueue() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-queue-'));
+	try {
+		const left = {
+			Good: '3 0 0 1500',
+			Lost: '',
+			Empty: '0 0 0 5',
+			Skips: '3 0 1 5',
+			Red: '3 2 0 5'
+		};
+		for (const [name, text] of Object.entries(left))
+			fs.writeFileSync(path.join(folder, name), text);
+		const { lines, problems } = readQueue(folder, [...Object.keys(left), 'Never']);
+		assert.equal(lines[0], 'Good: 3 tests in 1.5 s');
+		assert.deepEqual(problems, [
+			'Lost did not finish',
+			'Empty has no test',
+			'Skips leaves 1 out',
+			'Red: 2 of 3 failed',
+			'Never did not finish'
+		]);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
 checkCoverage();
+checkQueue();
 checkScope();
 checkPlan();
 checkDownloads();

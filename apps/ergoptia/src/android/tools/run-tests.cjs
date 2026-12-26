@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Android Keyboard Tests
  * DESCRIPTION:
- * Builds the app with a throwaway key, then runs its suites over the very
- * classes and resources of that build: EngineCheck (the hotstrings against the web
- * engine, every layout on every board) and every *Test.java (the keyboard under
- * Robolectric, without a phone). JaCoCo measures both.
+ * Builds the app with a throwaway key, then runs its suites over the very classes
+ * and resources of that build: EngineCheck (the hotstrings against the web engine,
+ * every layout on every board) and every *Test.java (the keyboard under Robolectric,
+ * without a phone). JaCoCo measures them all.
  *
  * FEATURES & RATIONALE:
  * 1. Coverage only rises: tests/coverage.json holds the least share of lines and
@@ -17,7 +17,9 @@
  * 4. A download the network refused has its own exit code (libraries.cjs).
  * 5. The build is watched: a shared file it reads and android-app.cjs does not name
  *    fails the run, since a change to that file would test nothing.
- * 6. --classes prints what is left to test in each class, the least tested first.
+ * 6. One worker per core takes the suites one after the other from a shared queue
+ *    (Suites.java), the longest file first; a suite nobody finished fails the run.
+ * 7. --classes prints what is left to test in each class, the least tested first.
  *
  * USAGE:  npm run test:android [-- --raise | --classes]
  * ==============================================================================
@@ -28,7 +30,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const libraries = require('./libraries.cjs');
@@ -182,7 +184,93 @@ function judge(coverage, raise) {
 		);
 }
 
-function main() {
+/**
+ * Runs a Java program beside the others and prints what it said once it ends.
+ * @param {string} name What it is, for its errors.
+ * @param {string[]} args Its arguments.
+ * @returns {Promise<string>} The reason it failed, or an empty text.
+ */
+function beside(name, args) {
+	return new Promise((resolve, reject) => {
+		const child = spawn('java', args, { cwd: ANDROID });
+		const said = [];
+		for (const stream of [child.stdout, child.stderr]) stream.on('data', (part) => said.push(part));
+		child.on('error', reject);
+		child.on('close', (status, signal) => {
+			process.stdout.write(Buffer.concat(said));
+			resolve(status === 0 ? '' : `${name} failed (${status ?? signal})`);
+		});
+	});
+}
+
+/** The suites of Robolectric, the longest file first so that no worker ends alone with it. */
+function suiteNames() {
+	const folder = path.join(ANDROID, 'tests', 'unit');
+	const size = (name) => fs.statSync(path.join(folder, `${name}.java`)).size;
+	return fs
+		.readdirSync(folder)
+		.filter((file) => file.endsWith('Test.java'))
+		.map((file) => path.basename(file, '.java'))
+		.sort((a, b) => size(b) - size(a) || a.localeCompare(b));
+}
+
+/**
+ * What the workers left in the queue: every suite must have run at least one test, and left none out.
+ * @param {string} queue Their folder.
+ * @param {string[]} names The suites they were given.
+ * @returns {{lines: string[], problems: string[]}} One line per suite, and what is wrong.
+ */
+function readQueue(queue, names) {
+	const lines = [];
+	const problems = [];
+	for (const name of names) {
+		const file = path.join(queue, name);
+		const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+		const [ran, failed, ignored, ms] = text.split(' ').map(Number);
+		if (!text) problems.push(`${name} did not finish`);
+		else if (ran === 0) problems.push(`${name} has no test`);
+		else if (ignored > 0) problems.push(`${name} leaves ${ignored} out`);
+		else if (failed > 0) problems.push(`${name}: ${failed} of ${ran} failed`);
+		if (text) lines.push(`${name}: ${ran} tests in ${(ms / 1000).toFixed(1)} s`);
+	}
+	return { lines, problems };
+}
+
+/** Runs every suite, as many at a time as there are cores, and returns their records. */
+async function runSuites(agent, engine, screens) {
+	const queue = path.join(OUT, 'queue');
+	fs.rmSync(queue, { recursive: true, force: true });
+	fs.mkdirSync(queue);
+	const records = [];
+	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
+	const watch = (name) => {
+		records.push(path.join(OUT, `coverage-${name}.exec`));
+		return `-javaagent:${agent}=destfile=${records.at(-1)},includes=${OURS},inclnolocationclasses=true`;
+	};
+	const names = suiteNames();
+	const sdk = sdkFolder();
+	// The quick compiler alone: a worker ends before the slower one pays for itself (48 s against 64).
+	const workers = Array.from(
+		{ length: Math.min(os.availableParallelism(), names.length) },
+		(_, i) =>
+			beside(`Worker ${i + 1}`, [
+				...[watch(`suites-${i + 1}`), '-XX:TieredStopAtLevel=1', '-Drobolectric.offline=true'],
+				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
+				...['keyboard.Suites', queue, ...names]
+			])
+	);
+	const engineRun = beside('EngineCheck', [
+		...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck'],
+		repoPaths.abs('layouts.registry')
+	]);
+	const failures = (await Promise.all([engineRun, ...workers])).filter(Boolean);
+	const { lines, problems } = readQueue(queue, names);
+	console.log(lines.join('\n'));
+	if (failures.length + problems.length > 0) throw new Error([...problems, ...failures].join('\n'));
+	return records;
+}
+
+async function main() {
 	const [option, ...rest] = process.argv.slice(2);
 	if (rest.length > 0 || !['--raise', '--classes', undefined].includes(option))
 		throw new Error('usage: run-tests.cjs [--raise | --classes]');
@@ -190,8 +278,7 @@ function main() {
 	const [agent, reporter] = libraries.files('coverage');
 	buildWatched();
 	const needed = libraries.files('test').map(asJar);
-	const record = path.join(OUT, 'coverage.exec');
-	for (const target of [TESTS, record]) fs.rmSync(target, { recursive: true, force: true });
+	fs.rmSync(TESTS, { recursive: true, force: true });
 	fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
 	describeApp();
 	const suites = fs.readdirSync(path.join(ANDROID, 'tests', 'unit'));
@@ -200,26 +287,16 @@ function main() {
 		...['-classpath', classpath(needed, api, CLASSES)],
 		...suites.map((file) => path.join('tests', 'unit', file))
 	]);
-	// Both packages of the app are counted, so both are watched.
-	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
-	const watch = `-javaagent:${agent}=destfile=${record},includes=${OURS},inclnolocationclasses=true`;
-	run('java', [
-		...[watch, '-cp', classpath(api, CLASSES, TESTS)],
-		...['keyboard.EngineCheck', repoPaths.abs('layouts.registry')]
-	]);
-	run('java', [
-		...[watch, '-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
-		...['-cp', classpath(TESTS, CLASSES, needed, api)],
-		'org.junit.runner.JUnitCore',
-		...suites
-			.filter((file) => file.endsWith('Test.java'))
-			.map((file) => `keyboard.${path.basename(file, '.java')}`)
-	]);
+	const records = await runSuites(
+		agent,
+		classpath(api, CLASSES, TESTS),
+		classpath(TESTS, CLASSES, needed, api)
+	);
 	const table = path.join(OUT, 'coverage.csv');
 	const report = spawnSync(
 		'java',
 		[
-			...['-jar', reporter, 'report', record, '--classfiles', CLASSES, '--csv', table],
+			...['-jar', reporter, 'report', ...records, '--classfiles', CLASSES, '--csv', table],
 			...['--sourcefiles', path.join(ANDROID, 'src'), '--html', REPORT]
 		],
 		{ encoding: 'utf8' }
@@ -241,5 +318,6 @@ module.exports = Object.freeze({
 	classpath,
 	describeApp,
 	measured,
+	readQueue,
 	sdkFolder
 });

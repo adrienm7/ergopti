@@ -28,7 +28,7 @@ public class StandTest {
 		OPEN = "w700dp-h780dp-night-420dpi",
 		OPEN_DAY = "w700dp-h780dp-notnight-420dpi";
 
-	private final KeyboardTest t = new KeyboardTest();
+	private final Bench t = new Bench() {};
 	private Stage stage;
 	private int width, height;
 	private float dp;

@@ -30,7 +30,7 @@ public class TouchCostTest {
 	/** « fot », each finger in the middle of what this user's hand aims at, or a little on the side of « r ». */
 	private static final float[] ON_T = { 4.45f, 1.5f, 8.5f, .5f, 4.5f, .5f };
 
-	private final KeyboardTest t = new KeyboardTest();
+	private final Bench t = new Bench() {};
 
 	@Before
 	public void french() {

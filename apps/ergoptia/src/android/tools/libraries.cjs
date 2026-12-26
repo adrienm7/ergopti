@@ -105,9 +105,9 @@ function files(use) {
 }
 
 /** Runs a tool; a library the network refused ends it with NETWORK_EXIT. */
-function runTool(main) {
+async function runTool(main) {
 	try {
-		main();
+		await main();
 	} catch (error) {
 		console.error(error instanceof NetworkError ? `Network: ${error.message}` : error);
 		process.exitCode = error instanceof NetworkError ? NETWORK_EXIT : 1;

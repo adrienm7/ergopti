@@ -33,7 +33,7 @@ public class AimsTest {
 		"on se retrouve devant la gare vers midi",
 	};
 
-	private final KeyboardTest t = new KeyboardTest();
+	private final Bench t = new Bench() {};
 
 	@Before
 	public void french() {

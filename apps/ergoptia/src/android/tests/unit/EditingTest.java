@@ -1,0 +1,164 @@
+package keyboard;
+
+import android.content.*;
+import android.graphics.*;
+import android.os.*;
+import android.text.*;
+import android.view.*;
+import android.view.inputmethod.*;
+import android.widget.*;
+import java.io.*;
+import java.util.List;
+import org.junit.*;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+/** Undo and the selection. */
+public class EditingTest extends Bench {
+
+	/** Undo goes back word by word, whatever changed the text, and redo goes forth again. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void undo() throws Exception {
+		start(1170);
+		Store.prefs(k)
+			.edit()
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.putBoolean("caps", false)
+			.commit();
+		after("un deux trois");
+		k.word();
+		k.word();
+		eq("un ");
+		k.tool(0);
+		eq("un deux trois");
+		k.tool(0);
+		eq("un deux ");
+		k.tool(0);
+		eq("un ");
+		k.act("redo");
+		k.act("redo");
+		eq("un deux trois");
+		k.act("redo");
+		eq("un ");
+		k.act("redo");
+		eq("un ");
+		k.tool(0);
+		eq("un deux trois");
+		// A change after an undo leaves nothing to redo.
+		k.value("x");
+		k.act("redo");
+		eq("un deux troisx");
+		// Only what differs is written again, and the cursor is where it was.
+		Selection.setSelection(k.f.e, 3);
+		k.move(0);
+		k.value("y");
+		eq("un ydeux troisx");
+		k.tool(0);
+		eq("un deux troisx");
+		Assert.assertEquals(3, Selection.getSelectionEnd(k.f.e));
+		// Another field, or one that tells nothing.
+		k.onStartInput(k.i, false);
+		k.tool(0);
+		eq("un deux troisx");
+		k.f.mute = true;
+		k.value("z");
+		k.tool(0);
+		eq("un zdeux troisx");
+	}
+
+	/** Around the cursor: the word, then its sentence, then everything. */
+	@Test
+	public void selection() {
+		String t = "Un essai. Deux mots ici ! Fin\nAutre ligne";
+		int[] r = { 12, 12 };
+		for (String want : new String[] { "Deux", "Deux mots ici !", t }) {
+			r = Words.grow(t, r[0], r[1]);
+			Assert.assertEquals(want, t.substring(r[0], r[1]));
+		}
+		r = Words.grow(t, t.length(), t.length());
+		Assert.assertEquals("ligne", t.substring(r[0], r[1]));
+		r = Words.grow(t, r[0], r[1]);
+		Assert.assertEquals("Autre ligne", t.substring(r[0], r[1]));
+		Assert.assertArrayEquals(new int[] { 0, 0 }, Words.grow("", 0, 0));
+	}
+
+	@Test
+	public void selectionChanges() {
+		Assert.assertEquals("L’Été À Saint-Malo", Selected.turned("l’été à saint-malo"));
+		Assert.assertEquals("L’ÉTÉ À SAINT-MALO", Selected.turned("L’Été À Saint-Malo"));
+		Assert.assertEquals("l’été à saint-malo", Selected.turned("L’ÉTÉ À SAINT-MALO"));
+		Assert.assertEquals("bonjour le monde", Selected.turned("bonJour le Monde"));
+		Assert.assertEquals("A", Selected.turned("a"));
+		Assert.assertEquals("a", Selected.turned("A"));
+		Assert.assertEquals("123", Selected.turned("123"));
+		Assert.assertEquals(" «\u00a0oui\u00a0» ", Selected.quoted(" oui "));
+		Assert.assertEquals("oui", Selected.quoted("«\u202foui\u202f»"));
+		Assert.assertEquals("Ca, l'OEuvre d'Aout", Selected.bare("Ça, l'Œuvre d'Août"));
+		Assert.assertEquals("a b\nc", Selected.tidy("  a   b  \n  c "));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void selectionChanged() throws Exception {
+		start(1170);
+		ready();
+		k.f.commitText("un  été doux", 1);
+		select(0, 12);
+		Assert.assertEquals(":Hotstring;:Abc;:« »;:Espaces;:é → e;", bar());
+		lay();
+		shot(fr, "selection");
+		Assert.assertTrue("The spaces have room", ((java.util.List<?>) g("tipBoxes")).size() >= 4);
+		tip("Espaces").run();
+		eq("un été doux");
+		select(0, 11);
+		tip("é → e").run();
+		eq("un ete doux");
+		Assert.assertEquals(0, android.text.Selection.getSelectionStart(k.f.e));
+		Assert.assertEquals(11, android.text.Selection.getSelectionEnd(k.f.e));
+		select(3, 6);
+		tip("Abc").run();
+		eq("un Ete doux");
+		select(3, 6);
+		tip("« »").run();
+		eq("un «\u00a0Ete\u00a0» doux");
+		select(5, 5);
+		Assert.assertFalse(bar(), bar().contains("Hotstring;"));
+		Store.prefs(k).edit().putBoolean(Selected.ON, false).commit();
+		select(3, 6);
+		Assert.assertFalse(bar(), bar().contains(":Hotstring;"));
+	}
+
+	/** A text selected, ★, an abbreviation, ★: from then on the abbreviation writes the text. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void hotstringOfTheSelection() throws Exception {
+		start(1170);
+		ready();
+		k.f.commitText("12 rue des Lilas\n44000 Nantes", 1);
+		select(0, 29);
+		k.value("★");
+		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
+		write("adr");
+		Assert.assertEquals(":Annuler;:adr★ → 12 rue des Lilas…;", bar());
+		eq("12 rue des Lilas\n44000 Nantes");
+		lay();
+		shot(fr, "selection_hotstring");
+		Assert.assertEquals("The way out has room", 2, ((java.util.List<?>) g("tipBoxes")).size());
+		k.value("★");
+		org.robolectric.shadows.ShadowLooper.idleMainLooper();
+		select(29, 29);
+		k.f.e.clear();
+		write("adr★");
+		eq("12 rue des Lilas\n44000 Nantes");
+		// Given up: the keys write in the application again.
+		select(0, 5);
+		k.value("★");
+		tip("Annuler").run();
+		select(29, 29);
+		write(" ok");
+		eq("12 rue des Lilas\n44000 Nantes ok");
+	}
+}
