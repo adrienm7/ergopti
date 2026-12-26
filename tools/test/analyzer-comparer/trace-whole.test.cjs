@@ -30,7 +30,7 @@ function outline(node, depth = 0) {
 }
 
 const LEGEND =
-	"Each character over the keys that type it, each key's finger written under it. A thick border marks a key of a penalised pair or triple, named in the list below.";
+	"Each character over the keys that type it, each key's finger written under it. A thick border marks a key of a penalized pair or triple, named in the list below.";
 
 /** The whole of a traced « ed », by the finger of its D and its list of groups. */
 const tracedPair = (index, name, d, list) => [
@@ -69,7 +69,7 @@ const tracedPair = (index, name, d, list) => [
 		`              td | ${finger}`,
 		'              td'
 	]),
-	`    h4 | Penalised pairs and triples: ${list.length > 0 ? 1 : 0}`,
+	`    h4 | Penalized pairs and triples: ${list.length > 0 ? 1 : 0}`,
 	...list
 ];
 

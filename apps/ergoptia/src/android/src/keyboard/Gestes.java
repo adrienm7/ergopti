@@ -1,0 +1,131 @@
+package keyboard;
+
+import android.content.SharedPreferences;
+import java.util.Arrays;
+
+/** The gestures of several fingers on the keys, and what each one does: a key of Bottom, or an action without a key. */
+final class Gestes {
+
+	static final String NONE = "none",
+		TAP = "tap",
+		LEFT = "left",
+		RIGHT = "right",
+		UP = "up",
+		DOWN = "down";
+	static final String[] MOVES = { TAP, LEFT, RIGHT, UP, DOWN },
+		MOVE_NAMES = { "Appui", "Glisser à gauche", "Glisser à droite", "Glisser vers le haut", "Glisser vers le bas" };
+	static final String[] IDS = {
+		NONE,
+		"undo",
+		"redo",
+		"copy",
+		"cut",
+		"paste",
+		"all",
+		"back",
+		"delete",
+		"word",
+		"deleteword",
+		"enter",
+		"tab",
+		"left",
+		"right",
+		"wordleft",
+		"wordright",
+		"start",
+		"end",
+		"lock",
+		"emoji",
+		"clips",
+		"voice",
+		"speak",
+		"layouts",
+		"lastlayout",
+		"globe",
+		"hands",
+		"settings",
+		"hide",
+		"newline",
+		"backtab",
+		"selectleft",
+		"selectright",
+		"selectup",
+		"selectdown",
+		Bottom.TEXT,
+	};
+	static final String[] NAMES = {
+		"Rien",
+		"Annuler",
+		"Rétablir",
+		"Copier",
+		"Couper",
+		"Coller",
+		"Tout sélectionner",
+		"Effacer",
+		"Supprimer après le curseur",
+		"Effacer un mot",
+		"Supprimer le mot suivant",
+		"Entrée",
+		"Tabulation",
+		"Curseur à gauche",
+		"Curseur à droite",
+		"Mot précédent",
+		"Mot suivant",
+		"Début de ligne",
+		"Fin de ligne",
+		"Bloquer les majuscules",
+		"Emojis",
+		"Presse-papiers",
+		"Dictée",
+		"Lire à voix haute",
+		"Choisir la disposition",
+		"Disposition précédente",
+		"Changer de clavier",
+		"Deux mains ou fusionné",
+		"Réglages du clavier",
+		"Fermer le clavier",
+		"Aller à la ligne",
+		"Champ précédent",
+		"Sélectionner à gauche",
+		"Sélectionner à droite",
+		"Sélectionner vers le haut",
+		"Sélectionner vers le bas",
+		"Écrire un texte…",
+	};
+	static final int FEWEST = 2,
+		MOST = 3;
+
+	private Gestes() {}
+
+	static String key(int fingers, String move) {
+		return "gesture_" + fingers + "_" + move;
+	}
+
+	/** The action of a gesture: an identity of IDS, or « text= » and the text. */
+	static String action(SharedPreferences p, int fingers, String move) {
+		return p.getString(
+			key(fingers, move),
+			fingers > FEWEST || move.equals(TAP)
+				? NONE
+				: move.equals(LEFT)
+					? "word"
+					: move.equals(RIGHT)
+						? "undo"
+						: move.equals(UP)
+							? "clips"
+							: "hide"
+		);
+	}
+
+	static String name(String action) {
+		return action.startsWith(Bottom.TEXT + "=")
+			? "« " + action.substring(Bottom.TEXT.length() + 1) + " »"
+			: NAMES[Math.max(0, Arrays.asList(IDS).indexOf(action))];
+	}
+
+	/** Whether the keys must watch for several fingers at once. */
+	static boolean any(SharedPreferences p) {
+		for (int n = FEWEST; n <= MOST; n++) for (String m : MOVES) if (!action(p, n, m).equals(NONE)) return true;
+		return false;
+	}
+}

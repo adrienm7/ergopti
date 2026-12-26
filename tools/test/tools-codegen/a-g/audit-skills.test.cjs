@@ -13,7 +13,6 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const os = require('node:os');
@@ -178,7 +177,7 @@ test('a rooted path never resolves beside the file or under a driver', (t) => {
 test('a relative source path resolves beside the file or under a driver root', (t) => {
 	const shared = repoPaths.rel('ergoptia.shared');
 	const roots = ['windows', 'macos', 'linux'].map((os) =>
-		repoPaths.rel(`${productName('app', 'slug')}.${os}`)
+		repoPaths.rel(`${repoPaths.APP_ID}.${os}`)
 	);
 	const places = [
 		`${SKILLS}/good/beside`,

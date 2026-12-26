@@ -27,7 +27,7 @@ _HWL_WithFolder(Files, Body) {
 	global _HCW_COLOR_PRESETS, _I18nLocale, HotstringGroupConfig, _HotstringsOverrides
 	Saved := [ScriptInformation, _ExtensionsDir, _HCW_CATEGORY_LIST, _HCW_GROUP_LIST, _HCW_CATEGORY_LABELS, _HCW_COLOR_PRESETS,
 		_I18nLocale, HotstringGroupConfig, _HotstringsOverrides]
-	Folder := A_Temp . "\hotstring_window_" . A_ScriptHwnd . "_" . A_TickCount
+	Folder := TestLongTemp() . "\hotstring_window_" . A_ScriptHwnd . "_" . A_TickCount
 	DirCreate(Folder)
 	try {
 		for Name, Text in Files {

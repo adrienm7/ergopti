@@ -9,7 +9,7 @@ les règles partagées de direction, de pas et de sensibilité, ainsi que le lec
 
 ## Rôle
 
-<!-- translates: 2873998ec814 -->
+<!-- translates: 147ebb6f9733 -->
 
 Chaque pilote lit le pavé tactile à sa façon :
 

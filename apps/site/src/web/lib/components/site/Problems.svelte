@@ -26,6 +26,8 @@
 	@layer components {
 		.fold h3 {
 			font-size: 1.1875rem;
+			/* A question that takes two lines is a title, not running text to justify. */
+			text-align: start;
 		}
 
 		.fold p {

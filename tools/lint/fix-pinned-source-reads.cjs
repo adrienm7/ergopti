@@ -383,7 +383,7 @@ function convertFile(driver, file, apply) {
 function testFiles(root, folder, all) {
 	const tests = path.join(folder, 'tests');
 	if (all) {
-		const found = collectLuaTests(tests, []);
+		const found = collectLuaTests(tests);
 		if (found.length === 0) throw new Error(`no test_*.lua under ${tests}; the path is stale.`);
 		return found;
 	}

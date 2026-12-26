@@ -126,6 +126,7 @@ graph TD
         MACOS_field_check_ports["FieldCheckPorts.lua"]
         MACOS_field_probe_ports["FieldProbePorts.lua"]
         MACOS_field_run_ports["FieldRunPorts.lua"]
+        MACOS_file_head["FileHead.lua"]
         MACOS_file_panel["FilePanel.lua"]
         MACOS_file_system["FileSystem.lua"]
         MACOS_first_paint["FirstPaint.lua"]

@@ -65,8 +65,11 @@ KL_DataSqlRepairTail(Path, Receipt, FlushFn := 0) {
 }
 
 ; Boot admission of a ledger that already exists: it must be writable, and it
-; must end at the boundary the loaded state acknowledged.
+; must end at the boundary the loaded state acknowledged. A ledger a newer app
+; wrote is not extended with rows of an older version.
 KL_AdmitExistingDataSql() {
+	if KL_LedgerIsNewer(Keystats.data_sql_path)
+		return false
 	try {
 		Discarded := KL_DataSqlRepairTail(Keystats.data_sql_path, Keystats.data_sql_receipt)
 		if Discarded

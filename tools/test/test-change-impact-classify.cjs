@@ -176,7 +176,7 @@ function siteChain() {
 	siteSays('package.json', true, 'shared infrastructure');
 	siteSays('uv.lock', true, 'shared infrastructure', scripts);
 	siteSays('manifest/paths.json', true, 'shared infrastructure');
-	siteSays(TOOLS + 'lint/a-baseline.json', false, 'a ratchet Common checks');
+	siteSays(TOOLS + 'lint/baselines/a-baseline.json', false, 'a ratchet Common checks');
 	siteIfRead(rel('docs') + '/a.json', 'docs');
 	siteIfRead('README.md', 'docs');
 	siteSays(rel('site') + '/a.js', true, 'site source');

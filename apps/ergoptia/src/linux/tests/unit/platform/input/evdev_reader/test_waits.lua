@@ -283,6 +283,8 @@ helpers.describe("evdev_reader wait companion failures", function()
 			end
 			wait_with_two()
 			reader.wait_any_readable(0)
+			-- Code LuaJIT compiled meanwhile holds the objects it met.
+			if type(jit) == "table" then jit.flush() end
 			collectgarbage(); collectgarbage()
 			helpers.assert_nil(next(alive), "a finished companion can be collected")
 		end)

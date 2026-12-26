@@ -8,7 +8,7 @@ Des touches tap-hold pour le navigateur : sur une même touche, un appui bref et
 
 ## Rôle
 
-<!-- translates: 38774633298c -->
+<!-- translates: ee2c5dea56b3 -->
 
 Le site permet d’essayer en direct les touches tap-hold d’Ergoptia. Ce paquet est le portage pour
 navigateur du moteur Linux (`packages/features/tap-hold/src/linux/engine/engine.lua`), qui suit les
@@ -26,7 +26,7 @@ encore depuis ses dossiers `tap_hold/`, des copies générées de ce paquet : le
 
 ## API publique
 
-<!-- translates: 39af36d4e235 -->
+<!-- translates: c3eb8d7c92af -->
 
 Le point d’entrée public est `src/web/index.js`.
 
@@ -77,7 +77,7 @@ besoin de `keyText`, `planText` et `oneShotResult`.
 
 ## Données
 
-<!-- translates: 283979ac1499 -->
+<!-- translates: 8a201a44dd84 -->
 
 Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par
 `node tools/build/gen-tap-hold-web-data.cjs` à partir de :
@@ -96,7 +96,7 @@ Ce fichier ne se modifie jamais à la main.
 
 ## Tests
 
-<!-- translates: b5cd4b340d95 -->
+<!-- translates: 79ab8da5a8a1 -->
 
 ```sh
 npm test --workspace @ergopti/tap-hold

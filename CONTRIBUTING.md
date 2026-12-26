@@ -18,7 +18,7 @@
 
 ## 👋 Your first contribution
 
-1. Pick an issue labelled
+1. Pick an issue labeled
    [good first issue](https://github.com/adrienm7/ergopti/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
    its text says where to start and how to know it works. Its `module:` label
    names the part of the repository; [docs/WHERE.md](docs/WHERE.md) says what
@@ -49,7 +49,7 @@ This repo contains:
   - `apps/ergoptia/src/linux/` — Lua hotstrings daemon (entrypoint
     `ergopti_hotstrings.lua`)
 - The **cross-driver shared layer** under `apps/ergoptia/src/_shared/`: the
-  hotstring TOML catalogues, locales, the domain spec, and the feature
+  hotstring TOML catalogs, locales, the domain spec, and the feature
   manifest that the code generators read.
 
 The drivers are built from a single source of truth: data lives once in
@@ -123,9 +123,9 @@ single source of truth, read directly by both the AutoHotkey and Hammerspoon
 drivers so a tweak applies to both with no risk of drift:
 
 - `_index.toml` — category order and dynamic-hotstring metadata
-- `defaults.toml` — the shared default delays / colours
+- `defaults.toml` — the shared default delays / colors
 - `autocorrection.toml`, `magickey.toml`, `rolls.toml`, `sfbsreduction.toml`,
-  `distancesreduction.toml` — the catalogues themselves
+  `distancesreduction.toml` — the catalogs themselves
 - `generated_hotstrings.tsv` — a **gitignored**, self-healing runtime cache the
   drivers regenerate from the TOML; never edit or commit it
 
@@ -173,7 +173,7 @@ npm run watch:ahk
 
 > **Note:** the sync is **not** run by the pre-commit hook — the public file is
 > committed as-is unless you run `npm run sync:ahk` (or the watcher) first.
-> Hotstrings are no longer generated from the AHK; the TOML catalogues under
+> Hotstrings are no longer generated from the AHK; the TOML catalogs under
 > `packages/features/hotstrings/catalog/` are the source of truth.
 
 ---
@@ -185,7 +185,7 @@ Managed by [Husky](https://typicode.github.io/husky/)
 
 | Step | Action                                                                                                  | Why                                                                    |
 | ---- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1    | Format staged hotstring TOML via `tools/format_toml.py` and re-stage                                    | Keeps the catalogue order canonical and diffs minimal                  |
+| 1    | Format staged hotstring TOML via `tools/format_toml.py` and re-stage                                    | Keeps the catalog order canonical and diffs minimal                    |
 | 2    | Fix AHK encoding (UTF-8 BOM + LF) on staged `.ahk` via `tools/deploy/fix-ahk-encoding.cjs` and re-stage | AHK v2 silently aborts mid-file on encoding drift → silent CI failures |
 | 3    | `node tools/lint/lint-conventions.js --fail-on-violations`                                              | Blocks the commit on any banner / spacing / section-header violation   |
 

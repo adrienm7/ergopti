@@ -1,5 +1,5 @@
 {
-	"_description": "Licence register of every text of the corpus (the original folder of each language, and the code folder beside this file) and every frequency list (the frequency folder of each language), keyed by its path below the corpus folder: what it is, where it comes from, its licence, the attribution it requires, and whether Ergopti ships its n-gram tables (status ship), waits for the maintainer (hold) or must not ship them (refused), with the evidence. The layout analysis codegen (tools/codegen/codegen-layout-analysis-data-js.cjs) reads the licence and attribution of a built-in corpus from here, refuses to build one whose status is not ship, and refuses a text with no entry here. Audit of 2026-11-14, decided by the agent, to review by the maintainer.",
+	"_description": "License register of every text of the corpus (the original folder of each language, and the code folder beside this file) and every frequency list (the frequency folder of each language), keyed by its path below the corpus folder: what it is, where it comes from, its license, the attribution it requires, and whether Ergopti ships its n-gram tables (status ship), waits for the maintainer (hold) or must not ship them (refused), with the evidence. The layout analysis codegen (tools/codegen/codegen-layout-analysis-data-js.cjs) reads the license and attribution of a built-in corpus from here, refuses to build one whose status is not ship, and refuses a text with no entry here. Audit of 2026-11-14, decided by the agent, to review by the maintainer.",
 	"schema_version": 1,
 	"audited": "2026-11-14",
 	"files": {
@@ -11,7 +11,7 @@
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Licence read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The 8 shards (6.2 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "License read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The 8 shards (6.2 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/english/frequency/google_books/en_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the English words of Google Books, 1950-2019",
@@ -21,7 +21,7 @@
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Licence read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The 24 shards (6.4 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "License read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The 24 shards (6.4 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/spanish/frequency/google_books/es_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the Spanish words of Google Books, 1950-2019",
@@ -31,7 +31,7 @@
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Licence read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The three shards (1.9 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "License read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The three shards (1.9 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/french/frequency/google_books/fr_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the French words of Google Books, 1950-2019",
@@ -41,7 +41,7 @@
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Licence read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« livre_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The six shards (3.2 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "License read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« livre_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The six shards (3.2 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/italian/frequency/google_books/it_1grams_2020.json": {
 			"title": "Character, bigram and trigram counts and word table of the Italian words of Google Books, 1950-2019",
@@ -51,7 +51,7 @@
 			"attribution": "Google Books Ngram Viewer dataset, version 20200217 (Google, CC BY 3.0); J.-B. Michel et al., « Quantitative Analysis of Culture Using Millions of Digitized Books », Science 331 (2011)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Licence read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The two shards (2.3 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "License read on the dataset page (fetched 2026-11-17): « This compilation is licensed under a Creative Commons Attribution 3.0 Unported License », which allows sharing adapted material with attribution. Each 1-gram line gives a token and its match count per year; a token counts the sum of its matches from 1950 to 2019 (modern spelling, less OCR of old print), if that sum is at least min_count (100). Kept tokens are letters with inner or final apostrophes and hyphens: the part-of-speech tagged copies (« word_NOUN ») and tokens with digits or other signs are left out. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries, with capitals as printed but no punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words by the engine’s word rule. The two shards (2.3 GB) are streamed, never stored, each checked against its SHA-256 pin. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/german/frequency/leipzig/de_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of German news, 2024",
@@ -61,7 +61,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are from German news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are from German news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/german/frequency/leipzig/de_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of German Wikipedia, 2021",
@@ -71,7 +71,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 German Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are 2021 German Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/english/frequency/leipzig/en_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of English news, 2024",
@@ -81,7 +81,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are from English news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are from English news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/english/frequency/leipzig/en_wikipedia_2016_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of English Wikipedia, 2016",
@@ -91,7 +91,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-15: Ergopti is non-commercial), like the French Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2016 English Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship (no sentence): each line's « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-15: Ergopti is non-commercial), like the French Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are 2016 English Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship (no sentence): each line's « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/spanish/frequency/leipzig/es_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Spanish news, 2024",
@@ -101,7 +101,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are from Spanish news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are from Spanish news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/spanish/frequency/leipzig/es_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Spanish Wikipedia, 2021",
@@ -111,7 +111,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 Spanish Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are 2021 Spanish Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/french/frequency/leipzig/fr_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of French news, 2024",
@@ -121,7 +121,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-15: Ergopti is non-commercial), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are from French news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipédia one; only their counts and their 1,000 most frequent words ship, never a sentence: each line's « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-15: Ergopti is non-commercial), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are from French news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipédia one; only their counts and their 1,000 most frequent words ship, never a sentence: each line's « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/french/frequency/leipzig/fr_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of French Wikipedia, 2021",
@@ -131,7 +131,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipédia contributors (CC BY-SA)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "The same Leipzig release family as catalog/languages/french/original/leipzig_fra_wikipedia_2021_10K-sentences.txt, shipped under CC BY 4.0 by the maintainer's choice (2026-11-14); its licence page cannot be read by automated clients (Anubis challenge) and the archive carries no licence file. The sentences are Wikipédia text (CC BY-SA 3.0 in 2021): its contributors are credited. Only the counts and the 1,000 most frequent words ship (no sentence): each line's « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "The same Leipzig release family as catalog/languages/french/original/leipzig_fra_wikipedia_2021_10K-sentences.txt, shipped under CC BY 4.0 by the maintainer's choice (2026-11-14); its license page cannot be read by automated clients (Anubis challenge) and the archive carries no license file. The sentences are Wikipédia text (CC BY-SA 3.0 in 2021): its contributors are credited. Only the counts and the 1,000 most frequent words ship (no sentence): each line's « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/italian/frequency/leipzig/it_news_2024_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Italian news, 2024",
@@ -141,7 +141,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are from Italian news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are from Italian news sites crawled in 2024, a journalistic register next to the encyclopaedic Wikipedia one. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/italian/frequency/leipzig/it_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Italian Wikipedia, 2021",
@@ -151,7 +151,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 Italian Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are 2021 Italian Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/portuguese/frequency/leipzig/pt_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Portuguese Wikipedia, 2021",
@@ -161,7 +161,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
 			"status": "ship",
 			"prune_ratio": 2e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 Portuguese Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below). Its prune_ratio is 2e-8, not the other tables’ 5e-8: at 5e-8 pruning moved dvorak hand_run by 0.073, over the importer’s tolerance."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are 2021 Portuguese Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below). Its prune_ratio is 2e-8, not the other tables’ 5e-8: at 5e-8 pruning moved dvorak hand_run by 0.073, over the importer’s tolerance."
 		},
 		"catalog/languages/dutch/frequency/leipzig/nl_wikipedia_2021_1M.json": {
 			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Dutch Wikipedia, 2021",
@@ -171,7 +171,7 @@
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
 			"status": "ship",
 			"prune_ratio": 2e-8,
-			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 Dutch Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below). Its prune_ratio is 2e-8, not the other tables’ 5e-8: at 5e-8 pruning moved bepo hand_run by 0.059, over the importer’s tolerance."
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig license page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no license file. The sentences are 2021 Dutch Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below). Its prune_ratio is 2e-8, not the other tables’ 5e-8: at 5e-8 pruning moved bepo hand_run by 0.059, over the importer’s tolerance."
 		},
 		"catalog/languages/french/frequency/lexique/fr_lexique_4_10.json": {
 			"title": "Character, bigram and trigram counts and word table of the French word forms of Lexique 4.10",
@@ -181,17 +181,17 @@
 			"attribution": "Lexique 4 by B. New, C. Pallier, G. Schalchli, J. Bourgin and M. Gimenes (Behavior Research Methods, 2026), www.lexique.org (CC BY-SA 4.0)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Licence read on www.lexique.org (« Lexique est distribuée sous une licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 ») and in the archive's README-Lexique.txt (« CC BY SA40.0 »), fetched 2026-11-15. Frequencies come from a 316-million-word subtitle corpus: spoken French. Each distinct form (1_Mot) counts once, weighted by the sum of its rows' frequencies per million (10_FreqMot, one row per lemma and part of speech) times 1,000, rounded; forms of weight 0 and the 290 multi-word rows (« citizen band ») are left out. The form total 11_FreqOrtho is not used: one form (« ben ») carries two different values of it. A word list: its n-grams are those inside words and at word boundaries, with no capitals, punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words of that list by the engine’s word rule (« aujourd’hui » counts as « aujourd » and « hui »). N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "License read on www.lexique.org (« Lexique est distribuée sous une licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 ») and in the archive's README-Lexique.txt (« CC BY SA40.0 »), fetched 2026-11-15. Frequencies come from a 316-million-word subtitle corpus: spoken French. Each distinct form (1_Mot) counts once, weighted by the sum of its rows' frequencies per million (10_FreqMot, one row per lemma and part of speech) times 1,000, rounded; forms of weight 0 and the 290 multi-word rows (« citizen band ») are left out. The form total 11_FreqOrtho is not used: one form (« ben ») carries two different values of it. A word list: its n-grams are those inside words and at word boundaries, with no capitals, punctuation or letter pairs across words. Its word table keeps the 1,000 most frequent words of that list by the engine’s word rule (« aujourd’hui » counts as « aujourd » and « hui »). N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/english/frequency/norvig/en_count_1w.json": {
 			"title": "Character, bigram and trigram counts and word table of the 333,333 most frequent English words of the Web (Norvig)",
 			"source": "Peter Norvig's count_1w.txt (norvig.com/ngrams), counted by tools/build/import-count-tables.cjs",
 			"url": "https://norvig.com/ngrams/count_1w.txt",
-			"licence": "No licence stated (shipped by the maintainer's decision, 2026-11-21)",
+			"licence": "No license stated (shipped by the maintainer's decision, 2026-11-21)",
 			"attribution": "Peter Norvig, « Natural Language Corpus Data », Beautiful Data (O'Reilly, 2009), norvig.com/ngrams; counts derived from the Google Web Trillion Word Corpus (T. Brants and A. Franz, Web 1T 5-gram Version 1, LDC2006T13)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "Imported by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »). norvig.com/ngrams gives its code under the MIT licence and states no licence for its data files, which it says are « derived from the Google Web Trillion Word Corpus » (distributed by the Linguistic Data Consortium under its own licence); the maintainer ships the counts with this credit. Each « word<TAB>count » line weighs its word by its count; the words are lower-case English letters, so the table has no capitals, punctuation or letter pairs across words. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries. Its word table keeps the 1,000 most frequent words by the engine's word rule. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "Imported by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »). norvig.com/ngrams gives its code under the MIT license and states no license for its data files, which it says are « derived from the Google Web Trillion Word Corpus » (distributed by the Linguistic Data Consortium under its own license); the maintainer ships the counts with this credit. Each « word<TAB>count » line weighs its word by its count; the words are lower-case English letters, so the table has no capitals, punctuation or letter pairs across words. A word list counted by the word-list rule: its n-grams are those inside words and at word boundaries. Its word table keeps the 1,000 most frequent words by the engine's word rule. N-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/german/frequency/opensubtitles_2018/de_50k.txt": {
 			"title": "German word frequencies from subtitles (50,000 words)",
@@ -246,7 +246,7 @@
 			"attribution": "Panckhurst R., Détrie C., Lopez C., Moïse C., Roche M., Verine B. (2016). 88milSMS. A corpus of authentic text messages in French. In Chanier T. (ed) Banque de corpus CoMeRe. Ortolang : Nancy. [cmr-88milsms-tei-v1; https://hdl.handle.net/11403/comere/cmr-88milsms/cmr-88milsms-tei-v1] (CC BY 4.0)",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "The French chat corpus the maintainer asked for (2026-11-24: check CoMeRe's per-corpus licences and import one under a free licence whose user names are already pseudonymised, never a corpus holding personal data). Read on Ortolang on 2026-11-24 (comere v3.3, each cmr-*.html page): 88milSMS, Intermittent, Polititweets and SMS La Réunion are CC BY 4.0; Simuligne, FAVI, Archi21, Copéas, Infral and Tridem06 CC0 1.0; Wikiconflits CC BY-SA 3.0; Getalp_org and SMS Alpes CC BY-NC-SA 4.0 (not free for any use). The tweet corpora keep their public account names and Wikiconflits its Wikipedia user names; the CC0 learning corpora remove the participants' names from their headers but not from the messages (FAVI's text still names Soodeh, Hyeon or Eftychia dozens of times each, Simuligne, Tridem06 and Infral likewise, so their word tables would carry them), and Copéas is English. 88milSMS's text messages were anonymised at collection by the researchers and a legal adviser (CIL): 13,202 spans replaced by a placeholder per category (forename, nickname, surname, phone number, address, e-mail, URL, code), and no person's name is left among its 1,000 most frequent words; its licence note says « Les données correspondant aux participants ont été anonymisées lors de la phase de collecte du corpus ». Each <post> (one message) is one line, counted as text (bigrams and trigrams cross words), the anonymised names left out whole, the emoticons' typed characters kept. Text messages typed on 2011 phones: accents are often left out (« ca va », « rentree »), so the accented letters weigh less than in typed French on a computer. The participants' questionnaire files of the archive are not read. Only the counts and the 1,000 most frequent words ship, never a message; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "The French chat corpus the maintainer asked for (2026-11-24: check CoMeRe's per-corpus licenses and import one under a free license whose user names are already pseudonymized, never a corpus holding personal data). Read on Ortolang on 2026-11-24 (comere v3.3, each cmr-*.html page): 88milSMS, Intermittent, Polititweets and SMS La Réunion are CC BY 4.0; Simuligne, FAVI, Archi21, Copéas, Infral and Tridem06 CC0 1.0; Wikiconflits CC BY-SA 3.0; Getalp_org and SMS Alpes CC BY-NC-SA 4.0 (not free for any use). The tweet corpora keep their public account names and Wikiconflits its Wikipedia user names; the CC0 learning corpora remove the participants' names from their headers but not from the messages (FAVI's text still names Soodeh, Hyeon or Eftychia dozens of times each, Simuligne, Tridem06 and Infral likewise, so their word tables would carry them), and Copéas is English. 88milSMS's text messages were anonymized at collection by the researchers and a legal adviser (CIL): 13,202 spans replaced by a placeholder per category (forename, nickname, surname, phone number, address, e-mail, URL, code), and no person's name is left among its 1,000 most frequent words; its license note says « Les données correspondant aux participants ont été anonymisées lors de la phase de collecte du corpus ». Each <post> (one message) is one line, counted as text (bigrams and trigrams cross words), the anonymized names left out whole, the emoticons' typed characters kept. Text messages typed on 2011 phones: accents are often left out (« ca va », « rentree »), so the accented letters weigh less than in typed French on a computer. The participants' questionnaire files of the archive are not read. Only the counts and the 1,000 most frequent words ship, never a message; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/english/frequency/taskmaster/en_tm1_self_dialogs.json": {
 			"title": "Character, bigram and trigram counts and word table of the 7,708 written dialogs of Taskmaster-1",
@@ -256,7 +256,7 @@
 			"attribution": "Taskmaster-1 by B. Byrne, K. Krishnamoorthi, C. Sankar, A. Neelakantan, A. Dubey, K.-Y. Kim and A. Cedilnik (Google LLC, CC BY 4.0); B. Byrne et al., « Taskmaster-1: Toward a Realistic and Diverse Dialog Dataset », EMNLP-IJCNLP 2019",
 			"status": "ship",
 			"prune_ratio": 5e-8,
-			"note": "The chat corpus the maintainer asked for (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): conversations typed under a free licence, with no personal data. The dataset's README (TM-1-2019/README.md, read 2026-11-21) says it is « made available under the Creative Commons Attribution 4.0 License ». Each self-dialog was typed by one crowdsourced worker playing both a customer and an assistant (ordering pizza or coffee, booking a ride, a table, movie tickets or a car repair), so the text is typed chat, typos included; the dialogs carry a meaningless id and no worker id, and names, places and orders are role-play. A scan on 2026-11-21 found 33 of the 169,469 utterances holding an e-mail address and 907 a phone number, a third of them visibly made up (« 555 »); they are counted like any text, and since only character counts and the 1,000 most frequent words ship, none can be read back from the table. Every utterance of self-dialogs.json is one line, counted as text (bigrams and trigrams cross words); the annotations are not read, and the spoken WOz dialogs are left out. The French chat corpus is 88milSMS (catalog/languages/french/frequency/comere/fr_88milsms.json, 2026-11-24). Only the counts and the 1,000 most frequent words ship, never an utterance; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
+			"note": "The chat corpus the maintainer asked for (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): conversations typed under a free license, with no personal data. The dataset's README (TM-1-2019/README.md, read 2026-11-21) says it is « made available under the Creative Commons Attribution 4.0 License ». Each self-dialog was typed by one crowdsourced worker playing both a customer and an assistant (ordering pizza or coffee, booking a ride, a table, movie tickets or a car repair), so the text is typed chat, typos included; the dialogs carry a meaningless id and no worker id, and names, places and orders are role-play. A scan on 2026-11-21 found 33 of the 169,469 utterances holding an e-mail address and 907 a phone number, a third of them visibly made up (« 555 »); they are counted like any text, and since only character counts and the 1,000 most frequent words ship, none can be read back from the table. Every utterance of self-dialogs.json is one line, counted as text (bigrams and trigrams cross words); the annotations are not read, and the spoken WOz dialogs are left out. The French chat corpus is 88milSMS (catalog/languages/french/frequency/comere/fr_88milsms.json, 2026-11-24). Only the counts and the 1,000 most frequent words ship, never an utterance; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
 		"catalog/languages/german/frequency/tatoeba/de_sentences_2026_11_21.json": {
 			"title": "Character, bigram and trigram counts and word table of every German sentence of Tatoeba, export of 2026-11-21",
@@ -313,7 +313,7 @@
 			"source": "lodash/lodash, tag 4.17.21, lodash.js",
 			"url": "https://github.com/lodash/lodash/blob/4.17.21/lodash.js",
 			"licence": "MIT",
-			"attribution": "Copyright OpenJS Foundation and other contributors (lodash, MIT); its licence text heads the file",
+			"attribution": "Copyright OpenJS Foundation and other contributors (lodash, MIT); its license text heads the file",
 			"status": "ship",
 			"note": "LICENSE of the tag (fetched 2026-11-14) is MIT; the file keeps it at its top."
 		},
@@ -322,7 +322,7 @@
 			"source": "Textualize/rich, tag v13.7.1, four modules of rich/ concatenated",
 			"url": "https://github.com/Textualize/rich/tree/v13.7.1/rich",
 			"licence": "MIT",
-			"attribution": "Copyright (c) 2020 Will McGugan (rich, MIT); its licence text heads the file",
+			"attribution": "Copyright (c) 2020 Will McGugan (rich, MIT); its license text heads the file",
 			"status": "ship",
 			"note": "LICENSE of the tag (fetched 2026-11-14) is MIT; the file keeps it at its top."
 		},
@@ -331,7 +331,7 @@
 			"source": "BurntSushi/ripgrep, tag 14.1.0: crates/core/main.rs, crates/searcher/src/searcher/mod.rs, crates/core/flags/defs.rs",
 			"url": "https://github.com/BurntSushi/ripgrep/tree/14.1.0",
 			"licence": "MIT (ripgrep is dual MIT or Unlicense)",
-			"attribution": "Copyright (c) 2015 Andrew Gallant (ripgrep, MIT); its licence text heads the file",
+			"attribution": "Copyright (c) 2015 Andrew Gallant (ripgrep, MIT); its license text heads the file",
 			"status": "ship",
 			"note": "LICENSE-MIT of the tag (fetched 2026-11-14); the file keeps it at its top."
 		},
@@ -342,7 +342,7 @@
 			"licence": "Public domain",
 			"attribution": "Theodor Fontane",
 			"status": "ship",
-			"note": "Theodor Fontane died in 1898. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Theodor Fontane died in 1898. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/german/original/kafka_die_verwandlung.txt": {
 			"title": "Die Verwandlung (Franz Kafka, 1915)",
@@ -351,7 +351,7 @@
 			"licence": "Public domain",
 			"attribution": "Franz Kafka",
 			"status": "ship",
-			"note": "Franz Kafka died in 1924. The ebook reproduces the 1915 Kurt Wolff edition, title page included. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Franz Kafka died in 1924. The ebook reproduces the 1915 Kurt Wolff edition, title page included. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/english/original/austen_pride_and_prejudice.txt": {
 			"title": "Pride and Prejudice (Jane Austen, 1813)",
@@ -360,7 +360,7 @@
 			"licence": "Public domain",
 			"attribution": "Jane Austen",
 			"status": "ship",
-			"note": "Jane Austen died in 1817. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Jane Austen died in 1817. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/english/original/carroll_alice_in_wonderland.txt": {
 			"title": "Alice's Adventures in Wonderland (Lewis Carroll, 1865)",
@@ -369,7 +369,7 @@
 			"licence": "Public domain",
 			"attribution": "Lewis Carroll",
 			"status": "ship",
-			"note": "Lewis Carroll (Charles Lutwidge Dodgson) died in 1898 and the book was published in 1865: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). The ebook's « [Illustration] » marks hold no picture or caption. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Lewis Carroll (Charles Lutwidge Dodgson) died in 1898 and the book was published in 1865: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). The ebook's « [Illustration] » marks hold no picture or caption. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/english/original/don_quixote_ormsby.txt": {
 			"title": "Don Quixote (Cervantes, translated by John Ormsby, 1885)",
@@ -387,7 +387,7 @@
 			"licence": "Public domain",
 			"attribution": "Arthur Conan Doyle",
 			"status": "ship",
-			"note": "Arthur Conan Doyle died in 1930 and the twelve stories were published in 1891–1892: in the public domain in the United States (published before 1931) and in the European Union and France since 1 January 2001 (author dead more than 70 years). Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Arthur Conan Doyle died in 1930 and the twelve stories were published in 1891–1892: in the public domain in the United States (published before 1931) and in the European Union and France since 1 January 2001 (author dead more than 70 years). Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/english/original/tatoeba_eng_30k.tsv": {
 			"title": "Tatoeba — 30,000 English sentences",
@@ -414,7 +414,7 @@
 			"licence": "Public domain",
 			"attribution": "Miguel de Cervantes Saavedra",
 			"status": "ship",
-			"note": "Miguel de Cervantes died in 1616. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Miguel de Cervantes died in 1616. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/spanish/original/galdos_marianela.txt": {
 			"title": "Marianela (Benito Pérez Galdós, 1878)",
@@ -423,7 +423,7 @@
 			"licence": "Public domain",
 			"attribution": "Benito Pérez Galdós",
 			"status": "ship",
-			"note": "Benito Pérez Galdós died in 1920. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Benito Pérez Galdós died in 1920. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/french/original/corpus_johnix_autonomy.txt": {
 			"title": "Autonomie, la liberté de pensée (J.-M. Smith, French translation)",
@@ -468,7 +468,7 @@
 			"licence": "Public domain",
 			"attribution": "Gustave Flaubert",
 			"status": "ship",
-			"note": "Gustave Flaubert died in 1880 and the novel was published in 1857: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Gustave Flaubert died in 1880 and the novel was published in 1857: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/french/original/hemon_maria_chapdelaine.txt": {
 			"title": "Maria Chapdelaine (Louis Hémon, 1914)",
@@ -477,7 +477,7 @@
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Louis Hémon; Wikisource contributors (CC BY-SA 4.0), the pages and revisions read are listed in the note",
 			"status": "ship",
-			"note": "Shipped under CC BY-SA 4.0 by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): Wikisource publishes its pages under that licence, the stricter reading of a transcription of a public-domain work. The work itself is in the public domain: Louis Hémon died in 1913 and the novel was published in 1914 (serial in Le Temps) and 1916 (book): in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Not among the Project Gutenberg corpora; Wikidata records no Project Gutenberg ebook for the edition or the work (Q59688419, Q1369094; Gutenberg's own catalogue answered HTTP 503 on 2026-11-21). Pages and revisions read (text_sources.json, wikisource_texts): Maria Chapdelaine/1 (revision 6316809); Maria Chapdelaine/2 (revision 6316810); Maria Chapdelaine/3 (revision 6316811); Maria Chapdelaine/4 (revision 6316813); Maria Chapdelaine/5 (revision 6316814); Maria Chapdelaine/6 (revision 6316815); Maria Chapdelaine/7 (revision 6316820); Maria Chapdelaine/8 (revision 6316821); Maria Chapdelaine/9 (revision 6316822); Maria Chapdelaine/10 (revision 6316825); Maria Chapdelaine/11 (revision 6316826); Maria Chapdelaine/12 (revision 6316827); Maria Chapdelaine/13 (revision 6316829); Maria Chapdelaine/14 (revision 6316830); Maria Chapdelaine/15 (revision 6316831); Maria Chapdelaine/16 (revision 6316835); each page's authors are in its history at https://fr.wikisource.org/. Only the paragraphs of each page are kept (no header, navigation, caption or footnote); the codegen ships its n-gram tables, never the text."
+			"note": "Shipped under CC BY-SA 4.0 by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): Wikisource publishes its pages under that license, the stricter reading of a transcription of a public-domain work. The work itself is in the public domain: Louis Hémon died in 1913 and the novel was published in 1914 (serial in Le Temps) and 1916 (book): in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Not among the Project Gutenberg corpora; Wikidata records no Project Gutenberg ebook for the edition or the work (Q59688419, Q1369094; Gutenberg's own catalog answered HTTP 503 on 2026-11-21). Pages and revisions read (text_sources.json, wikisource_texts): Maria Chapdelaine/1 (revision 6316809); Maria Chapdelaine/2 (revision 6316810); Maria Chapdelaine/3 (revision 6316811); Maria Chapdelaine/4 (revision 6316813); Maria Chapdelaine/5 (revision 6316814); Maria Chapdelaine/6 (revision 6316815); Maria Chapdelaine/7 (revision 6316820); Maria Chapdelaine/8 (revision 6316821); Maria Chapdelaine/9 (revision 6316822); Maria Chapdelaine/10 (revision 6316825); Maria Chapdelaine/11 (revision 6316826); Maria Chapdelaine/12 (revision 6316827); Maria Chapdelaine/13 (revision 6316829); Maria Chapdelaine/14 (revision 6316830); Maria Chapdelaine/15 (revision 6316831); Maria Chapdelaine/16 (revision 6316835); each page's authors are in its history at https://fr.wikisource.org/. Only the paragraphs of each page are kept (no header, navigation, caption or footnote); the codegen ships its n-gram tables, never the text."
 		},
 		"catalog/languages/french/original/hugo_les_miserables_1.txt": {
 			"title": "Les Misérables, tome I : Fantine (Victor Hugo, 1862)",
@@ -486,7 +486,7 @@
 			"licence": "Public domain",
 			"attribution": "Victor Hugo",
 			"status": "ship",
-			"note": "Victor Hugo died in 1885. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Victor Hugo died in 1885. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/french/original/leipzig_fra_news_2023_10K-sentences.txt": {
 			"title": "10,000 sentences of French news, 2023",
@@ -495,7 +495,7 @@
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012)",
 			"status": "ship",
-			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-14), kept after review because the project is not commercial. The licence page https://wortschatz.uni-leipzig.de/en/usage could not be read from the build container (an anti-bot challenge answers automated clients); third parties cite recent Leipzig releases as CC BY 4.0 and older ones as CC BY-NC 4.0. Lines are « number<TAB>sentence »: the numbers are removed before counting."
+			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-14), kept after review because the project is not commercial. The license page https://wortschatz.uni-leipzig.de/en/usage could not be read from the build container (an anti-bot challenge answers automated clients); third parties cite recent Leipzig releases as CC BY 4.0 and older ones as CC BY-NC 4.0. Lines are « number<TAB>sentence »: the numbers are removed before counting."
 		},
 		"catalog/languages/french/original/leipzig_fra_wikipedia_2021_10K-sentences.txt": {
 			"title": "10,000 sentences of French Wikipedia, 2021",
@@ -504,7 +504,7 @@
 			"licence": "CC BY 4.0",
 			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipédia contributors (CC BY-SA)",
 			"status": "ship",
-			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-14), kept after review because the project is not commercial. The licence page https://wortschatz.uni-leipzig.de/en/usage could not be read from the build container (an anti-bot challenge answers automated clients); third parties cite recent Leipzig releases as CC BY 4.0 and older ones as CC BY-NC 4.0. Lines are « number<TAB>sentence »: the numbers are removed before counting. The sentences come from Wikipédia, whose text is CC BY-SA: its contributors are credited too."
+			"note": "Shipped under CC BY 4.0 by the maintainer's choice (2026-11-14), kept after review because the project is not commercial. The license page https://wortschatz.uni-leipzig.de/en/usage could not be read from the build container (an anti-bot challenge answers automated clients); third parties cite recent Leipzig releases as CC BY 4.0 and older ones as CC BY-NC 4.0. Lines are « number<TAB>sentence »: the numbers are removed before counting. The sentences come from Wikipédia, whose text is CC BY-SA: its contributors are credited too."
 		},
 		"catalog/languages/french/original/philippe_bubu_de_montparnasse.txt": {
 			"title": "Bubu de Montparnasse (Charles-Louis Philippe, 1901)",
@@ -513,7 +513,7 @@
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Charles-Louis Philippe; Wikisource contributors (CC BY-SA 4.0), the page and revision read are named in the note",
 			"status": "ship",
-			"note": "Shipped under CC BY-SA 4.0 by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): Wikisource publishes its pages under that licence, the stricter reading of a transcription of a public-domain work. The work itself is in the public domain: Charles-Louis Philippe died in 1909 and the novel was published in 1901: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Not among the Project Gutenberg corpora; Wikidata records no Project Gutenberg ebook for it (Gutenberg's own catalogue answered HTTP 503 on 2026-11-21). Page and revision read (text_sources.json, wikisource_texts): Bubu de Montparnasse/Texte entier (revision 14177577), which holds the ten chapters of both parts; its authors and those of the transcluded pages are in their histories at https://fr.wikisource.org/. Only the paragraphs are kept (no header, navigation, caption, footnote or hidden verse indent); the codegen ships its n-gram tables, never the text."
+			"note": "Shipped under CC BY-SA 4.0 by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): Wikisource publishes its pages under that license, the stricter reading of a transcription of a public-domain work. The work itself is in the public domain: Charles-Louis Philippe died in 1909 and the novel was published in 1901: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Not among the Project Gutenberg corpora; Wikidata records no Project Gutenberg ebook for it (Gutenberg's own catalog answered HTTP 503 on 2026-11-21). Page and revision read (text_sources.json, wikisource_texts): Bubu de Montparnasse/Texte entier (revision 14177577), which holds the ten chapters of both parts; its authors and those of the transcluded pages are in their histories at https://fr.wikisource.org/. Only the paragraphs are kept (no header, navigation, caption, footnote or hidden verse indent); the codegen ships its n-gram tables, never the text."
 		},
 		"catalog/languages/french/original/renard_poil_de_carotte.txt": {
 			"title": "Poil de Carotte (Jules Renard, 1894)",
@@ -522,7 +522,7 @@
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Jules Renard; Wikisource contributors (CC BY-SA 4.0), the pages and revisions read are listed in the note",
 			"status": "ship",
-			"note": "Shipped under CC BY-SA 4.0 by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): Wikisource publishes its pages under that licence, the stricter reading of a transcription of a public-domain work. The work itself is in the public domain: Jules Renard died in 1910 and the book was published in 1894: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Not among the Project Gutenberg corpora; Wikidata records no Project Gutenberg ebook for the edition or the work (Q131840645, Q128918; Gutenberg's own catalogue answered HTTP 503 on 2026-11-21). Pages and revisions read (text_sources.json, wikisource_texts): Poil de Carotte/01 (revision 14865048); Poil de Carotte/02 (revision 14865049); Poil de Carotte/03 (revision 5672369); Poil de Carotte/04 (revision 5672370); Poil de Carotte/05 (revision 5672371); Poil de Carotte/06 (revision 5672372); Poil de Carotte/07 (revision 12002345); Poil de Carotte/08 (revision 5672374); Poil de Carotte/09 (revision 5672375); Poil de Carotte/10 (revision 5672376); Poil de Carotte/11 (revision 5672377); Poil de Carotte/12 (revision 5672378); Poil de Carotte/13 (revision 5672379); Poil de Carotte/14 (revision 5672380); Poil de Carotte/15 (revision 5672381); Poil de Carotte/16 (revision 5672382); Poil de Carotte/17 (revision 5672383); Poil de Carotte/18 (revision 5672384); Poil de Carotte/19 (revision 5672385); Poil de Carotte/20 (revision 5672386); Poil de Carotte/21 (revision 5672387); Poil de Carotte/22 (revision 5672388); Poil de Carotte/23 (revision 5672389); Poil de Carotte/24 (revision 5672390); Poil de Carotte/25 (revision 5672391); Poil de Carotte/26 (revision 5672392); Poil de Carotte/27 (revision 10886799); Poil de Carotte/28 (revision 5672394); Poil de Carotte/29 (revision 5672395); Poil de Carotte/30 (revision 5672396); Poil de Carotte/31 (revision 5672397); Poil de Carotte/32 (revision 5672398); Poil de Carotte/33 (revision 14621499); Poil de Carotte/34 (revision 5672400); Poil de Carotte/35 (revision 5672401); Poil de Carotte/36 (revision 5672402); Poil de Carotte/37 (revision 5672403); Poil de Carotte/38 (revision 5672404); Poil de Carotte/39 (revision 5672405); Poil de Carotte/40 (revision 5672406); Poil de Carotte/41 (revision 5672407); Poil de Carotte/42 (revision 5672408); Poil de Carotte/43 (revision 5672409); Poil de Carotte/44 (revision 5672410); Poil de Carotte/45 (revision 5672411); Poil de Carotte/46 (revision 5672412); Poil de Carotte/47 (revision 5672413); Poil de Carotte/48 (revision 10019839); Poil de Carotte/49 (revision 5672415), chapter by chapter, so the title page and the publisher's list of the « Texte entier » page are left out; each page's authors are in its history at https://fr.wikisource.org/. Only the paragraphs are kept (no header, navigation, caption or footnote; the illustrations are not used); the codegen ships its n-gram tables, never the text."
+			"note": "Shipped under CC BY-SA 4.0 by the maintainer's choice (2026-11-21, docs/memory/maintainer-decisions.md, « Corpora »): Wikisource publishes its pages under that license, the stricter reading of a transcription of a public-domain work. The work itself is in the public domain: Jules Renard died in 1910 and the book was published in 1894: in the public domain in the United States (published before 1931) and in the European Union and France (author dead more than 70 years). Not among the Project Gutenberg corpora; Wikidata records no Project Gutenberg ebook for the edition or the work (Q131840645, Q128918; Gutenberg's own catalog answered HTTP 503 on 2026-11-21). Pages and revisions read (text_sources.json, wikisource_texts): Poil de Carotte/01 (revision 14865048); Poil de Carotte/02 (revision 14865049); Poil de Carotte/03 (revision 5672369); Poil de Carotte/04 (revision 5672370); Poil de Carotte/05 (revision 5672371); Poil de Carotte/06 (revision 5672372); Poil de Carotte/07 (revision 12002345); Poil de Carotte/08 (revision 5672374); Poil de Carotte/09 (revision 5672375); Poil de Carotte/10 (revision 5672376); Poil de Carotte/11 (revision 5672377); Poil de Carotte/12 (revision 5672378); Poil de Carotte/13 (revision 5672379); Poil de Carotte/14 (revision 5672380); Poil de Carotte/15 (revision 5672381); Poil de Carotte/16 (revision 5672382); Poil de Carotte/17 (revision 5672383); Poil de Carotte/18 (revision 5672384); Poil de Carotte/19 (revision 5672385); Poil de Carotte/20 (revision 5672386); Poil de Carotte/21 (revision 5672387); Poil de Carotte/22 (revision 5672388); Poil de Carotte/23 (revision 5672389); Poil de Carotte/24 (revision 5672390); Poil de Carotte/25 (revision 5672391); Poil de Carotte/26 (revision 5672392); Poil de Carotte/27 (revision 10886799); Poil de Carotte/28 (revision 5672394); Poil de Carotte/29 (revision 5672395); Poil de Carotte/30 (revision 5672396); Poil de Carotte/31 (revision 5672397); Poil de Carotte/32 (revision 5672398); Poil de Carotte/33 (revision 14621499); Poil de Carotte/34 (revision 5672400); Poil de Carotte/35 (revision 5672401); Poil de Carotte/36 (revision 5672402); Poil de Carotte/37 (revision 5672403); Poil de Carotte/38 (revision 5672404); Poil de Carotte/39 (revision 5672405); Poil de Carotte/40 (revision 5672406); Poil de Carotte/41 (revision 5672407); Poil de Carotte/42 (revision 5672408); Poil de Carotte/43 (revision 5672409); Poil de Carotte/44 (revision 5672410); Poil de Carotte/45 (revision 5672411); Poil de Carotte/46 (revision 5672412); Poil de Carotte/47 (revision 5672413); Poil de Carotte/48 (revision 10019839); Poil de Carotte/49 (revision 5672415), chapter by chapter, so the title page and the publisher's list of the « Texte entier » page are left out; each page's authors are in its history at https://fr.wikisource.org/. Only the paragraphs are kept (no header, navigation, caption or footnote; the illustrations are not used); the codegen ships its n-gram tables, never the text."
 		},
 		"catalog/languages/french/original/tatoeba_fra_30k.tsv": {
 			"title": "Tatoeba — 30,000 French sentences",
@@ -540,7 +540,7 @@
 			"licence": "Public domain",
 			"attribution": "Jules Verne",
 			"status": "ship",
-			"note": "Jules Verne died in 1905. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Jules Verne died in 1905. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/french/original/wikipedia_fr_20_articles.txt": {
 			"title": "Wikipédia en français — 20 articles",
@@ -558,7 +558,7 @@
 			"licence": "Public domain",
 			"attribution": "Émile Zola",
 			"status": "ship",
-			"note": "Émile Zola died in 1902. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Émile Zola died in 1902. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/italian/original/collodi_pinocchio.txt": {
 			"title": "Le avventure di Pinocchio (Carlo Collodi, 1883)",
@@ -567,7 +567,7 @@
 			"licence": "Public domain",
 			"attribution": "Carlo Collodi",
 			"status": "ship",
-			"note": "Carlo Collodi died in 1890. The ebook's edition was illustrated by Carlo Chiostri (died 1939): only the text ships, with the illustration captions and the transcriber's note. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Carlo Collodi died in 1890. The ebook's edition was illustrated by Carlo Chiostri (died 1939): only the text ships, with the illustration captions and the transcriber's note. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		},
 		"catalog/languages/italian/original/de_amicis_ricordi_d_infanzia.txt": {
 			"title": "Ricordi d'infanzia e di scuola (Edmondo De Amicis, 1901)",
@@ -576,7 +576,7 @@
 			"licence": "Public domain",
 			"attribution": "Edmondo De Amicis",
 			"status": "ship",
-			"note": "Edmondo De Amicis died in 1908. The ebook keeps the 1901 Treves edition's closing list of the publisher's titles and the transcriber's note. Project Gutenberg text with the Project Gutenberg header and licence footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
+			"note": "Edmondo De Amicis died in 1908. The ebook keeps the 1901 Treves edition's closing list of the publisher's titles and the transcriber's note. Project Gutenberg text with the Project Gutenberg header and license footer removed (the Project Gutenberg name and trademark are not used); the work itself is in the public domain."
 		}
 	}
 }

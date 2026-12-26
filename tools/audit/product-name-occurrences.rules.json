@@ -57,8 +57,8 @@
 				"{docs.memory}/rejected_proposals.md",
 				"{docs.plans}/**",
 				"manifest/**",
-				"{tools.lint}/product-name-literal-baseline.json",
-				"{tools.lint}/repo-path-literal-baseline.json"
+				"{tools.lint}/baselines/product-name-literal-baseline.json",
+				"{tools.lint}/baselines/repo-path-literal-baseline.json"
 			],
 			"why": "Dated records (audits, plans, ADRs, changelogs, decisions), the manifests that define the names, and the ratchet baselines that count them: history keeps the names it was written with."
 		},

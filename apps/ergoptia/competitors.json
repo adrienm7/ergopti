@@ -149,7 +149,7 @@
 					"source": "https://docs.qmk.fm/tap_hold"
 				},
 				{
-					"key": "decision-flavours",
+					"key": "decision-flavors",
 					"support": "yes",
 					"fact": "The default mode waits for the term, permissive hold also settles hold on a key pressed and released inside the hold, and hold on other key press settles on any press and wins when both are set.",
 					"source": "https://docs.qmk.fm/tap_hold"
@@ -258,7 +258,7 @@
 				"QMK needs a programmable keyboard and a firmware build; {@app} runs on any keyboard.",
 				"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.",
 				"Buffers every event until the tap-hold decision.",
-				"Exact behaviour at exactly the term boundary is not documented.",
+				"Exact behavior at exactly the term boundary is not documented.",
 				"{@app} needs no programmable keyboard: it brings layers and tap-holds to any built-in or office keyboard, plus text features firmware cannot offer."
 			],
 			"summary": "Keyboard firmware: the logic runs on the keyboard itself."
@@ -281,7 +281,7 @@
 					{
 						"label": "Hold-tap behavior",
 						"url": "https://zmk.dev/docs/keymaps/behaviors/hold-tap",
-						"why": "Flavours, positional hold-tap, prior idle and comparison with QMK"
+						"why": "Flavors, positional hold-tap, prior idle and comparison with QMK"
 					},
 					{
 						"label": "Behavior configuration",
@@ -321,7 +321,7 @@
 				{
 					"key": "tap-hold",
 					"support": "yes",
-					"fact": "Hold-tap behaviours; mod-tap defaults to a 200 ms tapping term and hold-preferred.",
+					"fact": "Hold-tap behaviors; mod-tap defaults to a 200 ms tapping term and hold-preferred.",
 					"source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap"
 				},
 				{
@@ -331,9 +331,9 @@
 					"source": "https://zmk.dev/"
 				},
 				{
-					"key": "decision-flavours",
+					"key": "decision-flavors",
 					"support": "yes",
-					"fact": "Four flavours are offered: hold-preferred, balanced, tap-preferred and tap-unless-interrupted, which holds only when another key interrupts before the term.",
+					"fact": "Four flavors are offered: hold-preferred, balanced, tap-preferred and tap-unless-interrupted, which holds only when another key interrupts before the term.",
 					"source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap"
 				},
 				{
@@ -363,13 +363,13 @@
 				{
 					"key": "speculative-hold",
 					"support": "yes",
-					"fact": "hold-while-undecided presses the hold behaviour at once and releases it before a tap.",
+					"fact": "hold-while-undecided presses the hold behavior at once and releases it before a tap.",
 					"source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap"
 				},
 				{
 					"key": "home-row-mod-recipe",
 					"support": "yes",
-					"fact": "A documented home-row-mod recipe uses the balanced flavour, a 280 ms term, a 175 ms quick tap, a 150 ms prior idle and opposite-hand trigger positions.",
+					"fact": "A documented home-row-mod recipe uses the balanced flavor, a 280 ms term, a 175 ms quick tap, a 150 ms prior idle and opposite-hand trigger positions.",
 					"source": "https://github.com/urob/zmk-config"
 				},
 				{
@@ -430,7 +430,7 @@
 			"better": [
 				"Lets a tap then a hold repeat the tap key.",
 				"Offers tap dance.",
-				"Shows a diagram comparing its flavours against the term.",
+				"Shows a diagram comparing its flavors against the term.",
 				"Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio."
 			],
 			"taken": [
@@ -512,7 +512,7 @@
 					"source": "https://raw.githubusercontent.com/jtroo/kanata/main/README.md"
 				},
 				{
-					"key": "decision-flavours",
+					"key": "decision-flavors",
 					"support": "yes",
 					"fact": "More than ten tap-hold variants encode their rule in their name, such as early hold on press, on press and release, or early tap on listed keys.",
 					"source": "https://github.com/jtroo/kanata/blob/main/docs/config.adoc"
@@ -612,7 +612,7 @@
 				"One cross-platform config format for layers and tap-hold.",
 				"Has an online simulator to test a configuration.",
 				"Reloads its configuration live.",
-				"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.",
+				"One plain-text configuration describes firmware-grade behavior (layers, tap-hold, chords, macros, leader keys) on all three systems.",
 				"Small, focused and quick to set up for people who like configuration files."
 			],
 			"taken": [
@@ -626,7 +626,7 @@
 				"On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.",
 				"Global options such as prior idle and concurrency combine with per-action ones.",
 				"{@app} adds what a remapper does not cover: hotstrings and autocorrection, local AI predictions, typing metrics and trackpad gestures, set from a menu.",
-				"Its behaviour is tested per OS in the repository's own suites."
+				"Its behavior is tested per OS in the repository's own suites."
 			],
 			"summary": "The closest cross-platform alternative for layers and tap-hold."
 		},
@@ -742,7 +742,7 @@
 			],
 			"better": [
 				"QMK-style layers and multi-tap buttons from a single config language on every system.",
-				"MIT licence and a long track record."
+				"MIT license and a long track record."
 			],
 			"taken": [],
 			"differences": [
@@ -1097,7 +1097,7 @@
 					"Rules can depend on the application and on the keyboard."
 				],
 				"notes": [
-					"Public-domain (Unlicense) licence.",
+					"Public-domain (Unlicense) license.",
 					"Official site lists macOS 13 Ventura through macOS 27, Intel and Apple Silicon."
 				],
 				"description": "The best-known remapper on Mac.",
@@ -1149,7 +1149,7 @@
 				{
 					"key": "delayed-action",
 					"support": "yes",
-					"fact": "to_delayed_action fires after its delay and has a cancelled branch for when another key comes first.",
+					"fact": "to_delayed_action fires after its delay and has a canceled branch for when another key comes first.",
 					"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to-delayed-action/"
 				},
 				{
@@ -1210,7 +1210,7 @@
 			"better": [
 				"Reloads its configuration live from a watched JSON file.",
 				"A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.",
-				"Public-domain licence and a long, stable release history."
+				"Public-domain license and a long, stable release history."
 			],
 			"taken": [],
 			"differences": [
@@ -1280,7 +1280,7 @@
 				{
 					"key": "tap-hold",
 					"support": "no",
-					"fact": "Remaps keys and shortcuts and sends text; the page lists no tap-hold behaviour.",
+					"fact": "Remaps keys and shortcuts and sends text; the page lists no tap-hold behavior.",
 					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
 				},
 				{
@@ -1292,7 +1292,7 @@
 				{
 					"key": "layers",
 					"support": "no",
-					"fact": "There is no hold or layer behaviour.",
+					"fact": "There is no hold or layer behavior.",
 					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
 				},
 				{
@@ -1364,7 +1364,7 @@
 				{
 					"key": "home-row-mods",
 					"support": "no",
-					"fact": "Remaps keys and shortcuts and sends text; the page lists no tap-hold behaviour.",
+					"fact": "Remaps keys and shortcuts and sends text; the page lists no tap-hold behavior.",
 					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
 				}
 			],
@@ -1447,7 +1447,7 @@
 					"source": "https://github.com/xtian/controlescape.spoon"
 				},
 				{
-					"key": "decision-flavours",
+					"key": "decision-flavors",
 					"support": "no",
 					"fact": "No tap-hold decision algorithm ships with it.",
 					"source": "https://www.hammerspoon.org/docs/hs.eventtap.html"
@@ -1600,7 +1600,7 @@
 					"One key can hold two shortcuts, one tapped and one held.",
 					"Each application can have its own settings."
 				],
-				"notes": ["Also customises trackpad gestures and mouse buttons."],
+				"notes": ["Also customizes trackpad gestures and mouse buttons."],
 				"description": "An app that sets the keyboard, the trackpad and the mouse of a Mac.",
 				"weaknesses": ["Mac only.", "Not free after the trial."],
 				"best_for": "Mac users who want gestures more than layers."
@@ -1644,14 +1644,14 @@
 				}
 			],
 			"better": [
-				"Keyboard, trackpad, mouse and Touch Bar customisation in one polished app, without code.",
+				"Keyboard, trackpad, mouse and Touch Bar customization in one polished app, without code.",
 				"A low one-time price."
 			],
 			"taken": [],
 			"differences": [
 				"{@app} is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux."
 			],
-			"summary": "An all-in-one input customiser for macOS."
+			"summary": "An all-in-one input customizer for macOS."
 		},
 		{
 			"id": "keyboard-maestro",

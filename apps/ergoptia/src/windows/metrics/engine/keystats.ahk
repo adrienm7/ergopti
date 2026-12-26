@@ -402,6 +402,7 @@ KL_AppendLine(path, line) {
 #Include journal/io.ahk
 
 
+#Include journal/ledger_version.ahk
 #Include journal/sql_append.ahk
 
 
@@ -1070,7 +1071,7 @@ KL_BootstrapDataSql() {
 		return KL_AdmitExistingDataSql()
 	}
     header := "-- ergopti metrics — device " . Keystats.device_id
-        .  " — schema_version " . KeystatsConst.SCHEMA_VERSION . "`n"
+        .  " — schema_version " . LEDGER_VERSION . "`n"
         .  "-- This file is APPEND-ONLY. Do not edit by hand.`n"
         .  "-- The launcher rebuilds db.sqlite from this file on demand.`n"
         .  "PRAGMA foreign_keys = OFF;`n"

@@ -6,6 +6,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include ../journal/ledger_version.ahk
 
 ; A transient source-access failure cannot authorize deleting a valid cache.
 class KLRLedgerListingError extends OSError {
@@ -26,7 +27,8 @@ _KLR_LedgerAttributes(Path) {
 }
 
 ; @param MetricsDir {String} Store prefix including its trailing separator.
-; @returns {Array} Complete ledger paths preserving the supplied store prefix.
+; @returns {Array} Complete ledger paths preserving the supplied store prefix,
+;   without those a newer app wrote.
 ; @throws {KLRLedgerListingError} Native access, enumeration or path-type failure.
 KLR_ListLedgerPaths(MetricsDir) {
 	Folder := MetricsDir . "by_device"
@@ -56,7 +58,8 @@ KLR_ListLedgerPaths(MetricsDir) {
 				if FileAttributes != -1 {
 					if FileAttributes & 0x10
 						throw KLRLedgerListingError(267)
-					Paths.Push(Path)
+					if !KL_LedgerIsNewer(Path)
+						Paths.Push(Path)
 				}
 			}
 			if !DllCall("Kernel32\FindNextFileW", "Ptr", Handle, "Ptr", Data) {

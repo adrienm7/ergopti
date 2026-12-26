@@ -115,8 +115,11 @@ _TGOR_RealBorderHandles() {
 	AssertEqual(Bitmap, DllCall("Gdi32\GetCurrentObject", "Ptr", Memory, "UInt", 7, "Ptr"), "the bitmap is selected")
 	AssertEqual(Bitmap, Native.SelectObject(Memory, Old), "the previous selection is answered")
 	AssertTrue(Native.DeleteObject(Bitmap) == true)
-	; Asked for its description, not its type: Windows reads the type in the handle itself.
-	AssertEqual(0, DllCall("Gdi32\GetObjectW", "Ptr", Bitmap, "Int", 0, "Ptr", 0, "Int"), "the bitmap is gone")
+	; Asked to describe itself into a buffer: its type, and the size of its description,
+	; are read by Windows in the handle alone, which answers for a deleted bitmap too.
+	Description := Buffer(A_PtrSize == 8 ? 32 : 24, 0)
+	AssertEqual(0, DllCall("Gdi32\GetObjectW", "Ptr", Bitmap, "Int", Description.Size, "Ptr", Description, "Int"),
+		"the bitmap is gone")
 	AssertTrue(Native.DeleteDC(Memory) == true)
 	AssertEqual(0, DllCall("Gdi32\GetCurrentObject", "Ptr", Memory, "UInt", 7, "Ptr"), "the memory DC is gone")
 	AssertTrue(Native.ReleaseScreenDC(Screen) == true)
