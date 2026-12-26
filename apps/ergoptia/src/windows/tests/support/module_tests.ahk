@@ -1510,6 +1510,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/sequences/test_sequences_grammar_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_listing.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_listing_rows.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_capture.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_decisions.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_lifecycle.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_options.ahk"] := true
@@ -3213,6 +3214,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_grammar_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing_rows.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_capture.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_decisions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_lifecycle.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_options.ahk
