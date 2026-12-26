@@ -749,6 +749,34 @@
 			"reason": "the empty or nil name is refused again by the second of the two guards"
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "return nil, false",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "Callers test the second value for truth only: nil and false behave alike."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.min_delay > 0 then",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "Both branches return the same pending owner."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.watchdog then cancel_owned_timer(pending.watchdog); pending.watchdog = nil end",
+			"original": "pending.watchdog = nil",
+			"replacement": "do end",
+			"reason": "The owner is unmarked and dequeued, so nothing reads the cancelled handle again."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.fence then cancel_owned_timer(pending.fence); pending.fence = nil end",
+			"original": "pending.fence = nil",
+			"replacement": "do end",
+			"reason": "The owner is unmarked and dequeued, so nothing reads the cancelled handle again."
+		},
+		{
 			"file": "{hotstrings}/src/macos/engine/expander/state.lua",
 			"source": "lifecycle_generation       = 0,",
 			"original": "0",
