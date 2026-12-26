@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_media_schema_admission.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_media_schema_admission.lua
 
 ---
 --- Compliance tests for the Linux SQLite writer module.

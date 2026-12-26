@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/privacy/test_focus_guard.lua
+--- tests/unit/metrics/engine/privacy/focus/test_focus_guard.lua
 
 --- ==============================================================================
 --- MODULE: Accessible Focus Privacy Guard Tests (Linux)

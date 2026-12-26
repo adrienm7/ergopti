@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_frame.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_frame.lua
 
 --- The framing the two long-lived sqlite3 of the metrics store share.
 local helpers = require("tests.helpers")
@@ -16,7 +16,7 @@ helpers.describe("SQLite script framing", function()
 		helpers.assert_eq(payload, "SELECT 1\n;\n.output stdout\nBEGIN;\nROLLBACK;\n.print TOKEN\n")
 	end)
 
-	helpers.it("splits what a script printed from its acknowledgement", function()
+	helpers.it("splits what a script printed from its acknowledgment", function()
 		helpers.assert_eq({ Frame.split("TOKEN\n", "TOKEN") }, { "", "" })
 		helpers.assert_eq({ Frame.split("1\n2\nTOKEN\n", "TOKEN") }, { "1\n2\n", "" })
 		helpers.assert_eq({ Frame.split("1\nTOKEN\nlate", "TOKEN") }, { "1\n", "late" })

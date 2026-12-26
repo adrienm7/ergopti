@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/privacy/test_focus_guard_async.lua
+--- tests/unit/metrics/engine/privacy/focus/test_focus_guard_async.lua
 
 --- Asynchronous context publication retains exact generations and native cleanup.
 local helpers = require("tests.helpers")

@@ -1,17 +1,17 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_token_encoding.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_token_encoding.lua
 
 --- ==============================================================================
 --- MODULE: N-gram Key Migration Of The Linux Store
 --- DESCRIPTION:
 --- Linux keeps its derived keys in the database alone, so token encoding 2 is
---- written into them once. These cases run the real writer over a modelled CLI:
+--- written into them once. These cases run the real writer over a modeled CLI:
 --- the backup comes before the one transaction, a store already moved is left
 --- alone, and a refused backup changes nothing.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
---- Runs the migration against modelled store answers.
+--- Runs the migration against modeled store answers.
 --- @param answers table { version, keys = table name -> hex rows, refuse = pattern }
 --- @return boolean result
 --- @return table commands Every CLI script, in order.

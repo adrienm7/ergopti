@@ -4162,19 +4162,19 @@
 			"long_file": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_focus_guard.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/focus/test_focus_guard.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_focus_guard_app_context.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/focus/test_focus_guard_app_context.lua": {
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_focus_guard_async.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/focus/test_focus_guard_async.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_focus_guard_input_latency.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/focus/test_focus_guard_input_latency.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_focus_guard_window_mode.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/focus/test_focus_guard_window_mode.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/privacy/test_resident_text_identity.lua": {
@@ -4210,10 +4210,10 @@
 			"long_file": 5,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_sqlite_child.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/sqlite/test_sqlite_child.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_sqlite_command.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/sqlite/test_sqlite_command.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_sqlite_first_open.lua": {
@@ -4226,15 +4226,15 @@
 			"long_file": 7,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_sqlite_writer_media_schema_admission.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_media_schema_admission.lua": {
 			"duplicate_block": 4,
 			"long_file": 4,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_sqlite_writer_ngram_source_map.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_ngram_source_map.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_sqlite_writer_token_encoding.lua": {
+		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_token_encoding.lua": {
 			"complex_function": 1,
 			"long_function": 2
 		},

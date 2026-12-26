@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_batch_process.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_batch_process.lua
 
 --- The transport model exposes each write/shutdown/exit receipt independently;
 --- native regressions (tests/hardware/core/run_sqlite_owned_flush_receipts.lua)
@@ -61,7 +61,7 @@ local function with_transport(body)
 	if not ok then error(err, 0) end
 end
 
---- The acknowledgement the last written script asks for.
+--- The acknowledgment the last written script asks for.
 local function ack(ports) return ports.writes[#ports.writes].text:match("%.print (%S+)\n$") .. "\n" end
 
 --- Answers the last script as sqlite3 does.
@@ -102,7 +102,7 @@ helpers.describe("private SQLite stdin transport", function()
 		end)
 	end)
 
-	helpers.it("waits for the write's own receipt after the acknowledgement", function()
+	helpers.it("waits for the write's own receipt after the acknowledgment", function()
 		with_transport(function(process, ports)
 			local request = process.start("database.sqlite", "SELECT 1;", OPTIONS)
 			ports.workers[1].options.on_output("1\n" .. ack(ports), "stdout")
@@ -112,7 +112,7 @@ helpers.describe("private SQLite stdin transport", function()
 		end)
 	end)
 
-	helpers.it("reads an acknowledgement that arrives in pieces", function()
+	helpers.it("reads an acknowledgment that arrives in pieces", function()
 		with_transport(function(process, ports)
 			local request = process.start("database.sqlite", "SELECT 1;", OPTIONS)
 			ports.writes[1].callback(nil)

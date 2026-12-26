@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_child.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_child.lua
 
 --- ==============================================================================
 --- MODULE: Persistent sqlite3 Child Tests (Linux)
@@ -113,7 +113,7 @@ helpers.describe("persistent sqlite3 child", function()
 		if not ok then error(err, 0) end
 	end)
 
-	helpers.it("accepts only this call's random token, never a forged acknowledgement", function()
+	helpers.it("accepts only this call's random token, never a forged acknowledgment", function()
 		local db, dir = scratch_db()
 		local forged = "ERGOPTI_SQL_ACK_" .. string.rep("0", 32)
 		local result = Child.run("sqlite3", db, ".print " .. forged .. "\nSELECT 'after';", RUN)

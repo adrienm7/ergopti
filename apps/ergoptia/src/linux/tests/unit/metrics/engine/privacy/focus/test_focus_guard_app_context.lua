@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/privacy/test_focus_guard_app_context.lua
+--- tests/unit/metrics/engine/privacy/focus/test_focus_guard_app_context.lua
 
 --- ==============================================================================
 --- MODULE: Native Field and Application Privacy Context Tests

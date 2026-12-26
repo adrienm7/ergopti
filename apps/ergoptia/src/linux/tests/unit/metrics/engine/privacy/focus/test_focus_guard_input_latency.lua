@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/privacy/test_focus_guard_input_latency.lua
+--- tests/unit/metrics/engine/privacy/focus/test_focus_guard_input_latency.lua
 
 --- ==============================================================================
 --- MODULE: Focus Guard Input Latency Regression Tests

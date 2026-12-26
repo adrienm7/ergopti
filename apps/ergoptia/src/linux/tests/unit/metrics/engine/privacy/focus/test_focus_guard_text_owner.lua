@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/privacy/test_focus_guard_text_owner.lua
+--- tests/unit/metrics/engine/privacy/focus/test_focus_guard_text_owner.lua
 
 --- ==============================================================================
 --- MODULE: Ordinary Injection Destination Ownership

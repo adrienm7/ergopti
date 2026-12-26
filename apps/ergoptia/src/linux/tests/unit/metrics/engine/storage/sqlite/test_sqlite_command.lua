@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_command.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_command.lua
 
 --- ==============================================================================
 --- MODULE: SQLite Command Builder Regression Test (Linux driver)
@@ -18,7 +18,7 @@
 --- and the file lived for as long as sqlite3 took to run.
 ---
 --- FEATURES & RATIONALE:
---- 1. Behavioural, not source-scanning, for the part that can be: the builder is
+--- 1. Behavioral, not source-scanning, for the part that can be: the builder is
 ---    pure, so the composed command is asserted directly. io.popen never RAISES
 ---    on a malformed command — it EXECUTES it — so a test that only checked
 ---    "nothing crashed" would pass with no quoting whatsoever.
@@ -158,7 +158,7 @@ helpers.describe("sqlite_command — the SQL travels on stdin, quoted", function
 			"the terminator must sit alone on the line after the body")
 	end)
 
-	helpers.it("normalises however many trailing newlines the caller passed", function()
+	helpers.it("normalizes however many trailing newlines the caller passed", function()
 		local cmd = Cmd.build("/db/metrics.sqlite", "SELECT 1;\n\n\n")
 		helpers.assert_contains(cmd, "\nSELECT 1;\n" .. BASE_TOKEN .. "\n",
 			"extra blank lines must not push the terminator away from the body")

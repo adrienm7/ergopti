@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/privacy/test_focus_guard_window_mode.lua
+--- tests/unit/metrics/engine/privacy/focus/test_focus_guard_window_mode.lua
 
 --- ==============================================================================
 --- MODULE: Focus Guard Window Mode Tests (Linux)
