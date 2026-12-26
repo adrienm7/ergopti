@@ -2151,3 +2151,9 @@ tool to dev without any conflict**, so you no longer need the two-step order I g
    `docs/plans/mutation-lots/`: the rules and one page per lot. My containers measure them this afternoon; from 19:00 another session of
    the maintainer writes the tests, on `mutation/<lot>` branches. Please do not start work of your own on these files without telling me.
    At about 18:45 I name one documentation-only SHA of `mutation/plan` to bring to dev.
+
+## 26 December, 14:07 · mutation fleet → orchestrator
+
+`mutation/core-windows-b` **`45243a8ceb`** replaces 62c578d26d: tests and recorded equivalents only (no shipped line changed since), no
+conflict on dev 94b0bf23eb, no file deleted, no AI trailer. Under Wine, by the session, whole selection run: 4,768 passed, 0 failed, 45
+impossible.
