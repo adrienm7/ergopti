@@ -3997,6 +3997,10 @@
 					"path": "src/android/engine"
 				},
 				{
+					"task": "Change what is learned from the user (every system: the Windows and Android files are generated)",
+					"path": "src/common/engine/learned.lua"
+				},
+				{
 					"task": "Add a case every driver replays",
 					"path": "tests/common/unit/dictionary_vectors.json"
 				}
@@ -4074,6 +4078,7 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
+						"Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned, offered and forgotten, and the Windows and Android files are generated from it. No application uses it yet.",
 						"Words in context: the next word, completion and correction ranked from the words before them, with learning on the device, for the Android keyboard. In French they also learn from free conversations and from how often words come up in text messages.",
 						"German, Spanish, Italian, Portuguese and Dutch words, predicted, completed and corrected in context: data for the Android keyboard.",
 						"Words written on purpose in messages (« mdr », « tkt », « lol ») are known, so never corrected.",
@@ -52543,9 +52548,9 @@
 		],
 		"tests": {
 			"js_checks": 1123,
-			"windows_ahk_files": 2786,
-			"macos_lua_files": 3935,
-			"linux_lua_files": 2175,
+			"windows_ahk_files": 2787,
+			"macos_lua_files": 3936,
+			"linux_lua_files": 2176,
 			"shared_lua_files": 4
 		}
 	},

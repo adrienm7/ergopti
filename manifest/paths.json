@@ -623,6 +623,16 @@
 			"from": ["{dictionary.package}/src/windows/engine"]
 		},
 		{
+			"to": "{ergoptia.windows}/dictionary/engine/learned.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/learned.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine/learned_addresses.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/learned_addresses.ahk"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.macos}/dictionary/engine",
 			"from": ["{dictionary.package}/src/macos/engine"]
 		},
