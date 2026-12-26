@@ -133,3 +133,39 @@ Imitate: test-metrics-hotstrings.cjs, test-windows-metrics-range-bridge.cjs.
 ### Suspected bugs
 
 None established by the measure; it only runs the existing checks.
+
+## Status, 26 December (end of evening)
+
+New tests: `tools/test/test-mutation-metrics-*.cjs` and `test-mutation-screen-time-state-*.cjs`.
+Scores below come from a private judge running only the new tests of a file, with the
+node lane's operators; the lot's official measure has not been run.
+
+| Source                                                                      | Killed / judged                    |
+| --------------------------------------------------------------------------- | ---------------------------------- |
+| `metrics_typing/maintenance.js`, `filters.js`, `modal.js`, `state.js`       | 107/108, 151/154, 168/170, 897/899 |
+| `metrics_typing/time_axis.js`, `find_bar.js`, `main.js`                     | 166/168, 179/204, 186/186          |
+| `metrics_typing/hotstring_habit.js`, `hotstring_usage.js`, `heatmap_win.js` | 224/225, 100/105, 355/356          |
+| `metrics_typing/format.js`, `key_tokens.js`, `answers/*.js`                 | 256/274, 38/43, 24/24              |
+| `metrics_apps/cards.js`, `metrics_answer_parts.js`, `metrics_numbers.js`    | 598/609, 97/98, 59/59              |
+| `metrics_apps/modal.js`, `main.js`, `helpers.js`, `state.js`                | 230/230, 289/290, 172/180, 910/940 |
+
+The survivors of these files were judged unobservable (none is recorded in an
+`equivalents` list yet).
+
+Under way: `metrics_typing/data.js` (the largest file), `table.js`, `table_rows.js`.
+
+Left: finish those three, run the official measure without `--sample`, record the
+equivalents, `verify-change --range=origin/dev..HEAD`, then remove this page and its TSV.
+
+Bugs found, not fixed (the pages are shared by the three systems):
+
+- the finger-travel distance tooltip is French in every language
+  (`metrics_typing/state.js`, `FINGER_DISTANCE_TOOLTIP_HTML`);
+- find in page: after a partial redraw, Enter can select a match no longer on the page
+  (`metrics_typing/find_bar.js`, `find_in_page`; read in the code, not reproduced).
+
+To resume: the measure scripts and `web-metrics.web.json` are on
+`origin/mutation/measure-web` under `tools/mutation/modules/` (use them, do not commit
+them); then `node tools/mutation/modules/web-lots.measure.cjs web-metrics.web.json`.
+Every new test needs its `package.json` script, its `suite.json` entry and
+`npm run record:check-scans -- --moved-since=origin/dev`, or the pre-push hook refuses it.
