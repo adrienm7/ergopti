@@ -78,11 +78,15 @@ async function modelSizes(site) {
 /** The system and the distribution of a visitor. */
 async function visitors(site) {
 	const system = await site.import('lib/js/visitorSystem.js');
-	assert.deepEqual([...system.VISITOR_SYSTEMS], ['windows', 'macos', 'linux', 'arm', 'phone']);
+	assert.deepEqual(
+		[...system.VISITOR_SYSTEMS],
+		['windows', 'macos', 'linux', 'android', 'arm', 'phone']
+	);
 	assert.ok(Object.isFrozen(system.VISITOR_SYSTEMS));
 	assert.equal(system.DISTRIBUTION_STORAGE_KEY, 'ergopti-distribution');
 	const of = (userAgent, extra = {}) => system.visitorSystem({ userAgent, ...extra });
-	for (const agent of ['x Android y', 'iPhone', 'iPad', 'iPod', 'Windows NT Mobile'])
+	assert.equal(of('x Android y'), 'android');
+	for (const agent of ['iPhone', 'iPad', 'iPod', 'Windows NT Mobile'])
 		assert.equal(of(agent), 'phone', agent);
 	assert.equal(of('Windows NT 10', { userAgentData: { mobile: true } }), 'phone');
 	assert.equal(of('Windows NT 10', { userAgentData: { mobile: false } }), 'windows');

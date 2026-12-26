@@ -66,7 +66,8 @@ function tables(navigation) {
 		{
 			windows: '/download/windows',
 			macos: '/download/macos',
-			linux: '/download/linux'
+			linux: '/download/linux',
+			android: '/download/android'
 		}
 	);
 	assert.ok(Object.isFrozen(navigation.COMPARISONS) && Object.isFrozen(navigation.DOWNLOAD_PAGES));

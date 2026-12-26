@@ -33,6 +33,7 @@
 	"downloadWindows": "/download/windows",
 	"downloadMacos": "/download/macos",
 	"downloadLinux": "/download/linux",
+	"downloadAndroid": "/download/android",
 	"developers": "/developers",
 	"docs": "/docs",
 	"accessibility": "/accessibility",

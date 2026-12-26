@@ -41,7 +41,7 @@ l’interroge depuis son propre fil d’exécution, jamais depuis celui qui dess
 
 ## Données
 
-<!-- translates: f5889d636153 -->
+<!-- translates: 66008a01cc73 -->
 
 - `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par
   les trois pilotes.

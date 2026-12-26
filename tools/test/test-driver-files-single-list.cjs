@@ -66,6 +66,7 @@ const EXEMPT = new Map([
 	['js-0512', WHOLE],
 	['js-0514', WHOLE],
 	['js-0516', SPAWNS],
+	['js-0558', WHOLE],
 	['js-0560', WHOLE],
 	['js-linux-install-sandbox-2', COPIES],
 	['js-linux-install-sandbox-3', COPIES],

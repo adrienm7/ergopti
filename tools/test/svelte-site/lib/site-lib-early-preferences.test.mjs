@@ -89,7 +89,14 @@ test('a browser that refuses storage, or a damaged entry, keeps the default look
 });
 
 test('the answers and the storage key', () => {
-	assert.deepEqual(visitor.VISITOR_SYSTEMS, ['windows', 'macos', 'linux', 'arm', 'phone']);
+	assert.deepEqual(visitor.VISITOR_SYSTEMS, [
+		'windows',
+		'macos',
+		'linux',
+		'android',
+		'arm',
+		'phone'
+	]);
 	assert.ok(Object.isFrozen(visitor.VISITOR_SYSTEMS));
 	assert.equal(visitor.DISTRIBUTION_STORAGE_KEY, 'ergopti-distribution');
 });
@@ -98,7 +105,8 @@ test('phones: the hint, or any mobile word in the agent', () => {
 	const system = visitor.visitorSystem;
 	assert.equal(system({ userAgent: WINDOWS, userAgentData: { mobile: true } }), 'phone');
 	assert.equal(system({ userAgent: WINDOWS, userAgentData: { mobile: false } }), 'windows');
-	for (const word of ['Android', 'iPhone', 'iPad', 'iPod', 'Mobile'])
+	assert.equal(system({ userAgent: 'Linux Android Mobile' }), 'android');
+	for (const word of ['iPhone', 'iPad', 'iPod', 'Mobile'])
 		assert.equal(system({ userAgent: `Linux ${word}` }), 'phone', word);
 });
 

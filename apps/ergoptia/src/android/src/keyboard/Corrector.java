@@ -10,8 +10,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * The offline correction of a finished word: the decisions of the shared dictionary engine
- * (packages/features/dictionary/src/common/engine/init.lua), with its dictionaries, its costs and its test vectors.
+ * The offline correction of a finished word: the decisions of the dictionary module that the computers use,
+ * with its dictionaries, its costs and its test vectors.
  * A word that exists is never touched; an accent is given back first, then one edit is tried, and a doubt changes nothing.
  */
 final class Corrector {
