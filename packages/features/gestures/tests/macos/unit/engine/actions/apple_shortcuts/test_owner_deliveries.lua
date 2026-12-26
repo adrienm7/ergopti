@@ -14,6 +14,13 @@ local Fixture = require("tests.support.gestures.apple_shortcuts_owner_fixture")
 local function nothing() end
 local function yes() return true end
 
+--- Counts how often the owner reads the identity of the tool from now on.
+local function counting_probes(f)
+	local probes, identity = { count = 0 }, f.ports.identity
+	f.ports.identity = function() probes.count = probes.count + 1; return identity() end
+	return probes
+end
+
 --- Starts a discovery and records what it delivers.
 local function discovering()
 	local f, outcome = Fixture.new(), { calls = 0 }
@@ -89,8 +96,9 @@ helpers.describe("a transport that answers twice (macOS)", function()
 		task.done(0, f.packet(task), "")
 		task.done(0, f.packet(task), "")
 		helpers.assert_eq(task.cancels, 1, "the process is stopped")
+		local probes = counting_probes(f)
 		task.settle()
-		helpers.assert_eq({ outcome.calls, f.owner.pending() }, { 0, false })
+		helpers.assert_eq({ outcome.calls, f.owner.pending(), probes.count }, { 0, false, 0 })
 	end)
 
 	helpers.it("delivers no library when it does so during the last check of the tool", function()
@@ -111,8 +119,9 @@ helpers.describe("a transport that answers twice (macOS)", function()
 		task.done(true)
 		task.done(true)
 		helpers.assert_eq(task.cancels, 1)
+		local probes = counting_probes(f)
 		task.settle()
-		helpers.assert_eq({ outcome.calls, f.owner.pending() }, { 0, false })
+		helpers.assert_eq({ outcome.calls, f.owner.pending(), probes.count }, { 0, false, 0 })
 	end)
 
 	helpers.it("completes no run when it does so during the last check of the tool", function()
@@ -207,6 +216,16 @@ helpers.describe("the end of a run (macOS)", function()
 		f.reply(f.tasks[2], {})
 		helpers.assert_eq({ success, reason }, { false, "stale_discovery" })
 		helpers.assert_eq(#f.invocations, 0)
+	end)
+
+	helpers.it("frees the owner by itself when a refused start settles later", function()
+		local f = Fixture.new()
+		f.on_invoke = function(task) task.start = function() return false end end
+		local outcome, task = f.invoke()
+		helpers.assert_eq({ outcome.calls, outcome.reason, f.owner.pending() }, { 1, "start_refused", true })
+		task.done(false)
+		task.settle()
+		helpers.assert_eq({ outcome.calls, f.owner.pending() }, { 1, false })
 	end)
 
 	helpers.it("runs nothing when the program reader refuses the route", function()

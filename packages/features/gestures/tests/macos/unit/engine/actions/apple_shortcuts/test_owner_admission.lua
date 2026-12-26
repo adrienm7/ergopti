@@ -115,7 +115,7 @@ helpers.describe("the keys of the picker (macOS)", function()
 		local f = Fixture.new()
 		local old = f.discover().choices[1].key
 		helpers.assert_eq(f.owner.invalidate(), true)
-		f.discover()
+		helpers.assert_eq(f.discover().choices[1].key, "3:1", "the dropped choice used a number too")
 		assert_refused(f, 2, "stale_discovery", old, f.owner.resolve(old, {}, nothing))
 	end)
 
@@ -153,17 +153,18 @@ helpers.describe("the requests the owner refuses (macOS)", function()
 	end)
 
 	helpers.it("are busy while a port is being observed", function()
-		local f, answers = Fixture.new(), {}
+		local f, answers, asked = Fixture.new(), {}, 0
 		local key = f.discover().choices[1].key
+		local function admitted() asked = asked + 1; return true end
 		local identity = f.ports.identity
 		f.ports.identity = function()
 			answers = { { f.owner.discover(nothing) }, { f.owner.resolve(key, {}, nothing) },
-				{ f.owner.invoke(key, "gesture", yes, nothing) } }
+				{ f.owner.invoke(key, "gesture", admitted, nothing) } }
 			return identity()
 		end
 		helpers.assert_eq(f.owner.resolve(key, {}, nothing), true)
 		helpers.assert_eq(answers, { { false, "busy" }, { false, "busy" }, { false, "busy" } })
-		helpers.assert_eq(#f.tasks, 2)
+		helpers.assert_eq({ #f.tasks, asked }, { 2, 0 }, "a busy owner asks its consumer nothing")
 	end)
 
 	helpers.it("name an invalid consumer", function()
