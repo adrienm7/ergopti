@@ -328,7 +328,10 @@ final class Lister: SyntaxVisitor {
 
 	// ===== Left alone: they name things, they compute nothing =====
 
+	/// Code compiled for the tests alone is never delivered: like the fixture files, it is not judged.
+	private static let testOnly = "ERGOPTI_GUARDIAN_TEST_SUPPORT"
 	override func visit(_ node: IfConfigClauseSyntax) -> SyntaxVisitorContinueKind {
+		if node.condition?.trimmedDescription == Self.testOnly { return .skipChildren }
 		if let elements = node.elements { walk(elements) }
 		return .skipChildren
 	}

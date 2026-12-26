@@ -64,6 +64,9 @@ func missing(_ path: String) -> Bool {
 }
 
 func unused() { note("never") }
+#if ERGOPTI_GUARDIAN_TEST_SUPPORT
+func onlyForTests() -> Int { return 7 }
+#endif
 
 func answers() -> String {
 	var lines = [Kind.low.rawValue, String(missing("/nowhere/at/all"))]
@@ -241,6 +244,12 @@ function main() {
 		const weaver = Woven.buildWeaver(folder);
 		const { mutants } = Woven.weave(weaver, [file]);
 		assert.deepEqual(mutants.slice(0, EXPECTED.length).map(describe), EXPECTED);
+		const [from, to] = ['#if ERGOPTI_GUARDIAN', '#endif'].map((mark) => SOURCE.indexOf(mark));
+		assert.ok(from > 0 && to > from, 'the fixture holds code compiled for tests alone');
+		assert.ok(
+			mutants.every(({ start }) => start < from || start > to),
+			'code compiled for tests alone is not judged'
+		);
 		for (const { start, end, original } of mutants)
 			assert.equal(SOURCE.slice(start, end), original, 'offsets index the JavaScript string');
 		const built = weavePrograms(folder, weaver, file);
