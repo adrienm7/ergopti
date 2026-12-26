@@ -260,3 +260,24 @@ _HEE_AdoptedFile() {
 	} finally FileDelete(Path)
 }
 Test("engine edges: an adopted file offers the sections that are on (engine-edges)", _HEE_AdoptedFile)
+
+_HEE_CancelledReading() {
+	Desk := _HSC_Desk(), Asked := []
+	Body() => AssertTrue(_HSC_Start(Desk, Map("physical_generation", () => (GetSelectionCancel(), 5), "foreground", () => (Asked.Push(1), 70))) == false)
+	_HSC_With(Desk, Body)
+	AssertEqual(0, Asked.Length, "a reading canceled at its first question asks no other")
+}
+Test("engine edges: a selection reading given up at once touches nothing (engine-edges)", _HEE_CancelledReading)
+
+_HEE_TypedSpace() {
+	Told := []
+	Fire() {
+		HSE_FeedReset(true)
+		loop parse "mot"
+			HSE_FeedChar(A_LoopField, true)
+		_HUI_With([[SendNewResult, (*) => true], [_HSE_MirrorLiteralEditToLlm, (Erased, Typed := "") => Told.Push(Erased . "/" . Typed)]], ActivateHotstrings)
+	}
+	_HCP_With(Fire)
+	AssertExact("0/ ", Told[1], "the predictions see the space put on the screen")
+}
+Test("engine edges: the space typed before a punctuation is told to the predictions (engine-edges)", _HEE_TypedSpace)
