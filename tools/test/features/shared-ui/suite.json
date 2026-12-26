@@ -1377,6 +1377,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-diagnose.cjs"],
 			"repro": "npm run test:mutation-import-plan-diagnose"
+		},
+		{
+			"id": "mutation-import-adapters-b-espanso",
+			"ordinal": 1214,
+			"name": "An imported Espanso match file keeps its triggers, options and variables, and lists what runs a script or asks for a value.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-b-espanso.cjs"],
+			"repro": "npm run test:mutation-import-adapters-b-espanso"
 		}
 	]
 }
