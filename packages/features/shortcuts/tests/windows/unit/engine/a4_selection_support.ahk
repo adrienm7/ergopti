@@ -23,6 +23,13 @@ _A4Stub(Target, Replacement) {
 	_A4S.Stubs.Push({Target: Target, Had: Had, Saved: Saved})
 }
 
+; For a function that writes in its caller's variable, which only a replacement
+; declaring that parameter can: it takes the place of the call and receives Self.
+_A4ByReference(Target, Replacement) {
+	_A4Stub(Target, (*) => 0)
+	Target.DefineProp("Call", {Call: Replacement})
+}
+
 _A4Unstub() {
 	while _A4S.Stubs.Length {
 		Stub := _A4S.Stubs.Pop()

@@ -1534,6 +1534,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_auto_click_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_clipboard_history_paste.ahk"] := true
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
+		Names["unit/shortcuts/engine/test_gesture_action_behaviors_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_gesture_action_routes_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets.ahk"] := true
@@ -3237,6 +3238,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_clipboard_history_paste.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_gesture_action_behaviors_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_gesture_action_routes_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets.ahk

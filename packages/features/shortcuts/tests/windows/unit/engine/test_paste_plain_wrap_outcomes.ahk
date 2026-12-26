@@ -25,13 +25,6 @@ _A4Next(Queue) {
 	return Queue.Length > 1 ? Queue.RemoveAt(1) : Queue[1]
 }
 
-; These two write in their caller's variable, which only a function that
-; declares it can: they replace the call itself.
-_A4ByReference(Target, Replacement) {
-	_A4Stub(Target, (*) => 0)
-	Target.DefineProp("Call", {Call: Replacement})
-}
-
 _A4PasteSnapshot(World, Self, Owner, &Captured) {
 	Captured := Map("saved", "old")
 	return _A4Note(World, "snapshot " . Owner, World.Snapshot)
