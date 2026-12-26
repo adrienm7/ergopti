@@ -1530,6 +1530,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_library_window_files.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window_images.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window_protocol.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets.ahk"] := true
@@ -3228,6 +3229,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_files.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_images.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_protocol.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets.ahk
