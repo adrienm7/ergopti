@@ -42,7 +42,7 @@ KL_Roi_Forget() => Called("counts")
 KL_IngestOnce(Force) => (Called("read"), Map("ok", Child.answers.Get("read", 1), "eof", true))
 KLR_BuildDatabase(Folder) => (KLRCache.db := Called("build", Folder))
 KLR_ResetCache() => (Called("close"), KLRCache.db := 0)
-KLPF_ForgetPurged(Folder, KeepImage := false) => Called("copies", Folder)
+KLPF_ForgetPurged(Folder, KeepImage := false) => Called(KeepImage ? "copies-but-the-image" : "copies", Folder)
 KLWV_HistoryDeleted(Folder) => Called("pages", Folder)
 KeystatsQuery(Name, Values) => Name . " " . Values["path"]
 SQLite_Exec(Db, Sql) => Called("copy", Sql)
