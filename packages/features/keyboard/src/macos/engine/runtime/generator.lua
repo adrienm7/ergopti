@@ -4319,7 +4319,10 @@ function M.deploy_string(content, dst, expected_source)
 
 	local parent = NativePath.dirname(dst)
 	local conditional = type(expected_source) == "table"
-	local writer = conditional and FileSystem.write_if_unchanged or FileSystem.write
+	-- Never `and … or`: a missing conditional writer would fall through to the plain
+	-- one and overwrite an edit made since the merge read the file.
+	local writer = FileSystem.write
+	if conditional then writer = FileSystem.write_if_unchanged end
 	if type(writer) ~= "function" then
 		local detail = conditional
 			and "conditional filesystem writer is unavailable"
