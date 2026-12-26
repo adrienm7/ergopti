@@ -1895,6 +1895,76 @@
 			"original": "newest",
 			"replacement": "true",
 			"reason": "When newest is nil the activate call fails inside its pcall, which is discarded silently, so execution reaches the same retry or warning code."
+		},
+		{
+			"file": "{ergoptia.linux}/dictionary/engine/dictionary_layer.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "load is local and its only caller discards what it returns."
+		},
+		{
+			"file": "{ergoptia.linux}/dictionary/engine/dictionary_layer.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "load is local and its only caller discards what it returns."
+		},
+		{
+			"file": "{ergoptia.linux}/dictionary/engine/dictionary_settings.lua",
+			"source": "if type(value) ~= \"table\" then return false end",
+			"original": "type(value) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Both callers test the value's type first, so is_string_list only ever receives a table."
+		},
+		{
+			"file": "{ergoptia.linux}/dictionary/engine/dictionary_settings.lua",
+			"source": "if type(value) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers test the value's type first, so is_string_list only ever receives a table."
+		},
+		{
+			"file": "{ergoptia.linux}/dictionary/engine/dictionary_settings.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A line without an assignment decodes to the same empty table as an empty file, with no message."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "_engine, _available, _excluded = nil, nil, nil",
+			"original": "_engine, _available, _excluded = nil, nil, nil",
+			"replacement": "do end",
+			"reason": "The three values are assigned only after every step that can raise, so they are already nil when a load fails."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if wanted() then schedule_load() elseif _deps ~= nil then release() end",
+			"original": "_deps ~= nil",
+			"replacement": "true",
+			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if _deps ~= nil then release() end",
+			"original": "_deps ~= nil",
+			"replacement": "true",
+			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "not ok or offset == nil",
+			"replacement": "false",
+			"reason": "The position given to utf8.offset is always a character boundary after the first byte, so the call never raises nor returns nil."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The position given to utf8.offset is always a character boundary after the first byte, so the call never raises nor returns nil."
 		}
 	]
 }
