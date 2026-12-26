@@ -110,13 +110,7 @@ helpers.describe("shortcuts manager: an unusable wrap catalogue", function()
 
 	for _, key in ipairs({ "shortcuts.enabled", "shortcuts.wrap_text_if_selected" }) do
 		helpers.it("refuses to load when the manifest default of " .. key .. " is no boolean", function()
-			local ok, message = pcall(Fixture.with, { init = false, prepare = function()
-				local real = require("menu.engine.manifest_reader")
-				package.loaded["menu.engine.manifest_reader"] = setmetatable({ default_for = function(path)
-					if path == key then return "yes" end
-					return real.default_for(path)
-				end }, { __index = real })
-			end }, function() end)
+			local ok, message = Fixture.load_with_default(key, "yes")
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(tostring(message):find(key .. " must be a boolean", 1, true) ~= nil, tostring(message))
 		end)
