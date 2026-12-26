@@ -3664,8 +3664,8 @@ function _maintenance.advance()
 				end
 			end
 			if _last_flush_committed ~= true then return _maintenance.finish(request, false) end
-			-- Repeated words, last uses and a return estimate all quote what was typed before.
-			Roi.state = Roi.owner.new(Monotonic.now_ms(), Roi.state.text_enabled)
+			-- Repeated words, last uses, a return estimate and queued rows quote what was typed before.
+			Roi.state, Roi.pending = Roi.owner.new(Monotonic.now_ms(), Roi.state.text_enabled), {}
 			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")

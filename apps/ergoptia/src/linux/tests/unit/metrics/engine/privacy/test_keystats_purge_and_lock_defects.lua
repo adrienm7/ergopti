@@ -50,6 +50,20 @@ helpers.describe("keystats forgets at a purge what it remembered of the typed te
 			"one typing since the purge is no repeated word: the four purged ones were still counted")
 	end)
 
+	World.it("writes no row queued from purged words while the purge is written (purge-forgets-queued)", function(w)
+		for _ = 1, 4 do word(w, "zorglub") end
+		w.mode = "hold"
+		local answered
+		assert(w.kl.request_metrics_maintenance("purge", function(success) answered = success end))
+		word(w, "zorglub")
+		w.mode = "commit"
+		w.operations[#w.operations].mode = "commit"
+		w.kl.pump_flush()
+		helpers.assert_eq(answered, true, "the purge is done")
+		w.kl.flush()
+		helpers.assert_eq(roi_rows(w, "new_trigger_candidate"), {}, "a row counted from the purged typings is written")
+	end)
+
 	World.it("never names later a trigger used only before the purge (purge-forgets-triggers)", function(w)
 		w.kl.record_hotstring("editor", "zzsecret", "expanded", w.advance(100), "personal")
 		purge(w)
