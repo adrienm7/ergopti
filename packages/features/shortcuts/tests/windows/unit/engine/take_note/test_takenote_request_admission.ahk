@@ -24,10 +24,10 @@ class _TNW_Ops {
 		this.Hook := 0
 		this.Tick := 1000
 	}
-	_Port(Name, Default) {
+	_Port(Name, Default, Hooked := true) {
 		this.Journal.Push(Name)
 		this.CriticalSeen.Push(A_IsCritical)
-		if IsObject(this.Hook)
+		if Hooked && IsObject(this.Hook)
 			this.Hook.Call(this, this.Journal.Length, Name)
 		if !this.Answers.Has(Name)
 			return Default
@@ -44,10 +44,16 @@ class _TNW_Ops {
 	FileExists(Path) => this._Port("FileExists", false)
 	CreateEmptyFile(Path) => this._Port("CreateEmptyFile", true)
 	Launch(Path) => this._Port("Launch", true)
-	; As the native lookup: a window the job does not admit is not found.
+	; As the native lookup: a window the job does not admit is not found. The
+	; hook runs as the lookup returns, after its admission questions.
 	FindWindow(FileName, Admits := 0) {
-		Hwnd := this._Port("FindWindow", 0)
-		return Hwnd && HasMethod(Admits, "Call") && !Admits.Call(Hwnd) ? 0 : Hwnd
+		Hwnd := this._Port("FindWindow", 0, false)
+		Index := this.Journal.Length
+		if Hwnd && HasMethod(Admits, "Call") && !Admits.Call(Hwnd)
+			Hwnd := 0
+		if IsObject(this.Hook)
+			this.Hook.Call(this, Index, "FindWindow")
+		return Hwnd
 	}
 	SelectedTab(Hwnd) => this._Port("SelectedTab", "")
 	SelectTab(Hwnd, TabId) => this._Port("SelectTab", true)
