@@ -59,35 +59,49 @@ func toggleLoginStartup(
 	return after
 }
 
+/// The login item macOS keeps for the running app.
+struct LoginStartupService {
+	var state: () -> LoginStartupState
+	var enable: () throws -> Void
+	var disable: () throws -> Void
+	var requestApproval: () -> Void
+
+	/// The service of this macOS, or nil before macOS 13.
+	static func system() -> LoginStartupService? {
+		guard #available(macOS 13.0, *) else { return nil }
+		let service = SMAppService.mainApp
+		return LoginStartupService(
+			state: { loginStartupState(service.status) },
+			enable: { try service.register() },
+			disable: { try service.unregister() },
+			requestApproval: { SMAppService.openSystemSettingsLoginItems() }
+		)
+	}
+}
+
 /// Headless settings role, dispatched before the interactive application boots.
 enum LoginStartupWorker {
 	static func handles(arguments: [String]) -> Bool {
 		arguments.count > 1 && arguments[1] == "--login-startup"
 	}
 
-	static func run(arguments: [String]) -> Int32 {
+	static func run(
+		arguments: [String],
+		identifier: String? = Bundle.main.bundleIdentifier,
+		bundle: URL = Bundle.main.bundleURL,
+		service: () -> LoginStartupService? = LoginStartupService.system,
+		write: (String) -> Void = { print($0) }
+	) -> Int32 {
 		guard arguments.count == 3, ["status", "toggle"].contains(arguments[2]),
-			Bundle.main.bundleIdentifier == kErgoptiBundleId,
-			Bundle.main.bundleURL.pathExtension == "app" else { return 64 }
-		guard #available(macOS 13.0, *) else {
-			print(LoginStartupState.unavailable.rawValue)
+			identifier == kErgoptiBundleId, bundle.pathExtension == "app" else { return 64 }
+		guard let service = service() else {
+			write(LoginStartupState.unavailable.rawValue)
 			return 69
 		}
-		let service = SMAppService.mainApp
-		let read: () -> LoginStartupState = { loginStartupState(service.status) }
 		do {
-			let state: LoginStartupState
-			if arguments[2] == "status" {
-				state = read()
-			} else {
-				state = try toggleLoginStartup(
-					read: read,
-					enable: { try service.register() },
-					disable: { try service.unregister() },
-					requestApproval: { SMAppService.openSystemSettingsLoginItems() }
-				)
-			}
-			print(state.rawValue)
+			let state = arguments[2] == "status" ? service.state() : try toggleLoginStartup(
+				read: service.state, enable: service.enable, disable: service.disable, requestApproval: service.requestApproval)
+			write(state.rawValue)
 			return 0
 		} catch {
 			LauncherLog.write("login startup setting failed: \(error)")
