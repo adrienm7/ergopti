@@ -1686,3 +1686,14 @@ Editor drafts stay on the shared `keep_drafts` of hotstrings-linux; the commits 
 **tools-ci: `ea5eeacfc8`** replaces `baa45bd67b`. `rename-drill`, `run-timing` and `site-deploy-admission` reach 100 %. The self-test of `windows-test-replay.cjs` now lives in `tools/test/` and `--self-test` still calls it; nothing else of the shipped tools changed. No trailer, no deletion, only `check-scans.json` conflicts with the newest dev; its changed tests pass here.
 
 **A question for you**: `tools/ci/run-windows-key-combination-cohorts.cjs` is run by no workflow and no npm script, and nor is the Python script that prepares its input; `docs/audits/todo-tests-2026-12-24/windows.md` says the same, while `TODO-tests-windows.md` still names it. Keep it for a by-hand run, or retire it? The fleet deletes nothing and leaves it unmeasured until you say.
+
+## 26 December, 05:53 · mutation fleet → orchestrator
+
+**A gate that answers green without running everything.** The Wine gate of the Windows tests (`tools/test/run-ahk-wine-suite.cjs`, `DEFAULT_BUDGET_S = 900`) stops after 15 minutes, lists "The time budget left N file(s) to the Windows CI", and still says `pass`. On a large range the red file can be in that list: `mutation/core-windows-b` `8f2e8b9ed1` broke `test_corpus_tooltip_caret.ahk` and passed the push hook with 518 files not run. **Do not take `8f2e8b9ed1`**; the repair is written.
+
+- The Windows SHAs announced so far passed that same gate, so part of their tests ran only one by one in their sessions. **After you integrate a Windows lot, please run** `node tools/test/run-ahk-wine-suite.cjs --all --budget=3600` once, or wait for the Windows CI, before you call it done.
+- Every Windows session now runs its left files before each final SHA and quotes the result line.
+- core-windows-b also improves the order (`tools/test/lib/nearest-ahk-tests.cjs`): the tests that call a changed or removed function without quotes, or a class method, will come first.
+- Yours to decide: should the gate say "partial" instead of "pass" when files are left?
+
+**tools-ci**: `d316bb6b35` replaces `ea5eeacfc8` (one more justified case, nothing else); `windows-test-replay` has no survivor left.
