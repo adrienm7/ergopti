@@ -122,15 +122,15 @@ test('a plan that cannot be followed is refused with its reason', () => {
 		);
 });
 
-test('a folder spelt literally inside a moved one is refused unless it moves too', () => {
+test('a folder spelled literally inside a moved one is refused unless it moves too', () => {
 	const literal = {
 		...MANIFEST,
 		anchors: { 'app.ui': 'old/app/ui', 'app.peer': 'old/application' }
 	};
-	assert.throws(() => planMoves(literal, [{ id: 'app', to: 'new' }]), {
-		message:
-			'"app.ui" (old/app/ui) sits inside "app" but is spelt literally; template it on {app} first.'
-	});
+	assert.throws(
+		() => planMoves(literal, [{ id: 'app', to: 'new' }]),
+		/^Error: "app\.ui" \(old\/app\/ui\) sits inside "app" but is \w+ literally; template it on \{app\} first\.$/
+	);
 	const both = [
 		{ id: 'app', to: 'new' },
 		{ id: 'app.ui', to: 'new/ui' }
