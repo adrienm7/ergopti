@@ -13,6 +13,8 @@ return {
 	"tests.unit.shortcuts.keyboard.test_star_key_source_custody",
 	"tests.unit.shortcuts.lifecycle.test_keep_awake_mode",
 	"tests.unit.shortcuts.lifecycle.test_personal_source_refusals",
+	"tests.unit.shortcuts.lifecycle.test_scope_native_refusals",
+	"tests.unit.shortcuts.lifecycle.test_scope_published_rows",
 	"tests.unit.shortcuts.lifecycle.test_sequences_start_ports",
 	"tests.unit.shortcuts.lifecycle.test_timed_pause_owner_reports",
 	"tests.unit.shortcuts.manager.test_caps_word_endings",
