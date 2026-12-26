@@ -2075,7 +2075,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_prefetch_jobs.ahk
 #Include unit/metrics/engine/journal/test_prefetch_private_reads.ahk
 #Include unit/metrics/engine/journal/test_prefetch_cleanup.ahk
-#Include unit/metrics/engine/journal/test_history_receipts.ahk
+#Include unit/metrics/engine/journal_edges/test_history_receipts.ahk
 #Include unit/metrics/engine/journal_edges/test_request_edges.ahk
 #Include unit/metrics/engine/journal_edges/test_document_edges.ahk
 #Include unit/metrics/engine/journal_edges/test_fire_edges.ahk
