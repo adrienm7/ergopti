@@ -190,6 +190,7 @@ return {
 	"tests.unit.ai.engine.settings.test_scope_restoration_outcomes",
 	"tests.unit.ai.engine.settings.test_scope_source_validation",
 	"tests.unit.ai.engine.test_bridge_request_edges",
+	"tests.unit.ai.ui.test_agent_rows_edges",
 	"tests.unit.ai.ui.test_agent_rows_outcomes",
 	"tests.unit.ai.ui.test_ai_dialog_helpers_outcomes",
 	"tests.unit.ai.ui.test_ai_menu_broken_ports_outcomes",
