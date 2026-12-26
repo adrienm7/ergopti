@@ -90,7 +90,10 @@ public class Pictures {
 		stage.write(" ");
 		stage.eq("je suis ");
 
+		// The bar of a layer shows its buttons, not a next word.
+		Store.prefs(stage.k).edit().putBoolean(Learned.NEXT, false).commit();
 		typed("");
+		Assert.assertTrue(stage.v.tips.isEmpty());
 		stage.tap(Board.ALT, null);
 		draw("altgr", look);
 		stage.tap(Board.ALT, null);

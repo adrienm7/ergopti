@@ -8,15 +8,16 @@
  * in both languages.
  *
  * WHAT IS CHECKED:
- * 1. The page says that the app has no access to the Internet: its manifest must
- *    ask for no permission that is not named here. The day it asks for the network,
- *    this check fails until the texts tell what goes through it.
+ * 1. The privacy text: the manifest asks for no permission that is not named here;
+ *    one class alone reaches the network, for the search of GIFs, which is off at
+ *    first, sends four words at most and asks the sites the page names. No text
+ *    says that the app has no access to the Internet.
  * 2. The settings the guide names are pages of the app, by their exact name.
  * 3. The figures written in words (shapes, days a copy is kept, the first Android
  *    version) are those of the source.
  * 4. Every picture has a text, both looks, and every scene of the page is drawn by
  *    Pictures.java.
- * 5. The checks refuse a planted Internet permission and an unknown setting.
+ * 5. The checks refuse a planted permission, connection, claim and setting.
  * ==============================================================================
  */
 
@@ -30,8 +31,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const android = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.android', ...parts), 'utf8');
 const source = (name) => android('src', 'keyboard', `${name}.java`);
 
-/** What the app may ask Android for, each told on the page; none of them reaches a network. */
+/** What the app may ask Android for, each told on the page. */
 const PERMISSIONS = Object.freeze([
+	'android.permission.INTERNET',
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',
 	'android.permission.RECORD_AUDIO'
@@ -69,8 +71,31 @@ const texts = Object.fromEntries(
 
 const manifest = android('AndroidManifest.xml');
 assert.deepEqual(untold(manifest), [], 'a permission the page does not tell');
-const network = '<uses-permission android:name="android.permission.INTERNET"/>';
-assert.deepEqual(untold(manifest + network), ['android.permission.INTERNET']);
+const planted = '<uses-permission android:name="android.permission.READ_CONTACTS"/>';
+assert.deepEqual(untold(manifest + planted), ['android.permission.READ_CONTACTS']);
+
+/** Whether a Java source opens a connection. */
+const connects = (java) => /\bopenConnection\b|\bopenStream\b|\bWebView\b|Socket\b/.test(java);
+const classes = fs.readdirSync(repoPaths.abs('ergoptia.android', 'src', 'keyboard'));
+assert.deepEqual(
+	classes.filter((file) => connects(source(path.basename(file, '.java')))),
+	['Web.java'],
+	'the search of GIFs is the only code that reaches the network'
+);
+assert.ok(!connects(source('Mails')), 'a class without a connection is told apart');
+const web = source('Web');
+assert.match(web, /p\.getBoolean\(ON, false\)/, 'the search is off until it is turned on');
+assert.match(web, /w\.length - 4\)/, 'four words at most');
+assert.match(source('Clavier'), /secret \? "" : Web\.asked/, 'no word of a password');
+const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
+assert.deepEqual([...new Set(sites)].sort(), ['giphy', 'imgflip', 'klipy']);
+
+/** A text that promises an app without the Internet, in either language. */
+const PROMISE =
+	/\b(?:no|without)\b[^.]*\bInternet (?:access|permission)|not ask[^.]*Internet|(?:sans|aucune?|pas)\b[^.]*(?:accès à|permission) ?Internet/i;
+assert.match('The app does not ask Android for access to the Internet', PROMISE);
+assert.match('Aucune permission Internet', PROMISE);
+assert.match('L’application ne demande pas l’accès à Internet', PROMISE);
 
 const pages = strings(source('Reglages'), 'PAGES');
 const shapes = strings(source('Store'), 'SHAPES').length;
@@ -89,7 +114,11 @@ assert.deepEqual(
 );
 
 for (const [code, words] of Object.entries(texts)) {
-	const { phone } = words;
+	const { phone, download } = words;
+	const privacy = Object.values(phone.privacy.gifs).join(' ').toLowerCase();
+	for (const site of new Set(sites)) assert.ok(privacy.includes(site), `${code}: ${site} is named`);
+	const about = [phone, download.systems.android, download.problems.items.warning_android];
+	assert.doesNotMatch(JSON.stringify(about).replaceAll('","', '. '), PROMISE, code);
 	assert.deepEqual(unknown(phone.guide, pages), [], `${code}: a setting the app does not have`);
 	assert.deepEqual(unknown({ items: { x: { menu: 'Nulle part' } } }, pages), ['Nulle part']);
 	const said = words.site.numbers[shapes];

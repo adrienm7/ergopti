@@ -9,6 +9,7 @@ import { faqPage } from '#site-seo/lib/jsonld.js';
 /** Each question, and the page and the catalogue key of the link that says more, when there is one. */
 const QUESTIONS = [
 	['internet', `${ROUTES.phone}#privacy`, 'phone.privacy.kicker'],
+	['gifs', `${ROUTES.phone}#privacy`, 'phone.privacy.kicker'],
 	['warning', null],
 	['passwords', null],
 	['learned', null],

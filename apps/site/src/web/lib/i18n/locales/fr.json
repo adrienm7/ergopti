@@ -1379,7 +1379,7 @@
 			},
 			"android": {
 				"title": "Télécharger {@app} pour Android",
-				"description": "Un clavier tactile gratuit pour Android : des centaines de dispositions, des abréviations, un clavier en deux parties et aucun accès à Internet.",
+				"description": "Un clavier tactile gratuit pour Android : des centaines de dispositions, des abréviations, un clavier en deux parties et une frappe qui reste privée.",
 				"heading": "{@app} pour Android.",
 				"lead": "Un clavier tactile avec sa propre disposition et ses abréviations.",
 				"steps": [
@@ -1420,8 +1420,8 @@
 							"text": "Parler remplace la frappe, avec le moteur vocal du téléphone."
 						},
 						"private": {
-							"title": "Aucune permission Internet",
-							"text": "L’application ne demande pas à Android l’accès à Internet : elle ne peut donc pas envoyer le texte tapé. Elle n’a pas d’IA."
+							"title": "Privé par défaut",
+							"text": "Le texte tapé reste sur le téléphone. Seule la recherche de GIF, désactivée au départ, utilise Internet. L’application n’a pas d’IA."
 						}
 					}
 				},
@@ -1432,7 +1432,7 @@
 					},
 					"update": {
 						"title": "Les mises à jour",
-						"text": "Sans accès à Internet, l’application ne peut pas annoncer une nouvelle version : le nouveau fichier se prend ici et s’installe par-dessus l’ancien."
+						"text": "L’application ne cherche pas les nouvelles versions : le nouveau fichier se prend ici et s’installe par-dessus l’ancien."
 					},
 					"remove": {
 						"title": "Le retirer",
@@ -1568,7 +1568,7 @@
 				},
 				"warning_android": {
 					"question": "Android prévient que le clavier peut collecter ce que je tape",
-					"answer": "Android affiche ce message pour chaque clavier ajouté. {@app} ne demande pas l’accès à Internet, et son code source est public."
+					"answer": "Android affiche ce message pour chaque clavier ajouté. {@app} n’utilise Internet que pour la recherche de GIF, désactivée au départ, et son code source est public."
 				},
 				"missing_android": {
 					"question": "Le clavier n’apparaît pas",
@@ -2152,9 +2152,9 @@
 		"name": "Téléphone",
 		"link": "Le clavier pour Android",
 		"title": "{@app}, un clavier tactile pour Android",
-		"description": "Un clavier tactile gratuit pour Android : plus de {count} dispositions, des abréviations, deux moitiés sur grand écran et aucun accès à Internet.",
+		"description": "Un clavier tactile gratuit pour Android : plus de {count} dispositions, des abréviations, deux moitiés sur grand écran et une frappe qui reste privée.",
 		"heading": "La même disposition, sur le téléphone.",
-		"lead": "{@app} pour Android est un clavier tactile. Il écrit avec la disposition habituelle, développe les abréviations et corrige les fautes de frappe, sans accès à Internet.",
+		"lead": "{@app} pour Android est un clavier tactile. Il écrit avec la disposition habituelle, développe les abréviations et corrige les fautes de frappe, sur le téléphone même.",
 		"pictures": {
 			"star": {
 				"alt": "Le clavier {@layout} sur un téléphone. Sa barre montre une étoile et le mot « bonjour ».",
@@ -2299,14 +2299,20 @@
 		},
 		"privacy": {
 			"kicker": "Vie privée",
-			"title": "Le texte tapé reste sur le téléphone.",
-			"lead": "L’application ne demande pas à Android l’accès à Internet : elle ne peut donc rien envoyer elle-même. Elle n’a ni compte, ni publicité, ni télémétrie.",
+			"title": "Par défaut, rien de ce qui est tapé ne sort du téléphone.",
+			"lead": "L’application n’a ni compte, ni publicité, ni télémétrie. Elle n’utilise Internet que pour la recherche de GIF et de mèmes, désactivée au départ.",
 			"kept": {
 				"title": "Ce qu’elle garde, sur le téléphone seulement",
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
 				"addresses": "Les dernières adresses e-mail tapées, pour les proposer de nouveau. Cette liste peut être coupée.",
 				"emojis": "Le nombre d’usages de chaque emoji, pour montrer d’abord les plus utilisés.",
 				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Ce qu’Android signale comme un mot de passe n’est pas gardé."
+			},
+			"gifs": {
+				"title": "Ce qu’envoie la recherche de GIF, une fois activée",
+				"words": "À son ouverture, les derniers mots tapés, quatre au plus, vont à Klipy ou à GIPHY pour trouver des images. Elle envoie ensuite les mots cherchés. Dans un champ de mot de passe, elle n’envoie aucun mot.",
+				"memes": "Imgflip donne sa liste de mèmes et ne reçoit aucun mot : la recherche se fait sur le téléphone.",
+				"site": "Le site choisi voit l’adresse de la connexion, et la clé personnelle s’il en demande une."
 			},
 			"outside": {
 				"title": "Ce qui passe par une autre application",
@@ -2367,7 +2373,11 @@
 			"items": {
 				"internet": {
 					"question": "Ce que je tape quitte-t-il mon téléphone ?",
-					"answer": "Non. L’application n’a pas la permission d’utiliser Internet, et Android refuse alors le réseau. Seuls un moteur vocal choisi ou un partage volontaire passent par une autre application."
+					"answer": "Non, par défaut. L’application n’utilise Internet que pour la recherche de GIF, désactivée au départ. Un moteur vocal choisi ou un partage volontaire passent aussi par une autre application."
+				},
+				"gifs": {
+					"question": "Qu’envoie la recherche de GIF ?",
+					"answer": "Rien tant qu’elle n’est pas activée. Ensuite, à son ouverture, elle envoie à Klipy ou à GIPHY les derniers mots tapés, quatre au plus, puis les mots cherchés. Imgflip ne reçoit aucun mot."
 				},
 				"warning": {
 					"question": "Pourquoi Android prévient-il qu’il peut collecter ce que je tape ?",
@@ -2415,7 +2425,7 @@
 				},
 				"update": {
 					"question": "Comment le mettre à jour ?",
-					"answer": "Sans Internet, il ne peut pas annoncer une nouvelle version. Le nouveau fichier s’installe par-dessus l’ancien, et les réglages restent."
+					"answer": "Il ne cherche pas les nouvelles versions. Le nouveau fichier s’installe par-dessus l’ancien, et les réglages restent."
 				},
 				"return": {
 					"question": "Comment revenir à mon ancien clavier ?",
