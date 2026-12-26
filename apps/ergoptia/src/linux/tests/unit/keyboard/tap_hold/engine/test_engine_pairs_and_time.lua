@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_engine_pairs_and_time.lua
+--- tests/unit/keyboard/tap_hold/engine/test_engine_pairs_and_time.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Hold Pairs, Pointer And Time (Linux)
@@ -11,8 +11,11 @@
 local helpers = require("tests.helpers")
 
 local Engine = require("tap_hold.engine.engine")
+local Fixture = require("tests.lua.keyboard.tap_hold_engine_fixture")
+local spell = Fixture.spell
+local send = Fixture.send
 
-local UP, DOWN, REPEAT = 0, 1, 2
+local UP, DOWN, REPEAT = Fixture.UP, Fixture.DOWN, Fixture.REPEAT
 local CAPS, A, LALT, CTRL, RCTRL, SHIFT = 58, 30, 56, 29, 97, 42
 local BTN_LEFT = 0x110
 
@@ -23,15 +26,6 @@ local function engine(keys, over)
 	for name, value in pairs(over or {}) do options[name] = value end
 	return Engine.new(options)
 end
-
-local function spell(rows)
-	if rows == nil then return "pass" end
-	local out = {}
-	for _, row in ipairs(rows) do out[#out + 1] = row.code .. ({ [UP] = "^", [DOWN] = "v", [REPEAT] = "r" })[row.value] end
-	return table.concat(out, " ")
-end
-
-local function send(e, code, value, at) return spell((e:process(code, value, at))) end
 
 local HOLD = { tap_action = "copy", hold_modifier = "ctrl", time_activation_seconds = 0.2 }
 local ROLL = { tap_action = "caps_lock", hold_modifier = "ctrl", time_activation_seconds = 0.2 }

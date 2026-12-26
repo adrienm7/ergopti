@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_engine_key_table.lua
+--- tests/unit/keyboard/tap_hold/engine/test_engine_key_table.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Hold Key Table (Linux)
@@ -161,6 +161,9 @@ local function apart_cases()
 		engine({}, { keyboards = { a = { keys = {} } }, keyboard_of = function() end })
 	end)
 
+end
+
+local function chord_cases()
 	helpers.it("numbers the chords after the keyboards, each with its own modifiers", function()
 		local e, held = apart()
 		local seen = {}
@@ -211,3 +214,4 @@ end
 
 helpers.describe("tap-hold key table: entries (engine-key-table)", entry_cases)
 helpers.describe("tap-hold key table: keyboards set apart (engine-key-table)", apart_cases)
+helpers.describe("tap-hold key table: chords (engine-key-table)", chord_cases)

@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_engine_two_keyboards.lua
+--- tests/unit/keyboard/tap_hold/engine/test_engine_two_keyboards.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Hold On Two Keyboards (Linux)

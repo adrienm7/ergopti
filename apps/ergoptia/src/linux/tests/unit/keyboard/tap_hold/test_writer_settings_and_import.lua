@@ -17,20 +17,9 @@ local TomlWriter = require("core.text.engine.toml_codec.writer")
 local RegularWriter = require("core.fs.engine.regular_file_writer")
 
 local DEFAULTS = require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml")
-
-local function read(path)
-	local handle = io.open(path, "r")
-	if not handle then return nil end
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
-local function write(path, text)
-	local handle = assert(io.open(path, "w"))
-	handle:write(text)
-	handle:close()
-end
+local Fixture = require("tests.lua.keyboard.tap_hold_engine_fixture")
+local read = Fixture.read
+local write = Fixture.write
 
 local function preset() return Loader.preset_keys(DEFAULTS) end
 

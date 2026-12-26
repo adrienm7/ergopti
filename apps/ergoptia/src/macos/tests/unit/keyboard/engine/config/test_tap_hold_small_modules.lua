@@ -11,15 +11,8 @@ local helpers = require("tests.helpers")
 
 local Logger = require("core.logger.engine.logger")
 local SharedFile = require("tap_hold.engine.shared_file")
-
---- Runs `body` with fields of `module` replaced, and puts them back.
-local function with(module, replaced, body)
-	local kept = {}
-	for name, value in pairs(replaced) do kept[name], module[name] = module[name], value end
-	local ok, err = pcall(body)
-	for name in pairs(replaced) do module[name] = kept[name] end
-	if not ok then error(err, 0) end
-end
+local Fixture = require("tests.lua.keyboard.tap_hold_engine_fixture")
+local with = Fixture.with
 
 --- Loads a fresh `name` with `doubles` in place of the modules it requires.
 local function fresh(name, doubles)

@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_engine_small_rules.lua
+--- tests/unit/keyboard/tap_hold/engine/test_engine_small_rules.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Hold Engine's Small Rules (Linux)
@@ -19,15 +19,8 @@ local HomeRow = require("tap_hold.engine.home_row_keys")
 local Shapes = require("tap_hold.engine.shapes")
 local DanceConfig = require("tap_hold.engine.dance_config")
 local Engine = require("tap_hold.engine.engine")
-
---- Runs `body` with fields of `module` replaced, and puts them back.
-local function with(module, replaced, body)
-	local kept = {}
-	for name, value in pairs(replaced) do kept[name], module[name] = module[name], value end
-	local ok, err = pcall(body)
-	for name in pairs(replaced) do module[name] = kept[name] end
-	if not ok then error(err, 0) end
-end
+local Fixture = require("tests.lua.keyboard.tap_hold_engine_fixture")
+local with = Fixture.with
 
 --- The lines `body` sends to one logger variant, formatted.
 local function logged(variant, body)

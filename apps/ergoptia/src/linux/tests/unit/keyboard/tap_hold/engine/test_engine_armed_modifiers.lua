@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_engine_armed_modifiers.lua
+--- tests/unit/keyboard/tap_hold/engine/test_engine_armed_modifiers.lua
 
 --- ==============================================================================
 --- MODULE: Armed One-Shot Shift And Sticky Modifiers (Linux)
@@ -11,8 +11,10 @@
 local helpers = require("tests.helpers")
 
 local Engine = require("tap_hold.engine.engine")
+local Fixture = require("tests.lua.keyboard.tap_hold_engine_fixture")
+local send = Fixture.send
 
-local UP, DOWN, REPEAT = 0, 1, 2
+local UP, DOWN, REPEAT = Fixture.UP, Fixture.DOWN, Fixture.REPEAT
 local CAPS, A, B, SHIFT, CTRL, ALT, ENTER = 58, 30, 48, 42, 29, 56, 28
 
 local LAYOUT = { [A] = "a", [B] = "b", [57] = " ", [2] = "" }
@@ -29,15 +31,6 @@ local function engine(keys, over)
 	for name, value in pairs(over or {}) do options[name] = value end
 	return Engine.new(options)
 end
-
-local function spell(rows)
-	if rows == nil then return "pass" end
-	local out = {}
-	for _, row in ipairs(rows) do out[#out + 1] = row.code .. ({ [UP] = "^", [DOWN] = "v", [REPEAT] = "r" })[row.value] end
-	return table.concat(out, " ")
-end
-
-local function send(e, code, value, at) return spell((e:process(code, value, at))) end
 
 local function yes() return true end
 
@@ -100,6 +93,9 @@ local function one_shot_cases()
 		helpers.assert_eq(send(e, 57, DOWN, 1300), "pass")
 	end)
 
+end
+
+local function owner_cases()
 	helpers.it("drops the arm when the input owner is gone at any point of the key", function()
 		for _, after in ipairs({ 1, 2, 3, 4 }) do
 			local calls = 0
@@ -181,4 +177,6 @@ local function sticky_cases()
 end
 
 helpers.describe("armed one-shot Shift (engine-armed)", one_shot_cases)
+
+helpers.describe("armed one-shot Shift (engine-armed) and its owner", owner_cases)
 helpers.describe("sticky modifiers (engine-armed)", sticky_cases)

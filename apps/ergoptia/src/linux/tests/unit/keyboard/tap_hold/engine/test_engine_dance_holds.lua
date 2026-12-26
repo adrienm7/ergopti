@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_engine_dance_holds.lua
+--- tests/unit/keyboard/tap_hold/engine/test_engine_dance_holds.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Dance Keys in the Engine (Linux)

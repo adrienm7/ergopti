@@ -4,8 +4,8 @@
 		{
 			"lane": "linux",
 			"mutate": [
-				"packages/features/tap-hold/src/common/**/*.lua",
-				"packages/features/tap-hold/src/linux/**/*.lua"
+				"{packages}/features/tap-hold/src/common/**/*.lua",
+				"{packages}/features/tap-hold/src/linux/**/*.lua"
 			],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/keyboard/**/*.lua",
@@ -20,8 +20,8 @@
 		{
 			"lane": "macos",
 			"mutate": [
-				"packages/features/tap-hold/src/common/**/*.lua",
-				"packages/features/tap-hold/src/macos/**/*.lua"
+				"{packages}/features/tap-hold/src/common/**/*.lua",
+				"{packages}/features/tap-hold/src/macos/**/*.lua"
 			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/keyboard/**/*.lua",
@@ -37,630 +37,630 @@
 	],
 	"equivalents": [
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "local TAP_HOLD_FIELDS = { enabled = true, inherit_defaults = true, time_activation_seconds = true,",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The leaf is also in MODEL_TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "sticky_timeout_ms = true, lone_modifier_tap_max_ms = true, keys = true }",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The leaf is also in MODEL_TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "local MODEL_TAP_HOLD_FIELDS = { enabled = true, timeout_ms = true, sticky_timeout_ms = true,",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The leaf is also in TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "lone_modifier_tap_max_ms = true, config = true }",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The leaf is also in TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "local COMBO_FIELDS = { enabled = true, simultaneous_threshold_ms = true, symmetric = true, config = true }",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A combination leaf carried as an unknown field is then overwritten at the same path by the loop over SAME_COMBO_LEAVES, with the same value."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if #parts == 0 then return nil end",
 			"original": "#parts == 0",
 			"replacement": "false",
 			"reason": "The pattern yields at least one part, and each part either returns or adds a modifier or repeats one added: the list is never empty here."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if positional ~= entry.key then hs_of_key[entry.key] = entry.id end",
 			"original": "positional ~= entry.key",
 			"replacement": "true",
 			"reason": "Where the positional id is the key's own, the line above already set that same entry."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if spec.hs_hold_actions[id] then names[#names + 1] = spec.hs_hold_actions[id] end",
 			"original": "spec.hs_hold_actions[id]",
 			"replacement": "true",
 			"reason": "For an action with no extra hold name the appended value is nil, which adds nothing."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if entry.time_activation_seconds ~= nil then model.timeout_ms = to_ms(entry.time_activation_seconds) end",
 			"original": "entry.time_activation_seconds ~= nil",
 			"replacement": "true",
 			"reason": "Without the field to_ms(nil) returns nil, so the model gets no timeout either way."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if section.time_activation_seconds ~= nil then tap_holds.timeout_ms = to_ms(section.time_activation_seconds) end",
 			"original": "section.time_activation_seconds ~= nil",
 			"replacement": "true",
 			"reason": "Without the field to_ms(nil) returns nil, so the model gets no timeout either way."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if tap_holds.timeout_ms ~= nil then",
 			"original": "tap_holds.timeout_ms ~= nil",
 			"replacement": "true",
 			"reason": "With no timeout the expression under the test gives nil, which sets no leaf."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if entry.timeout_ms ~= nil then",
 			"original": "entry.timeout_ms ~= nil",
 			"replacement": "true",
 			"reason": "With no timeout the expression under the test gives nil, which sets no leaf."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "holds[base] = false",
 			"original": "holds[base] = false",
 			"replacement": "do end",
 			"reason": "An absent entry and false are read alike by hold_of, and a path with no hold on either side changes nothing."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if value ~= nil then return end",
 			"original": "value ~= nil",
 			"replacement": "false",
 			"reason": "When the value is set every ancestor of the leaf holds something, so the pruning loop returns at once."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if type(left) == \"number\" and type(right) == \"number\" then",
 			"original": "type(left) == \"number\" and type(right) == \"number\"",
 			"replacement": "true",
 			"reason": "For two values that are not both numbers the extra tests reduce to their equality: math.type answers nil for each."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if type(left) == \"number\" and type(right) == \"number\" then",
 			"original": "and",
 			"replacement": "or",
 			"reason": "For two values that are not both numbers the extra tests reduce to their equality: math.type answers nil for each."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "return left == right and kind(left) == kind(right) and (left ~= 0 or 1 / left == 1 / right)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The quotient only tells the two signs of zero apart: a numerator of 2 gives the same infinity as 1."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if change.value == nil and change.path:match(\"^\" .. M.TAP_HOLD .. \"%.keys%.[^%.]+%.tap_action$\") then",
 			"original": "\"^\"",
 			"replacement": "\"\"",
 			"reason": "Every flattened path starts with its section's name, so no other path holds that text further along."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "return hold.field .. \"=\" .. tostring(hold.value)",
 			"original": "\"=\"",
 			"replacement": "\"\"",
 			"reason": "The three hold field names differ before their ends, so no name and value can join into another's text."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "for path in pairs(new_holds) do hold_paths[path] = true end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The set is only walked with pairs, which visits a key whose value is false too."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "for path in pairs(old_holds) do hold_paths[path] = true end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The set is only walked with pairs, which visits a key whose value is false too."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if depth_left ~= depth_right then return depth_left < depth_right end",
 			"original": "depth_left ~= depth_right",
 			"replacement": "true",
 			"reason": "Only a path and its ancestor interfere, and the ancestor is shorter and sorts first by name too; paths of one depth commute."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if depth_left ~= depth_right then return depth_left < depth_right end",
 			"original": "depth_left ~= depth_right",
 			"replacement": "false",
 			"reason": "Only a path and its ancestor interfere, and the ancestor is shorter and sorts first by name too; paths of one depth commute."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if depth_left ~= depth_right then return depth_left < depth_right end",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Only a path and its ancestor interfere, and the ancestor is shorter and sorts first by name too; paths of one depth commute."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "return left.path < right.path",
 			"original": "left.path < right.path",
 			"replacement": "nil",
 			"reason": "Paths of one depth are distinct leaves and commute; a repeated path is ordered by its last flag before this line."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if out[3] ~= nil then out[3] = ctx.key_of_hs[out[3]] or out[3] end",
 			"original": "out[3] ~= nil",
 			"replacement": "true",
 			"reason": "A nil third segment gives nil from the map and from the fallback."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "if out[4] ~= nil then out[4] = field[out[4]] or out[4] end",
 			"original": "out[4] ~= nil",
 			"replacement": "true",
 			"reason": "A nil fourth segment gives nil from the map and from the fallback."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/shared_file.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
 			"source": "out.config = nil",
 			"original": "out.config = nil",
 			"replacement": "do end",
 			"reason": "The copied config is replaced just below whenever it exists, and is absent from the copy when it does not."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "local HOLD, ONE_SHOT, SWALLOWED = \"hold\", \"one_shot\", \"swallowed\"",
 			"original": "\"hold\"",
 			"replacement": "\"\"",
 			"reason": "The three role marks are only compared with one another, and stay distinct when one of them is the empty string."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "local HOLD, ONE_SHOT, SWALLOWED = \"hold\", \"one_shot\", \"swallowed\"",
 			"original": "\"one_shot\"",
 			"replacement": "\"\"",
 			"reason": "The three role marks are only compared with one another, and stay distinct when one of them is the empty string."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "local HOLD, ONE_SHOT, SWALLOWED = \"hold\", \"one_shot\", \"swallowed\"",
 			"original": "\"swallowed\"",
 			"replacement": "\"\"",
 			"reason": "The three role marks are only compared with one another, and stay distinct when one of them is the empty string."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "local refs = (self.refs[modifier] or 0) - 1",
 			"original": "0",
 			"replacement": "1",
 			"reason": "release is only called once for each press, so the count of the modifier is always there."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "if set.opposite_hand and hand and #self.holds > 0 then retire_hand(self, hand, event.at) end",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "With no hold the hand's retirement walks an empty list and leaves it empty."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "if self.set.keys[key] then self.last_tap[key] = event.at end",
 			"original": "self.set.keys[key]",
 			"replacement": "true",
 			"reason": "last_tap is only read for a home row key, so an entry for another key is never looked at."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "if self.queue[1] then settle(self, at_ms) end",
 			"original": "self.queue[1]",
 			"replacement": "true",
 			"reason": "Settling an empty queue does nothing."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "if self.queue[1] then settle(self, now_ms) end",
 			"original": "self.queue[1]",
 			"replacement": "true",
 			"reason": "Settling an empty queue does nothing."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row.lua",
 			"source": "if role == SWALLOWED then swallowed[#swallowed + 1] = key end",
 			"original": "role == SWALLOWED",
 			"replacement": "true",
 			"reason": "After release_all every role still set is SWALLOWED: it swallowed each held key, and a key that left a hold lost its role."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/lone_tap.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/lone_tap.lua",
 			"source": "if lone_modifier and window_ms > threshold_ms then return window_ms end",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "At a window equal to the threshold both branches return that same number."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/tap_dance.lua",
 			"source": "count = 0,      -- the press being counted, or the taps counted in the gap",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The count is read only while a dance is under way, after a key-down has set it."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/tap_dance.lua",
 			"source": "self.stage, self.count, self.at_ms = \"idle\", 0, nil",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The count is read only while a dance is under way, after a key-down has set it."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/tap_dance.lua",
 			"source": "alone = false,  -- no other key since that key-down",
 			"original": "false",
 			"replacement": "true",
 			"reason": "alone is read only in the stages a key-down leads to, and every key-down sets it first."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/tap_dance.lua",
 			"source": "if shape.taps[later] or shape.holds[later] then return true end",
 			"original": "shape.taps[later] or shape.holds[later]",
 			"replacement": "true",
 			"reason": "last always has an action, so a count below it always finds one further on and both answer the same."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/tap_dance_fields.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/tap_dance_fields.lua",
 			"source": "local early, last = {}, 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "With one tap a last of 2 asks what supersedes it from a slot with no tap, which nothing does."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/tap_dance.lua",
 			"source": "if count > 1 and shape.taps[count] then return count, 1 end",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "At a count of 1 both branches answer the slot 1 once."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/tap_dance.lua",
 			"source": "counter = MultiTap.new({ window_ms = math.max(1, shape.term_ms), max_count = shape.max_count }),",
 			"original": "1",
 			"replacement": "2",
 			"reason": "down() ends a gap older than the term before it asks the counter, so a window one millisecond wider joins nothing more."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/keyboards_editor.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/keyboards_editor.lua",
 			"source": "local _serial = 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Only the uniqueness of a window token matters, whatever number the count starts from."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/keyboards_editor.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/keyboards_editor.lua",
 			"source": "_serial = _serial + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only the uniqueness of a window token matters, whatever the step of the count."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
 			"source": "local _serial = 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Only the uniqueness of a window token matters, whatever number the count starts from."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
 			"source": "_serial = _serial + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only the uniqueness of a window token matters, whatever the step of the count."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
 			"source": "return setmetatable({ ports = ports, verify_ms = verify_ms, pending = nil, generation = 0 }, Checker)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Only that each check gets a number of its own matters, whatever it starts from."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
 			"source": "if self.pending ~= pending then return false end",
 			"original": "self.pending ~= pending",
 			"replacement": "false",
 			"reason": "Every caller of finish has just checked that its check is still the pending one."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
 			"source": "if self.pending ~= pending then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Every caller of finish has just checked that its check is still the pending one."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
 			"source": "pending.baseline = counter",
 			"original": "pending.baseline = counter",
 			"replacement": "do end",
 			"reason": "The retry is only reached with a counter equal to the baseline."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
 			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
 			"original": "self.pending ~= pending or pending.generation ~= generation",
 			"replacement": "false",
 			"reason": "A replaced check keeps its own generation, and the only thing left after this line is finish, which ignores a replaced check."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
 			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "A replaced check keeps its own generation, and the only thing left after this line is finish, which ignores a replaced check."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
 			"source": "local HANDS = { left = \"left\", right = \"right\" }",
 			"original": "\"left\"",
 			"replacement": "\"\"",
 			"reason": "The hands are read as the keys of this table; its values are only tested to be there."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
 			"source": "local HANDS = { left = \"left\", right = \"right\" }",
 			"original": "\"right\"",
 			"replacement": "\"\"",
 			"reason": "The hands are read as the keys of this table; its values are only tested to be there."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
 			"source": "keys[code] = nil",
 			"original": "keys[code] = nil",
 			"replacement": "do end",
 			"reason": "The table is new and each key of the user's is met once, so there is nothing to remove."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/migrate.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/migrate.lua",
 			"source": "return type(value) == \"string\" and value:match(\"^[%w_%-]+[%w_%-%.]*$\") ~= nil and not value:find(\"..\", 1, true)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The pattern lets no path start with a dot, so a search for two dots from the second character finds the same ones."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/migrate.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/migrate.lua",
 			"source": "table.sort(steps, function(left, right) return left.from < right.from end)",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Each step's name holds its number, so two steps never compare equal."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_catalog.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_catalog.lua",
 			"source": "columns = columns + 1",
 			"original": "+",
 			"replacement": "-",
 			"reason": "The count of columns is only compared with zero."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_catalog.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_catalog.lua",
 			"source": "columns = columns + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The count of columns is only compared with zero."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_catalog.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_catalog.lua",
 			"source": "if declared[entry.key] ~= nil then result[entry.id] = declared[entry.key] end",
 			"original": "declared[entry.key] ~= nil",
 			"replacement": "true",
 			"reason": "Assigning the missing delay assigns nil, which adds no entry."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_combinations.lua",
 			"source": "local press_sequence = 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Press numbers are only compared with one another, so where they start changes nothing."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_combinations.lua",
 			"source": "and (chosen_sequence == nil or first_down.sequence < chosen_sequence) then",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Every press has a number of its own, so two never compare equal."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_combinations.lua",
 			"source": "press_sequence = press_sequence + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Press numbers are only compared with one another, so their step changes nothing."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_combinations.lua",
 			"source": "elseif chosen.tap ~= M.NONE then effects[#effects + 1] = effect(\"tap\", state) end",
 			"original": "chosen.tap ~= M.NONE",
 			"replacement": "true",
 			"reason": "A pair is only listed with a tap or a hold, so one with no hold always has its tap."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/key_combinations.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/key_combinations.lua",
 			"source": "down, taken, enabled, retirement, press_sequence = {}, {}, false, nil, 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Press numbers are only compared with one another, so where they start again changes nothing."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
 			"source": "return type(value) == \"table\" and value[1] == nil",
 			"original": "1",
 			"replacement": "2",
 			"reason": "A decoded file or message never mixes a list and a table of names, and a numbered entry names no setting, hand or key."
 		},
 		{
-			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
 			"source": "self.generation = self.generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only that each check gets a number of its own matters, whatever the step."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
 			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A layer spelled empty comes from a blank value, which trims to the same empty string; the kind has no reader."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
 			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
 			"original": "\"layer\"",
 			"replacement": "\"\"",
 			"reason": "A layer spelled empty comes from a blank value, which trims to the same empty string; the kind has no reader."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
 			"source": "return require(\"core.text.engine.utils_core\").trim(value), \"action\"",
 			"original": "\"action\"",
 			"replacement": "\"\"",
 			"reason": "The kind a hold is spelled as has no reader: the slot takes the first value only."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
 			"source": "local told = key_id .. \"|\" .. field",
 			"original": "\"|\"",
 			"replacement": "\"\"",
 			"reason": "Every refused field is spelled like a slot of a fixed name, so a key id and a field join to one string for one pair only."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_config.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
 			"source": "if modifier and modifier ~= \"\" then return modifier, \"modifier\" end",
 			"original": "\"modifier\"",
 			"replacement": "\"\"",
 			"reason": "The kind a hold is spelled as has no reader: the slot takes the first value only."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/scope.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/scope.lua",
 			"source": "local document = Codec.decode(bytes or \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A text that holds no key decodes to the same empty table as no text."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/keyboards_apart.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/keyboards_apart.lua",
 			"source": "if code == evdev and (name == nil or usage < name) then name = usage end",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Each usage is a key of one table, so two names are never equal."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/key_table.lua",
 			"source": "if type(config.hold_modifier) ~= \"string\" or config.hold_modifier == \"\" then return {} end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty modifier names no part, so it gives the same empty list."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/key_table.lua",
 			"source": "return #entry.mods > 0 and not entry.layer and not roll_keys[entry.id]",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "Every entry with no modifier and no layer fires at key-down, which the same test excludes."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/key_table.lua",
 			"source": "return (mods.ctrl and 1 or 0) + (mods.alt and 2 or 0) + (mods.shift and 4 or 0) + ((mods.super or mods.meta) and 8 or 0)",
 			"original": "+",
 			"replacement": "-",
 			"reason": "The numbers only have to differ between two sets of modifiers, which any sign and any of these weights keep true."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/key_table.lua",
 			"source": "return (mods.ctrl and 1 or 0) + (mods.alt and 2 or 0) + (mods.shift and 4 or 0) + ((mods.super or mods.meta) and 8 or 0)",
 			"original": "8",
 			"replacement": "9",
 			"reason": "The numbers only have to differ between two sets of modifiers, which any sign and any of these weights keep true."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/key_table.lua",
 			"source": "if not self.chords or source == nil or code >= KEYBOARD_CODE_OFFSET then return M.code(self, code, source) end",
 			"original": ">=",
 			"replacement": ">",
 			"reason": "No key has evdev code 0, so no key set apart is coded the offset itself."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/key_table.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/key_table.lua",
 			"source": "local of_keyboard = self.chords[self.keyboard_of(source) or \"\"]",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "No keyboard is named by either string."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_keys.lua",
 			"source": "if not dance.eager_down then return end",
 			"original": "not dance.eager_down",
 			"replacement": "false",
 			"reason": "Without an eager hold there is no hold of the dance to mask or release when its taps are decided."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_keys.lua",
 			"source": "if #decisions == 0 then release_eager_hold(self, out, dance) end",
 			"original": "#decisions == 0",
 			"replacement": "true",
 			"reason": "An eager hold is only still down at a release that decides no hold's end: the hold decision clears it, and every other release lets it go first anyway."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_keys.lua",
 			"source": "local source = type(receipt) == \"table\" and receipt.source or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Without a receipt the source is one fixed string; only its equality with itself is read."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_keys.lua",
 			"source": "local generation = type(receipt) == \"table\" and receipt.generation or 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Without a receipt the generation is one fixed number; only its equality with itself is read."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_keys.lua",
 			"source": "self.dance_interrupted = nil",
 			"original": "self.dance_interrupted = nil",
 			"replacement": "do end",
 			"reason": "The flag is cleared with the dance's end, and interrupting a dance already interrupted decides nothing more."
 		},
 		{
-			"file": "packages/features/tap-hold/src/linux/engine/dance_keys.lua",
+			"file": "{packages}/features/tap-hold/src/linux/engine/dance_keys.lua",
 			"source": "if not dance or not dance.held then return {}, nil end",
 			"original": "{}, nil",
 			"replacement": "nil",
 			"reason": "The caller reads the rows only when a frame comes with them."
 		},
 		{
-			"file": "packages/features/tap-hold/src/macos/engine/deployed_tap.lua",
+			"file": "{packages}/features/tap-hold/src/macos/engine/deployed_tap.lua",
 			"source": "if remap.get_tap_holds_enabled() ~= true then return nil, nil end",
 			"original": "nil, nil",
 			"replacement": "nil",

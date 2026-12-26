@@ -178,25 +178,27 @@ local function catalog_cases(helpers)
 	end)
 end
 
+--- What each catalogue defect is refused with: {defect, message, platform}.
+local where = "[tap_hold.catalog] keys[1] 'caps_lock'"
+local cases = {
+	{ function(_, k) k[1] = 3 end, "[tap_hold.catalog] keys[1] is not a table" },
+	{ function(_, k) k[1].id = "" end, "[tap_hold.catalog] keys[1] has no id" },
+	{ function(_, k) k[1].id = 3 end, "[tap_hold.catalog] keys[1] has no id" },
+	{ function(_, k) k[2].id = "caps_lock" end, "'caps_lock' is listed twice" },
+	{ function(_, k) k[1].hand = "up" end, where .. ": hand must be 'left' or 'right', got 'up'" },
+	{ function(_, k) k[1].id = "nope" end, "'nope' has no key name" },
+	{ function(_, k) k[1].hs = "" end, where .. ": hs must be a key id" },
+	{ function(_, k) k[2].linux = "caps_lock" end, "the linux key 'caps_lock' is listed twice" },
+	{ function(_, k) k[1].ahk, k[1].hs, k[1].linux = nil, nil, nil end, where .. " names no driver's key" },
+	{ function(_, k) k[1].combinations = true end, where .. ": combinations may only be false" },
+	{ function(_, k) k[1].colour = 1 end, where .. ": unknown field 'colour'" },
+	{ function(t) t.catalog = nil end, "declare no [tap_hold.catalog] keys" },
+	{ function(t) t.catalog.keys = {} end, "declare no [tap_hold.catalog] keys" },
+	{ function(t) t.catalog.keys = 3 end, "declare no [tap_hold.catalog] keys" },
+	{ function(_, k) k[1].hs = nil end, "[tap_hold.catalog] lists no key for 'hs'", "hs" },
+}
+
 local function catalog_refusals(helpers)
-	local where = "[tap_hold.catalog] keys[1] 'caps_lock'"
-	local cases = {
-		{ function(_, k) k[1] = 3 end, "[tap_hold.catalog] keys[1] is not a table" },
-		{ function(_, k) k[1].id = "" end, "[tap_hold.catalog] keys[1] has no id" },
-		{ function(_, k) k[1].id = 3 end, "[tap_hold.catalog] keys[1] has no id" },
-		{ function(_, k) k[2].id = "caps_lock" end, "'caps_lock' is listed twice" },
-		{ function(_, k) k[1].hand = "up" end, where .. ": hand must be 'left' or 'right', got 'up'" },
-		{ function(_, k) k[1].id = "nope" end, "'nope' has no key name" },
-		{ function(_, k) k[1].hs = "" end, where .. ": hs must be a key id" },
-		{ function(_, k) k[2].linux = "caps_lock" end, "the linux key 'caps_lock' is listed twice" },
-		{ function(_, k) k[1].ahk, k[1].hs, k[1].linux = nil, nil, nil end, where .. " names no driver's key" },
-		{ function(_, k) k[1].combinations = true end, where .. ": combinations may only be false" },
-		{ function(_, k) k[1].colour = 1 end, where .. ": unknown field 'colour'" },
-		{ function(t) t.catalog = nil end, "declare no [tap_hold.catalog] keys" },
-		{ function(t) t.catalog.keys = {} end, "declare no [tap_hold.catalog] keys" },
-		{ function(t) t.catalog.keys = 3 end, "declare no [tap_hold.catalog] keys" },
-		{ function(_, k) k[1].hs = nil end, "[tap_hold.catalog] lists no key for 'hs'", "hs" },
-	}
 	helpers.it("refuses a catalogue with a defect, saying which", function()
 		for index, case in ipairs(cases) do
 			refused_bare(helpers, function() Catalog.for_platform(defaults(case[1]), case[3] or "linux") end, case[2], index)

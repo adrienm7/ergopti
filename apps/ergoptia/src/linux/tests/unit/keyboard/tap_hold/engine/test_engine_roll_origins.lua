@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_engine_roll_origins.lua
+--- tests/unit/keyboard/tap_hold/engine/test_engine_roll_origins.lua
 
 --- ==============================================================================
 --- MODULE: Undecided Keys And Their Origins (Linux)
@@ -12,8 +12,10 @@
 local helpers = require("tests.helpers")
 
 local Engine = require("tap_hold.engine.engine")
+local Fixture = require("tests.lua.keyboard.tap_hold_engine_fixture")
+local spell = Fixture.spell
 
-local UP, DOWN, REPEAT = 0, 1, 2
+local UP, DOWN, REPEAT = Fixture.UP, Fixture.DOWN, Fixture.REPEAT
 local CAPS, A, B = 58, 30, 48
 
 local function engine(over)
@@ -22,13 +24,6 @@ local function engine(over)
 		key_text = function() end, plan_text = function() end, one_shot_result = function() end }
 	for name, value in pairs(over or {}) do options[name] = value end
 	return Engine.new(options)
-end
-
-local function spell(rows)
-	if rows == nil then return "pass" end
-	local out = {}
-	for _, row in ipairs(rows) do out[#out + 1] = row.code .. ({ [UP] = "^", [DOWN] = "v", [REPEAT] = "r" })[row.value] end
-	return table.concat(out, " ")
 end
 
 --- A capture port: one token per struck key; `lost[code]` marks its window gone.

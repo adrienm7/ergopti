@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local Editor = require("tap_hold.engine.keyboards_editor")
+local Fixture = require("tests.lua.keyboard.tap_hold_engine_fixture")
 
 local M = {}
 
@@ -92,10 +93,7 @@ local function session_cases(helpers)
 
 	helpers.it("opens in the driver's window", function()
 		local host = { document = {}, writes = {}, pushed = {} }
-		local opened
-		local window = { open = function(_, make) opened = make(); return true end }
-		helpers.assert_eq(Editor.open(window, function() return ports_of(host) end), true)
-		helpers.assert_true(opened.session ~= nil)
+		Fixture.opens_in_window(helpers, Editor, function() return ports_of(host) end)
 	end)
 end
 
