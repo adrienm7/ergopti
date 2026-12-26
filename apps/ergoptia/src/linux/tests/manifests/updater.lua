@@ -23,6 +23,7 @@ return {
 	"tests.unit.updater.engine.check.test_manager_settings",
 	"tests.unit.updater.engine.check.test_manager_appimage_flow",
 	"tests.unit.updater.engine.check.test_manager_fetch_reentry",
+	"tests.unit.updater.engine.check.test_manager_fetch_reentry_pages",
 	"tests.unit.updater.engine.check.test_manager_native_receipts",
 	"tests.unit.updater.engine.check.test_manager_path_install",
 	"tests.unit.updater.engine.check.test_manager_check_record",
