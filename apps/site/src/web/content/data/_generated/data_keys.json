@@ -87899,11 +87899,11 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 2966,
+			"value": 2967,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 4981,
+			"value": 4982,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
