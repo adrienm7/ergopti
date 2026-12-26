@@ -1,0 +1,361 @@
+file	line	state	operator	original	replacement
+auto_click.lua	39	survived	string	"shortcuts.actions.auto_click"	""
+auto_click.lua	47	survived	boolean	false	true
+auto_click.lua	48	survived	number	0	1
+auto_click.lua	50	survived	boolean	false	true
+auto_click.lua	67	survived	condition	not _vision_started	true
+auto_click.lua	67	survived	condition	not _vision_started	false
+auto_click.lua	67	survived	negation	not	
+auto_click.lua	68	survived	assignment	_vision_started = true	do end
+auto_click.lua	68	survived	boolean	true	false
+auto_click.lua	69	survived	statement	Session.on_availability(function() if _library then _library.changed() end end)	do end
+auto_click.lua	69	survived	condition	_library	true
+auto_click.lua	69	survived	condition	_library	false
+auto_click.lua	69	survived	statement	_library.changed()	do end
+auto_click.lua	71	survived	return	Session.service()	nil
+auto_click.lua	75	survived	assignment	M.vision = vision	do end
+auto_click.lua	79	survived	condition	not _vision_started	true
+auto_click.lua	79	survived	condition	not _vision_started	false
+auto_click.lua	79	survived	negation	not	
+auto_click.lua	79	survived	return	{}	nil
+auto_click.lua	82	survived	condition	not state.capture.ok and state.capture.reason	true
+auto_click.lua	82	survived	condition	not state.capture.ok and state.capture.reason	false
+auto_click.lua	82	survived	negation	not	
+auto_click.lua	82	survived	logic	and	or
+auto_click.lua	82	survived	assignment	out[#out + 1] = state.capture.reason	do end
+auto_click.lua	82	survived	arithmetic	+	-
+auto_click.lua	82	survived	number	1	2
+auto_click.lua	83	survived	condition	state.capture.ok and not state.ocr.ok and state.ocr.reason	true
+auto_click.lua	83	survived	condition	state.capture.ok and not state.ocr.ok and state.ocr.reason	false
+auto_click.lua	83	survived	logic	and	or
+auto_click.lua	83	survived	negation	not	
+auto_click.lua	83	survived	logic	and	or
+auto_click.lua	83	survived	assignment	out[#out + 1] = state.ocr.reason	do end
+auto_click.lua	83	survived	arithmetic	+	-
+auto_click.lua	83	survived	number	1	2
+auto_click.lua	84	survived	return	out	nil
+auto_click.lua	89	survived	condition	_library	false
+auto_click.lua	91	survived	string	"/"	""
+auto_click.lua	93	survived	string	"/+$"	""
+auto_click.lua	93	survived	string	""	"mutated"
+auto_click.lua	95	survived	return	type(FileSystem.exists) == "function" and FileSystem.exists(path) == true	nil
+auto_click.lua	95	survived	comparison	==	~=
+auto_click.lua	95	survived	string	"function"	""
+auto_click.lua	95	survived	logic	and	or
+auto_click.lua	95	survived	comparison	==	~=
+auto_click.lua	95	survived	boolean	true	false
+auto_click.lua	98	survived	string	"/"	""
+auto_click.lua	98	survived	logic	and	or
+auto_click.lua	98	survived	string	"/"	""
+auto_click.lua	102	survived	return	require("core.i18n.engine.i18n").get(key)	nil
+auto_click.lua	106	survived	return	_clicks_total	nil
+auto_click.lua	115	survived	return	library().document()	nil
+auto_click.lua	130	survived	return	library().switch_on(name)	nil
+auto_click.lua	133	survived	return	library().toggle_switch(name)	nil
+auto_click.lua	136	survived	return	library().auto_click_available()	nil
+auto_click.lua	139	survived	return	library().status_rows()	nil
+auto_click.lua	151	survived	return	require("platform.system.auto_click_ports").ports(vision)	nil
+auto_click.lua	156	survived	assignment	_ports = ports	do end
+auto_click.lua	161	survived	condition	_session	true
+auto_click.lua	161	survived	condition	_session	false
+auto_click.lua	161	survived	statement	M.stop()	do end
+auto_click.lua	162	survived	condition	_library	true
+auto_click.lua	162	survived	condition	_library	false
+auto_click.lua	162	survived	statement	_library.reset()	do end
+auto_click.lua	163	survived	assignment	_library, _ports, _clicks_total, _coupled = nil, nil, 0, false	do end
+auto_click.lua	163	survived	number	0	1
+auto_click.lua	163	survived	boolean	false	true
+auto_click.lua	182	survived	return	_clicks_total	nil
+auto_click.lua	194	survived	condition	_session	false
+auto_click.lua	194	survived	boolean	true	false
+auto_click.lua	195	survived	condition	not plan.auto_click	false
+auto_click.lua	195	survived	boolean	false	true
+auto_click.lua	196	survived	logic	or	and
+auto_click.lua	199	survived	assignment	_clicks_total = _clicks_total + 1	do end
+auto_click.lua	199	survived	arithmetic	+	-
+auto_click.lua	199	survived	number	1	2
+auto_click.lua	200	survived	condition	base_click	true
+auto_click.lua	200	survived	condition	base_click	false
+auto_click.lua	200	survived	statement	base_click(count, target)	do end
+auto_click.lua	201	survived	statement	library().changed()	do end
+auto_click.lua	206	survived	string	"sparse"	""
+auto_click.lua	206	survived	logic	or	and
+auto_click.lua	208	survived	assignment	_coupled = coupled == true	do end
+auto_click.lua	208	survived	comparison	==	~=
+auto_click.lua	208	survived	boolean	true	false
+auto_click.lua	210	survived	statement	_runner.start(_session, Timings.sec("keep_awake", "auto_click_tick_ms"), function() if _coupled and not system().is_awake_active() then Logger.info(LOG, "The keep-awake session ended; automatic clicks stop with it.") _session = nil return false end return true end)	do end
+auto_click.lua	211	survived	condition	_coupled and not system().is_awake_active()	true
+auto_click.lua	211	survived	condition	_coupled and not system().is_awake_active()	false
+auto_click.lua	211	survived	logic	and	or
+auto_click.lua	211	survived	negation	not	
+auto_click.lua	212	survived	statement	Logger.info(LOG, "The keep-awake session ended; automatic clicks stop with it.")	do end
+auto_click.lua	213	survived	assignment	_session = nil	do end
+auto_click.lua	214	survived	boolean	false	true
+auto_click.lua	216	survived	boolean	true	false
+auto_click.lua	218	survived	statement	Logger.info(LOG, "Auto-click started: %d image(s), %d text target(s).", #plan.templates, #plan.text_targets)	do end
+auto_click.lua	219	survived	boolean	true	false
+auto_click.lua	232	survived	logic	or	and
+auto_click.lua	234	survived	condition	Sys.is_awake_active()	true
+auto_click.lua	234	survived	logic	and	or
+auto_click.lua	235	survived	return	clicked	nil
+auto_click.lua	239	survived	statement	Logger.warn(LOG, "The active anti-sleep preset keeps nothing awake and clicks nothing.")	do end
+auto_click.lua	240	survived	statement	require("core.ui.engine.notifications").notify(require("core.i18n.engine.i18n").get("keepawake.preset_empty"), nil, "warning")	do end
+auto_click.lua	244	survived	boolean	true	false
+auto_click.lua	245	survived	condition	plan.keep_awake	true
+auto_click.lua	247	survived	condition	not _ports	true
+auto_click.lua	247	survived	condition	not _ports	false
+auto_click.lua	247	survived	negation	not	
+auto_click.lua	247	survived	statement	vision()	do end
+auto_click.lua	248	survived	logic	and	or
+ocr_capture.lua	26	uncovered	string	"shortcuts.actions.ocr_capture"	""
+ocr_capture.lua	35	uncovered	condition	not CaptureFlow.ensure_permission("Text capture")	true
+ocr_capture.lua	35	uncovered	condition	not CaptureFlow.ensure_permission("Text capture")	false
+ocr_capture.lua	35	uncovered	negation	not	
+ocr_capture.lua	35	uncovered	string	"Text capture"	""
+ocr_capture.lua	36	uncovered	statement	callback(nil, "capture_permission_missing")	do end
+ocr_capture.lua	36	uncovered	string	"capture_permission_missing"	""
+ocr_capture.lua	43	uncovered	boolean	true	false
+ocr_capture.lua	43	uncovered	string	"file"	""
+ocr_capture.lua	44	uncovered	condition	outcome == CaptureFlow.OUTCOME_SAVED	true
+ocr_capture.lua	44	uncovered	condition	outcome == CaptureFlow.OUTCOME_SAVED	false
+ocr_capture.lua	44	uncovered	comparison	==	~=
+ocr_capture.lua	44	uncovered	return	callback(path)	nil
+ocr_capture.lua	45	uncovered	statement	FileSystem.remove_exact(path)	do end
+ocr_capture.lua	46	uncovered	condition	outcome == CaptureFlow.OUTCOME_CANCELLED	true
+ocr_capture.lua	46	uncovered	condition	outcome == CaptureFlow.OUTCOME_CANCELLED	false
+ocr_capture.lua	46	uncovered	comparison	==	~=
+ocr_capture.lua	46	uncovered	return	callback(nil, "cancelled")	nil
+ocr_capture.lua	46	uncovered	string	"cancelled"	""
+ocr_capture.lua	47	uncovered	statement	Logger.warn(LOG, "The region capture failed: %s.", tostring(detail))	do end
+ocr_capture.lua	48	uncovered	statement	callback(nil, "capture_refused")	do end
+ocr_capture.lua	48	uncovered	string	"capture_refused"	""
+ocr_capture.lua	50	uncovered	condition	not started	true
+ocr_capture.lua	50	uncovered	condition	not started	false
+ocr_capture.lua	50	uncovered	negation	not	
+ocr_capture.lua	50	uncovered	statement	callback(nil, "capture_unavailable")	do end
+ocr_capture.lua	50	uncovered	string	"capture_unavailable"	""
+ocr_capture.lua	59	uncovered	return	{ select = M.select_region, recognize = function(path, callback) Vision.recognize_file(path, { layout = "block", languages = require("platform.system.auto_click_ports").languages() }, callback) end, set_clipboard = Native.set_clipboard, notify = function(key, level, lines) local body = i18n.get(key) -- A '%' in a gsub replacement is a capture reference, so the count is escaped. local text_utils = require("core.text.engine.utils") if lines then body = body:gsub("{1}", text_utils.escape_gsub_replacement(tostring(lines))) end require("core.ui.engine.notifications").notify(body, nil, level) end, remove = function(path) FileSystem.remove_exact(path) end, log = function(level, message, ...) Logger[level](LOG, message, ...) end, }	nil
+ocr_capture.lua	62	uncovered	statement	Vision.recognize_file(path, { layout = "block", languages = require("platform.system.auto_click_ports").languages() }, callback)	do end
+ocr_capture.lua	62	uncovered	string	"block"	""
+ocr_capture.lua	70	uncovered	condition	lines	true
+ocr_capture.lua	70	uncovered	condition	lines	false
+ocr_capture.lua	70	uncovered	assignment	body = body:gsub("{1}", text_utils.escape_gsub_replacement(tostring(lines)))	do end
+ocr_capture.lua	70	uncovered	string	"{1}"	""
+ocr_capture.lua	71	uncovered	statement	require("core.ui.engine.notifications").notify(body, nil, level)	do end
+ocr_capture.lua	78	uncovered	return	default_ports()	nil
+ocr_capture.lua	82	uncovered	assignment	M._set_ports = _owner.set_ports	do end
+ocr_capture.lua	86	uncovered	assignment	M.run = _owner.run	do end
+ocr_capture.lua	88	uncovered	return	M	nil
+screen_capture_flow.lua	40	survived	string	"shortcuts.actions.screen_capture"	""
+screen_capture_flow.lua	42	survived	assignment	M.OUTCOME_COPIED = "copied"	do end
+screen_capture_flow.lua	42	survived	string	"copied"	""
+screen_capture_flow.lua	43	survived	assignment	M.OUTCOME_SAVED = "saved"	do end
+screen_capture_flow.lua	43	survived	string	"saved"	""
+screen_capture_flow.lua	44	survived	assignment	M.OUTCOME_CANCELLED = "cancelled"	do end
+screen_capture_flow.lua	44	survived	string	"cancelled"	""
+screen_capture_flow.lua	45	survived	assignment	M.OUTCOME_FAILED = "failed"	do end
+screen_capture_flow.lua	45	survived	string	"failed"	""
+screen_capture_flow.lua	76	survived	condition	not ok	true
+screen_capture_flow.lua	76	survived	condition	not ok	false
+screen_capture_flow.lua	76	survived	negation	not	
+screen_capture_flow.lua	77	survived	statement	logger().error(LOG, "Screen capture notification failed: %s.", tostring(err))	do end
+screen_capture_flow.lua	105	survived	statement	logger().warn(LOG, "The permissions assistant is not loaded; only the Screen Recording pane opened.")	do end
+screen_capture_flow.lua	109	survived	condition	not ok or shown ~= true	true
+screen_capture_flow.lua	109	survived	condition	not ok or shown ~= true	false
+screen_capture_flow.lua	109	survived	negation	not	
+screen_capture_flow.lua	109	survived	logic	or	and
+screen_capture_flow.lua	109	survived	comparison	~=	==
+screen_capture_flow.lua	109	survived	boolean	true	false
+screen_capture_flow.lua	110	survived	statement	logger().warn(LOG, "The permissions assistant did not open for Screen Recording: %s.", tostring(shown))	do end
+screen_capture_flow.lua	117	survived	condition	not opened	true
+screen_capture_flow.lua	117	survived	condition	not opened	false
+screen_capture_flow.lua	117	survived	negation	not	
+screen_capture_flow.lua	118	survived	statement	logger().error(LOG, "Screen Recording settings could not be opened: %s.", tostring(open_err))	do end
+screen_capture_flow.lua	134	survived	condition	not requested	true
+screen_capture_flow.lua	134	survived	condition	not requested	false
+screen_capture_flow.lua	134	survived	negation	not	
+screen_capture_flow.lua	135	survived	statement	logger().error(LOG, "Screen Recording prompt could not be requested: %s.", tostring(request_err))	do end
+screen_capture_flow.lua	152	survived	statement	Logger.start(LOG, "Resetting the Screen Recording entry of %s…", bundle_id)	do end
+screen_capture_flow.lua	157	survived	statement	Logger.success(LOG, "Screen Recording entry of %s reset.", bundle_id)	do end
+screen_capture_flow.lua	165	survived	assignment	_permission_reset_pending = false	do end
+screen_capture_flow.lua	165	survived	boolean	false	true
+screen_capture_flow.lua	166	survived	statement	Logger.warn(LOG, "tccutil could not be started; prompting without resetting %s.", bundle_id)	do end
+screen_capture_flow.lua	182	survived	statement	Logger.warn(LOG, "%s refused: the Screen Recording grant reset is still pending.", tostring(context))	do end
+screen_capture_flow.lua	183	survived	statement	notify_refusal("shortcuts.screen_recording_required")	do end
+screen_capture_flow.lua	183	survived	string	"shortcuts.screen_recording_required"	""
+screen_capture_flow.lua	189	survived	condition	granted == nil	true
+screen_capture_flow.lua	193	survived	statement	Logger.warn(LOG, "%s refused: Screen Recording is not granted to the ErgoptiPlus runtime.", tostring(context))	do end
+screen_capture_flow.lua	206	survived	string	"shortcuts.screen_recording_required"	""
+screen_capture_flow.lua	225	survived	condition	type(flags) ~= "table"	false
+screen_capture_flow.lua	225	survived	boolean	false	true
+screen_capture_flow.lua	228	survived	condition	letters and (letters:find("i", 1, true) or letters:find("w", 1, true) or letters:find("W", 1, true))	true
+screen_capture_flow.lua	228	survived	logic	and	or
+screen_capture_flow.lua	228	survived	string	"i"	""
+screen_capture_flow.lua	228	survived	boolean	true	false
+screen_capture_flow.lua	228	survived	string	"w"	""
+screen_capture_flow.lua	228	survived	number	1	2
+screen_capture_flow.lua	228	survived	boolean	true	false
+screen_capture_flow.lua	229	survived	logic	or	and
+screen_capture_flow.lua	229	survived	string	"W"	""
+screen_capture_flow.lua	229	survived	number	1	2
+screen_capture_flow.lua	229	survived	boolean	true	false
+screen_capture_flow.lua	240	survived	condition	type(flags) ~= "table"	false
+screen_capture_flow.lua	240	survived	boolean	false	true
+screen_capture_flow.lua	243	survived	number	1	2
+screen_capture_flow.lua	243	survived	boolean	true	false
+screen_capture_flow.lua	252	survived	condition	count == nil	false
+screen_capture_flow.lua	253	survived	statement	logger().error(LOG, "Pasteboard change count is unreadable before capture: %s.", tostring(detail))	do end
+screen_capture_flow.lua	264	survived	condition	type(path) ~= "string" or path == ""	false
+screen_capture_flow.lua	264	survived	logic	or	and
+screen_capture_flow.lua	264	survived	string	""	"mutated"
+screen_capture_flow.lua	264	survived	return	"error", "capture path is missing"	nil
+screen_capture_flow.lua	264	survived	string	"error"	""
+screen_capture_flow.lua	264	survived	string	"capture path is missing"	""
+screen_capture_flow.lua	266	survived	condition	not ok	false
+screen_capture_flow.lua	266	survived	return	"error", tostring(attributes)	nil
+screen_capture_flow.lua	266	survived	string	"error"	""
+screen_capture_flow.lua	268	survived	condition	status ~= "ok" or type(attributes) ~= "table"	false
+screen_capture_flow.lua	268	survived	logic	or	and
+screen_capture_flow.lua	269	survived	return	"error", tostring(detail or status)	nil
+screen_capture_flow.lua	269	survived	string	"error"	""
+screen_capture_flow.lua	269	survived	logic	or	and
+screen_capture_flow.lua	271	survived	condition	attributes.mode ~= "file"	false
+screen_capture_flow.lua	271	survived	return	"error", "capture path is not a regular file"	nil
+screen_capture_flow.lua	271	survived	string	"error"	""
+screen_capture_flow.lua	271	survived	string	"capture path is not a regular file"	""
+screen_capture_flow.lua	272	survived	number	0	1
+screen_capture_flow.lua	272	survived	number	0	1
+screen_capture_flow.lua	280	survived	condition	mark == nil	false
+screen_capture_flow.lua	280	survived	boolean	false	true
+screen_capture_flow.lua	295	survived	string	"%s+$"	""
+screen_capture_flow.lua	295	survived	string	""	"mutated"
+screen_capture_flow.lua	295	survived	string	""	"mutated"
+screen_capture_flow.lua	297	survived	condition	state == "error"	false
+screen_capture_flow.lua	297	survived	string	"error"	""
+screen_capture_flow.lua	298	survived	return	M.OUTCOME_FAILED, "capture file is unreadable: " .. tostring(state_err)	nil
+screen_capture_flow.lua	298	survived	string	"capture file is unreadable: "	""
+screen_capture_flow.lua	308	survived	string	""	"mutated"
+screen_capture_flow.lua	308	survived	string	"no error output"	""
+screen_capture_flow.lua	313	survived	return	M.OUTCOME_CANCELLED	nil
+screen_capture_flow.lua	316	survived	return	M.OUTCOME_FAILED, "clipboard write not verified: " .. tostring(copy_err)	nil
+screen_capture_flow.lua	316	survived	string	"clipboard write not verified: "	""
+screen_capture_flow.lua	320	survived	statement	logger().info(LOG, "screencapture sent the image to the clipboard (Control held).")	do end
+screen_capture_flow.lua	332	survived	comparison	==	~=
+screen_capture_flow.lua	332	survived	boolean	true	false
+screen_capture_flow.lua	332	survived	comparison	~=	==
+screen_capture_flow.lua	332	survived	string	""	"mutated"
+screen_capture_flow.lua	332	survived	logic	and	or
+screen_capture_flow.lua	332	survived	logic	or	and
+screen_capture_flow.lua	332	survived	string	"empty"	""
+text_continuation.lua	21	survived	logic	or	and
+text_continuation.lua	24	survived	logic	or	and
+text_continuation.lua	24	survived	logic	or	and
+text_continuation.lua	24	survived	comparison	<=	<
+text_continuation.lua	24	survived	number	0	1
+text_continuation.lua	25	survived	logic	or	and
+text_continuation.lua	25	survived	logic	or	and
+text_continuation.lua	26	survived	number	0	1
+text_continuation.lua	27	survived	logic	or	and
+text_continuation.lua	35	survived	logic	and	or
+text_continuation.lua	45	survived	statement	assert(check == nil or type(check) == "function" or (publication and type(publication.current) == "function" and type(publication.cached) == "function"), "text continuation requires a function, publication receipt or nil")	do end
+text_continuation.lua	45	survived	comparison	==	~=
+text_continuation.lua	45	survived	logic	or	and
+text_continuation.lua	45	survived	comparison	==	~=
+text_continuation.lua	45	survived	string	"function"	""
+text_continuation.lua	46	survived	logic	and	or
+text_continuation.lua	46	survived	logic	and	or
+text_continuation.lua	47	survived	string	"text continuation requires a function, publication receipt or nil"	""
+text_continuation.lua	50	survived	condition	revoked	false
+text_continuation.lua	50	survived	boolean	false	true
+text_continuation.lua	51	survived	condition	predicate == nil	false
+text_continuation.lua	51	survived	boolean	true	false
+text_continuation.lua	54	survived	assignment	revoked = true	do end
+text_continuation.lua	54	survived	boolean	true	false
+text_continuation.lua	55	survived	boolean	false	true
+text_dispatch.lua	23	survived	condition	owner.synthetic_pending == true	false
+text_dispatch.lua	23	survived	return	false, "a text payload is still pending"	nil
+text_dispatch.lua	23	survived	boolean	false	true
+text_dispatch.lua	23	survived	string	"a text payload is still pending"	""
+text_dispatch.lua	27	survived	assignment	owner.synthetic_completion_registered = false	do end
+text_dispatch.lua	27	survived	boolean	false	true
+text_dispatch.lua	32	survived	condition	paste	true
+text_dispatch.lua	32	survived	condition	paste	false
+text_dispatch.lua	33	survived	statement	input.on_dispatched(tx, function(finished, _, status) if owner.synthetic_tx == finished and status == "dispatched" then handed_off = true end end)	do end
+text_dispatch.lua	34	survived	condition	owner.synthetic_tx == finished and status == "dispatched"	false
+text_dispatch.lua	34	survived	comparison	==	~=
+text_dispatch.lua	34	survived	string	"dispatched"	""
+text_dispatch.lua	34	survived	assignment	handed_off = true	do end
+text_dispatch.lua	34	survived	boolean	true	false
+text_dispatch.lua	38	survived	condition	owner.synthetic_tx ~= finished or owner.synthetic_pending ~= true	false
+text_dispatch.lua	38	survived	logic	or	and
+text_dispatch.lua	40	survived	assignment	owner.synthetic_tx = nil	do end
+text_dispatch.lua	43	survived	assignment	owner.synthetic_completion_registered = true	do end
+text_dispatch.lua	43	survived	boolean	true	false
+text_dispatch.lua	44	survived	string	"text native payload admission was refused"	""
+text_dispatch.lua	45	survived	string	"text native transaction seal was refused"	""
+text_dispatch.lua	49	survived	condition	tx	true
+text_dispatch.lua	49	survived	condition	tx	false
+text_dispatch.lua	51	survived	condition	cancelled and result == true and owner.synthetic_completion_registered ~= true	true
+text_dispatch.lua	51	survived	condition	cancelled and result == true and owner.synthetic_completion_registered ~= true	false
+text_dispatch.lua	51	survived	logic	and	or
+text_dispatch.lua	51	survived	comparison	==	~=
+text_dispatch.lua	51	survived	boolean	true	false
+text_dispatch.lua	51	survived	logic	and	or
+text_dispatch.lua	51	survived	comparison	~=	==
+text_dispatch.lua	51	survived	boolean	true	false
+text_dispatch.lua	52	survived	assignment	owner.synthetic_pending = false	do end
+text_dispatch.lua	52	survived	boolean	false	true
+text_dispatch.lua	53	survived	assignment	owner.synthetic_tx = nil	do end
+text_dispatch.lua	56	survived	assignment	owner.synthetic_pending = false	do end
+text_dispatch.lua	56	survived	boolean	false	true
+text_dispatch.lua	58	survived	return	false, failure	nil
+text_dispatch.lua	58	survived	boolean	false	true
+text_transform_grace.lua	20	survived	assignment	owner.transform_restore_after = nil	do end
+text_transform_grace.lua	23	survived	condition	settling	false
+text_transform_grace.lua	23	survived	return	true, false	nil
+text_transform_grace.lua	23	survived	boolean	true	false
+text_transform_grace.lua	23	survived	boolean	false	true
+text_transform_grace.lua	24	survived	assignment	settling = true	do end
+text_transform_grace.lua	24	survived	boolean	true	false
+text_transform_grace.lua	28	survived	condition	entry ~= owner.transform_grace_entry	true
+text_transform_grace.lua	28	survived	condition	entry ~= owner.transform_grace_entry	false
+text_transform_grace.lua	28	survived	comparison	~=	==
+text_transform_grace.lua	28	survived	assignment	snapshot[#snapshot + 1] = entry	do end
+text_transform_grace.lua	28	survived	arithmetic	+	-
+text_transform_grace.lua	28	survived	number	1	2
+text_transform_grace.lua	31	survived	condition	ports.cancel(entry) ~= true	false
+text_transform_grace.lua	31	survived	assignment	settled = false	do end
+text_transform_grace.lua	31	survived	boolean	false	true
+text_transform_grace.lua	33	survived	condition	owner.synthetic_pending == true	true
+text_transform_grace.lua	33	survived	condition	owner.synthetic_pending == true	false
+text_transform_grace.lua	33	survived	comparison	==	~=
+text_transform_grace.lua	33	survived	boolean	true	false
+text_transform_grace.lua	33	survived	statement	pcall(ports.cancel_native, owner.synthetic_tx)	do end
+text_transform_grace.lua	34	survived	condition	owner.synthetic_pending == true	false
+text_transform_grace.lua	36	survived	return	true, false	nil
+text_transform_grace.lua	36	survived	boolean	true	false
+text_transform_grace.lua	38	survived	number	0	1
+text_transform_grace.lua	39	survived	condition	remaining > 0 and owner.clipboard_owned == true	true
+text_transform_grace.lua	39	survived	comparison	>	>=
+text_transform_grace.lua	39	survived	logic	and	or
+text_transform_grace.lua	40	survived	condition	not settled	false
+text_transform_grace.lua	40	survived	assignment	settling = false	do end
+text_transform_grace.lua	40	survived	boolean	false	true
+text_transform_grace.lua	40	survived	return	true, false	nil
+text_transform_grace.lua	40	survived	boolean	true	false
+text_transform_grace.lua	40	survived	boolean	false	true
+text_transform_grace.lua	42	survived	condition	owner.transform_grace_entry == nil	true
+text_transform_grace.lua	44	survived	condition	armed == true or (entry and owner.timers[entry.id] == entry)	true
+text_transform_grace.lua	44	survived	condition	armed == true or (entry and owner.timers[entry.id] == entry)	false
+text_transform_grace.lua	44	survived	comparison	==	~=
+text_transform_grace.lua	44	survived	boolean	true	false
+text_transform_grace.lua	44	survived	logic	or	and
+text_transform_grace.lua	44	survived	logic	and	or
+text_transform_grace.lua	44	survived	comparison	==	~=
+text_transform_grace.lua	45	survived	assignment	owner.transform_grace_entry = entry	do end
+text_transform_grace.lua	48	survived	assignment	settling = false	do end
+text_transform_grace.lua	48	survived	boolean	false	true
+text_transform_grace.lua	51	survived	assignment	owner.transform_restore_after = nil	do end
+text_transform_grace.lua	52	survived	assignment	settling = false	do end
+text_transform_grace.lua	52	survived	boolean	false	true
+text_transform_grace.lua	53	survived	boolean	false	true

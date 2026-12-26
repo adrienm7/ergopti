@@ -4,7 +4,160 @@ Text, application, system and mouse actions. Branch `mutation/actions-macos-shor
 
 ## Work to do
 
-Not measured yet: the measuring session of this lot fills this section.
+Sources are in `packages/features/actions/src/macos/engine/shortcuts/`. The
+driver loads identical mounted copies from
+`apps/ergoptia/src/macos/shortcuts/engine/actions/`: tests require
+`shortcuts.engine.actions.<name>`, and the tool changes both copies. Edit a source
+in the package and regenerate the mount, never the copy alone.
+
+### How it was measured
+
+- Configuration: `tools/mutation/modules/actions-macos-shortcuts.mutation.json`,
+  as a normal user. Test folders: `shortcuts/`, `gestures/engine/actions/`,
+  `ai/engine/features/`, `ai/engine/prediction/selection/`, `platform/system/`
+  and the keep-awake library tests of `menu/ui/shortcuts/`.
+- Tests that only load these modules (menus, keyboard, hotstrings) were left out
+  to keep the run short, so a few mutants listed as survivors may die in the
+  whole suite.
+- A score counts killed and timed out mutants over killed, survived and
+  unreached ones. « Not run » mutants are outside the score.
+- `actions-macos-shortcuts.survivors.tsv`, beside this page, lists every
+  surviving or unreached mutant of the measured files; its `file` column is
+  relative to the source folder above.
+- Do not change a `.json` file of the repository while measuring: the tool takes
+  every one as test data and forgets its verdicts.
+
+<!-- scores -->
+
+| File                       | Mutants | Score        | Survived | No test | Not run |
+| -------------------------- | ------: | ------------ | -------: | ------: | ------: |
+| `text.lua`                 |    3116 | not measured |          |         |    3116 |
+| `apps.lua`                 |    1321 | not measured |          |         |    1321 |
+| `system_mouse.lua`         |    1270 | not measured |          |         |    1270 |
+| `system.lua`               |    1143 | not measured |          |         |    1143 |
+| `screenshot_save.lua`      |     921 | not measured |          |         |     921 |
+| `system_pixel.lua`         |     682 | not measured |          |         |     682 |
+| `screen_capture_flow.lua`  |     294 | 65.6 %       |      101 |       0 |       0 |
+| `auto_click.lua`           |     160 | 32.5 %       |      108 |       0 |       0 |
+| `text_continuation.lua`    |      96 | 74.0 %       |       25 |       0 |       0 |
+| `text_transform_grace.lua` |      88 | 44.3 %       |       49 |       0 |       0 |
+| `text_dispatch.lua`        |      75 | 49.3 %       |       38 |       0 |       0 |
+| `ocr_capture.lua`          |      39 | 0.0 %        |        0 |      39 |       0 |
+
+<!-- /scores -->
+
+### Tasks for six agents
+
+Each agent owns its source files and writes new test files only, under
+`apps/ergoptia/src/macos/tests/unit/shortcuts/engine/`. The fixtures of
+`tests/support/core/system_actions_fixture.lua` and
+`tests/support/shortcuts/initial_clipboard_fixture.lua` load these modules with
+native doubles.
+
+#### 1. Text transforms: what replaces the user's selection
+
+Files: `text.lua` (`do_transform`, lines 800 to 1190), `text_dispatch.lua`,
+`text_transform_grace.lua`, `text_continuation.lua`. New folder
+`text_actions/transform/`. Imitate `text_actions/test_text_pause_ownership.lua`.
+
+- A transform copies the selection, pastes the result, reselects it and gives the previous clipboard back, in that order.
+- Nothing selected: nothing is pasted, the clipboard is restored, `on_empty` runs once.
+- A callback that returns false, raises or returns a non-string pastes nothing and restores the clipboard.
+- A second transform, or a sibling parent's one, is refused while one owns the clipboard.
+- A refused timer, clipboard clear, clipboard write or key stroke ends the transform and restores the clipboard.
+- A refused restore is retried until it succeeds; the owner is kept and successors are refused meanwhile.
+- A focus change, or a continuation that answers false or raises, stops the next stage and never revives.
+- The reselection covers the composed characters of the result and stops at the maximum length.
+- A pause after the paste handoff keeps the pasted clipboard for the full delay, then restores it.
+- `text_dispatch`: a refused admission or seal cancels the transaction; a late completion of an old one is ignored; a pending payload refuses a new one.
+- `text_continuation`: no tracker, or an unclassified destination (no pid, window, generation or element), gives no receipt.
+
+#### 2. Plain paste, wraps and the public text actions
+
+File: `text.lua` (lines 1 to 800 and 1190 to the end). New folder
+`text_actions/wrap/`. Imitate
+`text_actions/test_wrap_selection_atomic_transaction.lua`,
+`text_actions/clipboard/test_plain_paste_ownership.lua` and
+`system_actions/test_wrap_decisions.lua`.
+
+- Plain paste sends the text flavor only and restores the rich clipboard afterwards, unless the user copied something else meanwhile.
+- Plain paste is refused without a classified destination and aborts, clipboard restored, when focus moves.
+- `wrap_selection` returns true only when paste and restore are both armed; every refusal returns false and leaves the clipboard as it was.
+- A pause during a wrap keeps cleanup debt until the paste producer ends; resume reopens admission only then.
+- `surround_with_parens` types both parentheses around the line, and retries a refused closing one.
+- `select_line` and `select_word` send their two strokes in order and nothing while paused or while a text action owns the sink.
+- `selection_uppercase`, `lowercase`, `titlecase` and the toggles change accented letters as the shared case vectors say.
+- `wrap_copied_selection` refuses empty delimiters; `read_copied_selection` and `replace_copied_selection` refuse wrong argument types and never paste over another selection.
+- The active pairs: a disabled pair owns no key, custom symbols wrap from both delimiters, a pair shipped off never wraps by default.
+- Pause, resume and stop: one parent never settles the other's work, and a repeated pause or resume changes nothing.
+
+#### 3. Applications, paths and the web search
+
+File: `apps.lua`. New folder `apps_actions/`. Imitate
+`text_actions/test_copy_or_open_clipboard_transaction.lua`,
+`text_actions/test_open_target_vectors.lua` and
+`system_actions/test_apps_pause_ownership.lua`.
+
+- In a file manager the shortcut copies the path and tells which; if the clipboard stays empty it falls back to the selection.
+- Elsewhere it copies the selection, restores the clipboard and opens what the text names, or searches the web for plain text.
+- A clipboard another program changed after the read is never overwritten by the old snapshot.
+- A missing path, a bare file name or a Windows path is notified and never searched.
+- Downloads: an existing Finder window is focused; otherwise a file manager is started, then the folder opened after the delay.
+- A running file manager is preferred over a launch, in the list's order.
+- System Settings falls back to System Preferences.
+- A refused timer, process or observer leaves the parent closed until the handle settles; resume then reopens it.
+- The sibling parent keeps working while one is paused.
+
+#### 4. Screenshots and text capture
+
+Files: `screenshot_save.lua`, `screen_capture_flow.lua`, `ocr_capture.lua`.
+New folder `screenshots/`. Imitate
+`system_actions/test_screenshot_save_capture_verdicts.lua`,
+`system_actions/test_screen_recording_stale_reset.lua` and
+`gestures/engine/actions/test_screen_reading_capture.lua`.
+`ocr_capture.lua` has no test at all: start with it.
+
+- OCR: no permission, Escape, a failed capture, an unavailable selector and a saved region each answer their own reason; the temporary file is removed; the notice names the number of lines.
+- Without Screen Recording the first refusal resets the stale entry once, prompts and opens the pane; later ones only explain.
+- Verdicts: cancel is silent, a non-zero exit with output fails, a copy by held Control counts, a success needs a non-empty file or a verified clipboard.
+- A saved screenshot names one file per display for a whole-screen capture and fails if one is missing.
+- A clipboard capture never targets `-c` and announces success only after the image is read back.
+- A screen reading returns the image, « cancelled » or « failed », downscales only above the maximum edge, sends the original when `sips` fails, and leaves no file.
+- A pause drops the result, keeps the parent closed until processes and files are gone, and resume reopens without replaying.
+
+#### 5. Keep-awake, event taps and the auto-clicker
+
+Files: `system.lua`, `auto_click.lua`. New folder `keep_awake/`. Imitate
+`system_actions/test_keep_awake.lua`,
+`system_actions/test_system_eventtap_transaction.lua` and
+`system_actions/test_auto_click_contract.lua` (the latter is very slow under
+coverage: write small cases in new files).
+
+- Real input ends keep-awake and shows the end notice once; its own events, modified keys, the first second and moves within the jitter do not.
+- A refused watcher or timer refuses the activation and leaves no banner; retained debt blocks the next one.
+- Pause then resume restores keep-awake only when it was on.
+- The layer wheel consumes a bound turn only while the layer is held, once per notch; other turns scroll.
+- The wrap tap swallows the key only when the replacement is scheduled; Cmd or Ctrl, no selection or a bad pair pass it through; a consumed selection is not wrapped twice.
+- Auto-click: a preset with nothing warns and refuses; the toggle stops both halves; the clicker ends with the keep-awake session; each click counts in the menu row.
+
+#### 6. Mouse, displays and the pixel color
+
+Files: `system_mouse.lua`, `system_pixel.lua`. New folder `mouse_and_pixel/`.
+Imitate `system_actions/test_system_mouse_pause_ownership.lua`,
+`system_actions/test_system_pixel_pause_ownership.lua` and
+`system_actions/test_pixel_png_filters.lua`.
+
+- Teleport goes to the center of the next screen, wraps after the last, and warns with one screen.
+- The spotlight draws a circle on the cursor's screen and a cross on every other, ends on a mouse move or after its duration, and is announced.
+- Display mirroring offers Python when none is native, tells a single screen apart, and refuses a second toggle while one runs.
+- Screen lock and emoji picker answer false when the native call refuses.
+- The pixel color is read at the cursor, copied and announced; a failed capture, decode or clipboard write notifies and copies nothing.
+- The interactive screenshot reports copied, canceled and failed apart, and removes its temporary file.
+- A pause terminates the running process and keeps admission closed until it exits.
+
+### Suspected bugs
+
+None confirmed by this measuring session.
 
 ## Files and number of mutants
 
