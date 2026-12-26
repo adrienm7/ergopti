@@ -236,6 +236,20 @@ test('a navigation layer that cannot be written says why', async () => {
 	assert.match(await refused(page, 'nav'), /\(nav\)$/);
 });
 
+test('a macOS file this layout cannot make is not offered, the others are', async () => {
+	const page = await exporting();
+	page.run(`const make = LayoutSourceIO.macosDownload;
+		LayoutSourceIO.macosDownload = (doc, variant) => {
+			if (variant === 'iso') throw new Error('refused');
+			return make(doc, variant);
+		};`);
+	page.editor.render();
+	assert.deepEqual(
+		formats(page),
+		ALL.filter((id) => id !== 'macos_iso')
+	);
+});
+
 test('the chosen format is remembered by this browser', async () => {
 	const page = await exporting();
 	page.choose('#le-export-format', 'genkey');
