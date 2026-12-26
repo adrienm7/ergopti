@@ -4,11 +4,39 @@
 		{
 			"lane": "linux",
 			"mutate": [
-				"{keyboard.package}/src/linux/**/*.lua",
-				"{ergoptia.linux}/keyboard/ui/*.lua",
-				"{ergoptia.linux}/shortcuts/ui/**/*.lua"
+				"{keyboard.package}/src/linux/engine/keys/combination_engine.lua",
+				"{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+				"{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+				"{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+				"{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+				"{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+				"{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua",
+				"{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua",
+				"{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
+				"{keyboard.package}/src/linux/engine/tap_copy.lua",
+				"{ergoptia.linux}/shortcuts/ui/user_action_editor.lua",
+				"{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua",
+				"{keyboard.package}/src/linux/engine/layers/nav_layer_save.lua",
+				"{keyboard.package}/src/linux/shortcuts/wrap_symbol_settings.lua",
+				"{ergoptia.linux}/keyboard/ui/keyboard_map.lua",
+				"{keyboard.package}/src/linux/shortcuts/caps_word_contacts.lua",
+				"{ergoptia.linux}/shortcuts/ui/sequences_editor.lua",
+				"{keyboard.package}/src/linux/shortcuts/layout_switch.lua",
+				"{ergoptia.linux}/keyboard/ui/typed_layout.lua"
 			],
-			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua"]
+			"tests": [
+				"{ergoptia.linux}/tests/unit/keyboard/**/*.lua",
+				"{ergoptia.linux}/tests/unit/shortcuts/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/ui/**/*.lua",
+				"{ergoptia.linux}/tests/unit/platform/input/**/*.lua",
+				"{ergoptia.linux}/tests/unit/gestures/engine/actions/**/*.lua",
+				"{ergoptia.linux}/tests/unit/layouts/ui/**/*.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/menu/**/*.lua",
+				"{ergoptia.linux}/tests/unit/ai/engine/prediction/**/*.lua",
+				"{ergoptia.linux}/tests/unit/metrics/engine/privacy/**/*.lua"
+			]
 		}
 	],
 	"equivalents": [
