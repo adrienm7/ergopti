@@ -61,6 +61,9 @@ function pillBox(element) {
 function fixture() {
 	const page = loadMetricsAppsPage();
 	const { context, elements } = page;
+	// The tag asked for is what the reader's browser would build.
+	const create = context.document.createElement;
+	context.document.createElement = (tag) => Object.assign(create(tag), { tagName: tag });
 	const add = (id) => {
 		const element = context.document.createElement('div');
 		elements.set(id, element);
@@ -107,6 +110,8 @@ assert.deepEqual(window_.dates(), [
 ]);
 const select = window_.elements.get('date-select');
 assert.equal(select.value, '2026-12-21');
+assert.equal(select.innerHTML, '', 'nothing but the options is written in the list');
+assert.ok(select.children.every((option) => option.tagName === 'option'));
 assert.equal(window_.get('currentSelectedDate'), '2026-12-21');
 assert.equal(window_.get('appIcons.Code'), 'icon');
 assert.equal(window_.renders(), 1);
@@ -185,6 +190,7 @@ assert.deepEqual(
 );
 assert.deepEqual(pills.pressed(categories), [true, true, true, true, true]);
 assert.ok(categories.buttons.every((button) => button.pressed === 'true'));
+assert.equal(categories.innerHTML.replace(/<li>.*?<\/li>/g, ''), '', 'nothing between the pills');
 let renders = pills.renders();
 pills.press(categories, 'Jeux');
 assert.deepEqual(pills.get('[...currentCategoryFilter]'), [
@@ -195,6 +201,8 @@ assert.deepEqual(pills.get('[...currentCategoryFilter]'), [
 ]);
 assert.deepEqual(pills.pressed(categories), [true, true, true, false, true]);
 assert.equal(categories.buttons[3].pressed, 'false');
+assert.equal(categories.buttons[3].getAttribute('class'), 'filter-btn');
+assert.equal(categories.buttons[2].getAttribute('class'), 'filter-btn active');
 assert.equal(pills.renders(), renders + 1);
 pills.publish(MANIFEST, { Mail: { type: 'A<"b' } });
 assert.deepEqual(pills.pressed(categories), [true, true, true, false, true]);
@@ -224,6 +232,19 @@ pills.press(weekdays, '0');
 pills.press(weekdays, '6');
 assert.equal(pills.get('currentWeekdayFilter'), null);
 console.log('ok a pill removes one type or weekday, and puts it back');
+
+const system = fixture();
+system.publish({ '2026-12-21': { _system: {}, _sys: {}, A: { category: 'Games' } } });
+assert.deepEqual(
+	system.categories.buttons.map((button) => button.label),
+	['Jeux'],
+	'the computer itself is no application'
+);
+system.run('getAggregatedData()');
+system.run('var same = manifestData; same["2026-12-21"].B = {}');
+system.context.window.bootstrapMetricsAppsData(system.run('same'));
+assert.deepEqual(system.get('Object.keys(getAggregatedData().apps)'), ['A', 'B']);
+console.log('ok only applications give types, and data handed again is read again');
 
 const half = fixture();
 half.elements.delete('weekday-filter-buttons');

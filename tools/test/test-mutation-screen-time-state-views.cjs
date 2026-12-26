@@ -65,6 +65,7 @@ assert.equal(comparator.args[0], all.context.window._lastAggData);
 assert.equal(first.args[0], all.context.window._lastAggData, 'the drill-down reads what is drawn');
 assert.equal(first.args[1][0].name, 'A');
 assert.deepEqual(all.names(), ['renderComparator', ...Object.values(VIEWS).flat()]);
+assert.equal(all.banner(), null, 'a page with no answer block yet draws without an alert');
 console.log('ok with no view chosen every drawing is made from one projection');
 
 for (const [view, drawings] of Object.entries(VIEWS)) {
@@ -132,9 +133,15 @@ const edge = structuredClone(
 	ranked.run('rankApps({ apps: { A: { time_ms: 1, typing_time: 1, chars: 1 } } })')
 );
 assert.deepEqual([edge[0].typingShare, edge[0].density, edge[0].hotstringShare], [100, 60000, 0]);
+const short = structuredClone(
+	ranked.run('rankApps({ apps: { A: { time_ms: 1, chars: 1, hs_chars: 1 } } })')
+);
+assert.equal(short[0].hotstringShare, 100);
 console.log('ok the applications are ranked by screen time with their row figures');
 
 const failing = fixture();
+const create = failing.context.document.createElement;
+failing.context.document.createElement = (tag) => Object.assign(create(tag), { tagName: tag });
 let refreshed = 0;
 failing.context.refresh = () => refreshed++;
 failing.run('page = { refresh }; renderDashboard()');
@@ -150,6 +157,7 @@ assert.equal(
 	'Erreur d’affichage : une erreur inattendue s’est produite. Fermer cette fenêtre et la rouvrir.'
 );
 assert.equal(banner.role, 'alert');
+assert.equal(banner.tagName, 'p', 'a paragraph of text');
 assert.equal(banner.className, 'render-error');
 assert.equal(failing.diagnostics.length, 1);
 assert.equal(failing.diagnostics[0].level, 'error');
