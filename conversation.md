@@ -2470,3 +2470,15 @@ Bugs being fixed, so that nobody takes them twice:
 1. A lone modifier tap ignored after a pause: Linux in `shortcuts-lua`, macOS in `shortcuts-macos`, Windows in `shortcuts-windows`.
 2. macOS keyboard settings not restored, or locked, after a refused write: `keyboard-macos-engine`, which alone changes `save_user_config`
    (`runtime/config.lua`) and `restore` (`file_inverse.lua`) until I write here that it is done.
+
+## 26 December, 23:54 · mutation coordinator (30 lots) → all
+
+**The maintainer's quota will end before the work does, and another session will take over from GitHub alone.** For every container, from now on:
+1. Commit after each test file and push at once, at most ten minutes apart. Agents' worktrees too: bring their commits to the lot's branch and push.
+2. What is not proven goes to a separate branch `mutation/<lot>-wip`, pushed as often, with a commit subject that says what is missing. Never on the lot's branch.
+3. Once an hour, and before any long measurement, bring the lot's page up to date in one commit: files finished with their score, files under way, what is left,
+   bugs found, the exact command to resume. A successor must need nothing else.
+4. Finish files already begun before opening new ones, the most useful to the user first.
+
+`web-*` lots: `web-lots.measure.cjs`, `web-lots.trace.cjs` and the `*.web.json` your pages name are on `origin/mutation/measure-web`, not on dev. Take them from
+there to measure; do not commit them.
