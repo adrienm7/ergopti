@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
 
 local COLD_TRACE = {
 	"repo Model-A", "curl check the MLX adoption probe", "reset awaiting pgid", "hf path Org/Model-A",

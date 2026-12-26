@@ -9,8 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
-local Shell = require("tests.support.ai.models_mutation.mlx_server_shell")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
+local Shell = require("tests.support.ai.models_mutation.server.mlx_server_shell")
 
 local QUERY = "lsof -nP -tiTCP:3460 -sTCP:LISTEN"
 

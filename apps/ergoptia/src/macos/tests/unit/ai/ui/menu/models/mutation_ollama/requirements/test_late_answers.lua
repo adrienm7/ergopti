@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Runs = require("tests.support.ai.models_mutation.ollama_runs")
+local Runs = require("tests.support.ai.models_mutation.ollama.ollama_runs")
 
 local LIST = "Ollama model requirement check"
 local PULL = "Ollama model pull"

@@ -9,8 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Runs = require("tests.support.ai.models_mutation.ollama_runs")
-local World = require("tests.support.ai.models_mutation.ollama_world")
+local Runs = require("tests.support.ai.models_mutation.ollama.ollama_runs")
+local World = require("tests.support.ai.models_mutation.ollama.ollama_world")
 
 --- Counts the recorded lines starting with `prefix`.
 local function count(w, prefix)

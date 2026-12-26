@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Launcher = require("tests.support.ai.models_mutation.mlx_server_launcher")
+local Launcher = require("tests.support.ai.models_mutation.server.mlx_server_launcher")
 
 
 

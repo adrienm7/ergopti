@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
 
 helpers.describe("MLX server settlement edges", function()
 	F.it("signals a probe again when its first signal was refused", function(world)

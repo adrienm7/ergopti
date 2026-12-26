@@ -70,7 +70,7 @@ on one line in a `refactor` commit, then measure again.
   processes. The sequence runner sorts timer cancel and observe lines only; run a
   new story many times before committing it.
 - The download stories are data: operations, then a fault at a named effect
-  (`tests/support/ai/models_mutation/mlx_download_sequences.lua`). Most late
+  (`tests/support/ai/models_mutation/downloads/mlx_download_sequences.lua`). Most late
   kills came from this, with faults found by a random search kept outside the
   repository.
 - A fault at an effect that happens twice needs its occurrence number.

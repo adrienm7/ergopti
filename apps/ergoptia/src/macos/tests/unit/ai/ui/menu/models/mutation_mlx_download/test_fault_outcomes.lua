@@ -7,7 +7,7 @@
 --- departed caller or a failing effect lands on one precise step of a download.
 --- ==============================================================================
 
-local Runs = require("tests.support.ai.models_mutation.mlx_download_fault_runs")
+local Runs = require("tests.support.ai.models_mutation.downloads.mlx_download_fault_runs")
 
 
 Runs.describe("MLX download outcomes under a fault", { lifecycle = true }, {

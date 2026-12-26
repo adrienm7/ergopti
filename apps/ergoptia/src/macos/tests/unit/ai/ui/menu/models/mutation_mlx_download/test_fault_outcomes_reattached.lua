@@ -6,7 +6,7 @@
 --- The same, for a download taken back after a reload.
 --- ==============================================================================
 
-local Runs = require("tests.support.ai.models_mutation.mlx_download_fault_runs")
+local Runs = require("tests.support.ai.models_mutation.downloads.mlx_download_fault_runs")
 
 
 Runs.describe("MLX reattached download outcomes under a fault", { reattach = true }, {

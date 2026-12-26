@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
 
 local NOT_COMMITTED = "error MLX readiness retry timer was not committed."
 local PROBE_REFUSED = "error MLX readiness task cancellation refused; exact handle retained: "
