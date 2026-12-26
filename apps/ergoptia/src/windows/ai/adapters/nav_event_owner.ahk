@@ -1784,7 +1784,7 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 		FailureDetail := "Profile hotkey selection was refused."
 		try {
 			if !HasMethod(SelectFn, "Call")
-				SelectFn := LLM_Menu_SetProfile
+				SelectFn := IsSet(LLM_Menu_SetProfile) ? LLM_Menu_SetProfile : 0
 			Status := SelectFn.Call(ProfileId)
 			Applied := (Status is Integer) && Status == 1
 		} catch as Err

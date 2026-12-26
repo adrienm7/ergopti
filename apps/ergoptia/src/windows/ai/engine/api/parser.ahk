@@ -87,6 +87,28 @@ _LLM_Parser_Trim(s) {
 	return Trim(s, " `t`r`n")
 }
 
+/** Removes every blank at both ends, no-break ones included. */
+_LLM_Parser_TrimSpacing(Text) {
+	Blanks := "[\s" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Blanks . "|" . Blanks . "\z", "")
+}
+
+/** Removes the blanks, periods and ellipses at both ends of a continuation. */
+_LLM_Parser_StripPadding(Text) {
+	Padding := "[\s.…" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Padding . "|" . Padding . "\z", "")
+}
+
+/**
+ * Reduces a word to what tells it from another: no case, no punctuation, and
+ * none of the no-break spaces and guillemets French typing sticks to it.
+ * @param {String} Word A run without breakable spaces.
+ * @returns {String} Empty for punctuation alone.
+ */
+_LLM_Parser_BareWord(Word) {
+	return StrLower(RegExReplace(Word, "[[:punct:][:cntrl:]«»" . Chr(0x00A0) . Chr(0x202F) . "]", ""))
+}
+
 _LLM_Parser_CleanModelOutput(text) {
 	if (Type(text) != "String")
 		return ""
@@ -133,7 +155,8 @@ _LLM_Parser_ApplyFrenchTypography(s) {
 	s := StrReplace(s, "'", "’")
 	s := RegExReplace(s, " ([?!;])", " $1")
 	s := RegExReplace(s, " :", " :")
-	return s
+	s := StrReplace(s, "« ", "«" . Chr(0x00A0))
+	return StrReplace(s, " »", Chr(0x00A0) . "»")
 }
 
 _LLM_Parser_LastWord(s) {
@@ -266,8 +289,8 @@ _LLM_Parser_UnrelatedCost() => 1000
 _LLM_Parser_TokenSubCost(t1, t2) {
 	if (t1 == t2)
 		return 0
-	type1 := (t1 ~= "\s") ? 2 : ((t1 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
-	type2 := (t2 ~= "\s") ? 2 : ((t2 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
+	type1 := _LLM_Parser_IsSpacingToken(t1) ? 2 : ((t1 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
+	type2 := _LLM_Parser_IsSpacingToken(t2) ? 2 : ((t2 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
 	if (type1 != type2)
 		return _LLM_Parser_UnrelatedCost()
 	c1 := _LLM_Parser_GetChars(t1)
@@ -612,6 +635,12 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	full_text := (Type(full_text) = "String") ? full_text : ""
 	tail_text := (Type(tail_text) = "String") ? tail_text : ""
+	; The answer is written with typographic apostrophes. A typed straight one is
+	; the same word, not a mistake to erase: only what is compared is unified, the
+	; erased text is still named as it was typed.
+	typed_text := full_text
+	full_text := StrReplace(full_text, "'", Chr(0x2019))
+	tail_text := StrReplace(tail_text, "'", Chr(0x2019))
 	block := _LLM_Parser_CleanModelOutput(block)
 
 	; A rewrite answers a rewrite prompt (ai/engine/prediction/rewrite.ahk): it replaces the
@@ -642,17 +671,16 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			return ""
 		}
 		tc := _LLM_Parser_ApplyFrenchTypography(tc)
-		nw := _LLM_Parser_ApplyFrenchTypography(nw)
-		nw := RegExReplace(nw, "^[\s\.…]+", "")
-		nw := RegExReplace(nw, "[\s\.…]+$", "")
-		if !is_rewrite
-			nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
-		; Word limits constrain the continuation's content. The shared byte and
-		; grid limits below also bound one long word, independent of whitespace
-		; and of the provider's requested (but not guaranteed) token budget.
-		; Rewrites preserve their complete span within the same resource policy.
+		nw := _LLM_Parser_StripPadding(_LLM_Parser_ApplyFrenchTypography(nw))
+		; The rewritten sentence starts and ends on its own words: blanks of the answer are noise
+		if is_rewrite
+			tc := _LLM_Parser_TrimSpacing(tc)
+		; Word limits constrain the continuation only. The corrected text repeats the
+		; words the model was sent: cut to a limit shorter than them, the missing ones
+		; would be read as words to erase. The shared byte and grid limits below bound
+		; it, one long word included, and refuse a runaway answer whole.
 		if !is_rewrite {
-			tc := _LLM_Parser_EnforceWordLimits(tc, max_words)
+			nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
 			if (nw = "")
 				return ""
 		}
@@ -1017,14 +1045,15 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 
 		disable_bold := (chunks.Length > 0 and chunks[chunks.Length]["type"] = "insert" and (display_nw ~= "\S") > 0)
 
+		typed_context := SubStr(typed_text, StrLen(typed_text) - StrLen(orig_context) + 1)
 		if is_rewrite
-			return _LLM_Parser_ErasingRecord(orig_context, true_deletes, true_to_type,
+			return _LLM_Parser_ErasingRecord(typed_context, true_deletes, true_to_type,
 				"", has_corr, chunks, disable_bold, true)
 		; A correction that replaces typed text names it the same way: the window
 		; diffed above is an exact suffix of the context, and the operations cover
 		; it from the first change to its end.
 		if (true_deletes > 0)
-			return _LLM_Parser_ErasingRecord(orig_context, true_deletes, true_to_type,
+			return _LLM_Parser_ErasingRecord(typed_context, true_deletes, true_to_type,
 				display_nw, has_corr, chunks, disable_bold, false)
 
 		return Map(
@@ -1050,9 +1079,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	}
 	nw := RegExReplace(nw, "^[-•*]+\s*", "")
-	nw := RegExReplace(nw, "^[\s\.…]+", "")
-	nw := RegExReplace(nw, "[\s\.…]+$", "")
-	nw := _LLM_Parser_ApplyFrenchTypography(nw)
+	nw := _LLM_Parser_ApplyFrenchTypography(_LLM_Parser_StripPadding(nw))
 	if (InStr(nw, "www.") or InStr(nw, "http") or InStr(nw, "</"))
 		return ""
 
@@ -1076,9 +1103,8 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		if (buf_suffix_count <= nw_words.Length) {
 			match := true
 			loop buf_suffix_count {
-				bw := RegExReplace(full_words[i + A_Index - 1], "[[:punct:][:cntrl:]]", "")
-				pw := RegExReplace(nw_words[A_Index], "[[:punct:][:cntrl:]]", "")
-				if (StrLower(bw) != StrLower(pw) or bw = "") {
+				bw := _LLM_Parser_BareWord(full_words[i + A_Index - 1])
+				if !(bw == _LLM_Parser_BareWord(nw_words[A_Index])) or bw == "" {
 					match := false
 					break
 				}
