@@ -66,6 +66,27 @@ test('a host Lua runs each export step', async () => {
 	assert.equal(page.record.calls.filter((call) => call[0] === 'runner.assets').length, 0);
 });
 
+test('the sources the editor saved are listed and opened by the host', async () => {
+	const page = ready();
+	page.window.initData({ source_saved: true });
+	page.window.sourceData({});
+	const { savedSources, openSaved } = page.record.mounts[0].options;
+	const sources = [{ file: 'a.toml', name: 'A' }];
+	let round = await exchange(page, () => savedSources(), 'sourceSaved', { ok: true, sources });
+	assert.deepEqual(round.sent, { action: 'source_saved', request: 1 });
+	assert.deepEqual(round.result, resolved(sources));
+	// An empty Lua list crosses as an object or not at all.
+	round = await exchange(page, () => savedSources(), 'sourceSaved', { ok: true });
+	assert.deepEqual(round.result, resolved([]));
+	round = await exchange(page, () => openSaved('a.toml'), 'sourceSaved', {
+		ok: false,
+		code: 'saved_layout_unreadable',
+		detail: 'gone'
+	});
+	assert.deepEqual(round.sent, { action: 'source_saved', request: 3, filename: 'a.toml' });
+	assert.deepEqual(round.result, rejected('saved_layout_unreadable', 'gone'));
+});
+
 test('the Windows installer is read from the host as bytes', async () => {
 	const page = ready();
 	page.window.initData({ source_export: true, setup_stub: true });

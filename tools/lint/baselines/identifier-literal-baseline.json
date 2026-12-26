@@ -1,0 +1,90 @@
+{
+	"_comment": "Typed copies of the hosts, bundle ids, service labels and ErgoptiPlus file names declared in _shared/core/text/data/identifiers.json, per driver source file and kind, on code lines. Counts may only go down; lower them with node tools/test/test-repo-url-single-source.cjs --shrink.",
+	"files": {
+		"apps/ergoptia/src/macos/launcher/Package.swift": {
+			"host": 1
+		},
+		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift": {
+			"bundle_id_or_label": 7
+		},
+		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
+			"engine_bundle": 3
+		},
+		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherInstanceOwnershipTests.swift": {
+			"engine_bundle": 1
+		},
+		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
+			"bundle_id_or_label": 8
+		},
+		"tools/bench/macos-metrics/run.py": {
+			"engine_bundle": 4
+		},
+		"tools/build/InstalledRuntimePublisher.hpp": {
+			"bundle_id_or_label": 7
+		},
+		"tools/build/build-macos-managed-ollama.py": {
+			"host": 6
+		},
+		"tools/build/build_macos_app.sh": {
+			"engine_bundle": 3
+		},
+		"tools/build/core_sdk/receive_core_sdk.py": {
+			"host": 1
+		},
+		"tools/build/core_sdk/source/src/share/InstalledRuntimeConfirmedUpdatePeer.hpp": {
+			"bundle_id_or_label": 4
+		},
+		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenanceAdmission.hpp": {
+			"bundle_id_or_label": 6
+		},
+		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenancePeer.hpp": {
+			"bundle_id_or_label": 3
+		},
+		"tools/build/core_sdk/source/src/share/InstalledRuntimePublisher.hpp": {
+			"bundle_id_or_label": 7
+		},
+		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceCoreEndpointBody.hpp": {
+			"bundle_id_or_label": 1
+		},
+		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceLineage.hpp": {
+			"bundle_id_or_label": 7,
+			"engine_bundle": 1
+		},
+		"tools/build/core_sdk/source/src/share/remap_runtime_installed_capture.hpp": {
+			"bundle_id_or_label": 19
+		},
+		"tools/build/owned-runtime-native/installed_physical_source.mm": {
+			"bundle_id_or_label": 3,
+			"engine_bundle": 1
+		},
+		"tools/build/owned_runtime_product_build.py": {
+			"bundle_id_or_label": 2,
+			"app_file_name": 1
+		},
+		"tools/build/remap_runtime_build.py": {
+			"host": 1,
+			"bundle_id_or_label": 3
+		},
+		"tools/build/remap_runtime_identity.hpp": {
+			"bundle_id_or_label": 3
+		},
+		"tools/build/remap_runtime_patch.py": {
+			"bundle_id_or_label": 4
+		},
+		"tools/build/remap_runtime_producer.py": {
+			"bundle_id_or_label": 1
+		},
+		"tools/dev/field-report/machine/macos-field-diagnostics.sh": {
+			"engine_bundle": 1
+		},
+		"tools/lib/menu-native-startup-binding.cjs": {
+			"app_file_name": 1
+		},
+		"tools/rtk/bootstrap.ps1": {
+			"host": 1
+		},
+		"tools/rtk/bootstrap.sh": {
+			"host": 1
+		}
+	}
+}

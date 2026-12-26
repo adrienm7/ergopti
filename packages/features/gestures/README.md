@@ -13,7 +13,7 @@ multi-touch slots on Linux. This package holds those readers, the rules they
 share (when travel is a direction, when a continuous gesture steps again, how
 sensitive a swipe is) and the engine that runs the action of each slot. The
 gesture menus and the conflict notices are views and stay in the app, and so
-does the catalogue of assignable actions.
+does the catalog of assignable actions.
 
 The drivers still load these files from the app tree, under `gestures/` of the
 shared and per-driver folders: each is a generated mount of this package

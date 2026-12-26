@@ -24,6 +24,7 @@ const path = require('path');
 const { COMMAND } = require('../lib/_generated/config_keys.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { REPO_ROOT: ROOT, shared, MENU_SOURCE_REL } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 const failures = [];
 
 const REMOVED_IDS = ['metrics_suspend', 'metrics_reset_session'];
@@ -59,15 +60,8 @@ function check(label, body) {
 	}
 }
 
-// Yields every file below a directory, skipping dependency folders.
-function* walk(directory) {
-	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-		if (entry.name === 'node_modules' || entry.name === '.git') continue;
-		const full = path.join(directory, entry.name);
-		if (entry.isDirectory()) yield* walk(full);
-		else if (entry.isFile()) yield full;
-	}
-}
+// Dependency folders hold no source of ours.
+const isDependency = (name) => name === 'node_modules' || name === '.git';
 
 // Visits every row of the manifest, nested groups and choices included.
 function* rows(node) {
@@ -125,7 +119,7 @@ check('locales', () => {
 check('driver sources', () => {
 	const offenders = [];
 	for (const anchor of ['windows', 'macos', 'linux', 'shared']) {
-		for (const file of walk(repoPaths.abs(`ergoptia.${anchor}`))) {
+		for (const file of filesUnder(repoPaths.abs(`ergoptia.${anchor}`), isDependency)) {
 			if (!SOURCE_EXTENSIONS.has(path.extname(file))) continue;
 			const lines = fs.readFileSync(file, 'utf8').split('\n');
 			lines.forEach((line, index) => {

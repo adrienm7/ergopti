@@ -1,6 +1,6 @@
 // apps/video/src/common/lib/data.ts
 //
-// Typed access to _generated/driver-data.json, which src/common/scripts/prepare.mjs
+// Typed access to _generated/driver-data.json, which src/node/scripts/prepare.mjs
 // measures from the driver sources before every studio run or render.
 
 import data from '../../../_generated/driver-data.json';

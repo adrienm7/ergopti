@@ -40,7 +40,8 @@ const CODE_FILE = /\.(ahk|c|cjs|js|lua|mjs|py|sh|swift|ts|tsx|ps1)$/;
 const IMPURE = Object.freeze([
 	{
 		files: /\.lua$/,
-		comment: /--.*$/gm,
+		// A long string is text, such as the example file a driver writes for the user.
+		comment: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\[(=*)\[[\s\S]*?\]\2\]|--.*$/gm,
 		calls: [
 			{ kind: 'file or process I/O', pattern: /\bio\.\w+/ },
 			{ kind: 'operating system call', pattern: /\bos\.\w+/ },
@@ -94,7 +95,9 @@ const IMPURE = Object.freeze([
 function impureCalls(file, text) {
 	const language = IMPURE.find(({ files }) => files.test(file));
 	if (!language) return [];
-	const code = text.replace(language.comment, '');
+	const code = text.replace(language.comment, (_, quoted) =>
+		typeof quoted === 'string' ? quoted : ''
+	);
 	return language.calls.filter(({ pattern }) => pattern.test(code)).map(({ kind }) => kind);
 }
 

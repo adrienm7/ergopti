@@ -206,7 +206,7 @@ async function analysersAnswer(page) {
 		if (kind === 'IntersectionObserver') observer.callback([{ isIntersecting: true }]);
 	for (let i = 0; i < 400 && title() === generic; i++) await wait();
 	assert.notEqual(title(), generic);
-	assert.match(title().replace(/\s+/g, ' '), /: first for \d+ of \d+ analysers\.$/);
+	assert.match(title().replace(/\s+/g, ' '), /: first for \d+ of \d+ analyzers\.$/);
 }
 
 async function answers() {

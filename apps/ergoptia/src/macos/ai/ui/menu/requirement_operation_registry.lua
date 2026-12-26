@@ -64,7 +64,6 @@ function M.new(opts)
 	local require_owned = type(opts) == "table" and opts.require_owned == true
 	local capabilities = {}
 	local operations = {}
-	local anonymous_capability = {}
 
 	local function has_children(operation)
 		return next(operation.children) ~= nil
@@ -73,7 +72,7 @@ function M.new(opts)
 	local function release_if_terminal(operation)
 		if operation.released == true or operation.logical_terminal ~= true
 			or has_children(operation) then
-			return false
+			return
 		end
 		operation.released = true
 		operations[operation] = nil
@@ -81,7 +80,6 @@ function M.new(opts)
 		local observers = {}
 		for observer in pairs(operation.observers) do observers[#observers + 1] = observer end
 		for _, observer in ipairs(observers) do observer.check() end
-		return true
 	end
 
 	--- Retries the exact cleanup delegates retained by one terminal operation.
@@ -109,7 +107,6 @@ function M.new(opts)
 				end
 			end
 		end
-		release_if_terminal(operation)
 		return operation.released == true
 	end
 
@@ -175,11 +172,9 @@ function M.new(opts)
 	--- @return table|nil operation
 	--- @return string|nil refusal_reason
 	function registry.begin(capability)
-		local resolved = capability
-		if resolved == nil then
+		if capability == nil then
 			if require_owned then return nil, "missing_requirement_owner" end
-			resolved = anonymous_capability
-		elseif capabilities[resolved] == nil then
+		elseif capabilities[capability] == nil then
 			return nil, "invalid_requirement_owner"
 		end
 
@@ -187,7 +182,7 @@ function M.new(opts)
 		-- begins an operation would grow the table under this traversal.
 		local debts = {}
 		for operation in pairs(operations) do
-			if operation.capability == resolved
+			if operation.capability == capability
 				and operation.logical_terminal == true
 				and has_children(operation) then
 				debts[#debts + 1] = operation
@@ -200,8 +195,7 @@ function M.new(opts)
 		end
 
 		local operation = {
-			capability = resolved,
-			authorized = true,
+			capability = capability,
 			logical_terminal = false,
 			released = false,
 			children = {},
@@ -247,9 +241,7 @@ function M.new(opts)
 		end
 
 		function lifecycle.is_authorized()
-			return operation.authorized == true
-				and operation.logical_terminal ~= true
-				and operation.released ~= true
+			return operation.logical_terminal ~= true
 		end
 
 		function operation.is_authorized()
@@ -263,13 +255,9 @@ function M.new(opts)
 		--- @param ... any Callback arguments.
 		--- @return boolean accepted
 		function operation.finish(callback, label, ...)
-			if operation.logical_terminal == true or operation.released == true then
-				return false
-			end
+			if operation.logical_terminal == true then return false end
 			operation.logical_terminal = true
-			local deliver = operation.authorized == true
 			release_if_terminal(operation)
-			if not deliver then return false end
 			if type(callback) ~= "function" then return true end
 			local values = table.pack(...)
 			local ok, result = xpcall(function()
@@ -303,7 +291,6 @@ function M.new(opts)
 		end
 		local settled = true
 		for _, operation in ipairs(owned) do
-			operation.authorized = false
 			operation.logical_terminal = true
 			local children = {}
 			for child, entry in pairs(operation.children) do
@@ -316,12 +303,9 @@ function M.new(opts)
 					end, debug.traceback)
 					if ok == true and joined == true then
 						operation.lifecycle.settle(item.child)
-					elseif operation.children[item.child] ~= nil then
-						settled = false
-						if not ok then
-							Logger.error(LOG, "%s pause/join raised: %s.",
-								tostring(item.entry.label), tostring(joined))
-						end
+					elseif not ok and operation.children[item.child] ~= nil then
+						Logger.error(LOG, "%s pause/join raised: %s.",
+							tostring(item.entry.label), tostring(joined))
 					end
 				end
 			end

@@ -6,7 +6,7 @@
 ; A Windows Reload was never measured: macOS logs « Reload completed in N ms »
 ; after hs.reload() and Linux across its daemon restart, both judged against
 ; [budgets] driver_reload_ms, while Windows only judged its boot. A slow reload
-; was invisible in the Windows log and to tools/dev/field-log-analyse.py
+; was invisible in the Windows log and to tools/dev/field-report/field-log-analyse.py
 ; (reload-budget-windows, timing parity campaign, November 22, 2026). These
 ; tests pin the hand-off through the successor's environment, the line and the
 ; budget warning, the refusals, and the two call sites.

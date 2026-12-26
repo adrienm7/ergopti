@@ -170,9 +170,14 @@ Test("LLM_Engine_CancelTimer: no-op when timer is not active", _EngineCancelTime
 
 _EngineOnKeystroke_ArmsTimer() {
 	global _LLM_Engine
-	LLM_Engine_Init(Map("debounce_ms", 9999))
-	LLM_Engine_OnKeystroke("hello ")
+	LLM_Engine_Init(Map("debounce_ms", 9999, "instant_on_word_end", true))
+	; A finished word is asked at once, not after the debounce: a real timer sent its
+	; request before the cancel below on a loaded machine, and left a process behind.
+	Armed := []
+	LLM_Engine_OnKeystroke("hello ", (Fn, Period) => Armed.Push(Period))
 	AssertTrue(_LLM_Engine["timer_active"])
+	AssertEqual(1, Armed.Length, "one timer")
+	AssertEqual(-1, Armed[1], "for the next turn")
 	; Clean up
 	LLM_Engine_CancelTimer()
 }

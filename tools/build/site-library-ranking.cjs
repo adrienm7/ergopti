@@ -39,8 +39,11 @@ const SCRIPTS = [
 	'board/library_ranking.js'
 ];
 
-/** The page's modules, in one global, for a visitor who saved nothing. */
-function loadPage() {
+/**
+ * The page's modules, in one global, for a visitor who saved nothing.
+ * @param {string} [id] A corpus; the first one, the page's own choice, when none is named.
+ */
+function loadPage(id) {
 	const page = vm.createContext({
 		console,
 		URL,
@@ -53,7 +56,9 @@ function loadPage() {
 	const run = (file) =>
 		vm.runInContext(fs.readFileSync(shared(FOLDER, file), 'utf8'), page, { filename: file });
 	for (const file of SCRIPTS) run(file);
-	const [corpus] = page.LAYOUT_ANALYSIS_DATA.corpora;
+	const { corpora } = page.LAYOUT_ANALYSIS_DATA;
+	const corpus = id ? corpora.find((entry) => entry.id === id) : corpora[0];
+	if (!corpus) throw new Error(`site-library-ranking: no corpus ${id}`);
 	run(corpus.script);
 	return { page, corpus };
 }
@@ -76,11 +81,12 @@ function toColumns(ids, key, scores) {
 
 /**
  * The ranking the editor shows a visitor who changed no setting.
- * @returns {{columns: object, hash: string}} toColumns(),
- *   and its key's hash.
+ * @param {string} [id] Another corpus than the page's own.
+ * @returns {{columns: object, hash: string, ids: string[]}} toColumns(),
+ *   its key's hash, and the layouts in order.
  */
-function defaultRanking() {
-	const { page, corpus } = loadPage();
+function defaultRanking(id) {
+	const { page, corpus } = loadPage(id);
 	const E = page.LAYOUT_ANALYSIS;
 	const RANKING = page.LAYOUT_ANALYSIS_RANKING;
 	const settings = page.LAYOUT_ANALYSIS_SCORE_SETTINGS.analysisOptions(KEYBOARD);
@@ -98,7 +104,11 @@ function defaultRanking() {
 		pool
 	});
 	const scores = pool.map((layout) => RANKING.scoreOf(layout, tables, options));
-	return { columns: toColumns(RANKING.METRICS, key, scores), hash: E.hashText(key) };
+	return {
+		columns: toColumns(RANKING.METRICS, key, scores),
+		hash: E.hashText(key),
+		ids: pool.map((layout) => layout.id)
+	};
 }
 
 /**
@@ -125,4 +135,4 @@ function libraryRanking(markupOf) {
 	]);
 }
 
-module.exports = { FILE, PAGE, libraryRanking };
+module.exports = { FILE, PAGE, defaultRanking, libraryRanking };

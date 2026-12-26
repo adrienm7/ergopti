@@ -20,6 +20,7 @@ import {
 	BUNDLE_ID,
 	cli,
 	FORMER,
+	FORMER_CASKS,
 	put,
 	refuses,
 	require,
@@ -117,7 +118,7 @@ test('the exported names are the released ones', () => {
 	assert.equal(cask.TOKEN_BASE, TOKEN);
 	assert.equal(cask.MINIMUM_MACOS, ':big_sur');
 	assert.equal(cask.CASK_RENAMES_FILE, 'cask_renames.json');
-	assert.deepEqual(cask.FORMER_TOKEN_BASES, [FORMER.cask]);
+	assert.deepEqual(cask.FORMER_TOKEN_BASES, FORMER_CASKS);
 	assert.deepEqual(cask.ZAP_FOLDERS, [
 		`~/Library/Application Support/${APP}`,
 		`~/.config/${TOKEN}`,
@@ -180,18 +181,16 @@ test('invalid release input is refused', () => {
 
 // ===== Renames =====
 
+/** Every former cask, one per rename, and its dev channel, as the tap maps them. */
+const RENAMES = FORMER_CASKS.flatMap((former) => [
+	[former, TOKEN],
+	[`${former}@dev`, `${TOKEN}@dev`]
+]).sort(([a], [b]) => (a < b ? -1 : 1));
+
 test('each former token maps to the current one, per channel, sorted', () => {
 	const merged = cask.caskRenames({ zed: 'z', aaa: 'b' });
-	assert.deepEqual(Object.entries(merged), [
-		['aaa', 'b'],
-		[FORMER.cask, TOKEN],
-		[`${FORMER.cask}@dev`, `${TOKEN}@dev`],
-		['zed', 'z']
-	]);
-	assert.deepEqual(cask.caskRenames(), {
-		[FORMER.cask]: TOKEN,
-		[`${FORMER.cask}@dev`]: `${TOKEN}@dev`
-	});
+	assert.deepEqual(Object.entries(merged), [['aaa', 'b'], ...RENAMES, ['zed', 'z']]);
+	assert.deepEqual(cask.caskRenames(), Object.fromEntries(RENAMES));
 	assert.deepEqual(cask.caskRenames({ k: 'v' }, []), { k: 'v' });
 	const input = { k: 'v' };
 	cask.caskRenames(input);
@@ -215,7 +214,7 @@ test('the renames are merged into the tap file', (t) => {
 	const tap = temporary(t);
 	const file = path.join(tap, 'cask_renames.json');
 	const text = (value) => `${JSON.stringify(value, null, 2)}\n`;
-	const current = { [FORMER.cask]: TOKEN, [`${FORMER.cask}@dev`]: `${TOKEN}@dev` };
+	const current = Object.fromEntries(RENAMES);
 	assert.equal(cask.writeCaskRenames(tap), 'cask_renames.json');
 	assert.equal(realRead(file, 'utf8'), text(current));
 	put(file, JSON.stringify({ old: 'new' }));

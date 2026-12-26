@@ -33,18 +33,10 @@
 const fs = require('fs');
 const path = require('path');
 const { gitPaths } = require('../lib/git-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');
-
-function walk(dir, acc = []) {
-	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-		const p = path.join(dir, e.name);
-		if (e.isDirectory()) walk(p, acc);
-		else if (/^(run|bench)_.+\.ahk$/i.test(e.name)) acc.push(p);
-	}
-	return acc;
-}
 
 const tracked = gitPaths(ROOT, ['ls-files', '--cached', '-z']);
 // `git ls-files` reports the INDEX, so a file deleted on disk but not yet staged
@@ -52,7 +44,9 @@ const tracked = gitPaths(ROOT, ['ls-files', '--cached', '-z']);
 // halfway through deleting a superseded test — a crash where a finding belongs,
 // and one that says nothing about the invariant. A file that is gone cannot
 // reference a runner, so skipping it is also the right answer.
-const runners = walk(TESTS);
+const runners = filesUnder(TESTS).filter((file) =>
+	/^(run|bench)_.+\.ahk$/i.test(path.basename(file))
+);
 if (runners.length === 0) {
 	console.error(
 		'\x1b[31m[ERROR] no run_*/bench_* file found under windows/tests — the walk is broken, not the tree.\x1b[0m'

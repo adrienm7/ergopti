@@ -87895,15 +87895,15 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 1122,
+			"value": 1128,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 2175,
+			"value": 2187,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 3935,
+			"value": 4013,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -87911,7 +87911,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2806,
+			"value": 2843,
 			"unit": null
 		},
 		"counts.ui_languages.count": {
@@ -89362,12 +89362,36 @@
 			"value": 68,
 			"unit": "%"
 		},
+		"platforms.ergoptia.android.badge": {
+			"value": "alpha",
+			"unit": null
+		},
+		"platforms.ergoptia.android.gaps.count": {
+			"value": 0,
+			"unit": null
+		},
 		"platforms.ergoptia.linux.badge": {
 			"value": "beta",
 			"unit": null
 		},
 		"platforms.ergoptia.linux.gaps.count": {
 			"value": 3,
+			"unit": null
+		},
+		"platforms.ergoptia.macos.badge": {
+			"value": "",
+			"unit": null
+		},
+		"platforms.ergoptia.macos.gaps.count": {
+			"value": 2,
+			"unit": null
+		},
+		"platforms.ergoptia.windows.badge": {
+			"value": "",
+			"unit": null
+		},
+		"platforms.ergoptia.windows.gaps.count": {
+			"value": 1,
 			"unit": null
 		},
 		"ranks.en.count": {

@@ -1637,11 +1637,8 @@ function M.try_repeat_feature(chars, is_ignored)
 	-- the repeated character and, the magic key being an action, types nothing back.
 	remember_undo(true, chars, last_char, nil, is_private, is_ignored ~= true, before, boundary_before)
 
-	if is_private then
-		Logger.debug(LOG, "Repeat feature: repeated a private character (content withheld).")
-	else
-		Logger.debug(LOG, "Repeat feature: repeated '%s'.", last_char)
-	end
+	-- One typed character says nothing about a fault: it never reaches the log.
+	Logger.debug(LOG, "Repeat feature: repeated the last character (content withheld).")
 	return true
 end
 

@@ -14,7 +14,7 @@
  * require. The step that empties _shared/lua now carries the switch: every
  * spelling of the old root is rewritten in the same commit, and the plan
  * refuses a map that leaves a file under _shared/lua.
- * The collector tools/dev/linux-field-run.sh still added "$shared/lua/?.lua"
+ * The collector tools/dev/field-report/machine/linux-field-run.sh still added "$shared/lua/?.lua"
  * after S01 landed, so its Lua probes died on their first shared require: a
  * bare shell variable is a spelling too, and once _shared/lua is gone no
  * tracked source may spell it.
@@ -54,7 +54,7 @@ function run() {
 			'"LUA_PATH": f"{DRIVER}/?.lua;{SHARED}/lua/?.lua;{SHARED}/lua/?/init.lua;;",',
 			'"LUA_PATH": f"{DRIVER}/?.lua;{SHARED}/?.lua;{SHARED}/?/init.lua;;",'
 		],
-		// A bare shell variable (tools/dev/linux-field-run.sh, linux/install.sh).
+		// A bare shell variable (tools/dev/field-report/machine/linux-field-run.sh, linux/install.sh).
 		[
 			'LUA_PATH="$driver/?.lua;$shared/lua/?.lua;$shared/lua/?/init.lua;;" luajit -e',
 			'LUA_PATH="$driver/?.lua;$shared/?.lua;$shared/?/init.lua;;" luajit -e'
