@@ -103,8 +103,12 @@ public class StandTest {
 	private void reads(View w, int behind) {
 		if (w instanceof Ui.Picture) return;
 		if (w.getBackground() instanceof android.graphics.drawable.RippleDrawable) {
-			android.graphics.drawable.Drawable d = ((android.graphics.drawable.RippleDrawable) w.getBackground()).getDrawable(0);
-			if (d instanceof android.graphics.drawable.GradientDrawable) behind = ((android.graphics.drawable.GradientDrawable) d)
+			android.graphics.drawable.Drawable d = ((android.graphics.drawable.RippleDrawable) w.getBackground()).getDrawable(
+				0
+			);
+			if (d instanceof android.graphics.drawable.GradientDrawable) behind = (
+				(android.graphics.drawable.GradientDrawable) d
+			)
 				.getColor()
 				.getDefaultColor();
 		}
@@ -264,13 +268,7 @@ public class StandTest {
 		use(Stand.FLOAT);
 		View handle = named("Déplacer le clavier"),
 			corner = named("Changer la taille du clavier");
-		Assert.assertTrue(
-			handle
-				.createAccessibilityNodeInfo()
-				.getActionList()
-				.toString()
-				.contains("Vers le haut")
-		);
+		Assert.assertTrue(handle.createAccessibilityNodeInfo().getActionList().toString().contains("Vers le haut"));
 		int x = stand().floatX(),
 			y = stand().floatY(),
 			w = stand().floatWidth();

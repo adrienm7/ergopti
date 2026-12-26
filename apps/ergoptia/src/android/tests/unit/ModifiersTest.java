@@ -51,7 +51,9 @@ public class ModifiersTest {
 				return super.sendKeyEvent(e);
 			}
 		};
-		set(Store.prefs(t.k).edit().putBoolean("terminalFold", true).putBoolean("caps", false).putBoolean("digitsFold", true));
+		set(
+			Store.prefs(t.k).edit().putBoolean("terminalFold", true).putBoolean("caps", false).putBoolean("digitsFold", true)
+		);
 	}
 
 	private static String name(int code) {
@@ -291,12 +293,14 @@ public class ModifiersTest {
 							first = -1,
 							last = -1,
 							fill = b.getPixel((int) key.centerX(), (int) (key.top + 2 * d));
-						for (int x = (int) key.left + 2; x < key.right - 2; x++)
-							for (int y = middle - (int) (5 * d); y < middle + 5 * d; y++)
-								if (Palette.contrast(fill, b.getPixel(x, y)) > 2) {
-									if (first < 0) first = x;
-									last = x;
-								}
+						for (int x = (int) key.left + 2; x < key.right - 2; x++) for (
+							int y = middle - (int) (5 * d);
+							y < middle + 5 * d;
+							y++
+						) if (Palette.contrast(fill, b.getPixel(x, y)) > 2) {
+							if (first < 0) first = x;
+							last = x;
+						}
 						Assert.assertTrue(where, first > 0);
 						Assert.assertTrue(where + " " + i + " left " + (first - key.left) / d, first - key.left >= 3.5f * d);
 						Assert.assertTrue(where + " " + i + " right " + (key.right - last) / d, key.right - last >= 3.5f * d);

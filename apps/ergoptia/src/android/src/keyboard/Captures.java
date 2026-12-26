@@ -270,5 +270,4 @@ final class Captures {
 			}
 		);
 	}
-
 }

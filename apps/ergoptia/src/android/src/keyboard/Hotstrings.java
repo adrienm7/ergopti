@@ -270,9 +270,7 @@ final class Hotstrings {
 		Entry[] by = sorted();
 		for (int i = first(by, w); i < by.length && by[i].lower.startsWith(w); i++) {
 			Entry e = by[i];
-			if (cased(e, word) != null && e.output.indexOf('\n') < 0 && !e.output.equals(e.trigger)) c.add(
-				e
-			);
+			if (cased(e, word) != null && e.output.indexOf('\n') < 0 && !e.output.equals(e.trigger)) c.add(e);
 		}
 		Collections.sort(
 			c,

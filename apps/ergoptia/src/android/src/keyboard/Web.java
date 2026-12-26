@@ -39,14 +39,7 @@ final class Web {
 	enum Source {
 		KLIPY_GIF("Klipy", "GIF", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
 		KLIPY_MEME("Klipy", "Mèmes", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
-		GIPHY(
-			"GIPHY",
-			"GIF",
-			"giphy",
-			"https://developers.giphy.com/dashboard",
-			"Powered By GIPHY",
-			"https://giphy.com"
-		),
+		GIPHY("GIPHY", "GIF", "giphy", "https://developers.giphy.com/dashboard", "Powered By GIPHY", "https://giphy.com"),
 		IMGFLIP("Imgflip", "Mèmes célèbres", null, null, "imgflip.com", "https://imgflip.com");
 
 		/** The credit is in the words each site asks for, and opens its page. */

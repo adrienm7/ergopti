@@ -98,11 +98,8 @@ public class AimsTest {
 			bad = 0;
 		for (String s : SAID) {
 			field();
-			for (char x : (s + " ").toCharArray()) touch(
-				x,
-				right + (float) random.nextGaussian() * .16f,
-				below + (float) random.nextGaussian() * .12f
-			);
+			for (char x : (s + " ").toCharArray())
+				touch(x, right + (float) random.nextGaussian() * .16f, below + (float) random.nextGaussian() * .12f);
 			String written = t.k.f.e.toString();
 			for (int i = 0; i < s.length(); i++) {
 				all++;
@@ -123,7 +120,9 @@ public class AimsTest {
 		float after = type(1, .32f, .1f);
 		set(Store.prefs(t.k).edit().putBoolean(Aims.ON, false));
 		float off = type(1, .32f, .1f);
-		System.out.println("AimsTest letters wrong: " + before + " %, once learned " + after + " %, switched off " + off + " %");
+		System.out.println(
+			"AimsTest letters wrong: " + before + " %, once learned " + after + " %, switched off " + off + " %"
+		);
 		Assert.assertTrue(before + " " + after, after < before / 2);
 		Assert.assertTrue(off > after);
 	}
@@ -137,10 +136,8 @@ public class AimsTest {
 		type(2, 0, 0);
 		float after = type(1, 0, 0);
 		Assert.assertTrue(before + " " + after, after <= before + .5f);
-		for (Board.Key k : t.v.placed()) Assert.assertTrue(
-			k.code,
-			Math.abs(t.v.aims.shift(k)[0]) < .08f && Math.abs(t.v.aims.shift(k)[1]) < .08f
-		);
+		for (Board.Key k : t.v.placed())
+			Assert.assertTrue(k.code, Math.abs(t.v.aims.shift(k)[0]) < .08f && Math.abs(t.v.aims.shift(k)[1]) < .08f);
 	}
 
 	@Test
@@ -317,7 +314,10 @@ public class AimsTest {
 			all.layout(0, 0, all.getMeasuredWidth(), all.getMeasuredHeight());
 		}
 		t.shot(all, name);
-		View picture = t.named(all, "Image du clavier et de ses zones : les doigts se posent plutôt en bas, à droite des touches");
+		View picture = t.named(
+			all,
+			"Image du clavier et de ses zones : les doigts se posent plutôt en bas, à droite des touches"
+		);
 		Assert.assertNotNull(picture);
 		t.shot(picture, name + "_picture");
 		press(all, "Oublier ces appuis");
@@ -330,7 +330,9 @@ public class AimsTest {
 	}
 
 	private boolean press(View w, String text) {
-		if (w instanceof android.widget.TextView && text.contentEquals(((android.widget.TextView) w).getText())) return w.performClick();
+		if (
+			w instanceof android.widget.TextView && text.contentEquals(((android.widget.TextView) w).getText())
+		) return w.performClick();
 		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) if (
 			press(((ViewGroup) w).getChildAt(i), text)
 		) return true;

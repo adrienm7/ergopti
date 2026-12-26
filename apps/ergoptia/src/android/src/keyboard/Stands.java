@@ -213,7 +213,15 @@ final class Stands extends LinearLayout {
 			number(s, Stand.SIDE_WIDTH, 1)
 		);
 		if (s.floats()) {
-			ui.slider("Largeur de la fenêtre", "", s.floatWidth(), Stand.LEAST, Stand.MOST, 4, number(s, Stand.FLOAT_WIDTH, 1));
+			ui.slider(
+				"Largeur de la fenêtre",
+				"",
+				s.floatWidth(),
+				Stand.LEAST,
+				Stand.MOST,
+				4,
+				number(s, Stand.FLOAT_WIDTH, 1)
+			);
 			ui.slider(
 				"Hauteur de ses touches",
 				" %",
