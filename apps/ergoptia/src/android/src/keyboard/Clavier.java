@@ -267,6 +267,7 @@ public class Clavier
 		last = null;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
 		mailField = mails && Mails.field(a);
+		mailAlone = mails && Mails.alone(a);
 		siteField = Mails.site(a);
 		plain = !siteField && !mailField && (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0;
 		refused.clear();
@@ -313,6 +314,8 @@ public class Clavier
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
 	private boolean mails, mailField, siteField, learns;
+	/** Whether this field takes one address and nothing else. */
+	private boolean mailAlone;
 	/** Whether the screen is locked: whoever holds the phone sees nothing of what was copied, learned or photographed. */
 	private boolean locked;
 	/** Whether this field takes digits: no word, no hotstring and no correction there. */
@@ -517,7 +520,7 @@ public class Clavier
 		}
 		if (!secret && mails && !ch.equals(Hotstrings.MAGIC)) {
 			String w = current();
-			if (mailField && ch.equals(" ")) return true; // An address has none.
+			if (mailAlone && ch.equals(" ")) return true; // An address has none.
 			if (ch.equals("@") && !w.isEmpty()) {
 				put(w.length(), Mails.small(w) + ch);
 				last = null;
