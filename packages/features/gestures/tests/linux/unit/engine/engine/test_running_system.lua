@@ -53,6 +53,7 @@ helpers.describe("running: key combinations", function()
 			helpers.assert_eq(world.pressed, { combo })
 			helpers.assert_eq(seen, { { "enter", combo, "tap_3" } })
 			helpers.assert_eq(#world.executed, 0, "uinput needs no X11 tool")
+			World.assert_quiet(world)
 		end)
 	end)
 
@@ -92,6 +93,32 @@ helpers.describe("running: key combinations", function()
 end)
 
 helpers.describe("running: combinations that are not sent or observed", function()
+	helpers.it("uses no second producer when the first one's outcome is unknown", function()
+		World.run({}, function(world)
+			world.press_result, world.fallback = "unknown", true
+			world.M.execute_action("enter")
+			helpers.assert_eq(#world.executed, 0)
+			helpers.assert_eq(World.count(world, "warn", "refused another output producer"), 1)
+		end)
+	end)
+
+	helpers.it("needs the emitter's own leave to fall back, before and after asking", function()
+		local port = { press = function() return false end, modifier_codes = {} }
+		World.run({ modules = { [EMITTER] = port } }, function(world)
+			world.M.execute_action("enter")
+			helpers.assert_eq(#world.executed, 0, "no certifier, no fallback")
+		end)
+		local swapped = { press = function() return false end }
+		swapped.can_fallback = function()
+			package.loaded[EMITTER] = {}
+			return true
+		end
+		World.run({ modules = { [EMITTER] = swapped } }, function(world)
+			world.M.execute_action("enter")
+			helpers.assert_eq(#world.executed, 0, "replaced while it was asked")
+		end)
+	end)
+
 	helpers.it("refuses to press through an emitter that was replaced", function()
 		World.run({}, function(world)
 			package.loaded[EMITTER] = { press = function() return true end, can_fallback = function() return true end }
@@ -202,6 +229,16 @@ helpers.describe("running: fixed desktop and system commands", function()
 		end)
 	end)
 
+	helpers.it("locks the session and opens the user's download folder", function()
+		World.run({}, function(world)
+			world.M.execute_action("lock_screen")
+			world.M.execute_action("open_downloads")
+			helpers.assert_eq(world.background[1].command,
+				"/usr/bin/loginctl lock-session 2>/dev/null || /usr/bin/xdg-screensaver lock")
+			helpers.assert_eq(world.background[2].command, '/usr/bin/xdg-open "$(/usr/bin/xdg-user-dir DOWNLOAD)"')
+		end)
+	end)
+
 	helpers.it("asks first for a system action the catalogue confirms, and only for it", function()
 		World.run({}, function(world)
 			world.M.execute_action("empty_trash")
@@ -273,7 +310,10 @@ helpers.describe("running: pointer, workspace and media actions", function()
 					{ navigation.PREVIOUS, true }, { navigation.NEXT, true } }) do
 					helpers.assert_eq({ asked[index][1], asked[index][2] }, expected, "call " .. index)
 				end
-				asked[1][3]("super+Left")
+				helpers.assert_eq(asked[1][3]("super+Left"), true, "the switcher learns the key went out")
+				world.press_result = false
+				helpers.assert_eq(asked[1][3]("super+Left"), false)
+				world.pressed = { world.pressed[1] }
 				helpers.assert_eq(world.pressed, { "super+Left" }, "the fallback presses through the emitter")
 			end)
 	end)

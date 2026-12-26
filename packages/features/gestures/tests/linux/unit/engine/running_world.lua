@@ -44,6 +44,7 @@ local function default_ports(world, options)
 		["gestures.engine.combo_emitter"] = {
 			press = function(combo)
 				world.pressed[#world.pressed + 1] = combo
+				if world.press_result == "unknown" then return nil end
 				return world.press_result ~= false, world.press_receipt
 			end,
 			can_fallback = function() return world.fallback == true end,
@@ -113,6 +114,14 @@ function M.count(world, level, needle)
 		if line:sub(1, #level + 1) == level .. " " and line:find(needle, 1, true) then count = count + 1 end
 	end
 	return count
+end
+
+--- Fails when anything was warned about or reported as an error.
+--- @param world table
+function M.assert_quiet(world)
+	for _, line in ipairs(world.lines) do
+		helpers.assert_true(not line:match("^warn ") and not line:match("^error "), line)
+	end
 end
 
 return M

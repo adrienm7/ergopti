@@ -57,6 +57,7 @@ helpers.describe("running: the driver's windows", function()
 				helpers.assert_eq(toggled[#toggled].window, window, action)
 			end
 			helpers.assert_eq(#world.executed, 0, "a window is not a shell command")
+			World.assert_quiet(world)
 		end)
 	end)
 
@@ -79,9 +80,12 @@ helpers.describe("running: the driver's windows", function()
 			helpers.assert_eq(toggled[3].opener(), "editor")
 			helpers.assert_eq(opened.nav, true, "the layer editor opens on the navigation layer")
 			helpers.assert_eq(opened.manager, package.loaded["core.ui.ui.webview_manager"])
+			World.assert_quiet(world)
 		end)
 	end)
+end)
 
+helpers.describe("running: windows that fail to open", function()
 	helpers.it("says so when there is no webview manager", function()
 		with_webview({ modules = { ["core.ui.ui.webview_manager"] = {} } }, function(world)
 			helpers.assert_true(world.M.execute_action("open_changelog"), "the action was consumed")
@@ -136,6 +140,7 @@ helpers.describe("running: logs and files", function()
 				helpers.assert_eq(#world.executed, before + 1, action)
 				helpers.assert_contains(world.executed[#world.executed], "xdg-open '" .. target .. "' 2>/dev/null &")
 			end
+			World.assert_quiet(world)
 		end)
 	end)
 
@@ -154,6 +159,7 @@ helpers.describe("running: logs and files", function()
 				helpers.assert_eq(#world.executed, before + 1, action)
 				helpers.assert_contains(world.executed[#world.executed], "xdg-open '" .. file .. "'")
 			end
+			World.assert_quiet(world)
 		end)
 	end)
 
