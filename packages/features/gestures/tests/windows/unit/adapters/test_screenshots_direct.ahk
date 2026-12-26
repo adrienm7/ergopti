@@ -187,6 +187,14 @@ _GShot_With(Body, Real := false) {
 	}
 }
 
+; Pumps timers until Condition holds; the bound only catches a hang.
+_GShot_WaitFor(Condition) {
+	Started := A_TickCount
+	while !Condition.Call() && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(10)
+	AssertTrue(Condition.Call(), "the awaited event must happen")
+}
+
 _GShot_Capture(World, Mode := "save", Path := "C:\gshot\final.png") {
 	return GestureCaptureRegion(1, 2, 30, 40, Mode, Mode == "save" ? Path : "",
 		ObjBindMethod(World, "Record"))
@@ -343,8 +351,7 @@ _GShot_TimesOutAlone(World) {
 	finally GESTURE_DIRECT_CAPTURE_TIMEOUT_MS := Previous
 	Critical("Off")
 	Started := A_TickCount
-	while !World.Results.Length && TickElapsed(Started) < 3000
-		Sleep(20)
+	_GShot_WaitFor(() => World.Results.Length > 0)
 	_GShot_ExpectResult(World, false, "capture timeout")
 	AssertTrue(TickElapsed(Started) >= 250, "the capture is not ended before its time")
 	AssertEqual(1, World.Handles[1]["kills"])
