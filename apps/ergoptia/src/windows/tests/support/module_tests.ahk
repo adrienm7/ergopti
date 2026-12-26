@@ -672,6 +672,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/families/test_registration_order.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/families/test_typed_languages.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/files/test_moved_choices.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/files/test_override_guards.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/files/test_override_reading.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/files/test_override_receipts.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/files/test_override_saves.ahk"] := true
@@ -2374,6 +2375,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_registration_order.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_typed_languages.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/files/test_moved_choices.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/files/test_override_guards.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/files/test_override_reading.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/files/test_override_receipts.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/files/test_override_saves.ahk
