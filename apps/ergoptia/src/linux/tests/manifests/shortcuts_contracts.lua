@@ -7,6 +7,8 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.shortcuts.keep_awake.test_keep_awake_matcher_contract",
+	"tests.unit.shortcuts.keep_awake.test_keep_awake_matcher_search_contract",
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_text_target_contract",
 	"tests.unit.shortcuts.keyboard.test_accented_shortcuts_writes",
 	"tests.unit.shortcuts.keyboard.test_config_load_owner",
@@ -15,6 +17,7 @@ return {
 	"tests.unit.shortcuts.lifecycle.test_personal_source_refusals",
 	"tests.unit.shortcuts.lifecycle.test_scope_native_refusals",
 	"tests.unit.shortcuts.lifecycle.test_scope_published_rows",
+	"tests.unit.shortcuts.lifecycle.test_script_chords_refusals",
 	"tests.unit.shortcuts.lifecycle.test_sequences_start_ports",
 	"tests.unit.shortcuts.lifecycle.test_timed_pause_owner_reports",
 	"tests.unit.shortcuts.manager.test_caps_word_endings",
