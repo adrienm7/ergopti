@@ -871,6 +871,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/personal/test_info_combo_resolver.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_editor_consent.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_editor_source.ahk"] := true
+		Names["unit/hotstrings/engine/personal/test_info_mask_every_word.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_mask_vectors.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_persistence_transaction.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_reader_publication.ahk"] := true
@@ -2576,6 +2577,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_combo_resolver.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_editor_consent.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_editor_source.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_mask_every_word.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_mask_vectors.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_persistence_transaction.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_reader_publication.ahk
