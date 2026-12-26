@@ -84,11 +84,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func frame(_ key: Key) -> CGRect {
 		let unit = unit
-		let gap = min(unit.width, unit.height) * Ratio.gap
-		return CGRect(
-			x: CGFloat(key.x) * unit.width, y: CGFloat(key.y) * unit.height, width: CGFloat(key.width) * unit.width,
-			height: CGFloat(key.height) * unit.height
-		).insetBy(dx: gap, dy: gap)
+		// Edges and gaps stand on whole pixels: every gap is then as wide as the others.
+		let scale = max(1, traitCollection.displayScale)
+		func snap(_ length: CGFloat) -> CGFloat { (length * scale).rounded() / scale }
+		let gap = max(1 / scale, snap(min(unit.width, unit.height) * Ratio.gap))
+		let (left, right) = (snap(CGFloat(key.x) * unit.width), snap(CGFloat(key.x + key.width) * unit.width))
+		let (top, bottom) = (snap(CGFloat(key.y) * unit.height), snap(CGFloat(key.y + key.height) * unit.height))
+		return CGRect(x: left, y: top, width: right - left, height: bottom - top).insetBy(dx: gap, dy: gap)
 	}
 
 	private func position(_ point: CGPoint) -> (x: Float, y: Float) {

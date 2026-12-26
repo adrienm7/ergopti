@@ -14,6 +14,7 @@ struct HotstringsView: View {
 		("english_autocorrection", "Corrections anglaises", "recieve → receive"),
 		("rolls", "Rolls", "Pensés pour Ergopti"),
 		("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
+		("distances_reduction.qu", "q suivi d’une voyelle", "qe → que"),
 		("distances_reduction", "Moins de distance", "Pensé pour Ergopti"),
 		("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti")
 	]
@@ -46,7 +47,7 @@ struct HotstringsView: View {
 				Text("Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite.")
 			}
 			Section("Hotstrings fournies") {
-				ForEach(HotstringsView.families, id: \.0) { id, name, hint in
+				ForEach(HotstringsView.families.filter { model.families[$0.0] != nil }, id: \.0) { id, name, hint in
 					Toggle(isOn: isOn(id)) {
 						VStack(alignment: .leading) {
 							Text(name)
