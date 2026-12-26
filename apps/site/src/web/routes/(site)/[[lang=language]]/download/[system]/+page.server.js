@@ -77,7 +77,7 @@ export function load({ params }) {
 			system === 'android'
 				? {
 						ids: ANDROID_FEATURES,
-						values: { count: libraryHundreds() }
+						values: { count: libraryHundreds(), internet: t('phone.privacy.internet') }
 					}
 				: null,
 		commands: COMMANDS,

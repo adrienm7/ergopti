@@ -101,7 +101,7 @@
 	tone="night"
 	kicker={t('phone.privacy.kicker')}
 	title={t('phone.privacy.title')}
-	lead={t('phone.privacy.lead')}
+	lead={t('phone.privacy.lead', { internet: t('phone.privacy.internet') })}
 >
 	<article class="column">
 		<h3>{t('phone.privacy.kept.title')}</h3>

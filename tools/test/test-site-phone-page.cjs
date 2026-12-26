@@ -133,6 +133,8 @@ for (const [code, words] of Object.entries(texts)) {
 	const { phone, download } = words;
 	const privacy = Object.values(phone.privacy.gifs).join(' ').toLowerCase();
 	for (const site of new Set(sites)) assert.ok(privacy.includes(site), `${code}: ${site} is named`);
+	const uses = JSON.stringify(words).split('{internet}').length - 1;
+	assert.equal(uses, 5, `${code}: what the Internet serves is written once, for five texts`);
 	const about = [phone, download.systems.android, download.problems.items.warning_android];
 	assert.doesNotMatch(JSON.stringify(about).replaceAll('","', '. '), PROMISE, code);
 	assert.deepEqual(unknown(phone.guide, pages), [], `${code}: a setting the app does not have`);

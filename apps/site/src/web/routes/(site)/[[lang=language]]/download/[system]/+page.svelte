@@ -87,7 +87,11 @@
 	title={t('download.problems.title')}
 	lead={t('download.problems.lead')}
 >
-	<Problems ids={PROBLEMS[system]} commands={data.commands} />
+	<Problems
+		ids={PROBLEMS[system]}
+		commands={data.commands}
+		values={{ internet: t('phone.privacy.internet') }}
+	/>
 </Section>
 
 <Community />
