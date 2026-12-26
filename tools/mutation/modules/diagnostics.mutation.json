@@ -1207,28 +1207,28 @@
 			"source": "timer = nil",
 			"original": "timer = nil",
 			"replacement": "",
-			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
 			"source": "if timer then run.timers[timer] = nil end",
 			"original": "timer",
 			"replacement": "true",
-			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
 			"source": "if timer then run.timers[timer] = nil end",
 			"original": "timer",
 			"replacement": "false",
-			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
 			"source": "if timer then run.timers[timer] = nil end",
 			"original": "run.timers[timer] = nil",
 			"replacement": "",
-			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
@@ -1613,7 +1613,7 @@
 			"source": "if owner.timer then",
 			"original": "owner.timer",
 			"replacement": "true",
-			"reason": "cancelling no timer is protected by pcall and changes nothing"
+			"reason": "canceling no timer is protected by pcall and changes nothing"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
@@ -1984,7 +1984,7 @@
 			"source": "local settled = task == nil",
 			"original": "==",
 			"replacement": "~=",
-			"reason": "An opener without a task only stays listed, where cancelling it does nothing."
+			"reason": "An opener without a task only stays listed, where canceling it does nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
