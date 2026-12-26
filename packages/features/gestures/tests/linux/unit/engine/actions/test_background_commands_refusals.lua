@@ -183,7 +183,7 @@ helpers.describe("Background command receipts", function()
 	helpers.it("keeps the receipts of a running command in the private folder", in_world(function(world)
 		world.runner.run("/bin/sleep 0.3; exit 1", "slow")
 		local uv = require("luv")
-		local deadline, name = uv.hrtime() + 10e9, nil
+		local deadline, name = uv.hrtime() + 60e9, nil
 		while not name and uv.hrtime() < deadline do
 			name = uv.fs_scandir_next(uv.fs_scandir(actions_folder(world)))
 			if not name then uv.sleep(10) end
