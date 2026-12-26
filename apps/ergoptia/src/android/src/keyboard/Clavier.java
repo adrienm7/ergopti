@@ -336,6 +336,7 @@ public class Clavier
 		view.shift = view.alt = 0;
 		view.byHand = false;
 		view.mods.clear();
+		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));
 		numbers = Pad.of(a.inputType) != null;
 		showing = true;
@@ -368,6 +369,7 @@ public class Clavier
 
 	/** Counts the word that `ch` ends. */
 	private void count(String before, String ch) {
+		if (!Character.isLetterOrDigit(ch.codePointAt(0))) view.aims.settle();
 		if (!learns || before.isEmpty() || !Character.isLetter(before.codePointBefore(before.length()))) return;
 		int c = ch.codePointAt(0);
 		if (!Character.isLetterOrDigit(c) && "'’-_@★".indexOf(c) < 0) learn(before);
@@ -387,6 +389,7 @@ public class Clavier
 		if (autofills != null) autofills.clear();
 		remember();
 		if (learnedWords.isDone()) learned().save();
+		if (view != null) view.aims.save();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
 		view.listening = false;
@@ -718,6 +721,7 @@ public class Clavier
 		} else {
 			last = null;
 			words.erase();
+			view.aims.erase();
 			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
 		}
@@ -1299,6 +1303,7 @@ public class Clavier
 			android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
 		);
 		put(w.length(), marked);
+		view.aims.mended(w, good, view.placed(), layout);
 		if (learns) learn(before.substring(0, before.length() - w.length()) + good);
 		last = corrected = e;
 		mended.put(good, w);

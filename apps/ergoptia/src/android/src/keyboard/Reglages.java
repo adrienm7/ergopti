@@ -1420,6 +1420,7 @@ public final class Reglages
 			"Autour d’une lettre probable, un appui un peu à côté compte pour elle. Le centre de chaque touche reste toujours le sien."
 		);
 		ui.slider("Aide à la visée", " %", "reach", KeyboardView.REACH, 0, KeyboardView.REACH_MAX, 5);
+		AimsPicture.settings(ui, AimsPicture.shown(ui, wide, this), again);
 		ui.card("Corrections");
 		ui.toggle("Deux espaces font un point", "", "point", true);
 		ui.toggle("Effacer annule un remplacement", "Juste après une hotstring", "undo", true);
@@ -2294,6 +2295,7 @@ public final class Reglages
 							new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface d, int w) {
 									prefs.edit().clear().apply();
+									Aims.forget(Reglages.this);
 									Fond.file(Reglages.this).delete();
 									recreate();
 								}

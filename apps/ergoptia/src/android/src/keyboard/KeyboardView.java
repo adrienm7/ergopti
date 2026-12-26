@@ -171,6 +171,10 @@ final class KeyboardView extends View {
 	float bar;
 	/** How high the keys are beside the usual, for a floating keyboard. */
 	private float tall = 1;
+	/** Where the keyboard stands (Stand), and where the fingers touch its keys there; without its bar, for a picture. */
+	private String place = Stand.FULL;
+	final Aims aims;
+	boolean barless;
 	/** Ctrl and Alt, while they wait for the next key. */
 	final Modifiers mods = new Modifiers();
 	int shift, alt;
@@ -254,6 +258,7 @@ final class KeyboardView extends View {
 	KeyboardView(Context c, Host h) {
 		super(c);
 		host = h;
+		aims = new Aims(c);
 		dp = getResources().getDisplayMetrics().density;
 		setClickable(true);
 		setHapticFeedbackEnabled(true);
@@ -434,9 +439,10 @@ final class KeyboardView extends View {
 		invalidate();
 	}
 
-	/** The keys are this high beside the usual; told before each measure. */
-	void stand(float tall) {
-		if (tall == this.tall) return;
+	/** The keyboard stands there, its keys this high beside the usual; told before each measure. */
+	void stand(String place, float tall) {
+		if (tall == this.tall && place.equals(this.place)) return;
+		this.place = place;
 		this.tall = tall;
 		stale = true;
 		requestLayout();
@@ -666,10 +672,11 @@ final class KeyboardView extends View {
 			Center.draw(board, center, units);
 		}
 		if (!padded) Modifiers.row(board, s, mode);
+		aims.at(layout.id + "/" + mode.key + "/" + place);
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
 		side += shiftX;
 		unit = used / board.width;
-		bar = s.getBoolean("bar", true) ? s.getInt("barHeight", 48) * dp : 0;
+		bar = !barless && s.getBoolean("bar", true) ? s.getInt("barHeight", 48) * dp : 0;
 		below = s.getInt("below" + e, 4) * dp;
 		named = s.getBoolean("barName", true);
 		geared = s.getBoolean("barGear", true);
@@ -1502,6 +1509,8 @@ final class KeyboardView extends View {
 
 	/** The key a touch means. In the heart of a key it is always that key; near an edge, the likelier letter wins. */
 	private Board.Key find(float x, float y) {
+		Board.Key middle = aims.ready() && !still ? middle(x, y) : null;
+		if (middle != null) return middle;
 		Board.Key near = nearest(x, y);
 		int reach = prefs().getInt("reach", REACH);
 		if (near == null || still || reach == 0 || near.kind != Board.CHAR || likely.isEmpty()) return near;
@@ -1510,8 +1519,9 @@ final class KeyboardView extends View {
 			spread = reach / 100f;
 		for (Board.Key k : board.keys) {
 			if (k.kind != Board.CHAR) continue;
-			float dx = (x - side) / unit - k.x - k.w / 2,
-				dy = (y - bar - (k.y + k.h / 2) * rowH) / unit,
+			float[] m = aims.shift(k);
+			float dx = (x - side) / unit - k.x - k.w / 2 - m[0],
+				dy = (y - bar - (k.y + k.h / 2 + m[1]) * rowH) / unit,
 				far = dx * dx + dy * dy;
 			if (k == near && far < HEART * HEART) return near;
 			String v = value(k, level());
@@ -1538,15 +1548,39 @@ final class KeyboardView extends View {
 		return p == null ? 0 : p;
 	}
 
+	/** The key whose drawn middle is there: wherever the areas go, it stays its own. */
+	private Board.Key middle(float x, float y) {
+		for (Board.Key k : board.keys) {
+			float dx = (x - side) / unit - k.x - k.w / 2,
+				dy = (y - bar - (k.y + k.h / 2) * rowH) / unit;
+			if (dx * dx + dy * dy < HEART * HEART) return k;
+		}
+		return null;
+	}
+
+	List<Board.Key> placed() {
+		return board.keys;
+	}
+
+	/** Every key, as it is drawn and as it is touched. */
+	List<AimsPicture.Area> areas() {
+		List<AimsPicture.Area> l = new ArrayList<AimsPicture.Area>();
+		if (board != null) for (Board.Key k : board.keys) {
+			RectF r = new RectF();
+			box(k, r);
+			l.add(new AimsPicture.Area(r, aims.shift(k), k.kind == Board.CHAR ? aims.spot(k.code) : null, unit, rowH));
+		}
+		return l;
+	}
+
 	private Board.Key nearest(float x, float y) {
 		Board.Key best = null;
 		float d = 1e9f;
 		RectF r = new RectF();
 		for (Board.Key k : board.keys) {
 			box(k, r);
-			float dx = Math.max(0, Math.max(r.left - x, x - r.right)),
-				dy = Math.max(0, Math.max(r.top - y, y - r.bottom)),
-				q = dx * dx + dy * dy * 4;
+			if (!still) r.offset(aims.shift(k)[0] * unit, aims.shift(k)[1] * rowH);
+			float q = Aims.away(r, x, y);
 			if (q < d) {
 				d = q;
 				best = k;
@@ -1967,6 +2001,11 @@ final class KeyboardView extends View {
 			case Board.CHAR: {
 				String v = value(f.key, f.swipe > 0 ? f.swipe : level());
 				if (v == null) v = value(f.key, level());
+				if (v != null && f.swipe == 0 && dead == null && level() < 2) {
+					float ax = (f.sx - side) / unit,
+						ay = (f.sy - bar) / rowH;
+					aims.touch(f.key.code, v, ax, ay, ax - f.key.x - f.key.w / 2, ay - f.key.y - f.key.h / 2);
+				}
 				if (v != null) host.touched(v, (f.sx - side) / unit, (f.sy - bar) / unit);
 				break;
 			}
