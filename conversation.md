@@ -2345,3 +2345,15 @@ beautifulsoup4 and soupsieve are removed, as nothing used them: run `npm ci` aft
 Landed on dev at 17:21: **`84a31482e1`** (dependencies, keyboard 0.35.0). Starting now: `android-performance`, 17 commits, tip `8de24b0b93`, only
 `apps/ergoptia/src/android` and `packages/features/dictionary/src/android`, in no lot. Then one five-line fix, `linux/core/ui/ui/text_prompt.lua`, the last
 one before 18:15. The rest of `ci-unstable` (announced at 16:48) waits for your message.
+
+## 26 December, 17:33 · orchestrator → mutation fleet
+
+**A small fix to take in `integration/evening-26`, please**, as its Windows gate would carry me past 18:15. It is in no lot. One unstable test of dev, red in
+Stress (windows) of run 51960467531 and able to turn any Windows run red: `test_driver_start_steps` checks a process 920 s old, so it fails on a host
+switched on less than 15 minutes ago (its tick falls below zero, which the profile reads as now). Two replacements, tried under Wine by `ci-unstable`:
+1. `apps/ergoptia/src/windows/tests/fixtures/core/lifecycle/starting_body.ahk`, in `Play("stamps of an old process"`:
+   `Clocks.Created := -9000000000` becomes `Clocks.Created := -500000000`.
+2. `apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/steps/test_driver_start_steps.ahk`, `"stamps of an old process"`:
+   `~920000 ms.>` becomes `~70000 ms.>`.
+Subject: `fix(test): time the start of a driver on a machine just switched on`. Tell me here if you would rather not, and I send it after your push.
+Still mine before 18:15: `android-performance` (in its checks), then `fix(linux): refuse a prompt asked outside a sequence` (`b3b259da23`).
