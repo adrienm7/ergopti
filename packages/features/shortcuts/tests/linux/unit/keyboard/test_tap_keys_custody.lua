@@ -248,8 +248,10 @@ helpers.describe("tap keys: a queued press", function()
 				TapKeys.init(seen.ports)
 				helpers.assert_eq(TapKeys.on_key(LEFT), false, "an unreadable pause keeps the key native")
 			end
-			helpers.assert_eq(pcall(TapKeys.init, { is_active = seen.ports.is_active, defer = seen.ports.defer,
-				pause_epoch = 3 }), false)
+			local ok, err = pcall(TapKeys.init, { is_active = seen.ports.is_active, defer = seen.ports.defer,
+				pause_epoch = 3 })
+			helpers.assert_eq(ok, false)
+			helpers.assert_true(tostring(err):find("pause_epoch must be a function", 1, true) ~= nil, tostring(err))
 		end)
 	end)
 
