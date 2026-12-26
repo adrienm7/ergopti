@@ -209,12 +209,21 @@ __DCS_Results1() {
 		"owed for anyone, with a deadline of one", 'claimed {"schema":1,"request_id":"i","state":"claimed","driver_pid":5,"successor_pid":5,"deadline":1}\n / - |',
 		"owed for anyone, with half a deadline", "- - / - |",
 		"owed for anyone, without deadline", "- - / - |",
-		"owed claimed, a driver in words", "- - / - |"]
+		"owed for anyone, long in bytes", 'claimed {"schema":1,"request_id":"i","state":"claimed","driver_pid":5,"successor_pid":5,"deadline":100}\n / - |']
 }
 
 ; The results, and what a driver that starts owes.
 __DCS_Results2() {
-	return ["owed claimed, a successor in words", "- - / - |",
+	P := _DCSPiece
+	return ["owed by name, long in bytes", "completed " . P.Done . " / " . P.Done . " |",
+		"owed for anyone, long in bytes, once", "- - / - |",
+		"owed by name, long in bytes, once", "- - / - |",
+		"owed for anyone, long in letters", 'claimed {"schema":1,"request_id":"i","state":"claimed","driver_pid":5,"successor_pid":5,"deadline":100}\n / - |',
+		"owed by name, long in letters", "completed " . P.Done . " / " . P.Done . " |",
+		"owed for anyone, long in letters, once", "- - / - |",
+		"owed by name, long in letters, once", "- - / - |",
+		"owed claimed, a driver in words", "- - / - |",
+		"owed claimed, a successor in words", "- - / - |",
 		"owed claimed, another driver", "- - / - |",
 		"owed claimed, another successor", "- - / - |",
 		"owed claimed, half a deadline", "- - / - |",
@@ -271,6 +280,10 @@ __DCS_Sessions() {
 		"start owing without read1 raising", "raised Error no read1 |",
 		"start owing without write1 raising", "raised Error no write1 |",
 		"start owing without write2 raising", "raised Error no write2 | deaf read(s.json,300)",
+		"start owing, retired meanwhile", '{"schema":1,"request_id":"i","state":"completed","driver_pid":OWN,"successor_pid":OWN}\n active started handled 0 ' . P.Files . 'folder(F:) read(o.txt,300) write(o.txt,{"schema":1,"request_id":"i","state":"completed","driver_pid":OWN,"successor_pid":OWN}\n' . P.Tagged . " OK<Reload request completed in successor pid OWN.> token(64) " . P.Opened . "write(s.json," . P.Session . P.Tagged,
+		"start owing, retired meanwhile, Retire during read1", P.Undone . "session was retired during startup. |",
+		"start owing, retired meanwhile, Retire during write1", P.Undone . "session was retired during startup. | OK<Reload request completed in successor pid OWN.>",
+		"start owing, retired meanwhile, Retire during write2", P.Undone . "session was retired during startup. | deaf read(s.json,300) deaf read(s.json,300) delete(s.json)",
 		"start owing late", '{"schema":1,"request_id":"i","state":"timeout","driver_pid":OWN,"reason":"deadline"}\n active started handled 0 ' . P.Files . 'folder(F:) read(o.txt,300) write(o.txt,{"schema":1,"request_id":"i","state":"timeout","driver_pid":OWN,"reason":"deadline"}\n' . P.Tagged . " W<A pending reload request passed its deadline before this driver was ready; reported as timeout.> token(64) " . P.Opened . "write(s.json," . P.Session . P.Tagged,
 		"start owing in time", '{"schema":1,"request_id":"i","state":"claimed","driver_pid":OWN,"successor_pid":OWN,"deadline":99999999999}\n active started handled 0 ' . P.Files . 'folder(F:) read(o.txt,300) write(o.txt,{"schema":1,"request_id":"i","state":"claimed","driver_pid":OWN,"successor_pid":OWN,"deadline":99999999999}\n' . P.Tagged . " token(64) " . P.Opened . "write(s.json," . P.Session . P.Tagged,
 		"start owing nobody", '{"driver_pid":3,"request_id":"i","schema":1,"state":"requested","successor_pid":6} active started handled 0 ' . P.Files . "folder(F:) read(o.txt,300) token(64) " . P.Opened . "write(s.json," . P.Session . P.Tagged,
@@ -283,6 +296,8 @@ __DCS_Sessions() {
 		"stop without delete1 raising", "raised Error no delete1 |",
 		"stop unknown", "- idle closed handled 0 files driver_control.json |",
 		"stop, another session written", "- idle started closed handled 0 known heard files driver_control.json,s.json | deaf read(s.json,300)",
+		"stop, a session that only names the token", "- idle started closed handled 0 known heard files driver_control.json,s.json | deaf read(s.json,300)",
+		"stop, a session written in capitals", "- idle started closed handled 0 known heard files driver_control.json,s.json | deaf read(s.json,300)",
 		"stop, its file gone", "- idle started closed handled 0 known heard files driver_control.json | deaf read(s.json,300)",
 		"path", "F:\r.txt idle handled 0 files driver_control.json |",
 		"clock", "1 |"]
@@ -331,6 +346,7 @@ __DCS_Asking() {
 		"ask, refused later twice", "1 result " . P.Refused . P.Lit . P.Files . P.Taken . P.Admitted . "pending! observe(1,1)! write(o.txt," . P.Requested . P.Tagged . "!" . P.Given . " W<Reload request id-1 refused by the reload owner: late.> write(o.txt," . P.Refused . P.Tagged . " told 0",
 		"ask, refused later without reason", "1 result " . P.Refused . P.Lit . P.Files . P.Taken . P.Admitted . "pending! observe(1,1)! write(o.txt," . P.Requested . P.Tagged . "!" . P.Given . " W<Reload request id-1 refused by the reload owner: .> write(o.txt," . P.Refused . P.Tagged,
 		"ask, retired then refused", "1 result " . P.Requested . " idle started closed handled 1 known heard files driver_control.json,o.txt | " . P.Taken . P.Admitted . "pending! observe(1,1)! write(o.txt," . P.Requested . P.Tagged . "!" . P.Given . " deaf read(s.json,300) delete(s.json) told 0",
+		"ask, refused later as another asks", "1 result " . P.Requested . P.Lit . "owes id-2 " . P.Files . P.Taken . P.Admitted . "pending! observe(1,1)! write(o.txt," . P.Requested . P.Tagged . "!" . P.Given . " W<Reload request id-1 refused by the reload owner: late.> told 0",
 		"ask, started true as a word", "0 result " . P.Busy . P.Lit . P.Files . P.Taken . P.Admitted . "W<Reload request id-1 refused: the reload owner did not start a successor.>! write(o.txt," . P.Busy . P.Tagged . "!",
 		"ask, observed true as a word", "0 result " . P.Busy . P.Lit . P.Files . P.Taken . P.Admitted . "pending! observe(1,1)! write(o.txt," . P.Busy . P.Tagged . "!",
 		"ask, started two", "0 result " . P.Busy . P.Lit . P.Files . P.Taken . P.Admitted . "W<Reload request id-1 refused: the reload owner did not start a successor.>! write(o.txt," . P.Busy . P.Tagged . "!",

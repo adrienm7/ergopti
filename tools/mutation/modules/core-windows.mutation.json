@@ -1217,10 +1217,52 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Overlapped := Buffer(A_PtrSize = 8 ? 32 : 20, 0)",
+			"original": "20",
+			"replacement": "21",
+			"reason": "A buffer one byte longer, zeroed, holds the same structure; the second size is that of a 32-bit process, which no build of the driver is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Overlapped := Buffer(A_PtrSize = 8 ? 32 : 20, 0)",
+			"original": "32",
+			"replacement": "33",
+			"reason": "A buffer one byte longer, zeroed, holds the same structure; the second size is that of a 32-bit process, which no build of the driver is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Read := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
 			"source": "Size := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "Seen[Pointer] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "local Result := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The read sets it before it is used, and an absent value answers without it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "if !candidate",
+			"original": "!candidate",
+			"replacement": "(false)",
+			"reason": "The next call refuses a missing database by itself, with the same answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
@@ -1448,10 +1490,73 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "ExitCode := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "RunWait sets it, and the function returns before it is read when RunWait raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
 			"source": "or !(Row[3] is String) or !RegExMatch(Row[3], \"^[0-9a-f]{64}$\")",
 			"original": "or",
 			"replacement": "and",
 			"reason": "A row this lets through names a digest or a size no file has, so the comparison below refuses it with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "return SubStr(Path, InStr(Path, \"\\\", , -1) + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No caller gives a path that ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Successor := (Pending is Map) && (Pending.Get(\"successor\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is a Map: a missing successor is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Successor := Result.Get(\"successor_pid\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is null nor an integer, the only two values the next lines look for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text is no JSON: the reader of the next lines refuses it with the same empty answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"]",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "An empty text and a number are no JSON object: the reader of the next lines refuses them with the same empty answer. The other « || » of the line, spelled the same, is killed by the size limit."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if Result.Get(\"schema\", \"\") != Spec[\"schema\"] || Result.Get(\"state\", \"\") !== \"requested\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the schema number nor the state « requested », so a missing member is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "this.Handled := 0, this.PendingReport := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The pending report is only compared with a request, which is an object: no number is one. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/legacy_exe_rename.ahk",
+			"source": "if IconFile != \"\" && _StartupShortcutTargetMatches(IconFile, Expected)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty icon path never names the former executable, so the second condition refuses it as well."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
@@ -1466,6 +1571,90 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The text is only compared once a decoded root is kept beside it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/second_launch.ahk",
+			"source": "Asked[Owner[\"pid\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence and the number of the keys are asked for, never the value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/successor.ahk",
+			"source": "ProcessId := 0",
+			"original": "ProcessId := 0",
+			"replacement": "",
+			"reason": "Run writes its output variable itself, or raises before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "if HasMethod(CancelFn, \"Call\") {",
+			"original": "HasMethod(CancelFn, \"Call\")",
+			"replacement": "(true)",
+			"reason": "Calling what cannot be called raises, and the catch gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"close_acknowledged\"] := false",
+			"original": "Record[\"close_acknowledged\"] := false",
+			"replacement": "",
+			"reason": "The field is false since the record was made, and the handle is closed once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"stop_request_ok\"] := false",
+			"original": "\"stop_request_ok\"",
+			"replacement": "\"\"",
+			"reason": "The field is false since the record was made, and the successor is told to end once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "_ReloadTerminalHandoff := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader asks « is Map » first, and true is no more a Map than false is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "if !(Record is Map)",
+			"original": "!(Record is Map)",
+			"replacement": "(false)",
+			"reason": "ReloadTerminalHandoffRefuse asks the same question first and refuses what is no record with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return false » of the file, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return true » of the file, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "Value := Facts.Get(Name, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text is no integer: a missing fact is refused with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "if !HasMethod(Ports.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number can be called: a missing port is refused with the same error."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
@@ -1494,6 +1683,34 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "Creation := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the eight bytes before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "ExitT    := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "KernelT  := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "return -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both callers only ask whether the answer is below zero."
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
@@ -1606,6 +1823,412 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Without a sink the variable is 0, and calling a number raises inside the \"try\" of the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither value is a canonical key."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither value is a canonical key."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Claimed := Report.Get(\"kind\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Definition := Contract.Policy[\"causes\"].Get(Cause, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Policy := JsonParse(FileRead(_SharedDir . \"\\core\\network\\data\\managed_network.json\", \"UTF-8\"))",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The words of the policy are plain letters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Presentation := Policy is Map ? _ManagedNetwork_Get(Policy, \"presentation\") : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "The section keeps a timer from coming between two assignments on adjacent lines, where no test can place one; the variable holds the same state since the start of the function."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Value := Report.Get(Name, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Action is Map) || !(Action.Get(\"id\", 0) is String) || !(Action.Get(\"label_key\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map)",
+			"original": "!(Report is Map)",
+			"replacement": "(false)",
+			"reason": "The next line raises into the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map) || !(Report.Get(\"actions\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if Definition is Map && Report.Get(\"message_key\", \"\") == Definition[\"message_key\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither value is a canonical key."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if Receipt.Count == 0 && Http.Status > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No HTTP status is 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Key := \"\"",
+			"original": "Key := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Policy := JsonParse(FSReadStrict(_SharedDir . \"\\core\\network\\data\\proxy_policy.json\")).Get(\"loopback\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Req.SetManagedRouting(0, () => _HTTP_REQUEST_GENERATION == MyGeneration && _HTTP_ACTIVE_REQUEST == Req)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks whether the value is an object, a Map or a function: no number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Resolved.Get(\"_proxy_config_identity\", \"\"))))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "_HTTP_REQUEST_GENERATION += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the difference between two of these numbers is ever read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "for Side in [Head, 0, Tail] {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The item is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if Groups != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A key is never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if Groups != \"\"",
+			"original": "Groups != \"\"",
+			"replacement": "(true)",
+			"reason": "A key is never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The try drops what a call on a number raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
+			"original": "_HTTP_ACTIVE_REQUEST != 0",
+			"replacement": "(true)",
+			"reason": "The try drops what a call on a number raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "while !Request.WaitForResponse(0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The function does not read this argument."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "cbData    := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "cbData    := 0",
+			"original": "cbData    := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "flags := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is written over before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "hClient          := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "hClient          := 0",
+			"original": "hClient          := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "if (NI_WLAN_CACHE_AT != 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It matters only in the first two seconds after Windows started."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "if (signal_pct > 100)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Both read 100 once rounded."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pData     := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pData     := 0",
+			"original": "pData     := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pIfaceList       := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pIfaceList       := 0",
+			"original": "pIfaceList       := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pdwNeg := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pdwNeg := 0",
+			"original": "pdwNeg := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "signal_pct := info.Get(\"signal_pct\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text is no Number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "valueType := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "valueType := 0",
+			"original": "valueType := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The question guards against a publication in between, and is the same one otherwise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The question guards against a publication in between, and is the same one otherwise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "BootSource := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "ExactContent := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "Path := IsSet(ConfigurationFile) ? ConfigurationFile : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The path is not read without a snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if !(Data is Map) || Data.Get(\"schema_version\", 0) != 1 || Data.Get(\"default\", 0) !== \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A declaration without « default » is refused either way: no number is the empty text. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if !ProxyOverride_IsSealed(Stored)",
+			"original": "!ProxyOverride_IsSealed(Stored)",
+			"replacement": "(false)",
+			"reason": "The decryption gives back a text without its mark as it is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if ExactContent is String {",
+			"original": "ExactContent is String",
+			"replacement": "(true)",
+			"reason": "Neither names a configuration file."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The encryption gives an envelope or nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The encryption gives an envelope or nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value stands for a missing member and only its type is asked for: 0 and 1 are both numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/wifi_probe.ahk",
+			"source": "_NI_NewWifiProbeSample() => Buffer(NI_WIFI_PROBE_SSID_OFFSET + NI_WLAN_MAX_SSID_LEN + 4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is read only once Windows filled it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
+			"source": "&& StrCompare(Path, Source.Path, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The two paths hold the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
+			"source": "if !(Stored is String)",
+			"original": "!(Stored is String)",
+			"replacement": "(false)",
+			"reason": "The value is refused as unusable right after."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
