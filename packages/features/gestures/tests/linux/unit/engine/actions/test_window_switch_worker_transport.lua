@@ -88,7 +88,9 @@ helpers.describe("Window switch worker: which files it trusts", function()
 	helpers.it("runs no program for a stage it does not know", function()
 		refused("focus", function(rig) rig.args[1] = "close" end)
 	end)
+end)
 
+helpers.describe("Window switch worker: the identities it accepts", function()
 	-- Identities up to the last integer a number holds exactly.
 	for _, field in ipairs({ "dev", "ino" }) do
 		for _, case in ipairs({
@@ -192,7 +194,9 @@ helpers.describe("Window switch worker: how it opens them", function()
 		helpers.assert_eq(status, 1)
 		helpers.assert_eq(rig.fs.count("fs_fstat"), 0)
 	end)
+end)
 
+helpers.describe("Window switch worker: a descriptor it cannot close", function()
 	for _, case in ipairs({
 		{ "the close is refused", function(rig) rig.fs.hooks.fs_close = function() return false end end },
 		{ "the close answers something else than true",
@@ -237,7 +241,9 @@ helpers.describe("Window switch worker: how it opens them", function()
 			helpers.assert_eq(rig.fs.count("fs_close"), 0)
 		end)
 	end
+end)
 
+helpers.describe("Window switch worker: a record it cannot trust", function()
 	for _, case in ipairs({
 		{ "larger than 64 KiB", function(rig) rig.put_text("initial", Packets.sized(65537)) end, 1 },
 		{ "of a negative size", function(rig)

@@ -74,7 +74,9 @@ helpers.describe("Window switch: permits for the focus child", function()
 			helpers.assert_eq(rig.node("permit").bytes, "")
 		end)
 	end)
+end)
 
+helpers.describe("Window switch: a permit taken back", function()
 	for _, case in ipairs({
 		{ "the binding is revoked", function(rig) rig.allowed = false end },
 		{ "the display changes", function(rig) rig.source = ":112.0" end },
@@ -114,34 +116,34 @@ helpers.describe("Window switch: permits for the focus child", function()
 	end)
 end)
 
+local function unwritable(change)
+	focusing(function(rig, child)
+		change(rig)
+		ask(rig, "READY 1\n")
+		helpers.assert_eq(child.terminated, 1)
+	end)
+end
+
+--- Replaces one native answer, only for calls on the permit file.
+local function on_permit(rig, name, answer)
+	local open = nil
+	rig.fs.hooks.fs_open = function(call, path, flags, mode)
+		local fd = call(path, flags, mode)
+		if path == rig.path("permit") then
+			open = fd
+			if name == "fs_open" then rig.fs.fds[fd] = nil; return answer() end
+		end
+		return fd
+	end
+	if name ~= "fs_open" then
+		rig.fs.hooks[name] = function(call, fd, ...)
+			if fd == open then return answer(call, fd, ...) end
+			return call(fd, ...)
+		end
+	end
+end
+
 helpers.describe("Window switch: a permit that cannot be written", function()
-	local function refused(change)
-		focusing(function(rig, child)
-			change(rig)
-			ask(rig, "READY 1\n")
-			helpers.assert_eq(child.terminated, 1)
-		end)
-	end
-
-	--- Replaces one native answer, only for calls on the permit file.
-	local function on_permit(rig, name, answer)
-		local open = nil
-		rig.fs.hooks.fs_open = function(call, path, flags, mode)
-			local fd = call(path, flags, mode)
-			if path == rig.path("permit") then
-				open = fd
-				if name == "fs_open" then rig.fs.fds[fd] = nil; return answer() end
-			end
-			return fd
-		end
-		if name ~= "fs_open" then
-			rig.fs.hooks[name] = function(call, fd, ...)
-				if fd == open then return answer(call, fd, ...) end
-				return call(fd, ...)
-			end
-		end
-	end
-
 	for _, case in ipairs({
 		{ "the write is short", "fs_write", function(call, ...) return call(...) - 1 end },
 		{ "the write raises", "fs_write", function() error("controlled write refusal") end },
@@ -151,7 +153,7 @@ helpers.describe("Window switch: a permit that cannot be written", function()
 		{ "its descriptor cannot be inspected", "fs_fstat", function() return nil end },
 	}) do
 		helpers.it("stops the child when " .. case[1], function()
-			refused(function(rig) on_permit(rig, case[2], case[3]) end)
+			unwritable(function(rig) on_permit(rig, case[2], case[3]) end)
 		end)
 	end
 
@@ -193,7 +195,9 @@ helpers.describe("Window switch: a permit that cannot be written", function()
 			helpers.assert_eq(rig.fs.held(), 1)
 		end)
 	end)
+end)
 
+helpers.describe("Window switch: a permit file that was swapped", function()
 	for _, field in ipairs({ "type", "dev", "ino" }) do
 		helpers.it("writes nothing into a file of another " .. field .. " opened under the permit name", function()
 			focusing(function(rig, child)
@@ -273,7 +277,9 @@ helpers.describe("Window switch: a record the parent cannot trust", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("Window switch: how it reads its records", function()
 	helpers.it("ends the switch and removes everything when the record cannot be opened", function()
 		Rig.with(nil, function(rig)
 			helpers.assert_true(rig.run())

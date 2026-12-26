@@ -25,6 +25,78 @@ local function classify(command)
 	return "query"
 end
 
+--- The shell the worker runs its programs through, answering from the rig.
+local function stand_in_shell(rig)
+	local counts = { query = 0 }
+	return {
+		quote = Shell.quote,
+		exec_checked = function(command)
+			if rig.execute then return rig.execute(command) end
+			local kind = classify(command)
+			rig.commands[#rig.commands + 1] = { kind = kind, text = command }
+			if kind == "digest" then return rig.digest_answer() end
+			if kind == "activate" then return rig.activate_answer() end
+			counts.query = counts.query + 1
+			local packet = rig.queries[counts.query]
+			if type(packet) == "function" then return packet() end
+			return packet ~= nil, packet or ""
+		end,
+	}
+end
+
+--- Gives the worker a clock it advances by sleeping, while the parent answers.
+local function add_clock(rig)
+	local fs = rig.fs
+	local native = fs.native
+	native.hrtime = function() return rig.clock end
+	native.sleep = function(ms)
+		rig.sleeps[#rig.sleeps + 1] = ms
+		assert(#rig.sleeps < 2000, "the worker never stopped waiting")
+		rig.clock = rig.clock + ms * 1000000
+		local request = fs.nodes[rig.path("request")]
+		if request and request.bytes:match("^READY %d\n$") then
+			local answer = rig.parent(request.bytes, #rig.sleeps)
+			if answer then fs.nodes[rig.path("permit")].bytes = answer end
+		end
+	end
+	return native
+end
+
+--- Runs the worker chunk over the stand-ins.
+--- @return number|nil status Exit status it asked for.
+local function run_chunk(rig, native, shell)
+	local fakes = {
+		["luv"] = native,
+		["core.lifecycle.engine.compat.utf8"] = {
+			install = function() rig.utf8_installs = (rig.utf8_installs or 0) + 1 end,
+		},
+		["core.process.adapters.shell_runner"] = shell,
+		["core.process.engine.system_commands"] = {
+			init = function(deps) rig.initialised[#rig.initialised + 1] = deps end,
+			production_deps = function() return "production dependencies" end,
+			path = rig.program_path or function(name) return "/trusted/" .. name end,
+		},
+	}
+	local status = nil
+	local env = setmetatable({
+		arg = rig.args,
+		os = setmetatable({
+			getenv = function(name) return rig.env[name] end,
+			exit = function(code) status = code end,
+		}, { __index = os }),
+		require = function(name) return fakes[name] or require(name) end,
+		loadfile = function(path)
+			rig.loaded_loader = path
+			return function()
+				return { install = function(...) rig.installed[#rig.installed + 1] = { n = select("#", ...), ... } end }
+			end
+		end,
+	}, { __index = _G })
+	local path = assert(package.searchpath("shortcuts.adapters.window_switch_worker", package.path))
+	assert(loadfile(path, "t", env))()
+	return status
+end
+
 --- Builds a worker run.
 --- @param stage string "snapshot" or "focus".
 --- @return table rig Set fields, then call rig.run().
@@ -57,34 +129,6 @@ function M.new(stage)
 	-- The parent: it answers a READY request while the worker sleeps.
 	rig.parent = function(request) return "PERMIT " .. request:match("^READY (%d)\n$") .. "\n" end
 
-	local counts = { query = 0 }
-	local shell = {
-		quote = Shell.quote,
-		exec_checked = function(command)
-			if rig.execute then return rig.execute(command) end
-			local kind = classify(command)
-			rig.commands[#rig.commands + 1] = { kind = kind, text = command }
-			if kind == "digest" then return rig.digest_answer() end
-			if kind == "activate" then return rig.activate_answer() end
-			counts.query = counts.query + 1
-			local packet = rig.queries[counts.query]
-			if type(packet) == "function" then return packet() end
-			return packet ~= nil, packet or ""
-		end,
-	}
-	local native = fs.native
-	native.hrtime = function() return rig.clock end
-	native.sleep = function(ms)
-		rig.sleeps[#rig.sleeps + 1] = ms
-		assert(#rig.sleeps < 2000, "the worker never stopped waiting")
-		rig.clock = rig.clock + ms * 1000000
-		local request = fs.nodes[rig.path("request")]
-		if request and request.bytes:match("^READY %d\n$") then
-			local answer = rig.parent(request.bytes, #rig.sleeps)
-			if answer then fs.nodes[rig.path("permit")].bytes = answer end
-		end
-	end
-
 	--- @return number Commands of one kind the worker ran.
 	function rig.ran(kind)
 		local count = 0
@@ -92,40 +136,11 @@ function M.new(stage)
 		return count
 	end
 
+	local shell, native = stand_in_shell(rig), add_clock(rig)
+
 	--- Runs the worker chunk.
 	--- @return number|nil status Exit status it asked for.
-	function rig.run()
-		local fakes = {
-			["luv"] = native,
-			["core.lifecycle.engine.compat.utf8"] = {
-				install = function() rig.utf8_installs = (rig.utf8_installs or 0) + 1 end,
-			},
-			["core.process.adapters.shell_runner"] = shell,
-			["core.process.engine.system_commands"] = {
-				init = function(deps) rig.initialised[#rig.initialised + 1] = deps end,
-				production_deps = function() return "production dependencies" end,
-				path = rig.program_path or function(name) return "/trusted/" .. name end,
-			},
-		}
-		local status = nil
-		local env = setmetatable({
-			arg = rig.args,
-			os = setmetatable({
-				getenv = function(name) return rig.env[name] end,
-				exit = function(code) status = code end,
-			}, { __index = os }),
-			require = function(name) return fakes[name] or require(name) end,
-			loadfile = function(path)
-				rig.loaded_loader = path
-				return function()
-					return { install = function(...) rig.installed[#rig.installed + 1] = { n = select("#", ...), ... } end }
-				end
-			end,
-		}, { __index = _G })
-		local path = assert(package.searchpath("shortcuts.adapters.window_switch_worker", package.path))
-		assert(loadfile(path, "t", env))()
-		return status
-	end
+	function rig.run() return run_chunk(rig, native, shell) end
 
 	return rig
 end

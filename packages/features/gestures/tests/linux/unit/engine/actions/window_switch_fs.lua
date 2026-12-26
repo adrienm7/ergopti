@@ -12,27 +12,14 @@ local M = {}
 
 local Constants = require("luv").constants
 
---- Builds an empty file system.
---- @return table fs `native` holds the calls, `nodes` the paths, `hooks` the overrides.
-function M.new()
-	local fs = { nodes = {}, hooks = {}, fds = {}, calls = {}, opens = {}, next_ino = 100, next_fd = 0 }
+local function stat(node)
+	if not node then return nil end
+	return { type = node.type, dev = node.dev, ino = node.ino, mode = node.mode,
+		size = node.size or #node.bytes }
+end
 
-	--- Puts a fresh inode at a path.
-	function fs.put(path, kind, bytes, mode)
-		fs.next_ino = fs.next_ino + 1
-		local node = { type = kind or "file", dev = 1, ino = fs.next_ino, bytes = bytes or "",
-			mode = mode or (kind == "directory" and 16832 or 33152) }
-		fs.nodes[path] = node
-		return node
-	end
-
-	local function stat(node)
-		if not node then return nil end
-		return { type = node.type, dev = node.dev, ino = node.ino, mode = node.mode,
-			size = node.size or #node.bytes }
-	end
-
-	local real = {}
+--- The calls that create, open and inspect.
+local function add_reading(fs, real)
 	function real.fs_mkdtemp(template)
 		local path = template:gsub("XXXXXX", "000001")
 		fs.put(path, "directory")
@@ -53,6 +40,10 @@ function M.new()
 	function real.fs_fstat(fd) return stat(fs.fds[fd]) end
 	function real.fs_lstat(path) return stat(fs.nodes[path]) end
 	function real.fs_read(fd, size, offset) return fs.fds[fd].bytes:sub(offset + 1, offset + size) end
+end
+
+--- The calls that change or remove.
+local function add_changing(fs, real)
 	function real.fs_write(fd, data, offset)
 		local node = fs.fds[fd]
 		node.bytes = node.bytes:sub(1, offset) .. data .. node.bytes:sub(offset + #data + 1)
@@ -80,6 +71,31 @@ function M.new()
 		fs.nodes[path] = nil
 		return true
 	end
+end
+
+--- The default answers of every native call over one file system.
+local function stand_ins(fs)
+	local real = {}
+	add_reading(fs, real)
+	add_changing(fs, real)
+	return real
+end
+
+--- Builds an empty file system.
+--- @return table fs `native` holds the calls, `nodes` the paths, `hooks` the overrides.
+function M.new()
+	local fs = { nodes = {}, hooks = {}, fds = {}, calls = {}, opens = {}, next_ino = 100, next_fd = 0 }
+
+	--- Puts a fresh inode at a path.
+	function fs.put(path, kind, bytes, mode)
+		fs.next_ino = fs.next_ino + 1
+		local node = { type = kind or "file", dev = 1, ino = fs.next_ino, bytes = bytes or "",
+			mode = mode or (kind == "directory" and 16832 or 33152) }
+		fs.nodes[path] = node
+		return node
+	end
+
+	local real = stand_ins(fs)
 
 	fs.native = { constants = Constants }
 	for name, call in pairs(real) do

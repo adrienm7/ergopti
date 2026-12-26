@@ -79,7 +79,9 @@ helpers.describe("Window switch worker: the snapshot stage", function()
 			helpers.assert_eq(rig.text("initial"), "")
 		end)
 	end
+end)
 
+helpers.describe("Window switch worker: an answer it cannot record", function()
 	for _, case in ipairs({
 		{ "the query failed", function() return false, Packets.INITIAL end },
 		{ "the query answered something else than true", function() return 0, Packets.INITIAL end },
@@ -256,7 +258,9 @@ helpers.describe("Window switch worker: the focus stage", function()
 		helpers.assert_eq(#rig.sleeps, 0)
 		helpers.assert_eq(rig.ran("query"), 1)
 	end)
+end)
 
+helpers.describe("Window switch worker: what it checks before activating", function()
 	local CHANGED = Packets.build({ active = 103 })
 	for _, case in ipairs({
 		{ "before the first permit", 1, 0 },
@@ -313,7 +317,9 @@ helpers.describe("Window switch worker: the focus stage", function()
 		helpers.assert_eq(status, 1)
 		helpers.assert_eq(rig.ran("activate"), 0)
 	end)
+end)
 
+helpers.describe("Window switch worker: the last checks", function()
 	-- Each happens while the configuration is hashed, after both permits.
 	for _, case in ipairs({
 		{ "the permit was withdrawn", function(rig) rig.put_text("permit", "REVOKED\n") end },

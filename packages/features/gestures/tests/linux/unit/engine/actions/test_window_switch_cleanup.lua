@@ -86,7 +86,9 @@ helpers.describe("Window switch: removing its folder", function()
 			end)
 		end
 	end
+end)
 
+helpers.describe("Window switch: a switch whose folder is slow to go", function()
 	helpers.it("keeps the folder of a successful switch pending until it is gone", function()
 		Rig.with(nil, function(rig)
 			helpers.assert_true(rig.run())
@@ -206,7 +208,9 @@ helpers.describe("Window switch: closing what it created", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("Window switch: descriptors it still holds", function()
 	-- A descriptor first inspected only at cleanup keeps the identity it showed then.
 	for _, field in ipairs({ "dev", "ino", "type" }) do
 		helpers.it("holds a late-inspected descriptor to its first " .. field, function()
