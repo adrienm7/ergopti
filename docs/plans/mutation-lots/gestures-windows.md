@@ -1,31 +1,91 @@
 # Mutation lot: gestures-windows
 
-Gestures, screenshots, their settings. Branch `mutation/gestures-windows`. Tests: windows. Rules: [README.md](README.md).
+Gestures, screenshots, their settings. Branch `mutation/keyboard-windows`, which carries the three Windows lots measured together (keyboard, gestures, shortcuts). Tests: windows. Rules: [README.md](README.md).
 
 ## Work to do
 
-Not measured yet: the measuring session of this lot fills this section.
+Measured by coverage and mutation under Wine with every unit test file that names something of the three lots (269 files). The meta tests are not part of the lane: a file that only a meta test reads counts as reached by none.
 
-## Files and number of mutants
+« No test reaches » is a mutant in a function no unit test enters (or in a file no unit test loads). « Not judged » is a mutant not run yet, or one whose tests could not be replayed in time. Every survivor listed in the TSV beside this page needs a test or a reasoned equivalent.
 
-The number of possible changes the tool lists in each file; nothing says yet how
-many the tests notice.
+`tests/unit/` paths below are under `apps/ergoptia/src/windows/`. To measure again, get the campaign tool as the rules say and run `tools/mutation/modules/<lot>-windows.mutation.json`.
 
-| File                                                                    | Mutants |
-| ----------------------------------------------------------------------- | ------: |
-| `packages/features/gestures/src/windows/engine/config.ahk`              |    1749 |
-| `packages/features/gestures/src/windows/adapters/screenshots.ahk`       |    1564 |
-| `packages/features/gestures/src/windows/adapters/touchpad_registry.ahk` |     526 |
-| `packages/features/gestures/src/windows/adapters/raw_touchpad.ahk`      |     449 |
-| `packages/features/gestures/src/windows/adapters/touchpad_hid.ahk`      |     445 |
-| `packages/features/gestures/src/windows/engine/click.ahk`               |     321 |
-| `apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk`               |     313 |
-| `packages/features/gestures/src/windows/adapters/window_cycle.ahk`      |     289 |
-| `packages/features/gestures/src/windows/engine/init.ahk`                |     229 |
-| `packages/features/gestures/src/windows/adapters/virtual_desktops.ahk`  |     218 |
-| `packages/features/gestures/src/windows/engine/incremental_tracker.ahk` |     201 |
-| `apps/ergoptia/src/windows/gestures/ui/conflicts.ahk`                   |     197 |
-| `packages/features/gestures/src/windows/engine/direction.ahk`           |     174 |
-| `packages/features/gestures/src/windows/engine/incremental.ahk`         |      52 |
-| `packages/features/gestures/src/windows/engine/terminal_chords.ahk`     |      49 |
-| `packages/features/gestures/src/windows/engine/constants.ahk`           |      36 |
+| File                             | Mutants | Score        | Survivors | No test reaches | Not judged | Functions no test enters | Unit test files reaching it |
+| -------------------------------- | ------- | ------------ | --------- | --------------- | ---------- | ------------------------ | --------------------------- |
+| `engine/config.ahk`              | 1749    | not measured | -         | 497             | 1252       | 19/57                    | 67                          |
+| `adapters/screenshots.ahk`       | 1564    | not measured | -         | 90              | 1474       | 6/58                     | 10                          |
+| `adapters/touchpad_registry.ahk` | 526     | not measured | -         | 19              | 507        | 1/24                     | 6                           |
+| `adapters/raw_touchpad.ahk`      | 449     | not measured | -         | 94              | 355        | 9/34                     | 12                          |
+| `adapters/touchpad_hid.ahk`      | 445     | not measured | -         | 0               | 445        | 0/20                     | 3                           |
+| `engine/click.ahk`               | 321     | not measured | -         | 0               | 321        | 0/9                      | 11                          |
+| `gestures/ui/menu/gestures.ahk`  | 313     | not measured | -         | 5               | 308        | 1/18                     | 9                           |
+| `adapters/window_cycle.ahk`      | 289     | not measured | -         | 3               | 286        | 1/10                     | 5                           |
+| `engine/init.ahk`                | 229     | not measured | -         | 41              | 188        | 2/8                      | 8                           |
+| `adapters/virtual_desktops.ahk`  | 218     | not measured | -         | 0               | 218        | 0/7                      | 1                           |
+| `engine/incremental_tracker.ahk` | 201     | not measured | -         | 0               | 201        | 0/4                      | 2                           |
+| `gestures/ui/conflicts.ahk`      | 197     | not measured | -         | 3               | 194        | 1/17                     | 9                           |
+| `engine/direction.ahk`           | 174     | not measured | -         | 0               | 174        | 0/10                     | 3                           |
+| `engine/incremental.ahk`         | 52      | not measured | -         | 0               | 52         | 0/6                      | 3                           |
+| `engine/terminal_chords.ahk`     | 49      | not measured | -         | 0               | 49         | 0/5                      | 7                           |
+| `engine/constants.ahk`           | 36      | not measured | -         | 0               | 36         | 0/3                      | 16                          |
+
+Paths are below `packages/features/gestures/src/windows/`, or below `apps/ergoptia/src/windows/` when they start with `gestures/`.
+
+### Tasks
+
+#### 1. Choosing what a gesture does
+
+- Sources: `engine/config.ahk`.
+- New test files in: `tests/unit/gestures/engine/`.
+- Imitate: `tests/unit/gestures/engine/test_binding_identity.ahk`.
+- Each parameter picker (command, workflow, menu item, vision backend, application) stores the choice, and canceling stores nothing.
+- A missing parameter is asked once; the assignment is refused without it.
+- Saving all assignments writes exactly the changed slots, and a refused write keeps the old file.
+- The touchpad restart is reserved once, aborted on failure, and runs elevated only when asked.
+- Setup instructions and shortcut texts name the keys really configured; auto-configuration reports its end.
+
+#### 2. Screenshots
+
+- Sources: `adapters/screenshots.ahk`.
+- New test files in: `tests/unit/gestures/adapters/`.
+- Imitate: `tests/unit/gestures/engine/test_system_actions.ahk`.
+- Window and full-screen captures are written under the screenshots folder with a free name, and the completion says where.
+- A direct path outside the folder is refused.
+- The clipboard is restored and a failed capture leaves no file and no success notice.
+
+#### 3. The precision touchpad
+
+- Sources: `adapters/raw_touchpad.ahk`, `adapters/touchpad_hid.ahk`, `adapters/touchpad_registry.ahk`.
+- New test files in: `tests/unit/gestures/adapters/`.
+- Imitate: `tests/unit/gestures/adapters/test_raw_touchpad_owner.ahk`.
+- Raw input start, device learning and removal; the watchdog restarts a silent device once.
+- An invalid setting is reported once and the minimum of each mode applies.
+- HID reports of each shape give the right contacts; a short or foreign report gives none.
+- The registry snapshot restores exactly what was there, absent values included.
+
+#### 4. Recognizing a gesture
+
+- Sources: `engine/click.ahk`, `engine/direction.ahk`, `engine/incremental.ahk`, `engine/incremental_tracker.ahk`, `engine/init.ahk`, `engine/terminal_chords.ahk`, `engine/constants.ahk`.
+- New test files in: `tests/unit/gestures/engine/`.
+- Imitate: `tests/unit/gestures/engine/test_incremental_direction_matrix.ahk`.
+- Every direction at and around each threshold, diagonals included.
+- Incremental gestures repeat once per step and stop on reversal.
+- A configured shortcut text is parsed and sent with its modifiers released after it; a text it cannot read sends nothing.
+- Click zones and their timings.
+
+#### 5. Windows and desktops
+
+- Sources: `adapters/window_cycle.ahk`, `adapters/virtual_desktops.ahk`.
+- New test files in: `tests/unit/gestures/engine/`.
+- Imitate: `tests/unit/gestures/engine/test_cycle_candidates.ahk`.
+- Cycling order, windows left out, and the hook removed when the cycle ends.
+- Switching past the first or last desktop, and a system without the interface.
+
+#### 6. The menu and the system's own gestures
+
+- Sources: `gestures/ui/menu/gestures.ahk`, `gestures/ui/conflicts.ahk`.
+- New test files in: `tests/unit/gestures/engine/`.
+- Imitate: `tests/unit/gestures/engine/test_swipe_slot_menu.ahk`.
+- Each slot row shows its action; its picker stores the choice and rebuilds the menu.
+- The master toggle flips every binding and keeps the assignments.
+- A conflicting Windows gesture is shown, and the watch of the menu ends when it closes.

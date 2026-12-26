@@ -1,0 +1,1298 @@
+file	line	state	operator	original	replacement
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	47	uncovered	assignment	Idx := LB.Value	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	48	uncovered	condition	(Idx = 0)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	48	uncovered	condition	(Idx = 0)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	48	uncovered	comparison	=	!=
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	48	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	51	uncovered	statement	ShowKeyboardShortcutPicker(Slots[Idx])	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	107	uncovered	assignment	Current := KeyboardShortcutAssignments.Has(SlotId) ? KeyboardShortcutAssignments[SlotId] : "none"	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	107	uncovered	string	"none"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	108	uncovered	statement	ShowActionPicker(t("dialog.keyboard_shortcut.title_prefix") . _FormatSlotLabel(SlotId), Current,\n\t\t\t\t(Id) => SetKeyboardShortcutAction(SlotId, Id), false, GestureBindingId("keyboard", SlotId))	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	108	uncovered	string	"dialog.keyboard_shortcut.title_prefix"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	109	uncovered	boolean	false	true
+apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk	109	uncovered	string	"keyboard"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	406	uncovered	condition	!_ActPickWeb_SessionCurrent(SessionEpoch)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	406	uncovered	condition	!_ActPickWeb_SessionCurrent(SessionEpoch)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	406	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	408	uncovered	assignment	Msg := Args.TryGetWebMessageAsString()	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	409	uncovered	condition	!IsSet(Msg)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	409	uncovered	condition	!IsSet(Msg)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	409	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	411	uncovered	assignment	Payload := JsonParse(Msg)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	412	uncovered	condition	(!IsSet(Payload) || !(Payload is Map))	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	412	uncovered	condition	(!IsSet(Payload) || !(Payload is Map))	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	412	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	412	uncovered	comparison	||	&&
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	412	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	415	uncovered	string	"action"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	415	uncovered	string	"action"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	415	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	419	uncovered	condition	(Action == "ready")	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	419	uncovered	condition	(Action == "ready")	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	419	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	419	uncovered	string	"ready"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	420	uncovered	assignment	Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_PushInit)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	421	uncovered	condition	(Action == "cancel")	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	421	uncovered	condition	(Action == "cancel")	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	421	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	421	uncovered	string	"cancel"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	422	uncovered	assignment	Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Close)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	423	uncovered	condition	(Action == "new_workflow")	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	423	uncovered	condition	(Action == "new_workflow")	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	423	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	423	uncovered	string	"new_workflow"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	424	uncovered	assignment	Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_NewWorkflow)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	425	uncovered	condition	(Action == "confirm")	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	425	uncovered	condition	(Action == "confirm")	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	425	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	425	uncovered	string	"confirm"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	426	uncovered	condition	!_ActPickWeb_ConfirmedId(Payload, &Id)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	426	uncovered	condition	!_ActPickWeb_ConfirmedId(Payload, &Id)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	426	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	429	uncovered	string	"parameter"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	429	uncovered	comparison	&&	||
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	429	uncovered	string	"parameter"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	430	uncovered	assignment	Parameter := HasParameter ? Payload["parameter"] : ""	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	430	uncovered	string	"parameter"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	430	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	431	uncovered	assignment	HasProvider := Payload.Has("providerKey")	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	431	uncovered	string	"providerKey"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	432	uncovered	assignment	Provider := HasProvider ? ProgramProviderMessage(Msg) : false	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	433	uncovered	assignment	Deferred := _ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_Confirm,\n\t\t\tId, HasParameter, Parameter, HasProvider, Provider)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	438	uncovered	statement	SetTimer(Deferred, -1)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	438	uncovered	sign	-	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	438	uncovered	number	1	2
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	446	uncovered	assignment	Callback := _ActPickWeb_OnConfirm	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	condition	HasMethod(_ActPickWeb_AfterClose, "Call") || Callback == 0 || Callback == ""	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	condition	HasMethod(_ActPickWeb_AfterClose, "Call") || Callback == 0 || Callback == ""	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	string	"Call"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	comparison	||	&&
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	comparison	||	&&
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	448	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	449	uncovered	boolean	false	true
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	450	uncovered	statement	LoggerInfo("ActionPicker", "Action picker asked for a new workflow.")	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	451	uncovered	statement	_ActPickWeb_ProgramRetire()	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	452	uncovered	statement	_ActPickWeb_Close()	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	453	uncovered	return	WorkflowsEditorOpenForBinding(_ActPickWeb_BindCreatedWorkflow.Bind(Callback))	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	458	uncovered	statement	GestureOfferPickedParameter("run_workflow", Id)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	458	uncovered	string	"run_workflow"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	459	uncovered	statement	Callback("run_workflow")	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	459	uncovered	string	"run_workflow"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	461	uncovered	statement	LoggerError("ActionPicker", "The new workflow could not be bound ({1}).", Type(Failure))	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	536	uncovered	statement	SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_PushInit), -1)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	536	uncovered	sign	-	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	536	uncovered	number	1	2
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	560	uncovered	statement	_ActPickWeb_Eval(_ActPickWeb_InitJs)	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	860	uncovered	condition	!IsSet(_ActPickWeb_WebView)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	860	uncovered	condition	!IsSet(_ActPickWeb_WebView)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	860	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	863	uncovered	statement	WebView_RunScriptAsync(_ActPickWeb_WebView, Js, "ActionPicker")	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	863	uncovered	string	"ActionPicker"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	864	uncovered	statement	HotPath_LogIfSlow("Webview.Eval", _hpWebEval, StrLen(Js) . " char(s)")	
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	864	uncovered	string	"Webview.Eval"	""
+apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk	864	uncovered	string	" char(s)"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	28	uncovered	assignment	DynHandlers := Map()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	35	uncovered	assignment	ListProviders := Map(\n\t\t"keyboard_slots",             () => KeyboardSlotRows(),\n\t\t"shortcut_sequences_notices", () => ShortcutSequencesMeetLayoutSwitch()\n\t\t\t? MenuRenderer_TemplateRows("shortcut_sequences_layout_switch_rows", Map(), Map(), Map()) : [],\n\t\t; The number-row tap keys: labels read live from the layout in use.\n\t\t"tap_keys",                   () => TapKeyRows(),\n\t\t"wrap_symbols_menu",          () => _SC_WrapSymbolRows(),\n\t\t; extensions_shortcuts left DynHandlers on 2026-08-07: its manifest row is\n\t\t; `type = "list"` now, so the renderer draws the separator, the header and\n\t\t; one row per extension from this data.\n\t\t"extensions_shortcuts",       () => _SC_ExtensionRows(),\n\t)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	36	uncovered	string	"keyboard_slots"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	37	uncovered	string	"shortcut_sequences_notices"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	38	uncovered	string	"shortcut_sequences_layout_switch_rows"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	40	uncovered	string	"tap_keys"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	41	uncovered	string	"wrap_symbols_menu"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	45	uncovered	string	"extensions_shortcuts"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	50	uncovered	assignment	Commands := _SC_ScopeCommands()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	51	uncovered	assignment	Getters := _SC_Getters()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	53	uncovered	assignment	GroupBuilders := _SC_GroupBuilders()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	55	uncovered	return	MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,\n\t\tIsSet(TargetMenu) ? TargetMenu : unset)	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	55	uncovered	string	"shortcuts_menu"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	55	uncovered	string	"Shortcuts"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	108	uncovered	assignment	Commands := _SC_KeyCombinationCommands(IsSet(Options) ? Options : Map())	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	109	uncovered	assignment	Getters := Map("key_combinations_enabled", () => IsCategoryGated("KeyCombinations"),\n\t\tMenuCommand.COMBO_SYMMETRIC, () => KeyCombinationChordCurrentSettings()[MenuCommand.COMBO_SYMMETRIC] ? true : false)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	109	uncovered	string	"key_combinations_enabled"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	109	uncovered	string	"KeyCombinations"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	111	uncovered	assignment	ListProviders := Map(\n\t\t"combo_timings", KeyCombinationChordTimingRows,\n\t\t"key_combination_rows_left", () => KeyCombinationRows("left"),\n\t\t"key_combination_rows_right", () => KeyCombinationRows("right"))	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	112	uncovered	string	"combo_timings"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	113	uncovered	string	"key_combination_rows_left"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	113	uncovered	string	"left"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	114	uncovered	string	"key_combination_rows_right"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	114	uncovered	string	"right"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	115	uncovered	return	MenuRenderer_Build("key_combinations_group", "Shortcuts", "", "", ListProviders, Commands, Getters,\n\t\tIsSet(TargetMenu) ? TargetMenu : unset)	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	115	uncovered	string	"key_combinations_group"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	115	uncovered	string	"Shortcuts"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	115	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	115	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	178	uncovered	return	CapsWordAutoOffStore(Section . "." . Kind, CapsWordAutoOffValues()[Values][Kind] != 1)	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	178	uncovered	string	"."	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	178	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	178	uncovered	number	1	2
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	207	uncovered	assignment	Current := CapsWordAutoOffValues()["terminators"]	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	207	uncovered	string	"terminators"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	208	uncovered	assignment	Wanted := 1	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	208	uncovered	number	1	2
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	210	uncovered	condition	Existing == Key	(true)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	210	uncovered	condition	Existing == Key	(false)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	210	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	211	uncovered	assignment	Wanted := 0	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	211	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	213	uncovered	assignment	Next := CapsWordAutoOffWithTerminator(Current, Key, Wanted, &Reason)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	214	uncovered	condition	!(Next is Array)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	214	uncovered	condition	!(Next is Array)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	214	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	215	uncovered	string	"CapsWord delimiter '"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	215	uncovered	string	"' refused: "	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	216	uncovered	return	CapsWordAutoOffStore("shortcuts.caps_word.terminators", Next)	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	216	uncovered	string	"shortcuts.caps_word.terminators"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	596	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	596	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	599	uncovered	condition	OpenBox	(true)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	599	uncovered	condition	OpenBox	(false)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	600	uncovered	statement	OpenBox.Show()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	601	uncovered	return	{Result: "Cancel", Value: ""}	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	601	uncovered	string	"Cancel"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	601	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	603	uncovered	assignment	Answer := {Result: "Cancel", Value: ""}	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	603	uncovered	string	"Cancel"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	603	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	605	uncovered	assignment	Box := Gui_Create("-MinimizeBox", Title)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	605	uncovered	string	"-MinimizeBox"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	606	uncovered	statement	Gui_SetFont(Box, "s10")	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	606	uncovered	string	"s10"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	607	uncovered	statement	Box.AddText("w320", Prompt)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	607	uncovered	string	"w320"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	608	uncovered	assignment	Field := Box.AddEdit("w320")	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	608	uncovered	string	"w320"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	609	uncovered	assignment	OkButton := Box.AddButton("w100 Default Disabled", t("button.ok"))	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	609	uncovered	string	"w100 Default Disabled"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	609	uncovered	string	"button.ok"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	610	uncovered	assignment	CancelButton := Box.AddButton("x+10 w100", t("button.cancel"))	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	610	uncovered	string	"x+10 w100"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	610	uncovered	string	"button.cancel"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	614	uncovered	assignment	OkButton.Enabled := WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	617	uncovered	condition	!WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	617	uncovered	condition	!WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	617	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	619	uncovered	string	"OK"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	620	uncovered	statement	Box.Destroy()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	623	uncovered	statement	Box.Destroy()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	625	uncovered	statement	Field.OnEvent("Change", Refresh)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	625	uncovered	string	"Change"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	626	uncovered	statement	OkButton.OnEvent("Click", Accept)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	626	uncovered	string	"Click"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	627	uncovered	statement	CancelButton.OnEvent("Click", Dismiss)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	627	uncovered	string	"Click"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	628	uncovered	statement	Box.OnEvent("Close", Dismiss)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	628	uncovered	string	"Close"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	629	uncovered	statement	Box.OnEvent("Escape", Dismiss)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	629	uncovered	string	"Escape"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	630	uncovered	statement	Refresh()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	631	uncovered	assignment	OpenBox := Box	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	633	uncovered	statement	Box.Show("AutoSize Center")	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	633	uncovered	string	"AutoSize Center"	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	634	uncovered	assignment	OpenHwnd := Box.Hwnd	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	635	uncovered	statement	Field.Focus()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	636	uncovered	statement	WinWaitClose("ahk_id " . OpenHwnd)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	636	uncovered	string	"ahk_id "	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	638	uncovered	assignment	OpenBox := 0, OpenHwnd := 0	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	638	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	638	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	640	uncovered	return	Answer	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	811	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	812	uncovered	statement	StarSlotConfigurationChanged()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	813	uncovered	assignment	Settled := true	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	813	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	815	uncovered	condition	KeyboardShortcutApplyLive(Slot, Action) != true	(true)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	815	uncovered	condition	KeyboardShortcutApplyLive(Slot, Action) != true	(false)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	815	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	815	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	816	uncovered	assignment	Settled := false	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	816	uncovered	boolean	false	true
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	818	uncovered	condition	KeyboardShortcutsFollowCategory() != true	(true)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	818	uncovered	condition	KeyboardShortcutsFollowCategory() != true	(false)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	818	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	818	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	819	uncovered	assignment	Settled := false	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	819	uncovered	boolean	false	true
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	821	uncovered	statement	ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	823	uncovered	assignment	Settled := false	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	823	uncovered	boolean	false	true
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	824	uncovered	statement	LoggerError("Shortcuts", "The shortcut sequences could not take the restored settings: {1}.", Err.Message)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	826	uncovered	statement	_CapsWordAutoOffRearmActive()	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	828	uncovered	assignment	Settled := false	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	828	uncovered	boolean	false	true
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	829	uncovered	statement	LoggerError("Shortcuts", "CapsWord could not take the restored auto-off settings: {1}.", Err.Message)	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	831	uncovered	condition	!Settled	(true)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	831	uncovered	condition	!Settled	(false)
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	831	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	832	uncovered	statement	LoggerError("Shortcuts", "The Shortcuts scope is written, but its keyboard slots could not follow live: reloading.")	
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	833	uncovered	return	ReloadPreservingSuspend()	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	835	uncovered	return	MenuFollowLiveChange("Shortcuts", RebuildFn)	""
+apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk	835	uncovered	string	"Shortcuts"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	387	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	388	uncovered	assignment	Parsed := ShortcutSequenceParse(Trigger)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	389	uncovered	condition	Parsed.Has("refusal")	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	389	uncovered	condition	Parsed.Has("refusal")	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	389	uncovered	string	"refusal"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	390	uncovered	string	"sequence display: "	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	390	uncovered	string	"refusal"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	390	uncovered	sign	-	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	390	uncovered	number	1	2
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	391	uncovered	condition	Parsed["kind"] == "release"	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	391	uncovered	condition	Parsed["kind"] == "release"	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	391	uncovered	string	"kind"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	391	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	391	uncovered	string	"release"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	392	uncovered	return	_ShortcutSequencesFill(t("shortcut_sequences.editor.released"), Map("keys", KeyNameModifiersLabel(Parsed["steps"])))	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	392	uncovered	string	"shortcut_sequences.editor.released"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	392	uncovered	string	"keys"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	392	uncovered	string	"steps"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	393	uncovered	assignment	Keys := ShortcutSequencesPathLabel(Parsed["steps"], Leader)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	393	uncovered	string	"steps"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	394	uncovered	return	Parsed["kind"] != "taps" ? Keys\n\t\t: _ShortcutSequencesFill(t("shortcut_sequences.editor.times"), Map("keys", Keys, "n", String(Parsed["count"])))	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	394	uncovered	string	"kind"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	394	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	394	uncovered	string	"taps"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	395	uncovered	string	"shortcut_sequences.editor.times"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	395	uncovered	string	"keys"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	395	uncovered	string	"n"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	395	uncovered	string	"count"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	404	uncovered	assignment	Claimed := [], Free := Map()	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	406	uncovered	condition	!_ShortcutSequencesTapHoldTaps(Name)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	406	uncovered	condition	!_ShortcutSequencesTapHoldTaps(Name)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	406	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	407	uncovered	assignment	Free[Role] := true	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	407	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	410	uncovered	assignment	KeyId := SHORTCUT_SEQUENCES_TAP_HOLD_IDS[Name]	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	411	uncovered	assignment	Entry := Map("role", Role, "key", KeyId)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	411	uncovered	string	"role"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	411	uncovered	string	"key"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	412	uncovered	condition	TapHoldTapAction(TapHold, KeyId) != ""	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	412	uncovered	condition	TapHoldTapAction(TapHold, KeyId) != ""	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	412	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	412	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	413	uncovered	assignment	Entry["label"] := TapHoldCurrentTapLabel(KeyId)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	413	uncovered	string	"label"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	414	uncovered	statement	Claimed.Push(Entry)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	416	uncovered	assignment	Roles := []	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	418	uncovered	statement	Roles.Push(Role)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	419	uncovered	return	Map("claimed", Claimed, "free_roles", Roles)	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	419	uncovered	string	"claimed"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	419	uncovered	string	"free_roles"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	435	uncovered	condition	On	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	435	uncovered	condition	On	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	436	uncovered	statement	ShortcutSequencesStop()	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	438	uncovered	statement	ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	443	uncovered	assignment	Items := GestureActionPickerItems()	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	445	uncovered	condition	Item.Type == "action" && GestureActionParameterSpec(Item.Id) != ""	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	445	uncovered	condition	Item.Type == "action" && GestureActionParameterSpec(Item.Id) != ""	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	445	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	445	uncovered	string	"action"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	445	uncovered	comparison	&&	||
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	445	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	445	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	446	uncovered	assignment	Item.Disabled := true, Item.Hint := t("shortcut_sequences.editor.needs_value")	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	446	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	446	uncovered	string	"shortcut_sequences.editor.needs_value"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	448	uncovered	return	Items	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	453	uncovered	return	ShowActionPicker(ShortcutSequencesTriggerLabel(Trigger), Current,\n\t\t(Action) => GestureActionParameterSpec(Action) == "" && OnPicked.Call(Action), false, "", 0,\n\t\t_SequenceEditorPickerItems()) == true	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	454	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	454	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	454	uncovered	comparison	&&	||
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	454	uncovered	boolean	false	true
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	454	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	454	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	455	uncovered	comparison	==	!==
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	455	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	461	uncovered	assignment	Slots := []	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	462	uncovered	condition	IsSet(KeyboardShortcutAssignments)	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	462	uncovered	condition	IsSet(KeyboardShortcutAssignments)	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	464	uncovered	condition	Action != "none" && Action != ""	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	464	uncovered	condition	Action != "none" && Action != ""	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	464	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	464	uncovered	string	"none"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	464	uncovered	comparison	&&	||
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	464	uncovered	comparison	!=	=
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	464	uncovered	string	""	"mutated"
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	465	uncovered	statement	Slots.Push(Slot)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	468	uncovered	return	Slots	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	476	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	478	uncovered	condition	!HasMethod(OpenFn, "Call")	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	478	uncovered	condition	!HasMethod(OpenFn, "Call")	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	478	uncovered	negation	!	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	478	uncovered	string	"Call"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	479	uncovered	string	"shortcut_sequences_editor"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	480	uncovered	assignment	Window := { Host: 0 }	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	480	uncovered	number	0	1
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	481	uncovered	assignment	Session := ShortcutSequencesEditorSession(Map(\n\t\t"read", () => ParseConfigTomlFile(ConfigurationFile),\n\t\t"write", _SequenceEditorWrite,\n\t\t"pick", _SequenceEditorPick,\n\t\t"label", (Action) => GestureActionDisplayLabel(Action),\n\t\t"slots", _SequenceEditorSlots,\n\t\t"claimed", ShortcutSequencesClaimedModifiers,\n\t\t"rows", () => ManifestFeaturesForSection(ConfigKey.SHORTCUTS_SEQUENCES),\n\t\t"default", (Key) => ManifestDefaultFor(Key),\n\t\t"presets", (Key) => ManifestFindEntryByPath(Key)["preset_values"],\n\t\t"suspend", _SequenceEditorSuspend,\n\t\t"layout_switch", () => Map("pairs", LayoutSwitchPairs(LayoutSwitchHotkey()), "stopped", true),\n\t\t"push", (State) => _SequenceEditorPush(Window.Host, State)))	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	482	uncovered	string	"read"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	483	uncovered	string	"write"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	484	uncovered	string	"pick"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	485	uncovered	string	"label"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	486	uncovered	string	"slots"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	487	uncovered	string	"claimed"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	488	uncovered	string	"rows"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	489	uncovered	string	"default"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	490	uncovered	string	"presets"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	490	uncovered	string	"preset_values"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	491	uncovered	string	"suspend"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	492	uncovered	string	"layout_switch"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	492	uncovered	string	"pairs"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	492	uncovered	string	"stopped"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	492	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	493	uncovered	string	"push"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	494	uncovered	statement	LoggerInfo("ShortcutSequencesEditor", "Opening the shortcut sequence editor.")	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	496	uncovered	assignment	Host := OpenFn.Call(Map("RunsWhilePaused", true,\n\t\t"OnReady", (ReadyHost) => (Window.Host := ReadyHost, ShortcutSequencesEditor_Deliver(ReadyHost, Session, "ready")),\n\t\t"OnMessage", (MessageHost, Message) => (Window.Host := MessageHost, ShortcutSequencesEditor_Deliver(MessageHost, Session, Message)),\n\t\t"OnClosed", (*) => Session.Close()))	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	496	uncovered	string	"RunsWhilePaused"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	496	uncovered	boolean	true	false
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	497	uncovered	string	"OnReady"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	497	uncovered	string	"ready"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	498	uncovered	string	"OnMessage"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	499	uncovered	string	"OnClosed"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	500	uncovered	return	IsObject(Host)	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	505	uncovered	statement	Host.Eval("window.receiveShortcutSequences(" . ShortcutSequencesEditorJson(State) . ")")	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	505	uncovered	string	"window.receiveShortcutSequences("	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	505	uncovered	string	")"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	515	uncovered	assignment	Result := Session.Handle(Message)	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	516	uncovered	condition	Result["close"]	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	516	uncovered	condition	Result["close"]	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	516	uncovered	string	"close"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	517	uncovered	statement	Host.Close()	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	518	uncovered	statement	LoggerInfo("ShortcutSequencesEditor", "Shortcut sequence editor closed.")	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	521	uncovered	condition	Result["reply"] is Map	(true)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	521	uncovered	condition	Result["reply"] is Map	(false)
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	521	uncovered	string	"reply"	""
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	522	uncovered	statement	_SequenceEditorPush(Host, Result["reply"])	
+apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk	522	uncovered	string	"reply"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	53	uncovered	return	JsonParse(FSReadStrict(_SharedDir . "\\" . Relative))	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	53	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	59	uncovered	assignment	Defaults := _AutoClickShared("shortcuts\\data\\auto_click_defaults.json")	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	59	uncovered	string	"shortcuts\\data\\auto_click_defaults.json"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	60	uncovered	assignment	Folder := RTrim(_ConfigDir, "\\") . "\\" . Defaults["library_folder"]	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	60	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	60	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	60	uncovered	string	"library_folder"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	61	uncovered	assignment	Images := Folder . "\\images"	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	61	uncovered	string	"\\images"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	62	uncovered	assignment	Index := Folder . "\\" . Defaults["library_index"]	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	62	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	62	uncovered	string	"library_index"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	90	uncovered	statement	AutoClickLibraryPaths(&Folder, &Images, &Index)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	92	uncovered	statement	DirCreate(Images)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	93	uncovered	assignment	Partial := Index . ".partial"	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	93	uncovered	string	".partial"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	94	uncovered	condition	!FSWriteDurable(Partial, KeepAwakeLibraryJson(Doc))	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	94	uncovered	condition	!FSWriteDurable(Partial, KeepAwakeLibraryJson(Doc))	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	94	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	95	uncovered	string	"the sibling file "	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	95	uncovered	string	" could not be written"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	96	uncovered	condition	!FSAtomicMoveReplace(Partial, Index, &NativeError)	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	96	uncovered	condition	!FSAtomicMoveReplace(Partial, Index, &NativeError)	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	96	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	97	uncovered	string	"the sibling file could not replace "	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	97	uncovered	string	" (error "	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	97	uncovered	string	")"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	99	uncovered	statement	LoggerError("AutoClick", "The presets document could not be written: {1}.", Err.Message)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	100	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	102	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	109	uncovered	assignment	Doc := AutoClickDocument()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	110	uncovered	assignment	Reason := ""	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	110	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	112	uncovered	assignment	CallArgs := [Doc]	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	113	uncovered	statement	CallArgs.Push(Args*)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	114	uncovered	statement	CallArgs.Push(&Reason)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	115	uncovered	assignment	AutoClickOwner.last_refusal := ""	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	115	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	116	uncovered	condition	!EditFn.Call(CallArgs*)	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	116	uncovered	condition	!EditFn.Call(CallArgs*)	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	116	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	117	uncovered	statement	LoggerWarn("AutoClick", "Preset edit refused: reason={1}.", Reason)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	118	uncovered	assignment	AutoClickOwner.last_refusal := Reason	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	119	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	121	uncovered	condition	!_AutoClickSave(Doc)	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	121	uncovered	condition	!_AutoClickSave(Doc)	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	121	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	122	uncovered	assignment	AutoClickOwner.last_refusal := "presets_write_failed"	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	122	uncovered	string	"presets_write_failed"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	123	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	125	uncovered	statement	LoggerInfo("AutoClick", "Preset edit saved.")	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	126	uncovered	statement	_AutoClickChanged()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	127	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	131	uncovered	statement	RebuildTrayMenu()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	136	uncovered	statement	AutoClickLibraryPaths(&Folder, &Images, &Index)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	137	uncovered	return	KeepAwakePresetsPlan(KeepAwakePresetsActive(AutoClickDocument()), "windows", Images, "\\",\n\t\t_AutoClickShared("shortcuts\\data\\auto_click_defaults.json"))	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	137	uncovered	string	"windows"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	137	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	138	uncovered	string	"shortcuts\\data\\auto_click_defaults.json"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	170	uncovered	condition	!AutoClickOwner.vision_started	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	170	uncovered	condition	!AutoClickOwner.vision_started	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	170	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	171	uncovered	return	[]	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	172	uncovered	assignment	State := ScreenVisionAvailability()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	173	uncovered	condition	!State["capture"]["ok"]	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	173	uncovered	condition	!State["capture"]["ok"]	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	173	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	173	uncovered	string	"capture"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	173	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	174	uncovered	return	[State["capture"]["reason"]]	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	174	uncovered	string	"capture"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	174	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	175	uncovered	condition	!State["ocr"]["ok"]	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	175	uncovered	condition	!State["ocr"]["ok"]	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	175	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	175	uncovered	string	"ocr"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	175	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	176	uncovered	return	[State["ocr"]["reason"]]	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	176	uncovered	string	"ocr"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	176	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	177	uncovered	return	[]	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	182	uncovered	assignment	Doc := AutoClickDocument()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	183	uncovered	assignment	Preset := KeepAwakePresetsActive(Doc)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	184	uncovered	return	AutoClickEdit(KeepAwakePresetsSetSwitch, Doc["active"], Name, Preset[Name] ? 0 : 1)	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	184	uncovered	string	"active"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	184	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	184	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	189	uncovered	return	KeepAwakePresetsActive(AutoClickDocument())[Name] ? true : false	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	194	uncovered	assignment	Rows := [Map("label", StrReplace(t("menu.keep_awake.click_count"), "{1}", AutoClickOwner.clicks), "disabled", true)]	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	194	uncovered	string	"label"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	194	uncovered	string	"menu.keep_awake.click_count"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	194	uncovered	string	"{1}"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	194	uncovered	string	"disabled"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	194	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	196	uncovered	statement	Rows.Push(Map("label", "🔴 " . t("keepawake.reason." . Reason), "disabled", true))	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	196	uncovered	string	"label"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	196	uncovered	string	"🔴 "	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	196	uncovered	string	"keepawake.reason."	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	196	uncovered	string	"disabled"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	196	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	197	uncovered	return	Rows	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	205	uncovered	return	MenuRenderer_Build("keep_awake_menu", "Anti-veille", "", "", Map(\n\t\t"keep_awake_presets", (*) => AutoClickPresetRows(),\n\t\t"keep_awake_status", (*) => AutoClickStatusRows()), Map(\n\t\tMenuCommand.KEEP_AWAKE_SWITCH, _AutoClickToggleSwitch.Bind("keep_awake"),\n\t\tMenuCommand.KEEP_AWAKE_AUTO_CLICK, _AutoClickToggleSwitch.Bind("auto_click"),\n\t\tMenuCommand.KEEP_AWAKE_LIBRARY, KeepAwakeLibraryOpen), Map(\n\t\t"keep_awake_switch_on", _AutoClickSwitchOn.Bind("keep_awake"),\n\t\t"keep_awake_auto_click_on", _AutoClickSwitchOn.Bind("auto_click"),\n\t\t"keep_awake_auto_click_available", (*) => true))	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	205	uncovered	string	"keep_awake_menu"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	205	uncovered	string	"Anti-veille"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	205	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	205	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	206	uncovered	string	"keep_awake_presets"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	207	uncovered	string	"keep_awake_status"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	208	uncovered	string	"keep_awake"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	209	uncovered	string	"auto_click"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	211	uncovered	string	"keep_awake_switch_on"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	211	uncovered	string	"keep_awake"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	212	uncovered	string	"keep_awake_auto_click_on"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	212	uncovered	string	"auto_click"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	213	uncovered	string	"keep_awake_auto_click_available"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	213	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	226	uncovered	assignment	Hwnd := WIGetForegroundHwnd()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	227	uncovered	condition	!Hwnd	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	227	uncovered	condition	!Hwnd	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	227	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	228	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	229	uncovered	assignment	Exe := WIGetProcessName(Hwnd)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	230	uncovered	condition	(Exe == "")	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	230	uncovered	condition	(Exe == "")	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	230	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	230	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	231	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	232	uncovered	return	Map("window", Hwnd, "app_id", Exe)	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	232	uncovered	string	"window"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	232	uncovered	string	"app_id"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	236	uncovered	assignment	Secure := SFD_IsSecureField()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	238	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	239	uncovered	return	Map("locked", SFD_IsInputDesktopLocked(), "paused", A_IsSuspended, "secure_field", Secure ? 1 : 0)	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	239	uncovered	string	"locked"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	239	uncovered	string	"paused"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	239	uncovered	string	"secure_field"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	239	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	239	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	243	uncovered	statement	CoordMode("Mouse", "Screen")	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	243	uncovered	string	"Mouse"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	243	uncovered	string	"Screen"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	244	uncovered	statement	MouseGetPos(&OriginX, &OriginY)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	245	uncovered	statement	Click(X, Y)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	246	uncovered	statement	MouseMove(OriginX, OriginY, 0)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	246	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	247	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	251	uncovered	statement	ScreenVisionScanWindow(Window, Request, Callback)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	256	uncovered	string	"info"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	257	uncovered	string	"warn"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	263	uncovered	comparison	+=	-=
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	263	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	264	uncovered	statement	_AutoClickChanged()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	268	uncovered	return	Map("foreground", _AutoClickForeground, "state", _AutoClickState, "scan", _AutoClickScan,\n\t\t"click", _AutoClickClick, "now_ms", (*) => A_TickCount, "log", _AutoClickLog,\n\t\t"on_click", _AutoClickOnClick)	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	268	uncovered	string	"foreground"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	268	uncovered	string	"state"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	268	uncovered	string	"scan"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	269	uncovered	string	"click"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	269	uncovered	string	"now_ms"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	269	uncovered	string	"log"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	270	uncovered	string	"on_click"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	284	uncovered	return	IsObject(AutoClickOwner.session)	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	290	uncovered	condition	!AutoClickOwner.vision_started	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	290	uncovered	condition	!AutoClickOwner.vision_started	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	290	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	291	uncovered	statement	ScreenVisionInit()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	292	uncovered	assignment	AutoClickOwner.vision_started := true	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	292	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	294	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	299	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	300	uncovered	condition	IsObject(AutoClickOwner.session)	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	300	uncovered	condition	IsObject(AutoClickOwner.session)	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	301	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	302	uncovered	condition	!Plan["auto_click"]	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	302	uncovered	condition	!Plan["auto_click"]	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	302	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	302	uncovered	string	"auto_click"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	303	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	304	uncovered	condition	!IsObject(AutoClickOwner.ports)	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	304	uncovered	condition	!IsObject(AutoClickOwner.ports)	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	304	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	305	uncovered	statement	AutoClickVision()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	306	uncovered	assignment	Ports := IsObject(AutoClickOwner.ports) ? AutoClickOwner.ports : _AutoClickDefaultPorts()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	307	uncovered	assignment	Defaults := _AutoClickShared("shortcuts\\data\\auto_click_defaults.json")	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	307	uncovered	string	"shortcuts\\data\\auto_click_defaults.json"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	308	uncovered	assignment	AutoClickOwner.session := AutoClickSession(Ports, Plan, Map("options", Defaults,\n\t\t"cooldown_ms", TimingsGet("keep_awake", "auto_click_cooldown_ms"), "ocr", Map("layout", "sparse")))	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	308	uncovered	string	"options"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	309	uncovered	string	"cooldown_ms"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	309	uncovered	string	"keep_awake"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	309	uncovered	string	"auto_click_cooldown_ms"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	309	uncovered	string	"ocr"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	309	uncovered	string	"layout"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	309	uncovered	string	"sparse"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	310	uncovered	assignment	AutoClickOwner.coupled := Coupled	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	311	uncovered	assignment	AutoClickOwner.timer := TimerEvery(TimingsGet("keep_awake", "auto_click_tick_ms") / 1000, _AutoClickTick)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	311	uncovered	string	"keep_awake"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	311	uncovered	string	"auto_click_tick_ms"	""
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	311	uncovered	arithmetic	/	*
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	311	uncovered	number	1000	1001
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	312	uncovered	statement	LoggerInfo("AutoClick", "Auto-click started: {1} image(s), {2} text target(s).", Plan["templates"].Length,\n\t\tPlan["text_targets"].Length)	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	314	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	319	uncovered	condition	!IsObject(AutoClickOwner.session)	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	319	uncovered	condition	!IsObject(AutoClickOwner.session)	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	319	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	322	uncovered	condition	AutoClickOwner.coupled && !(IsSet(ActivitySimulation) && ActivitySimulation)	(true)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	322	uncovered	condition	AutoClickOwner.coupled && !(IsSet(ActivitySimulation) && ActivitySimulation)	(false)
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	322	uncovered	comparison	&&	||
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	322	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	322	uncovered	comparison	&&	||
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	323	uncovered	statement	LoggerInfo("AutoClick", "The keep-awake session ended; automatic clicks stop with it.")	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	324	uncovered	statement	AutoClickStop()	
+packages/features/shortcuts/src/windows/engine/auto_click.ahk	327	uncovered	statement	AutoClickOwner.session.Tick()	
+packages/features/shortcuts/src/windows/engine/auto_click_session.ahk	126	uncovered	comparison	+=	-=
+packages/features/shortcuts/src/windows/engine/auto_click_session.ahk	126	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/auto_click_session.ahk	127	uncovered	assignment	this.Busy := false	
+packages/features/shortcuts/src/windows/engine/auto_click_session.ahk	127	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	69	uncovered	condition	!IsObject(KeepAwakeLibraryOwner.data)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	69	uncovered	condition	!IsObject(KeepAwakeLibraryOwner.data)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	69	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	70	uncovered	assignment	KeepAwakeLibraryOwner.data := _AutoClickShared("shortcuts\\data\\keep_awake_library.json")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	70	uncovered	string	"shortcuts\\data\\keep_awake_library.json"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	71	uncovered	return	KeepAwakeLibraryOwner.data	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	86	uncovered	assignment	Host := WebViewHost.TryOpen("keep_awake_library", Map("RunsWhilePaused", true,\n\t\t"OnMessage", (H, Message) => _KALMessage(H, Message)))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	86	uncovered	string	"keep_awake_library"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	86	uncovered	string	"RunsWhilePaused"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	86	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	87	uncovered	string	"OnMessage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	88	uncovered	condition	!IsObject(Host)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	88	uncovered	condition	!IsObject(Host)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	88	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	89	uncovered	statement	LoggerWarn("KeepAwakeLibrary", "The anti-sleep library window could not be opened.")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	90	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	92	uncovered	assignment	KeepAwakeLibraryOwner.host := Host	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	93	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	104	uncovered	statement	AutoClickLibraryPaths(&Folder, &Images, &Index)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	105	uncovered	assignment	Out := Map()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	106	uncovered	string	"presets"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	107	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	108	uncovered	assignment	Path := Images . "\\" . Image["file"]	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	108	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	108	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	109	uncovered	condition	Out.Has(Image["file"]) || !FileExist(Path)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	109	uncovered	condition	Out.Has(Image["file"]) || !FileExist(Path)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	109	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	109	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	109	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	111	uncovered	assignment	Out[Image["file"]] := CryptoBase64Encode(FSReadBytesStrict(Path))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	111	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	113	uncovered	return	Out	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	116	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	117	uncovered	assignment	Doc := AutoClickDocument()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	118	uncovered	assignment	Payload := Map("doc", Doc, "thumbnails", _KALThumbnails(Doc))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	118	uncovered	string	"doc"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	118	uncovered	string	"thumbnails"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	119	uncovered	condition	IsObject(Extra)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	119	uncovered	condition	IsObject(Extra)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	121	uncovered	assignment	Payload[Key] := Value	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	122	uncovered	statement	_KALPush(Host, "onDoc", Payload)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	122	uncovered	string	"onDoc"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	126	uncovered	assignment	Strings := Map()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	127	uncovered	string	"page_keys"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	128	uncovered	assignment	Strings["keepawake.library." . Name] := t("keepawake.library." . Name)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	128	uncovered	string	"keepawake.library."	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	128	uncovered	string	"keepawake.library."	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	129	uncovered	string	"shortcuts\\data\\keep_awake_presets.json"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	129	uncovered	string	"presets"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	130	uncovered	assignment	Strings[Preset["name_key"]] := t(Preset["name_key"])	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	130	uncovered	string	"name_key"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	130	uncovered	string	"name_key"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	131	uncovered	assignment	Doc := AutoClickDocument()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	132	uncovered	statement	_KALPush(Host, "initData", Map("strings", Strings, "os", "windows",\n\t\t"defaults", _AutoClickShared("shortcuts\\data\\auto_click_defaults.json"), "doc", Doc,\n\t\t"thumbnails", _KALThumbnails(Doc)))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	132	uncovered	string	"initData"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	132	uncovered	string	"strings"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	132	uncovered	string	"os"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	132	uncovered	string	"windows"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	133	uncovered	string	"defaults"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	133	uncovered	string	"shortcuts\\data\\auto_click_defaults.json"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	133	uncovered	string	"doc"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	134	uncovered	string	"thumbnails"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	139	uncovered	string	"set_active"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	139	uncovered	string	"set_switch"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	140	uncovered	string	"duplicate"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	140	uncovered	string	"rename"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	140	uncovered	string	"remove"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	141	uncovered	string	"set_apps"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	141	uncovered	string	"put_target"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	142	uncovered	string	"remove_target"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	142	uncovered	string	"add"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	143	uncovered	return	Fns.Has(Op) ? Fns[Op] : 0	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	143	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	147	uncovered	assignment	Edits := _KALData()["edits"]	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	147	uncovered	string	"edits"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	148	uncovered	assignment	Fn := _KALEditFn(Op)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	condition	!Edits.Has(Op) || !IsObject(Fn) || !(Args is Array) || Args.Length != Edits[Op]	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	condition	!Edits.Has(Op) || !IsObject(Fn) || !(Args is Array) || Args.Length != Edits[Op]	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	149	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	150	uncovered	statement	LoggerWarn("KeepAwakeLibrary", "The library window asked for an edit it may not make: {1}.", Op)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	151	uncovered	return	_KALPushDoc(Host, Map("ok", false, "reason", "invalid_request"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	151	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	151	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	151	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	151	uncovered	string	"invalid_request"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	153	uncovered	assignment	Ok := AutoClickEdit(Fn, Args*)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	154	uncovered	assignment	Answer := Map("ok", Ok ? true : false)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	154	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	155	uncovered	condition	!Ok	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	155	uncovered	condition	!Ok	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	155	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	156	uncovered	assignment	Answer["reason"] := AutoClickOwner.last_refusal	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	156	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	157	uncovered	statement	_KALPushDoc(Host, Answer)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	return	IsObject(Bytes) && Bytes.Size >= 8 && NumGet(Bytes, 0, "UInt") == 0x474E5089	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	comparison	&&	||
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	comparison	>=	>
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	comparison	>=	<
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	number	8	9
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	comparison	&&	||
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	string	"UInt"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	183	uncovered	number	0x474E5089	1196314762
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	188	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	189	uncovered	assignment	Bytes := FSReadBytesStrict(Path)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	190	uncovered	statement	FSDelete(Path)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	191	uncovered	condition	!IsSet(Bytes) || !_KALIsPng(Bytes)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	191	uncovered	condition	!IsSet(Bytes) || !_KALIsPng(Bytes)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	191	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	191	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	191	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	192	uncovered	return	_KALPush(Host, "onImage", Map("ok", false, "reason", "import_failed"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	192	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	192	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	192	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	192	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	192	uncovered	string	"import_failed"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	193	uncovered	assignment	Doc := AutoClickDocument()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	194	uncovered	assignment	Used := Map()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	195	uncovered	string	"presets"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	196	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	196	uncovered	string	"texts"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	198	uncovered	assignment	Used[Target["id"]] := true	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	198	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	198	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	199	uncovered	assignment	Id := KeepAwakeLibraryFreshId(Base, (Candidate) => Used.Has(Candidate))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	200	uncovered	statement	AutoClickLibraryPaths(&Folder, &Images, &Index)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	202	uncovered	statement	DirCreate(Images)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	203	uncovered	statement	FSWriteBytesStrict(Images . "\\" . Id . ".png", Bytes)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	203	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	203	uncovered	string	".png"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	205	uncovered	statement	LoggerError("KeepAwakeLibrary", "The library image could not be written: {1}.", Err.Message)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	206	uncovered	return	_KALPush(Host, "onImage", Map("ok", false, "reason", "presets_write_failed"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	206	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	206	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	206	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	206	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	206	uncovered	string	"presets_write_failed"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	208	uncovered	assignment	Target := Map("id", Id, "file", Id . ".png", "enabled", 1)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	208	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	208	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	208	uncovered	string	".png"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	208	uncovered	string	"enabled"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	208	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	209	uncovered	condition	(CaptureScale > 0)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	209	uncovered	condition	(CaptureScale > 0)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	209	uncovered	comparison	>	>=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	209	uncovered	comparison	>	<=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	209	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	210	uncovered	assignment	Target["capture_scale"] := CaptureScale	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	210	uncovered	string	"capture_scale"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	211	uncovered	assignment	Ok := AutoClickEdit(KeepAwakePresetsPutTarget, PresetId, "images", Target)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	211	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	212	uncovered	statement	LoggerInfo("KeepAwakeLibrary", "Library image {1} added to preset {2} (capture scale {3}).", Id, PresetId,\n\t\tCaptureScale > 0 ? CaptureScale : "unknown")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	213	uncovered	comparison	>	>=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	213	uncovered	comparison	>	<=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	213	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	214	uncovered	statement	_KALPush(Host, "onImage", Map("ok", Ok ? true : false, "id", Id))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	214	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	214	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	214	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	215	uncovered	statement	_KALPushDoc(Host)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	219	uncovered	statement	AutoClickVision()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	220	uncovered	condition	(Source == "capture")	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	220	uncovered	condition	(Source == "capture")	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	220	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	220	uncovered	string	"capture"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	221	uncovered	assignment	Started := RegionSelect((Rect, Reason) => IsObject(Rect)\n\t\t\t? ScreenVisionCaptureRegion(Rect, (Image, Why) => IsObject(Image)\n\t\t\t\t? _KALKeepImage(Host, PresetId, Image["source"], "button", Image["display_scale"])\n\t\t\t\t: _KALPush(Host, "onImage", Map("ok", false, "reason", Why)))\n\t\t\t: _KALPush(Host, "onImage", Map("ok", false, "reason", Reason)))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	223	uncovered	string	"source"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	223	uncovered	string	"button"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	223	uncovered	string	"display_scale"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	224	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	224	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	224	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	224	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	225	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	225	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	225	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	225	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	226	uncovered	condition	!Started	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	226	uncovered	condition	!Started	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	226	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	227	uncovered	statement	_KALPush(Host, "onImage", Map("ok", false, "reason", "capture_unavailable"))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	227	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	227	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	227	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	227	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	227	uncovered	string	"capture_unavailable"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	230	uncovered	assignment	Picked := Ui_FileSelect(1 + 2, "", t("keepawake.library.import_image"),\n\t\t"Images (*.png; *.jpg; *.jpeg; *.gif; *.bmp; *.tif; *.tiff; *.webp; *.heic)")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	230	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	230	uncovered	arithmetic	+	-
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	230	uncovered	number	2	3
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	230	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	230	uncovered	string	"keepawake.library.import_image"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	231	uncovered	string	"Images (*.png; *.jpg; *.jpeg; *.gif; *.bmp; *.tif; *.tiff; *.webp; *.heic)"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	232	uncovered	condition	(Picked == "")	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	232	uncovered	condition	(Picked == "")	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	232	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	232	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	233	uncovered	return	_KALPush(Host, "onImage", Map("ok", false, "reason", "cancelled"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	233	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	233	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	233	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	233	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	233	uncovered	string	"cancelled"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	234	uncovered	assignment	Out := A_Temp . "\\ergopti-import-" . A_TickCount . ".png"	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	234	uncovered	string	"\\ergopti-import-"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	234	uncovered	string	".png"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	235	uncovered	statement	ScreenVisionImport(Picked, Out, (Answer, Reason := "") => IsObject(Answer)\n\t\t? _KALKeepImage(Host, PresetId, Out, "image")\n\t\t: _KALPush(Host, "onImage", Map("ok", false, "reason", Reason)))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	235	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	236	uncovered	string	"image"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	237	uncovered	string	"onImage"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	237	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	237	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	237	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	250	uncovered	assignment	Preset := KeepAwakePresetsGet(AutoClickDocument(), PresetId)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	251	uncovered	condition	!IsObject(Preset)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	251	uncovered	condition	!IsObject(Preset)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	251	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	252	uncovered	return	_KALPush(Host, "onExported", Map("ok", false, "reason", "preset_unknown"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	252	uncovered	string	"onExported"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	252	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	252	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	252	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	252	uncovered	string	"preset_unknown"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	253	uncovered	statement	AutoClickLibraryPaths(&Folder, &Images, &Index)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	254	uncovered	assignment	Encoded := Map()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	255	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	256	uncovered	assignment	Encoded[Image["file"]] := CryptoBase64Encode(FSReadBytesStrict(Images . "\\" . Image["file"]))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	256	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	256	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	256	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	257	uncovered	assignment	Path := Ui_FileSelect("S16", A_MyDocuments . "\\" . Preset["id"] . ".json", t("keepawake.library.export"),\n\t\t"JSON (*.json)")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	257	uncovered	string	"S16"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	257	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	257	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	257	uncovered	string	".json"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	257	uncovered	string	"keepawake.library.export"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	258	uncovered	string	"JSON (*.json)"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	259	uncovered	condition	(Path == "")	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	259	uncovered	condition	(Path == "")	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	259	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	259	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	262	uncovered	assignment	Text := KeepAwakeLibraryJson(Map("format", Data["export_format"], "version", Data["export_version"],\n\t\t"preset", Preset, "images", Encoded))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	262	uncovered	string	"format"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	262	uncovered	string	"export_format"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	262	uncovered	string	"version"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	262	uncovered	string	"export_version"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	263	uncovered	string	"preset"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	263	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	264	uncovered	assignment	Ok := FSWrite(Path, Text)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	265	uncovered	condition	!Ok	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	265	uncovered	condition	!Ok	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	265	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	266	uncovered	statement	LoggerError("KeepAwakeLibrary", "The preset export could not be written to {1}.", Path)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	267	uncovered	statement	LoggerInfo("KeepAwakeLibrary", "Preset {1} exported with {2} image(s).", Preset["id"], Preset["images"].Length)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	268	uncovered	statement	_KALPush(Host, "onExported", Map("ok", Ok, "reason", Ok ? "" : "presets_write_failed"))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	268	uncovered	string	"onExported"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	268	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	268	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	268	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	268	uncovered	string	"presets_write_failed"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	272	uncovered	assignment	Path := Ui_FileSelect(1 + 2, "", t("keepawake.library.import"), "JSON (*.json)")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	272	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	272	uncovered	arithmetic	+	-
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	272	uncovered	number	2	3
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	272	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	272	uncovered	string	"keepawake.library.import"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	272	uncovered	string	"JSON (*.json)"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	273	uncovered	condition	(Path == "")	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	273	uncovered	condition	(Path == "")	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	273	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	273	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	276	uncovered	assignment	Imported := JsonParse(FSReadStrict(Path))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	condition	!IsSet(Imported) || !(Imported is Map) || Imported.Get("format", "") != Data["export_format"]\n\t\t|| Imported.Get("version", 0) != Data["export_version"] || !(Imported.Get("preset", 0) is Map)\n\t\t|| !(Imported.Get("images", 0) is Map)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	condition	!IsSet(Imported) || !(Imported is Map) || Imported.Get("format", "") != Data["export_format"]\n\t\t|| Imported.Get("version", 0) != Data["export_version"] || !(Imported.Get("preset", 0) is Map)\n\t\t|| !(Imported.Get("images", 0) is Map)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	string	"format"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	277	uncovered	string	"export_format"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	string	"version"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	string	"export_version"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	string	"preset"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	278	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	279	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	279	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	279	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	279	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	280	uncovered	statement	LoggerWarn("KeepAwakeLibrary", "The preset file is not an exported anti-sleep preset.")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	281	uncovered	return	_KALPush(Host, "onImported", Map("ok", false, "reason", "presets_document_invalid"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	281	uncovered	string	"onImported"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	281	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	281	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	281	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	281	uncovered	string	"presets_document_invalid"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	283	uncovered	assignment	Preset := Imported["preset"]	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	283	uncovered	string	"preset"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	284	uncovered	assignment	Invalid := KeepAwakePresetInvalid(Preset)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	285	uncovered	condition	(Invalid != "")	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	285	uncovered	condition	(Invalid != "")	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	285	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	285	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	286	uncovered	return	_KALPush(Host, "onImported", Map("ok", false, "reason", Invalid))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	286	uncovered	string	"onImported"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	286	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	286	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	286	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	287	uncovered	assignment	Doc := AutoClickDocument()	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	288	uncovered	assignment	Preset["id"] := KeepAwakeLibraryFreshId(Preset["id"], (Id) => IsObject(KeepAwakePresetsGet(Doc, Id)))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	288	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	288	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	289	uncovered	statement	AutoClickLibraryPaths(&Folder, &Images, &Index)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	290	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	291	uncovered	assignment	Encoded := Imported["images"].Get(Image["file"], "")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	291	uncovered	string	"images"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	291	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	291	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	292	uncovered	assignment	Bytes := Encoded == "" ? 0 : CryptoBase64Decode(Encoded)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	292	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	292	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	292	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	293	uncovered	condition	!_KALIsPng(Bytes)	(true)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	293	uncovered	condition	!_KALIsPng(Bytes)	(false)
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	293	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	294	uncovered	return	_KALPush(Host, "onImported", Map("ok", false, "reason", "presets_document_invalid"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	294	uncovered	string	"onImported"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	294	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	294	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	294	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	294	uncovered	string	"presets_document_invalid"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	295	uncovered	assignment	Stem := KeepAwakeLibraryFreshId(Preset["id"] . "_" . Image["id"],\n\t\t\t(Candidate) => FileExist(Images . "\\" . Candidate . ".png") != "")	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	295	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	295	uncovered	string	"_"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	295	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	296	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	296	uncovered	string	".png"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	296	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	296	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	298	uncovered	statement	DirCreate(Images)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	299	uncovered	statement	FSWriteBytesStrict(Images . "\\" . Stem . ".png", Bytes)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	299	uncovered	string	"\\"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	299	uncovered	string	".png"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	301	uncovered	return	_KALPush(Host, "onImported", Map("ok", false, "reason", "presets_write_failed"))	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	301	uncovered	string	"onImported"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	301	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	301	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	301	uncovered	string	"reason"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	301	uncovered	string	"presets_write_failed"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	302	uncovered	assignment	Image["file"] := Stem . ".png"	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	302	uncovered	string	"file"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	302	uncovered	string	".png"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	304	uncovered	assignment	Added := AutoClickEdit(KeepAwakePresetsAdd, Preset)	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	305	uncovered	statement	LoggerInfo("KeepAwakeLibrary", "Preset file imported as {1}.", Preset["id"])	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	306	uncovered	statement	_KALPush(Host, "onImported", Map("ok", Added ? true : false, "id", Preset["id"]))	
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	306	uncovered	string	"onImported"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	306	uncovered	string	"ok"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	306	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	306	uncovered	string	"id"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk	307	uncovered	statement	_KALPushDoc(Host)	
+packages/features/shortcuts/src/windows/engine/keep_awake_presets.ahk	176	uncovered	return	Doc["presets"][_KeepAwakeIndexOf(Doc, Doc["active"])]	""
+packages/features/shortcuts/src/windows/engine/keep_awake_presets.ahk	176	uncovered	string	"presets"	""
+packages/features/shortcuts/src/windows/engine/keep_awake_presets.ahk	176	uncovered	string	"active"	""
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	166	uncovered	return	this.Parse(Slot) is Map	""
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	174	uncovered	assignment	Result := []	
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	176	uncovered	condition	(this.Native[Code] != "")	(true)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	176	uncovered	condition	(this.Native[Code] != "")	(false)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	176	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	176	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	177	uncovered	statement	Result.Push(Code)	
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	179	uncovered	return	Result	""
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	188	uncovered	condition	!(Identity is String) || Identity == ""	(true)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	188	uncovered	condition	!(Identity is String) || Identity == ""	(false)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	188	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	188	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	188	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	188	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	189	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	190	uncovered	assignment	Matched := ""	
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	190	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	192	uncovered	condition	(this.Native[Code] = Identity)	(true)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	192	uncovered	condition	(this.Native[Code] = Identity)	(false)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	192	uncovered	comparison	=	!=
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	193	uncovered	condition	(Matched != "")	(true)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	193	uncovered	condition	(Matched != "")	(false)
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	193	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	193	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	194	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	195	uncovered	assignment	Matched := Code	
+packages/features/shortcuts/src/windows/engine/physical_slots.ahk	198	uncovered	return	Matched	""
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/engine.ahk	439	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	157	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	158	uncovered	assignment	Data := ShortcutSequencesData()	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	159	uncovered	condition	Step == Data.LeaderToken	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	159	uncovered	condition	Step == Data.LeaderToken	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	159	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	160	uncovered	return	Leader != "" ? ShortcutSequencesStepLabel(Leader) : t("shortcut_sequences.leader_unset")	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	160	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	160	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	160	uncovered	string	"shortcut_sequences.leader_unset"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	161	uncovered	condition	Step == Data.CancelKey	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	161	uncovered	condition	Step == Data.CancelKey	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	161	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	162	uncovered	return	KeyNameLabel("escape")	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	162	uncovered	string	"escape"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	163	uncovered	assignment	Part := ShortcutSequenceParseStep(Step)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	164	uncovered	condition	Part.Has("refusal")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	164	uncovered	condition	Part.Has("refusal")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	164	uncovered	string	"refusal"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	165	uncovered	string	"sequence display: "	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	165	uncovered	string	"refusal"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	165	uncovered	sign	-	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	165	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	166	uncovered	condition	Part["kind"] == "key"	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	166	uncovered	condition	Part["kind"] == "key"	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	166	uncovered	string	"kind"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	166	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	166	uncovered	string	"key"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	167	uncovered	return	_ShortcutSequencesKeyLabel(Part["key"])	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	167	uncovered	string	"key"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	168	uncovered	assignment	Native := SlotRoleNative(Part["kind"] == "slot" ? Step : Step . "_a")	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	168	uncovered	string	"kind"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	168	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	168	uncovered	string	"slot"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	168	uncovered	string	"_a"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	169	uncovered	condition	!Native.Has("modifiers")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	169	uncovered	condition	!Native.Has("modifiers")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	169	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	169	uncovered	string	"modifiers"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	170	uncovered	string	"sequence display: "	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	170	uncovered	string	" has no Windows keys"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	170	uncovered	sign	-	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	170	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	171	uncovered	assignment	Modifiers := KeyNameModifiersLabel(Native["modifiers"])	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	171	uncovered	string	"modifiers"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	172	uncovered	return	Part["kind"] == "modifier" ? Modifiers : Modifiers . " + " . _ShortcutSequencesKeyLabel(Part["key"])	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	172	uncovered	string	"kind"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	172	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	172	uncovered	string	"modifier"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	172	uncovered	string	" + "	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	172	uncovered	string	"key"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	176	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	177	uncovered	assignment	Text := ""	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	177	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	179	uncovered	assignment	Text .= (Index > 1 ? ", " : "") . ShortcutSequencesStepLabel(Step, Leader)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	179	uncovered	comparison	>	>=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	179	uncovered	comparison	>	<=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	179	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	179	uncovered	string	", "	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	179	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	180	uncovered	return	Text	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	186	uncovered	assignment	Text := StrReplace(Text, "{" . Name . "}", Value)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	186	uncovered	string	"{"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	186	uncovered	string	"}"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	187	uncovered	condition	RegExMatch(Text, "\\{[a-z_]+\\}")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	187	uncovered	condition	RegExMatch(Text, "\\{[a-z_]+\\}")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	187	uncovered	string	"\\{[a-z_]+\\}"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	188	uncovered	string	"sequence display: an unfilled placeholder"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	188	uncovered	sign	-	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	188	uncovered	number	1	2
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	189	uncovered	return	Text	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	269	uncovered	statement	ShortcutSequencesStop()	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	270	uncovered	statement	ShortcutSequencesStart(Cache)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	279	uncovered	statement	ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	281	uncovered	statement	LoggerError("Shortcuts", "The shortcut sequences could not follow the Shortcuts switch: {1}.", Err.Message)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	282	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	284	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	305	uncovered	assignment	Native := SlotRoleNative(Step)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	306	uncovered	condition	!Native.Has("modifiers")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	306	uncovered	condition	!Native.Has("modifiers")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	306	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	306	uncovered	string	"modifiers"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	307	uncovered	boolean	false	true
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	308	uncovered	return	TextPressKey(_ShortcutSequencesKeyName(Step), Native["modifiers"])	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	308	uncovered	string	"modifiers"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	349	uncovered	string	"options"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	349	uncovered	string	"leader"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	364	uncovered	assignment	Runtime := SHORTCUT_SEQUENCES_RUNTIME	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	condition	A_IsSuspended || Runtime == "" || Runtime["generation"] != Generation	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	condition	A_IsSuspended || Runtime == "" || Runtime["generation"] != Generation	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	string	"generation"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	365	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	367	uncovered	string	"engine"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	372	uncovered	assignment	Runtime := SHORTCUT_SEQUENCES_RUNTIME	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	condition	A_IsSuspended || Runtime == "" || Runtime["generation"] != Generation || !Runtime["engine"].Waiting()	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	condition	A_IsSuspended || Runtime == "" || Runtime["generation"] != Generation || !Runtime["engine"].Waiting()	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	string	"generation"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	373	uncovered	string	"engine"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	380	uncovered	assignment	Engine := Runtime["engine"]	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	380	uncovered	string	"engine"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	381	uncovered	assignment	Entries := Engine.Hints(_ShortcutSequencesApp())	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	382	uncovered	condition	Entries.Length == 0	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	382	uncovered	condition	Entries.Length == 0	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	382	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	382	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	385	uncovered	assignment	Text := _ShortcutSequencesFill(t("shortcut_sequences.waiting"), Map("keys", ShortcutSequencesPathLabel(Engine.PathDisplay(), Leader)))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	385	uncovered	string	"shortcut_sequences.waiting"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	385	uncovered	string	"keys"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	387	uncovered	condition	Entry.Has("action")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	387	uncovered	condition	Entry.Has("action")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	387	uncovered	string	"action"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	388	uncovered	assignment	Label := GestureActionDisplayLabel(Entry["action"])	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	388	uncovered	string	"action"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	390	uncovered	assignment	Label := Runtime["options"]["groups"].Get(Entry["prefix"], t("shortcut_sequences.group_unnamed"))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	390	uncovered	string	"options"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	390	uncovered	string	"groups"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	390	uncovered	string	"prefix"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	390	uncovered	string	"shortcut_sequences.group_unnamed"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	391	uncovered	assignment	Text .= "`n" . _ShortcutSequencesFill(t("shortcut_sequences.hint_line"),\n\t\t\tMap("key", ShortcutSequencesStepLabel(Entry["step"]), "label", Label))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	391	uncovered	string	"`n"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	391	uncovered	string	"shortcut_sequences.hint_line"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	392	uncovered	string	"key"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	392	uncovered	string	"step"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	392	uncovered	string	"label"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	394	uncovered	assignment	Runtime["hints_shown"] := true	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	394	uncovered	string	"hints_shown"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	394	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	395	uncovered	statement	TooltipShow(Text)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	419	uncovered	assignment	Runtime := SHORTCUT_SEQUENCES_RUNTIME	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	420	uncovered	condition	Runtime == "" || !Runtime["held_steps"].Has(Step)	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	420	uncovered	condition	Runtime == "" || !Runtime["held_steps"].Has(Step)	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	420	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	420	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	420	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	420	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	420	uncovered	string	"held_steps"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	423	uncovered	condition	Key == "" || KS_IsUp(Key)	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	423	uncovered	condition	Key == "" || KS_IsUp(Key)	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	423	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	423	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	423	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	424	uncovered	statement	Runtime["held_steps"].Delete(Step)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	424	uncovered	string	"held_steps"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	427	uncovered	statement	TimerArmOneShotMs(_ShortcutSequencesWatchRelease.Bind(Step), TimingsGet("shortcut_sequences", "release_poll_ms"))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	427	uncovered	string	"shortcut_sequences"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	427	uncovered	string	"release_poll_ms"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	433	uncovered	assignment	Runtime := SHORTCUT_SEQUENCES_RUNTIME	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	434	uncovered	condition	Runtime == "" || A_IsSuspended	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	434	uncovered	condition	Runtime == "" || A_IsSuspended	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	434	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	434	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	434	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	435	uncovered	statement	ShortcutSequencesPress(Step)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	440	uncovered	assignment	IsRepeat := Runtime["held_steps"].Has(Step)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	440	uncovered	string	"held_steps"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	441	uncovered	condition	!IsRepeat	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	441	uncovered	condition	!IsRepeat	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	441	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	442	uncovered	assignment	Runtime["held_steps"][Step] := true	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	442	uncovered	string	"held_steps"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	442	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	443	uncovered	statement	_ShortcutSequencesWatchRelease(Step, Runtime["generation"])	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	443	uncovered	string	"generation"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	445	uncovered	assignment	Consumed := _ShortcutSequencesApply(Runtime, Runtime["engine"].Press(Step, A_TickCount, _ShortcutSequencesApp(), IsRepeat))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	445	uncovered	string	"engine"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	448	uncovered	condition	!Consumed	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	448	uncovered	condition	!Consumed	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	448	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	449	uncovered	statement	ShortcutSequencesPress(Step)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	466	uncovered	assignment	Mods := []	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	467	uncovered	condition	_TextSenderKeyIsDown.Call("Ctrl")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	467	uncovered	condition	_TextSenderKeyIsDown.Call("Ctrl")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	467	uncovered	string	"Ctrl"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	468	uncovered	statement	Mods.Push("ctrl")	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	468	uncovered	string	"ctrl"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	469	uncovered	condition	_TextSenderKeyIsDown.Call("LAlt")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	469	uncovered	condition	_TextSenderKeyIsDown.Call("LAlt")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	469	uncovered	string	"LAlt"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	470	uncovered	statement	Mods.Push("alt")	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	470	uncovered	string	"alt"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	471	uncovered	condition	_TextSenderKeyIsDown.Call("LWin") || _TextSenderKeyIsDown.Call("RWin")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	471	uncovered	condition	_TextSenderKeyIsDown.Call("LWin") || _TextSenderKeyIsDown.Call("RWin")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	471	uncovered	string	"LWin"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	471	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	471	uncovered	string	"RWin"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	472	uncovered	statement	Mods.Push("win")	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	472	uncovered	string	"win"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	473	uncovered	condition	_TextSenderKeyIsDown.Call("Shift")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	473	uncovered	condition	_TextSenderKeyIsDown.Call("Shift")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	473	uncovered	string	"Shift"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	474	uncovered	statement	Mods.Push("shift")	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	474	uncovered	string	"shift"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	475	uncovered	return	Mods	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	490	uncovered	assignment	Key := _ShortcutSequencesKeyOfName(StrLower(GetKeyName(Format("vk{:x}sc{:x}", VK, SC))))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	490	uncovered	string	"vk{:x}sc{:x}"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	491	uncovered	condition	Key == "" || Key == "escape"	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	491	uncovered	condition	Key == "" || Key == "escape"	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	491	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	491	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	491	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	491	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	491	uncovered	string	"escape"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	492	uncovered	return	Key	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	493	uncovered	assignment	Mods := _ShortcutSequencesHeldModifiers()	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	494	uncovered	condition	Mods.Length == 0	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	494	uncovered	condition	Mods.Length == 0	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	494	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	494	uncovered	number	0	1
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	495	uncovered	return	Key	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	496	uncovered	assignment	Slot := SlotRoleFromNative(Mods, Key)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	497	uncovered	return	Slot is String ? Slot : ""	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	497	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	501	uncovered	condition	Runtime["capture"] != ""	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	501	uncovered	condition	Runtime["capture"] != ""	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	501	uncovered	string	"capture"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	501	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	501	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	503	uncovered	string	"L0 I"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	504	uncovered	statement	Capture.KeyOpt("{All}", "NS")	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	504	uncovered	string	"{All}"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	504	uncovered	string	"NS"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	505	uncovered	statement	Capture.KeyOpt("{LShift}{RShift}{LControl}{RControl}{LAlt}{RAlt}{LWin}{RWin}", "-S")	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	505	uncovered	string	"{LShift}{RShift}{LControl}{RControl}{LAlt}{RAlt}{LWin}{RWin}"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	505	uncovered	string	"-S"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	506	uncovered	assignment	Capture.OnKeyDown := _ShortcutSequencesOnCaptureDown	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	507	uncovered	assignment	Capture.OnKeyUp := _ShortcutSequencesOnCaptureUp	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	508	uncovered	assignment	Runtime["capture"] := Capture	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	508	uncovered	string	"capture"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	509	uncovered	assignment	Runtime["held"] := Map()	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	509	uncovered	string	"held"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	510	uncovered	statement	Capture.Start()	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	523	uncovered	assignment	Runtime := SHORTCUT_SEQUENCES_RUNTIME	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	524	uncovered	assignment	Name := GetKeyName(Format("vk{:x}sc{:x}", VK, SC))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	524	uncovered	string	"vk{:x}sc{:x}"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	525	uncovered	condition	SHORTCUT_SEQUENCES_MODIFIER_ROLES.Has(Name) || Name == "RAlt"	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	525	uncovered	condition	SHORTCUT_SEQUENCES_MODIFIER_ROLES.Has(Name) || Name == "RAlt"	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	525	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	525	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	525	uncovered	string	"RAlt"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	527	uncovered	string	"vk{:x}sc{:x}"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	condition	Runtime == "" || A_IsSuspended || Runtime["capture"] != Capture	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	condition	Runtime == "" || A_IsSuspended || Runtime["capture"] != Capture	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	comparison	||	&&
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	string	"capture"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	528	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	529	uncovered	statement	TextPressKey(Code, _ShortcutSequencesHeldModifiers())	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	532	uncovered	assignment	IsRepeat := Runtime["held"].Has(Code)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	532	uncovered	string	"held"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	533	uncovered	assignment	Runtime["held"][Code] := true	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	533	uncovered	string	"held"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	533	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	534	uncovered	assignment	Step := _ShortcutSequencesStepOf(VK, SC)	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	536	uncovered	condition	_TextSenderKeyIsDown.Call("LAlt")	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	536	uncovered	condition	_TextSenderKeyIsDown.Call("LAlt")	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	536	uncovered	string	"LAlt"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	537	uncovered	statement	TextSendMenuMask()	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	538	uncovered	assignment	Consumed := Step != "" && _ShortcutSequencesApply(Runtime,\n\t\tRuntime["engine"].Press(Step, A_TickCount, _ShortcutSequencesApp(), IsRepeat))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	538	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	538	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	538	uncovered	comparison	&&	||
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	539	uncovered	string	"engine"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	540	uncovered	condition	!Consumed	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	540	uncovered	condition	!Consumed	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	540	uncovered	negation	!	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	541	uncovered	statement	TextPressKey(Code, _ShortcutSequencesHeldModifiers())	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	546	uncovered	assignment	Runtime := SHORTCUT_SEQUENCES_RUNTIME	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	547	uncovered	condition	Runtime != ""	(true)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	547	uncovered	condition	Runtime != ""	(false)
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	547	uncovered	comparison	!=	=
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	547	uncovered	string	""	"mutated"
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	548	uncovered	statement	Runtime["held"].Delete(Format("vk{:x}sc{:x}", VK, SC))	
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	548	uncovered	string	"held"	""
+packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk	548	uncovered	string	"vk{:x}sc{:x}"	""
+packages/features/shortcuts/src/windows/engine/text_target.ahk	195	uncovered	assignment	Hits := []	
+packages/features/shortcuts/src/windows/engine/text_target.ahk	197	uncovered	assignment	Hit := TextTargetFind(Words, Target)	
+packages/features/shortcuts/src/windows/engine/text_target.ahk	198	uncovered	condition	IsObject(Hit)	(true)
+packages/features/shortcuts/src/windows/engine/text_target.ahk	198	uncovered	condition	IsObject(Hit)	(false)
+packages/features/shortcuts/src/windows/engine/text_target.ahk	199	uncovered	statement	Hits.Push(Hit)	
+packages/features/shortcuts/src/windows/engine/text_target.ahk	201	uncovered	return	Hits	""
+packages/features/shortcuts/src/windows/engine/utils.ahk	27	uncovered	condition	Modifier == "#"	(true)
+packages/features/shortcuts/src/windows/engine/utils.ahk	27	uncovered	condition	Modifier == "#"	(false)
+packages/features/shortcuts/src/windows/engine/utils.ahk	27	uncovered	comparison	==	!==
+packages/features/shortcuts/src/windows/engine/utils.ahk	27	uncovered	string	"#"	""
+packages/features/shortcuts/src/windows/engine/utils.ahk	28	uncovered	return	StarSlotRecordLegacy(RetrieveScancode(Letter), Callback)	""
+packages/features/shortcuts/src/windows/engine/utils.ahk	33	uncovered	statement	Hotkey(Modifier . RetrieveScancode(Letter), Callback)	
+packages/features/shortcuts/src/windows/engine/utils.ahk	34	uncovered	boolean	true	false
+packages/features/shortcuts/src/windows/engine/utils.ahk	36	uncovered	statement	LoggerError("shortcuts", "AddShortcut failed for '{1}{2}': {3}", Modifier, Letter, Err.Message)	
+packages/features/shortcuts/src/windows/engine/utils.ahk	37	uncovered	boolean	false	true
