@@ -45,6 +45,7 @@ local MODULES = {
 	"tests.unit.ai.engine.agent.test_file_receipts",
 	"tests.unit.updater.ui.downloads.test_model_browser_inventory_owner",
 	"tests.unit.shortcuts.text_actions.test_wrap_output_owner",
+	"tests.unit.shortcuts.text_actions.test_wrap_log_privacy",
 	"tests.unit.core.ui.editors.test_request_lifetime",
 	"tests.unit.menu.llm.test_numeric_configuration_owner",
 	"tests.unit.menu.llm.test_profile_editor_configuration_owner",

@@ -209,6 +209,20 @@ _TMFS_Bitmap(Side, Bits, Argb) {
 	return Handle
 }
 
+; Windows gives drawing handles whose 32nd bit is set or not, as it likes, and reads both the
+; same: the sign-extended form of a usual handle stands for the ones it did not give here.
+_TMFS_HighHandle(Token, Size, X, Y) {
+	global _TrayMenuFont
+	Bitmap := _TMFS_Bitmap(8, 32, 0x00CC00)
+	try {
+		_TrayMenuFont.Items[Token].Bitmap := Bitmap | -0x100000000
+		return _TMFS_Draw(Token, 0).Shot.Get(X, Y) == 0x00CC00
+	} finally {
+		_TrayMenuFont.Items[Token].Bitmap := 0
+		DllCall("gdi32\DeleteObject", "ptr", Bitmap)
+	}
+}
+
 _TMFS_Icons(Tokens) {
 	global _TrayMenuFont
 	Metrics := _TrayMenuFont_Metrics()
@@ -232,6 +246,7 @@ _TMFS_Icons(Tokens) {
 			DllCall("gdi32\DeleteObject", "ptr", Bitmap)
 		}
 	}
+	AssertTrue(_TMFS_HighHandle(Token, Size, X, Y), "an icon whose handle has its 32nd bit set is painted too")
 	Plain := _TMFS_Draw(Token, 0)
 	for Predefined in [1, 11, 0xFFFFFFFF, -1] {
 		_TrayMenuFont.Items[Token].Bitmap := Predefined

@@ -153,9 +153,31 @@ final class Learned {
 		return Character.isLetterOrDigit(x) || x == '\'' || x == '’' || x == '-';
 	}
 
-	/** Whether a word was typed often enough to be the user's own. */
+	/** Whether this very spelling was typed often enough to be the user's own. */
 	boolean owns(String word) {
-		return known().contains(word) || known().contains(Hotstrings.lower(word));
+		return known().contains(word);
+	}
+
+	/** Whether a word may be learned: neither a code nor too long. */
+	boolean takes(String w) {
+		if (!prefs().getBoolean(ON, true) || w.length() < SHORTEST || w.length() > LONGEST) return false;
+		for (int i = 0; i < w.length(); i++) if (Character.isDigit(w.charAt(i))) return false;
+		return true;
+	}
+
+	/**
+	 * The words and the pairs, as the shared engine reads them: times, last use, words. It knows no capitals, so names
+	 * stay here: « Maisno » typed often does not make « maisno » a word.
+	 */
+	String memory() {
+		StringBuilder b = new StringBuilder();
+		if (!prefs().getBoolean(ON, true)) return "";
+		for (Map<String, Entry> m : java.util.Arrays.asList(words, pairs))
+			for (Map.Entry<String, Entry> e : m.entrySet()) {
+				if (!e.getKey().equals(Hotstrings.lower(e.getKey()))) continue;
+				b.append(e.getValue().count).append('\t').append(e.getValue().day).append('\t').append(e.getKey()).append('\n');
+			}
+		return b.toString();
 	}
 
 	/** A word has just ended: `before` is the text up to its last letter. */

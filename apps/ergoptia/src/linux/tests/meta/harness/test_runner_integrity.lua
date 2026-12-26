@@ -95,6 +95,28 @@ helpers.describe("linux test runner: truthful execution", function()
 
 end)
 
+helpers.describe("linux test runner: a full collection", function()
+
+	helpers.it("frees an object that only compiled code still holds", function()
+		local probe = setmetatable({}, { __mode = "k" })
+		-- Enough turns for LuaJIT to compile the loop, with the owner in it.
+		local turns = 500
+		local function meet()
+			local owner, met = {}, 0
+			probe[owner] = true
+			local function current() return owner end
+			for _ = 1, turns do
+				if current() then met = met + 1 end
+			end
+			return met
+		end
+		helpers.assert_eq(meet(), turns)
+		collectgarbage("collect")
+		collectgarbage("collect")
+		helpers.assert_eq(next(probe), nil, "a dead object outlived the collection")
+	end)
+end)
+
 helpers.describe("linux test runner: unit module continuation", function()
 	helpers.it("(linux-unit-module-continuation) loads the actual pair module after an earlier failure without exiting", function()
 		-- A separate real helper tally retains a deliberate earlier failure. Skip
