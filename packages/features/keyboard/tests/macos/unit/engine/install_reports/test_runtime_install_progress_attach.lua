@@ -220,7 +220,7 @@ helpers.describe("install progress: the real Mac's ports", function()
 			helpers.assert_eq(world.deferred[1].delay, 0)
 			helpers.assert_eq(world.deferred[1].label, "runtime_install_progress.retry")
 			world.deferred[1].run()
-			helpers.assert_true(world.alerts[1][2]:find("log_hint|/tmp/ergopti_plus_test_logs/", 1, true) ~= nil,
+			helpers.assert_true(world.alerts[1][2]:find("log_hint|" .. helpers.make_logger_stub().logs_dir(), 1, true) ~= nil,
 				world.alerts[1][2])
 			helpers.assert_eq(retried, 1)
 			helpers.assert_eq(Log.level(world.lines, "error"), {})

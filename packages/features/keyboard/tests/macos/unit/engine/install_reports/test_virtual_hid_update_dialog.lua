@@ -9,42 +9,19 @@
 
 local helpers = require("tests.helpers")
 local Log = require("tests.support.onboarding.mutation_log")
+local DialogWorld = require("tests.unit.keyboard.engine.install_reports.dialog_world")
 local REASON = require("keyboard.adapters.runtime.vhid_update").REASON
 
 local TAG = "virtual_hid_update"
 local KEY = "karabiner.vhid_update."
-local MODULES = {
-	"core.i18n.engine.i18n",
-	"core.logger.engine.logger",
-	"core.timing.engine.deferred_work",
-	"core.ui.engine.dialog_util",
-	"keyboard.ui.virtual_hid_update",
-}
 
 --- Runs a scenario over a recording dialog, scheduler and remap facade.
 --- @param world table { answer, refuses_defer, refuses_dialog, refuses_update, version }.
 --- @param run function fn(world, open, Update), where open() is one click on the row.
 local function with_update(world, run)
-	helpers.with_fresh_modules(MODULES, function()
-		local logger
-		logger, world.lines = Log.new()
-		world.alerts, world.deferred, world.reloads = {}, {}, 0
-		if world.version == nil then world.version = "8.5.0" end
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key) return key end,
-			format = function(key, ...) return table.concat({ key, ... }, "|") end,
-		}
-		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(...)
-			world.alerts[#world.alerts + 1] = { ... }
-			if world.refuses_dialog and #world.alerts > 1 then error("no screen", 0) end
-			return world.answer or KEY .. "confirm"
-		end }
-		package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, fn, label)
-			world.deferred[#world.deferred + 1] = { delay = delay, run = fn, label = label }
-			return not world.refuses_defer
-		end }
-		local Update = require("keyboard.ui.virtual_hid_update")
+	world.reloads = 0
+	if world.version == nil then world.version = "8.5.0" end
+	DialogWorld.run("keyboard.ui.virtual_hid_update", world, KEY .. "confirm", function(Update)
 		local remap = {
 			owned_virtual_hid_version = function() return world.version end,
 			update_virtual_hid_driver = function(on_done)
@@ -148,7 +125,9 @@ helpers.describe("driver update dialog: the outcome", function()
 				"error|" .. TAG .. "|The driver update settled with an unknown refusal: mystery.")
 		end)
 	end)
+end)
 
+helpers.describe("driver update dialog: an outcome that is hard to tell", function()
 	helpers.it("says the update is unavailable when it does not start", function()
 		with_update({ refuses_update = true }, function(world, open)
 			helpers.assert_eq(open(), false)

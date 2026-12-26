@@ -9,40 +9,18 @@
 
 local helpers = require("tests.helpers")
 local Log = require("tests.support.onboarding.mutation_log")
+local DialogWorld = require("tests.unit.keyboard.engine.install_reports.dialog_world")
 
 local TAG = "legacy_rules_cleanup"
 local KEY = "karabiner.legacy_cleanup."
-local MODULES = {
-	"core.i18n.engine.i18n",
-	"core.logger.engine.logger",
-	"core.timing.engine.deferred_work",
-	"core.ui.engine.dialog_util",
-	"keyboard.ui.legacy_rules_cleanup",
-}
 
 --- Runs a scenario over a recording dialog, scheduler and remap facade.
 --- @param world table { answer, conflicts, refuses_defer, refuses_dialog, remove }.
 --- @param run function fn(world, Cleanup, remap).
 local function with_cleanup(world, run)
-	helpers.with_fresh_modules(MODULES, function()
-		local logger
-		logger, world.lines = Log.new()
-		world.alerts, world.deferred, world.removals = {}, {}, 0
-		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key) return key end,
-			format = function(key, ...) return table.concat({ key, ... }, "|") end,
-		}
-		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(...)
-			world.alerts[#world.alerts + 1] = { ... }
-			if world.refuses_dialog and #world.alerts > 1 then error("no screen", 0) end
-			return world.answer or KEY .. "remove"
-		end }
-		package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, fn, label)
-			world.deferred[#world.deferred + 1] = { delay = delay, run = fn, label = label }
-			return not world.refuses_defer
-		end }
-		run(world, require("keyboard.ui.legacy_rules_cleanup"), {
+	world.removals = 0
+	DialogWorld.run("keyboard.ui.legacy_rules_cleanup", world, KEY .. "remove", function(Cleanup)
+		run(world, Cleanup, {
 			legacy_rule_conflicts = function()
 				if world.unreadable then error("unreadable file", 0) end
 				return world.conflicts

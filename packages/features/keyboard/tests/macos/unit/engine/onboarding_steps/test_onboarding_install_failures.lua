@@ -92,7 +92,9 @@ helpers.describe("karabiner install failures: before a download", function()
 			helpers.assert_eq(world.calls.tasks, {})
 		end)
 	end)
+end)
 
+helpers.describe("karabiner install failures: the partial's name", function()
 	helpers.it("needs a name of its own for the partial download", function()
 		for label, case in pairs({
 			raised = { function() error("no entropy", 0) end, "Cannot allocate a unique installer partial: no entropy" },
@@ -204,7 +206,9 @@ helpers.describe("karabiner install failures: a stage", function()
 			World.assert_logged(world, "error", "Verified DMG atomic cache promotion failed: disk gone")
 		end)
 	end)
+end)
 
+helpers.describe("karabiner install failures: volume and package", function()
 	helpers.it("needs a volume from the DMG", function()
 		for _, case in ipairs({
 			{ { 1, "/dev/disk9\tHFS\t/Volumes/Half\n", "busy" }, "hdiutil rc=1 stderr=busy" },

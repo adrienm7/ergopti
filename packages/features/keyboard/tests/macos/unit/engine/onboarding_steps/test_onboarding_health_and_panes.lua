@@ -86,7 +86,9 @@ helpers.describe("karabiner onboarding: shared runtime health", function()
 			helpers.assert_eq(world.onboarding.is_grabber_binary_present(), false)
 		end)
 	end)
+end)
 
+helpers.describe("karabiner onboarding: shared runtime extension", function()
 	helpers.it("calls the extension active only when its own line says so", function()
 		for _, case in ipairs({
 			{ EXTENSION .. " (8.5.0/8.5.0) [" .. ENABLED .. "]", true },

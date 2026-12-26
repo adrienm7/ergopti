@@ -12,6 +12,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.unit.keyboard.engine.onboarding_steps.karabiner_onboarding_world")
 
 local PARTIAL = World.CACHE_PATH .. ".ID-1.part"
+local REFUSED = "onboarding-task-termination-refused"
 local CANCELED = ("Installer %s."):format("cancelled")
 
 --- Stops the onboarding and keeps every answer, in order, in world.outcomes.
@@ -55,7 +56,9 @@ helpers.describe("karabiner install stop: settled", function()
 			helpers.assert_true(warnings[1] ~= warnings[2], warnings[1])
 		end)
 	end)
+end)
 
+helpers.describe("karabiner install stop: a running stage", function()
 	helpers.it("waits for the running stage to exit, then tells the install and every caller", function()
 		for _, case in ipairs({
 			{ "download", "stale download completion" }, { "checksum", "stale checksum completion" },
@@ -115,7 +118,9 @@ helpers.describe("karabiner install stop: settled", function()
 			helpers.assert_eq(#World.tasks_for_stage(world.calls, "checksum"), 0)
 		end)
 	end)
+end)
 
+helpers.describe("karabiner install stop: callers", function()
 	helpers.it("refuses a new install until the stop is answered", function()
 		World.run({}, function(world)
 			local task = World.advance(world, "download")
@@ -154,8 +159,6 @@ helpers.describe("karabiner install stop: settled", function()
 end)
 
 helpers.describe("karabiner install stop: refused", function()
-	local REFUSED = "onboarding-task-termination-refused"
-
 	helpers.it("answers at once that a task refused to stop, then retries by itself", function()
 		for answer, printed in pairs({ [false] = "false", ["nil"] = "nil", throw = "" }) do
 			World.run({ terminate_results = { download = { answer } } }, function(world)
@@ -194,7 +197,9 @@ helpers.describe("karabiner install stop: refused", function()
 			helpers.assert_nil(world.onboarding._install_owner)
 		end)
 	end)
+end)
 
+helpers.describe("karabiner install stop: exits inside the signal", function()
 	helpers.it("reports a refusal even when the task ended inside the refused signal", function()
 		World.run({ complete_on_terminate = true, terminate_results = { download = { false } } }, function(world)
 			World.advance(world, "download")

@@ -121,7 +121,9 @@ helpers.describe("karabiner wizard: install step", function()
 				"post-install wizard continuation: onboarding timer acquisition failed — nil.")
 		end)
 	end)
+end)
 
+helpers.describe("karabiner wizard: install that fails", function()
 	helpers.it("says that the installation failed and keeps the cause in the log", function()
 		with_wizard({ { "ke_installed" } }, { KEY .. "btn_install_now" }, function(world)
 			World.task(world, "download"):complete(22, "", "404")
@@ -212,7 +214,9 @@ helpers.describe("karabiner wizard: approval steps", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("karabiner wizard: approval that cannot be awaited", function()
 	helpers.it("goes on at once when the second cannot be armed", function()
 		for index, step in ipairs(STEPS) do
 			with_wizard({ { step.missing }, {} }, { step.button }, function(world)
