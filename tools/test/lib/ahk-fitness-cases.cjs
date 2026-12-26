@@ -105,7 +105,7 @@ async function checkOnce() {
 	let near = [good, once];
 	lane.reaching = () => [near, []];
 	const ran = [];
-	batches.launch = async (_worker, _mutant, _text, listed, plan) => {
+	batches.launch = async (_worker, _mutant, _text, listed, plan, learn) => {
 		const names = listed.map(({ test, tries }) => `${test} ${tries}`);
 		ran.push(`${plan.length}: ${names}`);
 		const unusable = new Map();
@@ -113,13 +113,14 @@ async function checkOnce() {
 			if (plan.length > 0 && test === 'once')
 				unusable.set(index, { kind: 'second', why: 'again', early: true });
 			if (test === 'broken') unusable.set(index, { kind: 'first', why: 'gone', early: true });
+			if (test === 'good' && plan.length > 0) learn(index, '1-9');
 		});
 		return {
 			states: new Map(plan.map(({ number }) => [number, 'survived'])),
 			stopped: null,
 			ready: true,
 			trying: null,
-			tried: listed.map((_, index) => index).filter((index) => !unusable.has(index)),
+			suspect: null,
 			unusable,
 			capped: new Map(),
 			refusedLine: null,
@@ -144,7 +145,7 @@ async function checkOnce() {
 
 	near = [good, once, broken];
 	const said = await logged('fit.ahk', judge);
-	assert.deepEqual(ran.slice(2), ['2: good 1,broken 2'], 'nothing known is tried again');
+	assert.deepEqual(ran.slice(2), ['2: good 0,broken 2'], 'nothing known is tried again');
 	assert.equal(said.length, 1);
 	assert.match(said[0], /« broken » .* fails its first run: gone/);
 	assert.deepEqual(
@@ -178,7 +179,7 @@ async function checkBudget() {
 			capped: new Map(state === 'capped' ? plan.map(({ number }) => [number, 1]) : []),
 			stopped: null,
 			trying: null,
-			tried: [],
+			suspect: null,
 			unusable: new Map(),
 			refusedLine: null,
 			output: ''

@@ -10,7 +10,8 @@
  * FEATURES & RATIONALE:
  * 1. Each test first runs without any mutant, when the first mutant asks for it.
  *    The slots it evaluates then are the only ones whose mutants it can kill, so a
- *    mutant never meets the others.
+ *    mutant never meets the others. A test an earlier process tried is given no try:
+ *    if it then fails without the mutant too, it is suspected, and not the mutant.
  * 2. A test some child script of which loads the source counts as evaluating every
  *    slot: a child has a memory of its own.
  * 3. The tests of a mutant run by pace: the quick ones, then those of a few seconds,
@@ -87,7 +88,25 @@ MutationUnfit(Entry, Tries, &Reached) {
 	}
 	return ""
 }
-; The test each line of a file names, with the number of its tries.
+; The slots a test evaluated, as « first-last » ranges, or « any » when nobody counted them.
+MutationRanges(Reached) {
+	if !IsObject(Reached)
+		return "any"
+	Text := "", First := 0, Last := 0
+	; A Map enumerates its integer keys in ascending order.
+	for Slot in Reached {
+		if First && Slot == Last + 1 {
+			Last := Slot
+			continue
+		}
+		if First
+			Text .= First . "-" . Last . ","
+		First := Last := Slot
+	}
+	return First ? Text . First . "-" . Last : "none"
+}
+; The test each line of a file names, with the number of its tries: none when an earlier
+; process tried it, and only the mutants of the slots it evaluates are given it.
 MutationTests() {
 	ByName := Map()
 	ByName.CaseSense := "On"
@@ -97,6 +116,9 @@ MutationTests() {
 	for Line in StrSplit(FileRead(EnvGet("ERGOPTI_MUTATION_TESTS"), "UTF-8"), "\`n")
 		if Line != ""
 			Tests.Push({ tries: Integer(SubStr(Line, 1, 1)), pace: Integer(SubStr(Line, 3, 1)), entry: ByName.Get(SubStr(Line, 5), 0) })
+	for Test in Tests
+		if Test.tries == 0 && IsObject(Test.entry)
+			Test.unfit := "", Test.reached := 0
 	return Tests
 }
 ; The tests of a mutant, pace by pace. Among those of one pace, the tests that killed
@@ -121,7 +143,7 @@ MutationAsks(Tests, Ordinal, Slot) {
 		MutationTell("trying\`t" . Ordinal)
 		Test.unfit := MutationUnfit(Test.entry, Test.tries, &Reached), Test.reached := Reached
 		MutationSet(0)
-		MutationTell(Test.unfit == "" ? "tried\`t" . Ordinal : "unusable\`t" . Ordinal . "\`t" . SubStr(Test.unfit, 1, ${QUOTED_FAULT}))
+		MutationTell(Test.unfit == "" ? "tried\`t" . Ordinal . "\`t" . MutationRanges(Reached) : "unusable\`t" . Ordinal . "\`t" . SubStr(Test.unfit, 1, ${QUOTED_FAULT}))
 	}
 	return Test.unfit == "" && (!IsObject(Test.reached) || Test.reached.Has(Slot))
 }
@@ -134,6 +156,12 @@ MutationLeft(Tests, Order, From, Slot) {
 			Left += 1
 	}
 	return Left
+}
+; Ends the process: a test stays red without its mutant. Either what a mutant left
+; behind is the cause, or the test itself when this process never saw it pass.
+MutationDamaged(Test, Ordinal, Number) {
+	MutationTell(Test.tries == 0 ? "suspect\`t" . Ordinal : Number . "\`tdamaged")
+	ExitApp(3)
 }
 MutationJudge() {
 	global _TEST_RUN_STARTED
@@ -161,25 +189,22 @@ MutationJudge() {
 			}
 			if !MutationAsks(Tests, Integer(Ordinal), Slot)
 				continue
-			Entry := Tests[Integer(Ordinal)].entry
-			if Tests[Integer(Ordinal)].pace > 1
+			Test := Tests[Integer(Ordinal)], Entry := Test.entry
+			if Test.pace > 1
 				MutationTell(Number . "\`trunning\`t" . Ordinal)
 			MutationSet(Number), Began := A_TickCount
 			Red := !MutationPasses(Entry)
 			MutationSet(0), Spent += A_TickCount - Began
 			if !Red
 				continue
-			if !MutationPasses(Entry) {
-				MutationTell(Number . "\`tdamaged")
-				ExitApp(3)
-			}
+			if !MutationPasses(Entry)
+				MutationDamaged(Test, Ordinal, Number)
+			Test.tries := 1
 			MutationSet(Number)
 			Red := !MutationPasses(Entry)
 			MutationSet(0)
-			if !MutationPasses(Entry) {
-				MutationTell(Number . "\`tdamaged")
-				ExitApp(3)
-			}
+			if !MutationPasses(Entry)
+				MutationDamaged(Test, Ordinal, Number)
 			if Red {
 				State := "killed"
 				for At, Killer in Killers

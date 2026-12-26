@@ -21,6 +21,7 @@ const {
 	refusedLine
 } = require('../../mutation/ahk-batch.cjs');
 const { judging } = require('../../mutation/ahk-judge.cjs');
+const { checkComposing } = require('./ahk-composing-cases.cjs');
 const { checkFitness, keeper } = require('./ahk-fitness-cases.cjs');
 const { AhkLane, capStages, stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
@@ -29,7 +30,7 @@ const { listMutants } = require('../../mutation/mutants.cjs');
 function checkBatches() {
 	assert.deepEqual(
 		readSteps(
-			'ready\ntrying\t1\ntried\t1\ntrying\t2\nunusable\t2\tfirst\tgone\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'
+			'ready\ntrying\t1\ntried\t1\t3-5\ntrying\t2\nunusable\t2\tfirst\tgone\n4\tstarted\n4\tkilled\n5\tstarted\n5\tsurvived\n6\tstarted\n'
 		),
 		{
 			states: new Map([
@@ -43,7 +44,8 @@ function checkBatches() {
 			absent: false,
 			unusable: new Map([[1, { kind: 'first', why: 'gone', early: true }]]),
 			running: null,
-			tried: [0],
+			suspect: null,
+			tried: new Map([[0, '3-5']]),
 			places: null
 		}
 	);
@@ -140,15 +142,16 @@ async function checkBlockedTest() {
 		}
 	});
 	const ran = [];
-	batches.launch = async (_worker, _mutant, _text, listed, plan) => {
+	batches.launch = async (_worker, _mutant, _text, listed, plan, learn) => {
 		ran.push(`${plan.length}: ${listed.map(({ test, tries }) => `${test} ${tries}`)}`);
 		const trying = listed.length > 1 ? 1 : null;
+		if (trying === null) learn(0, '1-9');
 		return {
 			states: new Map(trying === null ? plan.map(({ number }) => [number, 'survived']) : []),
 			stopped: null,
 			ready: trying === null,
 			trying,
-			tried: trying === null ? listed.map((_, index) => index) : [],
+			suspect: null,
 			unusable: new Map(),
 			refusedLine: null,
 			output: '',
@@ -210,6 +213,7 @@ async function checkRounds() {
 			states: new Map(jobs.map((job, index) => [index + 1, verdict(job)])),
 			stopped: null,
 			trying: null,
+			suspect: null,
 			refusedLine: null,
 			output: '',
 			capped: new Map()
@@ -295,6 +299,7 @@ async function checkVerdicts() {
 	await checkRounds();
 	await checkBlockedTest();
 	await checkFitness();
+	await checkComposing();
 	await checkAlone();
 }
 
