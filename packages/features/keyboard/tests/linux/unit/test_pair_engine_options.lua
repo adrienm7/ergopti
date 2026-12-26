@@ -123,6 +123,12 @@ helpers.describe("the options a first key may wait for a chord on", function()
 			helpers.assert_eq(state.module.buffered_settings_current({}), false)
 		end)
 	end)
+	helpers.it("are not compared with the file once the manager refuses them", function()
+		with_issued(function(state)
+			state.answer = false
+			Fixture.assert_unread(state, state.current, "refused by the manager")
+		end)
+	end)
 	helpers.it("are never issued by a stand-in for the manager, the file or the route", function()
 		local files = { read_with_status = function() return TEXT, "ok" end }
 		local cases = {

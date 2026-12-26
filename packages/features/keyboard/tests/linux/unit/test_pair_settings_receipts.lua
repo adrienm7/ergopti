@@ -66,11 +66,11 @@ helpers.describe("a receipt of the pair settings", function()
 		each_receipt(nil, function(state, receipt, take)
 			local guard = take()
 			state.route = "/other/config.toml"
-			helpers.assert_eq(guard(), false, receipt.name .. " rerouted")
+			Fixture.assert_unread(state, guard, receipt.name .. " rerouted")
 			state.route = Fixture.PATH
 			helpers.assert_eq(guard(), true, receipt.name)
 			reconfigure(state)
-			helpers.assert_eq(guard(), false, receipt.name .. " after a configuration change")
+			Fixture.assert_unread(state, guard, receipt.name .. " after a configuration change")
 			helpers.assert_eq(take()(), true, receipt.name .. " taken again")
 		end)
 	end)
@@ -80,6 +80,7 @@ helpers.describe("a receipt of the pair settings", function()
 			for _, paused in ipairs({ true, "unknown" }) do
 				state.paused = paused
 				helpers.assert_eq(guard(), not receipt.runs, receipt.name)
+				if receipt.runs then Fixture.assert_unread(state, guard, receipt.name .. " paused") end
 				helpers.assert_eq(take() ~= nil, not receipt.runs, receipt.name .. " taken while paused")
 			end
 		end)
@@ -169,8 +170,9 @@ helpers.describe("a receipt is not taken from another configuration than the loa
 			state.bytes = nil
 			helpers.assert_eq(frame.guard(), true, "an absent file has no bytes to compare")
 			helpers.assert_nil(state.owner.capture_runtime())
+			helpers.assert_nil(state.owner.capture_action(BINDING, "none"), "not even an unset tap")
 		end)
-		Fixture.with({ overrides = {} }, function(state)
+		Fixture.with(nil, function(state)
 			state.status = "absent"
 			state.bytes = nil
 			helpers.assert_nil(state.owner.capture_action(BINDING, "copy"))

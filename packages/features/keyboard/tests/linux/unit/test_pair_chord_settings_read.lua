@@ -208,6 +208,18 @@ helpers.describe("the declared chord settings captured at load are the only ones
 			end)
 		end)
 	end
+	helpers.it("takes no chord from a getter replaced, then put back during the read", function()
+		for _, name in ipairs({ "default_for", "find_entry_by_path" }) do
+			local features, _, defaults = declarations()
+			Fixture.with({ features = features }, function(state)
+				local original = features[name]
+				features[name] = function() return nil end
+				setmetatable(defaults, { __index = function() features[name] = original; return 120 end })
+				defaults[DELAY] = nil
+				helpers.assert_eq(state.owner.validate_slot("combo", PAIR, "copy"), false, name)
+			end)
+		end
+	end)
 	helpers.it("takes no chord from a declaration of another type or with one setting missing", function()
 		for _, case in ipairs({ { DELAY, { type = "integer", default = 120 } }, { SYMMETRIC, { type = "text", default = true } },
 			{ DELAY, nil }, { SYMMETRIC, nil }, { SYMMETRIC, "boolean" } }) do

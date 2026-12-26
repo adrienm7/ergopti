@@ -124,6 +124,17 @@ function M.questions(state, call)
 	return counts
 end
 
+--- Asserts that a call answers no before it opens the configuration file.
+--- @param state table Controlled state.
+--- @param call function The refused call.
+--- @param label string Case name.
+function M.assert_unread(state, call, label)
+	local answer
+	local counts = M.questions(state, function() answer = call() end)
+	helpers.assert_true(answer == nil or answer == false, label .. ": refused")
+	helpers.assert_eq(counts.read, 0, label .. ": the file is not even read")
+end
+
 --- Asserts that a call raises, and that its reason names the refusal.
 --- @param call function The refused call.
 --- @param text string Words of the reason.

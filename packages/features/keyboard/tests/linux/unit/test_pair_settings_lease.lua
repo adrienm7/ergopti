@@ -18,14 +18,23 @@ local function selection(tap, chord)
 		chord_settings = { simultaneous_threshold_ms = 150, combo_symmetric = true } }
 end
 
+--- Asserts that no receipt is taken, and that none of the refusals reads the file.
+local function assert_no_receipt(state, label)
+	local owner = state.owner
+	Fixture.assert_unread(state, function() return owner.capture_edit_source() end, label .. ": edit")
+	Fixture.assert_unread(state, function() return owner.capture_runtime() end, label .. ": run")
+	Fixture.assert_unread(state, function() return owner.capture_action(BINDING, "copy") end, label .. ": tap")
+	Fixture.assert_unread(state, function() return owner.capture_chord(BINDING, "paste") end, label .. ": chord")
+end
+
 --- What the owner refuses while a change is being installed.
-local function assert_closed(owner, token, label)
-	helpers.assert_nil(owner.capture_edit_source(), label .. ": edit")
-	helpers.assert_nil(owner.capture_runtime(), label .. ": run")
-	helpers.assert_nil(owner.capture_action(BINDING, "copy"), label .. ": tap")
-	helpers.assert_nil(owner.capture_chord(BINDING, "paste"), label .. ": chord")
-	helpers.assert_nil(owner.configuration_source(token), label .. ": source")
-	helpers.assert_eq(owner.configuration_source_matches(token, { path = Fixture.PATH, status = "ok", content = TEXT }), false, label .. ": match")
+local function assert_closed(state, token, label)
+	local owner = state.owner
+	assert_no_receipt(state, label)
+	Fixture.assert_unread(state, function() return owner.configuration_source(token) end, label .. ": source")
+	Fixture.assert_unread(state, function()
+		return owner.configuration_source_matches(token, { path = Fixture.PATH, status = "ok", content = TEXT })
+	end, label .. ": match")
 	helpers.assert_eq(owner.acquire_configuration(token), false, label .. ": lease")
 	helpers.assert_eq(owner.release_configuration(token), false, label .. ": release")
 	helpers.assert_eq(owner.apply_configuration(token, selection("copy", "copy")), false, label .. ": apply")
@@ -58,11 +67,8 @@ helpers.describe("the lease of a pair settings change", function()
 			helpers.assert_eq(inventory.sealed(), true)
 			owner.acquire_configuration(token)
 			helpers.assert_eq(inventory.sealed(), false)
-			helpers.assert_nil(owner.capture_edit_source())
-			helpers.assert_nil(owner.capture_edit_source(token))
-			helpers.assert_nil(owner.capture_runtime())
-			helpers.assert_nil(owner.capture_action(BINDING, "copy"))
-			helpers.assert_nil(owner.capture_chord(BINDING, "paste"))
+			assert_no_receipt(state, "leased")
+			Fixture.assert_unread(state, function() return owner.capture_edit_source(token) end, "its own token")
 			helpers.assert_nil(owner.capture_collision_inventory())
 			helpers.assert_eq(owner.release_configuration(token), true)
 			helpers.assert_true(owner.capture_runtime() ~= nil)
@@ -75,7 +81,7 @@ helpers.describe("the lease of a pair settings change", function()
 				if phase ~= "acquire" then owner.acquire_configuration(token) end
 				state.changed = function()
 					inside = inside + 1
-					assert_closed(owner, token, phase)
+					assert_closed(state, token, phase)
 					return true
 				end
 				local call = { acquire = owner.acquire_configuration, release = owner.release_configuration,
@@ -129,11 +135,8 @@ helpers.describe("the delivery fence", function()
 			owner.acquire_configuration(token)
 			owner.acquire_delivery_fence(token)
 			owner.release_configuration(token)
-			helpers.assert_nil(owner.capture_runtime())
-			helpers.assert_nil(owner.capture_action(BINDING, "copy"))
-			helpers.assert_nil(owner.capture_chord(BINDING, "paste"))
-			helpers.assert_nil(owner.capture_edit_source())
-			helpers.assert_nil(owner.capture_edit_source({}))
+			assert_no_receipt(state, "fenced")
+			Fixture.assert_unread(state, function() return owner.capture_edit_source({}) end, "another token")
 			helpers.assert_eq(owner.acquire_configuration({}), false, "nobody else changes the settings")
 			local frame = owner.capture_edit_source(token)
 			helpers.assert_eq(frame.guard(), true)
@@ -237,6 +240,8 @@ helpers.describe("the source of a pair settings change", function()
 			helpers.assert_nil(owner.configuration_source(token), "another switch")
 			state.bytes, state.status = TEXT, "error"
 			helpers.assert_nil(owner.configuration_source(token), "an unreadable file")
+			state.route = nil
+			helpers.assert_nil(owner.configuration_source(token), "no route at all")
 		end)
 		Fixture.with({ text = "stale bytes", status = "absent" }, function(state)
 			local token = {}
