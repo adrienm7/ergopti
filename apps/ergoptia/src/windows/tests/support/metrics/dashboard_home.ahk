@@ -103,6 +103,38 @@ _Dashboard_Script(Home, This, Text) {
 	return {onSettled: (Promise, Ok, Fail) => (Script.Ok := Ok, Script.Fail := Fail)}
 }
 
+; A table that tells each look at it, once the value was read: Told(Verb, Key), where
+; Verb is "get", "has" or "item". What happens there happens between two steps.
+class Dashboard_Watched extends Map {
+	Told := (*) => 0
+	Get(Key, Default*) {
+		Value := super.Get(Key, Default*)
+		(this.Told)("get", Key)
+		return Value
+	}
+	Has(Key) {
+		Found := super.Has(Key)
+		(this.Told)("has", Key)
+		return Found
+	}
+	__Item[Key] {
+		get {
+			Value := super[Key]
+			(this.Told)("item", Key)
+			return Value
+		}
+		set => super[Key] := Value
+	}
+}
+
+; The same table, watched. The caller puts it in the place of the first.
+Dashboard_Watch(Table) {
+	Watched := Dashboard_Watched()
+	for Key, Value in Table
+		Watched[Key] := Value
+	return Watched
+}
+
 ; What was asked of the windows since the last call.
 Dashboard_Calls(Home) => _Dashboard_Take(Home, "Calls")
 ; The messages posted to the pages since the last call.
@@ -177,6 +209,8 @@ Dashboard_MetricsOn(Body, Home) {
 	try Body.Call(Home)
 	finally {
 		SetTimer(KL_LedgerPurge_Tick, 0)
+		; Armed for later when the metrics are off: it would run within another test
+		SetTimer(_KL_LedgerPurge_CleanWhileOff, 0)
 		Keystats.initialized := Saved[1], Keystats.state_json_path := Saved[2], Keystats.ledger_purge := Saved[3]
 	}
 }

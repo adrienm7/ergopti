@@ -48,16 +48,17 @@ MonitorGet(Index, &Left, &Top, &Right, &Bottom) {
 }
 MonitorGetWorkArea(Index, &Left, &Top, &Right, &Bottom) {
 	Called("screen", Index)
-	Left := 100, Top := 50, Right := 100 + Child.answers["width"], Bottom := 850
+	Left := 100, Top := 50, Right := 100 + Child.answers["width"], Bottom := Child.answers.Get("bottom", 850)
 }
 WinGetPos(&X := 0, &Y := 0, &Width := 0, &Height := 0, Title := "") {
-	Width := 720, Height := 601
+	; Only the window that was named is measured
+	Width := Title == "ahk_id 77" ? 720 : 0, Height := 601
 }
 WinMove(X, Y, Width := "", Height := "", Title := "") => Called("move", X, Y, Title)
 WMHandleExists(Hwnd) => Child.answers.Get("alive", 1)
 TimerArmOneShotMs(Callback, Period) => Called("timer", Period)
 SetTimer(Callback, Period) => Called("repeat", Period)
-TimingsGet(Section, Key) => Key
+TimingsGet(Section, Key) => Section == "keystats" ? Key : Throw_("no delay " . Section . "." . Key)
 BootClockWallMs() => Child.answers.Get("wall", 10)
 BootClockCpuMs() => Child.answers.Get("cpu", 5)
 BootProfile_MenuWaitMs() => Child.answers.Get("wait", 0)
@@ -134,8 +135,11 @@ Case_Sizes() {
 	for Part in ["create +Resize +MinSize800x600 metrics_apps.window_title", "screen 2", "gui.Show w1300 h560", "move 1740 149 ahk_id 77"]
 		Same(1, InStr(Text, Part) ? 1 : 0, Part . " in " . Text)
 	Child.answers["x"] := 9999
+	Child.answers["bottom"] := 2050
 	KLWV_Open("typing", "C:\m\")
-	Same(1, InStr(Calls(), "screen 1") ? 1 : 0, "a pointer on no screen")
+	Text := Calls()
+	Same(1, InStr(Text, "screen 1") ? 1 : 0, "a pointer on no screen")
+	Same(1, InStr(Text, "gui.Show w1300 h800,") ? 1 : 0, "a tall screen keeps a window of a usual size: " . Text)
 }
 
 Case_Turned() {
@@ -173,7 +177,7 @@ Case_Kept() {
 	for Never in ["create ", "OnEvent", "browser 77", "sweep", "AddScript", "watch"]
 		Same(0, InStr(Text, Never), Never)
 	Same("2 1 1", KLWV.windows["apps"]["epoch"] . " " . (KLWV.windows["apps"]["gui"] == Entry["gui"]) . " " . (KLWV.windows["apps"]["udir"] == "ergopti_webview2_1"))
-	Same(1, InStr(Told(), "(reused=1)") ? 1 : 0)
+	Same("info Keystats Dashboard apps host shown in 0 ms (reused=1)., info Keystats Dashboard apps controller prepared in 0 ms (reused=1).", RegExReplace(Told(), "\b0\.0+ ms", "0 ms"))
 	KLWV_Hide("apps", Entry["gui"]), Calls()
 	KLWV_Open("apps", "C:\other\")
 	Same("control.Close, gui.Destroy, retire ergopti_webview2_1, create", SubStr(Calls(), 1, 61), "another store needs another window")
@@ -191,6 +195,7 @@ Case_Unwound() {
 	Same("0 00000 folder ergopti_webview2_1, confirm ergopti_webview2_1, gui.Destroy / error Keystats KLWV_Open: cannot create WebView profile directory 'ergopti_webview2_1': full",
 		Failing(Reply("folder", (*) => Throw_("full")), Forget("folder")))
 	Text := Failing(Reply("browser", (*) => Throw_("no runtime")), Reply("browser", Control))
+	Same("0 00000", SubStr(Text, 1, 7), "the caller opens the page in Edge")
 	Same(1, InStr(Text, ", abandon ergopti_webview2_1, gui.Destroy / error Keystats KLWV_Open: WebView2 controller create failed ('no runtime')") ? 1 : 0, Text)
 	Text := Failing(Reply("watch", (*) => Throw_("no watch")), Forget("watch"))
 	Same(1, InStr(Text, ", control.Close, abandon ergopti_webview2_1, gui.Destroy / ") ? 1 : 0, Text)
@@ -220,6 +225,14 @@ Case_ClosedMeanwhile() {
 	Same("control.IsVisible := 0, timer 1 01000", RegExReplace(Calls(), "^repeat 0, ") . " " . State(), "opened again while it hid")
 }
 
+; Without a known answer the computer is asked, and the answer is kept.
+Case_Available() {
+	KLWV.available := ""
+	Same("1 1", KLWV_IsAvailable() . " " . KLWV.available, "the browser control is there")
+	KLWV.available := "", Child.answers["exists"] := ""
+	Same("0 0", KLWV_IsAvailable() . " " . KLWV.available, "its loader is missing")
+}
+
 Case_Clock() {
 	Child.answers["wall"] := 30.5, Child.answers["cpu"] := 7.25, Child.answers["wait"] := 4
 	Timing := {Wall: 10, Cpu: 5, MenuWait: 1}
@@ -241,4 +254,4 @@ Case_Clock() {
 		Same(1, InStr(Text, "latency Dashboard.apps." . Phase . " 0 5") ? 1 : 0, Phase)
 }
 
-Child_RunCases(Reset, Case_Opened, Case_Sizes, Case_Turned, Case_Dead, Case_Kept, Case_Unwound, Case_ClosedMeanwhile, Case_Clock)
+Child_RunCases(Reset, Case_Opened, Case_Sizes, Case_Turned, Case_Dead, Case_Kept, Case_Unwound, Case_ClosedMeanwhile, Case_Available, Case_Clock)

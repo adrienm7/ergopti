@@ -1367,7 +1367,9 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/view/test_page_ranges.ahk"] := true
 		Names["unit/metrics/engine/view/test_rebuild_display.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_budgets.ahk"] := true
+		Names["unit/metrics/engine/view_edges/test_page_interruptions.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_limits.ahk"] := true
+		Names["unit/metrics/engine/view_edges/test_page_receivers.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_steps.ahk"] := true
 		Names["unit/metrics/engine/walker/test_character_counts.ahk"] := true
 		Names["unit/metrics/engine/walker/test_typing_chain.ahk"] := true
@@ -2874,7 +2876,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view/test_page_ranges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view/test_rebuild_display.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_budgets.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_interruptions.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_limits.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_receivers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_character_counts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_typing_chain.ahk

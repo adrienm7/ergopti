@@ -12,6 +12,7 @@
 
 #Include %A_ScriptDir%/support/metrics/journal_home.ahk
 #Include %A_ScriptDir%/support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 ; Runs Body over a metrics folder of one device, whose journal takes the rows.
 _KEP_Run(Body, Home) {
@@ -68,6 +69,20 @@ _KEP_Purge(Home) {
 }
 Test("Export and purge: a purge removes what was typed before it (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Purge)))
+
+; The page that asks for a purge, or for an export, is told how it ended.
+_KEP_Asked(Home) {
+	Told := [], Page := {}
+	Page.DefineProp("PostWebMessageAsString", {Call: (This, Text) => Told.Push(Text)})
+	KLWV.windows["typing"] := Map("epoch", 1, "webview", Page, "metrics_dir", Home.Root)
+	Ask(Kind, Id) => KLWV_OnWebMessage("typing", 1, Page, {TryGetWebMessageAsString: (*) => '{"action":"metrics_' . Kind . '","maintenance_id":' . Id . "}"})
+	Ask("purge", 5), Dashboard_LetTimersRun()
+	AssertEqual(1, JournalHome_Logged(Home, "Metrics purge done."))
+	AssertEqual('{"type":"metrics_maintenance","maintenance_id":5,"ok":true,"state":"","path":""}', Told[Told.Length], "the answer comes last")
+	AssertEqual(1, KLWV_RunMaintenance("typing", 1, "purge", 6, Home.Root), "the page heard it")
+}
+Test("Export and purge: the page that asked is answered (purge-answered)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Asked)))
 
 ; Words typed since the last write, and a word begun, reach the journal after the purge
 ; itself: they are older than it all the same.
