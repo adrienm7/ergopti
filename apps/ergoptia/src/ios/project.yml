@@ -1,0 +1,115 @@
+# apps/ergoptia/src/ios/project.yml
+#
+# The Xcode project, described for XcodeGen: tools/make-project.mjs gives it the
+# names and the version, which come from manifest/ and data/release.json, and
+# writes the project into out/. Nobody opens Xcode to change it.
+
+name: Keyboard
+options:
+  bundleIdPrefix: ${APP_ID}
+  deploymentTarget:
+    iOS: '16.0'
+  createIntermediateGroups: true
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    MARKETING_VERSION: ${APP_VERSION}
+    CURRENT_PROJECT_VERSION: ${APP_BUILD}
+    TARGETED_DEVICE_FAMILY: '1,2'
+    # The team signs a release on the maintainer's account; it is never written here.
+    DEVELOPMENT_TEAM: ${APP_TEAM}
+    CODE_SIGN_STYLE: Automatic
+packages:
+  KeyboardCore:
+    path: ${APP_ROOT}
+targets:
+  Ergoptia:
+    type: application
+    platform: iOS
+    sources:
+      - path: ${APP_ROOT}/src/app
+      - path: ${APP_ROOT}/src/shared
+    dependencies:
+      - target: Keyboard
+      - package: KeyboardCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}
+        PRODUCT_NAME: ${APP_NAME}
+        PRODUCT_MODULE_NAME: ErgoptiaApp
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Info/App.plist
+      properties:
+        CFBundleDisplayName: ${APP_NAME}
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroup: ${APP_GROUP}
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortraitUpsideDown
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Info/App.entitlements
+      properties:
+        com.apple.security.application-groups: ['${APP_GROUP}']
+  Keyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ${APP_ROOT}/src/keyboard
+      - path: ${APP_ROOT}/src/shared
+      - path: ${APP_ROOT}/out/resources
+        type: folder
+    dependencies:
+      - package: KeyboardCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.keyboard
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Info/Keyboard.plist
+      properties:
+        CFBundleDisplayName: ${APP_NAME}
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroup: ${APP_GROUP}
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: fr-FR
+            RequestsOpenAccess: true
+    entitlements:
+      path: Info/Keyboard.entitlements
+      properties:
+        com.apple.security.application-groups: ['${APP_GROUP}']
+  KeyboardUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ${APP_ROOT}/tests/ui
+    dependencies:
+      - target: Ergoptia
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Ergoptia:
+    build:
+      targets:
+        Ergoptia: all
+        KeyboardUITests: [test]
+    test:
+      config: Debug
+      targets: [KeyboardUITests]
+    archive:
+      config: Release

@@ -1,0 +1,107 @@
+// apps/ergoptia/src/ios/src/app/HomeView.swift
+
+import KeyboardCore
+import SwiftUI
+
+/// The menu: how to turn the keyboard on, a place to try it, and the pages of settings.
+struct HomeView: View {
+	@EnvironmentObject private var model: AppModel
+	@State private var tried = ""
+	@State private var number = ""
+	@Environment(\.openURL) private var openURL
+
+	var body: some View {
+		NavigationStack {
+			List {
+				Section("Essayer") {
+					TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
+						.accessibilityIdentifier("try")
+					TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
+				}
+				Section {
+					Button("Ouvrir les réglages d’iOS") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+				} header: {
+					Text("Activer le clavier")
+				} footer: {
+					Text("""
+						Dans « Claviers », activer Ergoptia. « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
+						sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
+						""")
+				}
+				Section("Disposition") {
+					NavigationLink { LayoutsView() } label: { LabeledContent("Disposition utilisée", value: model.layoutName) }
+						.accessibilityIdentifier("layouts")
+					PreviewView(settings: model.settings).listRowInsets(EdgeInsets())
+				}
+				Section("Réglages") {
+					ForEach(model.catalog.pages) { page in
+						NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
+							.accessibilityIdentifier("page-\(page.id)")
+					}
+					NavigationLink { HotstringsView() } label: { Label("Hotstrings", systemImage: "star") }
+						.accessibilityIdentifier("page-hotstrings")
+				}
+				Section {
+					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
+				}
+			}
+			.navigationTitle("Ergoptia")
+			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
+			} message: {
+				Text(model.problem ?? "")
+			}
+		}
+	}
+}
+
+/// The keyboard as the settings make it, drawn by the code of the real one.
+struct PreviewView: UIViewRepresentable {
+	/// Takes the keys of the preview, which writes nowhere.
+	private final class Nowhere: TextTarget {
+		let before = " "
+		let after = ""
+		func insert(_ text: String) {}
+		func deleteBackward() {}
+	}
+
+	let settings: Settings
+	@Environment(\.colorScheme) private var scheme
+
+	func makeCoordinator() -> Coordinator { Coordinator() }
+
+	final class Coordinator {
+		fileprivate let target = Nowhere()
+	}
+
+	func makeUIView(context: Context) -> UIView {
+		let view = UIView()
+		view.isUserInteractionEnabled = false
+		view.isAccessibilityElement = true
+		view.accessibilityLabel = "Aperçu du clavier"
+		return view
+	}
+
+	private func keys(_ target: TextTarget) -> KeyboardView {
+		do {
+			let typist = Typist(layout: try Store.layout(settings.layout), hotstrings: Hotstrings(), words: nil, target: target)
+			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
+			return KeyboardView(model: model, look: Look(settings, isDark: scheme == .dark))
+		} catch {
+			fatalError("the preview cannot read its data: \(error)")
+		}
+	}
+
+	func updateUIView(_ view: UIView, context: Context) {
+		for old in view.subviews { old.removeFromSuperview() }
+		let keys = keys(context.coordinator.target)
+		view.backgroundColor = UIColor(keys.look.palette.back)
+		keys.frame = view.bounds
+		keys.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		view.addSubview(keys)
+	}
+
+	func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIView, context: Context) -> CGSize? {
+		guard let width = proposal.width, let keys = uiView.subviews.first as? KeyboardView else { return nil }
+		return CGSize(width: width, height: keys.idealHeight)
+	}
+}

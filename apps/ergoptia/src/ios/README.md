@@ -1,0 +1,30 @@
+# Ergoptia keyboard for iOS (prototype)
+
+A keyboard extension in Swift, without any dependency. It types with any layout
+of the repository's library, expands the shipped hotstrings, suggests and
+corrects words, offline. What iOS allows and refuses, and why the engine is a
+port, is in
+[docs/research/ios-keyboard.md](../../docs/research/ios-keyboard.md).
+
+- `src/core/`: everything the keyboard decides, without UIKit, so that it is tested
+  on Linux too. `KeyboardModel` is the state between two touches, `Typist` turns
+  keys into text, `Hotstrings` is the engine, `Board` places the keys, `Palette`
+  derives every color, `Settings` reads what the user chose.
+- `src/shared/`: what the app and the keyboard both use: `KeyboardView` draws and
+  follows the fingers, `Store` holds the files.
+- `src/keyboard/`: the extension: its controller, the bar, the emojis, the copied texts.
+- `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
+- `data/settings.toml`: every setting, its default and its row. A new row needs no
+  code in the app.
+- `project.yml`: the Xcode project, which `tools/make-project.mjs` generates in `out/`.
+
+The word engine is the Swift target of the dictionary package.
+
+## Build and test
+
+`npm run build:ios` writes the resources from the shared data, then the project
+on a Mac with XcodeGen. `npm run test:ios` runs the tests without a screen, on
+Linux or a Mac. `npm run test:ios-simulator` builds the app, types with it on an
+iPhone and an iPad simulator, and leaves their pictures in `out/shots`.
+
+The texts are French only for now, like those of the Android keyboard.

@@ -1,0 +1,56 @@
+// apps/ergoptia/src/ios/src/app/SettingsPageView.swift
+
+import KeyboardCore
+import SwiftUI
+
+/// One page of settings, drawn from its description: a new row of data/settings.toml needs no code here.
+struct SettingsPageView: View {
+	let page: SettingsCatalog.Page
+	@EnvironmentObject private var model: AppModel
+
+	var body: some View {
+		List {
+			Section { PreviewView(settings: model.settings).listRowInsets(EdgeInsets()) }
+			ForEach(page.rows) { row in
+				Section {
+					control(row)
+				} footer: {
+					if let help = row.help { Text(help) }
+				}
+			}
+		}
+		.navigationTitle(page.title)
+	}
+
+	@ViewBuilder
+	private func control(_ row: SettingsCatalog.Row) -> some View {
+		switch row.type {
+		case .switch:
+			Toggle(row.label, isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) }))
+		case .choice:
+			Picker(row.label, selection: text(row)) {
+				ForEach(Array(zip(row.values ?? [], row.names ?? [])), id: \.0) { value, name in Text(name).tag(value) }
+			}
+		case .slider:
+			VStack(alignment: .leading) {
+				LabeledContent(row.label, value: "\(model.settings.number(row.id)) \(row.unit ?? "")")
+				Slider(value: number(row), in: Double(row.min ?? 0)...Double(row.max ?? 0), step: Double(row.step ?? 1)) {
+					Text(row.label)
+				}
+			}
+		case .text:
+			LabeledContent(row.label) {
+				TextField(row.label, text: text(row)).autocorrectionDisabled().textInputAutocapitalization(.never)
+					.multilineTextAlignment(.trailing)
+			}
+		}
+	}
+
+	private func text(_ row: SettingsCatalog.Row) -> Binding<String> {
+		.init(get: { model.settings.text(row.id) }, set: { model.settings[row.id] = .text($0) })
+	}
+
+	private func number(_ row: SettingsCatalog.Row) -> Binding<Double> {
+		.init(get: { Double(model.settings.number(row.id)) }, set: { model.settings[row.id] = .number(Int($0.rounded())) })
+	}
+}

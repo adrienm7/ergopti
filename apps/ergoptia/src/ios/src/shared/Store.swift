@@ -1,0 +1,138 @@
+// apps/ergoptia/src/ios/src/shared/Store.swift
+
+import ErgoptiDictionary
+import Foundation
+import KeyboardCore
+import os
+
+/// The files of the app and of the keyboard. The app writes the settings, the
+/// keyboard reads them; what the keyboard learns stays in its own folder,
+/// since iOS lets it write nowhere else without full access.
+enum Store {
+	/// A layout of the library, as the lists show it.
+	struct LayoutItem: Identifiable, Hashable {
+		let id: String
+		let name: String
+		let language: String
+		let source: String
+	}
+
+	static let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "keyboard")
+	private static let languages = ["fr", "en"]
+
+	/// The folder of the data, which only the keyboard carries: the app reads it there.
+	static let resources: URL = {
+		let folder = "resources"
+		if let own = Bundle.main.url(forResource: folder, withExtension: nil) { return own }
+		let plugIns = Bundle.main.builtInPlugInsURL!
+		return plugIns.appendingPathComponent("Keyboard.appex").appendingPathComponent(folder)
+	}()
+
+	private static let shared: URL = {
+		let group = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as! String
+		guard let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else {
+			fatalError("the app was signed without its group \(group)")
+		}
+		return folder
+	}()
+
+	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
+	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
+	private static var clipsFile: URL { ownFolder.appendingPathComponent("clips.json") }
+	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
+
+	private static let ownFolder: URL = {
+		let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		return folder
+	}()
+
+	static func text(_ path: String) throws -> String {
+		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
+	}
+
+	static func data(_ path: String) throws -> Data { try Data(contentsOf: resources.appendingPathComponent(path)) }
+
+	/// A file that may not exist yet.
+	private static func optional(_ file: URL) throws -> Data? {
+		FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : nil
+	}
+
+	// ======= Settings =======
+
+	static func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: data("settings.json")) }
+
+	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
+		try Settings(catalog, json: optional(settingsFile))
+	}
+
+	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
+
+	/// When the settings changed last, so that the keyboard reads them again only then.
+	static var settingsDate: Date? {
+		try? settingsFile.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+	}
+
+	// ======= Layouts =======
+
+	static func layout(_ id: String) throws -> Layout { try Layout(id: id, json: data("layouts/\(id).json")) }
+
+	static func layouts() throws -> [LayoutItem] {
+		try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
+			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
+		}
+	}
+
+	static func boards() throws -> [String: [Board.Column]] {
+		try JSONDecoder().decode([String: [String]].self, from: data("boards.json")).mapValues {
+			try $0.map(Board.Column.init)
+		}
+	}
+
+	// ======= Words and hotstrings =======
+
+	/// The families the app carries, and whether each is on until the user chooses.
+	static func families() throws -> [String: Bool] {
+		try JSONDecoder().decode([String: Bool].self, from: data("families.json"))
+	}
+
+	static func hotstrings(_ settings: Settings) throws -> Hotstrings {
+		let hotstrings = Hotstrings()
+		for own in settings.hotstrings {
+			let isImmediate = own.trigger.hasSuffix(Hotstrings.magic)
+			hotstrings.add(
+				own.trigger, own.output, isImmediate ? [.wordStart, .immediate] : .wordStart, priority: Hotstrings.ownPriority)
+		}
+		for (family, usual) in try families().sorted(by: { $0.key < $1.key })
+		where settings.isOn(family: family, usual: usual) {
+			try hotstrings.add(lines: text("hotstrings/\(family).tsv"))
+		}
+		return hotstrings
+	}
+
+	static func words(_ settings: Settings) throws -> WordService {
+		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
+		return try WordService(
+			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
+			offered: Set(languages.filter { settings.flag("word_\($0)") }), strength: settings.choice("strength"),
+			learned: optional(learnedFile).map { String(decoding: $0, as: UTF8.self) } ?? "")
+	}
+
+	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
+
+	// ======= Pages =======
+
+	static func clips() throws -> [String] {
+		try optional(clipsFile).map { try JSONDecoder().decode([String].self, from: $0) } ?? []
+	}
+
+	static func save(clips: [String]) throws { try JSONEncoder().encode(clips).write(to: clipsFile, options: .atomic) }
+
+	static func emojiUses() throws -> [String: Double] {
+		try optional(emojiUsesFile).map { try JSONDecoder().decode([String: Double].self, from: $0) } ?? [:]
+	}
+
+	static func save(emojiUses: [String: Double]) throws {
+		try JSONEncoder().encode(emojiUses).write(to: emojiUsesFile, options: .atomic)
+	}
+}

@@ -1,0 +1,66 @@
+# .github/workflows/ios-keyboard.yml
+#
+# Trial of the iOS keyboard's build, on its own branch only: it measures what the
+# job costs before anything joins the CI. The decisions of the keyboard run on
+# Linux too (swift test); this is for what needs a Mac, the app itself. It builds
+# the project without opening Xcode, types with the keyboard on an iPhone and an
+# iPad simulator, and keeps their pictures. Nothing is signed and no secret is read.
+
+name: iOS keyboard
+
+on:
+  push:
+    branches: ['ios-keyboard']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-keyboard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Build and type on simulators
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          tool="$(node -p "require('#paths').rel('ergoptia.ios')")/tools/toolchain.json"
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/xcodegen.zip" "$(jq -r .xcodegen.url "$tool")"
+          echo "$(jq -r .xcodegen.sha256 "$tool")  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Write the resources and the project
+        run: npm run build:ios
+
+      - name: Run the tests without a screen
+        run: npm run test:ios
+
+      - name: Build the app and type with it
+        run: npm run test:ios-simulator
+
+      - name: Keep the pictures and the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-keyboard
+          path: |
+            apps/*/src/ios/out/shots/
+            apps/*/src/ios/out/results/*.log
+          if-no-files-found: warn
+          retention-days: 7

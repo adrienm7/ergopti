@@ -1,0 +1,103 @@
+// apps/ergoptia/src/ios/tests/ui/KeyboardUITests.swift
+
+import XCTest
+
+/// Types with the real keyboard in the app, and keeps a picture of each screen for the maintainer to judge.
+/// The job turns the keyboard on before it starts them (tools/run-simulator.mjs).
+@MainActor
+final class KeyboardUITests: XCTestCase {
+	private static let patience = 20.0
+	private let app = XCUIApplication()
+
+	override func setUp() async throws {
+		continueAfterFailure = false
+		app.launch()
+	}
+
+	private func picture(_ name: String) {
+		let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+		picture.name = "\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")-\(name)"
+		picture.lifetime = .keepAlways
+		add(picture)
+	}
+
+	/// The key of the layout at a place of a computer keyboard.
+	private func key(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+
+	/// Opens a field, and waits for our keyboard rather than the one of iOS.
+	private func open(_ field: String) -> XCUIElement {
+		let field = app.descendants(matching: .any).matching(identifier: field).firstMatch
+		XCTAssertTrue(field.waitForExistence(timeout: KeyboardUITests.patience))
+		field.tap()
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience), "our keyboard did not appear")
+		return field
+	}
+
+	private func press(_ keys: String...) { for id in keys { key(id).tap() } }
+
+	private func text(_ field: XCUIElement) -> String { field.value as? String ?? "" }
+
+	func testWritesAHotstringAndTakesItBack() {
+		let field = open("try")
+		picture("letters")
+		// « bjr » on Ergopti, by the places of its keys.
+		press("KeyT")
+		XCTAssertEqual(text(field), "B", "a sentence starts with a capital")
+		press("back")
+		for id in ["shift"] where key(id).isSelected { press(id) }
+		press("star")
+		picture("bar")
+		press("space", "KeyA", "space")
+		XCTAssertTrue(text(field).hasSuffix("a "), text(field))
+	}
+
+	func testShowsSuggestionsAndEveryPage() {
+		_ = open("try")
+		press("KeyT", "KeyE")
+		XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
+		picture("suggestions")
+		press("alt")
+		picture("altgr")
+		press("alt", "alt")
+		press("back", "back", "back")
+		app.buttons["bar-emoji"].tap()
+		XCTAssertTrue(app.collectionViews["emojis"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("emojis")
+		app.buttons["bar-clips"].tap()
+		picture("clipboard")
+	}
+
+	func testGivesANumberFieldItsPad() {
+		let field = open("number")
+		press("text4", "text2")
+		XCTAssertEqual(text(field), "42")
+		picture("numbers")
+	}
+
+	func testTurnsWithTheScreen() {
+		_ = open("try")
+		XCUIDevice.shared.orientation = .landscapeLeft
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
+		picture("landscape")
+		XCUIDevice.shared.orientation = .portrait
+	}
+
+	func testDrawsTheSettings() {
+		picture("home")
+		let page = app.descendants(matching: .any).matching(identifier: "page-look").firstMatch
+		for _ in 0..<4 where !page.isHittable { app.swipeUp() }
+		page.tap()
+		XCTAssertTrue(app.navigationBars["Thème et touches"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("look")
+	}
+
+	func testChangesTheLayout() {
+		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
+		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		layouts.tap()
+		app.searchFields.firstMatch.tap()
+		picture("search")
+		app.searchFields.firstMatch.typeText("")
+		XCTAssertTrue(app.buttons["layout-ergopti"].waitForExistence(timeout: KeyboardUITests.patience))
+	}
+}

@@ -12,6 +12,14 @@ public struct Key: Sendable {
 	public var y: Float
 	public var width: Float
 	public var height: Float = 1
+
+	init(kind: KeyKind, code: String?, text: String?, x: Float, y: Float, width: Float) {
+		(self.kind, self.code, self.text) = (kind, code, text)
+		(self.x, self.y, self.width) = (x, y, width)
+	}
+
+	/// A button outside the board that does what a key does.
+	public init(kind: KeyKind) { self.init(kind: kind, code: nil, text: nil, x: 0, y: 0, width: 1) }
 }
 
 /// Where every key goes, as the Android keyboard places them.
