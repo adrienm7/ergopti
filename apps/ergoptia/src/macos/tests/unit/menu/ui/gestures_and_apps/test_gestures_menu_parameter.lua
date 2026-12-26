@@ -24,13 +24,27 @@ local function confirm(options, body)
 		f.build()
 		F.find(F.slot_row(f.item.submenu, "tap_3").menu, "menu.gestures.change_action").fn()
 		f.deferred[#f.deferred].work()
+		-- The menu contains a raising prompt, so a failed assertion inside one is
+		-- kept and raised again once the deferred work returns.
+		local failure
 		f.prompt = function(ports)
 			f.ports = ports
-			if options.prompt then return options.prompt(f, ports) end
-			return true
+			if not options.prompt then return true end
+			local ok, answer = pcall(options.prompt, f, ports)
+			if not ok then
+				failure = answer
+				error(answer, 0)
+			end
+			return answer
 		end
 		local receipt = f.pickers[1].picked("open_url", "https://a.example")
-		body(f, receipt, f.deferred[#f.deferred])
+		local scheduled = f.deferred[#f.deferred]
+		local work = scheduled.work
+		scheduled.work = function()
+			work()
+			if failure and not options.raises then error(failure, 0) end
+		end
+		body(f, receipt, scheduled)
 	end)
 end
 
@@ -212,7 +226,7 @@ helpers.describe("gestures menu: the answer of a prompt", function()
 	end)
 
 	helpers.it("reports a prompt that raises and publishes nothing", function()
-		confirm({ prompt = function(_, ports)
+		confirm({ raises = true, prompt = function(_, ports)
 			ports.apply()
 			error("scripted prompt failure")
 		end }, function(f, _, scheduled)

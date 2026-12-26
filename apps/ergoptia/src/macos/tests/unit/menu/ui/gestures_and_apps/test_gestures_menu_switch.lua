@@ -24,7 +24,9 @@ local function switch(options, body)
 end
 
 local function one(f, text)
-	helpers.assert_eq(#F.logged(f, text), 1, text)
+	local found = F.logged(f, text)
+	helpers.assert_eq(#found, 1, text)
+	helpers.assert_eq(found[1].module, "menu.gestures")
 end
 
 helpers.describe("gestures menu: switching on and off", function()
@@ -66,6 +68,14 @@ helpers.describe("gestures menu: switching on and off", function()
 		switch({ setup = function(runtime) runtime.is_suspended = nil end }, function(f, click)
 			helpers.assert_eq(click(), true)
 			helpers.assert_eq(#F.calls(f, "enable_all"), 1)
+		end)
+	end)
+
+	helpers.it("records the choice when only the engine reports the suspension", function()
+		switch({ setup = function(runtime) runtime.suspended = true end }, function(f, click)
+			helpers.assert_eq(click(), true)
+			helpers.assert_eq(F.calls(f, "suspended"), { { "suspended", true } })
+			helpers.assert_eq(#F.calls(f, "enable_all"), 0)
 		end)
 	end)
 
@@ -111,6 +121,32 @@ helpers.describe("gestures menu: a switch that cannot commit", function()
 			local disables = #F.calls(f, "disable_all")
 			helpers.assert_eq(click(), true)
 			helpers.assert_eq(#F.calls(f, "disable_all"), disables + 1, "the settled debt is not replayed")
+		end)
+	end)
+
+	helpers.it("keeps a debt recorded while an earlier one was being settled", function()
+		switch({ setup = function(runtime)
+			runtime.script.enable_all = "false"
+			runtime.script.disable_all = { "false" }
+		end }, function(f, click)
+			helpers.assert_eq(click(), false)
+			local disable, nested = f.runtime.disable_all, false
+			-- The retry itself is re-entered: the inner click settles the first debt
+			-- and leaves a second one, which the outer retry must not erase.
+			f.runtime.disable_all = function()
+				local answer = disable()
+				if nested then return answer end
+				nested = true
+				f.runtime.script.disable_all = { "true", "false" }
+				click()
+				return true
+			end
+			click()
+			f.runtime.disable_all = disable
+			f.runtime.script.enable_all = "true"
+			local disables = #F.calls(f, "disable_all")
+			click()
+			helpers.assert_eq(#F.calls(f, "disable_all"), disables + 1, "the second debt is still retried")
 		end)
 	end)
 

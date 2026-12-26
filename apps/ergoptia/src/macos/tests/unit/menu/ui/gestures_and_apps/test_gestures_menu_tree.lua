@@ -198,6 +198,18 @@ helpers.describe("gestures menu: slot rows", function()
 		end)
 	end)
 
+	helpers.it("never writes a stored command into its label", function()
+		F.run(translated(function(runtime)
+			runtime.get_action_label = function() return "Run [command]" end
+			runtime.actions.tap_3 = "run_command"
+			runtime.specs.run_command = "command"
+			runtime.parameters.tap_3__run_command = "curl https://secret.example"
+		end), function(f)
+			f.build()
+			helpers.assert_eq(slot(f, "tap_3").title, "gesture.slots.tap_3 = Run [command]")
+		end)
+	end)
+
 	helpers.it("writes the parameter of a runtime that names no parameter kinds", function()
 		F.run(translated(function(runtime)
 			runtime.get_action_label = function() return "Open [url]" end

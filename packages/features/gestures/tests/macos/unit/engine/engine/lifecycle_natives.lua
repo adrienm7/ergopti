@@ -181,6 +181,10 @@ function M.install_wake(ctx)
 		package.loaded["hs.caffeinate.watcher"] = "junk"
 		return
 	end
+	if ctx.ctl.wake_module == "number" then
+		package.loaded["hs.caffeinate.watcher"] = 7
+		return
+	end
 	if ctx.ctl.wake_module == "no_new" then
 		package.loaded["hs.caffeinate.watcher"] = {}
 		return

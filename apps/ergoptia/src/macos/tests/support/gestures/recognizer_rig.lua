@@ -155,7 +155,7 @@ local function install(rig)
 		end,
 	}
 	package.loaded["diagnostics.adapters.event_provenance"] = {
-		is_owned = function(event) return event.owned == true end,
+		is_owned = function(event) return type(event) == "table" and event.owned == true end,
 	}
 	package.loaded["shortcuts.engine.ai_actions"] = {
 		blocked = function(action) return action:sub(1, 4) == "llm_" end,

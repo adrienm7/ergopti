@@ -118,6 +118,7 @@ helpers.describe("gesture slot inventory", function()
 		["a number id"] = { "a", 7 },
 		["an empty id"] = { "a", "" },
 		["a parameter separator"] = { "a", "b__c" },
+		["a leading parameter separator"] = { "a", "__c" },
 		["a duplicate"] = { "a", "a" },
 		["no entry"] = {},
 	}
@@ -129,6 +130,13 @@ helpers.describe("gesture slot inventory", function()
 			end)
 		end)
 	end
+
+	helpers.it("accepts a list of one id", function()
+		H.run({}, function(gestures)
+			gestures.AXIS_SLOTS = { "swipe_3_horiz" }
+			helpers.assert_eq(gestures.gesture_slot_catalogue().slots.swipe_3_horiz, true)
+		end)
+	end)
 
 	helpers.it("refuses an id shared by both lists", function()
 		H.run({}, function(gestures)
@@ -178,6 +186,7 @@ helpers.describe("gesture defaults come from the manifest", function()
 			helpers.assert_eq(state.sensitivities.swipe_2_up, 5)
 			helpers.assert_eq(state.modes.tap_2, nil)
 			helpers.assert_eq(state.sensitivities.tap_2, nil)
+			helpers.assert_eq(gestures.DEFAULT_MODES, {})
 			helpers.assert_eq(gestures.get_mode("swipe_2_up"), "mode:gestures.modes.swipe_2_up")
 			helpers.assert_eq(gestures.get_mode("tap_2"), "x1")
 		end)

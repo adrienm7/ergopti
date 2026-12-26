@@ -306,6 +306,8 @@ function M.run(overrides, scenario)
 				return assert(seconds[key], "unknown timing " .. tostring(key))
 			end,
 		}
+		-- What a reload finds published by the previous instance.
+		for name, value in pairs(ctl.globals or {}) do _G[name] = value end
 		ctx.gestures = require("gestures.engine")
 		scenario(ctx.gestures, ctx)
 	end, debug.traceback)

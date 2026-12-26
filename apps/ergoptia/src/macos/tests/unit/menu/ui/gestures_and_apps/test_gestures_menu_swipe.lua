@@ -130,6 +130,18 @@ helpers.describe("gestures menu: swipe step", function()
 end)
 
 helpers.describe("gestures menu: a row that cannot commit", function()
+	helpers.it("names the setting it refused, for the single mode and for a step", function()
+		swipe({ setup = function(runtime) runtime.modes.swipe_3_left = "incremental" end }, function(f, row)
+			f.save_mode = "false"
+			helpers.assert_eq(F.find(row.menu, "menu.gestures.mode_single").fn(), false)
+			helpers.assert_eq(step_rows(row)[2].fn(), false)
+			local mode = F.logged(f, "Gesture mode preference publication did not commit for 'swipe_3_left'")
+			helpers.assert_eq(#mode, 1)
+			helpers.assert_eq(mode[1].module, "menu.gestures")
+			helpers.assert_eq(#F.logged(f, "Gesture sensitivity preference publication did not commit for 'swipe_3_left'"), 1)
+		end)
+	end)
+
 	local function refused(setup, body)
 		swipe({ setup = setup }, function(f, row)
 			helpers.assert_eq(F.find(row.menu, "menu.gestures.mode_incremental").fn(), false)
