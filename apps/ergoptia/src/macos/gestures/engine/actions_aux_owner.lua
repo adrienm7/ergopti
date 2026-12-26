@@ -515,6 +515,7 @@ local function start_shell(method, payload, label, callback, parent, strict, adm
 		and not arm_shell_timer(entry, "deadline_handle", entry.deadline,
 			function() publish_shell_timeout(entry) end) then
 		entry.discard = true
+		observe_shell(entry)
 		terminate_shell(entry)
 		return false
 	end
