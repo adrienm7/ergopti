@@ -43,6 +43,21 @@ helpers.describe("gestures menu: system gesture status", function()
 		end)
 	end)
 
+	helpers.it("counts a single conflict", function()
+		status({ { label = "only" } }, nil, function(_, row)
+			helpers.assert_eq(row.menu[1].title, "only")
+		end)
+	end)
+
+	helpers.it("renders with the caller's section captions", function()
+		F.run({ context = function(ctx)
+			ctx.section_label = function(key) return "Counted " .. key end
+		end }, function(f)
+			f.build()
+			helpers.assert_true(F.find(f.item.submenu, "Counted menu.gestures.header_system") ~= nil)
+		end)
+	end)
+
 	helpers.it("says all is clear without a conflict", function()
 		status({}, nil, function(f, row)
 			helpers.assert_eq(titles(row.menu), { "gestures.system.pinch_unknown", "ui_apps.btn_refresh" })
