@@ -1,4 +1,615 @@
 file	line	state	operator	original	replacement
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	48	survived	string	"hands"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	50	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	52	survived	condition	IsObject(Value)	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	53	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	70	survived	assignment	Root := Root is Map ? Root : Map()	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	71	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	71	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	71	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	74	survived	string	"home_row.hands"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	75	survived	string	"home_row."	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	82	survived	string	"home_row"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	82	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	85	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	85	survived	string	"home_row"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	85	survived	string	"home_row."	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	95	survived	condition	!(Source is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	96	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	106	survived	string	"home-row"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	107	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	126	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	129	not judged	assignment	Ready := false	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	129	not judged	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	140	survived	condition	!(Ports is Map) || !Ports.Has(Name) || !HasMethod(Ports[Name], "Call")	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	140	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	140	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	141	survived	string	"The home row window needs its "	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	141	survived	string	" port."	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	142	survived	comparison	+=	-=
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	142	survived	number	1	2
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	143	survived	string	"home-row-"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	147	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	156	survived	assignment	Board["defaults"] := Board["defaults"].Clone()	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	156	survived	string	"defaults"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	159	survived	assignment	Board["defaults"][Name] := LayMgrJsonBool_Of(Board["defaults"][Name])	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	162	survived	string	"board"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	163	survived	string	"layout"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	163	survived	string	"levels"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	165	survived	string	"fingering"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	165	survived	string	"reason"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	173	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	182	survived	assignment	this.Busy := true	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	182	survived	boolean	true	false
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	190	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	190	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	191	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	199	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	200	survived	condition	(Modifier != "")	(true)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	200	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	202	survived	string	"session"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	208	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	218	survived	string	"close"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	218	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	219	survived	condition	this.Closed || this.Busy	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	219	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	220	survived	return	Ignored	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	222	survived	condition	!(Message == "ready")	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	223	survived	return	Ignored	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	225	survived	string	"close"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	225	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	227	survived	condition	!(Message is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	228	survived	return	Ignored	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	229	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	229	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	231	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	231	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	233	survived	string	"reply"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	233	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	235	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	237	survived	string	"close"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	237	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	242	survived	condition	this.Closed	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	275	survived	number	1	2
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	286	uncovered	assignment	Result := StudioStore_ProfileLoad(StudioStore_SharedSettings(), _ConfigDir)	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	287	uncovered	return	Result["ok"] ? Result["profile"] : ""	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	287	uncovered	string	"ok"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	287	uncovered	string	"profile"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	287	uncovered	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	295	uncovered	number	0	1
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	296	uncovered	condition	!HasMethod(OpenFn, "Call")	(true)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	296	uncovered	condition	!HasMethod(OpenFn, "Call")	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	296	uncovered	negation	!	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	296	uncovered	string	"Call"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	298	uncovered	assignment	Window := { Host: 0 }	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	298	uncovered	number	0	1
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	299	uncovered	assignment	Session := HomeRowWindowSession(Map( "read", () => ParseTomlFile(_TH_TapHoldConfigPath()), "write", _HomeRowWindowWrite, "board", () => ParseTomlFile(_HomeRowWindowBoardPath()), "layout", () => Map("layout", LayoutManager_ActiveId(), "levels", _KeyboardMap_Levels()), "fingering", _HomeRowWindowFingering, "reason", () => IsCategoryGated("TapHolds") ? "" : "home_row.off_reason", "needs_restart", HomeRowKeysNeedReload, "restart", () => ReloadPreservingSuspend(), "watch", _HomeRowWindowWatch, "push", (Message) => _HomeRowWindowPush(Window.Host, Message)))	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	300	uncovered	string	"read"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	301	uncovered	string	"write"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	302	uncovered	string	"board"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	303	uncovered	string	"layout"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	303	uncovered	string	"layout"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	303	uncovered	string	"levels"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	304	uncovered	string	"fingering"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	305	uncovered	string	"reason"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	305	uncovered	string	"TapHolds"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	305	uncovered	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	305	uncovered	string	"home_row.off_reason"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	306	uncovered	string	"needs_restart"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	307	uncovered	string	"restart"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	308	uncovered	string	"watch"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	309	uncovered	string	"push"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	310	uncovered	statement	LoggerInfo("HomeRow", "Opening the home row window.")	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	312	uncovered	assignment	Host := OpenFn.Call(Map("Title", t("home_row.title"), "RunsWhilePaused", true, "OnReady", (ReadyHost) => (Window.Host := ReadyHost, HomeRowWindow_Deliver(ReadyHost, Session, "ready")), "OnMessage", (MessageHost, Message) => (Window.Host := MessageHost, HomeRowWindow_Deliver(MessageHost, Session, Message)), "OnClosed", (*) => Session.Close()))	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	312	uncovered	string	"Title"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	312	uncovered	string	"home_row.title"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	312	uncovered	string	"RunsWhilePaused"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	312	uncovered	boolean	true	false
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	313	uncovered	string	"OnReady"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	313	uncovered	string	"ready"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	314	uncovered	string	"OnMessage"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	315	uncovered	string	"OnClosed"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	316	uncovered	return	IsObject(Host)	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	321	uncovered	statement	Host.Eval("if(window.receiveHomeRow)window.receiveHomeRow(" . _LayMgrWeb_Json(Message) . ")")	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	321	uncovered	string	"if(window.receiveHomeRow)window.receiveHomeRow("	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	321	uncovered	string	")"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	331	uncovered	assignment	Result := Session.Handle(Message)	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	332	uncovered	condition	Result["close"]	(true)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	332	uncovered	condition	Result["close"]	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	332	uncovered	string	"close"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	333	uncovered	statement	Host.Close()	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	334	uncovered	statement	LoggerInfo("HomeRow", "Home row window closed.")	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	335	uncovered	condition	(Result["reply"] is Map)	(true)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	335	uncovered	condition	(Result["reply"] is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	335	uncovered	string	"reply"	""
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	336	uncovered	statement	_HomeRowWindowPush(Host, Result["reply"])	
+{ergoptia.windows}/tap_hold/ui/home_row_window.ahk	336	uncovered	string	"reply"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	57	survived	string	"tapholds_enabled"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	57	survived	string	"TapHolds"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	59	survived	string	"tap_hold_global_delay"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	60	survived	string	"tap_hold_one_shot_delay"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	61	survived	string	"tap_hold_lone_tap"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	62	survived	string	"tap_hold_keys_left"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	62	survived	string	"left"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	63	survived	string	"tap_hold_keys_right"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	63	survived	string	"right"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	64	survived	string	"TapHolds"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	64	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	64	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	72	survived	arithmetic	*	/
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	72	survived	number	1000	1001
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	73	survived	string	"menu.tapholds.tap_hold_title"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	73	survived	string	"%s"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	73	survived	string	" ms"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	74	survived	return	[Map("label", Label, "action", _TH_MakeGlobalDelayFn())]	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	74	survived	string	"label"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	74	survived	string	"action"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	94	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	94	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	94	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	96	survived	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	97	survived	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	97	survived	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	98	survived	return	_TH_PromptOneShotDelay(PromptFn, Path, ReloadFn)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	102	survived	string	"menu.tapholds.sticky_dialog_prompt"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	103	survived	string	"menu.tapholds.sticky_dialog_title"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	105	survived	string	"w340 h160"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	106	survived	string	"w340 h160"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	107	survived	condition	!(Answer is Object) || Answer.Result != "OK" || !(Answer.Value is String)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	107	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	107	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	108	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	113	survived	condition	!Typed["ok"]	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	114	survived	statement	ValueCheckShowRefusal(ConfigKey.TAP_HOLDS_STICKY_TIMEOUT_MS, Typed, Answer.Value)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	119	survived	statement	LoggerError("TapHoldMenu", "The one-shot Shift timeout prompt was refused: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	120	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	131	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	131	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	135	survived	statement	LoggerError("TapHoldMenu", "The one-shot Shift timeout is refused: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	140	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	140	survived	string	"the one-shot Shift timeout"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	141	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	144	survived	statement	LoggerInfo("TapHoldMenu", "One-shot Shift timeout set to {1} ms (pid={2}).", Ms, DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	145	survived	string	"one_shot_timeout"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	154	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	154	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	155	survived	condition	!(Choices is Array) || Choices.Length < 2	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	155	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	155	survived	comparison	<	<=
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	155	survived	number	2	3
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	156	survived	string	"tap_holds.lone_modifier_tap_max_ms declares no preset_values in the manifest."	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	158	survived	statement	TapHoldValidLoneTapMaxMs(Ms)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	196	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	196	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	199	survived	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	200	survived	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	200	survived	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	201	survived	return	_TH_CommitLoneTapMaxMs(Ms, Path, ReloadFn)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	206	survived	statement	LoggerError("TapHoldMenu", "The lone modifier tap window is refused: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	210	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	210	survived	string	"the lone modifier tap window"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	214	survived	statement	LoggerInfo("TapHoldMenu", "Lone modifier tap window set to {1} ms (pid={2}).", Ms, DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	215	survived	string	"lone_tap_window"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	236	survived	string	"tap_hold.tap.none"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	237	survived	string	"tap_hold.hold.none"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	238	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	238	survived	logic	and	or
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	238	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	239	survived	string	"—"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	240	survived	string	"  /  "	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	246	survived	arithmetic	*	/
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	246	survived	number	1000	1001
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	246	survived	string	" ms"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	249	survived	number	1000	1001
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	250	survived	string	"menu.tapholds.key_tap_delay_inherited"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	250	survived	string	"%s"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	262	survived	string	"tap_hold_key_delay_is_global"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	262	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	274	survived	condition	!(Tail is Array)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	275	survived	string	"The Copilot key's tail rows are not declared."	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	281	survived	string	"checked"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	290	uncovered	return	_TH_HoldOptions[1]	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	290	uncovered	number	1	2
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	298	uncovered	assignment	InheritedCritical := A_IsCritical	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	299	uncovered	condition	InheritedCritical	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	299	uncovered	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	300	uncovered	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	300	uncovered	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	301	uncovered	return	_TH_ResetTapHoldConfig()	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	304	uncovered	return	_TH_ResetTapHoldConfig()	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	310	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	310	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	310	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	319	survived	condition	!((Adapter is Integer) && Adapter == 0) && !HasMethod(Adapter, "Call")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	319	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	319	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	319	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	319	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	321	survived	statement	LoggerError("TapHoldMenu", "Refusing reset with an invalid transaction adapter.")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	322	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	325	survived	condition	!(TapHold is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	326	survived	statement	LoggerError("TapHoldMenu", "Cannot reset tap-holds before live state is initialized.")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	327	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	330	survived	condition	!(BoundPath is String) || BoundPath == ""	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	330	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	330	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	331	survived	statement	LoggerError("TapHoldMenu", "Cannot reset tap-holds before the target path is initialized.")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	332	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	334	survived	string	"tap-hold-reset"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	335	survived	condition	!(OwnerToken is Object)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	336	survived	statement	LoggerError("TapHoldMenu", "Cannot reset tap-holds: another configuration transaction is in progress.")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	340	survived	statement	LoggerInfo("TapHoldMenu", "Resetting all tap-hold overrides from defaults (script='{1}', pid={2}).", A_ScriptName, DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	344	survived	assignment	Authorized := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	344	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	345	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	346	survived	assignment	Deleted := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	346	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	347	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	348	survived	assignment	Released := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	348	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	350	survived	string	"On"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	355	survived	assignment	Authorized := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	355	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	356	survived	assignment	AuthorizeError := Err.Message	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	358	survived	assignment	Authorized := (Authorized is Integer) && Authorized == 1	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	364	survived	assignment	Deleted := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	365	survived	assignment	DeleteError := Err.Message	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	372	survived	condition	!(Released is Integer) || Released != 1	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	372	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	373	survived	statement	LoggerError("TapHoldMenu", "The tap-hold reset owner could not be released; Reload was not requested.")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	375	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	377	survived	condition	!Authorized	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	378	survived	condition	(AuthorizeError != "")	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	378	survived	condition	(AuthorizeError != "")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	378	survived	comparison	!=	=
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	378	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	390	survived	condition	(DeleteError != "")	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	390	survived	condition	(DeleteError != "")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	390	survived	comparison	!=	=
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	390	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	401	survived	assignment	Reloaded := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	401	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	402	survived	assignment	ReloadError := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	402	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	404	survived	string	"reset_defaults"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	404	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	407	survived	assignment	Reloaded := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	407	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	408	survived	assignment	ReloadError := Err.Message	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	410	survived	condition	!(Reloaded is Integer) || Reloaded != 1	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	410	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	411	survived	condition	(ReloadError != "")	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	411	survived	condition	(ReloadError != "")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	411	survived	comparison	!=	=
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	411	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	419	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	421	survived	number	1	2
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	427	uncovered	assignment	InheritedCritical := A_IsCritical	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	428	uncovered	condition	InheritedCritical	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	428	uncovered	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	429	uncovered	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	429	uncovered	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	430	uncovered	return	_TH_DisableAll()	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	433	uncovered	statement	LoggerInfo("TapHoldMenu", "Disabling all tap-hold mappings (script='{1}', pid={2}).", A_ScriptName, DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	434	uncovered	condition	!IsSet(_TH_WriteTapHoldDisabled)	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	434	uncovered	condition	!IsSet(_TH_WriteTapHoldDisabled)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	434	uncovered	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	435	uncovered	statement	LoggerError("TapHoldMenu", "Disable-all unavailable: tap-hold writer is not loaded.")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	436	uncovered	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	438	uncovered	condition	!_TH_WriteTapHoldDisabled()	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	438	uncovered	condition	!_TH_WriteTapHoldDisabled()	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	438	uncovered	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	439	uncovered	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	440	uncovered	return	_TH_FollowTapHoldMenu("disable_all", "")	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	440	uncovered	string	"disable_all"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	440	uncovered	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	449	not judged	assignment	KeyId := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	449	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	452	survived	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	453	survived	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	453	survived	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	454	survived	return	this.Call(Args*)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	457	survived	statement	LoggerInfo("TapHoldMenu", "Menu disable action requested for key '{1}' (pid={2}).", this.KeyId, DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	458	survived	condition	!WriteTapHoldNative(this.KeyId)	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	460	survived	return	_TH_FollowTapHoldMenu("key_disable", this.KeyId)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	460	survived	string	"key_disable"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	465	not judged	assignment	KeyId     := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	465	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	466	not judged	assignment	KeyLabel  := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	466	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	471	uncovered	assignment	Current := IsSet(TapHold) ? TapHoldConfiguredTapAction(TapHold, this.KeyId) : ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	471	uncovered	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	472	uncovered	statement	LoggerDebug("TapHoldMenu", "Opening tap picker for '{1}' (current='{2}').", this.KeyId, (Current == "" ? "<native>" : Current))	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	472	uncovered	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	473	uncovered	assignment	Title := t("tap_hold.picker.title_prefix") . this.KeyLabel	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	473	uncovered	string	"tap_hold.picker.title_prefix"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	474	uncovered	assignment	_KeyId := this.KeyId	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	475	uncovered	statement	ShowActionPicker(Title, Current, (Id) => _TH_ApplyTap(_KeyId, Id), true, GestureBindingId("tap_hold", _KeyId))	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	475	uncovered	boolean	true	false
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	476	uncovered	string	"tap_hold"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	481	not judged	assignment	KeyId := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	481	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	482	not judged	assignment	KeyLabel := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	482	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	483	not judged	assignment	Field := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	483	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	484	not judged	assignment	IsHold := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	484	not judged	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	487	uncovered	assignment	Entry := (IsSet(TapHold) && TapHold["keys"].Has(this.KeyId)) ? TapHold["keys"][this.KeyId] : Map()	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	487	uncovered	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	487	uncovered	string	"keys"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	487	uncovered	string	"keys"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	488	uncovered	assignment	Current := (Entry.Has(this.Field) && Entry[this.Field] is String) ? Entry[this.Field] : ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	488	uncovered	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	488	uncovered	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	489	uncovered	assignment	Title := t("tap_hold.picker.title_prefix") . this.KeyLabel	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	489	uncovered	string	"tap_hold.picker.title_prefix"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	490	uncovered	assignment	_KeyId := this.KeyId, _Field := this.Field	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	493	uncovered	statement	ShowActionPicker(Title, Current, (Id) => _TH_ApplyDanceSlot(_KeyId, _Field, Id), true, GestureBindingId("tap_hold", _KeyId))	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	493	uncovered	boolean	true	false
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	494	uncovered	string	"tap_hold"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	500	uncovered	condition	!WriteTapDanceSlot(KeyId, Field, ActionId == "none" ? "" : ActionId)	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	500	uncovered	condition	!WriteTapDanceSlot(KeyId, Field, ActionId == "none" ? "" : ActionId)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	500	uncovered	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	500	uncovered	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	500	uncovered	string	"none"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	500	uncovered	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	501	uncovered	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	502	uncovered	return	_TH_FollowTapHoldMenu("tap_set", KeyId)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	502	uncovered	string	"tap_set"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	506	not judged	assignment	KeyId := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	506	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	507	not judged	assignment	PromptFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	507	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	508	not judged	assignment	SetterFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	508	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	509	not judged	assignment	ReloadFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	509	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	516	not judged	assignment	PromptFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	516	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	517	not judged	assignment	SetterFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	517	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	518	not judged	assignment	ReloadFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	518	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	520	uncovered	return	_TH_PromptGlobalDelay(this.PromptFn, this.SetterFn, this.ReloadFn)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	525	not judged	assignment	KeyId := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	525	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	526	not judged	assignment	SetterFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	526	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	527	not judged	assignment	ReloadFn := 0	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	527	not judged	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	529	uncovered	return	_TH_ResetKeyDelay(this.KeyId, this.SetterFn, this.ReloadFn)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	534	not judged	assignment	KeyId    := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	534	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	535	not judged	assignment	KeyLabel := ""	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	535	not judged	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	537	uncovered	return	_TH_OpenHoldPicker(this.KeyId, this.KeyLabel)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	550	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	550	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	550	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	552	survived	statement	LoggerDebug("TapHoldMenu", "Opening hold picker for '{1}' (current='{2}').", KeyId, Current)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	557	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	570	survived	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	571	survived	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	571	survived	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	572	survived	return	_TH_CommitHoldPick(KeyId, SetHoldFn, PickId)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	577	survived	statement	LoggerError("TapHoldMenu", "The hold of '{1}' does not offer the picked action '{2}'.", KeyId, (PickId is String) ? PickId : Type(PickId))	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	581	survived	statement	LoggerInfo("TapHoldMenu", "Hold picker selection for '{1}': kind='{2}', id='{3}' (pid={4}).", KeyId, HoldOpt["kind"], HoldOpt["id"], DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	591	survived	string	"hold_set"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	597	survived	assignment	obj.KeyId := KeyId	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	604	survived	assignment	obj.KeyId    := KeyId	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	605	survived	assignment	obj.KeyLabel := KeyLabel	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	606	survived	return	ObjBindMethod(obj, "Call")	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	606	survived	string	"Call"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	616	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	616	survived	arithmetic	+	-
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	616	survived	number	1	2
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	618	survived	boolean	true	false
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	628	survived	condition	!(Row is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	629	survived	string	"The tap-dance slot rows are not declared."	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	636	survived	assignment	obj.KeyId := KeyId, obj.KeyLabel := KeyLabel, obj.Field := Field, obj.IsHold := IsHold	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	637	survived	return	ObjBindMethod(obj, "Call")	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	637	survived	string	"Call"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	643	survived	condition	!IsSet(TapHold) || !(TapHold is Map) || !TapHold["keys"].Has(KeyId)	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	643	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	643	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	643	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	644	survived	return	"—"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	644	survived	string	"—"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	646	survived	condition	!Entry.Has(Field) || !(Entry[Field] is String) || Trim(Entry[Field]) == ""	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	646	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	646	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	646	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	646	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	647	survived	return	"—"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	647	survived	string	"—"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	648	survived	assignment	Value := Trim(Entry[Field])	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	649	survived	return	GESTURE_ACTIONS.Has(Value) ? GestureActionDisplayLabel(Value, GestureBindingId("tap_hold", KeyId)) : Value	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	649	survived	string	"tap_hold"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	655	survived	assignment	obj.KeyId    := KeyId	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	656	survived	assignment	obj.KeyLabel := KeyLabel	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	657	survived	return	ObjBindMethod(obj, "Call")	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	657	survived	string	"Call"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	665	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	665	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	665	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	675	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	675	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	675	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	677	survived	assignment	obj.PromptFn := PromptFn	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	678	survived	assignment	obj.SetterFn := SetterFn	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	679	survived	assignment	obj.ReloadFn := ReloadFn	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	680	survived	return	ObjBindMethod(obj, "Call")	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	680	survived	string	"Call"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	684	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	684	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	686	survived	assignment	obj.KeyId := KeyId	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	687	survived	assignment	obj.SetterFn := SetterFn	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	688	survived	assignment	obj.ReloadFn := ReloadFn	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	689	survived	return	ObjBindMethod(obj, "Call")	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	689	survived	string	"Call"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	697	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	697	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	697	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	700	survived	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	701	survived	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	701	survived	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	702	survived	return	_TH_PromptGlobalDelay(PromptFn, SetterFn, ReloadFn)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	706	survived	condition	!((Adapter is Integer) && Adapter == 0) && !HasMethod(Adapter, "Call")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	706	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	706	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	706	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	706	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	707	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	709	survived	condition	!(TapHold is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	710	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	711	survived	arithmetic	*	/
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	711	survived	number	1000	1001
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	712	survived	arithmetic	*	/
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	712	survived	number	1000	1001
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	713	survived	string	"menu.tapholds.tap_hold_dialog_prompt"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	713	survived	string	"%d"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	714	survived	string	"menu.tapholds.tap_hold_dialog_title"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	716	survived	string	"w340 h160"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	717	survived	string	"w340 h160"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	718	survived	condition	!(Answer is Object) || Answer.Result != "OK" || !(Answer.Value is String)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	718	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	718	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	719	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	724	survived	condition	!Typed["ok"]	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	725	survived	statement	ValueCheckShowRefusal("tap_hold.time_activation_seconds", Typed, Answer.Value)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	725	survived	string	"tap_hold.time_activation_seconds"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	730	survived	statement	LoggerError("TapHoldMenu", "The global delay prompt was refused: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	731	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	736	survived	statement	LoggerError("TapHoldMenu", "The global delay could not be saved: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	737	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	739	survived	condition	!(Published is Integer) || Published != 1	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	739	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	740	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	741	survived	string	"global_delay_set"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	741	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	742	survived	string	"global_delay_set"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	742	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	744	survived	statement	LoggerError("TapHoldMenu", "Reload after the global delay failed: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	745	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	747	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	755	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	755	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	757	survived	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	758	survived	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	758	survived	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	759	survived	return	_TH_ResetKeyDelay(KeyId, SetterFn, ReloadFn)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	763	survived	condition	!((Adapter is Integer) && Adapter == 0) && !HasMethod(Adapter, "Call")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	763	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	763	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	763	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	763	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	764	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	766	survived	condition	!(KeyId is String) || !_TH_DurationKeyKnown(KeyId)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	766	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	767	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	771	survived	statement	LoggerError("TapHoldMenu", "The per-key delay could not be reset: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	772	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	777	survived	string	"delay_reset"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	779	survived	statement	LoggerError("TapHoldMenu", "Reload after the per-key delay reset failed: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	780	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	782	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	790	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	790	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	790	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	799	survived	condition	!((Adapter is Integer) && Adapter == 0) && !HasMethod(Adapter, "Call")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	799	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	800	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	802	survived	condition	!(KeyId is String) || !(TapHold is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	802	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	804	survived	condition	!_TH_DurationKeyKnown(KeyId)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	805	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	808	survived	condition	!(StartPath is String) || StartPath == ""	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	808	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	808	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	809	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	812	survived	condition	!(SourceWitness is Map) || !(PhysicalSource is Map)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	812	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	813	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	816	survived	condition	!_TH_DurationSourceMatches(SourceWitness, StartPath)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	817	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	818	survived	number	1000	1001
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	821	survived	number	1000	1001
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	822	survived	string	"menu.tapholds.key_tap_delay_dialog_title"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	824	survived	string	"w340 h160"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	825	survived	string	"w340 h160"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	841	survived	statement	LoggerError("TapHoldMenu", "The per-key delay prompt was refused: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	845	survived	statement	LoggerWarn("TapHoldMenu", "The per-key delay source changed while its prompt was open.")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	849	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	849	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	849	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	849	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	851	survived	statement	LoggerError("TapHoldMenu", "The per-key delay could not be saved: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	854	survived	condition	!(Published is Integer) || Published != 1	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	854	survived	comparison	||	&&
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	860	survived	string	"delay_set"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	861	survived	string	"delay_set"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	863	survived	statement	LoggerError("TapHoldMenu", "Reload after the per-key delay failed: {1}.", Err.Message)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	874	uncovered	assignment	InheritedCritical := A_IsCritical	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	875	uncovered	condition	InheritedCritical	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	875	uncovered	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	876	uncovered	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	876	uncovered	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	877	uncovered	return	_TH_ApplyTap(KeyId, ActionId)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	880	uncovered	assignment	Current := IsSet(TapHold) ? TapHoldConfiguredTapAction(TapHold, KeyId) : "<not_ready>"	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	880	uncovered	string	"<not_ready>"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	881	uncovered	statement	LoggerInfo("TapHoldMenu", "ApplyTap key='{1}' current='{2}' -> '{3}' (pid={4}).", KeyId, (Current == "" ? "<native>" : Current), (ActionId == "" ? "<native>" : ActionId), DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	882	uncovered	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	882	uncovered	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	883	uncovered	condition	!GestureEnsureActionParameter(GestureBindingId("tap_hold", KeyId), ActionId)	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	883	uncovered	condition	!GestureEnsureActionParameter(GestureBindingId("tap_hold", KeyId), ActionId)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	883	uncovered	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	883	uncovered	string	"tap_hold"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	884	uncovered	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	885	uncovered	condition	!WriteTapHoldTap(KeyId, ActionId)	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	885	uncovered	condition	!WriteTapHoldTap(KeyId, ActionId)	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	885	uncovered	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	886	uncovered	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	887	uncovered	return	_TH_FollowTapHoldMenu("tap_set", KeyId)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	887	uncovered	string	"tap_set"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	896	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	912	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	914	survived	string	"\tap_hold\data\defaults.toml"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	916	survived	string	"On"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	918	survived	condition	MasterGateState()["initialized"]	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	918	survived	condition	MasterGateState()["initialized"]	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	919	survived	condition	!IsCategoryGated("TapHolds")	(true)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	919	survived	condition	!IsCategoryGated("TapHolds")	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	919	survived	negation	!	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	919	survived	string	"TapHolds"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	920	survived	assignment	Runtime["keys"] := Map()	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	920	survived	string	"keys"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	921	survived	assignment	MasterGateState()["tap_hold"] := Candidate	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	921	survived	string	"tap_hold"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	925	survived	statement	HomeRowLoad(Path)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	926	survived	string	"reset_defaults"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	926	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	939	survived	string	""	"mutated"
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	939	survived	number	0	1
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	941	survived	condition	InheritedCritical	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	942	survived	statement	Critical("Off")	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	942	survived	string	"Off"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	943	survived	return	_TH_FollowTapHoldMenu(Reason, KeyId, RebuildFn)	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	946	survived	condition	!KeyboardShortcutsFollowBroker()	(false)
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	947	survived	statement	LoggerError("TapHoldMenu", "Tap-hold change '{1}' on key '{2}': the Win broker could not follow it, reloading.", Reason, KeyId)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	949	survived	assignment	Reloaded := false	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	949	survived	boolean	false	true
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	950	survived	assignment	Reloaded := ReloadPreservingSuspend()	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	951	survived	return	(Reloaded is Integer) && Reloaded == 1 ? 1 : false	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	951	survived	comparison	&&	||
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	951	survived	comparison	==	!==
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	951	survived	number	1	2
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	951	survived	number	1	2
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	953	survived	statement	_TH_FollowNavLayer()	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	954	survived	statement	LoggerInfo("TapHoldMenu", "Tap-hold change '{1}' on key '{2}' applied live, without a reload (pid={3}).", Reason, KeyId, DriverPid)	
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	956	survived	string	"TapHoldMenu"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	966	not judged	string	"layers_config_dir"	""
+{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk	968	not judged	string	"TapHolds"	""
 {tap_hold.package}/src/windows/engine/home_row.ahk	40	not judged	number	2	3
 {tap_hold.package}/src/windows/engine/home_row.ahk	44	survived	condition	!(Settings.Get(Name, "") is Map)	(false)
 {tap_hold.package}/src/windows/engine/home_row.ahk	44	survived	string	""	"mutated"
@@ -409,6 +1020,413 @@ file	line	state	operator	original	replacement
 {tap_hold.package}/src/windows/engine/home_row_input.ahk	449	uncovered	condition	Unused	(false)
 {tap_hold.package}/src/windows/engine/home_row_input.ahk	450	uncovered	statement	_TH_MaskMenuModifierRelease(Key)	
 {tap_hold.package}/src/windows/engine/home_row_input.ahk	451	uncovered	return	TapHoldSyntheticKeyUp(Key, Owner)	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	31	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	42	survived	string	"layer_one_shots"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	42	survived	comparison	||	&&
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	42	survived	string	"opposite_hand"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	44	survived	comparison	&&	||
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	44	survived	comparison	&&	||
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	44	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	44	survived	number	0	1
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	47	survived	string	"home_row."	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	47	survived	string	"it must be true or false"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	49	survived	comparison	>=	>
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	49	survived	comparison	<=	<
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	52	survived	string	"home_row."	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	53	survived	string	"it must be a whole number of ms from {1} to {2}"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	54	survived	condition	(Name == "one_shot_hand")	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	54	survived	condition	(Name == "one_shot_hand")	(false)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	54	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	54	survived	string	"one_shot_hand"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	55	survived	condition	(Value == "left" || Value == "right" || Value == "both")	(false)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	55	survived	string	"left"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	55	survived	comparison	||	&&
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	55	survived	string	"right"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	55	survived	comparison	||	&&
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	55	survived	string	"both"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	58	survived	string	"home_row.one_shot_hand"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	58	survived	string	"it must be left, right or both"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	59	survived	condition	(Name != "preset" && Name != "keys" && Name != "hands")	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	59	survived	string	"preset"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	59	survived	comparison	&&	||
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	59	survived	string	"keys"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	59	survived	comparison	&&	||
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	59	survived	string	"hands"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	60	survived	string	"home_row."	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	60	survived	string	"no home row setting has this name"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	73	survived	condition	!Hands.Has(Code) || !(Hand == "left" || Hand == "right")	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	73	survived	negation	!	
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	73	survived	string	"left"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	73	survived	comparison	||	&&
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	73	survived	string	"right"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	74	survived	string	"home_row.hands."	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	74	survived	string	"a key of the typing block is under left or right"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	105	survived	string	"home_row.preset"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	105	survived	string	"no order has this name"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	108	survived	condition	(Preset == "")	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	118	survived	string	"home_row.keys."	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	118	survived	string	"it is not a key of the home row"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	122	survived	string	"home_row.keys."	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	122	survived	string	"it must hold ctrl, shift, alt or super"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	126	survived	string	"preset"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	126	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	159	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	164	survived	condition	(Key != "")	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	164	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	171	survived	condition	!Except.Has(Code)	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	172	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	174	survived	condition	Settings["layer_one_shots"]	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	174	survived	condition	Settings["layer_one_shots"]	(false)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	175	survived	string	"keys"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	condition	(Settings["one_shot_hand"] == "both" || Settings["hands"].Get(Code, "") == Settings["one_shot_hand"])	(true)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	condition	(Settings["one_shot_hand"] == "both" || Settings["hands"].Get(Code, "") == Settings["one_shot_hand"])	(false)
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	string	"one_shot_hand"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	string	"both"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	comparison	||	&&
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	string	"hands"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	176	survived	string	"one_shot_hand"	""
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	177	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/home_row_settings.ahk	180	survived	string	"Escape"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	54	not judged	number	10	11
+{tap_hold.package}/src/windows/engine/loader.ahk	70	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	89	not judged	statement	LoggerDebug("TapHoldLoader", "LoadTapHoldToml start: user='{1}', defaults='{2}'.", FilePath, DefaultsFilePath)	
+{tap_hold.package}/src/windows/engine/loader.ahk	99	not judged	condition	Captured && (!(CapturedSource is Map) || !CapturedSource.Has("source_present") || !(CapturedSource["source_present"] is Integer) || (CapturedSource["source_present"] != 0 && CapturedSource["source_present"] != 1) || !CapturedSource.Has("source_content") || !(CapturedSource["source_content"] is String))	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	99	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	100	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	101	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	101	not judged	comparison	!=	=
+{tap_hold.package}/src/windows/engine/loader.ahk	101	not judged	number	0	1
+{tap_hold.package}/src/windows/engine/loader.ahk	102	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	102	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	103	survived	string	"A detached tap-hold load requires an exact classified source."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	105	not judged	condition	Present	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	130	not judged	statement	LoggerDebug("TapHoldLoader", "Parsed user tap-hold: {1} key(s), inherit_defaults={2}.", UserData["keys"].Count, InheritDefaults)	
+{tap_hold.package}/src/windows/engine/loader.ahk	135	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	136	survived	condition	FileExist(DefaultsFilePath)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	137	survived	statement	LoggerDebug("TapHoldLoader", "Loading tap-hold defaults from '{1}'…", DefaultsFilePath)	
+{tap_hold.package}/src/windows/engine/loader.ahk	142	not judged	condition	(DefaultsFilePath != "" and !InheritDefaults)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	142	not judged	condition	(DefaultsFilePath != "" and !InheritDefaults)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	142	not judged	comparison	!=	=
+{tap_hold.package}/src/windows/engine/loader.ahk	142	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	142	not judged	logic	and	or
+{tap_hold.package}/src/windows/engine/loader.ahk	142	not judged	negation	!	
+{tap_hold.package}/src/windows/engine/loader.ahk	146	not judged	condition	!Present	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	147	survived	statement	LoggerDebug("TapHoldLoader", "tap_hold.toml not found at '{1}' — skipping.", FilePath)	
+{tap_hold.package}/src/windows/engine/loader.ahk	148	survived	statement	LoggerSuccess("TapHoldLoader", "Tap-hold config loaded ({1} key(s)) — defaults only.", Result["keys"].Count)	
+{tap_hold.package}/src/windows/engine/loader.ahk	152	not judged	statement	LoggerStart("TapHoldLoader", "Loading tap-hold config from '{1}'…", FilePath)	
+{tap_hold.package}/src/windows/engine/loader.ahk	162	not judged	condition	!Result["keys"].Has(k)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	167	not judged	condition	v.Has("hold_modifier") and Result["keys"][k].Has("hold_layer")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	167	not judged	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	167	not judged	string	"hold_layer"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	168	survived	string	"keys"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	168	survived	string	"hold_layer"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	169	not judged	condition	v.Has("hold_layer") and Result["keys"][k].Has("hold_modifier")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	169	not judged	string	"hold_layer"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	169	not judged	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	170	survived	string	"keys"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	170	survived	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	175	not judged	condition	UserData["keys"].Has("left_ctrl")	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	175	not judged	condition	UserData["keys"].Has("left_ctrl")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	175	not judged	string	"left_ctrl"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	176	not judged	statement	LoggerDebug("TapHoldLoader", "User override includes left_ctrl: tap_action='{1}', hold_modifier='{2}', hold_layer='{3}'.", UserData["keys"]["left_ctrl"].Has("tap_action") ? (UserData["keys"]["left_ctrl"]["tap_action"] == "" ? "<native>" : UserData["keys"]["left_ctrl"]["tap_action"]) : "<unset>", UserData["keys"]["left_ctrl"].Has("hold_modifier") ? UserData["keys"]["left_ctrl"]["hold_modifier"] : "<unset>", UserData["keys"]["left_ctrl"].Has("hold_layer") ? UserData["keys"]["left_ctrl"]["hold_layer"] : "<unset>")	
+{tap_hold.package}/src/windows/engine/loader.ahk	177	not judged	comparison	==	!==
+{tap_hold.package}/src/windows/engine/loader.ahk	181	not judged	condition	Result["keys"].Has("left_ctrl")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	181	not judged	string	"left_ctrl"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	182	not judged	assignment	LCfg := Result["keys"]["left_ctrl"]	
+{tap_hold.package}/src/windows/engine/loader.ahk	184	not judged	comparison	==	!==
+{tap_hold.package}/src/windows/engine/loader.ahk	190	not judged	comparison	&&	||
+{tap_hold.package}/src/windows/engine/loader.ahk	190	not judged	comparison	&&	||
+{tap_hold.package}/src/windows/engine/loader.ahk	190	not judged	string	"enabled"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	200	not judged	condition	(Result["keys"].Count == 0 and InheritDefaults)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	200	not judged	condition	(Result["keys"].Count == 0 and InheritDefaults)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	200	not judged	comparison	==	!==
+{tap_hold.package}/src/windows/engine/loader.ahk	200	not judged	number	0	1
+{tap_hold.package}/src/windows/engine/loader.ahk	200	not judged	logic	and	or
+{tap_hold.package}/src/windows/engine/loader.ahk	211	not judged	condition	TOML_UnreadableFile(FilePath)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	236	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	241	survived	statement	LoggerError("TapHoldLoader", "Cannot read the tap-hold document '{1}': {2}.", FilePath, Err.Message)	
+{tap_hold.package}/src/windows/engine/loader.ahk	244	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	249	not judged	condition	(MigrateWith != "") && Document.Has(ConfigLeaf.MOD_COMBOS)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	249	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	249	not judged	comparison	&&	||
+{tap_hold.package}/src/windows/engine/loader.ahk	254	not judged	condition	!(Root is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	255	survived	statement	LoggerError("TapHoldLoader", "The tap_hold source namespace must be a table.")	
+{tap_hold.package}/src/windows/engine/loader.ahk	258	not judged	condition	(MigrateWith != "")	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	258	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	260	not judged	condition	Root.Has(Field)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	271	survived	condition	(_TOML_ValueKind(Root[ConfigLeaf.TIME_ACTIVATION_SECONDS]) == "number") && _TapHoldDurationValid(Seconds)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	271	survived	comparison	&&	||
+{tap_hold.package}/src/windows/engine/loader.ahk	280	not judged	condition	!(Root["keys"] is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	281	survived	statement	LoggerError("TapHoldLoader", "The tap_hold.keys source namespace must be a table.")	
+{tap_hold.package}/src/windows/engine/loader.ahk	286	not judged	condition	!(FileKeyId is String) || !RegExMatch(FileKeyId, "^[A-Za-z0-9_]+$")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	286	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	286	not judged	string	"^[A-Za-z0-9_]+$"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	292	not judged	condition	(KeyId == "")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	292	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	294	not judged	condition	!(Entry is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	295	survived	statement	LoggerError("TapHoldLoader", "Field '[{1}]' must be a key table; key disabled.", CurrentPath)	
+{tap_hold.package}/src/windows/engine/loader.ahk	296	survived	assignment	InvalidKeys[KeyId] := true	
+{tap_hold.package}/src/windows/engine/loader.ahk	296	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	302	survived	string	"unknown"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	310	not judged	condition	(ExpectedKind == "" && TapDanceFieldIsPastLimit(Key))	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	310	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	311	survived	statement	LoggerError("TapHoldLoader", "'{1}': [{2}] {3} is refused — a tap dance counts at most {4} taps, so this file may name {5}.", FilePath, CurrentPath, Key, TapDanceMaxCount(), _TapDanceFieldsLabel())	
+{tap_hold.package}/src/windows/engine/loader.ahk	314	survived	statement	_TapHoldReportDanceLimit(KeyId, Key)	
+{tap_hold.package}/src/windows/engine/loader.ahk	320	not judged	string	"no tap-hold key has this field"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	327	survived	statement	ConfigOutdatedReportInFile(FilePath, CurrentPath . "." . Key, "it must be a string; this tap-dance slot is ignored", (Message, Args*) => LoggerWarn("TapHoldLoader", Message, Args*))	
+{tap_hold.package}/src/windows/engine/loader.ahk	327	survived	string	"."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	328	survived	string	"it must be a string; this tap-dance slot is ignored"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	336	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	344	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	348	survived	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	349	survived	assignment	Value := ""	
+{tap_hold.package}/src/windows/engine/loader.ahk	349	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	358	not judged	condition	(Key == "hold_modifier") and Result["keys"][KeyId].Has("hold_layer")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	358	not judged	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	358	not judged	string	"hold_layer"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	359	survived	statement	Result["keys"][KeyId].Delete("hold_layer")	
+{tap_hold.package}/src/windows/engine/loader.ahk	359	survived	string	"keys"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	359	survived	string	"hold_layer"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	360	not judged	condition	(Key == "hold_layer") and Result["keys"][KeyId].Has("hold_modifier")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	360	not judged	string	"hold_layer"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	360	not judged	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	361	survived	statement	Result["keys"][KeyId].Delete("hold_modifier")	
+{tap_hold.package}/src/windows/engine/loader.ahk	361	survived	string	"keys"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	361	survived	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	368	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	371	survived	string	"."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	372	survived	string	"'"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	375	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	387	survived	condition	!Result["keys"].Has(KeyId)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	398	not judged	condition	Record.Path.Length > Parts.Length	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	411	survived	condition	!(Raw is Map) || !Raw.Has(Parts[Record.Path.Length + A_Index])	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	411	survived	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	412	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	415	not judged	condition	!(Raw is String)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	416	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	417	not judged	assignment	Raw := Trim(Raw, " " . Chr(9) . Chr(13) . Chr(10))	
+{tap_hold.package}/src/windows/engine/loader.ahk	417	not judged	string	" "	""
+{tap_hold.package}/src/windows/engine/loader.ahk	417	not judged	number	9	10
+{tap_hold.package}/src/windows/engine/loader.ahk	417	not judged	number	13	14
+{tap_hold.package}/src/windows/engine/loader.ahk	417	not judged	number	10	11
+{tap_hold.package}/src/windows/engine/loader.ahk	419	not judged	number	39	40
+{tap_hold.package}/src/windows/engine/loader.ahk	423	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	425	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	451	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	452	survived	string	"layers"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	453	survived	assignment	Label .= (Label == "" ? "" : ", ") . Known	
+{tap_hold.package}/src/windows/engine/loader.ahk	453	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/loader.ahk	453	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	453	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	453	survived	string	", "	""
+{tap_hold.package}/src/windows/engine/loader.ahk	454	survived	return	Label == "" ? "<none>" : Label	""
+{tap_hold.package}/src/windows/engine/loader.ahk	454	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/loader.ahk	454	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	454	survived	string	"<none>"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	464	not judged	condition	(Entry["tap_action"] == KeyId)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	466	not judged	condition	!IsSet(GESTURE_ACTIONS)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	467	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	559	survived	statement	LoggerWarn("TapHoldLoader", "Invalid global time_activation_seconds '{1}' — falling back to {2}s.", Raw, TAPHOLD_DEFAULT_ACTIVATION_SECONDS)	
+{tap_hold.package}/src/windows/engine/loader.ahk	572	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	670	not judged	string	"\tap_hold\data\defaults.toml"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	672	not judged	string	"tap_hold.hold_picker"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	674	not judged	string	"modifier_aliases"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	674	not judged	string	"left_modifier_aliases"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	675	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	677	not judged	condition	(Table is Map)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	677	not judged	condition	(Table is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	679	not judged	assignment	Aliases[StrLower(Alias)] := Id	
+{tap_hold.package}/src/windows/engine/loader.ahk	681	not judged	statement	LoggerError("TapHoldLoader", "'{1}' declares no [tap_hold.hold_picker] {2} — those spellings of a hold are refused.", Path, Name)	
+{tap_hold.package}/src/windows/engine/loader.ahk	684	not judged	assignment	Tables[Name] := Aliases	
+{tap_hold.package}/src/windows/engine/loader.ahk	686	not judged	return	Tables	""
+{tap_hold.package}/src/windows/engine/loader.ahk	699	not judged	condition	!IsSet(TAPHOLD_HOLD_MODIFIER_ALIASES)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	702	survived	statement	LoggerError("TapHoldLoader", "Hold modifier '{1}' read before the hold aliases were loaded.", ModifierValue)	
+{tap_hold.package}/src/windows/engine/loader.ahk	704	survived	statement	Invalid.Push(ModifierValue)	
+{tap_hold.package}/src/windows/engine/loader.ahk	705	survived	return	[]	""
+{tap_hold.package}/src/windows/engine/loader.ahk	707	not judged	string	" "	""
+{tap_hold.package}/src/windows/engine/loader.ahk	707	not judged	string	"+"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	708	not judged	condition	(InStr(Normalized, "++") > 0)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	708	not judged	number	0	1
+{tap_hold.package}/src/windows/engine/loader.ahk	709	survived	string	"+"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	711	not judged	string	"+"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	713	not judged	condition	(Lower == "")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	713	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	734	not judged	string	"level"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	734	not judged	string	"warning"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	742	survived	string	"|"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	744	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	745	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	746	survived	assignment	KeyLabel := KeyId	
+{tap_hold.package}/src/windows/engine/loader.ahk	750	survived	statement	LoggerError("TapHoldLoader", "The unknown hold notice for '{1}' could not be shown: {2}.", KeyId, Err.Message)	
+{tap_hold.package}/src/windows/engine/loader.ahk	751	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	762	survived	string	"|"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	763	survived	condition	Told.Has(Id)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	763	survived	condition	Told.Has(Id)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	764	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	765	survived	assignment	Told[Id] := true	
+{tap_hold.package}/src/windows/engine/loader.ahk	765	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	766	survived	assignment	KeyLabel := KeyId	
+{tap_hold.package}/src/windows/engine/loader.ahk	767	survived	assignment	KeyLabel := KeyNameLabel(KeyId)	
+{tap_hold.package}/src/windows/engine/loader.ahk	768	survived	string	"notify.tap_dance_too_many_taps"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	770	survived	statement	LoggerError("TapHoldLoader", "The tap-dance limit notice for '{1}' could not be shown: {2}.", KeyId, Err.Message)	
+{tap_hold.package}/src/windows/engine/loader.ahk	771	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	782	survived	statement	LoggerWarn("TapHoldLoader", "'{1}': the tap dance of '{2}' can run by accident — that key is often pressed several times in a row.", FilePath, KeyId)	
+{tap_hold.package}/src/windows/engine/loader.ahk	785	survived	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	786	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	787	survived	assignment	KeyLabel := KeyId	
+{tap_hold.package}/src/windows/engine/loader.ahk	788	survived	assignment	KeyLabel := KeyNameLabel(KeyId)	
+{tap_hold.package}/src/windows/engine/loader.ahk	789	survived	string	"notify.tap_dance_risky_key"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	791	survived	statement	LoggerError("TapHoldLoader", "The risky tap-dance notice for '{1}' could not be shown: {2}.", KeyId, Err.Message)	
+{tap_hold.package}/src/windows/engine/loader.ahk	792	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	800	not judged	boolean	false	true
+{tap_hold.package}/src/windows/engine/loader.ahk	801	not judged	string	"hold_modifier"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	801	not judged	string	"hold_layer"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	802	not judged	condition	Chosen.Has(Field) && Chosen[Field] != Shipped.Get(Field, "")	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	802	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	805	not judged	condition	!Changed	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	818	not judged	comparison	&&	||
+{tap_hold.package}/src/windows/engine/loader.ahk	818	not judged	comparison	>	>=
+{tap_hold.package}/src/windows/engine/loader.ahk	841	survived	condition	(Trim(String(ModifierValue)) == "")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	841	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	846	survived	condition	(Invalid.Length > 0)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	846	survived	number	0	1
+{tap_hold.package}/src/windows/engine/loader.ahk	851	survived	condition	(Parts.Length == 0)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	852	survived	statement	LoggerWarn("TapHoldLoader", "No recognized hold_modifier in '{1}' for tap-hold key '{2}'.", ModifierValue, FieldLabel)	
+{tap_hold.package}/src/windows/engine/loader.ahk	854	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	861	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	869	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	871	survived	assignment	Label .= (Label == "" ? "" : ",") . ResolvedModifier	
+{tap_hold.package}/src/windows/engine/loader.ahk	871	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/loader.ahk	871	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	871	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	871	survived	string	","	""
+{tap_hold.package}/src/windows/engine/loader.ahk	900	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	908	survived	statement	LoggerError("TapHoldLoader", "Cannot read the one-shot Shift results from '{1}': {2} — the one-shot only capitalises until the next start.", Path, Err.Message)	
+{tap_hold.package}/src/windows/engine/loader.ahk	910	survived	string	"magic_key_result"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	910	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	925	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	937	survived	assignment	Keys := ""	
+{tap_hold.package}/src/windows/engine/loader.ahk	937	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	954	survived	string	"kept in config.toml since schema v22; this copy is not read"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	962	not judged	string	"\tap_hold\data\shared_file.toml"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	963	not judged	string	"thumb_positions"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	963	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	965	not judged	condition	!(Positions is Map)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	965	not judged	condition	!(Positions is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	965	not judged	negation	!	
+{tap_hold.package}/src/windows/engine/loader.ahk	966	not judged	statement	LoggerError("TapHoldLoader", "'shared_file.toml' declares no [thumb_positions] — a Mac thumb key is not read.")	
+{tap_hold.package}/src/windows/engine/loader.ahk	967	not judged	return	Out	""
+{tap_hold.package}/src/windows/engine/loader.ahk	970	not judged	assignment	Out[MacId] := PcId	
+{tap_hold.package}/src/windows/engine/loader.ahk	971	not judged	return	Out	""
+{tap_hold.package}/src/windows/engine/loader.ahk	984	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	994	survived	string	"\tap_hold\data\shared_file.toml"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	995	survived	string	"modifiers"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	995	survived	string	"order"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	995	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	995	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	997	survived	condition	!(Order is Array)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	997	survived	condition	!(Order is Array)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	997	survived	negation	!	
+{tap_hold.package}/src/windows/engine/loader.ahk	998	survived	statement	LoggerError("TapHoldLoader", "'shared_file.toml' declares no [modifiers] order — a macOS hold is refused as unknown.")	
+{tap_hold.package}/src/windows/engine/loader.ahk	999	survived	return	Names	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1003	survived	string	"\tap_hold\data\defaults.toml"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1003	survived	string	"tap_hold.hold_picker"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1004	survived	string	"modifiers"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1004	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1004	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1005	survived	condition	!(Modifiers is Array)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	1005	survived	condition	!(Modifiers is Array)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1005	survived	negation	!	
+{tap_hold.package}/src/windows/engine/loader.ahk	1006	survived	statement	LoggerError("TapHoldLoader", "'defaults.toml' declares no [tap_hold.hold_picker] modifiers — a macOS hold is refused as unknown.")	
+{tap_hold.package}/src/windows/engine/loader.ahk	1007	survived	return	Names	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1011	survived	assignment	Offered[Id] := true	
+{tap_hold.package}/src/windows/engine/loader.ahk	1011	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	1013	survived	condition	!Offered.Has(Name)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	1013	survived	condition	!Offered.Has(Name)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1013	survived	negation	!	
+{tap_hold.package}/src/windows/engine/loader.ahk	1014	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	1024	not judged	number	0	1
+{tap_hold.package}/src/windows/engine/loader.ahk	1028	survived	condition	!IsObject(MacOnly)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	1059	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1060	not judged	condition	(Section is Map)	(true)
+{tap_hold.package}/src/windows/engine/loader.ahk	1062	not judged	assignment	Section := Section.Clone()	
+{tap_hold.package}/src/windows/engine/loader.ahk	1063	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1065	not judged	return	TapDanceDeriveSpec(Section)	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1072	not judged	condition	!(Section is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1073	not judged	string	"'shared_file.toml' declares no [tap_dance]."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1073	not judged	sign	-	
+{tap_hold.package}/src/windows/engine/loader.ahk	1073	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1074	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1075	not judged	condition	!(Maximum is Integer) || Maximum < 2	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1075	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	1075	not judged	comparison	<	<=
+{tap_hold.package}/src/windows/engine/loader.ahk	1075	not judged	number	2	3
+{tap_hold.package}/src/windows/engine/loader.ahk	1076	not judged	string	"[tap_dance] max_tap_count is a whole number from 2."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1076	not judged	sign	-	
+{tap_hold.package}/src/windows/engine/loader.ahk	1076	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1077	not judged	string	"max"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1079	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1080	not judged	condition	!(KeyIds is Array)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1081	not judged	string	"[tap_dance] "	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1081	not judged	string	"_keys is a list of key ids."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1081	not judged	sign	-	
+{tap_hold.package}/src/windows/engine/loader.ahk	1081	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1084	not judged	assignment	Spec[Name][KeyId] := true	
+{tap_hold.package}/src/windows/engine/loader.ahk	1084	not judged	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	1086	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1087	not judged	condition	!(Superseded is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1088	not judged	string	"[tap_dance] superseded_by is a table of actions."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1088	not judged	sign	-	
+{tap_hold.package}/src/windows/engine/loader.ahk	1088	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1091	not judged	condition	!(Later is Array)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1092	not judged	string	"[tap_dance.superseded_by] lists the later actions of each."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1092	not judged	sign	-	
+{tap_hold.package}/src/windows/engine/loader.ahk	1092	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1095	not judged	assignment	Spec["superseded_by"][ActionId][LaterId] := true	
+{tap_hold.package}/src/windows/engine/loader.ahk	1095	not judged	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	1098	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1100	not judged	string	"[tap_dance] "	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1100	not judged	string	"_field needs a field name ending in {n}."	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1100	not judged	sign	-	
+{tap_hold.package}/src/windows/engine/loader.ahk	1100	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1103	not judged	arithmetic	-	+
+{tap_hold.package}/src/windows/engine/loader.ahk	1103	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1104	not judged	statement	Spec["taps"].Push(Spec["tap_prefix"] . (A_Index + 1))	
+{tap_hold.package}/src/windows/engine/loader.ahk	1104	not judged	arithmetic	+	-
+{tap_hold.package}/src/windows/engine/loader.ahk	1104	not judged	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1105	not judged	statement	Spec["holds"].Push(Spec["hold_prefix"] . A_Index)	
+{tap_hold.package}/src/windows/engine/loader.ahk	1107	not judged	return	Spec	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1159	survived	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1161	survived	number	1	2
+{tap_hold.package}/src/windows/engine/loader.ahk	1161	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1163	survived	assignment	Last := Max(Last, Count)	
+{tap_hold.package}/src/windows/engine/loader.ahk	1166	survived	assignment	Last := Max(Last, Count)	
+{tap_hold.package}/src/windows/engine/loader.ahk	1168	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1169	survived	comparison	<	<=
+{tap_hold.package}/src/windows/engine/loader.ahk	1172	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1176	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	1200	survived	condition	RegExMatch(Field, "^" . TAPHOLD_DANCE[Kind . "_prefix"] . "[0-9]+$")	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1200	survived	string	"[0-9]+$"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1201	survived	boolean	true	false
+{tap_hold.package}/src/windows/engine/loader.ahk	1208	survived	assignment	Text := ""	
+{tap_hold.package}/src/windows/engine/loader.ahk	1208	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1211	survived	assignment	Text .= (Text == "" ? "" : ", ") . Field	
+{tap_hold.package}/src/windows/engine/loader.ahk	1211	survived	comparison	==	!==
+{tap_hold.package}/src/windows/engine/loader.ahk	1211	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1211	survived	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1211	survived	string	", "	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1212	survived	return	Text	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1228	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1228	not judged	string	""	"mutated"
+{tap_hold.package}/src/windows/engine/loader.ahk	1229	not judged	condition	!(Table is Map)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1230	survived	string	"'"	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1233	not judged	condition	(_TOML_ValueKind(Typed) != "number") || !_TapHoldDurationValid(Seconds)	(false)
+{tap_hold.package}/src/windows/engine/loader.ahk	1233	not judged	comparison	||	&&
+{tap_hold.package}/src/windows/engine/loader.ahk	1234	survived	string	"[tap_hold.retired_delays] "	""
+{tap_hold.package}/src/windows/engine/loader.ahk	1234	survived	string	" must be a number of seconds above 0"	""
 {tap_hold.package}/src/windows/engine/migration.ahk	45	survived	number	0	1
 {tap_hold.package}/src/windows/engine/migration.ahk	46	survived	comparison	||	&&
 {tap_hold.package}/src/windows/engine/migration.ahk	46	survived	string	""	"mutated"
@@ -2118,3 +3136,126 @@ file	line	state	operator	original	replacement
 {tap_hold.package}/src/windows/engine/writer.ahk	2028	survived	boolean	true	false
 {tap_hold.package}/src/windows/engine/writer.ahk	2029	survived	statement	LoggerError("TapHoldWriter", "The navigation layer '{1}' a refused hold change created could not be removed.", Path)	
 {tap_hold.package}/src/windows/engine/writer.ahk	2031	survived	boolean	false	true
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	49	survived	string	"__Get"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	49	survived	string	"__Set"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	49	survived	string	"__Call"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	49	survived	string	"__Enum"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	51	survived	number	0	1
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	59	survived	boolean	false	true
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	64	survived	condition	BufferedDataSnapshotOwner != this._class || Type != this._type || ObjGetBase != this._base || ObjOwnProps != this._names || StrCompare != this._compare || Map != this._mapClass || Array != this._arrayClass || Object != this._objectClass || TOML_Bool != this._boolClass || Func != this._funcClass	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	64	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	65	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	65	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	65	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	66	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	66	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	66	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	67	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	67	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	68	survived	boolean	false	true
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	69	survived	number	2	3
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	72	survived	condition	!this._descriptorPort.Call(this._class, "Prototype", "Value", this._prototype) || !this._descriptorPort.Call(this._mapClass, "Prototype", "Value", this._mapBase) || !this._descriptorPort.Call(this._arrayClass, "Prototype", "Value", this._arrayBase) || !this._descriptorPort.Call(this._objectClass, "Prototype", "Value", this._objectBase) || !this._descriptorPort.Call(this._boolClass, "Prototype", "Value", this._boolBase) || !this._descriptorPort.Call(this._funcClass, "Prototype", "Value", this._funcBase) || !this._descriptorPort.Call(this._objectBase, "GetOwnPropDesc", "Call", this._desc) || !this._descriptorPort.Call(this._objectBase, "HasOwnProp", "Call", this._hasOwn) || !this._descriptorPort.Call(this._mapBase, "__Enum", "Call", this._mapEnum) || !this._descriptorPort.Call(this._mapBase, "Get", "Call", this._mapGet) || !this._descriptorPort.Call(this._mapBase, "Has", "Call", this._mapHas) || !this._descriptorPort.Call(this._mapBase, "Delete", "Call", this._mapDelete) || !this._descriptorPort.Call(this._mapBase, "Clear", "Call", this._mapClear) || !this._descriptorPort.Call(this._mapBase, "__Item", "Get", this._mapItemGet) || !this._descriptorPort.Call(this._mapBase, "__Item", "Set", this._mapItemSet) || !this._descriptorPort.Call(this._mapBase, "Count", "Get", this._mapCount) || !this._descriptorPort.Call(this._mapBase, "CaseSense", "Get", this._mapCase) || !this._descriptorPort.Call(this._arrayBase, "Length", "Get", this._arrayLength) || !this._descriptorPort.Call(this._arrayBase, "Has", "Call", this._arrayHas) || !this._descriptorPort.Call(this._arrayBase, "__Enum", "Call", this._arrayEnum) || !this._descriptorPort.Call(this._arrayBase, "Push", "Call", this._arrayPush) || !this._descriptorPort.Call(this._arrayBase, "__Item", "Get", this._arrayGet)	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	73	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	74	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	75	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	76	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	77	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	78	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	79	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	80	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	81	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	82	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	83	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	84	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	85	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	86	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	87	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	88	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	89	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	90	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	91	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	92	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	93	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	94	survived	boolean	false	true
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	95	survived	number	2	3
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	98	survived	number	2	3
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	100	survived	condition	(this._type.Call(Image) = "Integer")	(true)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	101	survived	condition	Exists	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	102	survived	boolean	false	true
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	105	survived	condition	!Exists	(true)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	105	survived	condition	!Exists	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	105	survived	negation	!	
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	106	survived	boolean	false	true
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	107	survived	assignment	Actual := this._desc.Call(this._objectBase, Name)	
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	108	survived	string	"Value"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	108	survived	string	"Get"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	108	survived	string	"Set"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	108	survived	string	"Call"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	108	survived	number	2	3
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	109	survived	assignment	Present := this._hasOwn.Call(Image, Field)	
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	110	survived	condition	Present != this._hasOwn.Call(Actual, Field) || (Present && Image.%Field% != Actual.%Field%)	(true)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	110	survived	condition	Present != this._hasOwn.Call(Actual, Field) || (Present && Image.%Field% != Actual.%Field%)	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	110	survived	comparison	!=	=
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	111	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	111	survived	comparison	&&	||
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	111	survived	comparison	!=	=
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	112	survived	boolean	false	true
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	120	survived	condition	this._hasOwn.Call(CurrentOwner, "Call") || !CurrentOwner.Call(this)	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	120	survived	string	"Call"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	120	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	121	survived	string	"Original data snapshot ports changed"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	143	survived	condition	this._mapHas.Call(this._images, Token)	(true)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	155	survived	string	"Float"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	158	survived	string	"Func"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	158	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	158	survived	string	"BoundFunc"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	160	survived	string	"Original callable has a substituted Call descriptor"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	162	survived	condition	FunctionBase != this._funcBase	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	162	survived	comparison	!=	=
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	163	survived	condition	FunctionBase = this._objectBase	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	164	survived	string	"Function leaf has no original Func base"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	170	survived	condition	!((Kind = "Map" && Base = this._mapBase) || (Kind = "Array" && Base = this._arrayBase) || (Kind = "Object" && Base = this._objectBase) || (Kind = "TOML_Bool" && Base = this._boolBase))	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	170	survived	comparison	&&	||
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	171	survived	comparison	&&	||
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	172	survived	comparison	&&	||
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	173	survived	comparison	&&	||
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	174	survived	string	"Unsupported original data snapshot leaf"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	176	survived	string	"Cyclic original data snapshot"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	177	survived	boolean	true	false
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	182	survived	string	"__Enum"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	182	survived	string	"__Item"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	182	survived	string	"Get"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	182	survived	string	"Has"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	182	survived	string	"Count"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	183	survived	string	"CaseSense"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	183	survived	string	"Length"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	183	survived	string	"Push"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	183	survived	string	"Delete"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	183	survived	string	"Clear"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	183	survived	number	2	3
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	184	survived	condition	this._hasOwn.Call(Value, Name)	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	185	survived	string	"Container operation has an own descriptor"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	188	survived	string	"Named container properties are not original data"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	192	survived	number	2	3
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	194	survived	condition	KeyKind != "String" && KeyKind != "Integer"	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	195	survived	string	"Unsupported original data snapshot key"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	215	survived	condition	!this._hasOwn.Call(Description, "Value")	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	216	survived	string	"Accessors are not original snapshot data"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	217	survived	string	"String"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	221	survived	condition	Kind = "TOML_Bool" && (Image.Length != 1 || Image.Entries[1].Key != "Value" || Image.Entries[1].Value.Kind != "Integer" || (Image.Entries[1].Value.Value != 0 && Image.Entries[1].Value.Value != 1))	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	221	survived	string	"TOML_Bool"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	221	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	222	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	223	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	223	survived	number	1	2
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	223	survived	comparison	!=	=
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	223	survived	number	1	2
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	224	survived	string	"Malformed original typed Boolean"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	228	survived	statement	Active.Delete(Value)	
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	238	survived	condition	Left.Kind != Right.Kind	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	242	survived	comparison	||	&&
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	245	survived	number	2	3
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	248	survived	condition	Entry.Present != Other.Present	(false)
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	252	survived	comparison	=	!=
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	252	survived	string	"String"	""
+{tap_hold.package}/src/windows/shared/buffered_data_snapshot_owner.ahk	253	survived	boolean	true	false
