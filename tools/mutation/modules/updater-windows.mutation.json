@@ -51,6 +51,573 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_Ready   := false",
+			"original": "_CLW_Ready   := false",
+			"replacement": "",
+			"reason": "the closure before it, and the first load of the file, already left this value: tried by opening twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_Queue   := []",
+			"original": "_CLW_Queue   := []",
+			"replacement": "",
+			"reason": "the closure before it, and the first load of the file, already left this value: tried by opening twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "g.Destroy()",
+			"original": "g.Destroy()",
+			"replacement": "",
+			"reason": "the window was never shown and nothing else holds it: it goes with its last reference as the function returns, tried with a window that has a control and an event"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if _CLW_Ready",
+			"original": "_CLW_Ready",
+			"replacement": "(true)",
+			"reason": "the armed run looks at the same flag before it takes a script: tried with scripts sent before the page is ready"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SetTimer(_CLW_RunQueue, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "its one caller always gives the second value: tried with a ready page and with the safety delay"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if !Envelope.Ok",
+			"original": "!Envelope.Ok",
+			"replacement": "(false)",
+			"reason": "a message that could not be read is empty, which is no JSON and is dropped just below: tried with a reading that raises"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an action named 'mutated' matches no branch, like ''; posted a message without action"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_SubscribeChannel(Payload.Has(\"channel\") ? Payload[\"channel\"] : \"\", Request)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "'mutated' is outside the channel registry like '', so the subscription is refused alike; posted set_channel without channel"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Url := Payload.Has(\"url\") ? Payload[\"url\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "'mutated' is not an http address like '', so it is refused with the same warning; posted open_url without url"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SetTimer(_CLW_DoFetch.Bind(Context), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SetTimer(_CLW_DoFetch.Bind(Feed), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_FindRelease(Tag, Channel := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no release belongs to an unknown channel either: tried by asking the feed without a channel"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Attempt.state := \"retired\"",
+			"original": "Attempt.state := \"retired\"",
+			"replacement": "",
+			"reason": "the attempt is already no longer waiting, the only state a late call may start from: tried by running the reload twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Attempt.state := \"retired\"",
+			"original": "\"retired\"",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with the others: tried by running the reload twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Text := Buffer(78, 0)",
+			"original": "78",
+			"replacement": "79",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Text := Buffer(78, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "\"Int\", 39, \"Int\") <= 0",
+			"original": "39",
+			"replacement": "40",
+			"reason": "the text always takes 39 characters: tried with 39 and 40"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "\"Int\", 39, \"Int\") <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows answers 39 or 0, never 1: tried with a real number and with a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_WindowEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_RequestEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequest := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is aborted: opened a window with no earlier load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequestEpoch := 0",
+			"original": "_CLW_ActiveRequestEpoch := 0",
+			"replacement": "",
+			"reason": "this number only tells whose request is held, and none is held here: tried by replacing and by closing a load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequestEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "this number only tells whose request is held, and none is held here; it is compared with the number of a later load: tried by replacing and by closing a load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "ApiFailure: \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is read only after the first source failed, which writes it: tried with both sources failing"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "ApiStatus: 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is read only after the first source failed, which writes it: tried with both sources failing"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if IsObject(Request)",
+			"original": "IsObject(Request)",
+			"replacement": "(true)",
+			"reason": "0 has no Abort and the surrounding try swallows the call: began a load with none before it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_Reset(ExpectedGui := unset, &RetiredEpoch := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a caller that gives no variable never sees the value, and the closure writes it for the other: tried with a refused browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SavedWebView := IsSet(_CLW_WebView) ? _CLW_WebView : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only keeps the page alive until the end: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SavedController := IsSet(_CLW_Controller) ? _CLW_Controller : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1.Close() fails inside its try as 0 is skipped: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SavedSubscription := IsSet(_CLW_MsgSub) ? _CLW_MsgSub : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only released, never called: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if SavedController",
+			"original": "SavedController",
+			"replacement": "(true)",
+			"reason": "0.Close() fails inside its try: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if IsSet(_CLW_Controller)",
+			"original": "IsSet(_CLW_Controller)",
+			"replacement": "(true)",
+			"reason": "the surrounding try swallows the unset browser: sized a window that is closed"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "static Counter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "session numbers are only compared with each other: the first window would be 2 instead of 1"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "Publish(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PublishReport(Report, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "Handle(Payload, PresentationCurrentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "HasMethod(this.RetryFn, \"Call\") ? this._Retry.Bind(this, Epoch, this.RetryFn) : 0, this.OwnedFolderFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: clicked retry on a failure that cannot be retried"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Nonce := \"\"",
+			"original": "Nonce := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey joins to a name without a value as to an empty text: tried by making a folder from a known number"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "this.Directory := Map(\"path\", Candidate, \"handle\", 0, \"directory\", true)",
+			"original": "\"handle\"",
+			"replacement": "\"\"",
+			"reason": "the next line writes the handle, and nothing runs between: tried with a folder that opens and one that does not"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "this.Directory := Map(\"path\", Candidate, \"handle\", 0, \"directory\", true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the next line writes the handle, and nothing runs between: tried with a folder that opens and one that does not"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"reason": "both questions write their answer first: tried with a program that runs, one that ended and one that cannot be asked"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "both questions write their answer first: tried with a program that runs, one that ended and one that cannot be asked"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "|| Actual[\"size\"] <= 0 || Actual[\"size\"] >= ExpectedSize",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "an empty file then answers its own size, which is the 0 of the refusal: tried with an empty file"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the first byte is read, and any value but 0 asks for the deletion: tried on real files with a longer buffer and with the value 2"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows fills the first 52 bytes and no field is read past them: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills every field that is read: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Standard := Buffer(24, 0)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "Windows fills every field that is read: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Standard := Buffer(24, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills every field that is read: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if !Entry[\"handle\"]",
+			"original": "!Entry[\"handle\"]",
+			"replacement": "(false)",
+			"reason": "the reading just below refuses a file without a handle the same way: tried with one"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if this.Retired || this.Acquiring || !this.ExclusiveAllocated || this.ProbeCloseDebt.Length",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "only the first ||: the check of the paths refuses each of the two states itself: tried with each"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if Directory == \"\" || (Parent != \"\" && StrCompare(Parent, Directory, false) != 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the first \"\": the check of the path above already refused a path without a folder: tried with a bare file name"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if !(this.Directory is Map) {",
+			"original": "!(this.Directory is Map)",
+			"replacement": "(true)",
+			"reason": "the files are made once, and nothing holds a folder before: tried by making them twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "Excluded[Dir] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name is read: tried with an excluded folder"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if !(Relative is String) || Relative == \"\" || SubStr(Relative, 1, 1) == \"/\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only the second 1, the length: the empty first segment of a path beginning with / is refused just below: tried with /, /a and a/"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if !(Relative is String) || Relative == \"\" || SubStr(Relative, 1, 1) == \"/\"",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "the empty first segment of a path beginning with / is refused just below: tried with /, /a and a//b"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "Dir := (Relative == \"\") ? _ConfigBackup_Root(ConfigDir) : _ConfigBackup_Join(ConfigDir, Relative)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "joining nothing gives the root with a last separator, which the folder listing drops: tried by saving a real folder and with C:\\"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if Next <= Highest",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "one more is above, or below zero past the largest number, never equal: tried with the largest number"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if !FSExists(ManifestPath)",
+			"original": "!FSExists(ManifestPath)",
+			"replacement": "(false)",
+			"reason": "reading the missing file then fails, with the same answer: tried with a backup without its list"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "Seen[BackupFile[\"path\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is read: tried with a file listed twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if _ConfigBackup_CompareOrder(Record, Candidates[Best]) > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "two backups never compare equal, a folder name being unique; only the best compares equal to itself: tried with backups of one second, with and without a counter"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterAsyncCounter  := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from: tried through every request, lease and pause of the updater tests"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterAsyncAdmissionBoundary := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "global _ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no failure is any value that is not an object: tried by asking for an action before any install"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "global _ReleaseInstallOperation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each install, whatever it starts from: tried from 5 and from 0"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "_ReleaseInstallTerminal := 0",
+			"replacement": "",
+			"reason": "a failure counts only for the install that runs, which has just been replaced: tried with an action of the former failure"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a reason outside the list is an unexpected one, as no reason is: tried with a failure without a reason"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a receipt: tried with a failure without one"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "&& Current.Get(\"id\", 0) == _ReleaseInstallOperation && StrCompare(_ReleaseInstallTag, Tag, true) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every install has its number: tried with each start and each new attempt"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := \"\", FailureReceipt := 0, Expected := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a reason outside the list is an unexpected one, as no reason is: tried with a failure without a reason"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := \"\", FailureReceipt := 0, Expected := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a receipt and only an object an install: tried without them"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "if _ReleaseInstall_ManagedFailure(Current, Message, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a receipt: tried with a download that did not start"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Text .= (Index++ ? \",\" : \"\") . JsonStringLiteral(Key) . \":\" . Message[Key]",
+			"original": "++",
+			"replacement": "--",
+			"reason": "the number only tells the first field from the next ones, and it never comes back to 0: tried with one, two and seven fields"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Text .= (Index++ ? \",\" : \"\") . '\"failure_report\":' . Public . \"]}\"",
+			"original": "++",
+			"replacement": "--",
+			"reason": "it is the last field: the number is not read again: tried with a report alone and after others"
 		}
 	]
 }
