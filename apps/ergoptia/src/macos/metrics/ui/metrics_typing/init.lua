@@ -253,6 +253,12 @@ local function request_maintenance(generation, webview, action, maintenance_id)
 			"window.complete_metrics_maintenance&&window.complete_metrics_maintenance(%d,%s,%s%s);",
 			maintenance_id, tostring(success == true), encoded_path or "null",
 			(state == "held" or state == "recorded") and ",'" .. state .. "'" or ""))
+		-- The page resets its cache itself after a success. A purge that is recorded
+		-- while data.sql keeps its text answers "failed", with its figures deleted.
+		if state == "recorded" then
+			submit_javascript(generation, webview, "metrics maintenance reset",
+				"window.request_cache_reset&&window.request_cache_reset();")
+		end
 	end
 	local accepted = _get_log_manager().request_metrics_maintenance(MAINTENANCE[action], answer)
 	if accepted ~= true then answer(false) end

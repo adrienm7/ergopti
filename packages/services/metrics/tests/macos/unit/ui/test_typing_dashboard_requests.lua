@@ -97,6 +97,19 @@ helpers.describe("typing dashboard requests: export and purge", function()
 		end)
 	end
 
+	helpers.it("makes the page drop its figures when a purge is recorded, and only then", function()
+		-- After a success the page asks for it by itself; a refusal changed nothing
+		for _, case in ipairs({ { false, "recorded", 1 }, { false, nil, 0 }, { true, "held", 0 }, { true, nil, 0 } }) do
+			Page.run(function(desk)
+				local asked = record(desk, true)
+				desk.post({ action = "metrics_purge", maintenance_id = 1 })
+				asked[1].done(case[1], nil, case[2])
+				helpers.assert_eq(#Page.scripts(desk, "complete_metrics_maintenance"), 1)
+				helpers.assert_eq(#Page.scripts(desk, "request_cache_reset"), case[3], tostring(case[2]))
+			end)
+		end
+	end)
+
 	helpers.it("tells the page at once when the writer refuses", function()
 		Page.run(function(desk)
 			record(desk, false)
