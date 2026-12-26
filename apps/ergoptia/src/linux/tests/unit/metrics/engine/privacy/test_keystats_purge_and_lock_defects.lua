@@ -80,3 +80,20 @@ helpers.describe("keystats resumes the window the user returns to after a lock",
 		helpers.assert_eq(keys, 3, "the keys typed after the unlock belong to the window in front")
 	end)
 end)
+
+helpers.describe("keystats keeps a closed row closed", function()
+	World.it("starts a new row after an Enter typed while a write was handed back (restore-closed)", function(w)
+		w.type("editor", "a")
+		w.on_start = function()
+			w.on_start = nil
+			w.type("editor", "b")
+			w.kl.on_keydown("\n", w.advance(100), "editor")
+		end
+		w.mode = "refuse"
+		w.kl.flush()
+		w.mode = "commit"
+		w.type("editor", "c")
+		w.kl.flush()
+		helpers.assert_eq(w.texts(), { "ab\n", "c" }, "Enter ends its row")
+	end)
+end)

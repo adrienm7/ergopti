@@ -3282,6 +3282,7 @@ local function restore_flush_buffers(buffers)
 				for _, field in ipairs({ "text", "events", "times", "wall_times" }) do
 					tail[field] = prepend(tail[field], head[field])
 				end
+				tail.closed = head.closed
 				if head.mouse then
 					local mouse = tail.mouse or { clicks = 0, scrolls = 0, distance = 0 }
 					for _, field in ipairs({ "clicks", "scrolls", "distance" }) do mouse[field] = mouse[field] + head.mouse[field] end
