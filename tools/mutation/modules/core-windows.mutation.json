@@ -1265,6 +1265,13 @@
 			"reason": "The next call refuses a missing database by itself, with the same answer."
 		},
 		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "if !db",
+			"original": "!db",
+			"replacement": "(false)",
+			"reason": "The next call refuses a missing database by itself, with the same answer."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
 			"original": "0",
@@ -1557,6 +1564,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty icon path never names the former executable, so the second condition refuses it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "Node := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for a missing section and only « is Map » is asked of it: neither number is one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
