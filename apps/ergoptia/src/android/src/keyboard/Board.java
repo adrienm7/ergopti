@@ -41,7 +41,10 @@ final class Board {
 		CUT = 31,
 		REDO = 32,
 		WORD_LEFT = 33,
-		WORD_RIGHT = 34;
+		WORD_RIGHT = 34,
+		SELECT = 35;
+	/** Before the place of a key in the layout, for « the key that stands there on a computer ». */
+	static final String OF_LAYOUT = "layout=";
 
 	static final class Key {
 
@@ -355,11 +358,14 @@ final class Board {
 		if (mid != null && !middle.equals("center")) cols = Math.max(cols, 11 + shift);
 		if (show) cols++;
 		if (digits) {
-			List<Bottom.Cell> then = Bottom.parse(zero);
-			int spare = shift > 0 ? 0 : Math.min(cols - 10, then.size());
+			String own = zero.startsWith(OF_LAYOUT) ? zero.substring(OF_LAYOUT.length()) : "";
+			boolean signs = l.rows.containsKey(own) && l.at(own, 0) != null;
+			List<Bottom.Cell> then = Bottom.parse(own.isEmpty() ? zero : "");
+			int spare = shift > 0 ? 0 : Math.min(cols - 10, signs ? 1 : then.size());
 			float u = split ? 1 : (float) (cols - spare) / 10,
 				v = split ? (cols - spare - HAND) / 5f : u;
-			for (int i = 0; i < spare; i++) b
+			if (signs && spare > 0) b.put(CHAR, own, cols - 1 + gap, 1);
+			else for (int i = 0; i < spare; i++) b
 				.put(Bottom.kind(then.get(i).id), then.get(i).text, cols - spare + i + gap, 1)
 				.label = then.get(i).label;
 			for (int i = 0; i < 10; i++) b.put(TEXT, SYM[0][i], i < 5 ? i * u : 5 * u + gap + (i - 5) * v, i < 5 ? u : v);

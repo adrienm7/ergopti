@@ -619,7 +619,7 @@ public final class Reglages
 			"zero" + e,
 			Mode.ZEROS,
 			Mode.ZERO_NAMES,
-			Mode.ZEROS[0],
+			mode.zero(),
 			null
 		);
 		String[] ids = compact ? Board.LAST : new String[] { "show", "hide" },

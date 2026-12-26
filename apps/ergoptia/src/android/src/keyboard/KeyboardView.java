@@ -23,9 +23,58 @@ import java.util.Set;
 /** Draws the keyboard and turns touches into keys. It never touches the text itself: Host does. */
 final class KeyboardView extends View {
 
-	/** What is written on the AltGr key; the first one is a drawing. */
-	static final String[] THIRDS = { "icon", "AltGr", "Alt", "⇮", "#€@" },
-		THIRD_NAMES = { "Icône de couches", "AltGr", "Alt", "⇮", "#€@" };
+	/** What is drawn on the AltGr key: an icon by its name, else the text itself. */
+	static final String[] THIRDS = {
+			"signs",
+			"signs_centered",
+			"hash",
+			"diamond",
+			"braces",
+			"icon",
+			"layers",
+			"option",
+			"corner",
+			"up",
+			"{#}",
+			"AltGr",
+			"Alt",
+			"Fn",
+		},
+		THIRD_NAMES = {
+			"Dièse, plus et égal dessous",
+			"Dièse, plus et égal, centrés ensemble",
+			"Dièse",
+			"Losange",
+			"Accolades",
+			"Trois couches",
+			"Deux couches",
+			"Option, comme chez Apple",
+			"Une touche, son coin en bas à droite marqué",
+			"Deux flèches",
+			"{#}",
+			"AltGr",
+			"Alt",
+			"Fn",
+		};
+	private static final String[] THIRD_ICONS = {
+		Icons.SIGNS,
+		Icons.SIGNS_CENTERED,
+		Icons.HASH,
+		Icons.DIAMOND,
+		Icons.BRACES,
+		Icons.LAYERS,
+		Icons.TWO_LAYERS,
+		Icons.OPTION,
+		Icons.CORNER,
+		Icons.TWO_UP,
+	};
+
+	/** The icon of the AltGr key, or null when a text is written on it. */
+	private String thirdIcon() {
+		int i = java.util.Arrays.asList(THIRDS).indexOf(third);
+		return i >= 0 && i < THIRD_ICONS.length ? THIRD_ICONS[i] : null;
+	}
+
 	private String third = THIRDS[0];
 	static final int HOLD_MS = 320;
 	/** How round the keys are, and the space between keys and between rows, in dp. */
@@ -683,7 +732,7 @@ final class KeyboardView extends View {
 				if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 				if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 			} else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
-			else if ((k.kind == Board.ALT && !third.equals(THIRDS[0])) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
+			else if ((k.kind == Board.ALT && thirdIcon() == null) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
 				c,
 				k.kind == Board.ALT ? third : k.kind == Board.STAR ? "★" : sym ? "abc" : "?123",
 				x,
@@ -726,7 +775,7 @@ final class KeyboardView extends View {
 				if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
 			} else Icons.draw(
 				c,
-				kind < 0 ? Layers.icon(other) : icon(kind),
+				k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
 				x,
 				y,
 				Math.min(w, Math.min(r.height() * (k.h < 1 ? .8f : .5f), 24 * dp)),
@@ -787,6 +836,8 @@ final class KeyboardView extends View {
 				return Icons.CUT;
 			case Board.REDO:
 				return Icons.REDO;
+			case Board.SELECT:
+				return Icons.SELECT;
 			case Board.DELETE:
 				return Icons.DELETE;
 			case Board.ARROW_UP:
@@ -1461,6 +1512,9 @@ final class KeyboardView extends View {
 				break;
 			case Board.REDO:
 				host.act("redo");
+				break;
+			case Board.SELECT:
+				host.act("selectword");
 				break;
 			case Board.LAYOUTS:
 				host.list();

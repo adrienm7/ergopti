@@ -514,7 +514,8 @@ public class Clavier
 				go(KeyEvent.KEYCODE_Z, CONTROL | SHIFTED);
 			}
 			done();
-		} else if (a.equals("cut")) {
+		} else if (a.equals("selectword")) grow();
+		else if (a.equals("cut")) {
 			last = null;
 			remember(History.OTHER);
 			c.performContextMenuAction(android.R.id.cut);
@@ -534,6 +535,27 @@ public class Clavier
 		else if (a.equals("settings")) settings();
 		else if (a.equals("hide")) hide();
 		else throw new IllegalArgumentException("action " + a);
+	}
+
+	/** Selects the word at the cursor; what is selected already grows to its sentence, then to the whole text. */
+	private void grow() {
+		last = null;
+		words.lift();
+		InputConnection c = getCurrentInputConnection();
+		android.view.inputmethod.ExtractedText t = c.getExtractedText(
+			new android.view.inputmethod.ExtractedTextRequest(),
+			0
+		);
+		if (t == null || t.text == null || t.selectionStart < 0) {
+			c.performContextMenuAction(android.R.id.selectAll);
+			return;
+		}
+		int[] r = Words.grow(
+			t.text.toString(),
+			Math.min(t.selectionStart, t.selectionEnd),
+			Math.max(t.selectionStart, t.selectionEnd)
+		);
+		c.setSelection(t.startOffset + r[0], t.startOffset + r[1]);
 	}
 
 	/** Removes the word after the cursor, with the spaces before it. */

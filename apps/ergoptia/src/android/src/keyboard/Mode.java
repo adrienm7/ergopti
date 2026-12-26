@@ -52,13 +52,34 @@ enum Mode {
 		return p.getString("edge" + key, this == SPLIT ? Bottom.SIDE : "");
 	}
 
-	/** The keys at the right of 0 (Bottom), and the choices for them. */
+	/** The keys at the right of 0 (Bottom), and the choices for them; between two halves, one keeps the digits in their columns. */
 	String zero(SharedPreferences p) {
-		return p.getString("zero" + key, ZEROS[0]);
+		return p.getString("zero" + key, zero());
 	}
 
-	static final String[] ZEROS = { "undo,redo", "clips,paste", "emoji,voice", "" },
-		ZERO_NAMES = { "Annuler", "Presse-papiers", "Emojis", "Rien, les chiffres s’élargissent" };
+	/** What stands there until the user chooses. */
+	String zero() {
+		return this == SPLIT ? ZEROS[1] : ZEROS[0];
+	}
+
+	static final String[] ZEROS = {
+			"",
+			Board.OF_LAYOUT + "Minus",
+			Board.OF_LAYOUT + "Backquote",
+			"selectword",
+			"undo,redo",
+			"clips,paste",
+			"emoji,voice",
+		},
+		ZERO_NAMES = {
+			"Rien, les chiffres s’élargissent",
+			"La touche de la disposition à droite du 0",
+			"La touche de la disposition à gauche du 1",
+			"Sélectionner le mot, puis la phrase",
+			"Annuler",
+			"Presse-papiers",
+			"Emojis",
+		};
 
 	String shape(SharedPreferences p) {
 		return p.getString("shape" + key, shape);

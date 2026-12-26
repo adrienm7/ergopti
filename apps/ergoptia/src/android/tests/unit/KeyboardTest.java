@@ -1767,6 +1767,38 @@ public class KeyboardTest {
 		eq("un zdeux troisx");
 	}
 
+	/** Around the cursor: the word, then its sentence, then everything. */
+	@Test
+	public void selection() {
+		String t = "Un essai. Deux mots ici ! Fin\nAutre ligne";
+		int[] r = { 12, 12 };
+		for (String want : new String[] { "Deux", "Deux mots ici !", t }) {
+			r = Words.grow(t, r[0], r[1]);
+			Assert.assertEquals(want, t.substring(r[0], r[1]));
+		}
+		r = Words.grow(t, t.length(), t.length());
+		Assert.assertEquals("ligne", t.substring(r[0], r[1]));
+		r = Words.grow(t, r[0], r[1]);
+		Assert.assertEquals("Autre ligne", t.substring(r[0], r[1]));
+		Assert.assertArrayEquals(new int[] { 0, 0 }, Words.grow("", 0, 0));
+	}
+
+	/** Every drawing of the AltGr key. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void altGrSigns() throws Exception {
+		start(1170);
+		tap(Board.ALT, null);
+		shot(fr, "altgr_layer");
+		tap(Board.ALT, null);
+		for (String s : KeyboardView.THIRDS) {
+			Store.prefs(k).edit().putString("third", s).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "altgr_" + java.util.Arrays.asList(KeyboardView.THIRDS).indexOf(s));
+		}
+	}
+
 	/** « ⍽? » : the space that no line breaks at is written with its sign. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -1889,9 +1921,32 @@ public class KeyboardTest {
 		Assert.assertFalse(drawn[1].sameAs(drawn[2]));
 	}
 
-	/** Each digit is one key wide, folded and open, with a key at the right of 0. */
+	/**
+	 * The digits: over the whole width on a phone, in the columns of the letters between two halves, with the key the
+	 * layout has at the right of 0; and one key wide each beside a key the user asks for.
+	 */
 	private void digitsFit(String w) throws Exception {
 		Board b = (Board) g("board");
+		float end = 0,
+			zero = 0;
+		for (Board.Key q : b.keys) {
+			end = Math.max(end, q.x + q.w);
+			if ("0".equals(q.code)) zero = q.x + q.w;
+		}
+		if (w.equals("open")) {
+			v.shift = 0;
+			tap(Board.CHAR, "Minus");
+			eq("%");
+			Assert.assertEquals(w, end - 1, zero, .001f);
+		} else Assert.assertEquals(w, end, zero, .001f);
+		shot(fr, "digits_wide_" + w);
+		Store.prefs(k)
+			.edit()
+			.putString("zero" + Mode.now(Store.prefs(k), w.equals("open")).key, "undo,redo")
+			.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		b = (Board) g("board");
 		float undo = -1,
 			last = -1;
 		for (Board.Key q : b.keys) {

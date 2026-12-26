@@ -9,7 +9,8 @@ import java.util.Map;
 
 /**
  * The drawings of the keys that type nothing, as strokes on a 24 × 24 grid. The notation is that of SVG paths
- * (M, L, H, V, Q, C, Z, absolute), with two additions: O cx cy r for a circle, R x y w h r for a rounded rectangle.
+ * (M, L, H, V, Q, C, Z, absolute), with three additions: O cx cy r for a circle, R x y w h r for a rounded
+ * rectangle, and a bar, after which the strokes are paler.
  */
 final class Icons {
 
@@ -63,12 +64,28 @@ final class Icons {
 		HOLLOW_DELETE = "M15 5H4Q2 5 2 7V17Q2 19 4 19H15L21.5 12Z",
 		CAPS = "M12 3L20 11H15.5V16H8.5V11H4ZM8.5 20H15.5",
 		CUT = "O6.5 6.5 2.8O6.5 17.5 2.8M9 8L20 17M9 16L20 7",
+		SELECT = "M5 4V20M3 4H7M3 20H7M19 4V20M17 4H21M17 20H21M9 12H15",
+		// The hash stands where a letter would, so its signs go below the grid.
+		SIGNS =
+			"M10.65 5L8.35 19M15.65 5L13.35 19M6.84 9.62H17.84M6.16 14.38H17.16|M7.5 21.8V26.6M5.1 24.2H9.9M13.9 22.8H18.9M13.9 25.6H18.9",
+		SIGNS_CENTERED =
+			"M10.8 2.4L8.8 14.6M15.2 2.4L13.2 14.6M7.55 6.43H17.05M6.95 10.57H16.45|M7.2 17.5V22.5M4.7 20H9.7M14 18.5H19.2M14 21.5H19.2",
+		HASH = "M9.5 4L7.5 20M16.5 4L14.5 20M4.5 9H20M4 15H19.5",
+		DIAMOND = "M12 3.5L20.5 12L12 20.5L3.5 12Z",
+		BRACES =
+			"M9 4Q6.5 4 6.5 6.5V9.5Q6.5 12 4 12Q6.5 12 6.5 14.5V17.5Q6.5 20 9 20M15 4Q17.5 4 17.5 6.5V9.5Q17.5 12 20 12Q17.5 12 17.5 14.5V17.5Q17.5 20 15 20M12 12H12.1",
+		TWO_LAYERS = "M12 4.5L20.5 10L12 15.5L3.5 10ZM3.5 14.5L12 20L20.5 14.5",
+		OPTION = "M3.5 6.5H8.5L15.5 17.5H20.5M14 6.5H20.5",
+		CORNER = "R4 4 16 16 2M15 15H16",
+		TWO_UP = "M6 11.5L12 5.5L18 11.5M6 18.5L12 12.5L18 18.5",
 		REDO = "M16 5L20 9L16 13M20 9H9.5C6.5 9 4 11.2 4 14C4 16.8 6.5 19 9.5 19H16",
 		LESS = "M15 6L9 12L15 18",
 		LOW = "R3 5 18 14 2M3 14H21",
 		SIZE = "M4 20L20 4M4 14V20H10M14 4H20V10",
 		TYPE = "M5 7V5H19V7M12 5V19M9 19H15",
 		BOLT = "M13 3L5 14H11L10 21L19 10H13Z";
+	/** The share of the ink kept by the strokes that follow a bar. */
+	private static final float PALER = .55f;
 	private static final Map<String, Path> READ = new HashMap<String, Path>();
 	private static final Paint PEN = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -76,6 +93,13 @@ final class Icons {
 
 	/** Draws an icon centered on x, y; `full` fills it, for a key that is on. */
 	static void draw(Canvas c, String icon, float x, float y, float size, int color, boolean full) {
+		int cut = icon.indexOf('|');
+		if (cut >= 0) {
+			draw(c, icon.substring(0, cut), x, y, size, color, full);
+			int alpha = Math.round((color >>> 24) * PALER);
+			draw(c, icon.substring(cut + 1), x, y, size, (color & 0xffffff) | (alpha << 24), full);
+			return;
+		}
 		Path p = READ.get(icon);
 		if (p == null) {
 			p = read(icon);
