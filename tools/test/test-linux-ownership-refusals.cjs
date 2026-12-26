@@ -19,9 +19,9 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { openCases } = require('./lib/planted-cases.cjs');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
@@ -36,39 +36,14 @@ const RECEIPT = '.ergopti-owned-files';
 const LAUNCHER = 'bin/ergopti-hotstrings';
 const HANG_BOUND_MS = 30000;
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ownership-'));
-let planted = 0;
-const failures = [];
-
-/**
- * Records one failed case without stopping the others.
- * @param {string} name What a developer sees when it fails.
- * @param {Function} fn The assertions.
- */
-function check(name, fn) {
-	try {
-		fn();
-	} catch (error) {
-		failures.push(`${name}: ${error.message}`);
-	}
-}
-
-/**
- * Writes one planted file with its folders.
- * @param {string} file Absolute path.
- * @param {string} [body] Content.
- */
-function plant(file, body = `${path.basename(file)}\n`) {
-	fs.mkdirSync(path.dirname(file), { recursive: true });
-	fs.writeFileSync(file, body);
-}
+const { check, folder, plant, finish } = openCases('linux ownership refusals');
 
 /**
  * Plants a payload, an installation root and an empty stub folder.
  * @returns {{driver: string, shared: string, root: string, bin: string, case: string}}
  */
 function payload() {
-	const at = path.join(scratch, String(planted++));
+	const at = folder();
 	const made = { case: at };
 	for (const name of ['driver', 'shared', 'root', 'bin']) {
 		made[name] = path.join(at, name);
@@ -259,13 +234,5 @@ try {
 	extraTrees();
 	failedReads();
 } finally {
-	fs.rmSync(scratch, { recursive: true, force: true });
-}
-
-if (failures.length) {
-	console.error(`linux ownership refusals: ${failures.length} failure(s)`);
-	for (const failure of failures) console.error(`  - ${failure}`);
-	process.exitCode = 1;
-} else {
-	console.log('linux ownership refusals: ok');
+	finish();
 }

@@ -20,20 +20,19 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { openCases, posixOnly } = require('./lib/planted-cases.cjs');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
-const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
+const { REPO_ROOT, abs } = require('../lib/repo-paths.cjs');
 
-if (process.platform === 'win32') {
-	reportNotExecuted('Linux XKB helpers staging', 'its stubs need POSIX modes and paths');
-	process.exit(0);
-}
+posixOnly('Linux XKB helpers staging', 'its stubs need POSIX modes and paths');
 
 const HELPERS = appPath('linux', 'install', 'xkb_helpers.sh');
 const HANG_BOUND_MS = 30000;
+// Where a checkout keeps the generated paths file the script reads.
+const PATHS_ENV = path.join(path.relative(REPO_ROOT, abs('tools.lib')), '_generated', 'paths.env');
 // What a driver root holds once a layout can be installed from it.
 const DATA = ['key_sym.json', 'xkb_symbols.txt', 'xkb_types.txt'];
 const INSTALLER = ['user_layout_installer.py', 'layout_package.py', 'desktop_activation.py'];
@@ -51,32 +50,7 @@ const SHIPPED = [
 	...SYSTEM.map((name) => `xkb_system/xkb_installation/${name}`)
 ];
 
-const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'xkb-helpers-')));
-let planted = 0;
-const failures = [];
-
-/**
- * Records one failed case without stopping the others.
- * @param {string} name What a developer sees when it fails.
- * @param {Function} fn The assertions.
- */
-function check(name, fn) {
-	try {
-		fn();
-	} catch (error) {
-		failures.push(`${name}: ${error.message}`);
-	}
-}
-
-/**
- * Writes one planted file with its folders.
- * @param {string} file Absolute path.
- * @param {string} [body] Content.
- */
-function plant(file, body = path.basename(file)) {
-	fs.mkdirSync(path.dirname(file), { recursive: true });
-	fs.writeFileSync(file, body);
-}
+const { check, folder, plant, finish } = openCases('linux XKB helpers');
 
 /**
  * Plants a source checkout whose paths manifest names its three folders.
@@ -85,12 +59,13 @@ function plant(file, body = path.basename(file)) {
  *   and an absent destination.
  */
 function checkout() {
-	const root = path.join(scratch, String(planted++));
-	const drivers = path.join(root, 'apps', 'product', 'src');
+	const root = folder();
+	// The script climbs three folders from the one holding the drivers.
+	const drivers = path.join(root, 'one', 'two', 'three');
 	const driver = path.join(drivers, 'linux');
 	fs.mkdirSync(driver, { recursive: true });
 	plant(
-		path.join(root, 'tools', 'lib', '_generated', 'paths.env'),
+		path.join(root, PATHS_ENV),
 		[
 			"P_ERGOPTI_LINUX='layouts'",
 			"P_ERGOPTI_LINUX_XKB_GENERATION='generation'",
@@ -114,7 +89,7 @@ function checkout() {
  * @returns {string} The driver root.
  */
 function packaged() {
-	const root = path.join(scratch, String(planted++));
+	const root = folder();
 	for (const file of SHIPPED) plant(path.join(root, file));
 	return root;
 }
@@ -190,7 +165,7 @@ function sources() {
 	});
 	check('a checkout without its paths file answers nothing and says nothing', () => {
 		const made = checkout();
-		fs.rmSync(path.join(made.root, 'tools'), { recursive: true });
+		fs.rmSync(path.join(made.root, PATHS_ENV));
 		const run = call('xkb_helpers_checkout_folders', [made.root]);
 		assert.deepEqual([run.status, run.stdout, run.stderr], [1, '', '']);
 	});
@@ -209,7 +184,7 @@ function staging() {
 	});
 	check('a checkout without its paths file stages nothing', () => {
 		const made = checkout();
-		fs.rmSync(path.join(made.root, 'tools'), { recursive: true });
+		fs.rmSync(path.join(made.root, PATHS_ENV));
 		assert.equal(call('stage_xkb_helpers', [made.root, made.out]).status, 1);
 		assert.ok(!fs.existsSync(made.out));
 	});
@@ -269,13 +244,5 @@ try {
 	staging();
 	failedCopies();
 } finally {
-	fs.rmSync(scratch, { recursive: true, force: true });
-}
-
-if (failures.length) {
-	console.error(`linux XKB helpers: ${failures.length} failure(s)`);
-	for (const failure of failures) console.error(`  - ${failure}`);
-	process.exitCode = 1;
-} else {
-	console.log('linux XKB helpers: ok');
+	finish();
 }

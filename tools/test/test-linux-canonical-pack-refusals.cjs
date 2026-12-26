@@ -19,45 +19,26 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { openCases, posixOnly } = require('./lib/planted-cases.cjs');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
-const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
-if (process.platform === 'win32') {
-	reportNotExecuted('Linux canonical pack refusals', 'its cases plant links and FIFOs');
-	process.exit(0);
-}
+posixOnly('Linux canonical pack refusals', 'its cases plant links and FIFOs');
 
 const MIGRATOR = appPath('linux', 'install', 'canonical_packs.sh');
 const HANG_BOUND_MS = 30000;
 const MARKER = 'marker';
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'canonical-packs-'));
-let planted = 0;
-const failures = [];
-
-/**
- * Records one failed case without stopping the others.
- * @param {string} name What a developer sees when it fails.
- * @param {Function} fn The assertions.
- */
-function check(name, fn) {
-	try {
-		fn();
-	} catch (error) {
-		failures.push(`${name}: ${error.message}`);
-	}
-}
+const { check, folder, plant, finish } = openCases('linux canonical pack refusals');
 
 /**
  * Makes one case: bundled, installed and user folders, and a stub folder.
  * @returns {{source: string, installed: string, config: string, bin: string, root: string}}
  */
 function folders() {
-	const root = path.join(scratch, String(planted++));
+	const root = folder();
 	const made = { root };
 	for (const name of ['source', 'installed', 'config', 'bin']) {
 		made[name] = path.join(root, name);
@@ -315,13 +296,5 @@ try {
 	moves();
 	records();
 } finally {
-	fs.rmSync(scratch, { recursive: true, force: true });
-}
-
-if (failures.length) {
-	console.error(`linux canonical pack refusals: ${failures.length} failure(s)`);
-	for (const failure of failures) console.error(`  - ${failure}`);
-	process.exitCode = 1;
-} else {
-	console.log('linux canonical pack refusals: ok');
+	finish();
 }

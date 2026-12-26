@@ -15,52 +15,16 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { openCases } = require('./lib/planted-cases.cjs');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const INSTALL = appPath('linux', 'install');
 const HANG_BOUND_MS = 30000;
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'install-helpers-'));
-let planted = 0;
-const failures = [];
-
-/**
- * Records one failed case without stopping the others.
- * @param {string} name What a developer sees when it fails.
- * @param {Function} fn The assertions.
- */
-function check(name, fn) {
-	try {
-		fn();
-	} catch (error) {
-		failures.push(`${name}: ${error.message}`);
-	}
-}
-
-/**
- * Makes one empty planted folder.
- * @returns {string} Its absolute path.
- */
-function folder() {
-	const made = path.join(scratch, String(planted++));
-	fs.mkdirSync(made);
-	return made;
-}
-
-/**
- * Writes one planted file with its folders.
- * @param {string} file Absolute path.
- * @param {string} body Content.
- * @param {number} [mode] File mode.
- */
-function plant(file, body, mode = 0o644) {
-	fs.mkdirSync(path.dirname(file), { recursive: true });
-	fs.writeFileSync(file, body, { mode });
-}
+const { check, folder, plant, finish } = openCases('linux install helpers');
 
 /**
  * Makes a folder of stubbed programs that record their calls.
@@ -281,13 +245,5 @@ try {
 	sourceProbe();
 	sessionStop();
 } finally {
-	fs.rmSync(scratch, { recursive: true, force: true });
-}
-
-if (failures.length) {
-	console.error(`linux install helpers: ${failures.length} failure(s)`);
-	for (const failure of failures) console.error(`  - ${failure}`);
-	process.exitCode = 1;
-} else {
-	console.log('linux install helpers: ok');
+	finish();
 }

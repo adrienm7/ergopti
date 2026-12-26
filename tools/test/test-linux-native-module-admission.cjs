@@ -21,9 +21,9 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { openCases } = require('./lib/planted-cases.cjs');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
@@ -34,32 +34,7 @@ const HANG_BOUND_MS = 30000;
 // Windows forbids "?" in a file name and lets only some users make links.
 const POSIX = process.platform !== 'win32';
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'native-admission-'));
-let planted = 0;
-const failures = [];
-
-/**
- * Records one failed case without stopping the others.
- * @param {string} name What a developer sees when it fails.
- * @param {Function} fn The assertions.
- */
-function check(name, fn) {
-	try {
-		fn();
-	} catch (error) {
-		failures.push(`${name}: ${error.message}`);
-	}
-}
-
-/**
- * Writes one planted file with its folders.
- * @param {string} file Absolute path.
- * @param {string} body Content.
- */
-function plant(file, body) {
-	fs.mkdirSync(path.dirname(file), { recursive: true });
-	fs.writeFileSync(file, body);
-}
+const { check, folder, plant, finish } = openCases('linux native module admission');
 
 /**
  * Copies a driver's install helpers and their catalogues below a planted root.
@@ -74,17 +49,6 @@ function plantHelpers(driver) {
 		path.join(driver, '_generated', 'shell_messages'),
 		{ recursive: true }
 	);
-}
-
-/**
- * Makes one empty planted folder.
- * @param {string} name Folder name.
- * @returns {string} Its absolute path.
- */
-function folder(name) {
-	const made = path.join(scratch, String(planted++), name);
-	fs.mkdirSync(made, { recursive: true });
-	return made;
 }
 
 /**
@@ -407,13 +371,5 @@ try {
 	releaseStarts();
 	literalStarts();
 } finally {
-	fs.rmSync(scratch, { recursive: true, force: true });
-}
-
-if (failures.length) {
-	console.error(`linux native module admission: ${failures.length} failure(s)`);
-	for (const failure of failures) console.error(`  - ${failure}`);
-	process.exitCode = 1;
-} else {
-	console.log('linux native module admission: ok');
+	finish();
 }

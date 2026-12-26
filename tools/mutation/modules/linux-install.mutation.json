@@ -111,6 +111,132 @@
 			"original": "-euo pipefail",
 			"replacement": "-eu",
 			"reason": "No pipeline outside a process substitution is read for its status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "set -uo pipefail",
+			"original": "-uo pipefail",
+			"replacement": "-o pipefail",
+			"reason": "Every variable the script reads is set or defaulted, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "set -uo pipefail",
+			"original": "-uo pipefail",
+			"replacement": "-u",
+			"reason": "No pipeline in the script is read for its status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "With no command printed, every caller then runs an empty name, which fails just as the refusal did."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "if ! \"$first\" && _same_tree \"$source\" \"$GNOME_TARGET\"; then return 0; fi",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ ! -L \"$GNOME_TARGET\" ] || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "grep -Fqs \"\\\"uuid\\\": \\\"${GNOME_FOCUS_UUID}\\\"\" \"$GNOME_TARGET/metadata.json\" || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "kept=()",
+			"original": "kept=()",
+			"replacement": ":",
+			"reason": "Bash expands a declared array without elements, even under nounset."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "reader=\"$(_first_command kreadconfig6 kreadconfig5)\" || return 0",
+			"original": " || return 0",
+			"replacement": "",
+			"reason": "With no reader the next command fails and takes the same return 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "if ! \"$first\" && _same_tree \"$source\" \"$KWIN_TARGET\"; then return 0; fi",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ ! -L \"$KWIN_TARGET\" ] || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "grep -Fqs \"\\\"Id\\\": \\\"${KWIN_FOCUS_ID}\\\"\" \"$KWIN_TARGET/metadata.json\" || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
 		}
 	]
 }

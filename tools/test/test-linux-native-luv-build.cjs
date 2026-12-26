@@ -19,39 +19,20 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { openCases, posixOnly } = require('./lib/planted-cases.cjs');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
-const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
-if (process.platform === 'win32') {
-	reportNotExecuted('Linux native luv build', 'its stubs need POSIX paths');
-	process.exit(0);
-}
+posixOnly('Linux native luv build', 'its stubs need POSIX paths');
 
 const BUILDER = appPath('linux', 'install', 'build_native_luv.sh');
 const URL = 'https://github.com/luvit/luv.git';
 const REVISION = 'a'.repeat(40);
 const HANG_BOUND_MS = 30000;
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'native-luv-'));
-let planted = 0;
-const failures = [];
-
-/**
- * Records one failed case without stopping the others.
- * @param {string} name What a developer sees when it fails.
- * @param {Function} fn The assertions.
- */
-function check(name, fn) {
-	try {
-		fn();
-	} catch (error) {
-		failures.push(`${name}: ${error.message}`);
-	}
-}
+const { check, folder, plant, finish } = openCases('linux native luv build');
 
 // Every stub records its name and arguments; a case overrides one through the
 // variable it names.
@@ -82,7 +63,7 @@ const STUBS = {
  * @returns {{status: number, stdout: string, stderr: string, calls: string[], stage: string, include: string}}
  */
 function build({ args, env = {}, arrange } = {}) {
-	const root = fs.realpathSync(fs.mkdtempSync(path.join(scratch, `${planted++}-`)));
+	const root = folder();
 	const stage = path.join(root, 'stage');
 	const include = path.join(root, 'include');
 	const bin = path.join(root, 'bin');
@@ -224,13 +205,5 @@ try {
 	refusedRecipes();
 	failedSteps();
 } finally {
-	fs.rmSync(scratch, { recursive: true, force: true });
-}
-
-if (failures.length) {
-	console.error(`linux native luv build: ${failures.length} failure(s)`);
-	for (const failure of failures) console.error(`  - ${failure}`);
-	process.exitCode = 1;
-} else {
-	console.log('linux native luv build: ok');
+	finish();
 }

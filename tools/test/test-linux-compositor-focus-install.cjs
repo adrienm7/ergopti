@@ -82,23 +82,29 @@ function sandbox({
 		`[ -f ${JSON.stringify(kwinValue)} ] && cat ${JSON.stringify(kwinValue)}\nexit 0`
 	);
 	stub(stubs, 'gdbus', `${record}\nexit 0`);
-	const run = (args, desktop) => {
-		const result = spawnSync(bashExecutable(), [HELPER, ...args], {
+	const run = (args, desktop, { env = {}, script = HELPER, status = 0 } = {}) => {
+		const result = spawnSync(bashExecutable(), [script, ...args], {
 			encoding: 'utf8',
+			cwd: top,
 			env: {
 				HOME: home,
 				PATH: `${stubs}:/usr/bin:/bin`,
 				LANG: 'C.UTF-8',
-				...(desktop ? { XDG_CURRENT_DESKTOP: desktop } : {})
+				...(desktop ? { XDG_CURRENT_DESKTOP: desktop } : {}),
+				...env
 			}
 		});
-		assert.equal(result.status, 0, `${args.join(' ')} failed: ${result.stderr}`);
+		assert.equal(result.status, status, `${args.join(' ')} failed: ${result.stderr}`);
 		return result.stdout + result.stderr;
 	};
 	const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '');
 	return {
+		top,
 		home,
 		run,
+		// A null body takes the program away.
+		stub: (name, body) =>
+			body === null ? fs.rmSync(path.join(stubs, name)) : stub(stubs, name, body),
 		calls,
 		setting: () => fs.readFileSync(setting, 'utf8'),
 		setKwinValue: (value) =>
@@ -253,6 +259,175 @@ check('remove: both integrations and their enablement go, a foreign folder stays
 	} finally {
 		box.cleanup();
 	}
+});
+
+/** Runs one case in its own sandbox. */
+function inSandbox(label, options, fn) {
+	check(label, () => {
+		const box = sandbox(options);
+		try {
+			fn(box);
+		} finally {
+			box.cleanup();
+		}
+	});
+}
+
+const UPDATED = (label) => `  ✔  ${label} focus integration updated\n`;
+
+inSandbox('an update restores a deleted file and says only that', {}, (box) => {
+	box.run(['install', DRIVER], 'GNOME');
+	box.run(['install', DRIVER], 'KDE');
+	fs.rmSync(path.join(box.gnome, 'extension.js'));
+	fs.rmSync(path.join(box.kwin, 'contents/code/main.js'));
+	assert.equal(box.run(['install', DRIVER], 'GNOME'), UPDATED('GNOME Shell'));
+	assert.equal(box.run(['install', DRIVER], 'KDE'), UPDATED('KWin'));
+	assert.ok(fs.existsSync(path.join(box.gnome, 'extension.js')));
+});
+
+inSandbox('a first install reports what it enabled', { gnomeEnable: true }, (box) => {
+	assert.match(box.run(['install', DRIVER], 'GNOME'), /✔.*GNOME Shell focus integration enabled/);
+	assert.match(box.run(['install', DRIVER], 'KDE'), /✔.*KWin focus integration enabled/);
+});
+
+for (const [enabled, expected] of [
+	[`['a@b', '${UUID}']`, `['a@b', '${UUID}']`],
+	['@as []', `['${UUID}']`]
+])
+	inSandbox(`GNOME: the enabled list ${enabled} becomes ${expected}`, { enabled }, (box) => {
+		box.run(['install', DRIVER], 'GNOME');
+		assert.equal(box.setting(), expected);
+	});
+
+inSandbox('remove: the only enabled extension leaves an empty list', { enabled: '[]' }, (box) => {
+	box.run(['install', DRIVER], 'GNOME');
+	const before = box.calls().length;
+	assert.equal(box.run(['remove']), '');
+	assert.equal(box.setting(), '[]');
+	assert.match(box.calls().slice(before), new RegExp(`gnome-extensions disable ${UUID}`));
+	assert.ok(!fs.existsSync(box.gnome));
+});
+
+inSandbox('a linked target is refused and what it points at is left alone', {}, (box) => {
+	for (const [desktop, target, label] of [
+		['GNOME', box.gnome, 'GNOME Shell'],
+		['KDE', box.kwin, 'KWin']
+	]) {
+		const elsewhere = `${target}-mine`;
+		fs.mkdirSync(elsewhere, { recursive: true });
+		fs.symlinkSync(elsewhere, target);
+		assert.match(box.run(['install', DRIVER], desktop), new RegExp(`⚠.*${label}`));
+		assert.deepEqual(fs.readdirSync(elsewhere), []);
+		// A linked folder that already holds these very files is refused too.
+		const shipped = path.join(
+			DRIVER,
+			'platform/desktop_focus',
+			desktop === 'KDE' ? 'kwin' : 'gnome'
+		);
+		fs.cpSync(shipped, elsewhere, { recursive: true });
+		assert.match(box.run(['install', DRIVER], desktop), new RegExp(`⚠.*${label}`));
+	}
+	const metadata = (name, body) => fs.writeFileSync(path.join(name, 'metadata.json'), body);
+	metadata(`${box.gnome}-mine`, `{"uuid": "${UUID}"}`);
+	metadata(`${box.kwin}-mine`, '{"Id": "ergopti-focus"}');
+	box.run(['remove']);
+	assert.ok(fs.lstatSync(box.gnome).isSymbolicLink() && fs.lstatSync(box.kwin).isSymbolicLink());
+});
+
+inSandbox('a copy that cannot be made is reported, never announced as done', {}, (box) => {
+	for (const [desktop, target, label] of [
+		['GNOME', box.gnome, 'GNOME Shell'],
+		['KDE', box.kwin, 'KWin']
+	]) {
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.writeFileSync(target, 'a file where the folder belongs');
+		const output = box.run(['install', DRIVER], desktop);
+		assert.match(output, new RegExp(`⚠.*${label}`));
+		assert.doesNotMatch(output, /✔/);
+	}
+});
+
+inSandbox('a file that cannot be copied is reported', {}, (box) => {
+	// Only the first copy fails: the ones after it must not hide that.
+	box.stub(
+		'install',
+		`if mkdir ${JSON.stringify(path.join(box.top, 'failed'))} 2>/dev/null; then exit 1; fi\nexec /usr/bin/install "$@"`
+	);
+	assert.match(box.run(['install', DRIVER], 'GNOME'), /⚠.*GNOME Shell/);
+});
+
+inSandbox('an enabling that fails is reported', {}, (box) => {
+	box.stub('gsettings', 'exit 1');
+	box.stub('kwriteconfig6', 'exit 1');
+	assert.match(box.run(['install', DRIVER], 'GNOME'), /⚠.*GNOME Shell/);
+	assert.match(box.run(['install', DRIVER], 'KDE'), /⚠.*KWin/);
+});
+
+inSandbox('KDE: without a way to read the choice, only a first install enables', {}, (box) => {
+	box.stub('kreadconfig6', null);
+	box.run(['install', DRIVER], 'KDE');
+	assert.match(box.calls(), /--key ergopti-focusEnabled true/);
+	const before = box.calls();
+	fs.writeFileSync(path.join(box.kwin, 'contents/code/main.js'), 'stale');
+	assert.equal(box.run(['install', DRIVER], 'KDE'), UPDATED('KWin'));
+	assert.equal(box.calls(), before);
+});
+
+inSandbox('KDE: a choice that cannot be read is left as it is', {}, (box) => {
+	box.run(['install', DRIVER], 'KDE');
+	box.stub('kreadconfig6', 'exit 1');
+	const before = box.calls();
+	box.run(['install', DRIVER], 'KDE');
+	assert.equal(box.calls(), before);
+});
+
+inSandbox('remove: a KWin folder this helper did not write is kept', {}, (box) => {
+	fs.mkdirSync(box.kwin, { recursive: true });
+	fs.writeFileSync(path.join(box.kwin, 'metadata.json'), '{"Id": "someone-else"}');
+	box.run(['remove']);
+	assert.ok(fs.existsSync(box.kwin));
+});
+
+inSandbox('without an absolute data folder nothing is written or removed', {}, (box) => {
+	const relative = path.join(box.top, 'data');
+	const owned = path.join(relative, 'kwin/scripts/ergopti-focus');
+	const env = { XDG_DATA_HOME: 'data' };
+	assert.equal(box.run(['install', DRIVER], 'GNOME', { env }), '');
+	assert.ok(!fs.existsSync(relative));
+	fs.mkdirSync(owned, { recursive: true });
+	fs.writeFileSync(path.join(owned, 'metadata.json'), '{"Id": "ergopti-focus"}');
+	assert.equal(box.run(['remove'], undefined, { env }), '');
+	assert.ok(fs.existsSync(owned));
+});
+
+inSandbox('a Flatpak run installs nothing', {}, (box) => {
+	// The marker is the sandbox's own file: a copy reads it from the case folder.
+	const marker = path.join(box.top, 'flatpak-info');
+	const copy = path.join(box.top, 'install', 'compositor_focus.sh');
+	fs.mkdirSync(path.dirname(copy));
+	fs.cpSync(
+		path.join(DRIVER, '_generated', 'shell_messages'),
+		path.join(box.top, '_generated', 'shell_messages'),
+		{ recursive: true }
+	);
+	fs.writeFileSync(marker, '');
+	fs.writeFileSync(
+		copy,
+		fs.readFileSync(HELPER, 'utf8').replaceAll('/.flatpak-info', JSON.stringify(marker))
+	);
+	fs.copyFileSync(
+		path.join(DRIVER, 'install', 'messages.sh'),
+		path.join(box.top, 'install', 'messages.sh')
+	);
+	assert.equal(box.run(['install', DRIVER], 'GNOME', { script: copy }), '');
+	assert.ok(!fs.existsSync(box.gnome));
+});
+
+inSandbox('a wrong call is a record with its own status', {}, (box) => {
+	const usage = box.run(['enable'], undefined, { status: 2 });
+	assert.equal(usage, '[compositor_focus] code=usage\n');
+	const none = box.run(['install', box.home], 'GNOME', { status: 2 });
+	assert.equal(none, '[compositor_focus] code=no-source\n');
 });
 
 check('the installer, the uninstaller and the launcher call the helper', () => {
