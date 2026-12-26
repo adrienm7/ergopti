@@ -62,6 +62,9 @@ function draft(page, si, output) {
 	assert.equal(hidden(page, 'save-draft-item'), true, 'it has a trigger');
 	page.type('e-trig', '');
 	assert.equal(hidden(page, 'save-draft-item'), false);
+	page.run('showAddEntry(1)');
+	assert.equal(hidden(page, 'save-draft-item'), true, 'a form opened again is empty');
+	page.type('e-out', 'later');
 	page.run('showEditEntry(0, 0)');
 	assert.equal(hidden(page, 'save-draft-item'), true, 'the other form is not a new one');
 	page.type('e-trig', '');
