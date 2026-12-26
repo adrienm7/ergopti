@@ -135,6 +135,18 @@ WPMWidget_PointerEndsBurst(MouseIdleMs, KeyboardIdleMs) {
 		return MouseIdleMs < KeyboardIdleMs
 }
 
+; Whether the pointer was used after the last key, by the physical idle clocks.
+; Both grow with time, so the keyboard's is read first: a tick between the two
+; reads can then only age the pointer. Read the other way round, it made equal
+; clocks say the pointer moved, and hid the widget (wpm-idle-read-order).
+; @param ReadKeyboard {Func} Test seam for A_TimeIdleKeyboard.
+; @param ReadMouse {Func} Test seam for A_TimeIdleMouse.
+; @returns {Boolean}
+WPMWidget_PointerEndedBurst(ReadKeyboard := () => A_TimeIdleKeyboard, ReadMouse := () => A_TimeIdleMouse) {
+	KeyboardIdleMs := ReadKeyboard.Call()
+	return WPMWidget_PointerEndsBurst(ReadMouse.Call(), KeyboardIdleMs)
+}
+
 ; Whether the burst ended after the last text: the widget then hides.
 ; @param LastInput {Integer} Tick of the last text, 0 when none.
 ; @param LastBreak {Integer} Tick of the last burst end, 0 when none.

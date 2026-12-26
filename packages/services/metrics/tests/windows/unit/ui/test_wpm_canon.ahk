@@ -150,13 +150,26 @@ _WPMC_PointerEndsTheBurst() {
 	Tick := _DriverFuncBody("WPMWidget_Tick")
 	Watch := _DriverFuncBody("WPMWidget_MouseWatch")
 	AssertTrue(Tick != "" && Watch != "", "the widget's tick and mouse watch exist")
-	AssertTrue(InStr(Tick, "WPMWidget_PointerEndsBurst(A_TimeIdleMouse, A_TimeIdleKeyboard)") > 0,
+	AssertTrue(InStr(Tick, "WPMWidget_PointerEndedBurst()") > 0,
 		"the tick hides on physical pointer input")
-	AssertTrue(InStr(Watch, "WPMWidget_PointerEndsBurst(A_TimeIdleMouse, A_TimeIdleKeyboard)") > 0,
+	AssertTrue(InStr(Watch, "WPMWidget_PointerEndedBurst()") > 0,
 		"the mouse watch ignores the driver's own cursor moves")
 }
 Test("WPM canon: any physical pointer input hides the widget, the next key shows it (twd2-pointer-hides)",
 	_WPMC_PointerEndsTheBurst)
+
+; Two idle clocks read one after the other are not read at one time: with the
+; pointer's first, a tick in between made a still pointer look newer than the key.
+_WPMC_IdleClocksReadInOrder() {
+	Now := 1000
+	IdleSince(LastInput) => () => (Now += 1) - LastInput
+	AssertFalse(WPMWidget_PointerEndedBurst(IdleSince(500), IdleSince(500)),
+		"a tick between the two reads is no pointer use")
+	AssertFalse(WPMWidget_PointerEndedBurst(IdleSince(900), IdleSince(500)), "a key newer than the pointer keeps it")
+	AssertTrue(WPMWidget_PointerEndedBurst(IdleSince(500), IdleSince(900)), "a pointer newer than the key hides it")
+}
+Test("WPM canon: a tick between the two idle clocks never hides the widget (wpm-idle-read-order)",
+	_WPMC_IdleClocksReadInOrder)
 
 #Include test_wpm_tick_rollover_owner.ahk
 

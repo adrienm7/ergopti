@@ -51,7 +51,7 @@ _WPMWidget_IsAutoPosition(X, Y) => X == -1 && Y == -1
 WPMWidget_BurstRole(Index, Sc) => Called("role", Index, Sc)
 WPMWidget_BurstObserveKey(State, Role, Sc, IsShortcut, Now) => Called("key", Role, Sc, IsShortcut, Now)
 WPMWidget_BurstObserveKeyUp(State, Sc, Now) => Called("key-up", Sc, Now)
-WPMWidget_PointerEndsBurst(Mouse, Keyboard) => Child.answers.Get("pointer", false)
+WPMWidget_PointerEndedBurst() => Child.answers.Get("pointer", false)
 WPMWidget_ShouldShow(Tip, Now, Input, Ended, Pointer) => Called("should", Tip, Input, Ended, Pointer)
 _WPMWidget_PrimaryDefaultPlacement() => {x: 100, y: 200, scale: 1.5}
 WPMWidget_EffectiveScale() => Child.answers.Get("scale", 1.0)
