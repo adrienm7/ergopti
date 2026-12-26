@@ -69,6 +69,30 @@ struct KeyboardSourceSnapshot {
 	let keyboardType: UInt32
 }
 
+/// What one key gives in a layout: Carbon's status, the units it wrote, how many it says, and the dead key left.
+struct KeyboardKeyTranslation {
+	var status: OSStatus = noErr
+	var units: [UniChar], length: Int
+	var deadState: UInt32 = 0
+	/// The text, or nil when Carbon refused, wrote another length than its room or no whole characters.
+	enum Text: Equatable { case refused, malformed, text(String) }
+	var text: Text {
+		guard status == noErr, length >= 0, length <= units.count else { return .refused }
+		let written = units.prefix(length), text = String(decoding: written, as: UTF16.self)
+		return text.utf16.elementsEqual(written) ? .text(text) : .malformed
+	}
+}
+/// Carbon's own translation of one key pressed alone, from a fresh dead state. Modifiers are Carbon's shifted mask.
+typealias KeyboardKeyTranslator = (_ layout: UnsafePointer<UCKeyboardLayout>, _ code: UInt16, _ modifiers: UInt32,
+	_ keyboardType: UInt32) -> KeyboardKeyTranslation
+let nativeKeyTranslation: KeyboardKeyTranslator = { layout, code, modifiers, keyboardType in
+	var deadState: UInt32 = 0, length = 0
+	var output = [UniChar](repeating: 0, count: kMaximumKeyboardTranslationUnits)
+	let status = UCKeyTranslate(layout, code, UInt16(kUCKeyActionDown), modifiers, keyboardType,
+		0, &deadState, output.count, &length, &output)
+	return KeyboardKeyTranslation(status: status, units: output, length: length, deadState: deadState)
+}
+
 /// Returns the actual selected source identity, including input methods.
 func selectedKeyboardSourceID(_ source: TISInputSource) throws -> String {
 	guard let pointer = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else {
@@ -90,25 +114,16 @@ func captureSelectedKeyboardSource() throws -> KeyboardSourceSnapshot {
 /// Modifier bits are Carbon's shifted modifier mask, rather than CGEvent flags.
 func directKeyboardLevel(
 	layout: UnsafePointer<UCKeyboardLayout>, code: UInt16, keyboardType: UInt32,
-	modifiers: UInt32 = 0
+	modifiers: UInt32 = 0, translate: KeyboardKeyTranslator = nativeKeyTranslation
 ) throws -> KeyboardSourceProbeLevel {
-	var deadState: UInt32 = 0
-	var length: Int = 0
-	var output = [UniChar](repeating: 0, count: kMaximumKeyboardTranslationUnits)
-	let status = UCKeyTranslate(
-		layout, code, UInt16(kUCKeyActionDown), modifiers, keyboardType,
-		0, &deadState, output.count, &length, &output
-	)
-	guard status == noErr, length <= output.count else {
-		throw KeyboardSourceProbeError.translationFailed
+	let key = translate(layout, code, modifiers, keyboardType)
+	switch key.text {
+	case .refused: throw KeyboardSourceProbeError.translationFailed
+	case .malformed: throw KeyboardSourceProbeError.invalidUnicode
+	case .text(let text):
+		return KeyboardSourceProbeLevel(code: code, text: text, dead: key.deadState != 0,
+			direct: key.deadState == 0 && !text.isEmpty)
 	}
-	let units = output.prefix(Int(length))
-	let text = String(decoding: units, as: UTF16.self)
-	guard text.utf16.elementsEqual(units) else { throw KeyboardSourceProbeError.invalidUnicode }
-	return KeyboardSourceProbeLevel(
-		code: code, text: text, dead: deadState != 0,
-		direct: deadState == 0 && !text.isEmpty
-	)
 }
 
 /// Proves direct base-level output from one retained exact native source.
@@ -119,7 +134,8 @@ func probeSelectedKeyboardSource(
 	readSnapshot: () throws -> KeyboardSourceSnapshot = captureSelectedKeyboardSource,
 	readCurrentID: () throws -> String = {
 		try selectedKeyboardSourceID(TISCopyCurrentKeyboardInputSource().takeRetainedValue())
-	}
+	},
+	translate: KeyboardKeyTranslator = nativeKeyTranslation
 ) throws -> KeyboardSourceProbeReceipt {
 	let snapshot = try readSnapshot()
 	guard snapshot.sourceID == invocation.sourceID else {
@@ -133,7 +149,7 @@ func probeSelectedKeyboardSource(
 	let levels = try withExtendedLifetime(data) {
 		let layout = UnsafeRawPointer(bytes).assumingMemoryBound(to: UCKeyboardLayout.self)
 		return try invocation.codes.map {
-			try directKeyboardLevel(layout: layout, code: $0, keyboardType: snapshot.keyboardType)
+			try directKeyboardLevel(layout: layout, code: $0, keyboardType: snapshot.keyboardType, translate: translate)
 		}
 	}
 	guard try readCurrentID() == invocation.sourceID else {
