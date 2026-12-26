@@ -23,10 +23,14 @@
 --- ==============================================================================
 
 local Events = require("tap_hold.engine.home_row_events")
+local Waiting = require("tap_hold.engine.home_row_waiting")
 local TableUtil = require("core.text.engine.table_util")
 local Timings = require("core.timing.engine.timings")
 
 local M = {}
+
+local PENDING, none_holds = Waiting.PENDING, Waiting.none_holds
+local type_waiting, decided, released = Waiting.type_waiting, Waiting.decided, Waiting.released
 
 local set, add, set_instant, copy_of = Events.set, Events.add, Events.set_instant, Events.copy_of
 local is, is_not, any_of, past, before = Events.is, Events.is_not, Events.any_of, Events.past, Events.before
@@ -35,65 +39,19 @@ local when, extend, names_of, chords = Events.when, Events.extend, Events.names_
 -- The hand that waits or holds, as its variable says it.
 local HAND_NUMBER = { left = 1, right = 2 }
 
--- The order of the letters left to type is kept for this many; the ones after them,
--- four fingers of a hand down at once, follow in the order of the keys.
-local ORDERED_LETTERS = 2
 
 
 
 
-
--- =============================
--- =============================
--- ======= 1/ What waits =======
--- =============================
--- =============================
-
--- One hand waits or holds at a time, `hand`: the letters of the other are the keys
--- struck under it. Of that hand, `waiting` is how many letters wait and
--- `wanted` their combination; `nested` the combination a shortcut settled, with
--- no modifier pressed; `held` whether a real modifier is down. A letter's `rank`
--- is its place among those neither typed nor used, `count` the last one given,
--- and `down` whether its key is down as a modifier or waits to be.
-
---- Types the letters of a hand not typed yet, in the order they were struck.
-local function type_waiting(keys, ...)
-	local events = {}
-	for rank = 1, ORDERED_LETTERS + 1 do
-		for _, key in ipairs(keys) do
-			local name = "rank_" .. key.code
-			local own = rank <= ORDERED_LETTERS and is(name, rank)
-				or Events.compare(name, ">=", rank)
-			events[#events + 1] = when({ key_code = key.code }, own, ...)
-		end
-	end
-	return events
-end
-
---- The letters of a hand have all been decided: typed, their keys are no modifiers
---- any more; used, they still are.
-local function decided(keys, typed, ...)
-	local events = { set("waiting", 0), set("wanted", 0), set("count", 0) }
-	for _, key in ipairs(keys) do
-		events[#events + 1] = set("rank_" .. key.code, 0)
-		if typed then events[#events + 1] = set("down_" .. key.code, 0) end
-	end
-	return extend({}, events, ...)
-end
+-- ========================================
+-- ========================================
+-- ======= 1/ The keys struck under =======
+-- ========================================
+-- ========================================
 
 local function basic(code, modifiers, conditions)
 	return { type = "basic", from = { key_code = code, modifiers = modifiers }, conditions = conditions }
 end
-
-
-
-
-
--- ========================================
--- ========================================
--- ======= 2/ The keys struck under =======
--- ========================================
--- ========================================
 
 --- Whether the hand that waits or holds is not the key's own.
 local function not_its_hand(ctx, key)
@@ -111,6 +69,23 @@ local function letters_over(ctx, key)
 	return letters
 end
 
+--- A key struck while a letter waits under a modifier: the letter is no longer
+--- pending. When that modifier is already let go, the letters are typing, and go
+--- out with this key.
+local function end_pending(ctx, key, events)
+	for _, hand in ipairs({ "left", "right" }) do
+		for _, letter in ipairs(ctx.home[hand]) do
+			events[#events + 1] = when(set("held", 1), is("held", PENDING), is("held_by_" .. letter.code, 1))
+		end
+	end
+	local let_go = { is("held", PENDING), table.unpack(none_holds(ctx)) }
+	local keys = letters_over(ctx, key)
+	extend(events, type_waiting(keys), table.unpack(let_go))
+	extend(events, decided(keys, true), table.unpack(let_go))
+	extend(events, { set("under", 0), set("chord", 0), set("alone", 0), set_instant("typing_until", ctx.prior_idle_ms),
+		set("held", 0), set("real", 0), { key_code = key.code } }, table.unpack(let_go))
+end
+
 --- A key struck while a letter of the other hand waits: it waits too. Released
 --- first, or past the delay, it is a shortcut; another key-down makes it typing.
 ---
@@ -120,7 +95,13 @@ local function withheld(ctx, key)
 	local keys, own, base = letters_over(ctx, key), is("under", key.index), key.index * (Events.COMBINATIONS + 1)
 	local manipulator = basic(key.code, { optional = { "any" } },
 		{ any_of("waiting"), is("under", 0), not_its_hand(ctx, key) })
+	-- Without the opposite hand rule, a home row key of the waiting hand joins it
+	-- (waiting), so the third and fourth finger of a hand still name modifiers.
+	if not ctx.opposite_hand and key.bit then
+		table.insert(manipulator.conditions, is_not("hand", HAND_NUMBER[key.hand]))
+	end
 	manipulator.to = { set("under", key.index), copy_of("chord", "wanted", "nested", base), copy_of("alone", "wanted", "nested") }
+	if not ctx.opposite_hand then end_pending(ctx, key, manipulator.to) end
 	local function shortcut()
 		local events = chords(key.code, "chord", base)
 		events[#events + 1] = when({ key_code = key.code }, own, is("chord", 0))
@@ -177,61 +158,9 @@ end
 
 -- ===============================
 -- ===============================
--- ======= 3/ The home row =======
+-- ======= 2/ The home row =======
 -- ===============================
 -- ===============================
-
---- Without the opposite hand rule, a home row key released under another of its
---- hand was that one's shortcut key.
-local function shortcut_of_the_hand(key)
-	local events, second = {}, { is_not("rank_" .. key.code, 0), is_not("rank_" .. key.code, 1) }
-	for combination = 1, Events.COMBINATIONS do
-		local rest = combination - key.bit
-		if rest > 0 and math.floor(combination / key.bit) % 2 == 1 then
-			local holds = is("wanted", combination)
-			events[#events + 1] = when({ key_code = key.code, modifiers = names_of(rest) }, holds, second[1], second[2])
-			events[#events + 1] = when(set("nested", rest), holds, second[1], second[2])
-		end
-	end
-	return events
-end
-
---- What a home row key's release does, whatever became of it.
-local function released(ctx, key)
-	local hand, keys = key.hand, ctx.home[key.hand]
-	local events = {}
-	-- Still undecided: it is a letter, and so is all that waits with it.
-	local undecided = { is_not("rank_" .. key.code, 0), is_not("waiting", 0) }
-	if not ctx.opposite_hand then
-		extend(events, shortcut_of_the_hand(key), undecided[2])
-		undecided[3] = Events.compare("rank_" .. key.code, "<=", 1)
-	end
-	extend(events, type_waiting(keys), undecided[1], undecided[2], undecided[3])
-	-- The key struck under it is typed too, by its own rule (withheld).
-	extend(events, { set("chord", 0), set("alone", 0), set_instant("typing_until", ctx.prior_idle_ms) },
-		undecided[1], undecided[2], undecided[3])
-	-- The modifiers the other keys of the hand still are stay, as a number.
-	local holds = any_of("nested", "held_by_" .. key.code)
-	events[#events + 1] = when(set("nested", 0), holds)
-	for _, other in ipairs(keys) do
-		if other ~= key then
-			events[#events + 1] = when(add("nested", other.bit), holds, is("down_" .. other.code, 1),
-				is("held_by_" .. other.code, 0), is("waiting", 0))
-		end
-	end
-	extend(events, decided(keys, ctx.opposite_hand), undecided[1], undecided[2])
-	-- An older key of the hand that pressed its own modifier has it back.
-	local pressed = is("held_by_" .. key.code, 1)
-	extend(events, { set("held", 0), set("real", 0) }, pressed)
-	for _, other in ipairs(keys) do
-		if other ~= key then
-			extend(events, { set("held", 1), set("real", other.bit) }, pressed,
-				is("held_by_" .. other.code, 1))
-		end
-	end
-	extend(events, { set("held_by_" .. key.code, 0), set("down_" .. key.code, 0), set("rank_" .. key.code, 0) })
-	return events
-end
 
 --- A home row key that waits. `joins` is a second one of a hand already waiting or
 --- holding; the first one must not be in the flow of typing.
@@ -248,6 +177,10 @@ local function waiting(ctx, key, joins)
 	manipulator.to = { add("count", 1), add("waiting", 1), add("wanted", key.bit),
 		copy_of("rank_" .. key.code, "count"), set("down_" .. key.code, 1),
 		copy_of("alone", "wanted", "nested", "real") }
+	if joins and not ctx.opposite_hand then
+		table.insert(manipulator.to, when(set("held", PENDING), is("held", 1), is("waiting", 0)))
+		table.insert(manipulator.to, when(set("held", 1), is("held", PENDING), is_not("waiting", 0)))
+	end
 	local parameters = { ["basic.to_if_held_down_threshold_milliseconds"] = ctx.hold_ms,
 		["basic.to_if_alone_timeout_milliseconds"] = math.max(ctx.lone_tap_ms, ctx.hold_ms) }
 	if not joins then
@@ -296,7 +229,7 @@ end
 
 -- ================================
 -- ================================
--- ======= 4/ The one-shots =======
+-- ======= 3/ The one-shots =======
 -- ================================
 -- ================================
 
@@ -337,7 +270,7 @@ end
 
 -- ============================
 -- ============================
--- ======= 5/ The rules =======
+-- ======= 4/ The rules =======
 -- ============================
 -- ============================
 

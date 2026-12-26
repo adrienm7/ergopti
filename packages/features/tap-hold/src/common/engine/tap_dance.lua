@@ -263,7 +263,9 @@ function Machine:down(now_ms)
 	end
 	if self.stage == "down" or self.stage == "holding" or self.stage == "spent" then return out end
 	-- The host ticks before each event; a late press still never joins an old run.
-	if self.stage == "gap" and now_ms >= self:deadline() then end_gap(self, out) end
+	-- Times may be fractions of a millisecond: any gap past the term is late, or
+	-- the counter would start a new run and the waiting taps would be lost.
+	if self.stage == "gap" and now_ms - self.at_ms > self.shape.term_ms then end_gap(self, out) end
 	self.count = self.counter:tap(KEY, now_ms)
 	self.stage, self.at_ms, self.down_at, self.alone = "down", now_ms, now_ms, true
 	if self.shape.at_once and not self.shape.holds[self.count] then
