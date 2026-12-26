@@ -37,6 +37,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
+		Names["unit/shortcuts/ui/action_picker_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
 		Names["unit/ai/actions/test_agent_action_validation.ahk"] := true
 		Names["unit/ai/actions/test_agent_ai_off.ahk"] := true
@@ -1557,6 +1558,8 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_model.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_screen.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_open.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_reopen.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_messages.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_state.ahk"] := true
@@ -1706,6 +1709,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/action_picker_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_action_validation.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_ai_off.ahk
@@ -3226,6 +3230,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_screen.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_open.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reopen.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_state.ahk
