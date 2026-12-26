@@ -595,4 +595,32 @@ public class ShapesTest extends Bench {
 		start(1170);
 		digitsFit("folded");
 	}
+
+	/** Any key may stand in the columns of the edges, at the right of 0 and in the center: what only cuts the last row is no key there. */
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void anyKeyAnywhere() throws Exception {
+		start(1838);
+		for (String id : Bottom.IDS) {
+			String cell = id.equals(Bottom.TEXT) ? "text=a=b" : id;
+			Store.prefs(k)
+				.edit()
+				.putString("edgeOpen", "undo," + cell)
+				.putString("beyondOpen", "undo," + cell)
+				.putString("zeroOpen", cell)
+				.putString("centerOpen", "back," + cell)
+				.commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			int ups = 0,
+				downs = 0;
+			for (Board.Key q : ((Board) g("board")).keys) {
+				Assert.assertTrue(id + " " + q.code, q.kind >= 0);
+				if (q.kind == Board.ARROW_UP) ups++;
+				if (q.kind == Board.ARROW_DOWN) downs++;
+			}
+			if (id.equals(Bottom.UP_DOWN)) Assert.assertTrue(ups + " up, " + downs + " down", ups >= 3 && ups == downs);
+			shot(fr, "x");
+		}
+	}
 }

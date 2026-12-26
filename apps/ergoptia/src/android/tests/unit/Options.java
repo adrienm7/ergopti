@@ -93,6 +93,7 @@ public abstract class Options extends Bench {
 
 	/** Presses everything of one page, then puts the settings back. */
 	void page(int i) throws Exception {
+		again();
 		a.show(i);
 		settle(a);
 		int count = body().size();
@@ -120,7 +121,18 @@ public abstract class Options extends Bench {
 			ShadowActivity.IntentForResult asked = Shadows.shadowOf(a).getNextStartedActivityForResult();
 			if (asked != null) a.onActivityResult(asked.requestCode, Activity.RESULT_CANCELED, null);
 			restore(before);
+			if (again()) a.show(i);
 		}
+	}
+
+	/** The page keeps the mode chosen on it, whatever the settings became since: another one opens for the next control. */
+	private boolean again() throws Exception {
+		java.lang.reflect.Field f = Reglages.class.getDeclaredField("mode");
+		f.setAccessible(true);
+		if (f.get(a) == Mode.now(p, a.getResources().getConfiguration().screenWidthDp >= Store.WIDE)) return false;
+		a = page();
+		settle(a);
+		return true;
 	}
 
 	private void restore(Map<String, ?> before) {
