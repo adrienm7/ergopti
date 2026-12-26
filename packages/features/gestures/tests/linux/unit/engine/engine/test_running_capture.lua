@@ -63,7 +63,7 @@ local function capturing(initial, body)
 		["shortcuts.engine.tap_keys"] = keys,
 		["shortcuts.engine.key_combinations"] = setmetatable({
 			capture_action = function() if env.no_guard then return nil end; return guard end,
-			capture_chord = function() return guard end,
+			capture_chord = function() return function() return env.chord_guard ~= false and env.guard end end,
 		}, { __index = keys }),
 		["tap_hold.engine.manager"] = {
 			get_tap_action = function(id) return env.bound[id] end,
@@ -284,6 +284,39 @@ helpers.describe("capture: a window switch from a tap-hold or a key pair", funct
 			return { run = function(binding) return capture(binding) end }
 		end } } }, function(world)
 			helpers.assert_eq(world.M.run_window_switch("keyboard__k"), nil, "no persisted configuration")
+		end)
+	end)
+end)
+
+helpers.describe("capture: what the file says is not enough", function()
+	helpers.it("refuses a binding the running configuration no longer runs", function()
+		for _, action in ipairs({ "run_program", "alt_tab_monitor" }) do
+			capturing(shortcuts_config("keyboard", action), function(world, env)
+				env.bound.k = "enter"
+				helpers.assert_true(world.M.set_action_parameter("keyboard__k", "run_program", SCALAR))
+				local start = action == "run_program" and world.M.run_program or world.M.run_window_switch
+				helpers.assert_eq(start("keyboard__k"), nil, action)
+			end)
+		end
+	end)
+
+	helpers.it("refuses a family whose owner cannot answer", function()
+		capturing(shortcuts_config("keyboard", "alt_tab_monitor"), function(world)
+			package.loaded["shortcuts.engine.keyboard_shortcuts"] = {}
+			helpers.assert_eq(world.M.run_window_switch("keyboard__k"), nil)
+			package.loaded["shortcuts.engine.keyboard_shortcuts"] = 12
+			helpers.assert_eq(world.M.run_window_switch("keyboard__k"), nil)
+		end)
+	end)
+
+	helpers.it("starts a key pair's chord under the chord's own guard", function()
+		capturing("[mod_combos.config.k]\ncombo = \"alt_tab_monitor\"\n", function(world, env)
+			env.bound.k, env.bound.chord_k = "enter", "alt_tab_monitor"
+			local admitted = world.M.run_window_switch("combination__k")
+			helpers.assert_eq(admitted(), true)
+			env.chord_guard = false
+			helpers.assert_eq(admitted(), false)
+			helpers.assert_eq(world.M.run_window_switch("combination__k"), nil)
 		end)
 	end)
 end)
