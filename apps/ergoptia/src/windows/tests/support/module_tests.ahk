@@ -1015,6 +1015,9 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_home_row_window.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_capslock.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_history.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_left_ctrl.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_left_shift.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_rshift.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_loader.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_lone_tap.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_migration.ahk"] := true
@@ -2681,6 +2684,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_capslock.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_history.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_left_ctrl.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_left_shift.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_rshift.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_lone_tap.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration.ahk
