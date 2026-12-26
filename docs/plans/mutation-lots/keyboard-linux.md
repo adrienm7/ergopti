@@ -4,8 +4,8 @@
 
 ## Work to do
 
-Measured on 2026-12-26 with `mutation/keyboard-lua` merged: **53.1 %** over a sample of
-913 judged mutants out of 7917 (`--shard=1/8` under a time budget, Linux lane).
+Measured on 2026-12-26 with `mutation/keyboard-lua` merged: **59.5 %** over
+2310 judged mutants out of 7917 (Linux lane; see below what was measured in full and what was sampled).
 
 Read the scores as estimates, biased low:
 
@@ -14,16 +14,18 @@ Read the scores as estimates, biased low:
   killed by one of those: try the named test before writing a new one.
 - Killing is « first run that fails »; a few tests are red without any mutant on the
   measuring host and were left out.
-- A file with no judged mutant was not reached by the budget, not proven covered
-  (`layout_switch`, `wrap_on_type`, `wrap_symbol_settings`; `keyboard-lua` lists
-  equivalents for the last two).
+- Measured in full (every mutant): `wrap_on_type`, `wrap_symbol_settings` and
+  `layout_switch`, all at 100 %; nothing is left to write there. `combination_engine`
+  was run in full until the time ran out: 1243 of its 1657 mutants are judged,
+  the other 414 are not measured. The other files are sampled (one eighth).
+- The first line's score mixes those full files with the sample of the others.
 
 The last column counts, over **all** mutants of the file, those on a line no selected
 test executes (a `case` list or a multi-line statement can inflate it).
 
 | File                                                              | Mutants | Judged | Killed | Survivors | No test (judged) | Mutants on lines no test runs |
 | ----------------------------------------------------------------- | ------: | -----: | -----: | --------: | ---------------: | ----------------------------: |
-| `{keyboard.package}/src/linux/engine/keys/combination_engine.lua` |    1657 |    207 |   50 % |       103 |                0 |                            68 |
+| `{keyboard.package}/src/linux/engine/keys/combination_engine.lua` |    1657 |   1243 |   51 % |       610 |                0 |                            68 |
 | `{keyboard.package}/src/linux/shortcuts/key_combinations.lua`     |    1169 |    122 |   65 % |        43 |                0 |                             1 |
 | `{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua`                |    1046 |    130 |   38 % |        81 |                0 |                           232 |
 | `{keyboard.package}/src/linux/engine/keys/combinations_scope.lua` |     871 |    109 |   61 % |        43 |                0 |                            15 |
@@ -31,18 +33,18 @@ test executes (a `case` list or a multi-line statement can inflate it).
 | `{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua`          |     571 |     72 |   46 % |        39 |                0 |                            46 |
 | `{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua`          |     444 |     56 |   45 % |        31 |                0 |                            19 |
 | `{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua`   |     391 |     49 |   49 % |        25 |                0 |                            19 |
-| `{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua`         |     256 |      0 |      - |         0 |                0 |                             9 |
+| `{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua`         |     256 |    241 |  100 % |         0 |                0 |                             9 |
 | `{keyboard.package}/src/linux/engine/tap_copy.lua`                |     174 |     16 |  100 % |         0 |                0 |                             0 |
 | `{ergoptia.linux}/shortcuts/ui/user_action_editor.lua`            |     155 |     19 |   32 % |        13 |                0 |                            20 |
 | `{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua`         |     144 |     18 |    0 % |        17 |                1 |                           139 |
 | `{keyboard.package}/src/linux/engine/layers/nav_layer_save.lua`   |     134 |     16 |  100 % |         0 |                0 |                             0 |
-| `{keyboard.package}/src/linux/shortcuts/wrap_symbol_settings.lua` |      80 |      0 |      - |         0 |                0 |                             0 |
+| `{keyboard.package}/src/linux/shortcuts/wrap_symbol_settings.lua` |      80 |     77 |  100 % |         0 |                0 |                             0 |
 | `{ergoptia.linux}/keyboard/ui/keyboard_map.lua`                   |      71 |      9 |   78 % |         2 |                0 |                            14 |
 | `{keyboard.package}/src/linux/shortcuts/caps_word_contacts.lua`   |      69 |      9 |  100 % |         0 |                0 |                             0 |
 | `{ergoptia.linux}/shortcuts/ui/sequences_editor.lua`              |      49 |      7 |   29 % |         5 |                0 |                             4 |
-| `{keyboard.package}/src/linux/shortcuts/layout_switch.lua`        |      43 |      0 |      - |         0 |                0 |                             0 |
+| `{keyboard.package}/src/linux/shortcuts/layout_switch.lua`        |      43 |     43 |  100 % |         0 |                0 |                             0 |
 | `{ergoptia.linux}/keyboard/ui/typed_layout.lua`                   |      12 |      1 |  100 % |         0 |                0 |                             0 |
-| **all**                                                           |    7917 |    913 | 53.1 % |       427 |                1 |                           601 |
+| **all**                                                           |    7917 |   2310 | 59.5 % |       934 |                1 |                           601 |
 
 The survivors of the sample are in [keyboard-linux.survivors.tsv](keyboard-linux.survivors.tsv).
 To measure one file: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-linux.mutation.json --file=<path>`.
@@ -112,15 +114,13 @@ Imitate `core/ui/editors/test_layout_manager_bridge.lua` and `menu/shortcuts/tes
 - Sequences editor: a refused or unreadable file keeps the editor's rows; claimed modifiers are not offered.
 - Keyboard map: `M.open`, `M.on_message`, `M.on_window_closed` push the state to the window.
 
-**Agent 6: the navigation layer, CapsWord and wrap** (`engine/layers/nav_layer.lua`,
-`shortcuts/caps_word_auto_off.lua`, `wrap_on_type.lua`, `wrap_symbol_settings.lua`, `layout_switch.lua`).
-Imitate `keyboard/layers/test_nav_layer_reload.lua`, `shortcuts/caps_word/test_auto_off.lua`,
-`shortcuts/text_actions/test_wrap_on_type_gates.lua`.
+**Agent 6: the navigation layer and CapsWord** (`engine/layers/nav_layer.lua`,
+`shortcuts/caps_word_auto_off.lua`).
+Imitate `keyboard/layers/test_nav_layer_reload.lua`, `shortcuts/caps_word/test_auto_off.lua`.
 
 - A layer file with a wrong shape (cycle, fractional or negative number, sparse list, unknown key) is rejected whole with its message; a key the engine cannot intercept raises.
 - A shipped file absent or unreadable is told apart from an empty one; a changed layer on disk is seen.
 - CapsWord: each pointer and key kind switches on and off and is persisted; a non-boolean is refused; delimiter lists keep only real keys; a failed write is logged and reported.
-- First run `--file` on the wrap and layout switch files: they were not judged.
 
 ### Suspected bugs
 

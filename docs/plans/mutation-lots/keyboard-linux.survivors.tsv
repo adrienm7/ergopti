@@ -188,75 +188,582 @@ file	line	state	operator	original	replacement
 {ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	158	survived	string	"function"	""
 {ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	163	survived	logic	or	and
 {ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua	166	survived	return	shown ~= false	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	11	survived	string	"k"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	12	survived	string	"k"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	29	survived	condition	projection == nil	true
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	30	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	30	survived	statement	assert(type(projection) == "table" and getmetatable(projection) == nil, "plain action projection required")	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	30	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	30	survived	string	"table"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	30	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	30	survived	string	"plain action projection required"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	32	survived	string	"taps"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	32	survived	string	"chords"	""
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	statement	assert(original == nil and selected == nil or type(original) == "table" and type(selected) == "table", "projection must retain each source map")	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	string	"table"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	34	survived	string	"table"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	35	survived	string	"projection must retain each source map"	""
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	36	survived	condition	original	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	36	survived	condition	original	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	37	survived	statement	assert(getmetatable(selected) == nil, "plain projected action map required")	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	37	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	37	survived	string	"plain projected action map required"	""
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	41	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	41	survived	statement	assert(retained == action or retained == "none", "projection cannot replace a source action")	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	41	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	41	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	41	survived	string	"none"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	41	survived	string	"projection cannot replace a source action"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	42	survived	assignment	copy[pair] = retained	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	44	survived	statement	assert(original[pair] ~= nil, "projection cannot add a source binding")	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	44	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	44	survived	string	"projection cannot add a source binding"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	45	survived	assignment	maps[field] = copy	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	48	survived	return	maps.taps, maps.chords	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	58	survived	condition	options.enabled ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	58	survived	return	codes	nil
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	64	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	65	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	65	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	66	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	81	survived	return	map	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	81	survived	condition	map == nil or not off	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	81	survived	condition	map == nil or not off	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	81	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	81	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	81	survived	negation	not	
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	88	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	88	survived	statement	assert(type(base) == "table" and type(options.capture) == "function" and type(options.capture_action) == "function")	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	88	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	92	survived	number	0	1
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	95	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	98	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	105	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	105	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	106	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	107	survived	string	"k"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	115	survived	string	"\0"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	118	survived	condition	id == "nav"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	118	survived	string	"nav"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	118	survived	assignment	result.layer = true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	118	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	118	survived	return	result	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	124	survived	condition	not ok or type(guard) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	124	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	127	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	134	survived	condition	not ok or type(proof) ~= "table"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	134	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	136	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	136	survived	condition	type(current) ~= "function" or type(sealed) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	138	survived	condition	rawget(proof, "current") ~= current or rawget(proof, "sealed") ~= sealed	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	138	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	138	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	140	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	140	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	140	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	146	survived	string	""	"mutated"
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	149	survived	assignment	serial = serial + 1	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	149	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	149	survived	number	1	2
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	154	survived	condition	not guard or guard() ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	154	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	154	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	155	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	155	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	155	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	155	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	155	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	158	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	158	survived	condition	pending ~= exact or accepted ~= true or retirement or delivery	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	158	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	158	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	158	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	162	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	162	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	162	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	162	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	163	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	163	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	163	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	164	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	164	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	164	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	167	survived	condition	not current_frame(current) or not guard or guard() ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	167	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	167	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	167	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	171	survived	condition	not action or not result.admit(current)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	171	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	171	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	175	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	178	survived	condition	not result.admit(current)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	178	survived	return	{}, nil	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	180	survived	condition	#restored == 0	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	189	survived	return	{}, nil	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	193	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	193	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	194	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	194	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	195	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	200	survived	return	base_ports.output_holder(base, row)	nil
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	condition	retirement or acting or pending or delivery or processing or active_journal or next(base.key_refs) or next(base.held)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	202	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	203	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	203	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	203	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	204	survived	assignment	waiting, chords, chord_policy = nil, {}, nil	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	condition	retirement or acting or pending or delivery or processing or active_journal or next(base.key_refs) or next(base.held)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	208	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	209	survived	condition	roll_ports and not selected_roll_ports	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	209	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	210	survived	condition	type(selected) ~= "table" or type(selected.capture) ~= "function" or type(selected.capture_action) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	210	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	210	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	210	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	215	survived	assignment	options, buffered_ports, chord_policy, roll_ports = old_options, old_receivers, old_chord_policy, old_roll_ports	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	216	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	218	survived	assignment	runtime_taps, runtime_chords = taps, selected_chords	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	219	survived	assignment	combination_codes = participating_codes(options, runtime_taps, runtime_chords)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	220	survived	assignment	epoch = epoch + 1	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	220	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	220	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	223	survived	condition	next(base.held) or next(base.key_refs) or acting or pending or active_journal	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	223	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	223	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	223	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	223	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	223	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	224	survived	assignment	input_revision = input_revision + 1	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	224	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	224	survived	number	1	2
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	227	survived	condition	delivery or acting or processing or retirement and retirement.rows ~= rows	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	227	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	227	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	227	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	231	survived	condition	not delivery or token ~= delivery.token or token == nil	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	231	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	231	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	231	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	233	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	235	survived	return	base:handles(code, source) or ids[code] ~= nil	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	235	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	235	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	237	survived	condition	acting or delivery or pending	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	237	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	237	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	237	survived	return	owner:release_all(), nil, nil, retired_frame()	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	238	survived	condition	retirement	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	238	survived	return	{}	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	239	survived	condition	disabled	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	242	survived	condition	policy_ai_off ~= AiActions.off() and not next(presses) and not next(native_presses) and not waiting and not next(chords) and not next(base.held)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	242	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	242	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	242	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	242	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	242	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	243	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	243	survived	negation	not	
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	244	survived	assignment	policy, generation, runtime_guard, chord_policy = nil, nil, nil, nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	245	survived	assignment	policy_ai_off = AiActions.off()	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	254	survived	string	"\0"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	255	survived	condition	value == 1	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	255	survived	condition	value == 1	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	255	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	255	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	255	survived	assignment	native_presses[stamp] = true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	255	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	256	survived	condition	value == 0	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	256	survived	condition	value == 0	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	256	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	256	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	256	survived	assignment	native_presses[stamp] = nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	257	survived	condition	value == 1	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	261	survived	condition	next(blocked) and not presses[code]	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	261	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	262	survived	assignment	blocked[source .. "\0" .. code] = { delegated = true }	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	262	survived	string	"\0"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	262	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	263	survived	statement	base_ports.activity(base)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	264	survived	condition	policy	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	264	survived	condition	policy	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	264	survived	statement	policy.activity()	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	265	survived	return	base_ports.process(base, code, value, at_ms, receipt)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	269	survived	comparison	~=	==
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	270	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	270	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	270	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	270	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	270	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	270	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	272	survived	statement	base_ports.activity(base)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	273	survived	condition	policy	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	273	survived	condition	policy	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	273	survived	statement	policy.activity()	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	274	survived	condition	delegated	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	275	survived	return	{}	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	280	survived	condition	value == 0	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	280	survived	condition	value == 0	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	280	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	280	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	280	survived	assignment	blocked[source .. "\0" .. code] = nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	280	survived	string	"\0"	""
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	281	survived	condition	policy	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	281	survived	condition	policy	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	281	survived	statement	policy.activity()	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	282	survived	condition	owner.delegated	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	283	survived	return	{}	nil
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	284	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	284	survived	condition	value == 0 and presses[code] and presses[code] ~= source	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	284	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	285	survived	return	{}	nil
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	289	survived	return	revoke_event(code, receipt.source)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	289	survived	condition	policy	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	289	survived	condition	policy	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	290	survived	condition	roll_ports	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	290	survived	condition	roll_ports	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	290	survived	assignment	generation = receipt.generation	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	291	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	291	survived	condition	isolated and value == 0	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	291	survived	condition	isolated and value == 0	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	291	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	291	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	291	survived	assignment	presses[code] = nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	292	survived	return	base_ports.process(base, code, value, at_ms, receipt)	nil
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	297	survived	assignment	policy_ai_off = AiActions.off()	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	298	survived	assignment	configured.taps = armed_map(runtime_taps, policy_ai_off)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	307	survived	assignment	unavailable[id] = presses[first_code] == nil or state and state.undecided == true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	307	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	307	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	314	survived	condition	value == 1	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	317	survived	condition	effect.kind == "take_first"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	317	survived	string	"take_first"	""
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	319	survived	condition	first	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	319	survived	assignment	first.cancelled = true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	319	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	322	survived	assignment	holds[exact] = hold	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	323	survived	condition	effect.kind == "release_hold"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	323	survived	string	"release_hold"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	325	survived	condition	hold	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	325	survived	condition	hold	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	325	survived	assignment	holds[exact] = nil	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	326	survived	condition	effect.kind == "tap"	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	328	survived	assignment	action_guard = capture(options.capture_action, binding, action)	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	329	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	329	survived	condition	action_guard and action_guard() == true	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	331	survived	assignment	action, binding = nil, nil	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	338	survived	condition	type(buffered_ports) ~= "table" or type(buffered_ports.buffered_input_current) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	338	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	338	survived	boolean	false	true
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	340	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	344	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	345	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	345	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	348	survived	condition	type(buffered_ports) ~= "table" or type(buffered_ports.capture_buffered_input) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	348	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	352	survived	assignment	buffer_request=nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	353	survived	condition	request.processing ~= processing	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	354	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	359	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	359	survived	condition	not saved or roll_ports ~= saved.ports or rawget(roll_ports, "capture_runtime") ~= saved.runtime or rawget(roll_ports, "capture_tap") ~= saved.tap or rawget(roll_ports, "current") ~= saved.current	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	359	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	360	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	360	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	360	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	362	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	362	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	363	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	363	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	364	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	367	survived	condition	type(roll_ports) ~= "table" or type(roll_ports.capture_runtime) ~= "function" or type(roll_ports.capture_tap) ~= "function" or type(roll_ports.current) ~= "function"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	367	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	368	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	368	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	368	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	372	survived	condition	not roll_current()	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	373	survived	boolean	false	true
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	374	survived	assignment	created = true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	374	survived	condition	not roll_guard	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	374	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	375	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	375	survived	condition	not roll_guard or roll_guard.current() ~= true or not roll_current()	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	375	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	375	survived	condition	created	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	375	survived	condition	created	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	375	survived	assignment	roll_guard = nil	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	377	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	377	survived	condition	fallback_origin and fallback_origin.code == code and fallback_origin.at_ms == at_ms and receiver_current(fallback_origin.token, false)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	377	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	378	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	378	survived	assignment	token = fallback_origin.token	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	380	survived	condition	not token and created	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	380	survived	assignment	roll_guard = nil	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	383	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	383	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	383	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	384	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	384	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	386	survived	condition	installed ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	386	survived	assignment	roll_binding = previous	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	389	survived	condition	roll_ports and install_roll() ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	389	survived	statement	error("roll origin capture installation refused")	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	389	survived	string	"roll origin capture installation refused"	""
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	394	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	394	survived	condition	active_journal or type(journal) ~= "table" or journal.refused or not roll_guard or not roll_current()	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	394	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	394	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	394	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	397	survived	condition	type(segment) ~= "table" or type(segment.rows) ~= "table" or type(segment.origin) ~= "table" or not receiver_current(segment.origin, false)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	397	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	397	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	398	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	401	survived	condition	type(row) ~= "table"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	406	survived	condition	type(segment.tap) == "string"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	406	survived	string	"string"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	407	survived	condition	type(segment.binding) ~= "string"	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	407	survived	condition	type(segment.binding) ~= "string"	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	407	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	407	survived	string	"string"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	408	survived	string	"^tap_hold__"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	408	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	409	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	409	survived	string	"^combination__"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	409	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	409	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	410	survived	condition	not capture_action	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	410	survived	condition	not capture_action	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	410	survived	negation	not	
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	411	survived	condition	segment.binding:match("^tap_hold__")	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	411	survived	condition	segment.binding:match("^tap_hold__")	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	411	survived	string	"^tap_hold__"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	412	survived	assignment	action_guard = capture_proof(capture_action, segment.binding, segment.tap)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	415	survived	condition	legacy	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	415	survived	condition	legacy	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	415	survived	assignment	action_guard = { current = legacy, sealed = roll_guard.sealed }	do end
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	417	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	417	survived	condition	not action_guard or action_guard.current() ~= true	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	417	survived	condition	not action_guard or action_guard.current() ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	417	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	417	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	417	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	419	survived	string	"table"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	419	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	422	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	422	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	422	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	424	survived	condition	#exact.steps == 0	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	428	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	428	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	428	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	429	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	429	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	429	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	429	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	432	survived	condition	not current() or exact.step	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	432	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	432	survived	return	nil, "refused"	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	432	survived	string	"refused"	""
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	436	survived	condition	exact.clear_roll	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	436	survived	condition	exact.clear_roll	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	436	survived	assignment	roll_guard = nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	439	survived	condition	not receiver_current(item.token, false)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	439	survived	return	nil, "refused"	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	439	survived	string	"refused"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	441	survived	condition	not called or type(view) ~= "table" or type(view.source) ~= "string" or view.physical_generation ~= exact.generation	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	441	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	441	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	441	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	441	survived	return	nil, "refused"	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	441	survived	string	"refused"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	444	survived	condition	not current() or not receiver_current(item.token, false) or not step or step.rows ~= item.rows or step.buffered ~= item.token or step.tap ~= item.tap or step.binding ~= item.binding or #item.rows ~= #item.facts	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	444	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	444	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	445	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	445	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	445	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	445	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	446	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	446	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	447	survived	condition	methods and (step.fresh ~= methods.fresh or step.ack ~= methods.ack or step.admit ~= methods.admit or step.run ~= methods.run or step.restore ~= methods.restore or step.finish ~= methods.finish or step.delivery_current ~= methods.delivery_current)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	447	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	447	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	448	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	448	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	448	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	449	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	449	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	450	survived	condition	type(item.tap) == "table" and item.tap.type_text ~= item.action_text	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	450	survived	string	"table"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	450	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	450	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	453	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	453	survived	condition	row ~= fact.row or row.code ~= fact.code or row.value ~= fact.value or row.physical ~= fact.physical or row.holder ~= fact.holder or row.handoff ~= fact.handoff	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	453	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	453	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	454	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	454	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	454	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	456	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	456	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	459	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	459	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	463	survived	boolean	false	true
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	condition	not item.acknowledged or item.attempted or not shape()	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	condition	not item.acknowledged or item.attempted or not shape()	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	467	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	468	survived	assignment	item.attempted = true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	468	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	469	survived	assignment	item.completed = run(callback, receipt) == true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	469	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	469	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	470	survived	return	item.completed	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	473	survived	condition	exact.step ~= step or not item.acknowledged or item.tap ~= nil and not item.completed or pending or acting or delivery or not shape() or not physical(receipt) or receipt.source ~= view.source or receipt.generation ~= view.physical_generation	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	473	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	473	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	473	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	474	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	474	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	474	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	474	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	474	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	475	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	475	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	475	survived	boolean	false	true
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	476	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	476	survived	assignment	exact.counts[item.token] = exact.counts[item.token] - 1	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	476	survived	arithmetic	-	+
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	477	survived	condition	exact.counts[item.token] == 0	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	477	survived	condition	exact.counts[item.token] == 0	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	477	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	477	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	479	survived	condition	committed ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	479	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	480	survived	condition	empty	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	480	survived	condition	empty	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	480	survived	assignment	exact.clear_roll = true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	480	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	486	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	487	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	487	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	487	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	487	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	489	survived	assignment	methods = { fresh = step.fresh, ack = step.ack, admit = step.admit, run = step.run, restore = step.restore, finish = step.finish, delivery_current = step.delivery_current }	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	496	survived	return	{ rows = rows, frame = retired_frame() }	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	501	survived	condition	not chord_policy and runtime_chords and options.chord_settings	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	501	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	501	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	506	survived	assignment	policy_ai_off = AiActions.off()	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	509	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	512	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	512	survived	condition	not ids[code] or not runtime_chords or not options.chord_settings or next(presses) or next(native_presses) or next(chords) or next(blocked) or not source_settings_current() or base_ports.combination_first_available(base,base_code(code,source)) ~= true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	512	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	512	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	512	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	512	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	513	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	513	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	514	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	515	survived	condition	choose(ids[code],second,0)	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	515	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	516	survived	boolean	false	true
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	519	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	519	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	520	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	520	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	520	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	520	survived	logic	and	or
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	string	"\0"	""
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	comparison	==	~=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	523	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	525	survived	return	rows,nil,nil,retired_frame(not consumed)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	525	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	529	survived	assignment	fallback_origin = { code = first.code, at_ms = first.at_ms, token = first.token }	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	531	survived	assignment	fallback_origin = nil	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	532	survived	condition	not called	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	532	survived	statement	error(rows, 0)	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	532	survived	number	0	1
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	533	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	533	survived	assignment	rows = rows or {{code=first.code,value=1,physical=true}}	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	533	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	535	survived	condition	first.cancelled and base.held[known]	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	535	survived	condition	first.cancelled and base.held[known]	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	535	survived	logic	and	or
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	535	survived	assignment	base.held[known].cancelled=true	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	535	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	537	survived	condition	#due == 1 and due[1].roll_journal	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	537	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	537	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	538	survived	number	1	2
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	539	survived	return	owner:release_all(), nil, nil, retired_frame(true)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	539	survived	condition	produced or journal.refused	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	539	survived	condition	produced or journal.refused	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	539	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	539	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	condition	#rows > 0 or action ~= nil	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	condition	#rows > 0 or action ~= nil	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	comparison	>	>=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	comparison	>	<=
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	number	0	1
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	540	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	541	survived	statement	table.insert(journal, 1, { rows = rows, tap = action, binding = binding, origin = first.token })	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	541	survived	number	1	2
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	544	survived	condition	not sealed	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	544	survived	condition	not sealed	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	544	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	544	survived	return	owner:release_all(), nil, nil, retired_frame(true)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	544	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	545	survived	return	{}, nil, nil, sealed	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	548	survived	condition	row.tap ~= nil	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	548	survived	condition	row.tap ~= nil	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	548	survived	comparison	~=	==
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	552	survived	boolean	true	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	552	survived	condition	action ~= nil	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	552	survived	condition	action ~= nil	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	552	survived	comparison	~=	==
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	552	survived	return	owner:release_all(), nil, nil, retired_frame(true)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	553	survived	assignment	action, binding = row.tap, row.binding	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	554	survived	assignment	rows[#rows+1]=row	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	554	survived	arithmetic	+	-
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	554	survived	number	1	2
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	556	survived	boolean	false	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	556	survived	condition	not pending_current(first,false)	true
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	556	survived	condition	not pending_current(first,false)	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	556	survived	negation	not	
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	556	survived	return	owner:release_all(),nil,nil,retired_frame()	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	558	survived	logic	or	and
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	559	survived	assignment	owned.buffered=first.token	do end
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	563	survived	condition	active_journal	false
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	563	survived	return	owner:release_all(), nil, nil, retired_frame(true)	nil
+{keyboard.package}/src/linux/engine/keys/combination_engine.lua	563	survived	boolean	true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	564	survived	logic	or	and
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	567	survived	condition	not receiver_current(taken.first.token,false) or taken.first.guard()~=true	false
 {keyboard.package}/src/linux/engine/keys/combination_engine.lua	568	survived	condition	value==0	false
