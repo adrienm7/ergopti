@@ -12304,6 +12304,10 @@
 					"available": true,
 					"reason": null
 				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
 				"web": {
 					"available": false,
 					"reason": "A web page reaches the clipboard through the browser, and only on a user's gesture."
@@ -12327,6 +12331,10 @@
 				{
 					"task": "Let another macOS function borrow the clipboard",
 					"path": "src/macos/borrowers.lua"
+				},
+				{
+					"task": "Change what the history of copies keeps on the phones",
+					"path": "catalog/common/clipboard.json"
 				}
 			],
 			"readme": {
@@ -12343,7 +12351,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "None."
+						"markdown": "`catalog/common/clipboard.json` holds the rules of the history of copies the phone keyboards keep: how long, up to\nwhat size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or made in a\npassword field, is never kept. The computers keep no history, so no driver mounts this file."
 					},
 					{
 						"heading": "Tests",
@@ -12376,7 +12384,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "Aucune."
+							"markdown": "`catalog/common/clipboard.json` contient les règles de l’historique des copies, que gardent les claviers de téléphone. Il\ndit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou un code. Une copie\nsignalée comme sensible, ou faite dans un champ de mot de passe, n’est jamais gardée. Les ordinateurs ne tiennent pas\nd’historique : aucun pilote ne monte ce fichier."
 						},
 						{
 							"heading": "Tests",
@@ -12394,7 +12402,8 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
-						"Moved out of the application: each driver's clipboard access."
+						"Moved out of the application: each driver's clipboard access.",
+						"Holds the rules of the history of copies the phone keyboards keep."
 					]
 				}
 			],

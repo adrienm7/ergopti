@@ -42,9 +42,12 @@ const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
 /** What the phone keyboards share, as the constants of one Java class. */
-const DATA = ['shapes', 'arrangements', 'look', 'hotstrings'].map((name) =>
-	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', `${name}.json`)
-);
+const DATA = [
+	...['shapes', 'arrangements', 'look', 'hotstrings'].map((name) =>
+		repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', `${name}.json`)
+	),
+	repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json')
+];
 const PLATFORM =
 	process.env.ANDROID_JAR || path.join(UBUNTU_SDK, 'platforms', 'android-23', 'android.jar');
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));

@@ -93,6 +93,7 @@ Reads, writes and gives back the clipboard on each system, so a function can bor
 - Change how the clipboard is read or given back on macOS: [`packages/services/clipboard/src/macos/adapters/clipboard.lua`](../packages/services/clipboard/src/macos/adapters/clipboard.lua)
 - Change how the clipboard is read or given back on Linux: [`packages/services/clipboard/src/linux/adapters/clipboard.lua`](../packages/services/clipboard/src/linux/adapters/clipboard.lua)
 - Let another macOS function borrow the clipboard: [`packages/services/clipboard/src/macos/borrowers.lua`](../packages/services/clipboard/src/macos/borrowers.lua)
+- Change what the history of copies keeps on the phones: [`packages/services/clipboard/catalog/common/clipboard.json`](../packages/services/clipboard/catalog/common/clipboard.json)
 
 ### corpus
 

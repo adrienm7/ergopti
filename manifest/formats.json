@@ -274,6 +274,12 @@
 			"version": 1
 		},
 		{
+			"id": "clipboard-history",
+			"files": ["{clipboard.package}/catalog/common/clipboard.json"],
+			"version": 1,
+			"data_keys": ["kinds"]
+		},
+		{
 			"id": "corpus-count-table-sources",
 			"files": ["{corpus.common}/count_table_sources.json"],
 			"version": 1,
