@@ -20,7 +20,7 @@ _BRWNA_Refused() {
 		try
 			_LLM_MBW_RunAction(Map("name", "brwna-unknown"), _LLM_MBW_SessionEpoch)
 		catch Error as Caught
-			Raised := Caught.Message
+			Raised := Type(Caught) . ": " . Caught.Message
 		AssertEqual("", Raised, "a message without an action must not raise")
 		Refusals := 0
 		for Line in Lines {
