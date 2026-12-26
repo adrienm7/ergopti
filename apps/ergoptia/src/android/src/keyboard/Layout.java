@@ -12,6 +12,8 @@ import org.json.JSONObject;
 final class Layout {
 
 	String id, name;
+	/** The language it writes, as the library names it, or nothing. */
+	String lang;
 	final Map<String, String[]> rows = new LinkedHashMap<String, String[]>();
 	final Map<String, Map<String, String>> dead = new HashMap<String, Map<String, String>>();
 	boolean altgr;
@@ -28,6 +30,7 @@ final class Layout {
 		Layout l = new Layout();
 		l.id = id;
 		l.name = o.getString("name");
+		l.lang = o.optString("language");
 		for (Iterator<String> i = r.keys(); i.hasNext(); ) {
 			String k = i.next();
 			JSONArray a = r.getJSONArray(k);

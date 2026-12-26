@@ -321,11 +321,11 @@ public class Bench {
 		}
 		memory();
 		print();
+		followsTheApplication();
 	}
 
 	/** The bar answers the text of the application, even when the application changed it by itself. */
-	@Test
-	public void followsTheApplication() throws Exception {
+	private void followsTheApplication() throws Exception {
 		create();
 		show(" (new view)");
 		words();
