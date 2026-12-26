@@ -51,6 +51,12 @@ Object.defineProperty(Element.prototype, 'offsetHeight', {
 	}
 });
 
+// Rows drawn after the first screenful are appended as markup.
+Element.prototype.insertAdjacentHTML = function (where, html) {
+	if (where !== 'beforeend') throw new Error(`test DOM: no insertion ${where}`);
+	for (const node of parse(this.ownerDocument, html)) this.appendChild(node);
+};
+
 /** Reads and compiles a script once. */
 function script(file) {
 	if (!compiled.has(file))
