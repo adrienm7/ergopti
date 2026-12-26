@@ -730,8 +730,11 @@ function M.start(show_graph)
 	if not timer_ok or type(timer_candidate) ~= "table" or timer_committed ~= true then
 		_generation = _generation + 1
 		release_timer()
+		-- Not "and/or": a refusal answers false, which must be what is reported
+		local reason = timer_candidate
+		if timer_ok then reason = timer_committed end
 		Logger.error(LOG, "WPM widget timer acquisition failed: %s.",
-			tostring(timer_ok and timer_committed or timer_candidate))
+			tostring(reason))
 		return false
 	end
 

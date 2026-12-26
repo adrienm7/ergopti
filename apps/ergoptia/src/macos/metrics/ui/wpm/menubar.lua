@@ -212,8 +212,11 @@ function M.start()
 	if not ok or type(candidate) ~= "table" or committed ~= true then
 		_generation = _generation + 1
 		release_timer(_timer)
+		-- Not "and/or": a refusal answers false, which must be what is reported
+		local reason = candidate
+		if ok then reason = committed end
 		Logger.error(LOG, "WPM menubar timer acquisition failed: %s.",
-			tostring(ok and committed or candidate))
+			tostring(reason))
 		return false
 	end
 	_running = true

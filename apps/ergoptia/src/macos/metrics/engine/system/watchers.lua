@@ -443,8 +443,11 @@ local function schedule_context_refresh(reason)
 			end
 		end
 		_state.is_secure_field = true
+		-- Not "and/or": a refusal answers false, which must be what is reported
+		local reason = candidate
+		if scheduled then reason = committed end
 		Logger.error(LOG, "%s context refresh timer was not committed: %s.", reason,
-			tostring(scheduled and committed or candidate))
+			tostring(reason))
 		return false
 	end
 	timer_committed = true
