@@ -21,7 +21,9 @@ const { typingPage, words } = require('./metrics-data-page.cjs');
  */
 function insightsPage({ data = {}, days = {}, live = null, apps, start = '', end = '' } = {}) {
 	const page = typingPage();
-	const seen = [...Object.values(days), live || {}].flatMap((day) => Object.keys(day));
+	const seen = [...Object.values(days), live || {}].flatMap((day) =>
+		Object.keys(day).map((key) => key.replace(/^~/, ''))
+	);
 	Object.assign(page.state.data, data);
 	page.context.metrics_manifest = days;
 	page.state.today_live_data = live;
