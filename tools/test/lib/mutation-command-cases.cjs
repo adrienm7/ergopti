@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { expand, REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 
 const COPIED = [
 	'manifest/paths.json',
@@ -47,7 +48,7 @@ function checkCommand() {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-command-'));
 	const write = (file, text) => fs.writeFileSync(path.join(root, file), text);
 	const run = (command, args) =>
-		spawnSync(command, args, { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '' } });
+		spawnSync(command, args, { cwd: root, encoding: 'utf8', env: { ...isolatedGitEnv(), CI: '' } });
 	const judge = (...flags) => {
 		const args = [expand('{tools}/mutation/run.cjs'), MODULE, '--workers=1', ...flags];
 		const { status, stdout, stderr } = run(process.execPath, args);
