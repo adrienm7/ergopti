@@ -18,8 +18,15 @@ final class TipsBar: UIView {
 	var onButton: ((KeyKind) -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
+	/// Beside the offers, so that they never hide the way to the emojis.
+	private let always = UIStackView()
 	private var shown: [Tip]?
-	var look: Look { didSet { shown = nil } }
+	var look: Look {
+		didSet {
+			shown = nil
+			fillAlways()
+		}
+	}
 
 	init(look: Look) {
 		self.look = look
@@ -28,13 +35,18 @@ final class TipsBar: UIView {
 		stack.distribution = .fillProportionally
 		scroll.showsHorizontalScrollIndicator = false
 		addSubview(scroll)
+		addSubview(always)
+		always.translatesAutoresizingMaskIntoConstraints = false
+		fillAlways()
 		scroll.addSubview(stack)
 		scroll.translatesAutoresizingMaskIntoConstraints = false
 		stack.translatesAutoresizingMaskIntoConstraints = false
 		let content = scroll.contentLayoutGuide
 		let frame = scroll.frameLayoutGuide
 		NSLayoutConstraint.activate([
-			scroll.leadingAnchor.constraint(equalTo: leadingAnchor), scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
+			scroll.leadingAnchor.constraint(equalTo: leadingAnchor), scroll.trailingAnchor.constraint(equalTo: always.leadingAnchor),
+			always.trailingAnchor.constraint(equalTo: trailingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
+			always.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
 			scroll.topAnchor.constraint(equalTo: topAnchor), scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 			stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: TipsBar.inset),
 			stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -TipsBar.inset),
@@ -51,7 +63,7 @@ final class TipsBar: UIView {
 	func show(_ tips: [Tip]) {
 		if tips == shown { return }
 		shown = tips
-		fill(tips.isEmpty ? withGlobe(TipsBar.buttons) : tips.map(button))
+		fill(tips.isEmpty ? withGlobe(TipsBar.buttons) : tips.map(button), besideAlways: !tips.isEmpty)
 	}
 
 	func showPageButtons() {
@@ -72,7 +84,16 @@ final class TipsBar: UIView {
 		fill([label])
 	}
 
-	private func fill(_ views: [UIView]) {
+	private func fillAlways() {
+		for view in always.arrangedSubviews { view.removeFromSuperview() }
+		let emojis = button(.emoji)
+		// As wide as the bar is high: the size Apple asks for a target.
+		emojis.widthAnchor.constraint(equalToConstant: TipsBar.height).isActive = true
+		always.addArrangedSubview(emojis)
+	}
+
+	private func fill(_ views: [UIView], besideAlways: Bool = false) {
+		always.arrangedSubviews.first?.isHidden = !besideAlways
 		for view in stack.arrangedSubviews { view.removeFromSuperview() }
 		for view in views { stack.addArrangedSubview(view) }
 		scroll.contentOffset = .zero

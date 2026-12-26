@@ -57,12 +57,13 @@ final class KeyboardUITests: XCTestCase {
 		// « bjr » on Ergopti, by the places of its keys.
 		press("KeyT")
 		XCTAssertEqual(text(field), "B", "a sentence starts with a capital")
-		press("back")
-		for id in ["shift"] where key(id).isSelected { press(id) }
-		press("star")
+		press("KeyC", "Semicolon")
 		picture("bar")
-		press("space", "KeyA", "space")
-		XCTAssertTrue(text(field).hasSuffix("a "), text(field))
+		press("star")
+		XCTAssertEqual(text(field), "Bonjour")
+		picture("hotstring")
+		press("back")
+		XCTAssertEqual(text(field), "Bjr", "the first erasing gives back what was typed")
 	}
 
 	func testShowsSuggestionsAndEveryPage() {
@@ -73,7 +74,7 @@ final class KeyboardUITests: XCTestCase {
 		press("alt")
 		picture("altgr")
 		press("alt", "alt")
-		press("back", "back", "back")
+		// The offers are still there: they must leave a way to the emojis.
 		app.buttons["bar-emoji"].tap()
 		XCTAssertTrue(app.collectionViews["emojis"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("emojis")
