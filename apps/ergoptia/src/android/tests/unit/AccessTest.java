@@ -5,7 +5,9 @@ import android.view.*;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.*;
 import java.util.*;
+import java.util.List;
 import org.junit.*;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.*;
 import org.robolectric.shadows.*;
 
@@ -194,6 +196,157 @@ public class AccessTest extends Options {
 						}
 				}
 			}
+		told();
+	}
+
+	static Bitmap drawn(View w) {
+		Bitmap b = Bitmap.createBitmap(w.getWidth(), w.getHeight(), Bitmap.Config.ARGB_8888);
+		w.draw(new Canvas(b));
+		return b;
+	}
+
+	/** A part as it is seen: over what its group draws behind it. */
+	static Bitmap part(View w) {
+		return Bitmap.createBitmap(drawn((View) w.getParent()), w.getLeft(), w.getTop(), w.getWidth(), w.getHeight());
+	}
+
+	/** The part of this name, chosen or not. */
+	static View again(View w, String part) {
+		if (w.hasOnClickListeners() && name(w).replace(", choisi", "").equals(part)) return w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			View found = again(((ViewGroup) w).getChildAt(i), part);
+			if (found != null) return found;
+		}
+		return null;
+	}
+
+	/** The groups of this view in which one part is chosen among several that a finger presses. */
+	static void groups(View w, List<ViewGroup> to) {
+		if (!(w instanceof ViewGroup) || w.getVisibility() != View.VISIBLE) return;
+		ViewGroup g = (ViewGroup) w;
+		int on = 0,
+			pressed = 0;
+		for (int i = 0; i < g.getChildCount(); i++) {
+			if (g.getChildAt(i).isSelected()) on++;
+			if (g.getChildAt(i).hasOnClickListeners()) pressed++;
+		}
+		if (on == 1 && pressed > 1 && g.getWidth() > 0) to.add(g);
+		for (int i = 0; i < g.getChildCount(); i++) groups(g.getChildAt(i), to);
+	}
+
+	/** Holds the chosen part of each group to look another way, for every eye, once another part is chosen. */
+	int choices(String where, java.util.function.Supplier<View> all) {
+		for (int n = 0; ; n++) {
+			List<ViewGroup> l = new ArrayList<>();
+			groups(all.get(), l);
+			if (n >= l.size()) return n;
+			ViewGroup g = l.get(n);
+			View was = null,
+				next = null;
+			for (int i = 0; i < g.getChildCount(); i++) {
+				View c = g.getChildAt(i);
+				if (c.isSelected()) was = c;
+				else if (next == null && c.hasOnClickListeners()) next = c;
+			}
+			String part = name(was).replace(", choisi", ""),
+				who = where + " « " + part + " »";
+			Bitmap on = part(was);
+			next.performClick();
+			settle();
+			View then = was.isSelected() ? again(all.get(), part) : was; // Marked where it stands, or on a page made anew.
+			if (then == null || then.isSelected()) throw new AssertionError(who + " is still chosen or gone");
+			Bitmap off = part(then);
+			if (on.getWidth() != off.getWidth() || on.getHeight() != off.getHeight()) continue; // Its size tells it.
+			for (int e = 0; e < EYES.length; e++) {
+				double d = apart(on, off, EYES[e]);
+				if (d < 1) faults.add(who + " " + EYE_NAMES[e] + String.format(Locale.ROOT, " %.1f %%", d));
+			}
+		}
+	}
+
+	/** A page of the settings opened anew, as a choice of theme starts them again. */
+	View opened(int i) {
+		a = page();
+		a.show(i);
+		settle(a);
+		return ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+	}
+
+	/** What is chosen among several shows it by light or shape: the tabs of the keyboard and the choices of the settings. */
+	@Test
+	public void chosen() throws Exception {
+		open(1170);
+		Web.Net net = Web.net;
+		Web.net = (address, most) -> {
+			throw new java.io.IOException("no network in the tests");
+		};
+		int tabs = 0,
+			choices = 0;
+		for (String theme : Palette.THEMES) {
+			p.edit().putString("theme", theme).putBoolean(Web.ON, true).putString(Web.KEY + "giphy", "none").commit();
+			settle();
+			k.emojis();
+			settle();
+			tabs += choices("Emojis " + theme, () -> fr.getChildAt(2));
+			((Clips) f(k, "clips")).add("un texte");
+			((Clips) f(k, "clips")).add("https://ergopti.fr");
+			k.clips();
+			settle();
+			again(fr.getChildAt(2), "Aujourd’hui").performClick();
+			settle();
+			tabs += choices("Copies " + theme, () -> fr.getChildAt(2));
+			k.list();
+			settle();
+			tabs += choices("Dispositions " + theme, () -> fr.getChildAt(2));
+			k.tool(9);
+			settle();
+			tabs += choices("GIF " + theme, () -> fr.getChildAt(2));
+		}
+		for (String night : new String[] { "notnight", "night" }) {
+			RuntimeEnvironment.setQualifiers("+" + night);
+			for (int i = 0; i < Reglages.PAGES.length; i++) {
+				int n = i;
+				choices += choices(Reglages.PAGES[i] + " " + night, () -> opened(n));
+			}
+		}
+		Web.net = net;
+		Assert.assertEquals("tabs seen", 5 * Palette.THEMES.length, tabs);
+		Assert.assertTrue("choices seen: " + choices, choices > 1);
+		told();
+	}
+
+	/** The accents of a held key show by light which one the finger is on. */
+	@Test
+	public void accents() throws Exception {
+		open(1170);
+		RectF e = new RectF();
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		for (String theme : Palette.THEMES) {
+			p.edit().putString("theme", theme).commit();
+			settle();
+			String code = null;
+			for (String c : ((Layout) g("layout")).rows.keySet()) if ("e".equals(((Layout) g("layout")).at(c, 0))) code = c;
+			for (Board.Key q : ((Board) g("board")).keys) if (code.equals(q.code)) box.invoke(v, q, e);
+			ev(MotionEvent.ACTION_DOWN, e.centerX(), e.centerY());
+			ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+			Bitmap one = drawn(v);
+			ev(MotionEvent.ACTION_MOVE, e.centerX() + 46 * v.getResources().getDisplayMetrics().density, e.centerY());
+			Bitmap other = drawn(v);
+			Object finger = ((Map<?, ?>) g("fingers")).values().iterator().next();
+			java.lang.reflect.Field place = finger.getClass().getDeclaredField("pop");
+			place.setAccessible(true);
+			RectF pop = (RectF) place.get(finger);
+			int x = (int) pop.left,
+				y = (int) pop.top,
+				w = (int) pop.width(),
+				h = (int) pop.height();
+			for (int i = 0; i < EYES.length; i++) {
+				double d = apart(Bitmap.createBitmap(one, x, y, w, h), Bitmap.createBitmap(other, x, y, w, h), EYES[i]);
+				if (d < 5) faults.add(theme + " " + EYE_NAMES[i] + String.format(Locale.ROOT, " %.1f %%", d));
+			}
+			ev(MotionEvent.ACTION_CANCEL, e.centerX(), e.centerY());
+		}
 		told();
 	}
 }

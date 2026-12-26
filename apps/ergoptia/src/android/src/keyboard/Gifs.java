@@ -191,10 +191,10 @@ final class Gifs extends Page {
 		for (int i = 0; i < chips.getChildCount(); i++) {
 			TextView t = (TextView) chips.getChildAt(i);
 			boolean on = t.getTag() == source;
-			int fill = on ? colors.accent : colors.special;
+			int fill = on ? colors.chosen(colors.special) : colors.special;
 			t.setSelected(on);
 			t.setBackground(colors.edged(fill, (TOUCH / 2f) * dp, dp));
-			t.setTextColor(Palette.readable(on ? colors.accentInk : colors.ink, fill, Palette.TEXT));
+			t.setTextColor(on ? colors.chosenInk(colors.special) : Palette.readable(colors.ink, fill, Palette.TEXT));
 		}
 	}
 

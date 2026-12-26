@@ -1487,7 +1487,7 @@ final class KeyboardView extends View {
 				b.bottom - 3 * dp
 			);
 			if (i == f.at) {
-				p.setColor(colors.accent);
+				p.setColor(colors.chosen(colors.ink));
 				c.drawRoundRect(r, round, round, p);
 			}
 			text(
@@ -1497,7 +1497,7 @@ final class KeyboardView extends View {
 				r.centerY(),
 				23 * dp,
 				cell - 8 * dp,
-				i == f.at ? colors.accentInk : colors.back,
+				i == f.at ? colors.chosenInk(colors.ink) : colors.back,
 				false
 			);
 		}

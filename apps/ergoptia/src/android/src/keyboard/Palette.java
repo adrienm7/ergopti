@@ -275,6 +275,16 @@ final class Palette {
 		return g;
 	}
 
+	/** The accent of what is chosen among parts of this color, light or dark enough to tell it to who sees no color. */
+	int chosen(int beside) {
+		return readable(accent, beside, SIGN);
+	}
+
+	/** What is written on it. */
+	int chosenInk(int beside) {
+		return readable(accentInk, chosen(beside), TEXT);
+	}
+
 	/** What reads best straight on the background. */
 	int contrastOnBack() {
 		return readable(ink, back, TEXT);

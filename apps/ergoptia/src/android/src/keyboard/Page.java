@@ -122,7 +122,7 @@ abstract class Page extends LinearLayout {
 		protected void onDraw(Canvas c) {
 			float side = tab ? 4 * dp : 0;
 			boolean on = isSelected();
-			int color = on ? colors.accent : isPressed() ? colors.pressed : behind;
+			int color = on ? colors.chosen(behind) : isPressed() ? colors.pressed : behind;
 			fill.setColor(color);
 			c.drawRoundRect(side, side, getWidth() - side, getHeight() - side, ROUND * dp, ROUND * dp, fill);
 			if (colors.edge > 0 && !tab) {
@@ -133,7 +133,7 @@ abstract class Page extends LinearLayout {
 				c.drawRoundRect(in, in, getWidth() - in, getHeight() - in, ROUND * dp - in, ROUND * dp - in, fill);
 				fill.setStyle(Paint.Style.FILL);
 			}
-			int ink = on ? colors.accentInk : Palette.readable(colors.ink, color, Palette.TEXT);
+			int ink = on ? colors.chosenInk(behind) : Palette.readable(colors.ink, color, Palette.TEXT);
 			Icons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, 24 * dp, ink, false);
 		}
 
