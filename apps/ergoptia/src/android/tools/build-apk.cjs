@@ -200,7 +200,8 @@ function main() {
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
 	]);
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], OUT);
-	run('zipalign', ['-f', '-p', '4', 'raw.apk', 'aligned.apk'], OUT);
+	// The published file is packed again, 7 % smaller: a minute that no check needs to wait for.
+	run('zipalign', ['-f', ...(option ? [] : ['-z']), '-p', '4', 'raw.apk', 'aligned.apk'], OUT);
 	const apk = path.join(OUT, option ? TEST_APK : APK);
 	run('apksigner', [
 		...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
