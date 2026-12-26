@@ -289,4 +289,18 @@ public class GuardTest {
 		clips().add("ordinaire");
 		Assert.assertEquals(1, clips().all.size());
 	}
+
+	/** A field that refuses suggestions often holds a code, a name or a phrase of recovery: nothing is learned there. */
+	@Test
+	public void codesAreNotLearned() throws Exception {
+		Learned l = (Learned) ((java.util.concurrent.Future<?>) part("learnedWords")).get();
+		for (int[] f : new int[][] { { TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0 }, { TEXT, 0 } }) {
+			field(f[0], f[1]);
+			for (int i = 0; i < 3; i++) {
+				write("");
+				t.k.value("zibeline ");
+			}
+			Assert.assertEquals(f[0] == TEXT, l.owns("zibeline"));
+		}
+	}
 }

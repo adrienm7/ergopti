@@ -316,9 +316,14 @@ public class Clavier
 	/** Changed by the settings when they rewrote the learned words. */
 	static final String LEARNED = "learnedAt";
 
+	/** Whether the words of this field may be learned: neither a private field, nor one that takes no ordinary word. */
+	private boolean studies() {
+		return learns && plain;
+	}
+
 	/** Counts the word that `ch` ends. */
 	private void count(String before, String ch) {
-		if (!learns || before.isEmpty() || !Character.isLetter(before.codePointBefore(before.length()))) return;
+		if (!studies() || before.isEmpty() || !Character.isLetter(before.codePointBefore(before.length()))) return;
 		int c = ch.codePointAt(0);
 		if (!Character.isLetterOrDigit(c) && "'’-_@★".indexOf(c) < 0) learn(before);
 	}
@@ -1227,7 +1232,7 @@ public class Clavier
 			android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
 		);
 		put(w.length(), marked);
-		if (learns) learn(before.substring(0, before.length() - w.length()) + good);
+		if (studies()) learn(before.substring(0, before.length() - w.length()) + good);
 		last = corrected = e;
 		mended.put(good, w);
 		lastAt = SystemClock.uptimeMillis();
@@ -1245,7 +1250,7 @@ public class Clavier
 	/** Keeps a word as it was typed, and lets it be learned. */
 	private void refuse(String w) {
 		refused.add(w);
-		if (!learns) return;
+		if (!studies()) return;
 		learned().keep(w);
 		words.keep(w);
 	}
@@ -1299,7 +1304,7 @@ public class Clavier
 	private void take(int remove, String text) {
 		last = null;
 		String b = before();
-		if (learns && b.length() >= remove) learn(b.substring(0, b.length() - remove) + text);
+		if (studies() && b.length() >= remove) learn(b.substring(0, b.length() - remove) + text);
 		words.lift();
 		put(remove, Store.prefs(this).getBoolean("tipSpace", true) ? text + " " : text);
 		done();
