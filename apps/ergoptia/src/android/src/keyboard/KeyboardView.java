@@ -1085,9 +1085,13 @@ final class KeyboardView extends View {
 			ink,
 			k.kind == Board.SHIFT && shift > 0
 		);
-		if ((k.kind == Board.SHIFT && shift == 2) || (k.kind == Board.ALT && alt == 2)) {
-			p.setColor(colors.accent);
-			c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p);
+		int layer = k.kind == Board.SHIFT ? shift : k.kind == Board.ALT ? alt : 0;
+		// Shift fills its arrow for one letter; the other signs have nothing to fill, and take a short bar.
+		if (layer == 2 || (layer == 1 && k.kind == Board.ALT)) {
+			// In the ink of the sign: a color of its own would tell nothing to an eye that does not see it.
+			p.setColor(ink);
+			float half = layer == 2 ? r.width() / 2 - 9 * dp : r.width() / 6;
+			c.drawRect(r.centerX() - half, r.bottom - 8 * dp, r.centerX() + half, r.bottom - 4 * dp, p);
 		}
 	}
 
