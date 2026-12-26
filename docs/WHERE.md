@@ -327,6 +327,7 @@ What the phone keyboards share: the emojis and their search words, the shapes of
 - Update the emojis and their search words: [`packages/features/touch-keyboard/catalog/common/emoji/list.txt`](../packages/features/touch-keyboard/catalog/common/emoji/list.txt)
 - Change the shapes and the rows of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/shapes.json`](../packages/features/touch-keyboard/catalog/common/shapes.json)
 - Change the ready-made rows and centers of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/arrangements.json`](../packages/features/touch-keyboard/catalog/common/arrangements.json)
+- Change the colors and the themes of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/look.json`](../packages/features/touch-keyboard/catalog/common/look.json)
 
 ### updater
 

@@ -26,7 +26,7 @@ n’est téléchargé ni modifié sur le téléphone.
 
 ## Données
 
-<!-- translates: ec6751e5e34f -->
+<!-- translates: 674b919430e1 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -37,6 +37,8 @@ n’est téléchargé ni modifié sur le téléphone.
   signes de la page ?123, et où un clavier de lettres seules met les touches de ses bords.
 - `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres : les touches qui ont une action, les
   dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
+- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
+  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
 
 ## Tests
 
