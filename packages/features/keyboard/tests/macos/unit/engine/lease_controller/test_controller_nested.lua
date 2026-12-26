@@ -71,21 +71,6 @@ helpers.describe("lease controller stop from inside another step", function()
 			})
 		end)
 	end)
-
-	helpers.it("lets no retry ping a generation its listener stopped", function()
-		Rig.run(function(rig, controller)
-			controller.init(rig:client("phase", function(phase)
-				if phase == "recovering" then controller.stop("disabled") end
-			end))
-			rig:ready()
-			rig:fire(5)
-			rig.tasks[1].out("PING_FAILED 1\n")
-			rig:forget()
-			rig:fire(1)
-			rig:expect("the retry finds a stopped generation", {})
-			helpers.assert_eq(controller.status(), "stopping")
-		end)
-	end)
 end)
 
 

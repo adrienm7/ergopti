@@ -1416,6 +1416,7 @@ local function process_line(generation, line)
 				return
 			end
 			set_phase(generation, "recovering")
+			if generation.stop_requested then return end -- Else a refused retry would fail the listener's stop.
 			if not schedule_heartbeat_retry(generation) then return end
 			dispatch_after_ping(generation)
 			return
