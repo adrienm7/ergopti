@@ -28,6 +28,7 @@ const { assertSilentImport } = require('./lib/silent-import.cjs');
 
 const SCRIPT = require.resolve('../ci/rename-drill.cjs');
 const ROOT = repoPaths.REPO_ROOT;
+const GENERATORS = require.resolve('../build/generators.cjs');
 
 /** Records every command and stands in for the archive and the extraction. */
 const FAKE_SPAWN = `(() => {
@@ -59,6 +60,8 @@ function drill(work, args, { files = {}, env = {} } = {}) {
 	fs.writeFileSync(
 		preload,
 		`Object.assign(require('node:child_process'), ${FAKE_SPAWN});\n` +
+			// Listing every generated file reads the whole checkout, and the planted list replaces the scan.
+			`require.cache[${JSON.stringify(GENERATORS)}] = { loaded: true, exports: { allOutputs: () => [] } };\n` +
 			preloadPatch([
 				[
 					require.resolve('../lib/literal-ratchet.cjs'),
