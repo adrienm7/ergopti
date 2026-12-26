@@ -742,6 +742,13 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "A one-element list that passes this test is still refused: its numeric keys are no setting, key or hand name."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/keyboards_apart.lua",
+			"source": "if code == evdev and (name == nil or usage < name) then name = usage end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The usage names are the keys of one table, so two of them are never equal."
 		}
 	]
 }
