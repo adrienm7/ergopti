@@ -222,6 +222,13 @@
 			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
 		},
 		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
+		},
+		{
 			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
 			"source": "Delay := Max(1, Round(Abs(TimerRequireDelayMs(DelayMs + 0, \"TimerArmOneShotMs\"))))",
 			"original": "+",
@@ -2077,6 +2084,118 @@
 			"reason": "Both callers only ask whether the answer is below zero."
 		},
 		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "global _BOOT_PROFILE_LAST  := 0  ; A_TickCount captured at the previous mark",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only after BootProfile_Begin or the first mark has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BOOT_PROFILE_LAST  := 0",
+			"original": "_BOOT_PROFILE_LAST  := 0",
+			"replacement": "",
+			"reason": "The line above resets the start, and a start of 0 makes the next mark or Begin write this value before reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BootProfileStampStore(Op, PhaseName := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a caller that drains leaves the name out, and draining reads no name."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "Stamps := _BootProfileStampStore(\"drain\")",
+			"original": "\"drain\"",
+			"replacement": "\"\"",
+			"reason": "Every word but \"push\" drains."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "BootProfile_CompletedBootMs(Completed := -1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every negative number asks for the recorded total, and is not kept."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "return _BootProfileCompletedStore(Completed >= 0 ? \"record\" : \"read\", Completed)",
+			"original": "\"read\"",
+			"replacement": "\"\"",
+			"reason": "Every word but \"record\" and \"reset\" only reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BootProfileCompletedStore(Op, Completed := -1) {",
+			"original": "-",
+			"replacement": "",
+			"reason": "Only \"record\" reads this argument, and it is always given with it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BootProfileCompletedStore(Op, Completed := -1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only \"record\" reads this argument, and it is always given with it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "Creation := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "ExitT    := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "KernelT  := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "UserT    := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "UserT    := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "NowFt := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "NowFt := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "StartedMs := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only while a menu waits, and entering it has written this value."
+		},
+		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "FirstStamp: \"\", LastStamp: \"\", LastBody: \"\"}",
 			"original": "\"\"",
@@ -3678,6 +3797,153 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "Two equal times give the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/timing/engine/config.ahk",
+			"source": "global _TimingsCache := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Anything but a Map means that the registry is not loaded, and the text itself is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "Key := IsSet(Path) ? FileReadActivityKey(Path) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a path the key is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "WallClockTimestamp(MillisecondSeparator := \":\", CaptureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number has a Call method: both mean no capture port."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "static TimeBuffer := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "static TimeBuffer := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "static CachedSecondKey := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "No accepted date has a key below 16010000000000, so the first call formats its text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "static CachedSecondKey := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No accepted date has a key below 16010000000000, so the first call formats its text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "static CachedSecondText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first call writes the text before giving it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "Sample := 0",
+			"original": "Sample := 0",
+			"replacement": "",
+			"reason": "Read only with a capture port, which has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "Sample := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only with a capture port, which has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "if (SecondKey != CachedSecondKey) {",
+			"original": "(SecondKey != CachedSecondKey)",
+			"replacement": "(true)",
+			"reason": "The kept text is the one the same second gives: formatting it again only costs time."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "CachedSecondKey := SecondKey",
+			"original": "CachedSecondKey := SecondKey",
+			"replacement": "",
+			"reason": "Without its key the kept text is formatted again at each call, which only costs time."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "SecondKey := Year * 10000000000 + Month * 100000000",
+			"original": "10000000000",
+			"replacement": "10000000001",
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "SecondKey := Year * 10000000000 + Month * 100000000",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "SecondKey := Year * 10000000000 + Month * 100000000",
+			"original": "100000000",
+			"replacement": "100000001",
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
+			"original": "1000000",
+			"replacement": "1000001",
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
+			"original": "10000",
+			"replacement": "10001",
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
+			"source": "+ Day * 1000000 + Hour * 10000 + Minute * 100 + Second",
+			"original": "100",
+			"replacement": "101",
+			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
 		}
 	]
 }
