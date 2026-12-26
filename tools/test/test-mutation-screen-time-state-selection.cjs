@@ -74,6 +74,37 @@ assert.deepEqual(empty.apps, {});
 assert.equal(empty.rich.sessions.longest_app, null);
 assert.equal(empty.rich.sessions.longest_ms, 0);
 assert.deepEqual(empty.timeline, {});
+assert.deepEqual(empty._sys, { wifi: {}, power: {}, sleep: 0, unlock: 0, spaces: 0 });
+assert.deepEqual(empty.rich.time, {
+	focus_ms: 0,
+	active_ms: 0,
+	think_ms: 0,
+	passive_locked_ms: 0,
+	passive_sleep_ms: 0,
+	passive_count: 0,
+	awake_ms: 0
+});
+assert.deepEqual(empty.rich.system, {
+	wifi_changes: 0,
+	space_switches: 0,
+	battery_sum: 0,
+	battery_count: 0,
+	battery_min: null,
+	battery_max: null,
+	audio_muted_ms: 0,
+	night_wake_count: 0
+});
+assert.deepEqual(Object.values(empty.rich.typing), Array(17).fill(0));
+assert.deepEqual(
+	[empty.rich.sessions.count, empty.rich.sessions.total_active_ms, empty.rich.sessions.rows],
+	[0, 0, []]
+);
+assert.deepEqual(empty.rich.sessions.longest_chars, 0);
+assert.deepEqual(empty.rich.bursts, { count: 0, max_cpm: 0, max_chars: 0, length_buckets: {} });
+assert.deepEqual(empty.rich.ergonomics, { same_finger_streak_max: 0, same_hand_streak_max: 0 });
+assert.deepEqual(empty.rich.focus_latency, { sum_ms: 0, count: 0 });
+assert.equal(empty.rich.long_sessions, 0);
+assert.deepEqual(empty.rich.prod_split, { positive_ms: 0, neutral_ms: 0, negative_ms: 0 });
 console.log('ok a selection with no day is empty, not broken');
 
 const PAIR = { '2026-12-20': { A: app(1) }, '2026-12-21': { A: app(2) } };
@@ -263,3 +294,79 @@ const split = figures(
 ).rich.prod_split;
 assert.deepEqual(split, { positive_ms: 5, neutral_ms: 24, negative_ms: 7 });
 console.log('ok screen time splits by the sign of the type score');
+
+// An application with no figure at all leaves every record and count at zero.
+const nothing = figures({ '2026-12-21': { A: {} } }, 'currentPeriod = "day"');
+assert.deepEqual(nothing.rich.typing.cascade_max_len, 0);
+assert.deepEqual(nothing.rich.sessions, {
+	count: 0,
+	total_active_ms: 0,
+	longest_ms: 0,
+	longest_chars: 0,
+	longest_app: null,
+	rows: []
+});
+assert.deepEqual(nothing.rich.bursts, { count: 0, max_cpm: 0, max_chars: 0, length_buckets: {} });
+assert.deepEqual(nothing.rich.ergonomics, { same_finger_streak_max: 0, same_hand_streak_max: 0 });
+assert.deepEqual(nothing.rich.focus_latency, { sum_ms: 0, count: 0 });
+assert.equal(nothing.rich.long_sessions, 0);
+assert.equal(nothing.apps.A.session_longest_ms, undefined);
+assert.equal(nothing.apps.A.burst_max_cpm, undefined);
+assert.equal(nothing.apps.A.same_finger_streak_max, undefined);
+assert.deepEqual(nothing.rich.date_range, { start: '2026-12-21', end: '2026-12-21', days: 1 });
+console.log('ok an application with no figure sets no record');
+
+const one = figures({ '2026-12-21': { A: records(1) } });
+for (const key of [
+	'session_longest_ms',
+	'session_longest_chars',
+	'burst_max_cpm',
+	'same_finger_streak_max'
+])
+	assert.equal(one.apps.A[key], 1, `${key} of one`);
+assert.equal(one.rich.sessions.longest_ms, 1);
+assert.equal(one.rich.sessions.rows.length, 1);
+assert.equal(one.rich.typing.cascade_max_len, 1);
+assert.equal(one.rich.bursts.max_cpm, 1);
+assert.equal(one.rich.bursts.max_chars, 1);
+assert.deepEqual(one.rich.ergonomics, { same_finger_streak_max: 1, same_hand_streak_max: 1 });
+assert.equal(one.rich.long_sessions, 0);
+const long = figures({
+	'2026-12-21': { A: { session_longest_ms: 5400000 }, B: { session_longest_ms: 5400001 }, C: {} }
+});
+assert.equal(long.rich.long_sessions, 2);
+console.log('ok a record of one counts');
+
+const sparse = figures(
+	{ '2026-12-21': { A: app(400, { hourly: { '08': {} }, switches_to: { B: 0 } }) } },
+	'currentPeriod = "day"'
+);
+assert.deepEqual(sparse.timeline, { '08': { Général: 0 } });
+assert.deepEqual(sparse.rich.by_hour['08'], { time_ms: 0, chars: 0, score_x_ms: 0 });
+assert.deepEqual(sparse.apps.A.modal_hourly['08'], { time_ms: 0, chars: 0 });
+assert.deepEqual(sparse.rich.timeline_day.rows, []);
+assert.equal(sparse.rich.by_date['2026-12-21'].switches, 0);
+const single = figures(
+	{ '2026-12-21': { A: app(400, { hourly: { '08': { c: 1 } } }) } },
+	'currentPeriod = "day"'
+);
+assert.deepEqual(single.timeline, { '08': { Général: 400 } });
+assert.equal(single.rich.by_hour['08'].time_ms, 400);
+assert.deepEqual(single.rich.timeline_day.rows, [{ app: 'A', hour: '08', ms: 400 }]);
+const brief = figures({
+	'2026-12-21': { A: app(1, { awake_ms: 1, hourly: { '08': { time_ms: 1 } } }) }
+});
+assert.equal(brief.apps.A.modal_hourly['08'].time_ms, 0, 'one millisecond, all kept awake');
+const instant = figures({ '2026-12-21': { A: { hourly: { '08': { time_ms: 1 } } } } });
+assert.deepEqual(instant.rich.timeline_day.rows, [{ app: 'A', hour: '08', ms: 1 }]);
+console.log('ok an hour with nothing typed stays at zero');
+
+const minutes = bounds({
+	'2026-12-21': { A: typed('09:25', '18:30'), B: typed('09:35', '18:10') }
+});
+assert.deepEqual(minutes.first, { date: '2026-12-21', hh: 9, mm: 25, str: '09:25' });
+assert.deepEqual(minutes.last, { date: '2026-12-21', hh: 18, mm: 30, str: '18:30' });
+const unscored = figures({ '2026-12-21': { A: app(5) } }, 'userCategories = { A: { type: "a" } }')
+	.rich.prod_split;
+assert.deepEqual(unscored, { positive_ms: 0, neutral_ms: 5, negative_ms: 0 });
+console.log('ok a type with no score is neutral');
