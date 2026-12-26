@@ -412,6 +412,7 @@ public class GuardTest {
 		field(TEXT, 0);
 		clips().add(screenshot(), "image/png");
 		String name = clips().all.get(0).picture;
+		new Clips(t.k, t.k); // Waits for the list of the screenshot.
 		Store.write(Clips.file(t.k), "[[1,0,\"texte discret\"");
 		Store.write(Learned.file(t.k), "{\"words\":{\"mot discret\"");
 		Clips again = new Clips(t.k, t.k);
@@ -543,5 +544,22 @@ public class GuardTest {
 			for (String s : new String[] { "Jean", " ", "Dupont" }) t.k.value(s);
 			t.eq(wanted[i]);
 		}
+	}
+
+	/** The history stays small enough to be read at each start; what is pinned is never counted. */
+	@Test
+	public void copiesHaveALimit() throws Exception {
+		field(TEXT, 0);
+		clips().add("epingle");
+		clips().all.get(0).pinned = true;
+		char[] big = new char[90000];
+		Arrays.fill(big, 'x');
+		for (int i = 0; i < 40; i++) clips().add(new String(big) + i);
+		long sum = 0;
+		for (Clips.Clip k : clips().all) sum += k.text.length();
+		Assert.assertTrue(sum + " characters", sum <= Clips.HEAVIEST + 10);
+		Assert.assertTrue("the last one stays", clips().all.get(0).text.endsWith("39"));
+		Assert.assertTrue("so does the pinned one", clips().all.get(clips().all.size() - 1).pinned);
+		Assert.assertEquals(clips().all.size(), new Clips(t.k, t.k).all.size());
 	}
 }

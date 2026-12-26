@@ -16,6 +16,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONArray;
 import org.json.JSONException;
 
@@ -116,6 +119,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 	}
 
 	private void load() {
+		written();
 		all.clear();
 		if (days(c) < 0 || !file(c).exists()) return;
 		try {
@@ -182,6 +186,23 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 	/** A number received to prove who one is serves once: it leaves long before the other texts. */
 	private static final long CODE_MS = 10 * 60 * 1000;
 
+	/** The most texts kept, and the most characters they hold together, pinned ones aside. */
+	static final int MOST = 1000,
+		HEAVIEST = 2000000;
+
+	/** Forgets the oldest texts once there are too many: the whole list is read each time the keyboard starts. */
+	private void bound() {
+		int count = 0,
+			heavy = 0;
+		for (int i = 0; i < all.size(); i++) {
+			if (all.get(i).pinned) continue;
+			heavy += all.get(i).text.length();
+			if (++count <= MOST && heavy <= HEAVIEST) continue;
+			all.remove(i--);
+			littered = true;
+		}
+	}
+
 	/** Forgets what is past its time and deletes the screenshots of what was removed; the page is closed by then. */
 	void tidy() {
 		if (trim()) save();
@@ -210,9 +231,28 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		return all.size() < before;
 	}
 
+	/** Writes the lists one after the other, off the thread that draws: a disk may take its time. */
+	private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
+
+	/** Waits for the lists still to be written, so that the file tells the last one. */
+	private static void written() {
+		try {
+			WRITER.submit(
+				new Runnable() {
+					public void run() {}
+				}
+			).get();
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		} catch (ExecutionException e) {
+			throw new IllegalStateException("clipboard history", e);
+		}
+	}
+
 	void save() {
 		trim();
 		if (days(c) < 0) {
+			written();
 			file(c).delete();
 			sweep();
 			return;
@@ -229,13 +269,20 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 					.put(k.picture)
 					.put(k.mime)
 			);
-		File part = new File(c.getFilesDir(), "presse-papiers.part");
-		try {
-			Store.write(part, a.toString());
-			if (!part.renameTo(file(c))) Log.w("Clavier", "clipboard history not saved");
-		} catch (IOException e) {
-			Log.w("Clavier", "clipboard history", e);
-		}
+		final String list = a.toString();
+		WRITER.execute(
+			new Runnable() {
+				public void run() {
+					File part = new File(c.getFilesDir(), "presse-papiers.part");
+					try {
+						Store.write(part, list);
+						if (!part.renameTo(file(c))) Log.w("Clavier", "clipboard history not saved");
+					} catch (IOException e) {
+						Log.w("Clavier", "clipboard history", e);
+					}
+				}
+			}
+		);
 	}
 
 	/** Removes everything but the pinned ones, and gives what it removed. */
@@ -296,6 +343,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		}
 		all.add(0, k);
 		fresh = SystemClock.uptimeMillis();
+		bound();
 		save();
 	}
 
@@ -329,6 +377,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		}
 		all.add(0, k);
 		used();
+		bound();
 		save();
 	}
 

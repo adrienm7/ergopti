@@ -3444,6 +3444,7 @@ public class KeyboardTest {
 		k.onStartInput(k.i, false);
 		c.add("hidden");
 		Assert.assertEquals("a hidden application keeps its package as its name", "org.bank", c.all.get(0).label);
+		new Clips(k, k); // The list of the copies above is written by now.
 		// The history of the version before had three values in a line.
 		try (FileWriter w = new FileWriter(Clips.file(k))) {
 			w.write("[[" + System.currentTimeMillis() + ",1,\"avant\"]]");
