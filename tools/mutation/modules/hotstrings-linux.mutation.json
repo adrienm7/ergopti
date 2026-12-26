@@ -2018,6 +2018,384 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Without a field or a date marker the substitution below changes nothing in the label."
+		},
+		{
+			"file": "{hotstrings}/src/linux/adapters/editor_selection.lua",
+			"source": "if trimmed ~= \"\" then",
+			"original": "trimmed ~= \"\"",
+			"replacement": "true",
+			"reason": "an empty piece found from 'from' ends at from-1, so 'from' is unchanged, the same as skipping it"
+		},
+		{
+			"file": "{hotstrings}/src/linux/adapters/editor_selection.lua",
+			"source": "if accessible and not accessible:find(EMBEDDED_OBJECT, 1, true) then return accessible end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the embedded object's UTF-8 bytes hold no Lua pattern character, so a pattern search matches exactly the plain one"
+		},
+		{
+			"file": "{hotstrings}/src/linux/adapters/editor_selection.lua",
+			"source": "if ok and text:find(\"%S\") then published = text end",
+			"original": "\"%S\"",
+			"replacement": "\"\"",
+			"reason": "a blank PRIMARY let through never agrees with the field's non-blank pieces and the receiver drops a blank text, as if unpublished"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if mapping then mappings[#mappings + 1] = mapping end",
+			"original": "mapping",
+			"replacement": "true",
+			"reason": "assigning nil at the end of the list is a no-op; tried a record whose section registered nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if _same_file_exact_acquiring or next(_same_file_exact_owners) ~= nil then return false end",
+			"original": "_same_file_exact_acquiring or next(_same_file_exact_owners) ~= nil",
+			"replacement": "false",
+			"reason": "same_file refuses a debt before every callback that could create one; tried stuck observers appearing during attrs.dev and attrs.ino reads"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if _same_file_exact_acquiring or next(_same_file_exact_owners) ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "unreachable guard behind same_file's own checks; tried stuck observers appearing during attrs.dev and attrs.ino reads"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if _same_file_exact_acquiring or next(_same_file_exact_owners) ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the guarded return is never reached through same_file; tried stuck observers appearing during attribute reads"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "_same_file_exact_owners[owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key's presence is read by next(); tried an observer that never settles, then a second call"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "observed = false",
+			"original": "observed = false",
+			"replacement": "do end",
+			"reason": "observed is already nil there and only tested for truth; tried an owner without observe_regular"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or type(right) ~= \"string\" or right == \"\" or right:find(\"\\0\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle \\0 has no pattern character, so find is literal either way; tried right = 'a\\0b'"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if not exact_ready() then return nil end",
+			"original": "not exact_ready()",
+			"replacement": "false",
+			"reason": "every later step checks the debt again and refuses; tried a stuck observer started while attrs.dev and attrs.ino are read, both sides"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or device == math.huge or inode == math.huge or inode == -math.huge",
+			"original": "or",
+			"replacement": "and",
+			"reason": "an infinite device is also refused by device % 1 ~= 0; tried device = math.huge"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or device == math.huge or inode == math.huge or inode == -math.huge",
+			"original": "or",
+			"replacement": "and",
+			"reason": "an infinite inode is also refused by inode % 1 ~= 0; tried inode = math.huge and -math.huge"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "or device == math.huge or inode == math.huge or inode == -math.huge",
+			"original": "-",
+			"replacement": "(removed)",
+			"reason": "-math.huge is also refused by inode % 1 ~= 0; tried inode = -math.huge"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if device > SAME_FILE_SAFE_INTEGER or inode < 0 or inode > SAME_FILE_SAFE_INTEGER then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "inode 0 is already refused above; tried inode = 0"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "if device > SAME_FILE_SAFE_INTEGER or inode < 0 or inode > SAME_FILE_SAFE_INTEGER then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no integer inode lies between 0 and 1 but 0, refused above; tried inodes -1, 0, 0.5 and 1"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/loader.lua",
+			"source": "return nil, \"exact-native-observation-required\"",
+			"original": "\"exact-native-observation-required\"",
+			"replacement": "\"\"",
+			"reason": "the reason is only compared with nil and \"\" is not nil; tried inode = -1 and 2^53"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
+			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
+			"original": "-",
+			"replacement": "(removed)",
+			"reason": "the /input/inputN$ pattern already refuses a trailing slash and the path cannot be \"/\"; tried .../input/input3/"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/executor.lua",
+			"source": "options.terminator = nil",
+			"original": "options.terminator = nil",
+			"replacement": "do end",
+			"reason": "the only caller passes a fresh options table it never reads again; tried a run with terminator '.', typed once either way"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/input_reader.lua",
+			"source": "if not root then return nil end",
+			"original": "not root",
+			"replacement": "false",
+			"reason": "a nil root then raises inside evdev.load's pcall and falls back exactly as returning nil; tried shared_root() returning nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/prefix_rules.lua",
+			"source": "is_case_sensitive = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "built SSN and IBAN mappings: add() always overwrites is_case_sensitive with its own argument"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/prefix_rules.lua",
+			"source": "if spaced_prefix ~= raw_prefix then",
+			"original": "spaced_prefix ~= raw_prefix",
+			"replacement": "true",
+			"reason": "SSN 185027511 (spaced prefix equals raw): the second add is refused by seen[trigger], same mappings and log"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/prefix_rules.lua",
+			"source": "if spaced_prefix ~= raw_prefix then",
+			"original": "spaced_prefix ~= raw_prefix",
+			"replacement": "true",
+			"reason": "IBAN FR7630006000 (spaced prefix equals raw): the second add is refused by seen[trigger], same mappings and log"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/prefix_rules.lua",
+			"source": "if type(info) ~= \"table\" then",
+			"original": "type(info) ~= \"table\"",
+			"replacement": "false",
+			"reason": "counts(nil), counts(\"text\"), counts(7): field() reads \"\" and the shared count gives the same three zeros"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "local capacity = tonumber((deps.read_small(directory .. \"/capacity\") or \"\"):match(\"^%s*(%d+)\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "battery with no capacity file: \"\" and \"mutated\" both fail the %d match"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not root then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "file with realpath nil: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if real:sub(1, #root + 1) ~= root .. \"/\" then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "file whose real path leaves the folder: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if status ~= \"ok\" or type(content) ~= \"string\" then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "read_file answering error: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not require(\"core.lifecycle.engine.compat.utf8\").len(content) then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "file holding byte 0xFF: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "return nil, \"unavailable\"",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "selection copy failing with \"boom\": fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not ok then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "clipboard read refused: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not user or user == \"\" then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "no USER nor LOGNAME: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not host then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "no hostname file: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not tag then return nil, \"unavailable\" end",
+			"original": "not tag",
+			"replacement": "false",
+			"reason": "no locale variable: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not tag then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "no locale variable: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if type(code) ~= \"string\" or code == \"\" then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "language nil: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not percent then return nil, \"unavailable\" end",
+			"original": "not percent",
+			"replacement": "false",
+			"reason": "empty power directory: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "if not percent then return nil, \"unavailable\" end",
+			"original": "nil, \"unavailable\"",
+			"replacement": "nil",
+			"reason": "empty power directory: fetch answers reason \"unavailable\" whether resolve returns it or nil"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "error(\"template provider has no source for \" .. tostring(name), 0)",
+			"original": "\"template provider has no source for \"",
+			"replacement": "\"\"",
+			"reason": "variable \"weather\": pcall discards the raised text and level, only the name is logged"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/providers.lua",
+			"source": "error(\"template provider has no source for \" .. tostring(name), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "variable \"weather\": pcall discards the raised text and level, only the name is logged"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "fire, wait, cancel_all: the generation is only compared for equality"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "local bytes = { assert(OsRandom.bytes(16), \"no random source\"):byte(1, 16) }",
+			"original": "16",
+			"replacement": "17",
+			"reason": "{uuid} fired: OsRandom.bytes(16) gives 16 bytes and string.format has 16 fields, a 17th bound adds nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "{beep} with no canberra-gtk-play: the executor ignores what sink.beep returns"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "return Shell.run(SystemCommands.path(\"canberra-gtk-play\") .. \" -i bell >/dev/null 2>&1 &\") == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "{beep} with the player run answering true then false: the executor ignores what sink.beep returns"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "return Shell.run(SystemCommands.path(\"canberra-gtk-play\") .. \" -i bell >/dev/null 2>&1 &\") == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "{beep} with the player run answering true then false: the executor ignores what sink.beep returns"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "_pending_timers[handle] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "wait then cancel_all: pairs() cancels the handle key whether its value is true or false"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "return handle",
+			"original": "handle",
+			"replacement": "nil",
+			"reason": "{wait:5} fired and resumed: the executor ignores what sink.after returns"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "_generation = _generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "wait then cancel_all, superseded wait: any change of the counter still differs from the captured one"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/template/runner.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "wait then cancel_all, superseded wait: any change of the counter still differs from the captured one"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/typography/typography_settings.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "absent config.toml: decode(\"mutated\") and decode(\"\") both give an empty table, same settings, write and logs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
+			"source": "if canceled then return end",
+			"original": "cancelled",
+			"replacement": "false",
+			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
+			"source": "if ok then done(result) else done(nil, \"callback-error\") end",
+			"original": "\"callback-error\"",
+			"replacement": "\"\"",
+			"reason": "a rule raising error(\"x\"): the core only tests failure ~= nil, so \"\" reports the same execution-failed"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "do end",
+			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
 		}
 	]
 }
