@@ -40,6 +40,7 @@ final class Store {
 	}
 
 	static final Family[] FAMILIES = {
+		new Family("distances_reduction.qu", "Q écrit QU devant une voyelle", "qa → qua, qe → que, q’ → qu’"),
 		new Family("french_autocorrection", "Accents français", "etait → était"),
 		new Family("french_magickey", "Abréviations françaises avec ★", "bjr★ → bonjour"),
 		new Family("autocorrection", "Marques et sigles", "youtube → YouTube"),
@@ -47,7 +48,7 @@ final class Store {
 		new Family("english_autocorrection", "Corrections anglaises", "recieve → receive"),
 		new Family("rolls", "Rolls", "Pensés pour Ergopti"),
 		new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
-		new Family("distances_reduction", "Moins de distance", "Pensé pour Ergopti"),
+		new Family("distances_reduction", "Moins de distance", "Virgule et ê, pensés pour Ergopti"),
 		new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti"),
 	};
 	private static JSONObject families;

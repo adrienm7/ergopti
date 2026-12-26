@@ -80,7 +80,7 @@ function boards(all) {
 	fs.writeFileSync(path.join(ASSETS, 'boards.json'), JSON.stringify(out));
 }
 
-/** The hotstring families the app offers, and whether each is on until the user chooses. */
+/** The hotstring families the app offers, or one section of a family, and whether each is on until the user chooses. */
 const FAMILIES = JSON.parse(read(path.join(ANDROID, 'data/families.json')));
 const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
@@ -97,11 +97,13 @@ function hotstrings() {
 		const list = catalogueHotstrings(
 			index,
 			families,
-			selection.filter((s) => s.startsWith(`${family}.`))
+			// A section offered on its own leaves its family, or it would be on twice.
+			selection.filter((s) => s === family || (s.startsWith(`${family}.`) && !(s in FAMILIES)))
 		).filter((h) => {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;
 		});
+		if (!list.length) throw new Error(`No hotstring in ${family}.`);
 		if (on) kept.push(...list);
 		const line = (h) =>
 			[

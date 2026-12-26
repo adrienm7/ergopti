@@ -2556,6 +2556,20 @@ public class KeyboardTest {
 		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
 	}
 
+	/** « qu » by itself, on every layout, from the shared hotstrings; its family stays off. */
+	@Test
+	public void quByItself() throws Exception {
+		start(1170);
+		chars("qe qi qo ,a");
+		eq("que qui quo ,a");
+		chars(" que");
+		eq("que qui quo ,a que");
+		Store.prefs(k).edit().putBoolean("family_distances_reduction.qu", false).commit();
+		ShadowLooper.idleMainLooper();
+		chars(" qa");
+		eq("que qui quo ,a que qa");
+	}
+
 	/** The picture of the keyboard, once asked for, leaves while the real one is open. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
