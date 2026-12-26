@@ -165,7 +165,10 @@ final class Store {
 	}
 
 	static Layout layout(Context c) {
-		String id = prefs(c).getString("layout", LAYOUT);
+		return layout(c, prefs(c).getString("layout", LAYOUT));
+	}
+
+	static Layout layout(Context c, String id) {
 		try {
 			Layout l = Layout.parse(
 				id,
@@ -242,9 +245,8 @@ final class Store {
 		return r;
 	}
 
-	/** Whether the layout in use writes a language whose words are all known here. */
-	static boolean known(Context c) {
-		String id = prefs(c).getString("layout", LAYOUT);
+	/** Whether a layout writes a language whose words are all known here. */
+	static boolean known(Context c, String id) {
 		for (Item t : items(c)) if (t.id.equals(id)) return t.lang.equals("fr") || t.lang.equals("en");
 		return false;
 	}

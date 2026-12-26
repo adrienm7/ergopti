@@ -3559,4 +3559,116 @@ public class KeyboardTest {
 		write(" ok");
 		eq("12 rue des Lilas\n44000 Nantes ok");
 	}
+
+	/** Several copies chosen in an order are pasted in it, one per line; one taken out leaves its place. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void clipsTogether() throws Exception {
+		start(1170);
+		history();
+		ClipPage p = clipPage();
+		clipCells(p).get(1).performLongClick();
+		settle();
+		press(p, "En choisir plusieurs");
+		clipCells(p).get(2).performClick();
+		settle();
+		clipCells(p).get(3).performClick();
+		settle();
+		Assert.assertTrue(clipCells(p).get(3).getContentDescription().toString().endsWith("choisi en position 3"));
+		shot(fr, "clips_together");
+		eq("");
+		String first = clipCells(p).get(1).getContentDescription().toString();
+		clipCells(p).get(2).performClick();
+		settle();
+		Assert.assertTrue(clipCells(p).get(3).getContentDescription().toString().endsWith("choisi en position 2"));
+		press(p, "Coller les 2");
+		String[] lines = k.f.e.toString().split("\n");
+		Assert.assertEquals(2, lines.length);
+		Assert.assertTrue(first, first.contains(lines[0]));
+		// Left without pasting, the next opening starts afresh.
+		p = clipPage();
+		Assert.assertNull(says(p, "Coller"));
+		clipCells(p).get(1).performLongClick();
+		settle();
+		press(p, "En choisir plusieurs");
+		press(p, "Annuler");
+		k.f.e.clear();
+		clipCells(p).get(1).performClick();
+		eq(lines[0]);
+	}
+
+	/** One application has its layout and fewer aids; the others keep theirs, and the settings list both. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void applicationApart() throws Exception {
+		start(1170);
+		ready();
+		android.content.SharedPreferences p = Store.prefs(k);
+		p.edit()
+			.putString(PerApp.key("org.terminal", PerApp.LAYOUT), "qwerty")
+			.putString(PerApp.key("org.terminal", PerApp.TIPS), "off")
+			.putString(PerApp.key("org.terminal", PerApp.HOT), "off")
+			.putString(PerApp.key("org.terminal", PerApp.CORRECT), "off")
+			.commit();
+		into("org.terminal");
+		Assert.assertEquals("qwerty", ((Layout) g("layout")).id);
+		write("bjr★ bonj");
+		Assert.assertEquals("", bar());
+		k.f.e.clear();
+		write("qe bonjuor ");
+		eq("qe bonjuor ");
+		k.f.e.clear();
+		into("org.mail");
+		Assert.assertEquals("ergopti", ((Layout) g("layout")).id);
+		write("qe bjr★ bonjuor ");
+		eq("que bonjour bonjour ");
+		Assert.assertEquals("org.mail", PerApp.seen(p).get(0));
+		Assert.assertEquals("org.terminal", PerApp.seen(p).get(1));
+		Assert.assertFalse("Which applications are used stays here", Backup.write(k).contains("\"apps\""));
+		Reglages a = page();
+		a.show(Reglages.APPS);
+		settle();
+		shot(a.getWindow().getDecorView(), "apps");
+		View row = says(a.getWindow().getDecorView(), "org.terminal");
+		while (!row.isClickable()) row = (View) row.getParent();
+		row.performClick();
+		settle();
+		shot(a.getWindow().getDecorView(), "apps_one");
+		press(a.getWindow().getDecorView(), "Remettre comme partout");
+		Assert.assertFalse(PerApp.set(p, "org.terminal"));
+	}
+
+	private void into(String app) {
+		k.i.packageName = app;
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		settle();
+	}
+
+	/** Training: a word typed in full recalls its hotstring, not one that a hotstring wrote. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void lessons() throws Exception {
+		start(1170);
+		ready();
+		write("bonjour ");
+		Assert.assertFalse("Off until asked for", bar().contains("b★"));
+		Store.prefs(k).edit().putBoolean(Lessons.ON, true).putString("mine", "ctd★ = comme tu dis\n").commit();
+		settle();
+		k.f.e.clear();
+		write("Bonjour ");
+		Assert.assertTrue(bar(), bar().startsWith(":b★ → bonjour  −5;"));
+		lay();
+		shot(fr, "lessons");
+		write("l");
+		Assert.assertFalse(bar(), bar().contains("b★"));
+		k.f.e.clear();
+		write("bjr★ ");
+		eq("bonjour ");
+		Assert.assertFalse(bar(), bar().contains("b★"));
+		write("comme tu dis,");
+		Assert.assertTrue(bar(), bar().startsWith(":ctd★ → comme tu dis  −8;"));
+		write(" le chat ");
+		Assert.assertFalse(bar(), bar().contains("★"));
+	}
 }

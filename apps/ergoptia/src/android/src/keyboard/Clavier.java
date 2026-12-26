@@ -47,6 +47,11 @@ public class Clavier
 	private boolean chosen;
 	private Layout layout;
 	private Hotstrings hot;
+	/** Read at the first word that ends while the training is on. */
+	private Lessons lessons;
+	/** The hotstring to learn from the word just ended, and what a hotstring wrote last. */
+	private Hotstrings.Entry lesson;
+	private String written = "";
 	private boolean secret,
 		dirty = true;
 	private Hotstrings.Edit last;
@@ -87,7 +92,11 @@ public class Clavier
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		if (
-			!"last".equals(key) && !EmojiUses.COUNTS.equals(key) && !EmojiUses.TONES.equals(key) && !"captureSeen".equals(key)
+			!"last".equals(key) &&
+			!PerApp.SEEN.equals(key) &&
+			!EmojiUses.COUNTS.equals(key) &&
+			!EmojiUses.TONES.equals(key) &&
+			!"captureSeen".equals(key)
 		) {
 			if (key != null && key.startsWith("words")) words();
 			if ("clipDays".equals(key)) clips.save();
@@ -96,7 +105,12 @@ public class Clavier
 				words();
 			}
 			if (
-				key == null || key.equals("layout") || key.equals("mine") || key.startsWith("own_") || key.startsWith("family_")
+				key == null ||
+				key.equals("layout") ||
+				key.equals("mine") ||
+				key.startsWith("own_") ||
+				key.startsWith("family_") ||
+				PerApp.isKey(key)
 			) dirty = true;
 			if (view != null && isInputViewShown()) refresh();
 		}
@@ -104,11 +118,14 @@ public class Clavier
 
 	private void load() {
 		if (dirty || layout == null) {
-			layout = Store.layout(this);
-			hot = Store.hotstrings(this);
+			SharedPreferences p = Store.prefs(this);
+			String id = PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Store.LAYOUT));
+			layout = Store.layout(this, id);
+			hot = PerApp.off(p, app, PerApp.HOT) ? new Hotstrings() : Store.hotstrings(this);
+			lessons = null;
 			dirty = false;
 			// A layout for another language: its words are unknown here, so nothing may be called a mistake.
-			knownWords = Store.known(this);
+			knownWords = Store.known(this, id);
 			if (view != null) view.setLayout(layout);
 		}
 	}
@@ -157,7 +174,13 @@ public class Clavier
 	@Override
 	public void onStartInput(EditorInfo a, boolean restarting) {
 		super.onStartInput(a, restarting);
+		String from = app;
 		app = a.packageName == null ? "" : a.packageName;
+		SharedPreferences p = Store.prefs(this);
+		if (!app.equals(from)) {
+			dirty |= PerApp.set(p, from) || PerApp.set(p, app);
+			if ((a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0) PerApp.see(p, app);
+		}
 		remember();
 		last = null;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
@@ -322,8 +345,18 @@ public class Clavier
 		c.endBatchEdit();
 	}
 
+	/** Looks for the hotstring that would have written the word that `ch` ends. */
+	private void teach(String before, String ch) {
+		if (!plain || before.isEmpty() || Character.isLetterOrDigit(ch.codePointAt(0)) || "'’-_@".contains(ch)) return;
+		if (!Store.prefs(this).getBoolean(Lessons.ON, false) || ch.equals(Hotstrings.MAGIC)) return;
+		if (!written.isEmpty() && before.endsWith(written)) return;
+		if (lessons == null) lessons = new Lessons(hot);
+		lesson = lessons.of(before);
+	}
+
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
+		lesson = null;
 		if (typing != null || (numbers && !ch.equals("\n"))) {
 			put(0, ch);
 			return true;
@@ -349,8 +382,10 @@ public class Clavier
 			String b = before();
 			Hotstrings.Edit e = hot.match(b, ch);
 			if (e == null && accept(b, ch)) return true;
+			if (e == null) teach(b, ch);
 			if (e == null && correct(b, ch)) return true;
 			if (e == null) count(b, ch);
+			else written = e.insert.trim();
 			if (e != null) {
 				put(e.remove, e.insert);
 				last = e;
@@ -538,10 +573,13 @@ public class Clavier
 			done();
 		} else {
 			if (i == 3) remember(History.OTHER);
-			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, android.R.id.paste }[i]);
+			int paste = Store.prefs(this).getBoolean(PLAIN_PASTE, false) ? android.R.id.pasteAsPlainText : android.R.id.paste;
+			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, paste }[i]);
 		}
 	}
 
+	/** Whether « Coller » leaves out bold, colors and sizes. */
+	static final String PLAIN_PASTE = "plainPaste";
 	private static final int CONTROL = KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
 
 	private static final int SHIFTED = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
@@ -729,6 +767,14 @@ public class Clavier
 		}
 		if (secret || typing != null) return;
 		if (chosen && plain && selected.offer(l)) return;
+		if (lesson != null) l.add(
+			new Tip("", lesson.trigger + " → " + Selected.one(lesson.output) + "  −" + Lessons.saves(lesson), null) {
+				public void run() {
+					lesson = null;
+					tips();
+				}
+			}
+		);
 		final String w = current();
 		token = w;
 		view.likely.putAll(words.next(before()));
@@ -741,7 +787,7 @@ public class Clavier
 				}
 			}
 		);
-		int most = Store.prefs(this).getInt("tips", 3);
+		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
 		if (touched(l, most)) return;
 		if (mails) for (final String s : Mails.suggest(Store.prefs(this), w, mailField, most))
@@ -1001,11 +1047,15 @@ public class Clavier
 		return w;
 	}
 
+	/** How a mistake is corrected in this application. */
+	private String corrects() {
+		SharedPreferences p = Store.prefs(this);
+		return PerApp.get(p, app, PerApp.CORRECT, p.getString(CORRECT, CORRECTS[0]));
+	}
+
 	/** What the end of the word will write instead of `w`, or null. */
 	private String correction(String before, String w) {
-		return w.isEmpty() || !Store.prefs(this).getString(CORRECT, CORRECTS[0]).equals(CORRECTS[0])
-			? null
-			: mended(before);
+		return w.isEmpty() || !corrects().equals(CORRECTS[0]) ? null : mended(before);
 	}
 
 	private boolean correct(String before, String ch) {
@@ -1054,7 +1104,7 @@ public class Clavier
 
 	/** Offers what the word will become, and what keeps it as typed; or only what it could be. */
 	private void corrections(List<Tip> l) {
-		String how = Store.prefs(this).getString(CORRECT, CORRECTS[0]),
+		String how = corrects(),
 			b = before();
 		if (how.equals(CORRECTS[2])) return;
 		final String w = doubtful(b),

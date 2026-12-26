@@ -61,7 +61,8 @@ public final class Reglages
 		BACKUP = 15,
 		PRIVACY = 16,
 		PAD = 17,
-		GIFS = 18;
+		GIFS = 18,
+		APPS = 19;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -82,6 +83,7 @@ public final class Reglages
 		"Vie privée et version",
 		"Pavé numérique",
 		"GIF et mèmes",
+		"Selon l’application",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -103,6 +105,7 @@ public final class Reglages
 		Icons.LOCK,
 		Icons.DIALS,
 		Icons.GIF,
+		Icons.CARDS,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -286,7 +289,10 @@ public final class Reglages
 
 	@Override
 	public void onBackPressed() {
-		if (!wide && page != MENU) show(MENU);
+		if (page == APPS && only != null) {
+			only = null;
+			show(APPS);
+		} else if (!wide && page != MENU) show(MENU);
 		else super.onBackPressed();
 	}
 
@@ -313,6 +319,7 @@ public final class Reglages
 		final boolean same = i == page && body.getChildCount() > 0;
 		final int at = scroll.getScrollY();
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
+		if (i != APPS) only = null;
 		page = i;
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
@@ -375,6 +382,9 @@ public final class Reglages
 				break;
 			case BACKUP:
 				backup();
+				break;
+			case APPS:
+				apps();
 				break;
 			case GIFS:
 				gifs();
@@ -501,6 +511,14 @@ public final class Reglages
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
 		entry(HOTSTRINGS, families + " familles actives, " + own + (own > 1 ? " personnelles" : " personnelle"));
+		int apart = 0;
+		for (String a : PerApp.seen(prefs)) if (PerApp.set(prefs, a)) apart++;
+		entry(
+			APPS,
+			apart == 0
+				? "Une disposition, des aides à part"
+				: apart + (apart > 1 ? " applications à part" : " application à part")
+		);
 		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
 		ui.menu("Outils");
 		entry(CLIPS, "Historique, dernière capture");
@@ -1752,6 +1770,102 @@ public final class Reglages
 			.show();
 	}
 
+	// ----- For one application -----
+
+	/** The application whose choices are shown, or null for the list. */
+	private String only;
+
+	private void apps() {
+		if (only != null) {
+			app(only);
+			return;
+		}
+		List<String> seen = PerApp.seen(prefs);
+		ui.note(
+			seen.isEmpty()
+				? "Les applications où le clavier a servi apparaîtront ici."
+				: "Une autre disposition, ou moins d’aides, dans une seule application. Cette liste reste sur le téléphone."
+		);
+		for (int i = 0; i < 2; i++) {
+			boolean first = true;
+			for (final String a : seen) {
+				boolean own = PerApp.set(prefs, a);
+				if (own != (i == 0)) continue;
+				if (first) ui.card(own ? "À part" : "Comme partout");
+				first = false;
+				ui.link(
+					ClipApps.label(this, a),
+					"",
+					"",
+					new Act() {
+						void run() {
+							only = a;
+							show(APPS);
+						}
+					}
+				);
+			}
+		}
+	}
+
+	private void app(final String a) {
+		ui.card(ClipApps.label(this, a));
+		List<String> ids = new ArrayList<String>(),
+			names = new ArrayList<String>();
+		ids.add(PerApp.SAME);
+		names.add("Comme partout");
+		String own = prefs.getString(PerApp.key(a, PerApp.LAYOUT), PerApp.SAME);
+		// The layouts used lately are enough: the whole list has its own page.
+		List<String> last = new ArrayList<String>(
+			Arrays.asList(prefs.getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","))
+		);
+		if (!own.isEmpty() && !last.contains(own)) last.add(0, own);
+		for (Store.Item t : Store.items(this))
+			if (last.contains(t.id)) {
+				ids.add(t.id);
+				names.add(t.name);
+			}
+		ui.choice(
+			"Disposition",
+			"Parmi les dernières utilisées",
+			PerApp.key(a, PerApp.LAYOUT),
+			ids.toArray(new String[0]),
+			names.toArray(new String[0]),
+			PerApp.SAME,
+			null
+		);
+		String[] how = new String[Clavier.CORRECTS.length + 1],
+			said = new String[how.length];
+		how[0] = PerApp.SAME;
+		said[0] = "Comme partout";
+		System.arraycopy(Clavier.CORRECTS, 0, how, 1, Clavier.CORRECTS.length);
+		System.arraycopy(Clavier.CORRECT_NAMES, 0, said, 1, Clavier.CORRECTS.length);
+		ui.choice("Fautes de frappe et accents", "", PerApp.key(a, PerApp.CORRECT), how, said, PerApp.SAME, null);
+		ui.choice("Suggestions", "", PerApp.key(a, PerApp.TIPS), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
+		ui.choice("Hotstrings", "", PerApp.key(a, PerApp.HOT), PerApp.ONS, PerApp.ON_NAMES, PerApp.SAME, null);
+		ui.button(
+			"Toutes les applications",
+			true,
+			new Act() {
+				void run() {
+					only = null;
+					show(APPS);
+				}
+			}
+		);
+		ui.button(
+			"Remettre comme partout",
+			false,
+			new Act() {
+				void run() {
+					PerApp.clear(prefs, a);
+					only = null;
+					show(APPS);
+				}
+			}
+		);
+	}
+
 	// ----- Gestures -----
 
 	private void gestures() {
@@ -1930,6 +2044,12 @@ public final class Reglages
 				}
 			}
 		);
+		ui.toggle(
+			"Entraînement",
+			"Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
+			Lessons.ON,
+			false
+		);
 		ui.card("Hotstrings fournies");
 		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
 		ui.link(
@@ -2044,6 +2164,12 @@ public final class Reglages
 					if (prefs.getBoolean("captures", false)) requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
 				}
 			}
+		);
+		ui.toggle(
+			"Coller sans mise en forme",
+			"Ni gras, ni couleur, ni taille : seulement le texte",
+			Clavier.PLAIN_PASTE,
+			false
 		);
 		ui.numbers(
 			"Garder les textes copiés",

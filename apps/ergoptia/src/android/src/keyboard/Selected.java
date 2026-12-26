@@ -189,7 +189,8 @@ final class Selected {
 		);
 	}
 
-	private static String one(String s) {
+	/** A text on one line, short enough for the bar. */
+	static String one(String s) {
 		String t = s.replaceAll("\\s+", " ");
 		return t.length() > SHOWN ? t.substring(0, SHOWN).trim() + "…" : t;
 	}
