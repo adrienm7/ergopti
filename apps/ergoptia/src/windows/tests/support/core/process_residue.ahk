@@ -17,10 +17,13 @@
 ; time and the counts they have not written, the log's level and the lines it holds
 ; back, the prediction on screen, the pollers of finished child processes, a warm-up
 ; to ask again, the open latency frames, the hotstring categories a menu build added
-; and the owners of the keyboard output.
+; the owners of the keyboard output and the menu redraws an update asked for.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\timers_due.ahk
+#Include %A_LineFile%\..\..\updater\scripted_request.ahk
 
 ; @returns {Map} label -> true for each owner held now.
 ProcessResidueHeld() {
@@ -125,6 +128,34 @@ ProcessStatePutBack() {
 	_HotPathResetForTest()
 	_ProcessResidueCategoriesPutBack()
 	_ProcessResidueOutputOwnersPutBack()
+	_ProcessResidueRedrawsPutBack()
+}
+
+; An update that ends redraws the tray menu a moment later. The redraw a test left
+; behind ran for real inside the next one, which read its log lines as its own: it is
+; served here instead, on no menu. Only a test that asked for one costs the wait.
+_ProcessResidueRedrawsPutBack() {
+	static MARGIN_MS := 10, LONGEST_MS := 50
+	static Asked := _ProcessResidueWatchRedraws()
+	if !Asked.Any
+		return
+	Asked.Any := false
+	Delay := Max(LONGEST_MS, TimingsGet("adapters", "updater_callback_defer_ms")) + MARGIN_MS
+	UpdaterDoubles_With([[RebuildTrayMenu, (*) => true]], () => TestTimersDue(Delay))
+}
+
+; Notes each request for a later redraw, which goes on as before.
+; @returns {Object} Any: whether one was asked for.
+_ProcessResidueWatchRedraws() {
+	Asked := {Any: false}
+	Watch(Target, Args*) {
+		Asked.Any := true
+		return (Func.Prototype.GetOwnPropDesc("Call").Call)(Target, Args*)
+	}
+	for Target in [_Updater_ScheduleMenuRebuildForRequest, _Updater_ScheduleMenuRebuildForGeneration,
+		_Updater_ScheduleCheckIntervalMenu, _Updater_RebuildMenuSoon]
+		Target.DefineProp("Call", {Call: Watch})
+	return Asked
 }
 
 ; A keyboard owner left "started" on a test's port refuses the hide of every later

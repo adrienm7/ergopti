@@ -918,6 +918,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_check_only_fallback.ahk
 #Include unit/updater/engine/test_check_session_vectors.ahk
 #Include unit/updater/engine/test_offline_update_check.ahk
+#Include unit/updater/engine/test_menu_redraw_between_tests.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_key_release.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation.ahk
