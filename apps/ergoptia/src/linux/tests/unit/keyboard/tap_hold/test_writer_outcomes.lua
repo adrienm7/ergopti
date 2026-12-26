@@ -323,6 +323,9 @@ local function staging_cases()
 		end)
 	end)
 
+end
+
+local function setting_cases()
 	helpers.it("publishes no setting once the writer it started with is gone", function()
 		session(function(writer, path, state)
 			local base = { path = path, config_path = state.config, canonical_hold = canonical_hold,
@@ -392,4 +395,5 @@ helpers.describe("tap-hold writer: what a key keeps (writer-outcomes)", entry_ca
 helpers.describe("tap-hold writer: what the file holds (writer-outcomes)", document_cases)
 helpers.describe("tap-hold writer: the layer a hold brings (writer-outcomes)", layer_cases)
 helpers.describe("tap-hold writer: staging and editors (writer-outcomes)", staging_cases)
+helpers.describe("tap-hold writer: settings (writer-outcomes)", setting_cases)
 helpers.describe("tap-hold writer: start (writer-outcomes)", start_cases)
