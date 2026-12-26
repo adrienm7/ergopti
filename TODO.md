@@ -25,6 +25,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **Phone keyboard, suggestion bar** (maintainer, 2026-12-26): a lone suggestion stands in the middle by default, with
       a setting for left or middle. The corners of the suggestions get their own setting (0, 1, 2, 3 and so on); by default
       they follow the corners of the keys.
+- [ ] **Phone keyboard, what triggers each suggestion** (maintainer, 2026-12-26): keep hotstrings apart from corrections
+      and usual words. Typing « ct » offers « c’était », which only the star key gives, while Space applies a correction.
+      Proposal: hotstrings in a group of their own, with the drawing and colors of the star key (or of the key that
+      triggers them); the correction Space will apply marked with the sign of Space; other words plain. Never by color
+      alone, and said to screen readers.
 - [ ] **Phone keyboard, screenshots:** say when the access to the photos is refused or limited, with a button that grants
       it, and keep the option on after a refusal.
 - [ ] **More languages in the word engine:** German first, then Spanish, Italian, Portuguese and Dutch. Afterwards, one
