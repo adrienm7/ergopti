@@ -127,13 +127,13 @@ test('a page written for French needs no English one and keeps its own facts', a
 
 test('a release stage follows its system in brackets, and leaves no blank once stable', async () => {
 	const body =
-		'On Linux \n\t{{data:platforms.a.badge}}, on Windows {{data:platforms.stable.badge}}.';
+		'On a desk \n\t{{data:platforms.a.badge}}, on Windows {{data:platforms.stable.badge}}.';
 	const { readPage } = await load([
 		file('en/articles/a.md', page('title: A', body)),
 		file('fr/articles/a.md', page('title: A', body))
 	]);
-	assert.equal(readPage('en', 'articles', 'a').html, '<p>On Linux (beta), on Windows.</p>\n');
-	assert.match(readPage('fr', 'articles', 'a').html, /On Linux \(bêta\), on Windows\./);
+	assert.equal(readPage('en', 'articles', 'a').html, '<p>On a desk (beta), on Windows.</p>\n');
+	assert.match(readPage('fr', 'articles', 'a').html, /On a desk \(bêta\), on Windows\./);
 });
 
 test('a reworded heading keeps the address it was published at', async () => {
