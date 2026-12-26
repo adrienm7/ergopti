@@ -22,6 +22,8 @@ import java.io.IOException;
 /** The picture, GIF or video behind the keys. It only moves while the keyboard is on screen. */
 final class Fond extends FrameLayout implements TextureView.SurfaceTextureListener {
 
+	/** Android refuses to draw more than 100 MB at once, four bytes a pixel, and a tall picture hides how large it is. */
+	private static final long PIXELS_MOST = 12000000;
 	private Bitmap still;
 	private Movie gif;
 	private Bitmap frame;
@@ -80,7 +82,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			BitmapFactory.decodeFile(f, o);
 			int max = getResources().getDisplayMetrics().widthPixels,
 				n = 1;
-			while (o.outWidth / (n * 2) >= max) n *= 2;
+			while (o.outWidth / (n * 2) >= max || ((long) (o.outWidth / n)) * (o.outHeight / n) > PIXELS_MOST) n *= 2;
 			o.inJustDecodeBounds = false;
 			o.inSampleSize = n;
 			still = BitmapFactory.decodeFile(f, o);

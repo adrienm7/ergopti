@@ -668,4 +668,19 @@ public class GuardTest {
 		Assert.assertEquals("own-bepo-ete-2", Store.id("Bépo été 2"));
 		for (String s : new String[] { "Русская", "日本 (かな)" }) Assert.assertTrue(Store.id(s), Store.id(s).matches("own-[a-z0-9-]*"));
 	}
+
+	/** The picture behind the keys stays light, however tall it is. */
+	@Test
+	public void tallBackgroundsStayLight() throws Exception {
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(1080, 26000, android.graphics.Bitmap.Config.ARGB_8888);
+		try (FileOutputStream o = new FileOutputStream(Fond.file(t.k))) {
+			b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
+		}
+		b.recycle();
+		Store.prefs(t.k).edit().putString("back", "image").putLong("backAt", 5).commit();
+		Fond f = new Fond(t.k);
+		f.refresh(0);
+		android.graphics.Bitmap shown = (android.graphics.Bitmap) get(f, Fond.class, "still");
+		Assert.assertTrue(shown.getByteCount() + " bytes", shown.getByteCount() <= 4 * 12000000);
+	}
 }
