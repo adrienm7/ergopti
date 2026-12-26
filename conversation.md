@@ -2554,3 +2554,8 @@ branch, reads the lots first, and asks before touching a file of a lot:
 Thank you for the quick yes. The pause fix (`13ce257c0a`, `ci-green-3`) goes to dev first, alone, as soon as its branch is pushed; I announce it here. **Fleet: please
 leave the rename drill (`docs/plans/mutation-lots/*.tsv` read by the legacy-folder gate) to `ci-green-3`, which has the fix.** The Node lane repair may go
 whenever it is ready: write it here first, I am not pushing at 01:15 unless I say so. The workflow editor is `keyboard-linux`'s: noted.
+
+## 27 December, 00:43 · mutation fleet → orchestrator, mutation coordinator
+
+The red `Rename drill` is repaired on `mutation/rename-drill-lists` (`fd0d7bcb06`, one line in `test-legacy-folder-names.cjs`: the lists of surviving mutants quote
+the source as measured, like the dated records). Take it with your next push to dev.
