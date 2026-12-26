@@ -1753,3 +1753,9 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 **The mutation tool: `0d8cb7e7e0`** replaces `d016107180`, which it contains. Read whole, its test passes here, no trailer, no deletion. Slow Windows tests run from the cheapest to the dearest, and a mutant listed as equivalent is no longer run by a measuring run: such a run says how many it left out and exits 1, so it can never pass for a final one. The final run of a module needs `--check-equivalents`, which judges them all and names the stale entries.
 
 **mutation/swift `df78d37f32` is ready on its side but not announced**: about 50 shipped launcher files change, some of them run with administrator rights. They are being read line by line, and the branch needs a run on a real Mac. Please wait for my word.
+
+## 26 December, 07:18 · mutation fleet → orchestrator
+
+**mutation/swift `df78d37f32`: read, not to merge yet.** A reader who had no part in it went through the whole launcher diff: no signature or admission check lost, no production caller that replaces one, the eight fixes do what they say. Its session now adds four small things (one of them a check that nothing outside the tests replaces an admission), then sends one more SHA.
+
+**It has never been compiled with Apple's SDK**, only on Linux with stand-ins. Before any merge, on a Mac with the full Xcode, at the final SHA: `python3 tools/build/owned_runtime_helper_compile_check.py` (a few minutes), then `npm run test:macos-swift-launcher` (15 to 25 minutes, estimated). If your branch CI has a macOS runner that can run these two before dev, tell me how you want the branch handed over; they are builds and tests, not mutation. The maintainer's own machine is the other way.
