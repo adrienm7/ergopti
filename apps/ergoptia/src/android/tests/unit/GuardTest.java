@@ -584,4 +584,17 @@ public class GuardTest {
 			Assert.assertEquals(leaves, KeyboardTest.sent == null);
 		}
 	}
+
+	/** The words heard are only lent to the field until the sentence ends: a key keeps them. */
+	@Test
+	public void keysKeepTheWordsHeard() throws Exception {
+		field(TEXT, 0);
+		t.k.heard("bonjour tout le monde", false);
+		t.k.value(",");
+		t.eq("bonjour tout le monde,");
+		write("");
+		t.k.heard("bonsoir", false);
+		t.k.back();
+		t.eq("bonsoi");
+	}
 }
