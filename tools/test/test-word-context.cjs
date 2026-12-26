@@ -11,7 +11,9 @@
  * 2. the Java engine, compiled for the oldest Java the Android app accepts,
  *    gives the answer of every case (they become common cases once the
  *    desktop engines replay them too);
- * 3. on sentences the data never learned from, the quality stays at least at
+ * 3. the Java generated from learned.lua answers the stories of learned words that
+ *    the drivers replay (learned_vectors.json);
+ * 4. on sentences the data never learned from, the quality stays at least at
  *    the recorded floors (context_quality.json), which only rise.
  *
  * USAGE: npm run test:word-context [-- --print]
@@ -40,6 +42,7 @@ const JAVA_RELEASE = '8';
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const sources = JSON.parse(read(LANGUAGES, 'context_sources.json')).languages;
 const vectors = JSON.parse(read(TESTS, 'unit', 'context.cases.json'));
+const learned = JSON.parse(read(PACKAGE, 'tests', 'common', 'unit', 'learned_vectors.json'));
 const floors = JSON.parse(read(TESTS, 'integration', 'context_quality.json'));
 const expand = (template) => path.join(repoPaths.REPO_ROOT, repoPaths.expand(template));
 
@@ -134,6 +137,45 @@ function replayLines() {
 }
 
 /**
+ * Holds the Java learned words to the shared stories.
+ * @param {string[]} jvm What starts a compiled class.
+ */
+function checkLearned(jvm) {
+	const steps = learned.stories.flatMap(({ name, steps: story }) => [
+		{ line: 'begin', where: name },
+		...story.map((step, i) => ({
+			where: `${name}: step ${i + 1}`,
+			expected: step.answer?.join('|'),
+			line: (step.ask
+				? ['ask', step.ask, step.value]
+				: step.do === 'learn'
+					? ['learn', step.before, step.word, step.starts_sentence, step.day, step.times]
+					: [step.do, step.value]
+			).join('\t')
+		}))
+	]);
+	const answers = run(
+		'java',
+		[
+			...jvm,
+			'ergopti.dictionary.ReplayLearnedCases',
+			path.join(CATALOG, 'common', 'charset.txt'),
+			String(learned.most),
+			String(learned.keep_day),
+			learned.domains.join(','),
+			...['times', 'shortest', 'longest', 'most_words', 'most_pairs', 'most_addresses'].map(
+				(name) => String(learned.limits[name])
+			)
+		],
+		`${steps.map(({ line }) => line).join('\n')}\n`
+	).split(/\r?\n/);
+	steps.forEach(({ where, expected }, i) => {
+		if (expected !== undefined) assert.equal(answers[i], expected, where);
+	});
+	assert.ok(steps.filter(({ expected }) => expected !== undefined).length > 80, 'stories compared');
+}
+
+/**
  * Reads the figures Measure prints for one language.
  * @param {string} text Its output.
  * @returns {Record<string, number>} The figures of the normal strength.
@@ -189,6 +231,7 @@ async function main() {
 	try {
 		const java = [
 			path.join('src', 'android', 'engine'),
+			path.join('_generated', 'android', 'engine'),
 			path.join('tests', 'android', 'unit'),
 			path.join('tests', 'android', 'integration')
 		].flatMap((folder) =>
@@ -226,6 +269,8 @@ async function main() {
 			if (expected !== undefined) assert.equal(answers[i], expected, where);
 		});
 		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
+
+		checkLearned(jvm);
 
 		const texts = sources.flatMap((source) => [
 			{ source, held: source.held_out, floor: source.language },

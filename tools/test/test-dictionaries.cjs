@@ -28,6 +28,7 @@ const path = require('path');
 const builder = require('../build/build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { checkInflectedWords } = require('./lib/inflected-words-rules.cjs');
+const { checkSharedLua } = require('./lib/shared-lua-rules.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = repoPaths.abs('dictionary.package', 'catalog/common');
@@ -88,6 +89,7 @@ assert.strictEqual(builder.normalise('l’été', charset), null);
 assert.strictEqual(builder.zipf10(1), 30);
 
 checkInflectedWords();
+checkSharedLua();
 
 // The check fails on a stale file.
 const target = path.join(DICTS, 'en.txt');

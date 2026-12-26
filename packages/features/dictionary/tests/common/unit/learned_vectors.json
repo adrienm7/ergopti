@@ -1,0 +1,1034 @@
+{
+	"description": "What learned words, pairs and addresses do (learned.lua), replayed by the shared Lua on macOS and Linux, by the AutoHotkey and by the Java generated from it. Each story begins with an empty memory and the limits below. A step does something, or asks and compares; a line break in a kept text is written « / ». keep happens on day 20 and most is how many suggestions are asked for.",
+	"format": "learned-vectors",
+	"version": 1,
+	"most": 3,
+	"keep_day": 20,
+	"domains": ["gmail.com", "orange.fr", "outlook.fr"],
+	"limits": {
+		"times": 2,
+		"shortest": 3,
+		"longest": 40,
+		"most_words": 10,
+		"most_pairs": 10,
+		"most_addresses": 3
+	},
+	"stories": [
+		{
+			"name": "a word is offered once it was typed twice",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "le",
+					"word": "Zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"ask": "starting",
+					"value": "zor",
+					"answer": []
+				},
+				{
+					"do": "learn",
+					"before": "un",
+					"word": "Zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"ask": "starting",
+					"value": "zor",
+					"answer": ["Zorblax"]
+				},
+				{
+					"ask": "starting",
+					"value": "zorblax",
+					"answer": []
+				},
+				{
+					"ask": "starting",
+					"value": "z",
+					"answer": []
+				},
+				{
+					"ask": "starting",
+					"value": "zor",
+					"answer": ["Zorblax"]
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["Zorblax"]
+				}
+			]
+		},
+		{
+			"name": "accents and capitals aside, in the capitals typed",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "",
+					"word": "été",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "étendard",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 3
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "iPhone",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "starting",
+					"value": "et",
+					"answer": ["étendard", "été"]
+				},
+				{
+					"ask": "starting",
+					"value": "ÉT",
+					"answer": ["ÉTENDARD", "ÉTÉ"]
+				},
+				{
+					"ask": "starting",
+					"value": "Et",
+					"answer": ["Étendard", "Été"]
+				},
+				{
+					"ask": "starting",
+					"value": "ip",
+					"answer": ["iPhone"]
+				},
+				{
+					"ask": "starting",
+					"value": "Ip",
+					"answer": ["iPhone"]
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "cœur",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "starting",
+					"value": "coe",
+					"answer": ["cœur"]
+				},
+				{
+					"ask": "starting",
+					"value": "cœ",
+					"answer": ["cœur"]
+				}
+			]
+		},
+		{
+			"name": "the capital of a sentence is not the word's own",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "",
+					"word": "Bonjour",
+					"starts_sentence": true,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "NASA",
+					"starts_sentence": true,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "Paris",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["NASA", "Paris", "bonjour"]
+				},
+				{
+					"ask": "owns",
+					"value": "Bonjour",
+					"answer": ["true"]
+				},
+				{
+					"ask": "owns",
+					"value": "paris",
+					"answer": ["false"]
+				},
+				{
+					"ask": "owns",
+					"value": "Paris",
+					"answer": ["true"]
+				}
+			]
+		},
+		{
+			"name": "the word that follows another",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "Zorblax",
+					"word": "vert",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 3
+				},
+				{
+					"do": "learn",
+					"before": "zorblax",
+					"word": "bleu",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "zorblax",
+					"word": "rouge",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"ask": "following",
+					"value": "ZORBLAX",
+					"answer": ["vert", "bleu"]
+				},
+				{
+					"ask": "following",
+					"value": "vert",
+					"answer": []
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "seul",
+					"starts_sentence": true,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "following",
+					"value": "",
+					"answer": []
+				}
+			]
+		},
+		{
+			"name": "the most typed first, then the latest, then the alphabet; no more than asked",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "",
+					"word": "maaa",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "mabb",
+					"starts_sentence": false,
+					"day": 3,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "macc",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 5
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "madd",
+					"starts_sentence": false,
+					"day": 3,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "maee",
+					"starts_sentence": false,
+					"day": 2,
+					"times": 2
+				},
+				{
+					"ask": "starting",
+					"value": "ma",
+					"answer": ["macc", "mabb", "madd"]
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["macc", "mabb", "madd", "maee", "maaa"]
+				}
+			]
+		},
+		{
+			"name": "a short word is learned only after another",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "je",
+					"word": "ne",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": []
+				},
+				{
+					"ask": "following",
+					"value": "je",
+					"answer": ["ne"]
+				}
+			]
+		},
+		{
+			"name": "a code, a number and a word too long teach nothing",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "code",
+					"word": "4915",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 5
+				},
+				{
+					"do": "learn",
+					"before": "à",
+					"word": "abc123",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 5
+				},
+				{
+					"do": "learn",
+					"before": "4915",
+					"word": "demain",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["demain"]
+				},
+				{
+					"ask": "following",
+					"value": "4915",
+					"answer": []
+				},
+				{
+					"ask": "following",
+					"value": "code",
+					"answer": []
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "anticonstitutionnellementanticonstitutionnellement",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 3
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["demain"]
+				},
+				{
+					"do": "learn",
+					"before": "à",
+					"word": "moi@ici",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 3
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["demain"]
+				}
+			]
+		},
+		{
+			"name": "a correction taken back is a word at once",
+			"steps": [
+				{
+					"do": "keep",
+					"value": "tof"
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["tof"]
+				},
+				{
+					"ask": "owns",
+					"value": "tof",
+					"answer": ["true"]
+				},
+				{
+					"do": "keep",
+					"value": "a1"
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["tof"]
+				}
+			]
+		},
+		{
+			"name": "a forgotten word is gone, with its pairs",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "le",
+					"word": "Zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "Zorblax",
+					"word": "vert",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "zorblax",
+					"word": "zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "forget",
+					"value": "Zorblax"
+				},
+				{
+					"ask": "starting",
+					"value": "zor",
+					"answer": ["zorblax"]
+				},
+				{
+					"do": "forget",
+					"value": "zorblax"
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["vert"]
+				},
+				{
+					"ask": "following",
+					"value": "le",
+					"answer": []
+				},
+				{
+					"ask": "following",
+					"value": "zorblax",
+					"answer": []
+				},
+				{
+					"do": "forget",
+					"value": "inconnu"
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["vert"]
+				}
+			]
+		},
+		{
+			"name": "too many words: the least typed and the oldest go",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "",
+					"word": "aaaa",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "bbbb",
+					"starts_sentence": false,
+					"day": 2,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "cccc",
+					"starts_sentence": false,
+					"day": 3,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "dddd",
+					"starts_sentence": false,
+					"day": 4,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "eeee",
+					"starts_sentence": false,
+					"day": 5,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "ffff",
+					"starts_sentence": false,
+					"day": 6,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "gggg",
+					"starts_sentence": false,
+					"day": 7,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "hhhh",
+					"starts_sentence": false,
+					"day": 8,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "iiii",
+					"starts_sentence": false,
+					"day": 9,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "jjjj",
+					"starts_sentence": false,
+					"day": 10,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "aaaa",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "trim",
+					"value": ""
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["10 0"]
+				},
+				{
+					"do": "learn",
+					"before": "",
+					"word": "kkkk",
+					"starts_sentence": false,
+					"day": 11,
+					"times": 1
+				},
+				{
+					"do": "trim",
+					"value": ""
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["9 0"]
+				},
+				{
+					"do": "keep",
+					"value": "bbbb"
+				},
+				{
+					"do": "keep",
+					"value": "cccc"
+				},
+				{
+					"ask": "save",
+					"value": "",
+					"answer": [
+						"learned words 1/word 2 20 bbbb/word 2 20 cccc/word 2 1 aaaa/word 1 11 kkkk/word 1 10 jjjj/word 1 9 iiii/word 1 8 hhhh/word 1 7 gggg/word 1 6 ffff/word 1 5 eeee/word 1 4 dddd"
+					]
+				}
+			]
+		},
+		{
+			"name": "too many pairs: the least typed and the oldest go",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "b",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "c",
+					"starts_sentence": false,
+					"day": 2,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "d",
+					"starts_sentence": false,
+					"day": 3,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "e",
+					"starts_sentence": false,
+					"day": 4,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "f",
+					"starts_sentence": false,
+					"day": 5,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "g",
+					"starts_sentence": false,
+					"day": 6,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "h",
+					"starts_sentence": false,
+					"day": 7,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "i",
+					"starts_sentence": false,
+					"day": 8,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "j",
+					"starts_sentence": false,
+					"day": 9,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "k",
+					"starts_sentence": false,
+					"day": 10,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "l",
+					"starts_sentence": false,
+					"day": 11,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "a",
+					"word": "b",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "trim",
+					"value": ""
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["0 9"]
+				},
+				{
+					"ask": "following",
+					"value": "a",
+					"answer": ["b"]
+				}
+			]
+		},
+		{
+			"name": "it is kept and read again",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "le",
+					"word": "Zorblax",
+					"starts_sentence": false,
+					"day": 4,
+					"times": 2
+				},
+				{
+					"do": "learn",
+					"before": "le",
+					"word": "œuf",
+					"starts_sentence": false,
+					"day": 5,
+					"times": 1
+				},
+				{
+					"do": "address",
+					"value": "jean@exemple.fr"
+				},
+				{
+					"ask": "save",
+					"value": "",
+					"answer": [
+						"learned words 1/word 2 4 Zorblax/word 1 5 œuf/pair 2 4 Zorblax le/pair 1 5 œuf le/address jean@exemple.fr"
+					]
+				},
+				{
+					"do": "reload",
+					"value": ""
+				},
+				{
+					"ask": "starting",
+					"value": "zor",
+					"answer": ["Zorblax"]
+				},
+				{
+					"ask": "following",
+					"value": "le",
+					"answer": ["Zorblax"]
+				},
+				{
+					"ask": "addresses",
+					"value": "je",
+					"answer": ["jean@exemple.fr"]
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["2 2"]
+				},
+				{
+					"do": "learn",
+					"before": "le",
+					"word": "œuf",
+					"starts_sentence": false,
+					"day": 6,
+					"times": 1
+				},
+				{
+					"ask": "starting",
+					"value": "oe",
+					"answer": ["œuf"]
+				}
+			]
+		},
+		{
+			"name": "a damaged text is refused, never half read",
+			"steps": [
+				{
+					"ask": "load",
+					"value": "",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1",
+					"answer": ["read"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 2",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/word 2 4",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/word x 4 mot",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/word 0 4 mot",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/word 2 4 mot de trop",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/pair 2 4 mot",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/word 2 4 mot/",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/word 9999999999 4 mot",
+					"answer": ["damaged"]
+				},
+				{
+					"ask": "load",
+					"value": "learned words 1/word 2 4 mot/pair 1 3 de mot/address a@b.fr",
+					"answer": ["read"]
+				}
+			]
+		},
+		{
+			"name": "an address is remembered whole, the last first, no more than asked",
+			"steps": [
+				{
+					"do": "address",
+					"value": "jean.dupont@exemple.fr"
+				},
+				{
+					"do": "address",
+					"value": "Anne@exemple.fr"
+				},
+				{
+					"do": "address",
+					"value": "jean.dupont@exemple.fr"
+				},
+				{
+					"ask": "list_addresses",
+					"value": "",
+					"answer": ["jean.dupont@exemple.fr", "Anne@exemple.fr"]
+				},
+				{
+					"do": "address",
+					"value": "c@d.fr"
+				},
+				{
+					"do": "address",
+					"value": "e@f.fr"
+				},
+				{
+					"ask": "list_addresses",
+					"value": "",
+					"answer": ["e@f.fr", "c@d.fr", "jean.dupont@exemple.fr"]
+				},
+				{
+					"do": "forget_address",
+					"value": "c@d.fr"
+				},
+				{
+					"do": "forget_address",
+					"value": "x@y.fr"
+				},
+				{
+					"ask": "list_addresses",
+					"value": "",
+					"answer": ["e@f.fr", "jean.dupont@exemple.fr"]
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": []
+				}
+			]
+		},
+		{
+			"name": "what is an address",
+			"steps": [
+				{
+					"ask": "is_address",
+					"value": "a@b.fr",
+					"answer": ["true"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a.b+c@d-e.co.uk",
+					"answer": ["true"]
+				},
+				{
+					"ask": "is_address",
+					"value": "@b.fr",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a@b",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a@b.f",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a@b..fr",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a@.fr",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a@b@c.fr",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a b@c.fr",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a@b.fr,",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "a@1.23",
+					"answer": ["false"]
+				},
+				{
+					"ask": "is_address",
+					"value": "",
+					"answer": ["false"]
+				}
+			]
+		},
+		{
+			"name": "addresses are offered: the known ones, then the domains",
+			"steps": [
+				{
+					"do": "address",
+					"value": "jean@exemple.fr"
+				},
+				{
+					"ask": "addresses",
+					"value": "je",
+					"answer": ["jean@exemple.fr"]
+				},
+				{
+					"ask": "addresses",
+					"value": "Je",
+					"answer": ["jean@exemple.fr"]
+				},
+				{
+					"ask": "addresses",
+					"value": "jean@exemple.fr",
+					"answer": []
+				},
+				{
+					"ask": "addresses",
+					"value": "paul@",
+					"answer": ["paul@exemple.fr", "paul@gmail.com", "paul@orange.fr"]
+				},
+				{
+					"ask": "addresses",
+					"value": "Paul@",
+					"answer": ["paul@exemple.fr", "paul@gmail.com", "paul@orange.fr"]
+				},
+				{
+					"ask": "addresses",
+					"value": "PAul@g",
+					"answer": ["PAul@gmail.com"]
+				},
+				{
+					"ask": "addresses",
+					"value": "paul@gmail.com",
+					"answer": []
+				},
+				{
+					"ask": "addresses",
+					"value": "@",
+					"answer": []
+				},
+				{
+					"ask": "addresses",
+					"value": "jean@",
+					"answer": ["jean@exemple.fr", "jean@gmail.com", "jean@orange.fr"]
+				}
+			]
+		}
+	]
+}

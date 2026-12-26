@@ -1,0 +1,121 @@
+// packages/features/dictionary/tests/android/unit/ReplayLearnedCases.java
+package ergopti.dictionary;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Answers the shared stories of learned words (learned_vectors.json) with the
+ * Java generated from learned.lua. The check that starts it
+ * (test-word-context.cjs) turns each step into one line and compares the
+ * answers: « operation TAB value », answered by one line each.
+ */
+public final class ReplayLearnedCases {
+	private final Letters letters;
+	private final LearnedCore.Limits limits;
+	private final int most;
+	private final int keepDay;
+	private final List<String> domains;
+	private LearnedCore.Memory memory = LearnedCore.create();
+
+	/** @param f charset.txt, how many suggestions, the day of keep, the domains, then the limits. */
+	private ReplayLearnedCases(String[] f) throws IOException {
+		letters = new Letters(new String(Files.readAllBytes(Paths.get(f[0])), StandardCharsets.UTF_8));
+		most = Integer.parseInt(f[1]);
+		keepDay = Integer.parseInt(f[2]);
+		domains = Arrays.asList(f[3].split(","));
+		limits = new LearnedCore.Limits(Integer.parseInt(f[4]), Integer.parseInt(f[5]), Integer.parseInt(f[6]),
+			Integer.parseInt(f[7]), Integer.parseInt(f[8]), Integer.parseInt(f[9]));
+	}
+
+	private static List<String> one(Object answer) {
+		return Collections.singletonList(String.valueOf(answer));
+	}
+
+	private List<String> ask(String what, String value) {
+		switch (what) {
+			case "starting":
+				return LearnedCore.starting(memory, limits, letters, value, most);
+			case "following":
+				return LearnedCore.following(memory, limits, letters, value, most);
+			case "known":
+				List<String> words = new ArrayList<>();
+				for (LearnedCore.Entry entry : LearnedCore.known(memory, limits)) words.add(entry.word);
+				return words;
+			case "owns":
+				return one(LearnedCore.owns(memory, limits, letters, value));
+			case "size":
+				return one(memory.wordCount + " " + memory.pairCount);
+			case "save":
+				return one(LearnedCore.save(memory).replace('\n', '/'));
+			case "load":
+				return one(LearnedCore.load(letters, value.replace('/', '\n')) == null ? "damaged" : "read");
+			case "addresses":
+				return LearnedAddresses.starting(memory.addresses, letters, value, domains, most);
+			case "list_addresses":
+				return memory.addresses;
+			case "is_address":
+				return one(LearnedAddresses.isAddress(value));
+			default:
+				throw new IllegalArgumentException("unknown question " + what);
+		}
+	}
+
+	private void act(String[] f) {
+		switch (f[0]) {
+			case "begin":
+				memory = LearnedCore.create();
+				break;
+			case "learn":
+				for (int i = 0; i < Integer.parseInt(f[5]); i++) {
+					LearnedCore.learn(memory, limits, letters, f[1], f[2], Boolean.parseBoolean(f[3]), Integer.parseInt(f[4]));
+				}
+				break;
+			case "keep":
+				LearnedCore.keep(memory, limits, letters, f[1], keepDay);
+				break;
+			case "forget":
+				LearnedCore.forget(memory, letters, f[1]);
+				break;
+			case "trim":
+				LearnedCore.trim(memory, limits);
+				break;
+			case "address":
+				LearnedAddresses.learn(memory.addresses, limits.mostAddresses, f[1]);
+				break;
+			case "forget_address":
+				LearnedAddresses.forget(memory.addresses, f[1]);
+				break;
+			case "reload":
+				memory = LearnedCore.load(letters, LearnedCore.save(memory));
+				break;
+			default:
+				throw new IllegalArgumentException("unknown step " + f[0]);
+		}
+	}
+
+	/** @param arguments What the constructor takes. */
+	public static void main(String[] arguments) throws IOException {
+		ReplayLearnedCases replay = new ReplayLearnedCases(arguments);
+		BufferedReader lines = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+		PrintStream out = new PrintStream(System.out, false, "UTF-8");
+		for (String line = lines.readLine(); line != null; line = lines.readLine()) {
+			String[] f = line.split("\t", -1);
+			if (f[0].equals("ask")) out.println(String.join("|", replay.ask(f[1], f[2])));
+			else {
+				replay.act(f);
+				out.println();
+			}
+		}
+		out.flush();
+	}
+}

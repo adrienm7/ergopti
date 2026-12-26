@@ -106,6 +106,15 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/dictionary/codegen-learned.cjs',
+		outputs: [
+			'{dictionary.package}/_generated/windows/engine/learned.ahk',
+			'{dictionary.package}/_generated/windows/engine/learned_addresses.ahk',
+			'{dictionary.package}/_generated/android/engine/LearnedAddresses.java',
+			'{dictionary.package}/_generated/android/engine/LearnedCore.java'
+		]
+	},
+	{
 		script: 'codegen/network/codegen-bootstrap-retry.cjs',
 		outputs: [
 			'{ai.package}/_generated/macos/engine/network-retry.sh',
