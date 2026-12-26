@@ -43,6 +43,8 @@ var EDITOR_STORE = (function () {
 	let editing = null;
 	// Texts to keep as drafts, received before the host's file: { section, output, tell }.
 	let early = [];
+	// Drafts a sent save completes, kept until the host says the save is written.
+	let pending = [];
 
 	// ============================
 	// ======= 1/ File ============
@@ -335,15 +337,31 @@ var EDITOR_STORE = (function () {
 		refreshDraftButton();
 	}
 
-	/** A hotstring was saved from the form: the draft it completes is over. */
+	/**
+	 * A save of the form was sent. The draft it completes is over, at once unless
+	 * the host answers its saves (`answers_saves`): then only once it is written.
+	 */
 	function formSaved() {
-		if (editing) dropDraft(editing);
+		if (editing) {
+			if (D.answers_saves === true) pending.push(editing);
+			else dropDraft(editing);
+		}
 		editing = null;
+	}
+
+	/**
+	 * Receives the host's answer to a save. A refused one keeps its draft: the
+	 * next written save holds the hotstring, and ends it.
+	 * @param {{ok: boolean}} result - Whether the library was written.
+	 */
+	function saved(result) {
+		if (result && result.ok === true) pending.splice(0).forEach(dropDraft);
 	}
 
 	/** Wires the page once it is ready and asks the host for the file. */
 	function wire() {
 		window.editorStore = receive;
+		window.hotstringsSaved = saved;
 		document.getElementById('save-draft').addEventListener('click', saveDraft);
 		['e-trig', 'e-out'].forEach((id) =>
 			document.getElementById(id).addEventListener('input', refreshDraftButton)
