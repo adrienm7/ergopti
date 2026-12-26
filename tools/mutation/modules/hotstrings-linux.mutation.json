@@ -1661,6 +1661,363 @@
 			"original": "-",
 			"replacement": "+",
 			"reason": "utf8_sub clamps to the text's length, and the longer prefixes count one Backspace more than the target, so the same prefix is found; tried ASCII and combining marks"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "local _info_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A generation counter: only whether two values differ matters."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "local _info_edits = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys change only when a retired record is collected, never an answer."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "local native_utf8 = rawget(_G, \"utf8\")",
+			"original": "\"utf8\"",
+			"replacement": "\"\"",
+			"reason": "The daemon's LuaJIT has no native utf8 table, so the compatibility module is taken either way."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "local utf8_lib = (type(native_utf8) == \"table\" and native_utf8.len",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "The daemon's LuaJIT has no native utf8 table, so the compatibility module is taken either way."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(value) ~= \"string\" then return nil end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A value that is no string makes the protected length call fail, which answers nil just after."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not ok or type(length) ~= \"number\" then return nil end",
+			"original": "not ok or type(length) ~= \"number\"",
+			"replacement": "false",
+			"reason": "A refused length is no number, so the comparison with the expected length refuses it just after."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not ok or type(length) ~= \"number\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A refused length is no number, so the comparison with the expected length refuses it just after."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if expected_length == nil then return nil end",
+			"original": "expected_length == nil",
+			"replacement": "false",
+			"reason": "A nil expected length never matches the count checked just after, which answers nil."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not ok or #codepoints ~= expected_length then return nil end",
+			"original": "not ok or #codepoints ~= expected_length",
+			"replacement": "false",
+			"reason": "An invalid or short decode is refused by the callers on the same nil or count."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not ok or #codepoints ~= expected_length then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An invalid or short decode is refused by the callers on the same nil or count."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if status ~= \"absent\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what the seeding of a missing source returns."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what the seeding of a missing source returns."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if written or errno == \"EEXIST\" or errno == 17 then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what the seeding of a missing source returns."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "_info_generation = _info_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A generation counter: only whether two values differ matters."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "_info_generation = _info_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A generation counter: only whether two values differ matters."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "_enabled = false",
+			"original": "_enabled = false",
+			"replacement": "do end",
+			"reason": "The kept trigger was validated when it was adopted, so this second refusal is never reached."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "_enabled = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The kept trigger was validated when it was adopted, so this second refusal is never reached."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "_enabled = _desired_enabled and _rules_count > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The rule count is zero or at least three, never one."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(tag) ~= \"string\" or tag == \"\" then return fields end",
+			"original": "type(tag) ~= \"string\" or tag == \"\"",
+			"replacement": "false",
+			"reason": "A tag that is empty or no string has no codepoint and names no field on the lines below."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(tag) ~= \"string\" or tag == \"\" then return fields end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A tag that is empty or no string has no codepoint and names no field on the lines below."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(tag) ~= \"string\" or tag == \"\" then return fields end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A tag that is empty or no string has no codepoint and names no field on the lines below."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "local single_upper = upper and strict_codepoint_length(upper) == 1",
+			"original": "and",
+			"replacement": "or",
+			"reason": "An upper case of several codepoints is matched only by aliases the two other tests on this condition already take."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not field then return {} end",
+			"original": "not field",
+			"replacement": "false",
+			"reason": "With no field the value read just after is nil, which answers the same empty list."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(buffer) ~= \"string\" or buffer == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty buffer holds no @, so the search just after answers the empty tag."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if tag == \"\" then return \"\" end",
+			"original": "tag == \"\"",
+			"replacement": "false",
+			"reason": "An empty tag is refused by the letter check on the lines below with the same empty answer."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if tag == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty tag is refused by the letter check on the lines below with the same empty answer."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "_enabled = state and _rules_count > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The rule count is zero or at least three, never one."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if tag_length == nil then",
+			"original": "tag_length == nil",
+			"replacement": "false",
+			"reason": "A tag that resolved to values is valid UTF-8, so its length is never nil here."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "Logger.error(LOG,",
+			"original": "Logger.error(LOG,\n\t\t\t\"@-combo contains invalid UTF-8 (%d-byte tag withheld; content withheld); expansion refused.\",\n\t\t\t#tag)",
+			"replacement": "do end",
+			"reason": "A tag that resolved to values is valid UTF-8, so this branch is never entered."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A tag that resolved to values is valid UTF-8, so this branch is never entered."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not ok_inj or not injector or type(injector.inject_fields) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A module that failed to load is no table holding the function, which the last test refuses."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(buffer) ~= \"string\" or buffer == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty buffer ends with no registered suffix, so nothing fires below either."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not Engine then return false end",
+			"original": "not Engine",
+			"replacement": "false",
+			"reason": "A module that require returns is never false, so the guard is never taken."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not Engine then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A module that require returns is never false, so the guard is never taken."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if prefix == \"\" then return false end",
+			"original": "prefix == \"\"",
+			"replacement": "false",
+			"reason": "An empty prefix matches no rule below, with the same false answer."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if prefix == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty prefix matches no rule below, with the same false answer."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if tag == \"\" then return rows end",
+			"original": "tag == \"\"",
+			"replacement": "false",
+			"reason": "An empty tag resolves to no field below, with the same empty rows."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if tag == \"\" then return rows end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty tag resolves to no field below, with the same empty rows."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(buffer) ~= \"string\" or buffer == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty buffer ends with no registered suffix, so no preview below either."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if M.is_rule_enabled(nil, section) then total = total + (counts[section] or 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every family counted here has its count, so the default is never read."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" then return nil end",
+			"original": "type(path) ~= \"string\" or path == \"\"",
+			"replacement": "false",
+			"reason": "A path that is empty or no string cannot be read, which answers nil below."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A path that is empty or no string cannot be read, which answers nil below."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A path that is empty or no string cannot be read, which answers nil below."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if type(_info_path) ~= \"string\" or _info_path == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path cannot be written, which answers the same refusal below."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if admission ~= nil and type(admission) ~= \"function\" then return false end",
+			"original": "admission ~= nil and type(admission) ~= \"function\"",
+			"replacement": "false",
+			"reason": "An admission that is no function is called under pcall below, which admits nothing and answers false all the same."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not family.separator then family.section = family.linux_section or family.section end",
+			"original": "not family.separator",
+			"replacement": "true",
+			"reason": "A separator row carries no section, so copying its absent section changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not field or not label:find(\"{date}\", 1, true) then return label end",
+			"original": "not field or not label:find(\"{date}\", 1, true)",
+			"replacement": "false",
+			"reason": "Without a field or a date marker the substitution below changes nothing in the label."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not field or not label:find(\"{date}\", 1, true) then return label end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Without a field or a date marker the substitution below changes nothing in the label."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not field or not label:find(\"{date}\", 1, true) then return label end",
+			"original": "\"{date}\"",
+			"replacement": "\"\"",
+			"reason": "Without a field or a date marker the substitution below changes nothing in the label."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not field or not label:find(\"{date}\", 1, true) then return label end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Without a field or a date marker the substitution below changes nothing in the label."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/dynamic/manager.lua",
+			"source": "if not field or not label:find(\"{date}\", 1, true) then return label end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Without a field or a date marker the substitution below changes nothing in the label."
 		}
 	]
 }
