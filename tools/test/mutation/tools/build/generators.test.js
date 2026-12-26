@@ -17,6 +17,7 @@ import test from 'node:test';
 import { loadScript } from './lib/load-script.js';
 
 const LISTS = {
+	'./dictionary-generators.cjs': ['dictionary-generators.cjs', 'DICTIONARY_GENERATORS'],
 	'./web-generators.cjs': ['web-generators.cjs', 'WEB_GENERATORS'],
 	'./hotstring-generators.cjs': ['hotstring-generators.cjs', 'HOTSTRING_GENERATORS'],
 	'./shortcut-generators.cjs': ['shortcut-generators.cjs', 'SHORTCUT_GENERATORS']
