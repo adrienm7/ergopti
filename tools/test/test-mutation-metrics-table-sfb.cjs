@@ -126,6 +126,28 @@ run('delete window.keycode_layout');
 sfb({ 14: 1 }, { 14: [pair('2', 1)] });
 assert.ok(lines('hm_sfb', 14)[4].startsWith('ed |'));
 
+// The largest count is the largest, wherever its key comes.
+page.context.window.keycode_layout = {};
+sfb({ 2: 30, 14: 1 });
+assert.equal(keyOf('hm_sfb', 2).paint.fill, 'var(--subject-accent)');
+assert.equal(keyOf('hm_sfb', 14).paint.fill, 'var(--subject-heat-3)');
+// One SFB on one press is a full share.
+sfb({ 14: 1 }, { 14: [pair('2', 1)] }, { 14: { count: 1 } });
+assert.equal(lines('hm_sfb', 14)[2], 'SFBs : 1 — taux : 100.0%');
+assert.equal(lines('hm_sfb', 14)[4], 'ed | 1 | 100% | 100.0% | 200.00% |');
+// A key without a label repeats under its code.
+page.context.window.keycode_layout = { 2: '' };
+sfb({ 2: 2 }, { 2: [pair('2', 2)] });
+assert.equal(lines('hm_sfb', 2)[4], '22 | 2 | 100% | 0.0% | 100.00% |');
+page.context.window.keycode_layout = {};
+
+// The pairs are a table, each share column explained.
+sfb({ 14: 1 }, { 14: [pair('2', 1)] });
+const table = keyOf('hm_sfb', 14).tip_html;
+assert.match(table, /<table style="[^"]+"><tr style="color:[^"]+">.*<\/tr><\/table>$/);
+for (const key of ['sfb_share_key_tooltip', 'tooltip_sfb_rate', 'sfb_share_total_tooltip'])
+	assert.ok(table.includes(`title="${run(`escapeHtml(_t('ui_typing.${key}'))`)}"`), key);
+
 page.elements.delete('sfb_heatmap_container');
 run('render_sfb_heatmap({}, {}, {})');
 

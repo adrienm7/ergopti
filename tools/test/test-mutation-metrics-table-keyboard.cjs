@@ -91,6 +91,42 @@ assert.equal(page.keyOf('hm_kc', 12).label, '');
 assert.equal(page.keyOf('hm_kc', 12).name, '12');
 assert.equal(page.keyOf('hm_kc', 0).name, 'a', 'the standard names fill the gaps');
 
+// ── The drawn figure ─────────────────────────────────────────────────────────
+page.context.window.keycode_layout = { 12: 'q', 2: '' };
+page.setData({ kc_physical: { 12: { count: 1 } } });
+run('render_kc_heatmap(physical_heatmap_presses())');
+const figure = page.node('kc_heatmap_container').innerHTML;
+const key = (kc) =>
+	figure.split('<g class="keyviz-key').find((part) => part.includes(`data-key-id="kc${kc}"`));
+assert.match(key(12), />Q<\/text>/, 'the cap reads the label');
+assert.ok(!key(12).includes('keyviz-blank'));
+assert.ok(key(2).includes('keyviz-blank'), 'a key without a label types nothing');
+for (const style of [
+	'--keyviz-key-bg: var(--subject-accent)',
+	'--keyviz-text: var(--scale-card)',
+	'--keyviz-key-top: transparent',
+	'--keyviz-key-hover: transparent',
+	'--keyviz-key-border: var(--scale-border)'
+])
+	assert.ok(key(12).includes(style), style);
+assert.match(
+	figure,
+	/^<figure class="hm-figure keyviz-root"><figcaption id="kc_heatmap_caption">[^<]+<\/figcaption><div class="hm-drawing keyviz-board"><svg /
+);
+assert.match(figure, /<\/svg><\/div><div id="hm_kc_\d+"/, 'the popups follow the board');
+assert.ok(figure.includes('id="hm_kc_board'));
+assert.match(figure, /<\/div><\/figure>$/);
+const popup = /<div id="hm_kc_12"([^>]*)>(.*?)<\/div>/.exec(figure);
+assert.ok(popup[2].startsWith('<b>q</b> (kc 12)'), 'nothing precedes the popup words');
+for (const part of [
+	'class="hm-tooltip" role="tooltip" aria-hidden="true"',
+	'display:none;position:fixed;',
+	'background:var(--tooltip-bg);',
+	'max-width:220px;'
+])
+	assert.ok(popup[1].includes(part), part);
+page.context.window.keycode_layout = {};
+
 // The popup's words as a screen reader hears them.
 const heard = (html) => {
 	page.context.__html = html;
@@ -106,5 +142,6 @@ assert.equal(
 	'a b & <i> "q" \'s\''
 );
 assert.equal(heard('&amp;lt;'), '<', 'entities are read one after the other');
+assert.equal(heard('a  \n b'), 'a b', 'runs of spaces read as one');
 
 console.log('test-mutation-metrics-table-keyboard: PASS');

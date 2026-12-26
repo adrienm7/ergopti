@@ -41,6 +41,7 @@ for (const nothing of [{}, { 0: 0 }, { 0: undefined }]) {
 	assert.ok(html().includes(`<figcaption id="kc_heatmap_caption">${CAPTION}</figcaption>`));
 }
 assert.equal(page.drawn.size, 0);
+assert.match(html(), /^<figure class="hm-figure">.*<\/figure>$/);
 
 // ── Color and ink follow the count ───────────────────────────────────────────
 const tint = (name) => ({ fill: `var(--subject-${name})`, ink: 'var(--scale-text)' });
@@ -200,6 +201,47 @@ assert.equal(lines('hm_kc', 1)[0], '&lt; (kc 1)', "a layout's label is text");
 assert.equal(lines('hm_kc', 2)[0], '2 (kc 2)', 'a key without a label is named by its code');
 assert.equal(keyOf('hm_kc', 2).name, '2');
 page.context.window.keycode_layout = {};
+
+// ── Small and missing figures ────────────────────────────────────────────────
+heatmap({ 0: 5, 1: undefined });
+assert.deepEqual(lines('hm_kc', 1).slice(1), [
+	'Presses : 0',
+	`${t('ui_typing.key_tip_freq')} 0.00%`
+]);
+assert.equal(lines('hm_kc', 0)[2], `${t('ui_typing.key_tip_freq')} 100.00%`);
+page.setData({ kc_physical: { 0: { count: 2 }, 1: {} } });
+run('render_kc_heatmap(physical_heatmap_presses())');
+assert.equal(lines('hm_kc', 1)[1], 'Presses : 0');
+const holds = (kc_hold) => {
+	page.context.window.metrics_manifest = { '2026-10-13': { Editor: { kc_hold } } };
+	heatmap({ 0: 1 });
+	return lines('hm_kc', 0);
+};
+// One tap and one hold are figures like any other.
+let popup = holds({ 0: hold(1, 0, { s: 10, n: 1, m: 10 }) });
+assert.deepEqual(popup.slice(2, 4), [TAPS(1, '100.00'), HOLDS(0, '0.00')]);
+assert.equal(popup[5], `${t('ui_typing.key_tip_avg_dur')} 10 ms (max 10)`);
+popup = holds({ 0: hold(0, 1) });
+assert.deepEqual(popup.slice(2, 4), [TAPS(0, '0.00'), HOLDS(1, '100.00')]);
+// A counter a source does not hold adds nothing.
+assert.equal(
+	holds({ 0: hold(1, 0, { n: 2, s: 20 }) })[5],
+	`${t('ui_typing.key_tip_avg_dur')} 10 ms (max 0)`
+);
+assert.equal(holds({ 0: hold(1, 0, { s: 7 }) }).length, 5, 'no duration without a measure');
+assert.equal(
+	holds({ 0: hold(1, 0, { n: 1, m: 5 }) })[5],
+	`${t('ui_typing.key_tip_avg_dur')} 0 ms (max 5)`
+);
+page.context.window.metrics_manifest = {};
+
+// A rule separates each part of the popup, and the board is captioned.
+heatmap({ 0: 1 }, { sc: { 'cmd+a': entry(1) }, bg: { as: entry(1) } });
+const rule = `<hr style="border-color:${run("ThemeTokens.color('grey-444')")};margin:3px 0"><br>`;
+for (const part of ['Combos modificateurs', 'Top lettres suivantes'])
+	assert.ok(keyOf('hm_kc', 0).tip_html.includes(`${rule}${part}`), part);
+assert.ok(html().includes('<figcaption id="kc_heatmap_caption">'));
+assert.ok(html().includes('max-width:220px'));
 
 // ── The function row ─────────────────────────────────────────────────────────
 const codes = () => [...page.drawn.get('hm_kc').keys.keys()];
