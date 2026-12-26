@@ -108,6 +108,7 @@ public class Clavier
 			!EmojiUses.TONES.equals(key) &&
 			!"captureSeen".equals(key)
 		) {
+			changed = true;
 			if (key != null && key.startsWith("words")) words();
 			if ("clipDays".equals(key)) clips.save();
 			if (LEARNED.equals(key)) {
@@ -152,6 +153,8 @@ public class Clavier
 		return Store.waited(learnedWords);
 	}
 
+	/** Whether a setting changed since the keys were made. */
+	private boolean changed;
 	/** Whether the keyboard is being shown, which never waits for what another thread still reads. */
 	private boolean showing;
 	/** How long until the bar looks again for what was not read yet, about two frames. */
@@ -189,7 +192,8 @@ public class Clavier
 	private void refresh() {
 		load();
 		view.requestLayout();
-		view.rebuild();
+		if (changed) view.rebuild();
+		changed = false;
 		fond.refresh(view.colors.back);
 		words.keys(view.neighbours());
 		auto();

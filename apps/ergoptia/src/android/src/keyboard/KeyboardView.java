@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Picture;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Handler;
@@ -417,6 +418,7 @@ final class KeyboardView extends View {
 
 	void setLayout(Layout l) {
 		layout = l;
+		stale = true;
 		sym = false;
 		dead = null;
 		shift = alt = 0;
@@ -425,7 +427,9 @@ final class KeyboardView extends View {
 		invalidate();
 	}
 
+	/** Makes the keys again: a setting they are drawn from changed. */
 	void rebuild() {
+		stale = true;
 		build(getWidth());
 	}
 
@@ -519,9 +523,11 @@ final class KeyboardView extends View {
 
 	/** Shows the digits for such a field, or the letters for null. */
 	void pad(Pad.Kind kind) {
+		boolean padded = padded();
 		pad = kind != null && prefs().getBoolean(Pad.ON, true) ? kind : null;
 		lettered = false;
 		order = pad == null ? null : Pad.order(prefs(), pad);
+		stale |= pad != null || padded;
 	}
 
 	/** Goes from the digits to the letters and back. */
@@ -529,6 +535,7 @@ final class KeyboardView extends View {
 		lettered = !lettered;
 		sym = false;
 		alt = 0;
+		stale = true;
 		build(getWidth());
 		requestLayout();
 		invalidate();
@@ -590,7 +597,17 @@ final class KeyboardView extends View {
 						: Board.columns(layout, Store.board(getContext(), shape), columns, digits, row, last.equals("hide"));
 	}
 
+	/** Whether something the keys are made from changed since they were, their width aside. */
+	private boolean stale = true;
+	private int builtFor;
+
 	private void build(int w) {
+		// Each display measures and lays out several times; a preview follows the settings, which change under it.
+		if (!stale && !still && board != null && w == builtFor) return;
+		stale = false;
+		builtFor = w;
+		recorded.clear();
+		barDrawn = null;
 		SharedPreferences s = prefs();
 		colors(s);
 		if (layout == null || w == 0) return;
@@ -815,160 +832,64 @@ final class KeyboardView extends View {
 		return s.substring(0, n) + "…";
 	}
 
+	/**
+	 * What was drawn, by what it was drawn for. A frame replays it, where it used to measure every text and round every
+	 * key again: at each touch, at each letter, and ten times a second while the star glows.
+	 */
+	private final Map<String, Picture[]> recorded = new HashMap<String, Picture[]>();
+	/** More states than a user goes through at once; a dead key makes one of its own. */
+	private static final int MOST_RECORDED = 12;
+
+	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
+	private Picture[] keys() {
+		String state = shift + "," + alt + "," + held() + "," + listening + "," + dead;
+		Picture[] l = recorded.get(state);
+		if (l != null) return l;
+		if (recorded.size() == MOST_RECORDED) recorded.clear();
+		l = new Picture[board.keys.size()];
+		recorded.put(state, l);
+		return l;
+	}
+
+	/** The bar as it was last drawn, and what it showed; its boxes stay those of that drawing. */
+	private Picture barDrawn;
+	private List<Tip> barTips;
+	private boolean barTools;
+
+	/** The bar, measured again only for other suggestions, for its buttons or for other settings. */
+	private Picture bar() {
+		if (barDrawn != null && barTips == tips && barTools == shownTools) return barDrawn;
+		barTips = tips;
+		barTools = shownTools;
+		barDrawn = new Picture();
+		drawBar(barDrawn.beginRecording(getWidth(), getHeight()));
+		barDrawn.endRecording();
+		return barDrawn;
+	}
+
 	@Override
 	protected void onDraw(Canvas c) {
 		if (board == null) return;
-		drawBar(c);
+		if (still) drawBar(c);
+		else bar().draw(c);
 		RectF r = new RectF();
 		int lv = level();
-		for (Board.Key k : board.keys) {
-			box(k, r);
+		Picture[] drawn = still ? null : keys();
+		for (int i = 0; i < board.keys.size(); i++) {
+			Board.Key k = board.keys.get(i);
 			boolean hit = false;
 			for (Finger f : fingers.values()) hit |= f.key == k && !f.done;
-			String v = value(k, lv),
-				other = instead(k);
-			// A key that changes with the layer takes the sign of what it does there.
-			int kind = other == null ? k.kind : Layers.kind(other);
-			boolean isDead = Layout.isDead(v);
-			boolean on =
-				(k.kind == Board.VOICE && listening) ||
-				(k.kind == Board.SHIFT && shift > 0) ||
-				(k.kind == Board.CAPS && shift == 2) ||
-				(k.kind == Board.ALT && alt > 0) ||
-				(isDead && v.substring(1).equals(dead));
-			boolean letter = k.kind == Board.CHAR || k.kind == Board.TEXT;
-			String how = k.kind == Board.STAR ? starStyle() : "";
-			boolean strong = k.kind == Board.ENTER || how.equals("style");
-			Dress dress = letter
-				? null
-				: k.kind == Board.STAR
-					? Dress.star(how, style, colors)
-					: Dress.of(style, colors, k.kind, (k.x + k.w / 2) / board.width, on);
-			int fill = letter ? (on ? colors.ink : colors.key) : dress.fill,
-				ink = letter ? (on ? colors.back : colors.ink) : dress.ink;
-			if (hit && !still) fill = k.kind == Board.STAR ? Palette.mix(colors.accent, Palette.WHITE, .4f) : colors.pressed;
-			if (k.kind == Board.CHAR && v == null) fill = Palette.clear(fill, 85);
-			if (letter || !dress.bare || hit) key(
-				c,
-				r,
-				on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(fill),
-				on || hit,
-				strong,
-				!letter && dress.pill
-			);
-			if (look.equals("bare") || look.equals("outline")) {
-				if (!on && k.kind != Board.STAR && k.kind != Board.ENTER) ink = around;
+			// The star moves by itself.
+			if (drawn == null || hit || k.kind == Board.STAR) {
+				drawKey(c, k, r, lv, hit);
+				continue;
 			}
-			float x = r.centerX(),
-				y = r.centerY(),
-				w = r.width() - 4 * dp,
-				big = Math.min(r.height() * .46f, 25 * dp) * scale;
-			if (k.kind == Board.CHAR || k.kind == Board.TEXT) {
-				// After a dead key the keys show what they will give; those it leaves alone fade.
-				String then = layout.after(dead, v);
-				boolean fades = dead != null && then == null && !on;
-				if (then != null) isDead = Layout.isDead(then);
-				String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(then == null ? v : then),
-					a =
-						cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR
-							? bare(layout.show(layout.at(k.code, 2)))
-							: "",
-					both =
-						cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 3))) : "",
-					u = "";
-				String b0 = layout.at(k.code == null ? "" : k.code, 0),
-					b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
-				if (
-					cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)
-				) u = bare(layout.show(b1));
-				if (a.equals(s)) a = "";
-				if (both.equals(s) || both.equals(a)) both = "";
-				boolean small = r.width() < 30 * dp;
-				if (capitals && then == null && Layout.letter(v)) s = Hotstrings.upper(s);
-				if (bumps && (code(k, "KeyF") || code(k, "KeyJ"))) {
-					p.setColor(colors.dim);
-					c.drawRoundRect(new RectF(x - 6 * dp, r.bottom - 6 * dp, x + 6 * dp, r.bottom - 4 * dp), dp, dp, p);
-				}
-				text(
-					c,
-					s,
-					x,
-					k.under == null || k.under.isEmpty() ? y : y - 6 * dp,
-					big,
-					w,
-					fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on ? colors.mark : ink,
-					false
-				);
-				if (k.under != null && !k.under.isEmpty()) text(
-					c,
-					k.under,
-					x,
-					r.bottom - 11 * dp,
-					10 * dp,
-					w,
-					colors.dim,
-					false
-				);
-				float t = Math.max(11 * dp, r.height() * .24f);
-				if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, colors.dim, false);
-				if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
-				if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
-			} else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
-			else if (k.kind == Board.STAR && !how.equals("style") && !hit) star(c, r, Math.min(big, 22 * dp), fill, ink, how);
-			else if ((k.kind == Board.ALT && thirdIcon() == null) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
-				c,
-				k.kind == Board.ALT ? third : k.kind == Board.STAR ? "★" : sym || padded() ? "abc" : "?123",
-				x,
-				y,
-				k.kind == Board.STAR ? Math.min(big, 22 * dp) : 14 * dp,
-				w,
-				ink,
-				false
-			);
-			else if (kind == Board.WORD || kind == Board.DELETE_WORD) {
-				boolean left = kind == Board.WORD;
-				float size = Math.min(w, Math.min(r.height() * .5f, 24 * dp));
-				String sign = wordSign.equals("double")
-					? left
-						? Icons.FAR_LEFT
-						: Icons.FAR_RIGHT
-					: wordSign.equals("edge")
-						? left
-							? Icons.TO_START
-							: Icons.TO_END
-						: wordSign.equals("letters")
-							? left
-								? Icons.HOLLOW_BACK
-								: Icons.HOLLOW_DELETE
-							: left
-								? Icons.BACK
-								: Icons.DELETE;
-				// The sign stays level with that of Backspace, whatever is written under or in it.
-				Icons.draw(c, sign, x, y, size, ink, false);
-				if (wordSign.equals("under")) text(
-					c,
-					"mot",
-					x,
-					Math.min(r.bottom - 6.5f * dp, y + size * .5f + 5 * dp),
-					11 * dp,
-					w,
-					ink,
-					false
-				);
-				if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
-			} else Icons.draw(
-				c,
-				k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
-				x,
-				y,
-				Math.min(w, Math.min(r.height() * (k.h < 1 ? .8f : .5f), 24 * dp)),
-				ink,
-				k.kind == Board.SHIFT && shift > 0
-			);
-			if ((k.kind == Board.SHIFT && shift == 2) || (k.kind == Board.ALT && alt == 2)) {
-				p.setColor(colors.accent);
-				c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p);
+			if (drawn[i] == null) {
+				drawn[i] = new Picture();
+				drawKey(drawn[i].beginRecording(getWidth(), getHeight()), k, r, lv, false);
+				drawn[i].endRecording();
 			}
+			drawn[i].draw(c);
 		}
 		for (Finger f : fingers.values())
 			if (f.pick != null) drawPick(c, f);
@@ -994,6 +915,156 @@ final class KeyboardView extends View {
 				);
 			}
 	}
+
+	/** One key as it stands on the current layer, under a finger or not. */
+	private void drawKey(Canvas c, Board.Key k, RectF r, int lv, boolean hit) {
+		box(k, r);
+		String v = value(k, lv),
+			other = instead(k);
+		// A key that changes with the layer takes the sign of what it does there.
+		int kind = other == null ? k.kind : Layers.kind(other);
+		boolean isDead = Layout.isDead(v);
+		boolean on =
+			(k.kind == Board.VOICE && listening) ||
+			(k.kind == Board.SHIFT && shift > 0) ||
+			(k.kind == Board.CAPS && shift == 2) ||
+			(k.kind == Board.ALT && alt > 0) ||
+			(isDead && v.substring(1).equals(dead));
+		boolean letter = k.kind == Board.CHAR || k.kind == Board.TEXT;
+		String how = k.kind == Board.STAR ? starStyle() : "";
+		boolean strong = k.kind == Board.ENTER || how.equals("style");
+		Dress dress = letter
+			? null
+			: k.kind == Board.STAR
+				? Dress.star(how, style, colors)
+				: Dress.of(style, colors, k.kind, (k.x + k.w / 2) / board.width, on);
+		int fill = letter ? (on ? colors.ink : colors.key) : dress.fill,
+			ink = letter ? (on ? colors.back : colors.ink) : dress.ink;
+		if (hit && !still) fill = k.kind == Board.STAR ? Palette.mix(colors.accent, Palette.WHITE, .4f) : colors.pressed;
+		if (k.kind == Board.CHAR && v == null) fill = Palette.clear(fill, 85);
+		if (letter || !dress.bare || hit) key(
+			c,
+			r,
+			on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(fill),
+			on || hit,
+			strong,
+			!letter && dress.pill
+		);
+		if (look.equals("bare") || look.equals("outline")) {
+			if (!on && k.kind != Board.STAR && k.kind != Board.ENTER) ink = around;
+		}
+		float x = r.centerX(),
+			y = r.centerY(),
+			w = r.width() - 4 * dp,
+			big = Math.min(r.height() * .46f, 25 * dp) * scale;
+		if (k.kind == Board.CHAR || k.kind == Board.TEXT) {
+			// After a dead key the keys show what they will give; those it leaves alone fade.
+			String then = layout.after(dead, v);
+			boolean fades = dead != null && then == null && !on;
+			if (then != null) isDead = Layout.isDead(then);
+			String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(then == null ? v : then),
+				a =
+					cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR
+						? bare(layout.show(layout.at(k.code, 2)))
+						: "",
+				both =
+					cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 3))) : "",
+				u = "";
+			String b0 = layout.at(k.code == null ? "" : k.code, 0),
+				b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
+			if (
+				cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)
+			) u = bare(layout.show(b1));
+			if (a.equals(s)) a = "";
+			if (both.equals(s) || both.equals(a)) both = "";
+			boolean small = r.width() < 30 * dp;
+			if (capitals && then == null && Layout.letter(v)) s = Hotstrings.upper(s);
+			if (bumps && (code(k, "KeyF") || code(k, "KeyJ"))) {
+				p.setColor(colors.dim);
+				c.drawRoundRect(new RectF(x - 6 * dp, r.bottom - 6 * dp, x + 6 * dp, r.bottom - 4 * dp), dp, dp, p);
+			}
+			text(
+				c,
+				s,
+				x,
+				k.under == null || k.under.isEmpty() ? y : y - 6 * dp,
+				big,
+				w,
+				fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on ? colors.mark : ink,
+				false
+			);
+			if (k.under != null && !k.under.isEmpty()) text(
+				c,
+				k.under,
+				x,
+				r.bottom - 11 * dp,
+				10 * dp,
+				w,
+				colors.dim,
+				false
+			);
+			float t = Math.max(11 * dp, r.height() * .24f);
+			if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, colors.dim, false);
+			if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
+			if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
+		} else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
+		else if (k.kind == Board.STAR && !how.equals("style") && !hit) star(c, r, Math.min(big, 22 * dp), fill, ink, how);
+		else if ((k.kind == Board.ALT && thirdIcon() == null) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
+			c,
+			k.kind == Board.ALT ? third : k.kind == Board.STAR ? "★" : sym || padded() ? "abc" : "?123",
+			x,
+			y,
+			k.kind == Board.STAR ? Math.min(big, 22 * dp) : 14 * dp,
+			w,
+			ink,
+			false
+		);
+		else if (kind == Board.WORD || kind == Board.DELETE_WORD) {
+			boolean left = kind == Board.WORD;
+			float size = Math.min(w, Math.min(r.height() * .5f, 24 * dp));
+			String sign = wordSign.equals("double")
+				? left
+					? Icons.FAR_LEFT
+					: Icons.FAR_RIGHT
+				: wordSign.equals("edge")
+					? left
+						? Icons.TO_START
+						: Icons.TO_END
+					: wordSign.equals("letters")
+						? left
+							? Icons.HOLLOW_BACK
+							: Icons.HOLLOW_DELETE
+						: left
+							? Icons.BACK
+							: Icons.DELETE;
+			// The sign stays level with that of Backspace, whatever is written under or in it.
+			Icons.draw(c, sign, x, y, size, ink, false);
+			if (wordSign.equals("under")) text(
+				c,
+				"mot",
+				x,
+				Math.min(r.bottom - 6.5f * dp, y + size * .5f + 5 * dp),
+				11 * dp,
+				w,
+				ink,
+				false
+			);
+			if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
+		} else Icons.draw(
+			c,
+			k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
+			x,
+			y,
+			Math.min(w, Math.min(r.height() * (k.h < 1 ? .8f : .5f), 24 * dp)),
+			ink,
+			k.kind == Board.SHIFT && shift > 0
+		);
+		if ((k.kind == Board.SHIFT && shift == 2) || (k.kind == Board.ALT && alt == 2)) {
+			p.setColor(colors.accent);
+			c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p);
+		}
+	}
+
 
 	private static boolean code(Board.Key k, String code) {
 		return code.equals(k.code);
@@ -1898,6 +1969,7 @@ final class KeyboardView extends View {
 					break;
 				}
 				sym = !sym;
+				stale = true;
 				alt = 0;
 				build(getWidth());
 				requestLayout();

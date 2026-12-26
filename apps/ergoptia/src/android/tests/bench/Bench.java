@@ -309,6 +309,8 @@ public class Bench {
 			add("6 key.bytes", "B", made);
 			add("6 key: questions to the application", "", service.text.asked - asked);
 			step("7 draw", draw);
+			// The star glows, or a finger moves: nothing else changed.
+			step("7 draw, the same again", draw);
 		}
 	}
 
