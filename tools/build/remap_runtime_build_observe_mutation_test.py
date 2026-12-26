@@ -25,7 +25,7 @@ class Case(OwnedCase):
             if label in ("core", "console"):
                 executable = relative.rsplit("/", 1)[1]
                 put(self.plist(label), plist_for(self.identifiers[label], executable), 0o644)
-        self.xcrun = self.base / "tools/xcrun"
+        self.xcrun = self.base / "bin" / "xcrun"
         put(self.xcrun, b"#!/bin/sh\n", 0o755)
         self.found = str(self.xcrun)
         self.platform = "darwin"

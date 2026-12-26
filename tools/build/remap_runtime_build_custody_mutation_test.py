@@ -9,8 +9,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from remap_runtime_build_owned_mutation_support import BUILD, OwnedCase, Refusal, put
+from remap_runtime_build_signing_mutation_support import HERE, REPOSITORY
 
-PROVIDER = "tools/build/remap_runtime_patch.py"
+PROVIDER = (HERE / "remap_runtime_patch.py").relative_to(REPOSITORY).as_posix()
 
 
 class Case(OwnedCase):
@@ -57,7 +58,7 @@ class FactoryProvider(Case):
     def setUp(self):
         super().setUp()
         self.row = SimpleNamespace(path=PROVIDER)
-        self.rows = [SimpleNamespace(path="tools/build/other.py"), self.row]
+        self.rows = [SimpleNamespace(path=PROVIDER + ".other"), self.row]
         self.factory.answers["capture_dependencies"] = lambda: list(self.rows)
         provider = SimpleNamespace(OWNED_PRODUCT_IDENTIFIERS={"core": "owned.core"})
         self.factory.answers["load_fixed"] = provider
