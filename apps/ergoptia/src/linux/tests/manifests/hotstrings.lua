@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.settings.preferences.test_delimiter_broken_record_add",
 	"tests.unit.hotstrings.engine.magic_key.test_magic_key_session",
 	"tests.unit.settings.preferences.test_delimiter_entries",
 	"tests.unit.settings.preferences.test_delimiter_publication",

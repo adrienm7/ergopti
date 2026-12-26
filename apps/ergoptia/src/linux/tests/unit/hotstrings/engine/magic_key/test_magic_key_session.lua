@@ -58,6 +58,9 @@ helpers.describe("the layout default of the session (linux-magic-key-session)", 
 		end)
 	end)
 
+end)
+
+helpers.describe("what stops the reading of the magic key (linux-magic-key-session)", function()
 	helpers.it("stops on an unreadable configuration or key registry, saying which", function()
 		for expected, change in pairs({
 			["magic_key: config.toml is unreadable: denied"] = { status = "error", detail = "denied" },
@@ -149,6 +152,9 @@ helpers.describe("changing the magic key (linux-magic-key-change)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("what a magic key change survives (linux-magic-key-change)", function()
 	helpers.it("works without a callback, and drops one that is none", function()
 		World.run({}, function(magic, _, said)
 			magic.init("redraw")
