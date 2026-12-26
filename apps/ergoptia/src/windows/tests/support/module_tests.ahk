@@ -680,6 +680,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/packs/test_broken_extension_start.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_extension_packs.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_extension_switches.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/packs/test_personal_file_guards.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_personal_file_settings.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_personal_files.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_common_override_migration.ahk"] := true
@@ -2381,6 +2382,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_broken_extension_start.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_packs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_switches.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_personal_file_guards.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_personal_file_settings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_personal_files.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_common_override_migration.ahk
