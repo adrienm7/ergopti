@@ -55,7 +55,10 @@ local function read(user, shapes)
 		with(Outdated, { report_in_file = function(file, path, detail)
 			said.reports[#said.reports + 1] = file .. " " .. table.concat(path, ".") .. ": " .. detail
 		end }, function()
-			with(Logger, { info = function(_, fmt, ...) said.info[#said.info + 1] = string.format(fmt, ...) end }, function()
+			with(Logger, { info = function(tag, fmt, ...)
+				said.info[#said.info + 1] = string.format(fmt, ...)
+				said.tag = tag
+			end }, function()
 				result = Apart.read(user, shapes, "u.toml", port)
 			end)
 		end)
@@ -73,6 +76,11 @@ local function reading_cases()
 	helpers.it("reads nothing, and opens no registry, for a file that sets no keyboard apart", function()
 		local result, said = read({})
 		helpers.assert_eq({ result, #said.reads }, { nil, 0 })
+		_, said = read(user_of({ KeyZ = {} }))
+		helpers.assert_eq(said.tag, "tap_hold.engine.keyboards_apart")
+		for _, path in ipairs(said.reads) do
+			helpers.assert_true(path ~= "tap_hold/data/hid_usage_keys.json", "no usage is named, so none is read")
+		end
 	end)
 
 	helpers.it("names each key as the catalogue or the layout does, with its own fields", function()
