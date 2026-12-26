@@ -1,5 +1,6 @@
 package keyboard;
 
+import android.content.SharedPreferences;
 import android.graphics.*;
 import android.view.*;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -349,4 +350,82 @@ public class AccessTest extends Options {
 		}
 		told();
 	}
+
+	// ----- Whatever the colors -----
+
+	/** The best a text can do on this color: 7:1, or what black or white gives on a color of middle light. */
+	static double best(int on) {
+		return Math.min(Palette.TEXT, Math.max(Palette.contrast(Color.BLACK, on), Palette.contrast(Color.WHITE, on)));
+	}
+
+	/** Whatever colors the user picks, what is written on the keys reads and what is drawn on them stands out. */
+	@Test
+	public void ownColors() throws Exception {
+		p = Store.prefs(RuntimeEnvironment.getApplication());
+		Random r = new Random(7);
+		Map<String, Integer> worst = new TreeMap<>();
+		Map<String, String> example = new TreeMap<>();
+		int all = 2000;
+		for (int n = 0; n < all; n++) {
+			SharedPreferences.Editor e = p.edit().clear().putString("theme", "custom");
+			StringBuilder set = new StringBuilder();
+			for (String key : new String[] { "cBack", "cKey", "cHot", "cFn", "cText", "cEnter" }) {
+				if (key.length() > 4 && key.charAt(1) != 'B' && r.nextBoolean()) continue;
+				int c = 0xff000000 | r.nextInt(1 << 24);
+				e.putInt(key, c);
+				set.append(key).append(' ').append(Integer.toHexString(c)).append(' ');
+			}
+			e.commit();
+			Palette q = Palette.of(RuntimeEnvironment.getApplication());
+			Map<String, double[]> pairs = new LinkedHashMap<>();
+			pairs.put("a letter", new double[] { Palette.contrast(q.ink, q.key), best(q.key) });
+			pairs.put("a letter kept on", new double[] { Palette.contrast(q.onInk, q.ink), best(q.ink) });
+			pairs.put("the name of the layout", new double[] { Palette.contrast(q.specialInk, q.special), best(q.special) });
+			pairs.put("the corner of a key", new double[] { Palette.contrast(q.dim, q.key), Palette.SIGN });
+			pairs.put("a dead key", new double[] { Palette.contrast(q.mark, q.key), Palette.SIGN });
+			for (String style : Dress.STYLES)
+				for (int kind : new int[] { Board.SHIFT, Board.ENTER, Board.STAR, Board.SPACE })
+					for (boolean on : new boolean[] { false, true }) {
+						Dress d = Dress.of(style, q, kind, .5f, on);
+						pairs.put(style + " " + kind + (on ? " on" : ""), new double[] { Palette.contrast(d.ink, d.fill), Palette.SIGN });
+					}
+			for (Map.Entry<String, double[]> x : pairs.entrySet()) if (x.getValue()[0] < x.getValue()[1] - .05) {
+				worst.merge(x.getKey(), 1, Integer::sum);
+				example.putIfAbsent(x.getKey(), String.format(Locale.ROOT, "%.1f for %.1f: %s", x.getValue()[0], x.getValue()[1], set));
+			}
+		}
+		for (String s : worst.keySet()) faults.add(s + ": " + worst.get(s) + " of " + all + ", " + example.get(s));
+		told();
+	}
+
+	/** The letter of a key reads while a finger is on it, and so does the one shown above it. */
+	@Test
+	public void underTheFinger() throws Exception {
+		open(1170);
+		for (int[] set : new int[][] { { 0xffbb0f17, 0xffa37734, 0xff7d984a }, { BLACK, 0xff8a8a8a, 0xff9a9a9a }, { 0xfff0f0f0, 0xffffffff, 0xffc0c0c0 } }) {
+			p.edit().putString("theme", "custom").putInt("cBack", set[0]).putInt("cKey", set[1]).putInt("cText", set[2]).putBoolean("bubble", true).commit();
+			settle();
+			String code = null;
+			for (String c : ((Layout) g("layout")).rows.keySet()) if ("e".equals(((Layout) g("layout")).at(c, 0))) code = c;
+			float[] at = at(Board.CHAR, code);
+			float d = v.getResources().getDisplayMetrics().density;
+			ev(MotionEvent.ACTION_DOWN, at[0], at[1]);
+			Bitmap all = drawn(v);
+			ev(MotionEvent.ACTION_CANCEL, at[0], at[1]);
+			int side = (int) (14 * d);
+			for (int up : new int[] { 0, 1 }) {
+				int y = (int) (at[1] - up * ((float) g("rowH") / 2 + 33 * d));
+				int fill = all.getPixel((int) at[0] - side, y - side / 2);
+				double most = 1;
+				for (int i = -side; i < side; i++)
+					for (int j = -side; j < side; j++) most = Math.max(most, Palette.contrast(fill, all.getPixel((int) at[0] + i, y + j)));
+				if (most < best(fill) - .1) faults.add(
+					(up == 1 ? "above " : "on ") + Integer.toHexString(set[1]) + String.format(Locale.ROOT, " %.1f for %.1f", most, best(fill))
+				);
+			}
+		}
+		told();
+	}
+
+	private static final int BLACK = 0xff000000;
 }

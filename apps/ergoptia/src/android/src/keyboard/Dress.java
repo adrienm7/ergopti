@@ -73,12 +73,12 @@ final class Dress {
 			enter = kind == Board.ENTER,
 			space = kind == Board.SPACE;
 		if (style.equals("plain")) return active
-			? new Dress(p.ink, p.back, false, false)
+			? new Dress(p.ink, p.onInk, false, false)
 			: star
 				? new Dress(p.accent, p.accentInk, false, false)
 				: enter
 					? new Dress(p.enter, p.enterInk, false, false)
-					: new Dress(space ? p.key : p.special, p.ink, false, false);
+					: new Dress(space ? p.key : p.special, space ? p.ink : p.specialInk, false, false);
 		if (style.equals("glow")) {
 			if (active) return new Dress(p.deep, Palette.WHITE, false, false);
 			if (enter) return on(p, p.vivid, false);
@@ -90,7 +90,7 @@ final class Dress {
 			return new Dress(p.key, space ? p.ink : p.mark, false, false);
 		}
 		if (style.equals("gradient")) {
-			if (active) return new Dress(p.ink, p.back, false, false);
+			if (active) return new Dress(p.ink, p.onInk, false, false);
 			if (enter) return on(p, p.vivid, false);
 			return on(p, Palette.mix(p.special, p.accent, .05f + .5f * at * at), false);
 		}
