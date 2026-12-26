@@ -1029,7 +1029,7 @@
 			"file": "{hotstrings}/src/linux/engine/loader.lua",
 			"source": "or device ~= device or inode ~= inode or device < 0 or inode == 0",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "-infinity % 1 is NaN, so the integer check refuses it anyway"
 		},
 		{
@@ -1134,7 +1134,7 @@
 			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
 			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "a path ending /input/input<digits> can never compare equal to \"/\" at that position"
 		},
 		{
@@ -2107,7 +2107,7 @@
 			"file": "{hotstrings}/src/linux/engine/loader.lua",
 			"source": "or device == math.huge or inode == math.huge or inode == -math.huge",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "-math.huge is also refused by inode % 1 ~= 0; tried inode = -math.huge"
 		},
 		{
@@ -2135,7 +2135,7 @@
 			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
 			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "the /input/inputN$ pattern already refuses a trailing slash and the path cannot be \"/\"; tried .../input/input3/"
 		},
 		{
