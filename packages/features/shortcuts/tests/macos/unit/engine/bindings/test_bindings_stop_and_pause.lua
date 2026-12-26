@@ -13,15 +13,7 @@ local Desk = require("tests.unit.shortcuts.engine.bindings.bindings_desk")
 local WRAP = "wrap_text_if_selected"
 local RELEASE = WRAP .. ".release"
 
---- Runs a scenario over a started layer holding the wrap tap.
-local function started(options, scenario)
-	Desk.with_bindings(options, function(bindings, desk)
-		helpers.assert_eq(bindings.enable(WRAP), true)
-		helpers.assert_eq(bindings.start(), true)
-		Desk.forget(desk)
-		scenario(bindings, desk)
-	end)
-end
+local started = Desk.started
 
 helpers.describe("bindings stop", function()
 	helpers.it("stops every child, the keep-awake and the hotkey, once", function()

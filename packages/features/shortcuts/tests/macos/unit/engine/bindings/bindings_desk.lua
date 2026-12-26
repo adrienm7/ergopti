@@ -184,6 +184,19 @@ function M.with_bindings(options, scenario)
 	end)
 end
 
+--- Runs a scenario over a started layer holding the wrap tap, with the
+--- records of the start forgotten.
+--- @param options table|nil As for with_bindings().
+--- @param scenario function Receives (bindings, desk).
+function M.started(options, scenario)
+	M.with_bindings(options, function(bindings, desk)
+		helpers.assert_eq(bindings.enable("wrap_text_if_selected"), true)
+		helpers.assert_eq(bindings.start(), true)
+		M.forget(desk)
+		scenario(bindings, desk)
+	end)
+end
+
 --- Forgets the calls, handles and lines recorded so far, in place.
 --- @param desk table
 function M.forget(desk)
