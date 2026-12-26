@@ -70,6 +70,16 @@ local function authority_cases(helpers)
 			helpers.assert_eq(asked, 0)
 		end)
 
+		helpers.it("believes neither a refusing source nor one that stopped it while answering", function()
+			for label, answer in pairs({ refusal = function() return false end,
+				stop = function(w) w.owner.stop() return true end }) do
+				local w = world()
+				w.port["system.current"] = function() return answer(w) end
+				helpers.assert_eq(w.emit("system", "binding", "boundary"), false, label)
+				helpers.assert_eq(#w.facts, 0, label)
+			end
+		end)
+
 		helpers.it("asks its sources nothing once stopped", function()
 			local w = world()
 			local asked = 0

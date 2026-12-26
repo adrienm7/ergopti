@@ -1778,6 +1778,34 @@
 			"original": "assert(current(), \"History source owner unavailable before receipt\")",
 			"replacement": "do end",
 			"reason": "the history asks current() itself for every record, so a lost owner revokes all the same"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "elseif event then",
+			"original": "event",
+			"replacement": "true",
+			"reason": "every system source without an event is in the reset list of the branch above"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "return active and ok",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a delivery that succeeded left the conjunction active, and a failed one stopped it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"original": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"replacement": "do end",
+			"reason": "every refused receipt has revoked the coordinator already, so the answer is false either way"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(projection_scope.token) and current(), \"History projection identity unavailable\")",
+			"original": "\"History projection identity unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
 		}
 	]
 }
