@@ -205,6 +205,349 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "FAIL_CLOSED never passes validate_policy, so mask hides separators too without reading preserve_separators (tried 'ab 12-cd')."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not ok_luv then luv = nil end",
+			"original": "not ok_luv",
+			"replacement": "false",
+			"reason": "a failed require leaves luv as the error string, whose .sleep is nil, so the same sleep command fallback runs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not ok_luv then luv = nil end",
+			"original": "luv = nil",
+			"replacement": "do end",
+			"reason": "same: the error string left in luv has no sleep function"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not ok or type(hook.held_text_modifier_codes) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "tx.neutralize accepts nil (codes or {}), so no modifier is released either way"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if count < 1 then return end",
+			"original": "count < 1",
+			"replacement": "false",
+			"reason": "a count below 1 runs the stroke loop zero times; only pure config reads are added"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if key_delay_ms and key_delay_ms > 0 then sleep_ms(key_delay_ms) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "sleep_ms returns at once for 0, so >= 0 adds no pause"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if tx.publication then",
+			"original": "tx.publication",
+			"replacement": "true",
+			"reason": "without a publication the admission always answers true, so wrapping the pause changes nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if tx.is_failed() then error(tx.error() or \"clipboard paste chord failed\", 0) end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the transaction is already failed there, so the raised value is discarded by run_transaction"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if tx.is_failed() then error(tx.error() or \"clipboard paste chord failed\", 0) end",
+			"original": "\"clipboard paste chord failed\"",
+			"replacement": "\"\"",
+			"reason": "same: the raised message is discarded for an already failed transaction"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if tx.is_failed() then error(tx.error() or \"clipboard paste chord failed\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "same: the raised message is discarded for an already failed transaction"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "error(tx.error(), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "tx.fail recorded the failure first, so the raised text and its position prefix are discarded"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not send_text(tx, terminator, false) then error(tx.error(), 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "send_text only returns false after tx.fail, so the raised text is discarded"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "owner = owner or capture_replacement_owner()",
+			"original": "owner = owner or capture_replacement_owner()",
+			"replacement": "do end",
+			"reason": "both callers (inject and prepare_fields) always pass an owner"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if prepared.native then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "callers use only the pcall status of prepare_clipboard, never its true on a native route"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "clip_closed = true",
+			"original": "clip_closed = true",
+			"replacement": "do end",
+			"reason": "retire_clipboard already cleared _clipboard_cleanup, so close_clipboard cannot retire twice without the flag"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "clip_closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "same as the removed flag: the owner check alone prevents a second retirement"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "prepared.current()",
+			"original": "prepared.current()",
+			"replacement": "do end",
+			"reason": "run_transaction runs the same prepared.current() as its preflight immediately after, with an identical refusal result"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the return value of a successful prepare_clipboard is never read"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not clip or clip_closed then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no caller reads the return value of close_clipboard"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no caller reads the return value of close_clipboard"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ~= \"string\" then return nil end",
+			"original": "type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ",
+			"replacement": "false",
+			"reason": "the dense 1..count loop with its rawget type check refuses every table this test would refuse"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "applies to the 2nd and 3rd or of the line (the 1st is killed): the dense rawget loop refuses the same tables"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not tx.neutralize(text_modifiers) then error(tx.error(), 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a false neutralize has already recorded the failure, so the raised text is discarded"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "require_publication(publication, false)",
+			"original": "require_publication(publication, false)",
+			"replacement": "do end",
+			"reason": "send_text_by_clipboard makes the same live publication check before anything observable happens"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "require_publication(publication, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "send_text_by_clipboard makes the same live publication check before anything observable happens"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not send_text_by_clipboard(tx, key.paste, true, nil) then error(tx.error(), 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the transaction already recorded the failure, so the level of this re-raise changes no message"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "elseif step.text then",
+			"original": "step.text",
+			"replacement": "true",
+			"reason": "a step without text appends nil to the value list, and its index is never looked up"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if rule.paced then sleep_ms(rule.pre_paste_ms) end",
+			"original": "rule.paced",
+			"replacement": "true",
+			"reason": "a rule that is not paced carries pre_paste_ms 0, and a zero wait does nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "prepared.activate(field)",
+			"original": "prepared.activate(field)",
+			"replacement": "do end",
+			"reason": "send_text runs the same publication, seal and layout checks before it writes or borrows anything"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not send_text(tx, step.text, is_private, fields[field], rule.key_delay_ms) then error(tx.error(), 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "send_text only returns false after it failed the transaction, so this message is never kept"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "local ready, preparation_error = true, nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "ready is read only when the preparation succeeded, and is reassigned then"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if checked then ready, preparation_error = pcall(prepared.prepare_clipboard) end",
+			"original": "checked",
+			"replacement": "true",
+			"reason": "with a failed preparation the forced pcall fails on a string, and ready is then never read"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if checked then prepared.close_clipboard() end",
+			"original": "checked",
+			"replacement": "false",
+			"reason": "play_steps retires the same clipboard owner at once, so only a redundant settle call differs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if checked then prepared.close_clipboard() end",
+			"original": "prepared.close_clipboard()",
+			"replacement": "do end",
+			"reason": "play_steps retires the same clipboard owner at once, so only a redundant settle call differs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if prepared.clipboard_paste then require_publication(publication, false) end",
+			"original": "prepared.clipboard_paste",
+			"replacement": "false",
+			"reason": "the prepared paste checks the live publication itself before it borrows anything"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if prepared.clipboard_paste then require_publication(publication, false) end",
+			"original": "require_publication(publication, false)",
+			"replacement": "do end",
+			"reason": "the prepared paste checks the live publication itself before it borrows anything"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if prepared.clipboard_paste then require_publication(publication, false) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the prepared paste checks the live publication itself before it borrows anything"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not send_text(tx, text, is_private, prepared, rule and rule.key_delay_ms) then error(tx.error(), 0) end",
+			"original": "error(tx.error(), 0)",
+			"replacement": "do end",
+			"reason": "in inject() send_text either returns true or raises, never false"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not send_text(tx, text, is_private, prepared, rule and rule.key_delay_ms) then error(tx.error(), 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "in inject() send_text either returns true or raises, never false"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not send_text(tx, value, is_private, fields[index]) then error(tx.error(), 0) end",
+			"original": "error(tx.error(), 0)",
+			"replacement": "do end",
+			"reason": "send_text already failed the transaction, so the following Tab or the commit refuses the same way"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if not send_text(tx, value, is_private, fields[index]) then error(tx.error(), 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "send_text already failed the transaction, so the following Tab or the commit refuses the same way"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "fields[index].delivered = true",
+			"original": "fields[index].delivered = true",
+			"replacement": "do end",
+			"reason": "no key is checked against a field between its delivery and the activation of the next one"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "fields[index].delivered = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no key is checked against a field between its delivery and the activation of the next one"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "local steps, previous, regional_open, after_joiner = 0, nil, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "previous is nil on the first character, and both flags are overwritten before they are read"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "local steps, previous, regional_open, after_joiner = 0, nil, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "previous is nil on the first character, and both flags are overwritten before they are read"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "local byte, code = sequence:byte(1), 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every branch below assigns code"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if byte < 0x80 then code = byte",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "0x80 is never a lead byte of the matched pattern"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if byte < 0x80 then code = byte",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "0x80 is never a lead byte of the matched pattern"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "elseif byte < 0xE0 then code = (byte - 0xC0) * 0x40 + (sequence:byte(2) - 0x80)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a misdecoded E0 lead lands in U+0820..U+083F, which no cluster rule reads"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "elseif byte < 0xE0 then code = (byte - 0xC0) * 0x40 + (sequence:byte(2) - 0x80)",
+			"original": "0xE0",
+			"replacement": "225",
+			"reason": "only the E0 lead changes branch, landing in U+0820..U+083F, which no cluster rule reads"
 		}
 	]
 }

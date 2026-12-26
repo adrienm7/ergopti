@@ -8,6 +8,17 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.hotstrings.engine.injector.test_injector_a_admission",
+	"tests.unit.hotstrings.engine.injector.test_injector_a_channel",
+	"tests.unit.hotstrings.engine.injector.test_injector_a_clipboard",
+	"tests.unit.hotstrings.engine.injector.test_injector_a_fields",
+	"tests.unit.hotstrings.engine.injector.test_injector_a_preparation",
+	"tests.unit.hotstrings.engine.injector.test_injector_a_typing",
+	"tests.unit.hotstrings.engine.injector.test_injector_b_channel",
+	"tests.unit.hotstrings.engine.injector.test_injector_b_template",
+	"tests.unit.hotstrings.engine.injector.test_injector_b_inject",
+	"tests.unit.hotstrings.engine.injector.test_injector_b_fields",
+	"tests.unit.hotstrings.engine.injector.test_injector_b_caret",
 	"tests.unit.settings.preferences.test_delimiter_broken_record_add",
 	"tests.unit.hotstrings.engine.magic_key.test_magic_key_session",
 	"tests.unit.settings.preferences.test_delimiter_entries",
