@@ -405,7 +405,8 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								section           = sec_name,
 								action            = action_fields and action_fields.action or nil,
 								workflow          = action_fields and action_fields.workflow or nil,
-								erase_trigger     = action_fields and action_fields.erase_trigger or nil,
+								-- False means « keep the trigger », and nil « erase it »: no « and or » here.
+								erase_trigger     = (action_fields or {}).erase_trigger,
 								-- The compiled output template of a `template = true` entry.
 								template          = admitted.template,
 								-- The languages in which a word fires it, checked against the
