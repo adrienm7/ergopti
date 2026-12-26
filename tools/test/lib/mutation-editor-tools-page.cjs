@@ -133,6 +133,7 @@ function globals(document, time, sent, extra) {
 		TextDecoder,
 		TextEncoder,
 		btoa,
+		performance,
 		atob,
 		URL,
 		HTMLButtonElement: {
