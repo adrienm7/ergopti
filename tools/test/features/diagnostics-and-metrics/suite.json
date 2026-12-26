@@ -971,6 +971,30 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-screen-time-state-window.cjs"],
 			"repro": "node tools/test/test-mutation-screen-time-state-window.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-cards-projection",
+			"ordinal": 1243,
+			"name": "Typing Metrics Card Projection",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-cards-projection.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-cards-projection.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-ranges",
+			"ordinal": 1244,
+			"name": "Typing Metrics Range Reads",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-ranges.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-ranges.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-speed",
+			"ordinal": 1245,
+			"name": "Typing Metrics Speed Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-speed.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-speed.cjs"
 		}
 	]
 }
