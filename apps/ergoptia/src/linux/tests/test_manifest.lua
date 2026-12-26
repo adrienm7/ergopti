@@ -18,6 +18,7 @@ local MODULES = {
 	"tests.unit.apps.test_encryptor_core",
 	"tests.unit.metrics.engine.storage.test_ledger",
 	"tests.unit.metrics.engine.storage.test_ledger_publication",
+	"tests.unit.metrics.engine.storage.test_ledger_publication_steps",
 	"tests.unit.metrics.engine.storage.test_ledger_refused_write",
 	"tests.unit.metrics.engine.storage.test_ledger_import",
 	"tests.unit.metrics.engine.storage.test_config_folder_quiet",
