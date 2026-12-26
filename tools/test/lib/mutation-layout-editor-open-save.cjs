@@ -45,6 +45,8 @@ function blankPage(options = {}) {
 /** Types a character on a key, the edit that makes the document unsaved. */
 async function typeOnKey(page, code, text) {
 	await page.selectKey(code);
+	// A blank layout's key does nothing yet: say it types a character first.
+	if (!page.$('#le-text')) page.choose('#le-kind', 'text');
 	page.type('#le-text', text);
 	page.click('#le-apply');
 	await page.settle();
