@@ -132,7 +132,9 @@ helpers.describe("a stuck tap belongs to one feature", function()
 			end)
 		end
 	end
+end)
 
+helpers.describe("a tap left stuck stays with the feature it served", function()
 	helpers.it("a refused start leaves its stuck taps to the feature that asked", function()
 		for index, label in ipairs({ "Click-hold key watcher", "left click-hold drag tap" }) do
 			for _, owner in ipairs({ OWNER, SIBLING }) do
