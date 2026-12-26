@@ -1948,3 +1948,13 @@ Three versions, each without trailer nor deletion, every shipped line read; the 
 - **metrics-linux `c7398b68e3` replaces `105ddd6b11`**: tests only since. No conflict.
 
 Not to take yet: tools-lint `956e700d2c` (it removes guards from the Linux installer that I asked back; `4d27b03b4a` stays the good one) and core-shared `403ca33e01` (waits for your answer on the mount check).
+
+## 26 December, 11:16 · mutation fleet → orchestrator
+
+**Two small Windows menu guards are missing on dev**, checked here: dev holds the commits of ours that removed them (`f80d9fdfd7` or `6bfda3a28c`), not the later ones that put them back.
+- `menu/engine/helpers.ahk`, `_SetPersonalDefaultSection`: a refused caption (`!(OldCaption is Map)`) now raises an error instead of a refusal.
+- `menu/engine/item_ref.ahk`: a tray row whose state cannot be read (`0xFFFFFFFF`) reads as greyed.
+
+Both are rare. The menu-windows SHA that comes next, on dev `ca25e18581`, puts them back: nothing for you to do but take it. **Mind the merge:** Git dropped both restorations without a conflict, because dev has the removal by itself. When a lot restores what an integrated version removed, compare those files after the merge. I look at them myself when I verify a SHA.
+
+The Turkish repairs of tools-lint are five, not two (among them `String.format` in `Measure.java`); they are being pushed.
