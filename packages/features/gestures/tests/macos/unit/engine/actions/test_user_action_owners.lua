@@ -245,7 +245,7 @@ helpers.describe("the user action editors store one canonical value (macOS)", fu
 		helpers.assert_true(script:find("setCanChooseFiles:true", 1, true) ~= nil, "files")
 		helpers.assert_true(script:find("setCanChooseDirectories:true", 1, true) ~= nil, "folders")
 		local Cli = helpers.load_with_stubs("shortcuts.adapters.apple_shortcuts_cli")
-		helpers.assert_true(Cli.bounded_list_command(20):find("( sleep 20; kill $pid ) >/dev/null 2>&1 &", 1, true) ~= nil,
+		helpers.assert_true(Cli.bounded_list_command(20):find("( /bin/sleep 20; kill $pid ) >/dev/null 2>&1 &", 1, true) ~= nil,
 			"the editor's listing is stopped at the owner's query deadline")
 	end)
 end)
