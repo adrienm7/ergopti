@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2286,
-		"total": 10820,
-		"app": 10249,
-		"reverse_dns": 222,
-		"lab": 349
+		"files": 2087,
+		"total": 9772,
+		"app": 9304,
+		"reverse_dns": 205,
+		"lab": 263
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -132,51 +132,6 @@
 		"apps/ergoptia/src/_shared/diagnostics/data/recent_issues.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/layouts/data/defaults.json": {
-			"app": 2,
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/data/ergopti_shortcut_letters.json": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/source_store.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_corpus_text.lua": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/studio_store.lua": {
-			"lab": 18
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/composer/xkb_converter.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"app": 4
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
-			"app": 7
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/editor.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layers/preset.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/layout/pause_switch_policy.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/manager_bridge.lua": {
-			"app": 1,
-			"lab": 13
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/entries.lua": {
-			"lab": 3
-		},
-		"apps/ergoptia/src/_shared/layouts/engine/registry/registry_core.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/_shared/menu/data/menu.toml": {
 			"app": 4,
 			"lab": 3
@@ -209,7 +164,7 @@
 			"app": 16
 		},
 		"apps/ergoptia/src/_shared/settings/data/features/linux_evidence.json": {
-			"app": 318
+			"app": 218
 		},
 		"apps/ergoptia/src/_shared/settings/data/features/manifest.schema.json": {
 			"app": 1
@@ -647,15 +602,6 @@
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/xkb_files_installer_legacy.py": {
 			"app": 2
 		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/registry.lua": {
-			"lab": 5
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/system_install.lua": {
-			"app": 4
-		},
 		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
 			"app": 1,
 			"lab": 3
@@ -976,12 +922,6 @@
 		"apps/ergoptia/src/linux/tests/support/main_startup_fixture.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/ai/engine/remote/test_api_entries_secret_service.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/linux/tests/unit/apps/test_bundled_apps_launcher.lua": {
-			"app": 2
-		},
 		"apps/ergoptia/src/linux/tests/unit/core/lifecycle/test_build_commit.lua": {
 			"app": 2
 		},
@@ -1050,22 +990,6 @@
 		"apps/ergoptia/src/linux/tests/unit/diagnostics/ui/test_window_title.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/tests/unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings_shipped_driver.lua": {
-			"app": 10
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/adapters/test_input_source_switch.lua": {
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_emulation.lua": {
-			"app": 5
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_registry.lua": {
-			"app": 6,
-			"lab": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/layouts/engine/registry/test_system_install.lua": {
-			"app": 9
-		},
 		"apps/ergoptia/src/linux/tests/unit/menu/about/test_about_menu_uninstall.lua": {
 			"app": 1
 		},
@@ -1080,9 +1004,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/menu/structure/test_layout_emulation_choice.lua": {
 			"app": 3
-		},
-		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_studio_snapshot.lua": {
-			"lab": 2
 		},
 		"apps/ergoptia/src/linux/tests/unit/platform/focus/compositor_focus/test_compositor_focus.lua": {
 			"app": 1,
@@ -1116,40 +1037,6 @@
 			"app": 7
 		},
 		"apps/ergoptia/src/linux/tests/unit/settings/test_paths_shared_root_layouts.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/shortcuts/actions/test_handlers_declared_every_action.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/shortcuts/keyboard/test_script_chords.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/check/test_manager_appimage.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/check/test_manager_module_loads_without.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/check/test_release_json_admission.lua": {
-			"app": 146
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/check/test_update_check_feedback.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/install/test_appimage_update.lua": {
-			"app": 5
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/install/test_changelog_release_install.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/install/test_origin.lua": {
-			"app": 5,
-			"reverse_dns": 2
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/install/test_successor_watch.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/ui/update_check/test_changelog_accepted_async.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tray/adapters/appindicator.lua": {
@@ -1537,16 +1424,6 @@
 			"app": 3,
 			"reverse_dns": 1
 		},
-		"apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/layouts/engine/input_sources.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/registry.lua": {
-			"app": 3,
-			"lab": 5
-		},
 		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
 			"app": 1,
 			"lab": 6
@@ -1796,42 +1673,6 @@
 		"apps/ergoptia/src/macos/tests/support/updater/release_swap_ports.lua": {
 			"app": 3
 		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/backends/test_dependency_bootstrap_pause_ownership_ollama_provisioning_and_daemon.lua": {
-			"app": 4
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/backends/test_local_openai_backends_catalogue.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/backends/test_network_env.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/backends/test_runtime_selection_install_resolver_order.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/mlx/test_bootstrap_repair.lua": {
-			"app": 12
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/mlx/test_bootstrap_script.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/ollama/test_daemon_log_rollover.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_entry_persistence_async.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_token_absent_read.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/remote/test_api_token_decrypt_async_behaviour.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/engine/test_managed_pyobjc.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/ai/ui/menu/backend/test_unreachable_backend_offer.lua": {
-			"app": 2
-		},
 		"apps/ergoptia/src/macos/tests/unit/core/fs/adapters/test_atomic_write.lua": {
 			"app": 3
 		},
@@ -2038,144 +1879,6 @@
 		"apps/ergoptia/src/macos/tests/unit/diagnostics/ui/test_log_export.lua": {
 			"app": 14
 		},
-		"apps/ergoptia/src/macos/tests/unit/gestures/engine/actions/test_confirm.lua": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/gestures/engine/actions/test_confirmation_lifecycle.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/gestures/engine/actions/test_karabiner_actions_reachable.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/gestures/engine/actions/test_program_completion_status.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/gestures/engine/actions/test_run_program.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/macos/tests/unit/gestures/engine/actions/test_system_actions.lua": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/hotstrings/engine/expander/registry/test_regressions.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/config/test_config.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/config/test_repo_root.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_exact_disable.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_legacy_rules_offer.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/enable_transaction/test_rule_removal.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_layers.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_nav_layer.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_owned_deploy.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator/test_structure.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_generator_managed_lease.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_historical_ownership.lua": {
-			"app": 8
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_managed_merge.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/generator_managed_lease/test_publication.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/guardian_recovery/test_approval_notice.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/karabiner_isolation/test_constant_folding.lua": {
-			"app": 3,
-			"reverse_dns": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/layout/test_name_forms.lua": {
-			"app": 4
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lease/test_controller_activation.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lease/test_helper_identity.lua": {
-			"app": 22
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_disabled_init_rule_removal.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_legacy_rules_removal.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/lifecycle/test_managed_rule_removal.lua": {
-			"app": 5
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/rules/test_script_chord_rules.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_artifact_fetch/test_runtime_artifact_fetch.lua": {
-			"app": 23
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_install/test_runtime_install.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_install/test_runtime_service_repair.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_owner/test_admission.lua": {
-			"app": 2,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/runtime_owner/test_runtime_dormant.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/test_nav_layer_save.lua": {
-			"lab": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/keyboard/engine/test_runtime_manifest.lua": {
-			"app": 17,
-			"reverse_dns": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_catalogue.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_emulation.lua": {
-			"app": 9
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/registry/test_registry.lua": {
-			"app": 12,
-			"lab": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_bounded_mutations.lua": {
-			"app": 9
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_setlayout_return.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/engine/test_input_sources_version_gt.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/layouts/test_installed_physical_source.lua": {
-			"app": 7
-		},
 		"apps/ergoptia/src/macos/tests/unit/menu/ui/about/test_quit_layout.lua": {
 			"app": 1
 		},
@@ -2227,105 +1930,6 @@
 		"apps/ergoptia/src/macos/tests/unit/menu/ui/tray/test_suspend_row.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/aggregation/test_aggregator_day_boundary.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/aggregation/test_aggregator_json_failure.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/aggregation/test_aggregator_ngram_app_identity.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/aggregation/test_aggregator_title_cap.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/context_tracker/test_ax_dead_element.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/context_tracker/test_ax_own_process.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/log_manager/test_append_transaction.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/log_manager/test_deferred_action_order.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/physical/test_history_bootstrap.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/physical/test_history_persistence.lua": {
-			"app": 6
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/ledger/test_native_partial_io.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/ledger/test_rollover_legacy_replay.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/ledger/test_rollover_marker_recovery.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/ledger/test_rollover_settlement_restart.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_ingest_llm_predictions_failure.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_ingest_raw_json_failure.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_ingest_system_metadata_failure.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_maintenance_ingest.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_reader_compensated_fingerprint.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_reader_empty_manifest_paced.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_reader_focus_latency_fingerprint.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_reader_invalid_history_dates.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_reader_large_ngram_counts.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_reader_media_fingerprint.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_reader_suggestion_fingerprint.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_rebuild_day_settlement.lua": {
-			"app": 5
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_rebuild_encrypted_typing.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_rebuild_snapshot.lua": {
-			"app": 4
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_rollover_settlement_identity.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/engine/storage/test_settlement_latest_day.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/ui/test_apps_categories_transaction.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/metrics/ui/test_typing_clear_cache.lua": {
-			"lab": 2
-		},
 		"apps/ergoptia/src/macos/tests/unit/onboarding/test_config_dir_write_failure_propagation.lua": {
 			"app": 1
 		},
@@ -2375,46 +1979,6 @@
 			"app": 7
 		},
 		"apps/ergoptia/src/macos/tests/unit/settings/test_reload_gate.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/shortcuts/engine/system_actions/test_interactive_screenshot_clipboard.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/shortcuts/engine/system_actions/test_screen_recording_stale_reset.lua": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/shortcuts/ui/test_native_private_observer.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/engine/lifecycle/test_release_arming_receipt.lua": {
-			"app": 10
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/engine/lifecycle/test_release_swap_receipts.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/engine/test_packaged_identity.lua": {
-			"app": 3,
-			"reverse_dns": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/engine/test_release_installer.lua": {
-			"app": 36,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/engine/test_update_channel_owner.lua": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/engine/test_update_check_session.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/ui/changelog/test_managed_admission.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/ui/changelog/test_release_install.lua": {
-			"app": 4
-		},
-		"apps/ergoptia/src/macos/tests/unit/updater/ui/changelog/test_release_sources.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tray/adapters/menu.lua": {
@@ -2519,28 +2083,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/accented_shortcuts.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry.ahk": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/layout.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/altgr.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/ergopti.ahk": {
-			"app": 23
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/poll_helper.ahk": {
-			"app": 6
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/shift_caps.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
@@ -2954,29 +2496,11 @@
 		"apps/ergoptia/src/windows/tests/test_stubs.ahk": {
 			"app": 10
 		},
-		"apps/ergoptia/src/windows/tests/unit/ai/api/test_backboard_cancel_exchange.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/ai/api/test_backboard_exchange_after.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/ai/api/test_remote_formats.ahk": {
-			"app": 2
-		},
 		"apps/ergoptia/src/windows/tests/unit/ai/menu/test_persistence.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/unit/ai/menu/test_regressions.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/ai/navigation/test_accept_injects_exact_text.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/ai/prediction/test_live_mode.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/src/windows/tests/unit/apps/test_bundled_apps.ahk": {
-			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/unit/core/i18n/test_neutral_value.ahk": {
 			"app": 1
@@ -3063,91 +2587,6 @@
 		"apps/ergoptia/src/windows/tests/unit/diagnostics/ui/test_field_report.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/tests/unit/gestures/engine/test_menu_status.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/gestures/engine/test_system_actions_process_lease.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/catalogue/test_cache.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/catalogue/test_language_packs.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_domain_expander.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/engine/test_domain_registry.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk": {
-			"app": 34
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/expander/test_kbd_register.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/engine/personal/test_user_hotstrings.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/hotstrings/test_user_hotstrings_native.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/keyboard/engine/altgr/test_layer_shift_from_hold.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/keyboard/engine/layers/test_nav_layer_save.ahk": {
-			"lab": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/keyboard/engine/layers/test_nav_layer_table.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/keyboard/engine/tap_hold/test_migration.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk": {
-			"app": 8
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/composer/test_keylayout_canonical_source.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/composer/test_keylayout_emulation.ahk": {
-			"app": 9
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/emulation/test_number_row_symbols.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/emulation/test_pause_layout_switch.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/emulation/test_quick_picker.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_composer_host.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_composer_source.ahk": {
-			"app": 2,
-			"lab": 6
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_digit_row_probe.ahk": {
-			"app": 5
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_manager_host.ahk": {
-			"app": 20
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_source_store.ahk": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/layouts/engine/registry/test_supersession.ahk": {
-			"app": 2
-		},
 		"apps/ergoptia/src/windows/tests/unit/menu/builder/test_reload_replay.ahk": {
 			"app": 1
 		},
@@ -3159,19 +2598,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/unit/menu/test_tray_startup_click_waits_for_input.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/metrics/engine/ergonomics/test_synthetic_typing_row_privacy.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/metrics/engine/ergonomics/test_walker_title_cap_enforced.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/metrics/engine/journal/test_prefetch_dbg_write_level_gated.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/metrics/engine/reader/test_ngram_sources.ahk": {
-			"app": 1,
-			"lab": 15
 		},
 		"apps/ergoptia/src/windows/tests/unit/onboarding/test_answers.ahk": {
 			"app": 4
@@ -3215,49 +2641,10 @@
 		"apps/ergoptia/src/windows/tests/unit/settings/test_registry.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/tests/unit/shortcuts/engine/test_accented_shortcuts.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/src/windows/tests/unit/shortcuts/engine/test_keepawake_visible_cancellation.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/tests/unit/suite/test_runner_shard.ahk": {
 			"app": 40
 		},
 		"apps/ergoptia/src/windows/tests/unit/tray/test_menu_font.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_about_menu_version_row.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_curl_artifact.ahk": {
-			"app": 4
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_curl_capture.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_install_deadlines.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_managed_failure.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_release_fetch.ahk": {
-			"app": 34
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_release_list_budget.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_result_dialog_states.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_staging_transport.ahk": {
-			"app": 10
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_swap_receiving.ahk": {
-			"app": 7
-		},
-		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_swap_recovery.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
@@ -3877,7 +3264,7 @@
 			"app": 1
 		},
 		"packages/services/metrics/src/windows/engine/journal/maintenance.ahk": {
-			"lab": 4
+			"lab": 2
 		},
 		"packages/services/metrics/src/windows/engine/journal/prefetch.ahk": {
 			"app": 1,
@@ -4253,30 +3640,21 @@
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
 		},
-		"tools/ci/security/download-sites.json": {
-			"app": 65,
-			"lab": 1
-		},
-		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
-			"app": 5
+		"tools/ci/release/site-artifact.cjs": {
+			"app": 2
 		},
 		"tools/ci/runner/paths-env.cjs": {
 			"app": 1
 		},
-		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
-			"app": 2
-		},
-		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
-			"app": 11
+		"tools/ci/security/download-sites.json": {
+			"app": 65,
+			"lab": 1
 		},
 		"tools/ci/security/shipped-av-surface.cjs": {
 			"app": 7
 		},
 		"tools/ci/security/shipped-av-surface.json": {
 			"app": 5
-		},
-		"tools/ci/release/site-artifact.cjs": {
-			"app": 2
 		},
 		"tools/ci/security/windows-exe-av-sites.json": {
 			"app": 2
@@ -4287,6 +3665,15 @@
 		"tools/ci/security/windows-exe-av-surface.json": {
 			"app": 2
 		},
+		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
+			"app": 5
+		},
+		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
+			"app": 2
+		},
+		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
+			"app": 11
+		},
 		"tools/ci/windows/windows-exe-version-info.cjs": {
 			"app": 4
 		},
@@ -4296,46 +3683,46 @@
 		"tools/codegen/actions/codegen-action-catalogue.cjs": {
 			"app": 3
 		},
+		"tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs": {
+			"app": 3
+		},
+		"tools/codegen/ai/codegen-prompt-builder-ahk.cjs": {
+			"app": 3
+		},
 		"tools/codegen/app/codegen-app-dirs.cjs": {
 			"app": 2
-		},
-		"tools/codegen/network/codegen-bootstrap-retry.cjs": {
-			"app": 1
-		},
-		"tools/codegen/settings/codegen-config-keys.cjs": {
-			"app": 5
-		},
-		"tools/codegen/metrics/codegen-config-schema-metrics.cjs": {
-			"app": 1
-		},
-		"tools/codegen/settings/codegen-contracts-json.cjs": {
-			"app": 1
 		},
 		"tools/codegen/app/codegen-exe-version-info.cjs": {
 			"app": 3
 		},
-		"tools/codegen/settings/codegen-feature-inventory.cjs": {
-			"app": 5
-		},
 		"tools/codegen/app/codegen-file-system-ports.cjs": {
-			"app": 1
-		},
-		"tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs": {
 			"app": 1
 		},
 		"tools/codegen/app/codegen-identifiers.cjs": {
 			"app": 4
 		},
-		"tools/codegen/metrics/codegen-keystats-queries.cjs": {
-			"app": 2
-		},
-		"tools/codegen/metrics/codegen-keystats-roi-case.cjs": {
-			"app": 3
-		},
-		"tools/codegen/metrics/codegen-keystats-roi-policy.cjs": {
+		"tools/codegen/app/codegen-macos-app-icon.cjs": {
 			"app": 1
 		},
-		"tools/codegen/metrics/codegen-keystats-tokens.cjs": {
+		"tools/codegen/app/codegen-registry-constants.cjs": {
+			"app": 2
+		},
+		"tools/codegen/app/codegen-windows-app-icons.cjs": {
+			"app": 1
+		},
+		"tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs": {
+			"app": 1
+		},
+		"tools/codegen/hotstrings/codegen-personal-file-descriptors.cjs": {
+			"app": 1
+		},
+		"tools/codegen/hotstrings/codegen-personal-info-defaults.cjs": {
+			"app": 1
+		},
+		"tools/codegen/hotstrings/codegen-terminators.cjs": {
+			"app": 3
+		},
+		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
 			"app": 2
 		},
 		"tools/codegen/layouts/codegen-layout-analysis-data-js.cjs": {
@@ -4350,14 +3737,36 @@
 		"tools/codegen/menu/codegen-linux-menu-icons.cjs": {
 			"app": 2
 		},
-		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
-			"app": 4
+		"tools/codegen/menu/codegen-menu-row-order.cjs": {
+			"app": 1
 		},
-		"tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs": {
+		"tools/codegen/menu/codegen-menu-section-header.cjs": {
+			"app": 1
+		},
+		"tools/codegen/menu/codegen-window-titles.cjs": {
+			"app": 6,
+			"lab": 1
+		},
+		"tools/codegen/metrics/codegen-config-schema-metrics.cjs": {
+			"app": 1
+		},
+		"tools/codegen/metrics/codegen-keystats-queries.cjs": {
+			"app": 2
+		},
+		"tools/codegen/metrics/codegen-keystats-roi-case.cjs": {
 			"app": 3
 		},
-		"tools/codegen/app/codegen-macos-app-icon.cjs": {
+		"tools/codegen/metrics/codegen-keystats-roi-policy.cjs": {
 			"app": 1
+		},
+		"tools/codegen/metrics/codegen-keystats-tokens.cjs": {
+			"app": 2
+		},
+		"tools/codegen/network/codegen-bootstrap-retry.cjs": {
+			"app": 1
+		},
+		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
+			"app": 4
 		},
 		"tools/codegen/network/codegen-managed-bootstrap.cjs": {
 			"app": 5
@@ -4365,57 +3774,32 @@
 		"tools/codegen/network/codegen-managed-python-release.cjs": {
 			"app": 1
 		},
-		"tools/codegen/menu/codegen-menu-row-order.cjs": {
-			"app": 1
-		},
-		"tools/codegen/menu/codegen-menu-section-header.cjs": {
-			"app": 1
-		},
 		"tools/codegen/network/codegen-native-http-failure-stages.cjs": {
 			"app": 5
-		},
-		"tools/codegen/hotstrings/codegen-personal-file-descriptors.cjs": {
-			"app": 1
-		},
-		"tools/codegen/hotstrings/codegen-personal-info-defaults.cjs": {
-			"app": 1
-		},
-		"tools/codegen/settings/codegen-platform-parity.cjs": {
-			"app": 2
-		},
-		"tools/codegen/ai/codegen-prompt-builder-ahk.cjs": {
-			"app": 3
-		},
-		"tools/codegen/app/codegen-registry-constants.cjs": {
-			"app": 2
-		},
-		"tools/codegen/repository/codegen-repo-paths.cjs": {
-			"app": 1
-		},
-		"tools/codegen/hotstrings/codegen-terminators.cjs": {
-			"app": 3
-		},
-		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
-			"app": 2
 		},
 		"tools/codegen/network/codegen-update-channels.cjs": {
 			"app": 2
 		},
-		"tools/codegen/menu/codegen-window-titles.cjs": {
-			"app": 6,
-			"lab": 1
+		"tools/codegen/new-driver.js": {
+			"app": 11
 		},
-		"tools/codegen/app/codegen-windows-app-icons.cjs": {
-			"app": 1
-		},
-		"tools/codegen/layouts/codegen-windows-keyboard-layout.cjs": {
+		"tools/codegen/repository/codegen-repo-paths.cjs": {
 			"app": 1
 		},
 		"tools/codegen/repository/gen-architecture-diagram.cjs": {
 			"app": 5
 		},
-		"tools/codegen/new-driver.js": {
-			"app": 11
+		"tools/codegen/settings/codegen-config-keys.cjs": {
+			"app": 5
+		},
+		"tools/codegen/settings/codegen-contracts-json.cjs": {
+			"app": 1
+		},
+		"tools/codegen/settings/codegen-feature-inventory.cjs": {
+			"app": 5
+		},
+		"tools/codegen/settings/codegen-platform-parity.cjs": {
+			"app": 2
 		},
 		"tools/control/request_driver_reload.ps1": {
 			"app": 2
@@ -4803,20 +4187,8 @@
 		"tools/layout-source.cjs": {
 			"app": 2
 		},
-		"tools/lib/features/behavior-capabilities.cjs": {
-			"app": 1
-		},
-		"tools/lib/menu/codegen-startup-tray.cjs": {
-			"app": 2
-		},
 		"tools/lib/drivers/config-key-source-view.cjs": {
 			"app": 3
-		},
-		"tools/lib/features/config-template-projection.cjs": {
-			"app": 1
-		},
-		"tools/lib/features/configuration-scopes.cjs": {
-			"app": 1
 		},
 		"tools/lib/drivers/driver-roots.cjs": {
 			"app": 3
@@ -4824,13 +4196,28 @@
 		"tools/lib/drivers/driver-source-owner.cjs": {
 			"app": 1
 		},
-		"tools/lib/menu/linux-menu-parts.cjs": {
-			"app": 1
-		},
 		"tools/lib/drivers/log-vocabulary-scan.cjs": {
 			"app": 1
 		},
+		"tools/lib/features/behavior-capabilities.cjs": {
+			"app": 1
+		},
+		"tools/lib/features/config-template-projection.cjs": {
+			"app": 1
+		},
+		"tools/lib/features/configuration-scopes.cjs": {
+			"app": 1
+		},
 		"tools/lib/features/lua-manifest-view.cjs": {
+			"app": 1
+		},
+		"tools/lib/features/platform-parity.cjs": {
+			"app": 4
+		},
+		"tools/lib/menu/codegen-startup-tray.cjs": {
+			"app": 2
+		},
+		"tools/lib/menu/linux-menu-parts.cjs": {
 			"app": 1
 		},
 		"tools/lib/menu/manifest-label-keys.cjs": {
@@ -4851,13 +4238,10 @@
 		"tools/lib/product/owned-runtimes.cjs": {
 			"app": 1
 		},
-		"tools/lib/features/platform-parity.cjs": {
-			"app": 4
-		},
-		"tools/lib/repo-paths.cjs": {
+		"tools/lib/product/shell-identifiers.cjs": {
 			"app": 1
 		},
-		"tools/lib/product/shell-identifiers.cjs": {
+		"tools/lib/repo-paths.cjs": {
 			"app": 1
 		},
 		"tools/lint/audit-gui-titles.cjs": {
@@ -5321,7 +4705,7 @@
 			"app": 1
 		},
 		"tools/test/support/ahk-registration-ownership.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/support/ahk-timing-runtime.cjs": {
 			"app": 1
@@ -5620,7 +5004,6 @@
 			"app": 2
 		},
 		"tools/test/test-driver-tree-parity.cjs": {
-			"app": 1,
 			"lab": 1
 		},
 		"tools/test/test-duplicate-constant-names.cjs": {
@@ -5920,7 +5303,7 @@
 			"app": 2
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 16
+			"app": 15
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"app": 3
@@ -6279,7 +5662,7 @@
 			"app": 5
 		},
 		"tools/test/test-managed-remote-retirement.cjs": {
-			"app": 9
+			"app": 8
 		},
 		"tools/test/test-manifest-equivalence.cjs": {
 			"app": 3
@@ -6441,7 +5824,7 @@
 			"app": 3
 		},
 		"tools/test/test-no-plan-refs-in-source.cjs": {
-			"app": 11
+			"app": 10
 		},
 		"tools/test/test-ollama-port-single-source.cjs": {
 			"app": 6
@@ -6994,7 +6377,7 @@
 			"app": 2
 		},
 		"tools/test/test_windows_key_combination_source_roster.py": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/timer-literal-baseline.json": {
 			"app": 1
