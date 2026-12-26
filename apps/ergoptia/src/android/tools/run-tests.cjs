@@ -35,6 +35,8 @@ const { OUT, run } = require('./build-apk.cjs');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
+/** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
+const REPORT = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'android-coverage');
 const FLOOR = path.join(ANDROID, 'tests', 'coverage.json');
 /** Coverage moves by a branch or two with the time of day and the order of the suites. */
 const SLACK = 0.2;
@@ -176,7 +178,7 @@ function main() {
 		'java',
 		[
 			...['-jar', reporter, 'report', record, '--classfiles', CLASSES, '--csv', table],
-			...['--sourcefiles', path.join(ANDROID, 'src'), '--html', path.join(OUT, 'coverage')]
+			...['--sourcefiles', path.join(ANDROID, 'src'), '--html', REPORT]
 		],
 		{ encoding: 'utf8' }
 	);

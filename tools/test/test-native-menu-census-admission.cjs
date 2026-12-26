@@ -129,7 +129,6 @@ function reset() {
 		})
 	);
 	write(
-		'tools/lib/android-app.cjs',
 		'tools/lib/script-source.cjs',
 		fs.readFileSync(path.join(ROOT, 'tools/lib/script-source.cjs'))
 	);
