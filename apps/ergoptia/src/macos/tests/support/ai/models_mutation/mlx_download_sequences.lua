@@ -105,6 +105,24 @@ ANSWERS["refuse"] = function(first)
 	return false
 end
 
+--- A timer armed but not committed: the scheduler keeps the live handle.
+ANSWERS["uncommitted"] = function(first) return first, false end
+--- A timer the scheduler committed although it had already settled.
+ANSWERS["dead"] = function(first)
+	if type(first) == "table" and first.observers then first.timer = nil end
+	return first, true
+end
+--- A timer delivered before the scheduler returns its handle.
+ANSWERS["sync"] = function(first)
+	if type(first) == "table" and first.observers then first.fired = true; first.callback() end
+	return first, true
+end
+--- A timer that settles and delivers before the scheduler returns its handle.
+ANSWERS["early"] = function(first)
+	if type(first) == "table" and first.observers then first.fired = true; settle(first); first.callback() end
+	return first, true
+end
+
 --- Whether a fault applies to an effect. A guarded boundary and a log line never
 --- fail by themselves: only an operation delivered at that moment can happen there.
 local function applies(fault, text)
