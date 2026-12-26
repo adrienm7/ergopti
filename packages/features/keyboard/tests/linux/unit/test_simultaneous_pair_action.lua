@@ -165,7 +165,7 @@ local function refusal_cases()
 
 	helpers.it("types both keys when the second press cannot be kept, or the first is already up", function()
 		plain(function(desk) desk.no_token = TAB end)
-		plain(function(desk) desk.up[TAB] = true end)
+		plain(function(desk) desk.on_capture = function(code) desk.up[code] = true end end)
 		plain(function(desk) desk.up[CAPS] = true end)
 		plain(function(desk)
 			-- Up while the hook keeps the second press.
@@ -198,7 +198,9 @@ local function refusal_cases()
 			assert_eq(desk.key(TAB, 0, 40).action, nil, "a release of the partner is no press")
 		end)
 	end)
+end
 
+local function refusal_more_cases()
 	helpers.it("keeps no key waiting outside a pair it can be the first of", function()
 		local cases = {
 			{ "no simultaneous pair", options = { chords = false } },
@@ -212,7 +214,9 @@ local function refusal_cases()
 			{ "changed configuration", change = function(desk) desk.runtime = false end },
 			{ "a layer held", change = function(desk) desk.base.layer_depth = 1 end },
 			{ "a press the hook does not keep", change = function(desk) desk.no_token = CAPS end },
-			{ "a press already up", change = function(desk) desk.up[CAPS] = true end },
+			{ "a press already up", change = function(desk)
+				desk.on_capture = function(code) desk.up[code] = true end
+			end },
 			{ "a repeat", value = 2 },
 			{ "a virtual key", receipt = Desk.receipt({ physical = false }) },
 		}
@@ -249,3 +253,4 @@ end
 helpers.describe("simultaneous pair: the action", action_cases)
 helpers.describe("simultaneous pair: what it was struck under", currency_cases)
 helpers.describe("simultaneous pair: plain keys instead", refusal_cases)
+helpers.describe("simultaneous pair: no key waiting for nothing", refusal_more_cases)

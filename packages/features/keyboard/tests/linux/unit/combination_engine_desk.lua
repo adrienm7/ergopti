@@ -72,14 +72,15 @@ end
 
 --- The hook's ports: one token per kept press, current while its window is in
 --- front, and held while its key is down.
-local function buffered_ports(desk)
+local function buffered_ports(desk, setup)
 	return {
 		capture_buffered_input = function(owner, code, at_ms)
-			desk.known[#desk.known + 1] = desk.native.buffered_request_current(owner, code, at_ms)
+			local known = desk.native.buffered_request_current(owner, code, at_ms)
+			desk.known[#desk.known + 1] = known
 			if desk.on_capture then desk.on_capture(code, at_ms) end
 			-- The hook keeps only the press it is giving, never one gone by.
 			local live = desk.event
-			if desk.no_token == code or not live or live.code ~= code or live.at_ms ~= at_ms then return nil end
+			if not (known or setup.altered) or desk.no_token == code or not live or live.code ~= code or live.at_ms ~= at_ms then return nil end
 			local token = { code = code, at_ms = at_ms, window = desk.window }
 			desk.tokens[#desk.tokens + 1] = token
 			return token
@@ -161,14 +162,14 @@ function M.with(setup, body)
 		for field, value in pairs(setup.engine or {}) do engine[field] = value end
 		desk.base = Engine.new(engine)
 		desk.options = selected_options(desk, setup.options)
-		desk.buffered = buffered_ports(desk)
+		desk.buffered = buffered_ports(desk, setup)
 		desk.rolls = setup.rolls and roll_ports(desk) or nil
 		if setup.altered then alter(desk) end
 		if setup.before then setup.before(desk) end
 		desk.pairs = desk.native.new(desk.base, desk.options, desk.buffered, nil, desk.rolls)
 		--- @return table answer { rows, action, binding, frame, text }
 		function desk.key(code, value, at_ms, receipt)
-			desk.event = { code = code, at_ms = at_ms }
+			desk.event, desk.up[code] = { code = code, at_ms = at_ms }, value == 0 or nil
 			local rows, action, binding, frame = desk.pairs:process(code, value, at_ms, receipt or M.receipt())
 			desk.event = nil
 			return { rows = rows, text = rows and M.spell(rows) or "pass", action = action, binding = binding, frame = frame }

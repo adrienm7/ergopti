@@ -9,6 +9,8 @@
 return {
 	"tests.unit.core.ui.editors.test_action_value_prompts",
 	"tests.unit.core.ui.editors.test_sequences_editor_refusals",
+	"tests.unit.keyboard.test_busy_pair_engine",
+	"tests.unit.keyboard.test_decided_key_steps",
 	"tests.unit.keyboard.test_pair_chord_settings_read",
 	"tests.unit.keyboard.test_pair_editor_commands",
 	"tests.unit.keyboard.test_pair_editor_failing_owners",
@@ -21,4 +23,6 @@ return {
 	"tests.unit.keyboard.test_pair_settings_read",
 	"tests.unit.keyboard.test_pair_settings_receipts",
 	"tests.unit.keyboard.test_simultaneous_pair_action",
+	"tests.unit.keyboard.test_undecided_key_refusals",
+	"tests.unit.keyboard.test_waiting_first_key_alone",
 }
