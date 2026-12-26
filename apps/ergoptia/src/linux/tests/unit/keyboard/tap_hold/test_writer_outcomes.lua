@@ -129,6 +129,9 @@ local function naming_cases()
 		end)
 	end)
 
+end
+
+local function entry_cases()
 	helpers.it("keeps a dance slot as the hold, the action or the absence asked for", function()
 		session(function(writer, path, state)
 			local function slot(field, value)
@@ -385,6 +388,7 @@ local function start_cases()
 end
 
 helpers.describe("tap-hold writer: what a change says (writer-outcomes)", naming_cases)
+helpers.describe("tap-hold writer: what a key keeps (writer-outcomes)", entry_cases)
 helpers.describe("tap-hold writer: what the file holds (writer-outcomes)", document_cases)
 helpers.describe("tap-hold writer: the layer a hold brings (writer-outcomes)", layer_cases)
 helpers.describe("tap-hold writer: staging and editors (writer-outcomes)", staging_cases)
