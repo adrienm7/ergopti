@@ -182,7 +182,7 @@ _MOE_NestedLink() {
 	Blob := Root . "\models\blobs\sha256-ab"
 	try {
 		LoggerSetTestSink((Line) => Lines.Push(Line))
-		_LTSO_With([[FileGetAttrib, (Self, Path) => Path == Blob ? "AL" : "D"]],
+		_LTSO_With([[_LLM_OllamaUninstallIsLink, (*) => A_LoopFileFullPath == Blob]],
 			() => _LLM_OllamaUninstallRemoveFiles(true, (Ok) => Answers.Push(Ok), Root))
 		AssertEqual(1, Answers.Length)
 		AssertEqual(false, Answers[1], "one link, however deep, refuses the removal")
