@@ -68,8 +68,8 @@ assert.equal(text('kpi-streak-chars'), '2');
 // A system entry alone is no day of work, and neither is an application
 // without a count: it adds no character and no time.
 remember({
-	'2026-03-01': day(1000, 30),
-	'2026-03-02': { Code: { chars: 999, time: 30 * MINUTE - 1 }, Mail: {} },
+	'2026-03-01': { Code: { chars: 999, time: 30 * MINUTE - 1 }, Mail: {} },
+	'2026-03-02': day(1000, 30),
 	'2026-03-03': { _system: { chars: 9999, time: 999 * MINUTE } }
 });
 records();
