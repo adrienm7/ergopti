@@ -38,6 +38,7 @@ _PTRK_KeysAreKnownByTheirCodes() {
 		AssertEqual(KeyId, TapHoldResolveKeyIdFromVkSc(Code[1], 0), "or by its virtual key")
 		AssertEqual(Code[2], _TapHoldScanCodeOf(KeyId), KeyId . "'s scan code")
 	}
+	AssertEqual("16 16", _TH_TapHoldScToKeyId.Count . " " . _TH_TapHoldVkToKeyId.Count, "no key has another code")
 	AssertEqual("enter", TapHoldResolveKeyIdFromVkSc(0x09, 0x01C), "the scan code wins: a layout moves the other")
 	AssertEqual("", TapHoldResolveKeyIdFromVkSc(0x41, 0x01E), "a letter is no tap-hold key")
 	AssertEqual("ValueError of _TapHoldScanCodeOf: Unknown tap-hold key id for the prior-key guard. [fn]", KCX_Raised(_TapHoldScanCodeOf, "fn"))
