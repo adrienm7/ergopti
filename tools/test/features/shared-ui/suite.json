@@ -1295,14 +1295,7 @@
 			"ordinal": 1203,
 			"name": "the layout editor, keyboard map, layout trial and home row pages keep every behavior their tests state",
 			"cmd": "node",
-			"args": [
-				"--test",
-				"tools/test/test-mutation-home-row-*.cjs",
-				"tools/test/test-mutation-keyboard-map-*.cjs",
-				"tools/test/test-mutation-layout-board-*.cjs",
-				"tools/test/test-mutation-layout-editor-*.cjs",
-				"tools/test/test-mutation-layout-try-*.cjs"
-			],
+			"args": ["tools/test/test-web-layout-editor-mutation.cjs"],
 			"repro": "npm run test:web-layout-editor-mutation"
 		}
 	]
