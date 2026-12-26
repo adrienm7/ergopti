@@ -82,11 +82,11 @@ sources:
 last_reviewed: 2026-12-21
 ---
 
-Most people hold the mouse in the right hand. On QWERTY and AZERTY, that works
-well with the most common shortcuts: Ctrl+Z, X, C and V are all at the bottom
-left, under the left hand. Select a word with the mouse, press Ctrl+C with the
-left hand, move, press Ctrl+V. A new layout that moves those letters breaks
-this habit. Designers have answered in very different ways.
+Most people hold the mouse in the right hand. On QWERTY and AZERTY, that works well with
+the most common shortcuts: Ctrl+Z, X, C and V are all on the left side, under the left
+hand. Select a word with the mouse, press Ctrl+C with the left hand, move, press Ctrl+V.
+A new layout that moves those letters breaks this habit. Designers have answered in very
+different ways.
 
 ## Why the left hand matters
 
@@ -164,12 +164,13 @@ and solved it by duplicating the shortcuts on the accented vowels. Ctrl+X,
 Ctrl+C, Ctrl+V and Ctrl+Z stay on the left: they are typed as Ctrl+Ê, Ctrl+É,
 Ctrl+À and Ctrl+È, all under the left hand.
 
-Two more options sit on top. Ergopti's ErgoDox version suggests dedicated
-copy, paste, cut and Alt+Tab keys on the left edge, since those keyboards can
-move Shift, Caps Lock and Tab under the thumbs. On standard ISO keyboards,
-the [Ergoptia](page:ergoptia) app uses [tap-hold](term:tap-hold): a quick tap
-on left Shift sends Copy, on left Ctrl sends Paste, and on Alt sends Alt+Tab,
-while holding them keeps their normal role.
+Two more options sit on top. Ergopti's ErgoDox version suggests dedicated copy, paste,
+cut and Alt+Tab keys on the left edge, since those keyboards can move Shift, Caps Lock
+and Tab under the thumbs. On standard ISO keyboards, the [Ergoptia](page:ergoptia) app
+uses [tap-hold](term:tap-hold): a quick tap on left Shift sends Copy. On Windows and
+Linux {{data:platforms.ergoptia.linux.badge}}, left Ctrl sends Paste and Tab goes to the
+previous window, like Alt+Tab; on a Mac, Fn sends Paste. Held down, Shift and Ctrl keep
+their normal role.
 
 ## How we score shortcuts
 

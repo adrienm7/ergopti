@@ -90,13 +90,11 @@ An analyzer does not watch you type. It counts letters, pairs and triples in a
 text, the [n-grams](term:n-gram), and then asks how a layout would type them.
 The post on [how we measure SFB](post:how-we-measure-sfb) shows the steps.
 
-So anything that changes the counts changes the result. Ergopti's own
-benchmarks page gives three French examples. A corpus with lots of dialogue
-has many "je". A more formal one has more `z`, because of the polite "vous"
-forms. A corpus about trains has more `w`, because of "wagon". Its conclusion
-is the right one: treat benchmark results as general trends. A layout that is
-better by a small margin on one corpus is not better by that margin in
-general.
+So anything that changes the counts changes the result. Three French examples show it. A
+corpus with lots of dialogue has many "je". A more formal one has more `z`, because of
+the polite "vous" forms. A corpus about trains has more `w`, because of "wagon". The
+conclusion: treat benchmark results as general trends. A layout that is better by a
+small margin on one corpus is not better by that margin in general.
 
 ## The corpora behind published numbers
 

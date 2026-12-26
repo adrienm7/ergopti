@@ -74,6 +74,7 @@ measured movement times. The committee then adjusted the result by hand.
   European languages.
 - Special modes started with AltGr give currency signs, Greek letters and
   European characters.
+- It comes with Linux and with recent versions of Windows 11.
 
 ## What it costs
 

@@ -172,10 +172,12 @@ That is how Ergopti+ gets `CH`, `WH` and `OW`/`WO` as rolls.
 
 On our [corpus](term:corpus) of French Wikipedia, plain Ergopti measures
 {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} SFB and Ergopti+
-{{data:analysis.ergopti_plus.sfb.fr_wikipedia_1m}}. On English Wikipedia the
-two read {{data:analysis.ergopti.sfb.en_wikipedia_1m}} and
-{{data:analysis.ergopti_plus.sfb.en_wikipedia_1m}}. More detail is in
-[what Ergopti+ adds](post:what-ergopti-plus-adds).
+{{data:analysis.ergopti_plus.sfb.fr_wikipedia_1m}}. On English Wikipedia the two read
+{{data:analysis.ergopti.sfb.en_wikipedia_1m}} and
+{{data:analysis.ergopti_plus.sfb.en_wikipedia_1m}}. These figures read only where the
+keys are: the repeats of ★ and the rules of the comma are not counted in them, so they
+do not show all that Ergopti+ removes. More detail is in [what Ergopti+
+adds](post:what-ergopti-plus-adds).
 
 ## What these tricks cost
 

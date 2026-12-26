@@ -2,7 +2,7 @@
 type: post
 slug: generated-or-hand-made-layouts
 locale: fr
-translates: '2bf076248787'
+translates: '81492e8c000c'
 title: 'Calculées ou faites à la main ? Halmak, Graphite et Gallium'
 summary: Certaines dispositions sortent d’un calcul, d’autres sont faites à la main, et la plupart mêlent les deux. Halmak vient d’un algorithme génétique, Graphite d’un analyseur puis de mois de retouches, Gallium d’un travail sur les colonnes. Le calcul place bien les lettres, l’humain décide du reste.
 description: Quelle part de Halmak, de Graphite et de Gallium vient d’un optimiseur, où le travail à la main l’emporte, et ce que l’optimiseur d’Ergopti laisse choisir.
@@ -190,11 +190,11 @@ le même point de départ, les mêmes options, le même corpus, la même graine 
 même nombre d’itérations, une recherche donne partout le même résultat. On peut
 donc le vérifier.
 
-Ergopti elle-même n’a pas été générée. Sa page sur la genèse raconte une longue
-évolution à la main, partie d’Optimot et passée par de nombreuses versions
-numérotées. Le journal des versions cite même la 2.1, où `C` et `G` ont été
-échangés alors que les analyseurs notaient ce changement un peu moins bien. Son
-créateur le trouvait plus confortable à l’usage.
+Ergopti elle-même n’a pas été générée. Le billet sur [ses
+débuts](post:how-ergopti-began) raconte une longue évolution à la main, partie d’Optimot
+et passée par de nombreuses versions numérotées. Le journal des versions cite même la
+2.1, où `C` et `G` ont été échangés alors que les analyseurs notaient ce changement un
+peu moins bien. Son créateur le trouvait plus confortable à l’usage.
 
 ## Alors, calcul ou travail à la main ?
 

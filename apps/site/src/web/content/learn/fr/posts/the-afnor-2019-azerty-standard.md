@@ -2,7 +2,7 @@
 type: post
 slug: the-afnor-2019-azerty-standard
 locale: fr
-translates: '3135a8e48ced'
+translates: 'a5ecb3e0d735'
 title: 'La norme AFNOR de 2019 : comment la France a optimisé l’AZERTY'
 summary: En 2019, la France a publié sa première norme de clavier, la NF Z71-300. Elle définit un AZERTY amélioré, qui garde la place des lettres et des chiffres mais déplace les caractères spéciaux. Un optimiseur a choisi leur place à partir de milliards de caractères et de frappes chronométrées. Elle normalise aussi le bépo.
 description: Comment la norme française de clavier NF Z71-300 a été élaborée, pourquoi son AZERTY a gardé la place des lettres, et ce qui change pour la frappe.
@@ -30,8 +30,8 @@ certaines manquaient. Le ministère de la Culture écrivait qu’il était « pr
 impossible d’écrire en français correctement »{fr: almost impossible to write correct
 French} avec un clavier commercialisé en France ([Ministère de la
 Culture](https://www.culture.gouv.fr/Thematiques/Langue-francaise-et-langues-de-France/Nos-missions/Innover-dans-le-domaine-des-langues-et-du-numerique/Les-technologies-de-la-langue-et-la-normalisation/Vers-une-norme-francaise-pour-les-claviers-informatiques)).
-Son document « Vers une norme française pour les claviers informatiques » est paru le 14
-janvier 2016, et le ministère a demandé à l’AFNOR de lancer les travaux.
+Le ministère a sollicité l’AFNOR en 2015, et son document « Vers une norme française
+pour les claviers informatiques » est paru le 14 janvier 2016.
 
 Le dossier de presse de l’AFNOR énumère les manques. On y trouve les capitales
 accentuées comme É et Ç, les ligatures æ et œ, l’espace insécable avant ; : ! ? et les
@@ -153,12 +153,13 @@ Lab](page:lab-compare).
 ## Ce qu’en ont dit les critiques
 
 La norme est volontaire et n’a pas de certification, et le fabricant partenaire, Cherry,
-n’a montré qu’un prototype au lancement (Next). Sur LinuxFr, des commentaires demandent
-pourquoi elle change des caractères de place au lieu d’en ajouter seulement, comme le
-fait la variante Linux `fr-oss`. Casser la compatibilité, écrit l’un d’eux, doit en
-valoir la peine. D’autres trouvent que `$` et certains signes de programmation sont plus
-difficiles à atteindre, et signalent que l’accent grave simple a été remplacé par un
-accent grave combinant
+n’a montré qu’un prototype au lancement (Next). La disposition, elle, est maintenant
+fournie avec Linux et les versions récentes de Windows 11. Sur LinuxFr, des commentaires
+demandent pourquoi elle change des caractères de place au lieu d’en ajouter seulement,
+comme le fait la variante Linux `fr-oss`. Casser la compatibilité, écrit l’un d’eux,
+doit en valoir la peine. D’autres trouvent que `$` et certains signes de programmation
+sont plus difficiles à atteindre, et signalent que l’accent grave simple a été remplacé
+par un accent grave combinant
 ([LinuxFr](https://linuxfr.org/news/la-norme-francaise-de-dispositions-de-clavier-a-ete-publiee)).
 Ce sont des avis d’utilisateurs, mais ils montrent le prix de la familiarité : un petit
 changement bouscule tout de même des habitudes, et les lettres gardent leurs anciens

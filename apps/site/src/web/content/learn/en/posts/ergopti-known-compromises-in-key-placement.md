@@ -51,17 +51,17 @@ sources:
 last_reviewed: 2026-12-21
 ---
 
-The Ergopti site has a page its author titled "Autocritiques": self-criticism.
-It opens with a plain admission. You cannot maximize several measures at once.
-Ergopti beats most layouts on many points, but it is far from perfect.
-Designing a layout is a matter of compromise: choices had to be made to push
-each criterion up without hurting the others too much.
+The former Ergopti site had a page its author titled "Autocritiques": self-criticism. It
+opened with a plain admission. You cannot maximize several measures at once. Ergopti
+beats most layouts on many points, but it is far from perfect. Designing a layout is a
+matter of compromise: choices had to be made to push each criterion up without hurting
+the others too much.
 
-Sometimes every possible spot for a key is bad, and you have to pick the least
-bad one. So Ergopti has flaws, and the page lists the main ones. This post
-gathers those about **where keys sit** and the pairs one finger still types. The most visible one, E on the middle
-finger, has its own post:
-[Why Ergopti puts E on the middle finger](post:why-ergopti-puts-e-where-it-is).
+Sometimes every possible spot for a key is bad, and you have to pick the least bad one.
+So Ergopti has flaws, and the page listed the main ones. This post gathers those about
+**where keys sit** and the pairs one finger still types. The most visible one, E on the
+middle finger, has its own post: [Why Ergopti puts E on the middle
+finger](post:why-ergopti-puts-e-where-it-is).
 
 ## Distances that are not ideal
 

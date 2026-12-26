@@ -48,9 +48,9 @@ sources:
 last_reviewed: 2026-12-22
 ---
 
-A layout made for one set of needs fits others less well. The Ergopti author
-lists two kinds of limits on the site's self-criticism page: the keyboards it
-fits and the languages it serves.
+A layout made for one set of needs fits others less well. The Ergopti author listed two
+kinds of limits on the self-criticism page of the former site: the keyboards it fits and
+the languages it serves.
 
 ## Not made for very compact keyboards
 

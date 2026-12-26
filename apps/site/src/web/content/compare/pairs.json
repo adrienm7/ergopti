@@ -662,9 +662,7 @@
 				"printed": {
 					"ahead": "qwerty"
 				},
-				"standard": {
-					"ahead": "dvorak"
-				},
+				"standard": {},
 				"windows": {}
 			},
 			"files": {

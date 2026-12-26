@@ -115,11 +115,11 @@ The final order of these four letters was designed to get as many consonant
 pairs as possible as rolls, for a smooth way of typing. Only ST and TS (as in
 "STATS") miss out, because it was impossible to have everything at once.
 
-In short, Ergopti was **designed from the start to maximize rolls without
-giving up [hand alternation](term:alternation)**. It has the same hand
-alternation as BÉPO or Optimot, and much more frequent rolls for the letters
-that do not alternate. The method behind it is in
-[How the Ergopti layout was built](post:how-the-ergopti-layout-was-built).
+In short, Ergopti was **designed from the start to maximize rolls without giving up
+[hand alternation](term:alternation)**. It has about the same hand alternation as BÉPO
+or Optimot. What changes most is which letters roll, such as NT and NTR. The method
+behind it is in [How the Ergopti layout was
+built](post:how-the-ergopti-layout-was-built).
 
 ## What changed along the way, and what did not
 

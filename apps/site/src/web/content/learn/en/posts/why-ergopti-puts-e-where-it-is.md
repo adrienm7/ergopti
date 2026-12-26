@@ -115,9 +115,9 @@ The layout source in the repository gives the left home row, from pinky to
 index, as **A I E U**. O sits above E, on the top row. The right home row,
 from index to pinky, is **S N T R**.
 
-The project's own pages describe the split: all vowels are on the left hand,
-and the consonants are on the right, except W, B and K. That split matters for
-the rest of the story.
+The project's own pages describe the split: all vowels are on the left hand, and the
+consonants are on the right, except W, B, K and J. That split matters for the rest of
+the story.
 
 ::demo{name="finger-load-heatmap"}
 
@@ -143,13 +143,12 @@ first was the right hand: TSRN became SNTR in Optim7 v1.
 
 ## The reasons the author gives
 
-The fullest explanation is on the Ergopti site's "Autocritiques"
-(self-criticism) page. The author starts by admitting the choice looks odd:
-E shows up in almost every text (except in the novel _La Disparition_, which
-manages never to use it). E is so frequent that the site's letter-frequency
-keyboard had to use a logarithmic scale, or E would have drowned out every
-other key and no color scale could compare them. Then the page gives three
-reasons.
+The fullest explanation was on the "Autocritiques" (self-criticism) page of the former
+Ergopti site. The author starts by admitting the choice looks odd: E shows up in almost
+every text (except in the novel _La Disparition_, which manages never to use it). E is
+so frequent that the site's letter-frequency keyboard had to use a logarithmic scale, or
+E would have drowned out every other key and no color scale could compare them. Then the
+page gives three reasons.
 
 ### 1. Fewer same-finger bigrams
 

@@ -76,13 +76,13 @@ BÉPO for people ready to relearn. Here is how it was built.
 
 ## The problem it set out to fix
 
-France had no keyboard standard, unlike many of its neighbors. Keys moved
-between operating systems and brands, and some were missing. The Ministry of
-Culture wrote that it was "almost impossible to write correct French" with a
-keyboard sold in France
-([Ministère de la Culture](https://www.culture.gouv.fr/Thematiques/Langue-francaise-et-langues-de-France/Nos-missions/Innover-dans-le-domaine-des-langues-et-du-numerique/Les-technologies-de-la-langue-et-la-normalisation/Vers-une-norme-francaise-pour-les-claviers-informatiques)).
-Its paper "Vers une norme française pour les claviers informatiques" came out
-on 14 January 2016, and the ministry asked AFNOR to start the work.
+France had no keyboard standard, unlike many of its neighbors. Keys moved between
+operating systems and brands, and some were missing. The Ministry of Culture wrote that
+it was "almost impossible to write correct French" with a keyboard sold in France
+([Ministère de la
+Culture](https://www.culture.gouv.fr/Thematiques/Langue-francaise-et-langues-de-France/Nos-missions/Innover-dans-le-domaine-des-langues-et-du-numerique/Les-technologies-de-la-langue-et-la-normalisation/Vers-une-norme-francaise-pour-les-claviers-informatiques)).
+The ministry turned to AFNOR in 2015, and its paper "Vers une norme française pour les
+claviers informatiques" came out on 14 January 2016.
 
 AFNOR's press kit lists the gaps: accented capitals such as É and Ç, the
 ligatures æ and œ, French [guillemets](term:guillemets) « », the no-break
@@ -193,15 +193,16 @@ layouts in [Compare layouts in Ergopti Lab](page:lab-compare).
 
 ## What critics said
 
-The standard is voluntary, with no certification, and the manufacturer
-partner Cherry only showed a prototype at launch (Next). On LinuxFr,
-commenters asked why it changed characters instead of only adding new ones,
-as the Linux `fr-oss` variant does: breaking compatibility, one wrote, has to
-be worth it. Others said `$` and some programming signs are harder to reach,
-and that the plain backtick was replaced by a combining grave accent
+The standard is voluntary, with no certification, and the manufacturer partner Cherry
+only showed a prototype at launch (Next). The layout itself now comes with Linux and
+with recent versions of Windows 11. On LinuxFr, commenters asked why it changed
+characters instead of only adding new ones, as the Linux `fr-oss` variant does: breaking
+compatibility, one wrote, has to be worth it. Others said `$` and some programming signs
+are harder to reach, and that the plain backtick was replaced by a combining grave
+accent
 ([LinuxFr](https://linuxfr.org/news/la-norme-francaise-de-dispositions-de-clavier-a-ete-publiee)).
-These are users' opinions, but they show the price of familiarity: a small
-change still breaks some habits, and the letters keep their old costs.
+These are users' opinions, but they show the price of familiarity: a small change still
+breaks some habits, and the letters keep their old costs.
 
 ## What to keep in mind
 

@@ -14,10 +14,10 @@ keywords:
   - taper les chiffres sans maj
 ---
 
-Sur beaucoup de dispositions françaises, il faut monter à la rangée du haut et
-maintenir Maj pour taper un chiffre. Une parenthèse oblige à étendre les doigts
-plus loin encore. Ergopti s’y prend autrement. Ce billet explique ce choix, tel
-que le présente le site d’Ergopti.
+Sur beaucoup de dispositions françaises, il faut monter à la rangée du haut et maintenir
+Maj pour taper un chiffre. Un crochet oblige à étendre les doigts plus loin encore.
+Ergopti s’y prend autrement. Ce billet explique ce choix, tel que le présente le site
+d’Ergopti.
 
 ## Moins de caractères rares, plus de place pour les symboles
 

@@ -2,7 +2,7 @@
 type: layout
 slug: aptv3
 locale: fr
-translates: '3bb246f8f6f5'
+translates: '062ebe291a32'
 title: 'APTv3 : origine, idée, forces et faiblesses'
 layout: APTv3
 summary: APT est une disposition de clavier pour l’anglais publiée par Apsu en 2021. Sa troisième version, APTv3, garde les consonnes à gauche et les voyelles à droite, et favorise les roulements vers l’intérieur. Une variante l’adapte aux claviers ordinaires.
@@ -42,7 +42,8 @@ doigts les suivent.
   fréquents.
 - Dans la même mesure, les deux index se partagent le travail presque à
   égalité : 12,2 % et 12,3 %.
-- Avec l’Angle Mod, les lettres qui partagent un doigt restent les mêmes.
+- Avec l’Angle Mod, les lettres qui partagent un doigt restent les mêmes,
+  sauf le `X`, qui est rare.
 
 ## Ce qu’elle coûte
 

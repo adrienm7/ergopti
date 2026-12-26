@@ -2,7 +2,7 @@
 type: post
 slug: row-stagger-canary-apt-angle-mod
 locale: fr
-translates: '839348747dde'
+translates: 'c030c55738fe'
 title: Le décalage des rangées selon Canary, APT et l’Angle Mod
 summary: Les rangées de la plupart des claviers sont décalées. Certaines dispositions y voient un défaut à corriger avec l’Angle Mod ; Canary s’en sert aussi, en plaçant des lettres sur les touches que le décalage rapproche. Une disposition faite pour un clavier peut donc moins bien convenir à un autre.
 description: Comment Canary et APT tiennent compte des rangées décalées, ce que change l’Angle Mod, et pourquoi une disposition change de score avec le clavier.
@@ -108,14 +108,15 @@ x c m p v  z , . ' /       c m p v x z , . ' /
 ```
 
 Dans la seconde forme, `c` revient à l’annulaire, `m` au majeur, et `p`, `v` et `x` à
-l’index. Chaque lettre reste sur le doigt qui la tapait avant. La liste des lettres qui
-partagent un doigt ne change donc pas, et les [bigrammes de même
-doigt](term:same-finger-bigram) non plus. Ce qui change, c’est la distance que la main
-parcourt pour les atteindre, et la direction qu’elle prend.
+l’index. Chaque lettre reste sur le doigt qui la tapait avant, sauf le `x`, qui est
+rare. Les lettres qui partagent un doigt ne changent donc presque pas, et les [bigrammes
+de même doigt](term:same-finger-bigram) non plus. Ce qui change, c’est la distance que
+la main parcourt pour les atteindre, et la direction qu’elle prend.
 
-C’est toute l’élégance de l’Angle Mod : il soulage le poignet sans rien coûter dans les
-statistiques de même doigt. C’est aussi pour cela qu’un analyseur doit connaître le
-doigté. Lue avec l’ancien doigté, une disposition adaptée à l’Angle Mod paraît ratée.
+C’est toute l’élégance de l’Angle Mod : il soulage le poignet sans presque rien coûter
+dans les statistiques de même doigt. C’est aussi pour cela qu’un analyseur doit
+connaître le doigté. Lue avec l’ancien doigté, une disposition adaptée à l’Angle Mod
+paraît ratée.
 
 ## D’autres concepteurs publient une version par clavier
 

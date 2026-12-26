@@ -34,7 +34,7 @@
 		},
 		"standard": {
 			"dvorak": "ANSI, in {quoted.ansi}",
-			"qwerty": "In fact, not on paper"
+			"qwerty": "ANSI too, for the American version"
 		},
 		"printed": {
 			"dvorak": "Rarely",

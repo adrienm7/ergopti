@@ -161,12 +161,11 @@ one finger.
 and ç sits on AltGr + c, next to its base letter. Two dead keys, `^` and `¨`,
 sit in a seventh right column for the rarer accents.
 
-The cost is space. Ergopti's own self-criticism page says it plainly: the
-layout is not 1DFH. With the French accented letters in direct access, there
-are too many keys to place for the space available, so 1DFH is impossible.
-The page adds that Ergo-L is 1DFH "at the price of a dead key" for the
-accents, which means more presses for accented words. Ergopti is therefore
-not a good fit for very [compact keyboards](term:compact-keyboard).
+The cost is space. The author's own self-criticism says it plainly: the layout is not
+1DFH. With the French accented letters in direct access, there are too many keys to
+place for the space available, so 1DFH is impossible. It adds that Ergo-L is 1DFH "at
+the price of a dead key" for the accents, which means more presses for accented words.
+Ergopti is therefore not a good fit for very [compact keyboards](term:compact-keyboard).
 
 ## What each choice costs
 

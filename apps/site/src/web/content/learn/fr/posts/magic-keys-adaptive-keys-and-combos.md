@@ -2,7 +2,7 @@
 type: post
 slug: magic-keys-adaptive-keys-and-combos
 locale: fr
-translates: 'ea9b27848f63'
+translates: '129df3ab3d72'
 title: Touches magiques, adaptatives et combinaisons contre les SFB
 summary: Dans toute disposition, il reste quelques paires tapées d’un même doigt qu’aucun échange de lettres ne supprime. Certains concepteurs les corrigent par la logique du clavier, avec une touche qui change selon la lettre d’avant ou deux touches pressées ensemble. Hands Down, Focal et Ergopti+ comparées, coûts compris.
 description: Comment les touches adaptatives de Hands Down, la combinaison TH de Focal et la touche ★ d’Ergopti suppriment les derniers SFB, et à quel prix.
@@ -125,8 +125,10 @@ Sur notre [corpus](term:corpus) tiré de Wikipédia en français, nous mesurons
 {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} de SFB pour Ergopti seule et
 {{data:analysis.ergopti_plus.sfb.fr_wikipedia_1m}} pour Ergopti+. Sur Wikipédia en
 anglais, ce sont {{data:analysis.ergopti.sfb.en_wikipedia_1m}} et
-{{data:analysis.ergopti_plus.sfb.en_wikipedia_1m}}. Le billet
-[Ce qu’ajoute Ergopti+](post:what-ergopti-plus-adds) entre dans le détail.
+{{data:analysis.ergopti_plus.sfb.en_wikipedia_1m}}. Ces chiffres ne lisent que la place
+des touches. Ni les répétitions de ★ ni les règles de la virgule n’y sont comptées : ils
+ne montrent donc pas tout ce qu’Ergopti+ supprime. Le billet [Ce qu’ajoute
+Ergopti+](post:what-ergopti-plus-adds) entre dans le détail.
 
 ## Ce que coûtent ces astuces
 
