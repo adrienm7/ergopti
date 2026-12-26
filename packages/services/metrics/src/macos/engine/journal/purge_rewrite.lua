@@ -58,7 +58,10 @@ local function walk(pass, statement)
 	local comments, code = split(statement)
 	for line in comments:gmatch("[^\n]+") do
 		if line:find(BATCH_HEADER) then pass.header = line
-		elseif line:find(ROLLOVER_HEADER) then pass:rollover(line)
+		elseif line:find(ROLLOVER_HEADER) then
+			-- A batch never committed ends here: the day changed after it
+			pass:close()
+			pass:rollover(line)
 		elseif line:sub(1, 2) == "--" then pass:comment(line) end
 	end
 	if code:find("^PRAGMA%s") then

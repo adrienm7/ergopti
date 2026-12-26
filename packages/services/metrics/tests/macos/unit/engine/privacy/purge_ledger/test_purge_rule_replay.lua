@@ -131,6 +131,20 @@ helpers.describe("data.sql rewritten by the shared purge rule", function()
 		end
 	end)
 
+	helpers.it("keeps a batch never committed before the day rollover that follows it", function()
+		local later = "2026-12-26 12:00:00.000"
+		local ledger, marks = written({ items = {
+			{ batch = { from = 0, to = 4 }, entries = { { ts = "2026-12-26 08:00:00.000", utc_offset_min = 0 } } },
+			{ batch = { from = 4, to = 9 }, entries = { { ts = later, utc_offset_min = 0 } } },
+			{ rollover = true },
+			{ batch = { from = 0, to = 7 }, entries = { { ts = later, utc_offset_min = 0 } } },
+		}, stays = { { batch = false, entries = { false } }, { batch = true, entries = { true } }, true,
+			{ batch = true, entries = { true } } } })
+		local torn, cut = ledger:gsub("COMMIT;\n(\n%-%- === day rollover)", "%1")
+		helpers.assert_eq(cut, 1, "one batch lost its end")
+		assert_stays(rewritten(torn, { { ts = "2026-12-26 11:00:00.000", utc = "2026-12-26 10:00:00.000" } }), marks)
+	end)
+
 	helpers.it("leaves the newest consumed position readable when offsets restarted with the day", function()
 		local ledger = written({ items = {
 			{ batch = { from = 0, to = 900 }, entries = { { ts = "2026-12-26 08:00:00.000", utc_offset_min = 0 } } },
