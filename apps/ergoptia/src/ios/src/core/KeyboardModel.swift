@@ -4,7 +4,7 @@
 public enum LayerState: Sendable {
 	case off, once, locked
 
-	var isOn: Bool { self != .off }
+	public var isOn: Bool { self != .off }
 }
 
 /// What the screen shows.

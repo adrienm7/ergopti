@@ -233,8 +233,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		case .hide: dismissKeyboard()
 		// Apple forbids a keyboard to open an app other than the system settings.
 		case .settings, .layouts: bar.say("Les réglages sont dans l’application du clavier")
-		case .copy: copy()
-		case .cut: if copy() { proxy.deleteBackward() }
+		case .copy: copySelection()
+		case .cut: if copySelection() { proxy.deleteBackward() }
 		case .paste: if hasFullAccess, let text = UIPasteboard.general.string { model.write(text) }
 		case .move(let by): move(by)
 		case .moveLine(let by): move(lineLength(by))
@@ -270,7 +270,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	}
 
 	@discardableResult
-	private func copy() -> Bool {
+	private func copySelection() -> Bool {
 		guard hasFullAccess, let text = textDocumentProxy.selectedText, !text.isEmpty else { return false }
 		UIPasteboard.general.string = text
 		keepClip()
