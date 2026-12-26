@@ -22,7 +22,7 @@ local function ports(change)
 	local made = {
 		info = function(text) seen.info[#seen.info + 1] = text end,
 		show_error = function(text) seen.errors[#seen.errors + 1] = text end,
-		select = function(callback) callback("/tmp/drawn.png") end,
+		select = function(callback) callback("/shots/drawn.png") end,
 		window = function() return 42 end,
 		frame = function() return FRAME end,
 		locate = function() return INSIDE end,
@@ -46,8 +46,8 @@ helpers.describe("drawing a game's chat box (linux-chat-capture)", function()
 		helpers.assert_true(result == true)
 		helpers.assert_eq(#seen.info, 1, "the user is told what to draw")
 		helpers.assert_eq(seen.info[1], require("core.i18n.engine.i18n").get("menu.layout.game_chat_vision_hint"))
-		helpers.assert_eq(seen.stored, { "/tmp/drawn.png>game.exe.png" })
-		helpers.assert_eq(seen.removed, { "/tmp/drawn.png" })
+		helpers.assert_eq(seen.stored, { "/shots/drawn.png>game.exe.png" })
+		helpers.assert_eq(seen.removed, { "/shots/drawn.png" })
 		helpers.assert_eq(seen.written[1][1], "Game.exe")
 		helpers.assert_eq(seen.written[1][2].x, 0.125, "fractions of the window")
 		helpers.assert_eq(seen.changed, { true })
@@ -78,7 +78,7 @@ helpers.describe("drawing a game's chat box (linux-chat-capture)", function()
 			helpers.assert_true(result == false, why)
 			helpers.assert_eq(seen.errors,
 				{ require("core.i18n.engine.i18n").get("menu.layout.game_chat_vision_outside") }, why)
-			helpers.assert_eq(seen.removed, { "/tmp/drawn.png" }, why)
+			helpers.assert_eq(seen.removed, { "/shots/drawn.png" }, why)
 			helpers.assert_eq(#seen.stored + #seen.written + #seen.changed, 0, why)
 		end
 	end)
@@ -87,7 +87,7 @@ helpers.describe("drawing a game's chat box (linux-chat-capture)", function()
 		local result, seen = run({ store = function() return false end })
 		helpers.assert_true(result == false)
 		helpers.assert_eq(#seen.written, 0, "nothing names an image that is not there")
-		helpers.assert_eq(seen.removed, { "/tmp/drawn.png" })
+		helpers.assert_eq(seen.removed, { "/shots/drawn.png" })
 		helpers.assert_eq(seen.changed, { false })
 		result, seen = run({ write = function() return "done" end })
 		helpers.assert_true(result == false)
