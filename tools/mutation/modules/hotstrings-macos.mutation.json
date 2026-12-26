@@ -1218,6 +1218,20 @@
 			"reason": "Stopped with each tap refusing: the live tap already fails the stop whatever the pump flag says."
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if M.is_mask_reason(reason) then return false, reason end",
+			"original": "M.is_mask_reason(reason)",
+			"replacement": "true",
+			"reason": "Tried with expired and nil reasons: both answer as the closing return does."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "if type(change) ~= \"table\" or type(change.name) ~= \"string\" or change.name == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Tried an empty name: no group is empty, so the known-group test refuses it too."
+		},
+		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "type(s) ~= \"string\" or s == \"\"",
