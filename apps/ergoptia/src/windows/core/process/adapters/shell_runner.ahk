@@ -1691,6 +1691,8 @@ _SR_TreeHandleStart(State, CreateSuspendedFn := _SR_TreeCreateSuspendedForState)
 		_SR_TreeQuiesceNative(failed_claim, true)
 		if State["TerminalClaim"] == failed_claim {
 			_SR_TreeRecordQuiesced(State, failed_claim)
+			; Its child never ran: there is no output to read, nor to miss.
+			failed_claim["NeverRan"] := true
 			_SR_TreeFinishClaim(failed_claim)
 		}
 		_SR_TreeLogError(State, "tree-owned spawn.start() failed for '{1}': {2}",
@@ -2568,7 +2570,7 @@ _SR_TreeFinishClaim(Claim, ReadFn := 0, DeleteFn := 0) {
 		local stdout := "", stderr := ""
 		local tmp_file := Claim["TmpFile"]
 		try {
-			if tmp_file != "" {
+			if tmp_file != "" && !Claim.Has("NeverRan") {
 				local max_output_bytes := Claim.Get("MaxOutputBytes", 0)
 				local output_bytes := FileGetSize(tmp_file)
 				if max_output_bytes > 0 && output_bytes > max_output_bytes {

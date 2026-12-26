@@ -98,6 +98,24 @@ _SRTL_HandleList(World) {
 }
 _SRTL_Test("a list of handles is asked for exactly", _SRTL_HandleList)
 
+; The child never wrote its file: saying that it cannot be read hides the reason.
+_SRTL_OneReason(World) {
+	Start() {
+		Results := []
+		Handle := ShellRunner_SpawnTreeOwned("no_such_program_of_these_tests.exe", ["x"], (*) => Results.Push(1))
+		AssertEqual(false, Handle.start())
+		AssertEqual(0, Results.Length)
+	}
+	AssertEqual("[ERROR] tree-owned spawn.start() failed for 'no_such_program_of_these_tests.exe': SearchPathW could not resolve executable "
+		. "'no_such_program_of_these_tests.exe'.`n", _SRN_Log(Start))
+	AssertEqual(0, World.Held())
+	World.Refuse("give process to job")
+	World.ObeysEnd := false, World.Exited := true
+	Log := _SRN_Log(() => ShellRunner_SpawnTreeOwned(A_ComSpec, ["x"]).start())
+	AssertEqual("[ERROR] tree-owned spawn.start() failed for '" . A_ComSpec . "': AssignProcessToJobObject failed (Win32 5).`n", Log)
+}
+_SRTL_Test("a launch that fails says its one reason (shell-launch-one-reason)", _SRTL_OneReason)
+
 _SRTL_Observed(World) {
 	Seen := (Fn) => NativeRecord_Of(Map("Kernel32\WaitForSingleObject", 258), Fn)
 	Text := "former", Code := 9
