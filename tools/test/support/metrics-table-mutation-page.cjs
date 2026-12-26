@@ -1,5 +1,6 @@
+// tools/test/support/metrics-table-mutation-page.cjs
+
 /**
- * tools/test/support/metrics-table-mutation-page.cjs
  * ==============================================================================
  * MODULE: Typing Metrics Table Fixture
  * DESCRIPTION:
@@ -102,12 +103,8 @@ function parseRows(html) {
 	});
 }
 
-/**
- * Loads the typing page with its table ports.
- * @param {string} [os] The recording OS the data comes from: mac, win or linux.
- */
-function loadTablePage(os = 'mac') {
-	const page = loadMetricsTypingPage();
+/** Gives the page the browser ports the table and the heatmaps need. */
+function addPorts(page, os) {
 	const { context, elements } = page;
 	const frames = new Map();
 	let frame = 0;
@@ -134,6 +131,17 @@ function loadTablePage(os = 'mac') {
 		selector === '.tabs .tab-btn' ? tabs : queryAll.call(context.document, selector);
 	context.document.querySelector = (selector) =>
 		selector === '.tabs-group[role="tablist"]' ? tablist : null;
+	return { frames, tabs, tablist };
+}
+
+/**
+ * Loads the typing page with its table ports.
+ * @param {string} [os] The recording OS the data comes from: mac, win or linux.
+ */
+function loadTablePage(os = 'mac') {
+	const page = loadMetricsTypingPage();
+	const { context, elements } = page;
+	const { frames, tabs, tablist } = addPorts(page, os);
 
 	const node = (id) => {
 		if (!elements.has(id)) elements.set(id, context.document.createElement('div'));
@@ -213,4 +221,4 @@ function entry(count, more = {}) {
 	};
 }
 
-module.exports = { loadTablePage, listeningNode, textOf, parseRows, entry };
+module.exports = { loadTablePage, entry };
