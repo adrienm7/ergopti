@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.hotstrings.ui.test_delimiter_consume_rollback",
 	"tests.unit.hotstrings.engine.injector.test_injector_a_admission",
 	"tests.unit.hotstrings.engine.injector.test_injector_a_channel",
 	"tests.unit.hotstrings.engine.injector.test_injector_a_clipboard",

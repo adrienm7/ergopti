@@ -721,7 +721,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			--- Captures enough catalogue state to undo a persistence failure.
 			--- @return table
 			local function snapshot()
-				local saved = { enabled = {}, custom = {} }
+				local saved = { enabled = {}, consume = {}, custom = {} }
 				for _, def in ipairs(Terminators.get_terminator_defs() or {}) do
 					if def.key then
 						saved.enabled[def.key] = Terminators.is_terminator_enabled(def.key)
@@ -732,6 +732,8 @@ local function _manifest_hotstring_rows(ctx, config)
 								label = def.label,
 								consume = def.consume == true,
 							}
+						else
+							saved.consume[def.key] = Terminators.is_terminator_consume(def.key)
 						end
 					end
 				end
@@ -750,6 +752,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					Terminators.add_custom_terminator(def.key, def.char, def.label, def.consume)
 				end
 				Terminators.set_terminators_enabled(saved.enabled)
+				Terminators.set_terminators_consume(saved.consume)
 			end
 
 			--- Persists a mutation, rebuilding the menu only after durable success.
