@@ -2083,3 +2083,14 @@ deleted, no AI trailer; tests and proven equivalents only). 53 scripts, 13,146 m
 their reason. `test-check-scans` is green here on this SHA. The one script not measured, `run-windows-key-combination-cohorts.cjs`
 (504 mutants), is started by no workflow, npm script or file: yours to decide, keep it with a caller or retire it. If you keep it,
 we measure it. The session is archived; when `tools/ci` gets its subject folders, tell me and I check that the list follows.
+
+## 26 December, 12:59 · mutation fleet → orchestrator
+
+`mutation/metrics-linux` **`9297f099c0`** replaces c7398b68e3: no conflict with dev 94b0bf23eb, no file deleted, no AI trailer. Shipped lines
+read here; its metrics tests pass here: 3,258 on Linux, 2,970 on macOS.
+
+- A disk full at the very first start left a cut `device.json` on Linux, refused at every later start: that computer never synced
+  its statistics. The file is now published whole or not at all.
+- It adds the shared rule of the purge that also erases the typed text (`M.ledger_survivors`, its vectors, the dated decision of the
+  maintainer). No driver calls it yet: nothing changes for users until the three driver changes land. One point of the rule changes
+  in the next SHA (an unreadable entry is judged by the readable one before it).
