@@ -145,20 +145,23 @@ helpers.describe("a kept regeneration that can no longer run", function()
 	end)
 
 	helpers.it("is answered when the switch went off meanwhile, and the event still runs", function()
-		with_remap(nil, function(remap, calls, ports)
-			local state = nil
-			local build = ports.generator.build_karabiner_json
-			ports.generator.build_karabiner_json = function(live, ...) state = live; return build(live, ...) end
-			activate(remap, calls)
-			calls.change_layout("layout-b")
-			local on_done, answers = recorder()
-			remap.regenerate(on_done)
-			state.enabled = false
-			layout_timers(calls)[1]:fire()
-			assert_answered(answers, false, "layout-regeneration-intent-cancelled")
-			helpers.assert_eq(#calls.builds, 1)
-			helpers.assert_eq(calls.log_count("info", "bridge disabled, no redeploy"), 1)
-		end)
+		for _, kind in ipairs({ "regenerate", "resume" }) do
+			with_remap(nil, function(remap, calls, ports)
+				local state = nil
+				local build = ports.generator.build_karabiner_json
+				ports.generator.build_karabiner_json = function(live, ...) state = live; return build(live, ...) end
+				activate(remap, calls)
+				calls.change_layout("layout-b")
+				local on_done, answers = recorder()
+				remap[kind](on_done)
+				state.enabled = false
+				layout_timers(calls)[1]:fire()
+				assert_answered(answers, false, "layout-regeneration-intent-cancelled")
+				helpers.assert_eq(#calls.builds, 1)
+				for _, timer in ipairs(layout_timers(calls)) do timer:fire() end
+				helpers.assert_eq(calls.log_count("info", "bridge disabled, no redeploy"), 1)
+			end)
+		end
 	end)
 
 	helpers.it("is answered when its own request raises or is refused, and the event still runs", function()
@@ -203,6 +206,20 @@ helpers.describe("what a kept regeneration leaves behind", function()
 			acknowledge(calls)
 			assert_answered(next_answers, true, "resumed")
 			helpers.assert_eq(calls.builds[2].layout, "layout-b")
+		end)
+	end)
+
+	helpers.it("is answered when the bridge left before its attempt ended", function()
+		with_remap(nil, function(remap, calls, ports)
+			local on_ready = nil
+			ports.lease.start_paused = function(callback) on_ready = callback; return true end
+			ports.lease.stop = function() return true end
+			local on_done, answers = recorder()
+			remap.regenerate(on_done)
+			remap.revoke("reload")
+			calls.change_layout("layout-b")
+			on_ready(false, "worker-lost")
+			assert_answered(answers, false, "worker-lost")
 		end)
 	end)
 

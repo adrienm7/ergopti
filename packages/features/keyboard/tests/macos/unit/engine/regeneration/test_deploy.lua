@@ -283,3 +283,40 @@ helpers.describe("a deploy that succeeded", function()
 		end
 	end)
 end)
+
+helpers.describe("a settings edit refused before any deploy", function()
+	--- Refuses one edit whose previous settings cannot be written back yet.
+	--- @param remap table Real remap coordinator.
+	--- @param calls table Observations of the scenario.
+	--- @param ports table Doubles of the scenario.
+	local function leave_edit_unrestored(remap, calls, ports)
+		activate(remap, calls)
+		local edited = remap.snapshot_settings()
+		edited.sticky_timeout_ms = 2000
+		local status, writes = ports.lease.status, 0
+		ports.config.save_user_config = function()
+			writes = writes + 1
+			return writes ~= 2
+		end
+		ports.lease.status = function()
+			return "active", { token = calls.status_token, activation_blocked = true }
+		end
+		local on_done, answers = recorder()
+		remap.restore_settings(edited, on_done)
+		assert_answered(answers, false, "pause-intent-pending")
+		helpers.assert_eq(writes, 2, "the previous settings could not be written back")
+		ports.lease.status = status
+	end
+
+	helpers.it("deploys the previous settings again only if the edit was deployed meanwhile", function()
+		for label, deployed in pairs({ ["untouched"] = false, ["deployed"] = true }) do
+			with_remap(nil, function(remap, calls, ports)
+				leave_edit_unrestored(remap, calls, ports)
+				if deployed then helpers.assert_true(remap.regenerate()) end
+				local deploys = #calls.deploy_tokens
+				remap.revoke("reload")
+				helpers.assert_eq(#calls.deploy_tokens - deploys, deployed and 1 or 0, label)
+			end)
+		end
+	end)
+end)

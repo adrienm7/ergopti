@@ -249,6 +249,48 @@ helpers.describe("the owners every regeneration asks again", function()
 	end)
 end)
 
+helpers.describe("the user's virtual keyboard choice", function()
+	helpers.it("has one registered owner, which must be a function", function()
+		with_remap(nil, function(remap, calls)
+			local ok, err = pcall(function() remap.set_virtual_keyboard_source("iso") end)
+			helpers.assert_eq(ok, false)
+			helpers.assert_contains(err, "source must be a function")
+			helpers.assert_contains(err, "test_build_inputs.lua", "the error points at the caller")
+			helpers.assert_eq(remap.set_virtual_keyboard_source(function() return "iso" end), true)
+			helpers.assert_eq(calls.log_count("debug", "Virtual keyboard choice's source registered"), 1)
+			helpers.assert_eq(remap.set_virtual_keyboard_source(function() return "ansi" end), false)
+			helpers.assert_eq(calls.log_count("error", "keeping the first one"), 1)
+		end)
+	end)
+end)
+
+helpers.describe("the layer keys other features read back", function()
+	helpers.it("are withheld from the moment a new regeneration is asked for", function()
+		with_remap(nil, function(_, calls, ports)
+			local settings = {
+				runtime = "shared", enabled = true, tap_hold_config = {}, mod_combos_config = {},
+				tap_hold_timeout_ms = 200, sticky_timeout_ms = 1000, simultaneous_threshold_ms = 50,
+				combo_symmetric = false,
+			}
+			ports.config.load_user_config = function(_, _, path)
+				return settings, "absent", { path = path, status = "absent" }
+			end
+			package.loaded["keyboard.engine"] = nil
+			local remap = require("keyboard.engine")
+			helpers.assert_true(remap.init({ expand_path = function(path) return path end, read = function() end }))
+			helpers.assert_true(remap.regenerate())
+			Fixture.acknowledge(calls)
+			local inventory = remap.capture_configured_navigation_inventory()
+			helpers.assert_type(inventory, "table")
+			helpers.assert_eq(inventory.current(), true)
+			calls.script_paused = true
+			helpers.assert_eq(remap.regenerate(), false)
+			helpers.assert_eq(inventory.current(), false)
+			helpers.assert_nil(remap.capture_configured_navigation_inventory())
+		end)
+	end)
+end)
+
 
 
 
