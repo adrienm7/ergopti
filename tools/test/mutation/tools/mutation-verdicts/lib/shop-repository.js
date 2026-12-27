@@ -21,6 +21,8 @@ import repoPaths from '../../../../../lib/repo-paths.cjs';
 const { expand, REPO_ROOT } = repoPaths;
 
 export const CONFIG = 'shop.mutation.json';
+// Far above what a run takes on a loaded host.
+const RUN_LIMIT_MS = 60000;
 /** Two mutants: the comparison and the number. */
 export const LUA = 'return a == 1\n';
 const COPIED = [
@@ -125,10 +127,17 @@ export function openShop() {
 			})
 		);
 	list();
-	/** Runs the command and returns its exit code and all it said. */
+	let hung = false;
+	/**
+	 * Runs the command and returns its exit code and all it said. A command that
+	 * never ends is stopped, and fails every later run at once.
+	 */
 	const run = (...args) => {
 		const command = [expand('{tools}/mutation/run.cjs'), ...args];
-		const done = spawnSync(process.execPath, command, { cwd: root, env, encoding: 'utf8' });
+		if (hung) return { status: null, said: 'an earlier run never ended' };
+		const options = { cwd: root, env, encoding: 'utf8', timeout: RUN_LIMIT_MS };
+		const done = spawnSync(process.execPath, command, { ...options, killSignal: 'SIGKILL' });
+		hung = done.error?.code === 'ETIMEDOUT';
 		return { status: done.status, said: `${done.stdout}${done.stderr}` };
 	};
 	return {
