@@ -506,17 +506,13 @@ function render_current_tab() {
 			// char_accum bucket, preventing duplicate rows for BackSpace and similar keys.
 			if (/^\[[^\]]+\]$/i.test(token)) token = token.toUpperCase();
 
-			// Bracket markers ([BS], [TAB], [ESC]…) are valid single-token representations;
-			// their ASCII bracket chars must not trigger the control-character filter
-			const is_bracket_marker = /^\[[^\]]+\]$/i.test(token);
-			if (!is_bracket_marker) {
-				// Control chars in plain text tokens are never meaningful character entries
-				const has_ctrl = Array.from(token).some((ch) => {
-					const cp = ch.codePointAt(0);
-					return cp < 32 || cp === 127 || cp === 0xfeff;
-				});
-				if (has_ctrl) return;
-			}
+			// Control chars are never character entries, in brackets or not: the
+			// markers ([BS], [TAB]…) are spelled in printable characters.
+			const has_ctrl = Array.from(token).some((ch) => {
+				const cp = ch.codePointAt(0);
+				return cp < 32 || cp === 127 || cp === 0xfeff;
+			});
+			if (has_ctrl) return;
 			if (!char_accum[token]) {
 				char_accum[token] = {
 					count: 0,

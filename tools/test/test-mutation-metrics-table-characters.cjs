@@ -276,4 +276,8 @@ assert.deepEqual([item('cmd').synth_hs, item('cmd').manual_count], [0, 11]);
 draw('sc_bg', { sc_bg: { 'a→b': entry(3) } });
 assert.equal(item('a→b').km, 0);
 
+// A control character in brackets is no character: only a marker's name is.
+draw('c', { c: {}, sc: { '[\u0001]': entry(2), '[BS]': entry(3) } });
+assert.deepEqual(counts(), { '[BS]': 3 });
+
 console.log('test-mutation-metrics-table-characters: PASS');
