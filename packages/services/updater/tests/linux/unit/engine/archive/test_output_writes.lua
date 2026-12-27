@@ -80,6 +80,9 @@ helpers.describe("Archive output chunk admission", function()
 		helpers.assert_eq(#world.writes, 0)
 	end)
 
+end)
+
+helpers.describe("Archive output chunk sizes and reentrancy", function()
 	helpers.it("accepts one byte and exactly the chunk limit", function()
 		for _, size in ipairs({ 1, 65536 }) do
 			local world = bound()
@@ -160,6 +163,9 @@ helpers.describe("Archive output write answers", function()
 		helpers.assert_eq(#world.results, 1)
 	end)
 
+end)
+
+helpers.describe("Archive output abandoned writes", function()
 	helpers.it("trusts an answer delivered during submission over a nil request", function()
 		local world = bound()
 		world.submit = function(_, callback) callback(nil, 3); return nil end

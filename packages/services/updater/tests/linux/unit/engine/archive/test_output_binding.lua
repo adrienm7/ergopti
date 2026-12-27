@@ -94,6 +94,9 @@ helpers.describe("Archive output producer binding", function()
 		end
 	end)
 
+end)
+
+helpers.describe("Archive output reader latching", function()
 	helpers.it("latches a reader close it was told about, and only a real one", function()
 		local world = World.new()
 		local input = World.input()
@@ -192,6 +195,9 @@ helpers.describe("Archive output physical closure", function()
 		helpers.assert_eq(world.closes, 1)
 	end)
 
+end)
+
+helpers.describe("Archive output abort signals", function()
 	helpers.it("signals abort, timer and close once through reentrant cancellations", function()
 		local world = World.new()
 		local input = World.input()

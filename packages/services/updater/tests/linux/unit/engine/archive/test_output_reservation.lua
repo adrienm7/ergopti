@@ -23,7 +23,7 @@ helpers.describe("Archive output reservation arguments", function()
 		ok, err = pcall(Output.new, { retain_owner = true })
 		helpers.assert_true(not ok
 			and tostring(err):find("archive owner observer must be a function", 1, true) ~= nil)
-		helpers.assert_true(pcall(Output.new, {}))
+		helpers.assert_type(Output.new({}).reserve, "function")
 	end)
 
 	helpers.it("refuses each invalid argument before asking any port anything", function()

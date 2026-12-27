@@ -100,6 +100,9 @@ helpers.describe("Native archive output ports", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Native archive output closure and ownership", function()
 	helpers.it("treats only a zero close as closed", function()
 		for status, settled in pairs({ [0] = true, [-1] = false }) do
 			World.run(function(w) w.on.close = function() return status end end, function(world)
@@ -141,21 +144,21 @@ helpers.describe("Native archive output ports", function()
 	end)
 end)
 
-helpers.describe("Native artifact capability", function()
-	local function refused(configure, reason)
-		World.run(configure, function(world)
-			local factory, refusal = world.Output.native_artifact(World.BASENAME)
-			helpers.assert_nil(factory)
-			helpers.assert_eq(refusal, { cause = "unknown", message_key = "network.failure.unknown",
-				capability_reason = reason or "native_archive_component_unavailable" })
-		end)
-	end
-	local function available(configure)
-		World.run(configure, function(world)
-			helpers.assert_not_nil((world.Output.native_artifact(World.BASENAME)))
-		end)
-	end
+local function refused(configure, reason)
+	World.run(configure, function(world)
+		local factory, refusal = world.Output.native_artifact(World.BASENAME)
+		helpers.assert_nil(factory)
+		helpers.assert_eq(refusal, { cause = "unknown", message_key = "network.failure.unknown",
+			capability_reason = reason or "native_archive_component_unavailable" })
+	end)
+end
+local function available(configure)
+	World.run(configure, function(world)
+		helpers.assert_not_nil((world.Output.native_artifact(World.BASENAME)))
+	end)
+end
 
+helpers.describe("Native artifact capability", function()
 	helpers.it("loads only the installed library of this driver", function()
 		World.run(nil, function(world)
 			assert(world.Output.native_artifact(World.BASENAME))
@@ -217,6 +220,9 @@ helpers.describe("Native artifact capability", function()
 		refused(clock(5, { -math.huge, 6 }))
 	end)
 
+end)
+
+helpers.describe("Native artifact allocation parent and name", function()
 	helpers.it("allocates under TMPDIR, /tmp by default, and only an absolute path", function()
 		local Steps = require("tests.unit.updater.engine.archive.artifact_steps")
 		for _, case in ipairs({ { nil, "/tmp" }, { "/var/private", "/var/private" } }) do

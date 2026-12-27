@@ -87,6 +87,9 @@ helpers.describe("Native artifact disposal", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Native artifact refused disposal", function()
 	helpers.it("keeps the transaction when the library cannot prove it released", function()
 		local answers = {
 			{ "cleanup_with_disposition", function() return -1 end },

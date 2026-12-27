@@ -32,7 +32,10 @@ end
 function M.master(world)
 	local master = { alive = true, limit = World.DEADLINE }
 	master.current = function() return master.alive end
-	master.deadline_ms = function() return master.limit end
+	master.deadline_ms = function()
+		assert(not master.broken, "the master budget is gone")
+		return master.limit
+	end
 	master.on_cancel = function(listener) master.listener = listener; return true end
 	world.master = master
 	return master

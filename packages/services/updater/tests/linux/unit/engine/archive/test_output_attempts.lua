@@ -87,6 +87,9 @@ helpers.describe("Archive output successor attempts", function()
 		end
 	end)
 
+end)
+
+helpers.describe("Archive output continuation bases", function()
 	helpers.it("rewinds a failed transition to the base its attempt started from", function()
 		for disposition, expected in pairs({ redirect = 3, rewind = 3, restart = 0 }) do
 			local world = ended("abc")

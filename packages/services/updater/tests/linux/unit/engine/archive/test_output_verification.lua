@@ -88,6 +88,9 @@ helpers.describe("Archive output seal preconditions", function()
 		helpers.assert_eq(#world.hashes, 0)
 	end)
 
+end)
+
+helpers.describe("Archive output seal admission", function()
 	helpers.it("needs a hash port", function()
 		local world = World.new()
 		world:fill("abc")
@@ -193,6 +196,9 @@ helpers.describe("Archive output hash ownership", function()
 		helpers.assert_true(world.timer_cancels > 0)
 	end)
 
+end)
+
+helpers.describe("Archive output hash cancellation", function()
 	helpers.it("signals the hash owner once through reentrant cancellations", function()
 		local world = sealed()
 		local nested = 0
@@ -279,6 +285,9 @@ helpers.describe("Archive output digest delivery", function()
 		helpers.assert_eq(#world.delivered, 1)
 	end)
 
+end)
+
+helpers.describe("Archive output digest answers", function()
 	helpers.it("closes a canceled lease when the settled hash finally answers", function()
 		local world = sealed()
 		world.lease:cancel()
