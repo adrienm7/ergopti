@@ -114,7 +114,8 @@ local function result_cases()
 						Reader.open_source = open
 						helpers.assert_eq({ ok, reloaded }, { true, false }, name)
 					end)
-					helpers.assert_true(last(said):find("results are unreadable: /table.json.", 1, true) ~= nil, name .. ": " .. last(said))
+					helpers.assert_eq(last(said), "error Tap-hold reload failed, the previous configuration stays: "
+						.. "the one-shot Shift results are unreadable: /table.json.", name)
 				end)
 			end
 		end)

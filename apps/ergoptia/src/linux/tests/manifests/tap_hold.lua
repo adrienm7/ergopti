@@ -64,4 +64,5 @@ return {
 	"tests.unit.keyboard.tap_hold.engine.test_engine_joined_holds",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_before_the_roll",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_clicked_rolls",
+	"tests.unit.keyboard.tap_hold.manager.test_manager_pair_options",
 }
