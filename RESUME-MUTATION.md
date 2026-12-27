@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:53 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:59 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -33,7 +33,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
 - `hotstrings-windows-end` on GitHub (`6b81b38f3e`, merged with `ff096b65e4`, hook passed). It changes the expectations of three TOML tests of dev: read that at integration. Tests of the 390 survivors follow, then the measure; 131 proposed equivalents to read closely.
 - At 02:05, new work still only in the containers: `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
-- `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
 - dev is `0e16aa8071` since 02:52 (Windows pause fixed). Next push: `ci-green-3` of the orchestrator, then my first batch.
 - **`tools-build-python-b`: finished, read and accepted for dev, `ba55f27837`** (99.99 %, one mutant pins the hash of an upstream file). At integration: ordinal of `ai-and-network/suite.json`, one `package.json` alias, dev's side of `check-scans.json` then record again. Its container takes `tools-diagnostics-rest`.
 - **Question for the maintainer:** `packages/analysis/corpus/src/common/conversion_corpus.py`, offered by the site, maps many sequences to old layout shortcuts (« j’étais » → « gx★ », « âne » → « éêne »): which table is intended?
@@ -88,7 +87,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `updater-lua`: Flatpak restart fix `953d73acbe` + `fdcf6567a5`, then the fragile test of `test_release_installer.lua` `05df650cbd` (it refuses other pushes on a busy machine), all being pushed; AppImage bug found (a cancel deletes the file of an accepted installation), being corrected. Slice 1 of `init.lua` starts after the push.
 - `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 - `test_ollama_managed_origin.ahk` is unstable under load (two cases red in the whole suite, green alone).
-- **First batch pushing to dev since 05:52** (`97bbb845ee`). Second batch committed locally in `wt2`: `ba55a8ba43`.
 - **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). Shipped code read and accepted; third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
 - `web-packages`: `1005a38a64` pushed (~97 %, Android tools 99.09 %); its reasons to confirm. Same container: `web-hotstring-editor` `2e7244f2ff` (a typing bug fixed) being pushed, then `settings`.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, six bugs, 217 equivalents kept; final measure of 11,207 mutants running. Default taken, for Adrien to confirm: a general delay of 0.3005 s is rounded on macOS as on Linux and Windows.
@@ -96,6 +94,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `core-windows-b`: `47146ce614` on GitHub; two faults of `logger.ahk` fixed (a rollback could empty the log of the day). The terminal output consumers are built by nothing: for Adrien.
 - `tools-diagnostics-rest`: Node files 100 % (5,225 mutants), pushed `9b31f1b787`; two Lua files left.
 - Suspicions given out: Windows key pairs (`combinations.ahk:1768`, `:1494`), Windows workflow editor binding, macOS AI pairs with the AI off, `owner.lua` nested start.
+- **First batch pushing to dev since 05:52** (`97bbb845ee`). Second batch in `wt2` holds seven lots: gestures-macos, tools-build-node, keyboard-macos-adapters, hotstrings-windows, web-dialogs, actions-macos-engine (`2c44f0b5cc`), keyboard-linux (`bb17e8f60e`); its record to finish (`js-0171 corpus-replayed`), then verify from the main clone. `actions-workflows-lua` comes after and adapts to `keyboard-linux`.
+- **`tools-diagnostics-python`: `48ee5bf46f`, 99.98 % of 35,181 mutants**, four bugs; merging dev and removing its page, final SHA to come; then `diagnostics-windows`.
+- `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). Still to come: `?instance=`, rest of `included()`, Lua order, AHK continuation sections.
+- `web-layout-editor`: `01acee5e6d`, ten of eleven files done, `editor_page.js` about 1,500 of 5,638 (about 7 hours).
+- AI switch and macOS key pairs: `keyboard-macos-runtime` writes the rule, `keyboard-macos-engine` puts the subscription in its single last change of `init.lua`.
 
 ## Branches
 
@@ -108,7 +111,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/core-windows-b-end` | 27/12 04:48 | 18 | `47146ce614` | test(windows): keep the folder of the window tests within its bound |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
-| `mutation/gestures-linux-tests` | 27/12 05:19 | 57 | `9e59704b62` | test(gestures): record the size of the linux test suite |
+| `mutation/gestures-linux-tests` | 27/12 05:40 | 59 | `5200f6e3a0` | chore(tools): lower the dead export count of pointer_warp |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
 | `mutation/gestures-windows-tests` | 27/12 05:14 | 63 | `ee49db05ba` | test(gestures): cover screenshot waiting times and unsaved selections |
 | `mutation/gestures-windows-wip` | 27/12 05:14 | 63 | `ee49db05ba` | test(gestures): cover screenshot waiting times and unsaved selections |
