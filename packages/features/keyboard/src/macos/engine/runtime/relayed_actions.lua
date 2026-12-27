@@ -30,9 +30,6 @@ local Logger = require("core.logger.engine.logger")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "karabiner.relayed_actions"
--- The name the AI switch knows this layer by.
-local AI_LAYER = "karabiner_rules"
-local NO_ACTION = "none"
 local SIGNAL_KEY = Keycodes.to_name(Keycodes.F17_CYCLE_WINDOWS)
 -- The digits of one number: 11 ^ 3 of them outnumber the catalogue four times.
 local DIGITS = 3
@@ -183,7 +180,7 @@ function M.armed(keyboards)
 		local keys, chords = {}, {}
 		for key_id, binding in pairs(keyboard.keys) do
 			keys[key_id] = {}
-			for field, value in pairs(binding) do keys[key_id][field] = gate.is_ai_action(value) and NO_ACTION or value end
+			for field, value in pairs(binding) do keys[key_id][field] = gate.is_ai_action(value) and "none" or value end
 		end
 		for _, chord in ipairs(keyboard.chords) do
 			if not gate.is_ai_action(chord.tap) then chords[#chords + 1] = chord end
@@ -211,7 +208,7 @@ end
 
 --- Stops following the AI switch.
 local function unfollow()
-	if _followed then _followed.gate.unsubscribe(AI_LAYER) end
+	if _followed then _followed.gate.unsubscribe(LOG) end
 	_followed = nil
 end
 
@@ -240,7 +237,7 @@ function M.follow_ai_switch(keyboards, redeploy)
 		local gate, built_off = read_switch()
 		if gate ~= nil and names_ai_action(gate, keyboards) then
 			_followed = { gate = gate, built_off = built_off, redeploy = redeploy }
-			gate.subscribe(AI_LAYER, catch_up)
+			gate.subscribe(LOG, catch_up)
 		end
 	end
 	local followed = _followed
