@@ -47,6 +47,7 @@ t.check('an invalid model is refused before any byte', () => {
 
 t.check('a name the installer would refuse is refused with its field', () => {
 	const longest = 'n'.repeat(64);
+	assert.doesNotThrow(() => ini({ layout_text: 'n', company: 'c' }));
 	assert.doesNotThrow(() => ini({ layout_text: longest, company: longest }));
 	const bad = [`${longest}n`, 'a=b', 'a[b', 'a]b', ' lead', 'trail '];
 	for (const layout_text of bad)

@@ -78,7 +78,8 @@ t.check('every column becomes a layer named after its modifiers', () => {
 		ALTGR,
 		ALTGR | C.MOD_BITS.shift,
 		C.MOD_BITS.kana,
-		C.MOD_BITS.kana | C.MOD_BITS.shift
+		C.MOD_BITS.kana | C.MOD_BITS.shift,
+		C.MOD_BITS.ctrl | C.MOD_BITS.kana
 	];
 	const built = model({ flags: ['altgr'], columns });
 	assert.deepEqual(
@@ -91,7 +92,8 @@ t.check('every column becomes a layer named after its modifiers', () => {
 			['altgr', ['alt_right'], []],
 			['shift_altgr', ['alt_right', 'shift'], []],
 			['kana', ['kana'], []],
-			['shift_kana', ['shift', 'kana'], []]
+			['shift_kana', ['shift', 'kana'], []],
+			['control_kana', ['control', 'kana'], []]
 		]
 	);
 });

@@ -118,6 +118,15 @@ t.check('a Caps Lock layer of a column that does not exist is compared with noth
 	assert.deepEqual(key.caps_cells, [char('a')]);
 });
 
+t.check('a column that does not exist types nothing, as a disabled key does', () => {
+	const layers = [
+		layer('base', [], q('a')),
+		caps('c0', [], { KeyQ: { disabled: true } }),
+		caps('c1', ['shift'], q('a'))
+	];
+	assert.equal(keyQ(layers).attributes, caplok);
+});
+
 t.check('Caps Lock over a selector Windows has not is an unknown column', () => {
 	const { omitted } = fromSource(doc([...pair(q('a')), caps('odd', ['meta'], q('A'))]));
 	assert.deepEqual(omitted, [{ path: 'layers.odd', reason: 'no_windows_column' }]);

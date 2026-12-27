@@ -100,6 +100,13 @@ t.check('either Alt alone sets the AltGr flag', () => {
 	}
 });
 
+t.check('with AltGr, a modifier Windows has not is still no column', () => {
+	const layers = [...pair(), layer('altgr', ['alt_right']), layer('command', ['meta'])];
+	const { model, omitted } = fromSource(doc(layers));
+	assert.deepEqual(model.columns, [0, 1, ALTGR]);
+	assert.deepEqual(omitted, [{ path: 'layers.command', reason: 'no_windows_column' }]);
+});
+
 t.check('layers Windows has no column for are listed, their alternatives only if it has', () => {
 	const layers = [
 		...pair(),
@@ -283,6 +290,17 @@ t.check('two plain keys of one virtual key share one row and one claim', () => {
 	assert.deepEqual(vksOf(model), [C.VK.Q]);
 	assert.deepEqual(model.scancodes, [{ sc: 0x11, vk: C.VK.Q }]);
 	assert.deepEqual(omitted, []);
+});
+
+t.check('the first key of a shared virtual key is the one that claims', () => {
+	const source = doc(pair({ KeyQ: 'q', KeyW: 'q', KeyA: 'q' }), {
+		keys: { KeyQ: { shortcut_key: 'KeyA' }, KeyW: { virtual_key: C.VK.Q } }
+	});
+	const { model, omitted } = fromSource(source);
+	assert.equal(model.keys[0].vk, C.VK.A);
+	assert.deepEqual(omitted, [
+		{ path: 'keys.KeyQ.shortcut_key', reason: 'shortcut_key_displaces_virtual_key' }
+	]);
 });
 
 t.done();
