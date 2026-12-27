@@ -401,7 +401,7 @@ function learn(vocabulary, { ids, weights }, classOf, rules) {
 			owns: Int32Array.from(all, (place) => classOf[place + FIRST_CLASS])
 		};
 	});
-	const share = new Float64Array(Math.max(...others.map((places) => places.length)) + 1);
+	const share = new Float64Array(Math.max(0, ...others.map((places) => places.length)) + 1);
 	for (let pass = 0; pass < rules.passes; pass++) {
 		for (let i = 1; i < ids.length; i++) {
 			const right = ids[i] - FIRST_CLASS;

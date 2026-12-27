@@ -82,7 +82,25 @@ const DEFAULTS = {
 	chatty: { max_words: 6, weight: 3 },
 	pairs: { max_words: 40, min_context: 1, min_count: 1, min_gain: 0, discount: 0.5, doubt: 0 },
 	triples: { max_words: 6, min_context: 1, min_count: 1, min_gain: 0, discount: 0.5, doubt: 0 },
-	held_out: { one_in: 1e9, sentences: 100, key_word_min_length: 4 }
+	held_out: { one_in: 1e9, sentences: 100, key_word_min_length: 4 },
+	// The kinds of words have tests of their own (word-grammar.cjs): the four marks and one kind here.
+	grammar: {
+		classes: 5,
+		alone: 0,
+		landmarks: 1,
+		dimensions: 1,
+		ending_weight: 0.5,
+		rare: 1,
+		rounds: 1,
+		rivals: 1,
+		ending_letters: 1,
+		longest: 1,
+		passes: 1,
+		rate: 0.1,
+		alone_share: 0.5,
+		reading: 1,
+		least: 1
+	}
 };
 
 const LANGUAGE = { elisions: ['l', 'qu'], ligature: false, stock_names: [], chatty: [] };

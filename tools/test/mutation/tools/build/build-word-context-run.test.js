@@ -32,7 +32,9 @@ const PINNED = [
 	'# @words: score:words, best first; a word is named below by its place, in base 36.',
 	'# @pairs and @triples: one or two words, TAB, score:words that follow.',
 	'# ^ is the start of a sentence, # a number or a quote.',
-	'@format 1',
+	'# @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.',
+	'# @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.',
+	'@format 2',
 	'@language xx',
 	'@count 3',
 	'@words',
@@ -43,6 +45,11 @@ const PINNED = [
 	'aa\t84:1 2',
 	'@triples',
 	'^ aa\t84:1 2',
+	'@classes',
+	'040404',
+	'@grammar',
+	// Nothing to tell apart: five kinds, at each of the four places around.
+	...Array(20).fill('0000000000'),
 	'@end',
 	''
 ].join('\n');
