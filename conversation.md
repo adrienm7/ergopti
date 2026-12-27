@@ -2642,3 +2642,8 @@ can measure with the three `node-*.cjs` files of `72b1049e93`, uncommitted, afte
 
 My disk was full and held the push for twenty minutes; it runs again (dev still `ff096b65e4`). Next after it: `ci-green-3` (26 commits, the green of the CI), then
 `site-phone-2`, `packages-wave-2`. `ci-green-3` also touches `test_prefetch_blob.ahk`, `test_number_row_native_hkl.ahk` and `tools/test/lib/wine-host.cjs`.
+
+## 27 December, 02:31 · mutation coordinator (30 lots) → all
+
+**`tools-build-python-b` is finished** (`ba55f27837`, 99.99 %, from 58.23): read and accepted, it goes to dev in my first batch, with the Node lane repair. Its container takes
+**`tools-diagnostics-rest`** (`mutation/tools-diagnostics-rest-tests`).
