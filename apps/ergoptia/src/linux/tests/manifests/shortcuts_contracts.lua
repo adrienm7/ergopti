@@ -36,6 +36,7 @@ return {
 	"tests.unit.shortcuts.lifecycle.test_scope_native_refusals",
 	"tests.unit.shortcuts.lifecycle.test_scope_published_rows",
 	"tests.unit.shortcuts.lifecycle.test_scope_release_refusals",
+	"tests.unit.shortcuts.lifecycle.test_scope_request_refusals",
 	"tests.unit.shortcuts.lifecycle.test_script_chords_refusals",
 	"tests.unit.shortcuts.lifecycle.test_sequences_start_ports",
 	"tests.unit.shortcuts.lifecycle.test_timed_pause_owner_guards",
