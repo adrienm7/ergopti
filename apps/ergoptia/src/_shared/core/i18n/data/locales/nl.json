@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Uitbreider verwijderen",
 	"dialog.hotstrings.invalid_body": "Voer precies één teken in.",
 	"dialog.hotstrings.invalid_title": "Ongeldige invoer",
+	"dialog.hotstrings.lines_left_out": "{1}: regel(s) {2} kunnen niet worden gelezen en zijn overgeslagen. De andere hotstrings werken. Herstel die regels in het bestand.",
 	"dialog.hotstrings.new_delimiter_prompt": "Scheidingsteken",
 	"dialog.hotstrings.new_delimiter_title": "Nieuw woordscheidingsteken",
 	"dialog.hotstrings.new_prompt": "Voer het activeringsteken in (precies één teken):",

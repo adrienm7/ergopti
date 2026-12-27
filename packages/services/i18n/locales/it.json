@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Elimina espansore",
 	"dialog.hotstrings.invalid_body": "Inserisci esattamente un carattere.",
 	"dialog.hotstrings.invalid_title": "Input non valido",
+	"dialog.hotstrings.lines_left_out": "{1}: la/le riga/righe {2} non sono leggibili e sono state saltate. Gli altri hotstring funzionano. Correggi quelle righe nel file.",
 	"dialog.hotstrings.new_delimiter_prompt": "Carattere delimitatore",
 	"dialog.hotstrings.new_delimiter_title": "Nuovo delimitatore di parole",
 	"dialog.hotstrings.new_prompt": "Inserisci il carattere trigger (esattamente un carattere):",

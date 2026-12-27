@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Ta bort expanderare",
 	"dialog.hotstrings.invalid_body": "Ange exakt ett tecken.",
 	"dialog.hotstrings.invalid_title": "Ogiltiga inmatningar",
+	"dialog.hotstrings.lines_left_out": "{1}: rad(er) {2} kan inte läsas och hoppades över. Övriga hotstrings fungerar. Rätta de raderna i filen.",
 	"dialog.hotstrings.new_delimiter_prompt": "Avgränsningstecken",
 	"dialog.hotstrings.new_delimiter_title": "Ny ordavgränsare",
 	"dialog.hotstrings.new_prompt": "Ange utlösartecknet (exakt ett tecken):",

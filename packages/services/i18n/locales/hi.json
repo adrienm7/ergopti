@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "एक्सपेंडर हटाएँ",
 	"dialog.hotstrings.invalid_body": "कृपया बिल्कुल एक वर्ण दर्ज करें।",
 	"dialog.hotstrings.invalid_title": "अमान्य इनपुट",
+	"dialog.hotstrings.lines_left_out": "{1}: पंक्ति(याँ) {2} पढ़ी नहीं जा सकीं और छोड़ दी गईं। बाकी hotstrings काम करते हैं। फ़ाइल में ये पंक्तियाँ ठीक करें।",
 	"dialog.hotstrings.new_delimiter_prompt": "सीमांकक वर्ण",
 	"dialog.hotstrings.new_delimiter_title": "नया शब्द विभाजक",
 	"dialog.hotstrings.new_prompt": "ट्रिगर वर्ण दर्ज करें (बिल्कुल एक वर्ण):",

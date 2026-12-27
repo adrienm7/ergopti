@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Excluir expansor",
 	"dialog.hotstrings.invalid_body": "Por favor, insira exatamente um caractere.",
 	"dialog.hotstrings.invalid_title": "Entrada inválida",
+	"dialog.hotstrings.lines_left_out": "{1}: não é possível ler a(s) linha(s) {2}, que foram ignoradas. Os outros hotstrings funcionam. Corrija essas linhas no arquivo.",
 	"dialog.hotstrings.new_delimiter_prompt": "Caractere delimitador",
 	"dialog.hotstrings.new_delimiter_title": "Novo delimitador de palavras",
 	"dialog.hotstrings.new_prompt": "Insira o caractere de acionamento (exatamente um caractere):",

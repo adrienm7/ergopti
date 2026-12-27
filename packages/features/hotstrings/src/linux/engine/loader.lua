@@ -275,7 +275,9 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		-- A damaged line of a personal file costs only itself. Prepared bytes are
 		-- ours and about to be published: they stay refused as a whole.
 		if prepared == nil and (personal_source ~= nil or path:match("/personal_hotstrings%.toml$")) then
-			ok, data, committed = ReadableSource.registered(path, ok and committed == true and data or nil)
+			ok, data, committed = ReadableSource.registered(path, ok and committed == true and data or nil, function(text)
+				return require("platform.focus.application_notifier").send(text, { level = "warning" })
+			end)
 		end
 		if not ok or committed ~= true or type(data) ~= "table" then
 			errors = errors + 1

@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "删除扩展",
 	"dialog.hotstrings.invalid_body": "请输入恰好一个字符。",
 	"dialog.hotstrings.invalid_title": "输入无效",
+	"dialog.hotstrings.lines_left_out": "{1}：第 {2} 行无法读取，已忽略。其他热字串照常工作。请在文件中修正这些行。",
 	"dialog.hotstrings.new_delimiter_prompt": "分隔符",
 	"dialog.hotstrings.new_delimiter_title": "新建单词分隔符",
 	"dialog.hotstrings.new_prompt": "输入触发字符（仅一个字符）：",

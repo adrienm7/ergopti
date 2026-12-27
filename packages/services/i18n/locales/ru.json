@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Удалить расширитель",
 	"dialog.hotstrings.invalid_body": "Введите ровно один символ.",
 	"dialog.hotstrings.invalid_title": "Недопустимый ввод",
+	"dialog.hotstrings.lines_left_out": "{1}: строки {2} не читаются и пропущены. Остальные горячие строки работают. Исправьте эти строки в файле.",
 	"dialog.hotstrings.new_delimiter_prompt": "Символ разделителя",
 	"dialog.hotstrings.new_delimiter_title": "Новый разделитель слов",
 	"dialog.hotstrings.new_prompt": "Введите символ-триггер (ровно один символ):",

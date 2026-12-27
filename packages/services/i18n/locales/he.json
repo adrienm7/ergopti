@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "מחק מרחיב",
 	"dialog.hotstrings.invalid_body": "אנא הזן תו אחד בדיוק.",
 	"dialog.hotstrings.invalid_title": "קלט לא חוקי",
+	"dialog.hotstrings.lines_left_out": "{1}: לא ניתן לקרוא את שורה(ות) {2} ולכן דולגו. שאר קיצורי הטקסט פועלים. תקנו את השורות האלה בקובץ.",
 	"dialog.hotstrings.new_delimiter_prompt": "תו מפריד",
 	"dialog.hotstrings.new_delimiter_title": "מפריד מילים חדש",
 	"dialog.hotstrings.new_prompt": "הזן את תו ההפעלה (תו אחד בדיוק):",

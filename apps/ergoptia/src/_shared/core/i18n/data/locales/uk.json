@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Видалити розширювач",
 	"dialog.hotstrings.invalid_body": "Введіть рівно один символ.",
 	"dialog.hotstrings.invalid_title": "Недопустиме введення",
+	"dialog.hotstrings.lines_left_out": "{1}: рядки {2} не читаються та пропущені. Інші гарячі рядки працюють. Виправте ці рядки у файлі.",
 	"dialog.hotstrings.new_delimiter_prompt": "Символ роздільника",
 	"dialog.hotstrings.new_delimiter_title": "Новий роздільник слів",
 	"dialog.hotstrings.new_prompt": "Введіть символ-тригер (рівно один символ):",

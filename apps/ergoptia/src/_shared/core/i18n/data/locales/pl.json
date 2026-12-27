@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Usuń rozszerzacz",
 	"dialog.hotstrings.invalid_body": "Wprowadź dokładnie jeden znak.",
 	"dialog.hotstrings.invalid_title": "Nieprawidłowe dane wejściowe",
+	"dialog.hotstrings.lines_left_out": "{1}: nie można odczytać wierszy {2}, więc zostały pominięte. Pozostałe hotstringi działają. Popraw te wiersze w pliku.",
 	"dialog.hotstrings.new_delimiter_prompt": "Znak separatora",
 	"dialog.hotstrings.new_delimiter_title": "Nowy separator wyrazów",
 	"dialog.hotstrings.new_prompt": "Wprowadź znak wyzwalający (dokładnie jeden znak):",

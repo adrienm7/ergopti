@@ -33,6 +33,8 @@ local NEXT_SECTION = "ergopti_next_section"
 local AFTER = '\n"ergopti_next_entry" = { output = "x" }\n[[' .. NEXT_SECTION .. "]]"
 -- A file damaged throughout is told by its first line numbers only.
 local MAX_TOLD_LINES = 20
+-- The lines already told to the user, by file.
+local announced = {}
 
 --- Whether some lines read after their context. The reader is stricter inside a
 --- section the metadata lists, so a line is never tried alone.
@@ -144,14 +146,35 @@ local function told(numbers)
 	return text
 end
 
+--- Tells the user once which lines of a file are left out, never their text. The
+--- same lines are not told again at each reload; a repaired file forgets them.
+--- @param path string
+--- @param numbers table|nil
+--- @param send function The driver's notice.
+local function announce(path, numbers, send)
+	local list = numbers and #numbers > 0 and told(numbers) or nil
+	if list == nil or list == announced[path] then
+		announced[path] = list
+		return
+	end
+	local values = { ["1"] = path:match("[^/]*$"), ["2"] = list }
+	local ok, sent = pcall(function()
+		return send((require("core.i18n.engine.i18n").get("dialog.hotstrings.lines_left_out"):gsub("{(%d)}", values)))
+	end)
+	if ok and sent == true then announced[path] = list
+	else Logger.error(LOG, "The notice about the lines left out could not be shown.") end
+end
+
 --- What a personal file gives those who only read it: every line but the damaged ones,
 --- each told by its number, never by its text. Nothing is written.
 --- @param path string The user's file.
 --- @param projection table|nil The reader's document, when it accepted the file.
+--- @param send function|nil function(text) -> boolean, the driver's notice; nil for a
+---   reader that shows the damaged lines itself.
 --- @return boolean ok Always true: this call replaces the reader's.
 --- @return table|nil document nil when nothing of the file can be read.
 --- @return boolean committed Whether there is a document.
-function M.registered(path, projection)
+function M.registered(path, projection, send)
 	local document, numbers = projection, projection and projection.refused_lines
 	if not projection then
 		local content, status = require("core.text.engine.toml_codec.writer").read_classified(path)
@@ -162,6 +185,7 @@ function M.registered(path, projection)
 		Logger.error(LOG, "Personal hotstrings: line(s) %s cannot be read and are left out; the others load.",
 			told(numbers))
 	end
+	if document and send then announce(path, numbers, send) end
 	return true, document, document ~= nil
 end
 

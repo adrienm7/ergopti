@@ -1898,6 +1898,7 @@
 	"dialog.hotstrings.delete_title": "Slett ekspander",
 	"dialog.hotstrings.invalid_body": "Vennligst skriv inn nøyaktig ett tegn.",
 	"dialog.hotstrings.invalid_title": "Ugyldig input",
+	"dialog.hotstrings.lines_left_out": "{1}: linje(r) {2} kan ikke leses og ble utelatt. De andre hotstringene virker. Rett disse linjene i filen.",
 	"dialog.hotstrings.new_delimiter_prompt": "Skilletegn",
 	"dialog.hotstrings.new_delimiter_title": "Nytt ordskilletegn",
 	"dialog.hotstrings.new_prompt": "Skriv inn utløsertegnet (nøyaktig ett tegn):",
