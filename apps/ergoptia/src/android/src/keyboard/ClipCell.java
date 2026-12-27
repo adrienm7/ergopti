@@ -87,6 +87,7 @@ final class ClipCell extends LinearLayout {
 	private Clips.Clip clip;
 	/** Whether the links are shown, and given, without their trackers. */
 	private final boolean clean;
+	private final android.content.SharedPreferences prefs;
 	private float downX, downY;
 	private boolean swiping;
 
@@ -101,7 +102,8 @@ final class ClipCell extends LinearLayout {
 		dp = getResources().getDisplayMetrics().density;
 		soft = Palette.readable(colors.dim, colors.key, Palette.TEXT);
 		round = Page.round(c);
-		clean = Store.prefs(c).getBoolean(ClipLinks.ON, false);
+		prefs = Store.prefs(c);
+		clean = prefs.getBoolean(ClipLinks.ON, false);
 		this.gap = gap;
 		setBackground(colors.edged(colors.key, round, dp));
 		setMinimumHeight(high());
@@ -191,7 +193,7 @@ final class ClipCell extends LinearLayout {
 		setTranslationX(0);
 		setAlpha(1);
 		ClipKind of = k.kind();
-		kind.show(of.icon, of == ClipKind.COLOR ? ClipKind.color(k.text) : 0);
+		kind.show(k.sensitive ? Icons.LOCK : of.icon, !k.sensitive && of == ClipKind.COLOR ? ClipKind.color(k.text) : 0);
 		pin.show(k.pinned ? Icons.PIN : null, 0);
 		boolean seen = !k.picture.isEmpty();
 		picture.setVisibility(seen ? VISIBLE : GONE);
@@ -202,6 +204,8 @@ final class ClipCell extends LinearLayout {
 			: k.text.length() > LONG
 				? Clips.brief(k.text)
 				: (clean ? ClipLinks.clean(k.text) : k.text).trim();
+		boolean masked = Clips.masked(prefs, k);
+		if (masked) s = Clips.seen(prefs, k);
 		if (s.length() > PREVIEW) s = s.substring(0, PREVIEW);
 		if (style == LINES) s = s.replaceAll("\\s+", " ");
 		text.setText(k.name.isEmpty() ? s : named(k.name, s));
@@ -213,8 +217,8 @@ final class ClipCell extends LinearLayout {
 		about.setCompoundDrawablesRelative(icon, null, null, null);
 		setContentDescription(
 			(k.name.isEmpty() ? "" : k.name + " : ") +
-				(of == ClipKind.TEXT || seen ? "" : of.title + " : ") +
-				s +
+				(k.sensitive ? "Copie sensible : " : of == ClipKind.TEXT || seen ? "" : of.title + " : ") +
+				(masked ? "masquée" : s) +
 				", " +
 				when +
 				(k.label.isEmpty() ? "" : ", " + k.label) +

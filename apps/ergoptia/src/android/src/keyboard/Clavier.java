@@ -73,6 +73,7 @@ public class Clavier
 	private long lastAt;
 	private Captures captures;
 	private Clips clips;
+	private Typed typed;
 	private volatile Future<Learned> learnedWords;
 	private Dictee dictee;
 	private Lecture lecture;
@@ -94,6 +95,7 @@ public class Clavier
 		captures = new Captures(this, this);
 		readEmojis();
 		clips = Clips.starting(this, this);
+		typed = new Typed(this);
 		clips.then = new Runnable() {
 			public void run() {
 				captured();
@@ -130,6 +132,7 @@ public class Clavier
 		hand.removeCallbacks(unseen);
 		captures.close();
 		clips.stop();
+		typed.stop();
 		dictee.stop();
 		lecture.stop();
 		Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this);
@@ -150,7 +153,8 @@ public class Clavier
 			if (key == null || key.startsWith("words")) reread();
 			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
 			if (Drawn.ON.equals(key) && view != null) drawable();
-			if (key == null || key.equals("clipDays")) clips.save();
+			if (key == null || key.startsWith("clip")) clips.save();
+			if (key == null || key.equals(ClipLimits.TYPED)) typed.tidy();
 			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) {
 				named.refresh(true);
 				drawing.disown();
@@ -667,6 +671,7 @@ public class Clavier
 					v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
 			(c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 		secret = locked || password;
+		typed.enter(app, password && !locked && learns);
 		if (view != null) view.dead = null;
 		hearing = false;
 		if (!restarting || secret) history.clear();
@@ -767,6 +772,7 @@ public class Clavier
 		super.onUpdateSelection(os, oe, s, e, cs, ce);
 		chosen = s != e;
 		read = null;
+		if (typed.listens()) heard();
 		if (spaced != null && !spaced()) spaced = null;
 		if (view == null || !isInputViewShown()) return;
 		// What the keys wrote comes back here: the bar already answers this very text.
@@ -774,6 +780,14 @@ public class Clavier
 		auto();
 		tips();
 		view.invalidate();
+	}
+
+	/** Tells what a password field holds, only while the user wants passwords kept. */
+	private void heard() {
+		InputConnection c = connection();
+		CharSequence a = c == null ? null : c.getTextBeforeCursor(BEFORE, 0),
+			b = c == null ? null : c.getTextAfterCursor(BEFORE, 0);
+		if (a != null && b != null) typed.saw(a.toString() + b);
 	}
 
 	// ----- Text -----
@@ -1668,6 +1682,14 @@ public class Clavier
 		}
 		view.likely.clear();
 		if (!secret && typing == null) sum(l);
+		if (password && !locked && typing == null) ClipTips.secrets(
+			l,
+			Store.prefs(this),
+			clips,
+			typed.of(app),
+			numbers,
+			this
+		);
 		if (numbers && typing == null) {
 			numbers(l);
 			return;
@@ -1869,7 +1891,14 @@ public class Clavier
 				}
 			}
 		);
-		if (!locked) ClipTips.digits(l, clips, secret, Pad.of(getCurrentInputEditorInfo().inputType), this);
+		if (!locked) ClipTips.digits(
+			l,
+			Store.prefs(this),
+			clips,
+			secret,
+			Pad.of(getCurrentInputEditorInfo().inputType),
+			this
+		);
 	}
 
 	/** The cursor put back inside a word, or on one that Space corrected: offers what the word could be instead. */
@@ -2493,21 +2522,32 @@ public class Clavier
 	}
 
 	@Override
+	public boolean password() {
+		return password;
+	}
+
+	@Override
+	public boolean locked() {
+		return locked;
+	}
+
+	@Override
 	public void onFinishInput() {
 		super.onFinishInput();
 		// With a physical keyboard alone, the view that saves them never opens.
 		if (learnedWords.isDone()) learned().save();
 		// What is copied from now on comes from no field.
 		app = "";
+		typed.enter("", false);
 		visit++;
-		secret = false;
+		secret = password = false;
 		learns = true;
 	}
 
 	@Override
 	public void clips() {
 		if (locked) {
-			said("Déverrouille le téléphone pour voir les textes copiés");
+			said("Les textes copiés se voient une fois le téléphone déverrouillé");
 			return;
 		}
 		view.stop();

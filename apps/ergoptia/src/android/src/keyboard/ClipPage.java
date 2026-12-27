@@ -390,6 +390,20 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	/** What the copy holds, and its other form when it has trackers: each line shows what it pastes. */
 	private void parts(ClipMenu m, final Clips.Clip k, final View near) {
 		if (!k.picture.isEmpty()) return;
+		if (Clips.masked(Store.prefs(getContext()), k)) {
+			m.add(
+				Icons.SEARCH,
+				"Afficher",
+				false,
+				new Runnable() {
+					public void run() {
+						k.shown = true;
+						fill();
+					}
+				}
+			);
+			return;
+		}
 		String clean = ClipLinks.clean(k.text);
 		boolean cleans = !given(k).equals(k.text);
 		if (!clean.equals(k.text)) m.line(
@@ -483,7 +497,15 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			false,
 			new Runnable() {
 				public void run() {
-					name(k);
+					sure(
+						Collections.singletonList(k),
+						near,
+						new Runnable() {
+							public void run() {
+								name(k);
+							}
+						}
+					);
 				}
 			}
 		);
@@ -493,15 +515,61 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			false,
 			new Runnable() {
 				public void run() {
-					group(new ArrayList<Clips.Clip>(Collections.singletonList(k)), near);
+					final List<Clips.Clip> one = new ArrayList<Clips.Clip>(Collections.singletonList(k));
+					sure(
+						one,
+						near,
+						new Runnable() {
+							public void run() {
+								group(one, near);
+							}
+						}
+					);
 				}
 			}
 		);
 		m.over(this, body);
 	}
 
+	/** Keeping a sensitive copy without a limit of time is asked, whatever leads there: a pin, a name or a group. */
+	private void sure(List<Clips.Clip> l, View near, final Runnable then) {
+		boolean asks = false;
+		for (Clips.Clip k : l) asks |= k.sensitive && !k.pinned;
+		if (!asks) {
+			then.run();
+			return;
+		}
+		new ClipMenu(getContext(), colors, near)
+			.title("Garder cette copie sensible sans limite de temps ?")
+			.said("Elle reste chiffrée sur ce téléphone.")
+			.add(Icons.PIN, "La garder", false, then)
+			.add(
+				Icons.CROSS,
+				"Non",
+				false,
+				new Runnable() {
+					public void run() {
+						fill();
+					}
+				}
+			)
+			.over(this, body);
+	}
+
 	@Override
 	public void pin(final Clips.Clip k) {
+		sure(
+			Collections.singletonList(k),
+			menu,
+			new Runnable() {
+				public void run() {
+					pinned(k);
+				}
+			}
+		);
+	}
+
+	private void pinned(final Clips.Clip k) {
 		k.pinned = !k.pinned;
 		clips.save();
 		fill();
@@ -614,7 +682,15 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			false,
 			new Runnable() {
 				public void run() {
-					group(l, choice);
+					sure(
+						l,
+						choice,
+						new Runnable() {
+							public void run() {
+								group(l, choice);
+							}
+						}
+					);
 				}
 			}
 		);

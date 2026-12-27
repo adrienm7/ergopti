@@ -33,6 +33,8 @@
       <intent-filter><action android:name="android.service.textservice.SpellCheckerService"/></intent-filter>
       <meta-data android:name="android.view.textservice.scs" android:resource="@xml/speller"/>
     </service>
+    <!-- Android calls it when a sensitive copy has had its time. -->
+    <receiver android:name="keyboard.Forget" android:exported="false"/>
     <provider android:name="keyboard.Partage" android:authorities="{application_id}.partage" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>

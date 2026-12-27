@@ -23,7 +23,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** The texts and the screenshots copied, kept in the app's private folder for as long as the user chose. Android marks passwords; those are skipped. */
+/**
+ * The texts and the pictures copied, kept in the app's private folder for as long as the user chose. Those Android marks as
+ * sensitive, and those made in a password field, have a time of their own and are only written encrypted (Vault).
+ */
 final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, ClipPictures.Done {
 
 	static final class Clip {
@@ -41,6 +44,8 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 			group = "";
 		/** Its place among the pinned ones once the user has ordered them, from 1; a new one is 0 and comes before. */
 		int rank;
+		/** Whether it is a password or the like; and whether the user asked to see it while such copies are masked. */
+		boolean sensitive, shown;
 		/** Another thread may find them first (prepare). */
 		private volatile String words;
 		private volatile ClipKind kind;
@@ -60,12 +65,13 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 			String known = words;
 			if (known == null) {
 				StringBuilder b = new StringBuilder(" ");
-				String of = text,
+				// A sensitive one is found by where it comes from: a search must not tell what a mask hides.
+				String of = sensitive ? "sensible" : text,
 					all = name + " " + group + " " + of + " " + kind().title + " " + label + " " + ClipTimes.letters(at);
 				for (String w : Emoji.split(all)) b.append(w).append(' ');
 				known = b.toString();
 				// Changed meanwhile, on the other thread: those are the words of before.
-				if (of == text) words = known;
+				if (sensitive || of == text) words = known;
 			}
 			return known;
 		}
@@ -83,6 +89,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 			k.name = name;
 			k.group = group;
 			k.rank = rank;
+			k.sensitive = sensitive;
 			return k;
 		}
 
@@ -107,16 +114,42 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		String app();
 		/** Whether this field keeps to itself what is written there: a password, or a private window. */
 		boolean secret();
+		/** Whether it is a password field. */
+		boolean password();
+		/** Whether the screen is locked: nothing copied then is anyone's to keep. */
+		boolean locked();
 	}
 
-	private static final int FRESH_MS = Shared.Clipboard.FRESH_MS,
-		LONGEST = Shared.Clipboard.LONGEST;
+	/** The settings of the sensitive copies: hidden behind dots, offered in the bar, and those of private windows kept as such. */
+	static final String MASK = "clipSensitiveMask",
+		PRIVATE = "clipPrivate";
+	private static final String DOTS = "••••••••";
+
+	/** Whether this copy is hidden for now. */
+	static boolean masked(android.content.SharedPreferences p, Clip k) {
+		return k.sensitive && !k.shown && p.getBoolean(MASK, false);
+	}
+
+	/** The text of a copy as it may be shown. */
+	static String seen(android.content.SharedPreferences p, Clip k) {
+		return masked(p, k) ? DOTS : k.text;
+	}
+
+	/** The history of the keyboard that lives, for the settings and for Forget; null when none does. */
+	private static java.lang.ref.WeakReference<Clips> live = new java.lang.ref.WeakReference<Clips>(null);
+
+	static Clips live() {
+		return live.get();
+	}
+
+	private static final int FRESH_MS = Shared.Clipboard.FRESH_MS;
+	/** The setting of the longest text kept. */
+	static final String LONGEST = "clipLongest";
 	/** How many times smaller than the screenshot its small picture is, and its quality. */
 	private static final int SMALLER = Shared.Clipboard.THUMBNAIL_TIMES_SMALLER,
 		QUALITY = Shared.Clipboard.THUMBNAIL_JPEG_QUALITY;
 	private static final String THUMB = ".thumb";
 	private static final String SENSITIVE = "android.content.extra.IS_SENSITIVE";
-	private static final long DAY = 86400000L;
 	/** Days kept; 0 keeps everything, -1 keeps nothing. */
 	static final int[] DAYS = Shared.Clipboard.DAYS_COUNT;
 	static final String[] NAMES = Shared.Clipboard.DAYS_NAME;
@@ -140,6 +173,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		Clips k = new Clips(place, c);
 		k.load();
 		k.listen();
+		live = new java.lang.ref.WeakReference<Clips>(k);
 		return k;
 	}
 
@@ -157,6 +191,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	void stop() {
 		m.removePrimaryClipChangedListener(this);
 		copied.close();
+		if (live.get() == this) live.clear();
 	}
 
 	static int days(Context c) {
@@ -188,7 +223,17 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		reading = WRITER.submit(
 			new Callable<List<Clip>>() {
 				public List<Clip> call() {
-					if (days(c) < 0 || !file(c).exists()) return new ArrayList<Clip>();
+					if (days(c) < 0) return new ArrayList<Clip>();
+					List<Clip> l = plain();
+					List<Clip> safe = new Vault(c, Vault.COPIES).read();
+					if (safe.isEmpty()) return l;
+					l.addAll(safe);
+					Collections.sort(l, LAST_FIRST);
+					return l;
+				}
+
+				private List<Clip> plain() {
+					if (!file(c).exists()) return new ArrayList<Clip>();
 					try {
 						return ClipFile.read(file(c));
 					} catch (IOException e) {
@@ -259,25 +304,23 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 			);
 	}
 
-	/** A number received to prove who one is serves once: it leaves long before the other texts. */
-	private static final long CODE_MS = Shared.Clipboard.CODE_MS;
-	/** No code with the spaces around it is longer: what is, is not judged each time the list is saved. */
-	private static final int CODE_LONGEST = 64;
-
 	/** The setting of how many texts are kept, what it is until the user chooses, and the most characters they hold together, pinned ones aside. */
 	static final String KEEP = "clipMost";
 	static final int MOST = Shared.Clipboard.MOST,
 		HEAVIEST = Shared.Clipboard.HEAVIEST;
+	/** The setting of the last of the three. */
+	static final String WEIGHT = "clipWeight";
 
 	/** Forgets the oldest texts once there are too many: the whole list is read each time the keyboard starts. */
 	private void bound() {
 		int most = Store.prefs(c).getInt(KEEP, MOST),
+			heaviest = Store.prefs(c).getInt(WEIGHT, HEAVIEST),
 			count = 0,
 			heavy = 0;
 		for (int i = 0; i < all.size(); i++) {
 			if (all.get(i).pinned) continue;
 			heavy += all.get(i).text.length();
-			if (++count <= most && heavy <= HEAVIEST) continue;
+			if ((++count <= most || most == 0) && heavy <= heaviest) continue;
 			all.remove(i--);
 			littered = true;
 		}
@@ -315,20 +358,9 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		ready();
 		if (all.isEmpty()) return false;
 		int before = all.size();
-		int d = days(c);
-		long shorter = ClipPictures.days(c) * DAY;
+		ClipLimits limits = new ClipLimits(c);
 		long now = System.currentTimeMillis();
-		for (int i = all.size() - 1; i >= 0; i--) {
-			Clip k = all.get(i);
-			long age = now - k.at;
-			if (
-				d < 0 ||
-				(!k.pinned &&
-					((d > 0 && age > d * DAY) ||
-						(age > CODE_MS && k.text.length() < CODE_LONGEST && k.kind() == ClipKind.CODE) ||
-						(shorter > 0 && age > shorter && ClipPictures.is(k))))
-			) all.remove(i);
-		}
+		for (int i = all.size() - 1; i >= 0; i--) if (now >= limits.end(all.get(i))) all.remove(i);
 		littered |= all.size() < before;
 		return all.size() < before;
 	}
@@ -337,6 +369,11 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
 	/** The list still to be written; null while none is. */
 	private static final AtomicReference<List<Clip>> PENDING = new AtomicReference<List<Clip>>();
+
+	/** Does something in the turn of the lists: the files have one hand at a time. */
+	static void later(Runnable r) {
+		WRITER.execute(r);
+	}
 
 	/** Waits for the lists still to be written, so that the file tells the last one. */
 	private static void written() {
@@ -353,15 +390,25 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		}
 	}
 
+	/** Whether Android will wake the application for a sensitive copy. */
+	private boolean planned;
+
 	void save() {
 		trim();
 		named = null;
 		if (days(c) < 0) {
 			written();
 			file(c).delete();
+			new Vault(c, Vault.COPIES).write(new ArrayList<Clip>());
+			Forget.plan(c, Vault.COPIES, Long.MAX_VALUE);
 			sweep();
 			return;
 		}
+		List<Clip> secrets = new ArrayList<Clip>();
+		for (Clip k : all) if (k.sensitive) secrets.add(k);
+		// Without any, and none before, Android has nothing to be asked.
+		if (!secrets.isEmpty() || planned) Forget.left(c, Vault.COPIES, secrets);
+		planned = !secrets.isEmpty();
 		// Several changes in a row are written once: the last list tells them all.
 		if (PENDING.getAndSet(ClipFile.now(all)) != null) return;
 		final File to = file(c),
@@ -369,8 +416,12 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		WRITER.execute(
 			new Runnable() {
 				public void run() {
+					List<Clip> plain = new ArrayList<Clip>(),
+						safe = new ArrayList<Clip>();
+					for (Clip k : PENDING.getAndSet(null)) (k.sensitive ? safe : plain).add(k);
+					new Vault(c, Vault.COPIES).write(safe);
 					try {
-						ClipFile.write(part, PENDING.getAndSet(null));
+						ClipFile.write(part, plain);
 						if (!part.renameTo(to)) Log.w("Clavier", "clipboard history not saved");
 					} catch (IOException e) {
 						Log.w("Clavier", "clipboard history", e);
@@ -412,9 +463,11 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		}
 		if (d == null || d.getItemCount() == 0) return;
 		ClipDescription s = d.getDescription();
-		if (s != null && s.getExtras() != null && s.getExtras().getBoolean(SENSITIVE)) return;
+		boolean marked = s != null && s.getExtras() != null && s.getExtras().getBoolean(SENSITIVE);
 		String t = texts(d);
-		if (!t.isEmpty()) add(t);
+		if (!t.isEmpty()) add(t, marked);
+		else if (marked) return;
+		// A picture has no encrypted place.
 		else if (days(c) >= 0 && !place.secret()) {
 			ready();
 			copied.copied(d, this);
@@ -458,10 +511,25 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	private static final int BRIEF = 400;
 
 	void add(String t) {
-		if (days(c) < 0 || place.secret() || t.trim().isEmpty() || t.length() > LONGEST) return;
+		add(t, false);
+	}
+
+	/** Whether what is copied here has something to hide, though Android did not say so. */
+	private boolean hides() {
+		return place.password() || (place.secret() && Store.prefs(c).getBoolean(PRIVATE, false));
+	}
+
+	private void add(String t, boolean marked) {
+		boolean sensitive = marked || hides();
+		if (place.locked() || (place.secret() && !hides())) return;
+		if (sensitive && ClipLimits.sensitive(Store.prefs(c)) == ClipLimits.NEVER) return;
+		if (
+			days(c) < 0 || t.trim().isEmpty() || t.length() > Store.prefs(c).getInt(LONGEST, Shared.Clipboard.LONGEST)
+		) return;
 		ready();
 		Clip k = begin();
 		k.text = t;
+		k.sensitive = sensitive;
 		for (int i = 0; i < all.size(); i++) if (all.get(i).text.equals(t)) {
 			like(k, all.remove(i));
 			break;
@@ -478,6 +546,17 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		k.name = before.name;
 		k.group = before.group;
 		k.rank = before.rank;
+		k.sensitive |= before.sensitive;
+	}
+
+	/** The sensitive copies still in their time, the last one first: a password field asks for them. */
+	List<Clip> secrets() {
+		if (reading != null && !reading.isDone()) return Collections.emptyList();
+		ready();
+		List<Clip> l = new ArrayList<Clip>();
+		ClipLimits limits = new ClipLimits(c);
+		for (Clip k : all) if (k.sensitive && System.currentTimeMillis() < limits.end(k)) l.add(k);
+		return l;
 	}
 
 	/** Keeps a text the user wrote here; the same one when it was there. */
@@ -512,7 +591,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		ready();
 		if (named == null) {
 			named = new ArrayList<Clip>();
-			for (Clip k : all) if (!k.name.isEmpty()) named.add(k);
+			for (Clip k : all) if (!k.name.isEmpty() && !k.sensitive) named.add(k);
 		}
 		return named;
 	}
@@ -602,6 +681,11 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		return !all.isEmpty() && ClipPictures.is(all.get(0)) && SystemClock.uptimeMillis() - fresh < FRESH_MS
 			? all.get(0)
 			: null;
+	}
+
+	/** The line of that text. */
+	Clip freshest() {
+		return fresh() == null ? null : all.get(0);
 	}
 
 	/** The text copied in the last minute and not pasted from the bar yet. */

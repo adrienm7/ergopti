@@ -8,7 +8,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +31,11 @@ final class ClipFile {
 	}
 
 	static void write(File to, List<Clips.Clip> all) throws IOException {
-		JsonWriter w = new JsonWriter(new BufferedWriter(new OutputStreamWriter(new FileOutputStream(to), "UTF-8")));
+		write(new FileOutputStream(to), all);
+	}
+
+	static void write(OutputStream to, List<Clips.Clip> all) throws IOException {
+		JsonWriter w = new JsonWriter(new BufferedWriter(new OutputStreamWriter(to, "UTF-8")));
 		try {
 			w.beginArray();
 			for (Clips.Clip k : all) {
@@ -53,8 +59,12 @@ final class ClipFile {
 	 * @throws IOException When it cannot be read, or holds something else.
 	 */
 	static List<Clips.Clip> read(File from) throws IOException {
+		return read(new FileInputStream(from));
+	}
+
+	static List<Clips.Clip> read(InputStream from) throws IOException {
 		List<Clips.Clip> all = new ArrayList<Clips.Clip>();
-		JsonReader r = new JsonReader(new BufferedReader(new InputStreamReader(new FileInputStream(from), "UTF-8")));
+		JsonReader r = new JsonReader(new BufferedReader(new InputStreamReader(from, "UTF-8")));
 		try {
 			r.beginArray();
 			while (r.hasNext()) {

@@ -18,8 +18,15 @@ public class CopiedPicturesTest extends Bench {
 
 	private Clips clips;
 
+	/** The room left on the phone, in bytes. */
+	private void room(long bytes) {
+		int block = ShadowStatFs.BLOCK_SIZE;
+		ShadowStatFs.registerStats(k.getFilesDir().getPath(), (int) (bytes / block), 0, (int) (bytes / block));
+	}
+
 	private void open(boolean on) throws Exception {
 		start(1170);
+		room(4L << 30);
 		Store.prefs(k).edit().putBoolean(ClipPictures.ON, on).commit();
 		clips = (Clips) f(k, "clips");
 	}
@@ -64,6 +71,7 @@ public class CopiedPicturesTest extends Bench {
 	@Test
 	public void keptFromTheStart() throws Exception {
 		start(1170);
+		room(4L << 30);
 		clips = (Clips) f(k, "clips");
 		Assert.assertFalse(Store.prefs(k).contains(ClipPictures.ON));
 		copy("a", "image/png", png(0x2266cc, 255));
@@ -216,6 +224,37 @@ public class CopiedPicturesTest extends Bench {
 		Store.prefs(k).edit().putInt("clipDays", -1).commit();
 		ShadowLooper.idleMainLooper();
 		Assert.assertEquals(0, files());
+	}
+
+	/** The weight of one and of all are the user's choice; « no limit » leaves only the room of the phone. */
+	@Test
+	public void weights() throws Exception {
+		open(true);
+		byte[] art = png(7, 255),
+			five = java.util.Arrays.copyOf(art, 5 << 20),
+			twenty = java.util.Arrays.copyOf(art, 20 << 20);
+		Store.prefs(k).edit().putInt(ClipPictures.EACH, 4).commit();
+		copy("a", "image/png", five);
+		Assert.assertEquals(0, clips.all.size());
+		Store.prefs(k)
+			.edit()
+			.putInt(ClipPictures.EACH, 0)
+			.putInt(ClipPictures.TOTAL, 64)
+			.putInt(ClipPictures.MOST, 0)
+			.commit();
+		for (int i = 0; i < 4; i++) {
+			twenty[twenty.length - 1] = (byte) i;
+			copy("b" + i, "image/png", twenty);
+		}
+		Assert.assertEquals("64 MB hold three of 20", 3, clips.all.size());
+		Store.prefs(k).edit().putInt(ClipPictures.TOTAL, 0).commit();
+		twenty[twenty.length - 1] = 9;
+		copy("c", "image/png", twenty);
+		Assert.assertEquals(4, clips.all.size());
+		// A nearly full phone keeps its last room.
+		room(210L << 20);
+		copy("d", "image/png", java.util.Arrays.copyOf(png(8, 255), 11 << 20));
+		Assert.assertEquals(4, clips.all.size());
 	}
 
 	@Test
