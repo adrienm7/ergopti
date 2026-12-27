@@ -144,7 +144,9 @@ helpers.describe("native capture target requests", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("native capture target identity", function()
 	helpers.it("accepts the smallest window identifier", function()
 		scope(function(target, state, done)
 			target:request("public", done)
@@ -205,7 +207,9 @@ helpers.describe("native capture target requests", function()
 			helpers.assert_true(state.errors[1]:find("^[^\n]*Native target timer did not stop") ~= nil, state.errors[1])
 		end)
 	end)
+end)
 
+helpers.describe("native capture target ownership", function()
 	helpers.it("refuses a command it cannot write, publish or time", function()
 		for flag, fragment in pairs({ write_refused = "Cannot write target command",
 			rename_refused = "Cannot publish target command", no_timer = "Native target timer was refused" }) do

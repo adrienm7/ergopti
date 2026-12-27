@@ -157,7 +157,9 @@ helpers.describe("native delayed-timer proof receipt", function()
 			helpers.assert_eq(state.encoded.complete, true)
 		end)
 	end)
+end)
 
+helpers.describe("native delayed-timer proof settlement", function()
 	helpers.it("waits for both kinds of delivery before settling", function()
 		scope({}, function(probe, state, receipt)
 			probe.run(receipt, NONCE)
@@ -175,12 +177,12 @@ helpers.describe("native delayed-timer proof receipt", function()
 	end)
 end)
 
-helpers.describe("native delayed-timer proof refusals", function()
-	local function incomplete(state, fragment)
-		helpers.assert_eq(state.encoded.complete, false)
-		helpers.assert_true(state.encoded.errors[1]:find(fragment, 1, true) ~= nil, state.encoded.errors[1])
-	end
+local function incomplete(state, fragment)
+	helpers.assert_eq(state.encoded.complete, false)
+	helpers.assert_true(state.encoded.errors[1]:find(fragment, 1, true) ~= nil, state.encoded.errors[1])
+end
 
+helpers.describe("native delayed-timer proof refusals", function()
 	helpers.it("refuses a stopped timer that fires, a third delivery and a silent watchdog", function()
 		for fragment, act in pairs({
 			["stopped method-probe timer unexpectedly fired"] = function(state) state.delayed[1].fire() end,
@@ -235,7 +237,9 @@ helpers.describe("native delayed-timer proof refusals", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("native delayed-timer proof publication", function()
 	helpers.it("commits nothing when the receipt cannot be written", function()
 		local faults = {
 			open = function() io.open = function() return nil, "independent open refusal" end end,

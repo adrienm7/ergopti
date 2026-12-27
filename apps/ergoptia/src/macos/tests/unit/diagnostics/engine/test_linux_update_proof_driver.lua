@@ -142,7 +142,7 @@ end
 
 helpers.describe("published Linux updater proof driver", function()
 	if package.config:sub(1, 1) == "\\" then
-		helpers.it("skipped on Windows: the driver runs inside a Linux installation", function() end)
+		print("  skip on Windows: the driver runs inside a published Linux installation")
 		return
 	end
 

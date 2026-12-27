@@ -87,7 +87,9 @@ helpers.describe("native capture consumer receiving", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("native capture consumer presses", function()
 	helpers.it("counts a press once the aggregator accepted it", function()
 		started({}, function(world)
 			helpers.assert_eq(world.delivery.emit(press()), true)
@@ -132,14 +134,14 @@ helpers.describe("native capture consumer receiving", function()
 	end)
 end)
 
-helpers.describe("native capture consumer stream", function()
-	local function spawn(world)
-		local seen = {}
-		local returned = world.transport.spawn("/private/cli", { "a" }, function(...) seen.done = { ... } end,
-			function(...) seen.chunk = { ... } return "chunk answer" end)
-		return returned, seen
-	end
+local function spawn(world)
+	local seen = {}
+	local returned = world.transport.spawn("/private/cli", { "a" }, function(...) seen.done = { ... } end,
+		function(...) seen.chunk = { ... } return "chunk answer" end)
+	return returned, seen
+end
 
+helpers.describe("native capture consumer stream", function()
 	helpers.it("retains the raw stream and the child's diagnostics as they arrive", function()
 		started({}, function(world)
 			local returned, seen = spawn(world)
@@ -204,7 +206,9 @@ helpers.describe("native capture consumer stream", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("native capture consumer errors", function()
 	helpers.it("records transport and context errors", function()
 		started({}, function(world)
 			world.transport.on_error("independent transport error")

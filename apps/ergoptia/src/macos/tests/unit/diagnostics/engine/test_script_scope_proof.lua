@@ -161,7 +161,9 @@ helpers.describe("native Script-scope proof refusals", function()
 			helpers.assert_eq(found.complete, false)
 		end)
 	end)
+end)
 
+helpers.describe("native Script-scope proof views", function()
 	helpers.it("refuses native views that are not declared values", function()
 		for _, case in ipairs({
 			{ { bad = { get_locale = "" } }, "assertion failed" },
@@ -200,7 +202,9 @@ helpers.describe("native Script-scope proof refusals", function()
 			helpers.assert_eq(found.complete, true, table.concat(found.errors, "\n"))
 		end
 	end)
+end)
 
+helpers.describe("native Script-scope proof settings", function()
 	helpers.it("refuses a runtime view that does not show the published value", function()
 		for _, field in ipairs(world_of.FIELDS) do
 			local found = refused({ ignores = field }, "assertion failed")
@@ -290,7 +294,9 @@ helpers.describe("native Script-scope proof participant failures", function()
 			helpers.assert_eq(world.reverts, 1)
 		end)
 	end)
+end)
 
+helpers.describe("native Script-scope proof restoration", function()
 	helpers.it("is incomplete when one runtime view is not back", function()
 		for _, field in ipairs(world_of.FIELDS) do
 			local found = receipt({ participant = { view_left = field } })

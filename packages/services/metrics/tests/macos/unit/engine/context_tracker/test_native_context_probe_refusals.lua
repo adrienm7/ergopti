@@ -87,7 +87,9 @@ helpers.describe("native context probe refusals (hs274)", function()
 			helpers.assert_eq(#receipt, 1)
 		end)
 	end)
+end)
 
+helpers.describe("native context probe lifecycle (hs274)", function()
 	helpers.it("accepts an answer up to two seconds after each request, and none later", function()
 		scope({}, function(probe, state, observations, receipt)
 			state.now = 5
