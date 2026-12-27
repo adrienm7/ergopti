@@ -119,6 +119,31 @@ No bug was confirmed. No production code calls `IsTapHoldTapActive`, `_TH_NoneHo
 
 ## Progress
 
+### 27 December, 22:00 (Paris): judged again with the repaired tool, then stopped
+
+Branch `mutation/tap-hold-windows-end`, merged with `dev` `7d751e4b96`. The merge took `dev`'s home row reader
+(`HomeRowSections`, which reads inline and dotted tables), so the lot's own fix of inline tables gave way to it and its
+two tests read the file as the driver does. Each file below ran alone with the tool of `dc04c85e66`,
+`--check-equivalents --rejudge-unnamed --workers=2`, no time budget:
+
+| File                           | Mutants | Killed | Timeout | Equivalent | Left                                                  |
+| ------------------------------ | ------: | -----: | ------: | ---------: | ----------------------------------------------------- |
+| `buffered_data_snapshot_owner` |     461 |    449 |       3 |          9 | 0                                                     |
+| `home_row_settings`            |     272 |    269 |       0 |          1 | 2, since killed by a test and listed as an equivalent |
+| `home_row_window`              |     376 |    366 |       2 |          7 | 0 (1 invalid)                                         |
+| `migration`                    |     556 |    538 |       0 |         17 | 0 (1 invalid)                                         |
+| `home_row_input`               |     484 |    453 |       6 |         12 | 2 survived, since tested and listed; 2 not judged     |
+| `roll`                         |     586 |    509 |      10 |         67 | 0                                                     |
+| `home_row`                     |     641 |    624 |       1 |         16 | 0                                                     |
+
+The 2 not judged of `home_row_input` are the names of `_HomeRowYield`'s timing (line 452): the global is set as the script
+loads, so `--quick` cannot judge them; the earlier note says `test_home_row_input_modifiers.ahk` kills them by hand.
+Not judged again: `menu_taphold`, `tap_dance`, `loader`, `roll_keys`, `writer` (stopped part-way through
+`menu_taphold`). Under the decision of 21:20 (the tap-hold engine moves to the Rust core) the lot lands what is
+finished and does not chase its last survivors.
+
+### 27 December, 09:30 (Paris)
+
 Written 27 December, 09:30 (Paris): stopped before the end because the quota ran out. Branch
 `mutation/tap-hold-windows-tests`, tests in `packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables
 above and [tap-hold-windows.survivors.tsv](tap-hold-windows.survivors.tsv) are the measure made before this work.
