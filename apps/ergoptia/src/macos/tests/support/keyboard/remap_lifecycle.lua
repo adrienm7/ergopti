@@ -27,7 +27,7 @@ local PORT_MODULES = {
 		"resolve_layout_actions" } },
 	["keyboard.engine.runtime.generator"] = { "generator", { "build_karabiner_json",
 		"merge_and_deploy_config", "deploy_owned_config" } },
-	["keyboard.engine.layers.nav_layer"] = { "nav_layer", { "load", "capture_configured_inputs" } },
+	["keyboard.engine.layers.nav_layer"] = { "nav_layer", { "load" } },
 	["keyboard.adapters.karabiner.ke_lifecycle"] = { "ke_lifecycle", { "open_gui", "stop", "notify_ready" } },
 	["keyboard.adapters.karabiner.ke_variables"] = { "ke_variables", { "set_recovery_observer",
 		"clear_recovery_observer" } },

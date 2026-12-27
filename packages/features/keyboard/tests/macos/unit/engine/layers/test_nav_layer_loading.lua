@@ -133,10 +133,9 @@ helpers.describe("Navigation layer load answer", function()
 			helpers.assert_eq(log.lines[1].channel, "karabiner.nav_layer")
 			log.clear()
 			world.layers = {}
-			local refused, observation = world.load()
+			local refused = world.load()
 			helpers.assert_eq(refused, { bindings = {}, registry = world.registry, written = {},
 				wheel = { vertical = {}, horizontal = {} } })
-			helpers.assert_nil(observation)
 			helpers.assert_eq(log.count("success"), 0)
 			helpers.assert_contains(log.text("error"), "'/config/layers.toml' could not be used as a whole")
 		end)

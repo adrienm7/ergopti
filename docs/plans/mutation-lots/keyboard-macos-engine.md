@@ -4,7 +4,20 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-State on 27 December, 02:10 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+**Last SHA whose tests are all green (pushed, hook passed): `285ffd3e7c24c25186c598f22739f2a8e66bd63e`.** Every later push of the branch passed the same hook.
+
+Corrections of the shipped code, each in its own commit with a test seen red first (`git log --grep='^fix(keyboard)' ff096b65e4..`):
+
+1. put config.toml back when an edit fails
+2. keep settings usable when tap_hold.toml is held
+3. resume the remap after a layout change
+4. refuse a resume that a quit overtakes
+5. give settings back after a write that raised
+6. say why Karabiner could not be switched off
+7. count only the key combinations that are set
+8. ignore a layout change once Ergopti is quitting
+
+State on 27 December, 02:34 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -24,7 +37,7 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 - Corrected, each with its test: a settings write that raised could leave the refused values on the disk; a layout change while the guardian awaited its approval ended the recovery for good; a resume overtaken by a quit was told that it had succeeded; a refused disable could be explained by « ready »; the log counted combinations never set; a layout change during a quit could bind shortcuts again.
 - Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
 - Open, minor: an accent inside a flag emoji counts as one cursor step (`composed_text.lua`, Windows counts two); pinned in `test_composed_text_boundaries.lua`.
-- To decide: only tests call `M.capture_configured_navigation_inventory` (736 mutants of `init.lua`): connect it or remove it.
+- Removed: the navigation inventory of the remap bridge and its observer, dead since the physical shortcuts editor went (maintainer decision of 2026-12-01).
 - To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
 
 The equivalents were argued from the code; the run with `--check-equivalents` that judges them again is still to do. Those with an `occurrence` only fit a run of the whole file: on a slice by lines they can leave out another mutant. The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second reading: they are a shutdown guard that its only provider cannot reach today.

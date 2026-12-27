@@ -56,13 +56,6 @@ local function layer_loader(world)
 		return { ok = world.ok, layers = world.layers or { nav = world.bindings }, errors = world.errors,
 			written = { nav = world.written }, path = world.result_path }
 	end
-	function loader.user_file_path() return M.USER_PATH end
-	function loader.new_context() return {} end
-	function loader.load() return {} end
-	function loader.format_resolution(resolution)
-		if world.on_format then world.on_format() end
-		return tostring(rawget(resolution, "kind")) .. ":" .. tostring(rawget(resolution, "handler"))
-	end
 	return loader
 end
 
@@ -90,14 +83,6 @@ function M.with(scenario, prepare)
 	end)
 	Writer.read_classified = read_classified
 	if not ok then error(err, 0) end
-end
-
---- Whether a load of the world's layer can be observed, and its key codes.
---- @return table|nil inventory
-function M.inventory(layer, world)
-	local loaded, observation = world.load()
-	helpers.assert_eq(type(loaded.bindings), "table", "the layer itself still loads")
-	return layer.capture_configured_inputs(loaded, observation), loaded, observation
 end
 
 return M
