@@ -117,13 +117,15 @@ REMAP_IMPORT_PARTS.QMK_MODS = {
 		},
 		parse(source, ctx) {
 			for (const file of source.files) {
-				const cells = layoutCells(file.text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''));
+				// A commented-out key or combo is not part of the keymap.
+				const code = file.text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+				const cells = layoutCells(code);
 				if (!cells) continue;
 				cells.forEach((value, index) => {
 					const remap = remapOf(value, ctx);
 					if (remap) ctx.add({ ...remap, where: `${file.path}#${index + 1}` });
 				});
-				for (const combo of file.text.matchAll(/\bCOMBO\s*\(\s*(\w+)/g))
+				for (const combo of code.matchAll(/\bCOMBO\s*\(\s*(\w+)/g))
 					ctx.add({ key: combo[1], kind: ctx.KIND.COMBO, where: `${file.path}:combo` });
 			}
 		}

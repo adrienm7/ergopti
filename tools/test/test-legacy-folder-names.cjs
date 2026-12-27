@@ -16,8 +16,9 @@
  *    gate follows a rename with no list of its own.
  * 2. Owners Only: the TOML, its generated files, the migration modules, their
  *    tests and vectors, the TODO item and the TODO-tests checks
- *    may name the old folders; history (docs/audits) is not rewritten. Every
- *    other tracked text file is read.
+ *    may name the old folders; history (docs/audits) and the plans, which quote
+ *    the sources of their day, are not rewritten. Every other tracked text file
+ *    is read.
  * 3. Hand Spellings Follow the Root: the shell, Python and Go helpers that
  *    cannot read the generated files spell the macOS support root by hand;
  *    each must spell the current one.
@@ -41,6 +42,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { data } = require('./lib/app-dirs.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OWNERS = new Set([
@@ -58,10 +60,9 @@ const OWNERS = new Set([
 	'apps/ergoptia/src/linux/tests/unit/settings/migration/test_legacy_folder_migration.lua',
 	'apps/ergoptia/src/windows/settings/engine/migration/legacy_folder_migration.ahk',
 	'apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk',
-	// The decision and the rename plan name the former owned runtime folder
-	// they retired (dated records, never rewritten).
+	// The decision names the former owned runtime folder it retired (a dated
+	// record, never rewritten).
 	'docs/memory/maintainer-decisions.md',
-	'docs/plans/rename-ergopti-products.md',
 	'TODO.md',
 	'TODO-tests-linux.md',
 	'TODO-tests-macos.md',
@@ -69,6 +70,13 @@ const OWNERS = new Set([
 	'tools/test/test-legacy-folder-names.cjs'
 ]);
 const HISTORY = /^docs\/audits\//;
+const PLANS = `${repoPaths.rel('docs.plans')}/`;
+// A rename leaves the plans as written, so this gate cannot ask them for the new
+// name: a list of 2026-12-26 that quoted a source kept the rename drill red.
+assert(
+	require('../lib/product/products.cjs').manifest.literal_holders.exclude.includes(`${PLANS}**`),
+	'a rename rewrites the plans again: this gate must read it again too'
+);
 // The helpers that cannot read the generated files and spell the macOS
 // support root themselves.
 const HAND_SPELLED_SUPPORT =
@@ -313,7 +321,7 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, maxBuffer: 
 	.toString()
 	.split('\0')
 	.filter(Boolean)
-	.filter((file) => !OWNERS.has(file) && !HISTORY.test(file))
+	.filter((file) => !OWNERS.has(file) && !HISTORY.test(file) && !file.startsWith(PLANS))
 	.filter(
 		(file) =>
 			!/\.(png|jpe?g|gif|ico|icns|webp|woff2?|ttf|otf|zip|gz|exe|dll|bin|mp4|webm|keylayout|pdf)$/i.test(

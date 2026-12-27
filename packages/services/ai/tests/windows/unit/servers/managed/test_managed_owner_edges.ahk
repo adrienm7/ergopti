@@ -179,7 +179,11 @@ Test("managed owner edges: an uninstall ends once", _MOE_AnsweredThenThrew)
 
 _MOE_NestedLink() {
 	Root := _OllamaUninstallScratchRoot(), Answers := [], Lines := []
-	Blob := Root . "\models\blobs\sha256-ab"
+	; The walk names each file in full, whatever short folder (RUNNER~1) holds it.
+	Blob := ""
+	loop files Root . "\models\blobs\sha256-ab"
+		Blob := A_LoopFileFullPath
+	AssertTrue(Blob != "", "the link's file is there")
 	try {
 		LoggerSetTestSink((Line) => Lines.Push(Line))
 		_LTSO_With([[_LLM_OllamaUninstallIsLink, (*) => A_LoopFileFullPath == Blob]],

@@ -1,0 +1,13 @@
+{
+	"_comment": "The warnings of the Android lint each rule may still have. It only shrinks: lint-app.cjs --shrink, after a build.",
+	"warnings": {
+		"ApplySharedPref": 1,
+		"ClickableViewAccessibility": 6,
+		"DataExtractionRules": 1,
+		"DrawAllocation": 5,
+		"ObsoleteSdkInt": 1,
+		"OldTargetApi": 1,
+		"SelectedPhotoAccess": 1,
+		"SetTextI18n": 6
+	}
+}

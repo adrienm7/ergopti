@@ -329,11 +329,14 @@ _TDCO_WatchedDeadline() {
 	UpdaterInstall_With(Check, [[NotifierSend, (*) => true], [_Updater_RebuildMenuSoon, (*) => Redraws += 1]])
 	Check(Install) {
 		global _UpdaterDownloadStartedTick, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
+		Deadline := UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
 		Worker := _TDCO_Started(Install)
 		_Updater_MonitorStagingWorker()
 		AssertEqual(0, Worker.Ended, "a download in time goes on")
-		_UpdaterDownloadStartedTick := A_TickCount - UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
-		UpdaterDoubles_With([[SetTimer, (Fn, Period := 250) => Set.Push([Fn, Period])]], _Updater_MonitorStagingWorker)
+		; A machine just switched on has no tick as old as the deadline: the deadline moves.
+		UPDATER_HTTP_DOWNLOAD_DEADLINE_MS := 1, _UpdaterDownloadStartedTick := A_TickCount - 1
+		try UpdaterDoubles_With([[SetTimer, (Fn, Period := 250) => Set.Push([Fn, Period])]], _Updater_MonitorStagingWorker)
+		finally UPDATER_HTTP_DOWNLOAD_DEADLINE_MS := Deadline
 		AssertTrue(Worker.Ended > 0)
 		AssertEqual(1, Redraws, "the tray row leaves its « downloading » words")
 		Stopped := 0

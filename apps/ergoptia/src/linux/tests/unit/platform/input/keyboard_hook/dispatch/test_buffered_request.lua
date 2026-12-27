@@ -126,14 +126,19 @@ helpers.describe("buffered press: once kept", function()
 	end)
 
 	helpers.it("is forgotten with its token", function()
-		local tokens = setmetatable({}, { __mode = "v" })
+		-- Counted from `held`: a collection may empty the weak table at any press.
+		local tokens, held = setmetatable({}, { __mode = "v" }), {}
 		local engine = Engines.new({ process = function(engine, code, value, at_ms)
-			if value == 1 then tokens[#tokens + 1] = package.loaded["platform.input.keyboard_hook"].capture_buffered_input(engine, code, at_ms) end
+			if value == 1 then
+				held[#held + 1] = package.loaded["platform.input.keyboard_hook"].capture_buffered_input(engine, code, at_ms)
+				tokens[#held] = held[#held]
+			end
 			return {}
 		end })
 		Dispatch.session({ engine = engine }, function(s)
 			for at = 1, 5 do s.type({ A, 1, at * 10000 }, { A, 0, at * 10000 + 5000 }) end
-			assert_eq(#tokens, 5, "each press was kept")
+			assert_eq(#held, 5, "each press was kept")
+			held = nil
 			if type(jit) == "table" then jit.flush() end
 			collectgarbage(); collectgarbage()
 			assert_eq(next(tokens), nil)
