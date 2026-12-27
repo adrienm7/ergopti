@@ -37,6 +37,9 @@ claviers à grandes touches et leurs codes restent ici : seules les applications
   autres mots qui le trouvent, sans accents ni majuscules.
 - `emoji/license.txt` : la licence des deux, que chaque application emporte.
 - `emoji.json` : les emojis que la plupart des gens écrivent le plus, et les noms des groupes et des couleurs de peau.
+- `mail.json` : combien d’adresses e-mail tapées sont gardées, et les domaines proposés après un « @ ».
+- `gestures.json` : ce que peuvent faire des doigts qui bougent ensemble, et une touche qui n’écrit rien avec Majuscule
+  ou AltGr.
 - `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).
   Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.
 - `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les
