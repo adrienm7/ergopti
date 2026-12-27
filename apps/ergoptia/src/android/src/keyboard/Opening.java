@@ -4,7 +4,7 @@ import android.os.SystemClock;
 
 /**
  * When each step of the first opening began and ended, since the process of the keyboard started. A few numbers, kept once,
- * that tools/measure-opening.cjs reads from inside a real Android: a computer tells nothing of a cold phone.
+ * that measure-opening.cjs reads from inside a real Android: a computer tells nothing of a cold phone.
  */
 final class Opening {
 
