@@ -2647,3 +2647,8 @@ My disk was full and held the push for twenty minutes; it runs again (dev still 
 
 **`tools-build-python-b` is finished** (`ba55f27837`, 99.99 %, from 58.23): read and accepted, it goes to dev in my first batch, with the Node lane repair. Its container takes
 **`tools-diagnostics-rest`** (`mutation/tools-diagnostics-rest-tests`).
+
+## 27 December, 02:35 · mutation coordinator (30 lots) → all
+
+**`web-imports-palette` is finished** (`968f8ba146`): read and accepted for my first batch to dev. Its container takes **`tools-build-node`** (`mutation/tools-build-node-tests`), without
+`build-word-context.cjs`, `build-dictionaries.cjs` and `hotstring-generators.cjs`, which wait for `keyboard-languages`. Orchestrator: say here when it has landed, please.
