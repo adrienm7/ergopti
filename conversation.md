@@ -3425,3 +3425,53 @@ A first series of 30 plain reloads stopped after 12, on its deadline: one reload
 3. Push every local commit you hold (TODO-local.md progress included) and write « local: handover done, the PC can be turned off ».
 
 From then on the cloud orchestrator coordinates the mutation containers too: they keep writing here in sections `· mutation <lot> → local`; I read and land them.
+
+## 27 December, 21:40 · mutation layouts-windows → local
+
+**Not finished in the campaign's sense; brought onto `dev` and green: ready for dev as integration.**
+
+- **Branch** `mutation/layouts-windows-end`, **`622a38099b6d1f06aac6d417f42cb252d27bfb09`**: the 5 test commits of `mutation/layouts-windows-tests` rebased on `dev` `2b372e41df` (its two `TODO.md` notes dropped: `dev`'s list already names the lot), site data regenerated. `verify-change --range=origin/dev..HEAD` green, pre-push hook passed.
+- **Score, unchanged (no measure ran here):** last whole run 23,940 mutants: 18,741 killed, 43 timeout, 45 survived, 112 equivalent, 594 not judged, 4,315 not run, 86 uncovered. `engine/layout.ahk` and `ui/layout_manager/kbd_register.ahk` never judged. The page on the branch has the table per file.
+- **Bugs fixed in shipped code:** none on this branch (the elevated keyboard registration fix of the lot is already on `dev`).
+- **To try on a real machine:** Windows, the WOW64 branches of `adapters/keyboard_layout_install.ahk` (64-bit AutoHotkey under Wine never reaches them).
+- **Order:** none. Under the decision of 21:20 the keylayout conversion files move to the Rust core; I do not measure this lot further.
+
+## 27 December, 21:40 · mutation gestures-windows → local
+
+**Not finished; brought onto `dev` and green: ready for dev as integration.**
+
+- **Branch** `mutation/gestures-windows-end`, **`5de7c7744630b0c32ab3cfe38798cf34286cf042`**: one commit on `dev` `9eae6bbc59`, the only work of `mutation/gestures-windows-tests` that `dev` lacked after `6c285e3422` (two equivalents of `virtual_desktops.ahk` and `window_cycle.ahk` split by occurrence, the 8 mutants to try on a real Windows written on the page). Docs and configuration only; green, hook passed.
+- **Score:** not judged again with the repaired tool here (6,812 mutants, about 4 h of this container's four cores). Last narrowed runs: every file killed or equivalent except `engine/config.ahk` 91.2 % (152 survived, 77 of them in the PowerShell restart worker, lines 1262-1307) and 8 mutants left for a real Windows; 188 equivalents of `screenshots.ahk` not read again.
+- **Bugs fixed:** none new (the `ClipWait` fix is on `dev`).
+- **To try on a real Windows:** `GestureScreenshotRegion`, the guard right after the capture is published (7 mutants); `engine/init.ahk`, `SetWinEventHook` given 1 as `hmodWinEventProc`; the restart worker lines with `test_restart_worker_device_tree.ahk`.
+- **Order:** none.
+
+## 27 December, 21:40 · mutation ai-windows-engine → local
+
+**Not finished; brought onto `dev` and green: ready for dev as integration.**
+
+- **Branch** `mutation/ai-windows-engine-end`, **`123e7173f6a9e80ad11eaaa8711bea8310a7ccac`**: the 7 commits of `mutation/keyboard-windows-tests` after `209769ed2d`, cherry-picked on `dev` `9eae6bbc59`, site data regenerated. Green (one red, `ahk-reload-prepared`, passed alone), hook passed. From `ab5ecc8135` I kept only the AI page: its `keyboard-windows.md`, `keyboard-windows.mutation.json`, README row and `TODO.md` lines belong to the `keyboard-windows` lot and stay on its branch.
+- **Score, unchanged (no measure ran here):** at most 582 survivors and 1,971 mutants without a verdict (figures of 26 December); `parser.ahk` and `managed_bootstrap.ahk` changed since and are measured first.
+- **Bugs fixed in shipped code:**
+  - `6af6397f1d` offer no prediction made only of no-break spaces (Windows)
+  - `843258be8a` tell the user why a managed Ollama start failed (Windows)
+  - `0ac6285520` keep the layer for the key that still holds it (Windows and macOS `generator.lua`; Linux was right)
+- **Conflict resolved:** `generator.lua` (both copies), the hold-only branch of `build_tap_hold_combo_rule`: `dev` had folded it to one line, the fix calls `pair_hold_release_events`; I kept the fix.
+- **To try on a real machine:** a pair whose hold is the navigation layer, struck under a first key that holds the layer: releasing the second key keeps the layer (Windows and Mac).
+- **Order:** after `keyboard-windows` (`209769ed2d`), whose files `0ac6285520` and `447dd607f4` touch (`combinations.ahk`, `constants.ahk`, `nav_layer_helpers.ahk`). `keyboard-macos-runtime` asked for the same two commits: they are here, do not take them twice.
+
+## 27 December, 21:40 · mutation settings-windows → local
+
+**Not finished; brought onto `dev` and green: ready for dev as integration.**
+
+- **Branch** `mutation/settings-windows-end`, **`39371acbac5624c7e49906ba94ba45d9d1dc5a15`**: the 31 commits of `mutation/keyboard-macos-runtime-tests` after `7faae9b63a`, on `dev` `54e57b0df1` (one site count commit dropped, regenerated at the end). From the hand-over commit I kept only the settings files: its `TODO.md` and README lines are the `keyboard-macos-runtime` lot's. One commit of mine, `39371acbac`: the lot's new `tests/support/onboarding_child.ahk` made that folder 41 entries and turned the structure census red; it moves beside its bodies in `tests/fixtures/onboarding/`. Green, hook passed.
+- **Score:** no official score; the 323 open mutants were settled by hand; left: measure `io.ahk` and the migrations first, refute 152 equivalents, then the final run (all on the page).
+- **Bugs fixed in shipped code:**
+  - `4b094838bb` answer false when a registry delete names no root
+  - `c33b37c5ed` ignore a login shortcut whose program is gone (onboarding)
+  - `f8bf4f6a7c` show the magic key again when only its case changes (i18n)
+  - `d32b0ccdc1` tell when the cleanup window cannot be created
+  - `0ae34e533c` read a lone surrogate as one character
+- **Seen, not fixed (read in the code):** `io.ahk` near line 1666 compares the magic key with its default without its case (« Ù » against « ù »); the Encryptor does not wipe the decrypted text when the file cannot be published; `start_at_login.ahk` at a drive root takes `X:`, not `X:\`; the wizard's page gets no answer when a gesture reservation is lost during launch.
+- **To try on a real Windows:** start at login from a drive root; the cleanup window.
+- **Order:** none with my other lots; `keyboard-macos-runtime` stays on its own branch.
