@@ -46,6 +46,6 @@ VIE PRIVÉE
 • Aucune publicité.
 • Aucun abonnement.
 • Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-• Internet ne sert qu’à deux choses : télécharger les mots des langues choisies, et chercher des GIF, une recherche coupée au départ.
+• Internet ne sert qu’à deux choses : télécharger les mots des langues choisies (GitHub) et chercher des GIF et des mèmes (Klipy, GIPHY et Imgflip), une recherche coupée au départ.
 
 C’est une première version : des fonctions manquent, et d’autres peuvent changer. Les retours sont les bienvenus sur GitHub.

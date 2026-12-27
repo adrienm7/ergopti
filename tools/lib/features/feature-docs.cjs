@@ -165,7 +165,7 @@ function userDocumentation(model, registry, { language, path, other, notice }) {
 			...features.map((feature) => entry(feature, model, language))
 		];
 	});
-	const facts = registry.facts.map((fact) => {
+	const facts = model.facts.map((fact) => {
 		const names = (fact.systems ?? []).map((id) => model.systems.find((one) => one.id === id).name);
 		return `- ${names.length > 0 ? names.join(', ') + words.colon : ''}${escaped(fact[language])}`;
 	});

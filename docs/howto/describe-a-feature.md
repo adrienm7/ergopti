@@ -32,6 +32,16 @@ that no feature describes fails `npm run test:user-features`, which names it.
    `{l:word_languages}` or `{@app}`.
 7. Run `npm run codegen:user-features`, then `npm run test:user-features`.
 
+## Use the Internet on a phone
+
+The sentence that tells what the Internet is used for is composed from the source of
+the Android keyboard: it counts and names the classes that go through `Web` or
+`Downloads`, with the sites the code names. A class that starts to download, a new
+site, or a use that is gone fails `npm run test:user-features`. Name the class in
+`internet.uses` of `manifest/user-features.json`, with its sites and its words, and
+`since` when it comes with a later version. The iOS keyboard says it never uses the
+Internet: a Swift source that does fails too.
+
 ## Send the texts to the stores
 
 `apps/ergoptia/store/google-play/` and `apps/ergoptia/store/app-store/` are the

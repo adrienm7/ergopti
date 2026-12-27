@@ -20,6 +20,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
+const { phoneNetwork } = require('./phone-network.cjs');
 const { validateManifest } = require('../modules/modules.cjs');
 const { DRIVERS, PHONES, SLOT, SYSTEMS } = require('./user-feature-sources.cjs');
 const {
@@ -356,6 +357,7 @@ function featureProblems({ registry, sources, files }) {
 		...moduleProblems(files, sources, registry),
 		...stateProblems(entries, sources, registry),
 		...textProblems(entries, sources),
+		...phoneNetwork(registry.internet, sources.network).problems,
 		...sharedNames(entries, registry),
 		...registryProblems(entries, registry)
 	];
