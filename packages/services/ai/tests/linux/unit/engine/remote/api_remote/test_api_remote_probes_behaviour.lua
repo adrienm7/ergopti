@@ -1,0 +1,117 @@
+--- tests/unit/ai/engine/remote/api_remote/test_api_remote_probes_behaviour.lua
+
+--- ==============================================================================
+--- MODULE: Key Tests Beside Other Requests, And Capability Reports
+--- DESCRIPTION:
+--- A key test whose authorization starts another request goes on only when that
+--- request belongs to another owner; the background listing says how it ended.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local World = require("tests.support.ai.engine.remote_world")
+
+local MESSAGES = { { role = "user", content = "u" } }
+local OPENAI = { id = "o", provider = "openai", model = "gpt-4o-mini", token = "k" }
+local JEV = { id = "t", provider = "typesafe", token = "k", model = "jev-1" }
+local LISTED = { id = "r", provider = "openrouter", token = "FAKEkey-0123456789", model = "m" }
+
+--- An authorization that runs one action at its nth check.
+--- @param nth integer
+--- @param action function
+--- @return function admission
+local function acting_at(nth, action)
+	local checks = 0
+	return function()
+		checks = checks + 1
+		if checks == nth then action() end
+		return true
+	end
+end
+
+--- The owners of the requests posted, in order.
+--- @param world table
+--- @return string
+local function owners(world)
+	local names = {}
+	for index, post in ipairs(world.posts) do names[index] = post.options.owner end
+	return table.concat(names, " ")
+end
+
+helpers.describe("api_remote probes: a key test beside other requests", function()
+
+	helpers.it("refuses a test of either kind whose first check started any request", function()
+		for _, case in ipairs({ { JEV, OPENAI, "llm_remote" }, { OPENAI, JEV, "llm_remote_probe" } }) do
+			World.run(function(remote, world)
+				local sent = remote.test(case[1], function() end, acting_at(1, function()
+					if case[2] == OPENAI then remote.chat(OPENAI, nil, MESSAGES) else remote.test(JEV, function() end) end
+				end))
+				helpers.assert_eq(sent, false)
+				helpers.assert_eq(owners(world), case[3], "only the request it started")
+			end)
+		end
+	end)
+
+	helpers.it("goes on beside a request of the other owner started by its second check", function()
+		for _, case in ipairs({ { JEV, OPENAI, "llm_remote llm_remote_probe" }, { OPENAI, JEV, "llm_remote_probe llm_remote" } }) do
+			World.run(function(remote, world)
+				local on_done, done = World.sink()
+				local sent = remote.test(case[1], on_done, acting_at(2, function()
+					if case[2] == OPENAI then remote.chat(OPENAI, nil, MESSAGES) else remote.test(JEV, function() end) end
+				end))
+				helpers.assert_eq(sent, true)
+				helpers.assert_eq(owners(world), case[3])
+				helpers.assert_eq(#done, 0)
+			end)
+		end
+	end)
+
+	helpers.it("takes nothing but a function for the authorization of a test", function()
+		World.run(function(remote, world)
+			local callable = setmetatable({}, { __call = function() return true end })
+			for _, entry in ipairs({ OPENAI, JEV }) do
+				helpers.assert_eq(remote.test(entry, function() end, callable), false)
+			end
+			helpers.assert_eq(#world.posts, 0)
+		end)
+	end)
+
+end)
+
+--- Runs the capability listing of one provider up to its request.
+--- @param body function body(remote, world)
+local function with_listing(body)
+	World.run(function(remote, world)
+		helpers.assert_eq(remote.refresh_capabilities(LISTED), true)
+		body(remote, world)
+		helpers.assert_nil(table.concat(world.logs, "\n"):find("FAKEkey", 1, true))
+	end)
+end
+
+helpers.describe("api_remote probes: the reports of a capability listing", function()
+
+	helpers.it("says it was requested and how many models it describes", function()
+		with_listing(function(_, world)
+			world.deferred[1]()
+			helpers.assert_true(World.logged(world, "info", "provider openrouter requested"))
+			World.answer(world.gets[1], { data = { { id = "a", supported_parameters = { "reasoning" } },
+				{ id = "b", supported_parameters = { "temperature" } } } })
+			helpers.assert_true(World.logged(world, "info", "provider openrouter: 2 model(s) described"))
+		end)
+	end)
+
+	helpers.it("says why the old listing is kept", function()
+		for _, case in ipairs({ { { ok = false, status = 503 }, "status=503" }, { "broken", "status=nil" } }) do
+			with_listing(function(_, world)
+				world.deferred[1]()
+				world.gets[1].callback(case[1])
+				helpers.assert_true(World.logged(world, "warn", "openrouter unavailable (" .. case[2] .. "): kept the old one"))
+			end)
+		end
+		with_listing(function(_, world)
+			world.refuse = "get"
+			world.deferred[1]()
+			helpers.assert_true(World.logged(world, "warn", "openrouter could not be sent"))
+		end)
+	end)
+
+end)
