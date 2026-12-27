@@ -346,7 +346,8 @@ I18nActiveCacheCanReuse() {
 	Hash := _I18nSourceHash(Identity.Path)
 	if StrLen(Hash) != 64 || Hash != Identity.Hash
 		return false
-	if Identity.MagicKey != MagicKey {
+	; By its exact case: « ★ (j) » and « ★ (J) » are two displays.
+	if Identity.MagicKey !== MagicKey {
 		for Key, Template in Identity.Templates
 			_I18nCache[Key] := MagicKeyShownText(Template, MagicKey, Key)
 		Identity.MagicKey := MagicKey
