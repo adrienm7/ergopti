@@ -76,6 +76,18 @@ helpers.describe("hotstrings config: whose override a personal file takes", func
 		end)
 	end)
 
+	helpers.it("keeps a historical file setting when a section setting is cleared", function()
+		with_config("[personal_ext_mine]\npriority = 9\n", function(config)
+			local owner = {}
+			eq(config.acquire(owner), true)
+			local content = '[_meta]\nsections_order = ["a"]\n\n[_meta.sections.a]\npriority = 2\n\n'
+				.. '[[a]]\n"x" = { output = "y" }\n'
+			local plan = config.prepare_personal_metadata(owner, { owner = ID, admitted = true, content = content },
+				"a", "priority", nil)
+			helpers.assert_contains(plan.override_target.content, "priority = 9")
+		end)
+	end)
+
 	helpers.it("reads a section delay list beside a section table without a delay", function()
 		with_config(nil, function(config)
 			local meta = { sections = { a = { color = "#111111" } }, section_delays = { a = 3 } }
@@ -173,6 +185,9 @@ helpers.describe("hotstrings config: the metadata prewarm", function()
 			eq(count(world, "start Prewarming the metadata of 0 hotstring category(ies)…"), 1)
 			world.scheduled[1].step()
 			eq(count(world, "success Category metadata prewarmed: 0 file(s) read for 0 category(ies)."), 1)
+			eq(config.prewarm_meta({ "rolls" }), true)
+			world.scheduled[2].step()
+			eq(world.scheduled[3].label, "hotstrings_config.prewarm_meta")
 		end)
 	end)
 end)
