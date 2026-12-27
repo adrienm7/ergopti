@@ -137,7 +137,7 @@ const fakes = (more = {}) => ({
 		'sync',
 		"require('fs').mkdirSync('.claude/skills',{recursive:true});"
 	),
-	'tools/test/test-repo-path-literals.cjs': logs('paths'),
+	'tools/test/test-repo-path-literals.cjs': logs('paths', more.paths),
 	'tools/test/test-product-name-literals.cjs': logs('names'),
 	'tools/test/test-format-versions.cjs': logs('formats')
 });

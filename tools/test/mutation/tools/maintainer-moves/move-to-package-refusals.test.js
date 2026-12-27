@@ -68,6 +68,25 @@ test('a move the tree is not ready for is refused', (t) => {
 	refused(t, /^move-to-package: commit or discard these changes first:\n M .*x\.ahk\n/, {
 		prepare: (repo) => repo.put({ [`${ENGINE}/x.ahk`]: 'edited\n' })
 	});
+	// Every changed file is listed, and a plan that cannot hold is named first.
+	const prepare = (repo) =>
+		repo.put({ [`${ENGINE}/x.ahk`]: 'edited\n', [`${SHARED}/feature/data/a.json`]: '{}\n' });
+	refused(t, /x\.ahk\n|a\.json\n M .*x\.ahk\n/, { prepare });
+	const moved = move();
+	moved.moves.push({ from: 'apps/not/there', to: 'code' });
+	refused(t, exactly('the move of apps/not/there takes no tracked file.'), { moved, prepare });
+});
+
+test('a command that fails stops the move with its words', (t) => {
+	const gen = "console.log('said');console.error('cried');process.exit(3);";
+	const repo = world(t, { fake: { gen } });
+	const run = repo.run(SCRIPT, [PREPARED, '--apply']);
+	assert.equal(run.status, 1);
+	assert.match(run.stderr, /^move-to-package: .*node.* .*gen-all\.cjs failed:\nsaid\ncried\n/);
+	const bad = world(t, { more: { '.prettierrc': '{ "semi": ' } });
+	const broken = bad.run(SCRIPT, [PREPARED, '--apply']);
+	assert.equal(broken.status, 1);
+	assert.match(broken.stderr, /prettier\.cjs --write --log-level failed:\n/);
 });
 
 test('a folder that is a module mount already is not moved again', (t) => {

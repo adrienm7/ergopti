@@ -72,6 +72,21 @@ function put(root, files) {
 }
 
 /**
+ * A packages folder of links, so a mutated npm command changes this one only.
+ * @param {string} root
+ */
+function linkPackages(root) {
+	const real = path.join(REPO, 'node_modules');
+	fs.mkdirSync(path.join(root, 'node_modules'), { recursive: true });
+	for (const name of fs.readdirSync(real)) {
+		if (name.startsWith('.')) continue;
+		const target = fs.realpathSync(path.join(real, name));
+		if (fs.statSync(target).isDirectory())
+			fs.symlinkSync(target, path.join(root, 'node_modules', name), 'junction');
+	}
+}
+
+/**
  * Makes a committed repository holding `files`, removed with the test.
  * @param {import('node:test').TestContext} t
  * @param {{files?: object, manifest?: object, untracked?: object}} [options]
@@ -85,7 +100,7 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 	for (const file of SCRIPTS) put(root, { [file]: fs.readFileSync(path.join(REPO, file)) });
 	for (const folder of FOLDERS)
 		fs.cpSync(path.join(REPO, folder), path.join(root, folder), { recursive: true });
-	fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(root, 'node_modules'), 'junction');
+	linkPackages(root);
 	// File by file: Git refuses to add a tracked file below an ignored folder.
 	const copies = fs
 		.readdirSync(path.join(root, 'tools'), { recursive: true, withFileTypes: true })
