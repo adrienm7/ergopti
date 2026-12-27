@@ -17,6 +17,12 @@
 				"updater/release_body_vectors.json": ["windows", "macos", "linux"]
 			}
 		},
+		"phones": {
+			"why": "The rule belongs to the phone keyboards alone, whose Android and iOS suites replay the table; no computer driver has a copy of it.",
+			"tables": {
+				"layouts/app_layout_vectors.json": ["windows", "macos", "linux"]
+			}
+		},
 		"windows_facts": {
 			"why": "The table holds how Windows hosts, screens, scan codes or AutoHotkey itself behave.",
 			"tables": {

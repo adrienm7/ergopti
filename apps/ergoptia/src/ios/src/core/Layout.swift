@@ -79,6 +79,9 @@ public struct Layout: Sendable {
 		deadKey(value) != nil || (value?.unicodeScalars.first?.isLetter ?? false)
 	}
 
+	/// Whether a dead key opens a whole layer rather than adds one mark.
+	func opensLayer(_ name: String) -> Bool { layers.contains(name) }
+
 	/// Whether a small keyboard must find room for this key.
 	func isWanted(_ code: String) -> Bool { Layout.isLetter(rows[code]?[0]) }
 

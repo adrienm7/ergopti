@@ -12,7 +12,9 @@
  * The three drivers converted case three ways: macOS with byte-level
  * string.upper (é, à and ç unchanged), Windows with Format("{:T}") (a capital
  * after every apostrophe), Linux with a Unicode table but no hyphen rule. The
- * corpus now states the one behaviour, and every suite replays it. This gate
+ * corpus now states the one behavior, and every suite replays it. The
+ * Android and iPhone suites replay its upper, lower and next columns, and
+ * phone_differences writes down, field by field, where they still differ. This gate
  * keeps the corpus honest (its upper/lower columns are Unicode default case
  * conversion, its title and toggle columns follow the documented rule) and
  * fails when a suite stops replaying it, since a corpus nobody reads pins
@@ -25,12 +27,15 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('#paths');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS = appPath('_shared', 'tests', 'corpus', 'text_case', 'vectors.json');
 const DRIVERS = ['hs', 'linux', 'ahk'];
-const FIELDS = ['upper', 'lower', 'title', 'toggle_upper', 'toggle_title'];
+const FIELDS = ['upper', 'lower', 'title', 'toggle_upper', 'toggle_title', 'next'];
+// The fields the phone keyboards replay: they have no title or toggle action.
+const PHONE_FIELDS = ['upper', 'lower', 'next'];
 
 const errors = [];
 let checks = 0;
@@ -78,7 +83,7 @@ check(
 	Array.isArray(corpus.vectors) && corpus.vectors.length >= 12,
 	`the corpus must hold at least 12 vectors, found ${(corpus.vectors || []).length}`
 );
-for (const key of ['title_rule', 'toggle_rule', 'drivers_rule']) {
+for (const key of ['title_rule', 'toggle_rule', 'next_rule', 'phones_rule', 'drivers_rule']) {
 	check(
 		typeof corpus[key] === 'string' && corpus[key].length > 40,
 		`the corpus must document its ${key}`
@@ -125,6 +130,35 @@ for (const vector of corpus.vectors || []) {
 		vector.toggle_title === (vector.title === input ? vector.lower : vector.title),
 		`${id}: toggle_title breaks the toggle rule`
 	);
+	const next =
+		input === vector.lower
+			? vector.title
+			: input === vector.title && vector.title !== vector.upper
+				? vector.upper
+				: vector.lower;
+	check(vector.next === next, `${id}: next breaks the next rule (${next})`);
+}
+
+// What the phones give today where it is not the shared rule: each names one
+// vector and one field they replay, and differs from the shared result.
+const differences = corpus.phone_differences;
+check(Array.isArray(differences), 'the corpus must list its phone_differences');
+const named = new Set();
+for (const difference of differences || []) {
+	const key = `${difference.id} ${difference.field}`;
+	const vector = (corpus.vectors || []).find((v) => v.id === difference.id);
+	check(!named.has(key), `phone_differences names ${key} twice`);
+	named.add(key);
+	check(Boolean(vector), `phone_differences names no vector ${difference.id}`);
+	check(
+		PHONE_FIELDS.includes(difference.field),
+		`${key}: the phones do not replay ${difference.field}`
+	);
+	check(
+		typeof difference.today === 'string' &&
+			(!vector || difference.today !== vector[difference.field]),
+		`${key}: today must be what the phones give instead of the shared result`
+	);
 }
 for (const driver of DRIVERS) {
 	check(perDriver[driver] >= 10, `only ${perDriver[driver]} vector(s) apply to ${driver}`);
@@ -153,6 +187,23 @@ const CONSUMERS = [
 		path: '\\tests\\corpus\\text_case\\vectors.json'
 	}
 ];
+// The phone suites read the corpus from the folder their runner names.
+const PHONE_CONSUMERS = [
+	{
+		file: repoPaths.abs('ergoptia.android', 'tests', 'unit', 'TextCaseTest.java'),
+		path: '"text_case", "vectors.json"'
+	},
+	{
+		file: repoPaths.abs('ergoptia.ios', 'tests', 'unit', 'TextCaseTests.swift'),
+		path: '"text_case/vectors.json"'
+	}
+];
+for (const consumer of PHONE_CONSUMERS) {
+	const source = fs.existsSync(consumer.file) ? fs.readFileSync(consumer.file, 'utf8') : '';
+	const name = path.relative(ROOT, consumer.file);
+	check(source.includes(consumer.path), `${name} must read the shared text-case corpus`);
+	check(source.includes('phone_differences'), `${name} must hold the phones to phone_differences`);
+}
 for (const consumer of CONSUMERS) {
 	const abs = testPath(consumer.file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
