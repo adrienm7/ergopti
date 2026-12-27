@@ -646,6 +646,179 @@ file	line	state	operator	original	replacement
 {lab.ui}/layout_editor/editor_page.js	2110	survived-partial	return	position[1]	undefined
 {lab.ui}/layout_editor/editor_page.js	2110	survived-partial	number	1	2
 {lab.ui}/layout_editor/editor_page.js	2111	survived-partial	condition	Array.from(name).length === 1	true
+{lab.ui}/layout_editor/editor_page.js	2128	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	2128	survived-partial	return	entry.id === mapping.dead_key	undefined
+{lab.ui}/layout_editor/editor_page.js	2128	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	2141	survived-partial	condition	LayoutSourceIO.isPreserved(doc())	false
+{lab.ui}/layout_editor/editor_page.js	2144	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	2156	survived-partial	condition	key.character	true
+{lab.ui}/layout_editor/editor_page.js	2156	survived-partial	condition	key.character	false
+{lab.ui}/layout_editor/editor_page.js	2157	survived-partial	condition	named && !shown.includes(named)	false
+{lab.ui}/layout_editor/editor_page.js	2159	survived-partial	string	', '	''
+{lab.ui}/layout_editor/editor_page.js	2160	survived-partial	condition	shortcutText	false
+{lab.ui}/layout_editor/editor_page.js	2161	survived-partial	condition	shown	true
+{lab.ui}/layout_editor/editor_page.js	2202	survived-partial	return	tab.getAttribute('aria-selected') === 'true'	undefined
+{lab.ui}/layout_editor/editor_page.js	2202	survived-partial	string	'aria-selected'	''
+{lab.ui}/layout_editor/editor_page.js	2202	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	2202	survived-partial	string	'true'	''
+{lab.ui}/layout_editor/editor_page.js	2202	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	2202	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	2203	survived-partial	condition	tab === chosen	true
+{lab.ui}/layout_editor/editor_page.js	2203	survived-partial	condition	tab === chosen	false
+{lab.ui}/layout_editor/editor_page.js	2203	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	2203	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	2203	survived-partial	sign	-	
+{lab.ui}/layout_editor/editor_page.js	2203	survived-partial	number	1	2
+{lab.ui}/layout_editor/editor_page.js	2223	survived	condition	next.getAttribute('aria-selected') !== 'true'	true
+{lab.ui}/layout_editor/editor_page.js	2223	survived	string	'aria-selected'	''
+{lab.ui}/layout_editor/editor_page.js	2223	survived	string	'true'	''
+{lab.ui}/layout_editor/editor_page.js	2233	survived	condition	event.altKey || event.ctrlKey || event.metaKey || event.shiftKey	false
+{lab.ui}/layout_editor/editor_page.js	2233	survived	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	2233	survived	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	2233	survived	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	2236	survived	arithmetic	+	-
+{lab.ui}/layout_editor/editor_page.js	2236	survived	arithmetic	-	+
+{lab.ui}/layout_editor/editor_page.js	2236	survived	number	1	2
+{lab.ui}/layout_editor/editor_page.js	2236	survived	number	0	1
+{lab.ui}/layout_editor/editor_page.js	2236	survived	arithmetic	-	+
+{lab.ui}/layout_editor/editor_page.js	2236	survived	number	1	2
+{lab.ui}/layout_editor/editor_page.js	2238	survived	statement	event.preventDefault()	void 0
+{lab.ui}/layout_editor/editor_page.js	2256	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2258	survived-partial	condition	layer.id === current	false
+{lab.ui}/layout_editor/editor_page.js	2258	survived-partial	string	' active'	''
+{lab.ui}/layout_editor/editor_page.js	2261	survived-partial	string	'data-level'	''
+{lab.ui}/layout_editor/editor_page.js	2262	survived-partial	string	'aria-controls'	''
+{lab.ui}/layout_editor/editor_page.js	2262	survived-partial	string	'le-board'	''
+{lab.ui}/layout_editor/editor_page.js	2270	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2271	survived-partial	string	'le-tab missing'	''
+{lab.ui}/layout_editor/editor_page.js	2282	survived	condition	doc().layers.some((l) => l.id === level.id)	true
+{lab.ui}/layout_editor/editor_page.js	2282	survived	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	2290	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2292	survived-partial	condition	layer.id === current	true
+{lab.ui}/layout_editor/editor_page.js	2292	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	2295	survived-partial	string	'aria-controls'	''
+{lab.ui}/layout_editor/editor_page.js	2295	survived-partial	string	'le-board'	''
+{lab.ui}/layout_editor/editor_page.js	2296	survived	string	'layer.no_modifier'	''
+{lab.ui}/layout_editor/editor_page.js	2315	survived-partial	string	'le-layerbar'	''
+{lab.ui}/layout_editor/editor_page.js	2316	survived-partial	string	'le-layer-pick'	''
+{lab.ui}/layout_editor/editor_page.js	2318	survived-partial	string	'le-label'	''
+{lab.ui}/layout_editor/editor_page.js	2318	survived-partial	string	'le-layers-label'	''
+{lab.ui}/layout_editor/editor_page.js	2318	survived-partial	string	'layer.selector'	''
+{lab.ui}/layout_editor/editor_page.js	2324	survived-partial	string	'aria-labelledby'	''
+{lab.ui}/layout_editor/editor_page.js	2324	survived-partial	string	'le-layers-label'	''
+{lab.ui}/layout_editor/editor_page.js	2328	survived-partial	condition	others.length	true
+{lab.ui}/layout_editor/editor_page.js	2333	survived-partial	string	'tablist'	''
+{lab.ui}/layout_editor/editor_page.js	2334	survived-partial	string	'aria-labelledby'	''
+{lab.ui}/layout_editor/editor_page.js	2334	survived-partial	string	'le-layers-label'	''
+{lab.ui}/layout_editor/editor_page.js	2339	survived-partial	condition	preserved	false
+{lab.ui}/layout_editor/editor_page.js	2344	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2348	survived-partial	string	'shortcut.view_title'	''
+{lab.ui}/layout_editor/editor_page.js	2349	survived-partial	string	'shortcut.view'	''
+{lab.ui}/layout_editor/editor_page.js	2352	survived-partial	condition	preserved	false
+{lab.ui}/layout_editor/editor_page.js	2355	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2356	survived-partial	string	'le-link'	''
+{lab.ui}/layout_editor/editor_page.js	2358	survived-partial	string	'layer.manage'	''
+{lab.ui}/layout_editor/editor_page.js	2362	survived-partial	string	'le-view'	''
+{lab.ui}/layout_editor/editor_page.js	2363	survived-partial	string	'le-inline'	''
+{lab.ui}/layout_editor/editor_page.js	2363	survived-partial	string	'scope.label'	''
+{lab.ui}/layout_editor/editor_page.js	2364	survived-partial	string	'le-inline'	''
+{lab.ui}/layout_editor/editor_page.js	2365	survived-partial	string	'board.label'	''
+{lab.ui}/layout_editor/editor_page.js	2367	survived-partial	return	tl(`physical.${form}`)	undefined
+{lab.ui}/layout_editor/editor_page.js	2367	survived-partial	string	`physical.${form}`	``
+{lab.ui}/layout_editor/editor_page.js	2376	survived-partial	string	'le-inline'	''
+{lab.ui}/layout_editor/editor_page.js	2377	survived-partial	string	'layout_analysis.format.label'	''
+{lab.ui}/layout_editor/editor_page.js	2381	survived-partial	string	`layout_analysis.format.${format.id}`	``
+{lab.ui}/layout_editor/editor_page.js	2386	survived	statement	window.LAYOUT_ANALYSIS_FILES.saveFormat(value)	void 0
+{lab.ui}/layout_editor/editor_page.js	2387	survived	statement	render()	void 0
+{lab.ui}/layout_editor/editor_page.js	2399	survived	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	2401	survived	string	'layer.id_placeholder'	''
+{lab.ui}/layout_editor/editor_page.js	2404	survived	string	'le-check'	''
+{lab.ui}/layout_editor/editor_page.js	2406	survived	string	'le-subpanel le-add'	''
+{lab.ui}/layout_editor/editor_page.js	2406	survived	string	'le-layer-add-form'	''
+{lab.ui}/layout_editor/editor_page.js	2407	survived	string	'layer.add'	''
+{lab.ui}/layout_editor/editor_page.js	2409	survived	string	'le-checks'	''
+{lab.ui}/layout_editor/editor_page.js	2411	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2413	survived	string	'btn.add'	''
+{lab.ui}/layout_editor/editor_page.js	2429	survived	return	layer.id !== state.layer	undefined
+{lab.ui}/layout_editor/editor_page.js	2429	survived	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	2432	survived	condition	others.length	true
+{lab.ui}/layout_editor/editor_page.js	2432	survived	condition	others.length	false
+{lab.ui}/layout_editor/editor_page.js	2432	survived	number	0	1
+{lab.ui}/layout_editor/editor_page.js	2432	survived	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	2434	survived	string	'le-move-target'	''
+{lab.ui}/layout_editor/editor_page.js	2436	survived	return	() => { const from = state.layer; apply( (d) => LayoutEditorModel.transferLayer(d, from, moveTarget.value, keep), step('	undefined
+{lab.ui}/layout_editor/editor_page.js	2438	survived	statement	apply( (d) => LayoutEditorModel.transferLayer(d, from, moveTarget.value, keep), step('edit_history.step.move_level', { l	void 0
+{lab.ui}/layout_editor/editor_page.js	2439	survived	return	LayoutEditorModel.transferLayer(d, from, moveTarget.value, keep)	undefined
+{lab.ui}/layout_editor/editor_page.js	2440	survived	string	'edit_history.step.move_level'	''
+{lab.ui}/layout_editor/editor_page.js	2444	survived	condition	state.layer && others.length	true
+{lab.ui}/layout_editor/editor_page.js	2444	survived	condition	state.layer && others.length	false
+{lab.ui}/layout_editor/editor_page.js	2444	survived	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	2445	survived	string	'le-subpanel le-add'	''
+{lab.ui}/layout_editor/editor_page.js	2445	survived	string	'le-move-all'	''
+{lab.ui}/layout_editor/editor_page.js	2446	survived	string	'layer.move_all'	''
+{lab.ui}/layout_editor/editor_page.js	2447	survived	string	'le-inline'	''
+{lab.ui}/layout_editor/editor_page.js	2447	survived	string	'layer.move_target'	''
+{lab.ui}/layout_editor/editor_page.js	2448	survived	string	'le-buttons'	''
+{lab.ui}/layout_editor/editor_page.js	2450	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2451	survived	string	'le-move-layer'	''
+{lab.ui}/layout_editor/editor_page.js	2452	survived	string	'btn.move'	''
+{lab.ui}/layout_editor/editor_page.js	2453	survived	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	2456	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2457	survived	string	'le-copy-layer'	''
+{lab.ui}/layout_editor/editor_page.js	2458	survived	string	'btn.copy'	''
+{lab.ui}/layout_editor/editor_page.js	2459	survived	boolean	true	false
+{lab.ui}/layout_editor/editor_page.js	2462	survived	condition	state.layer !== 'base'	true
+{lab.ui}/layout_editor/editor_page.js	2462	survived	condition	state.layer !== 'base'	false
+{lab.ui}/layout_editor/editor_page.js	2462	survived	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	2462	survived	string	'base'	''
+{lab.ui}/layout_editor/editor_page.js	2464	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2465	survived	string	'le-layer-remove'	''
+{lab.ui}/layout_editor/editor_page.js	2466	survived	string	'danger'	''
+{lab.ui}/layout_editor/editor_page.js	2467	survived	string	'layer.remove'	''
+{lab.ui}/layout_editor/editor_page.js	2470	survived	statement	apply( (d) => LayoutEditorModel.removeLayer(d, removed), step('edit_history.step.remove_level', { level: removed }) )	void 0
+{lab.ui}/layout_editor/editor_page.js	2471	survived	return	LayoutEditorModel.removeLayer(d, removed)	undefined
+{lab.ui}/layout_editor/editor_page.js	2472	survived	string	'edit_history.step.remove_level'	''
+{lab.ui}/layout_editor/editor_page.js	2474	survived	condition	!doc().layers.some((l) => l.id === removed)	true
+{lab.ui}/layout_editor/editor_page.js	2474	survived	condition	!doc().layers.some((l) => l.id === removed)	false
+{lab.ui}/layout_editor/editor_page.js	2474	survived	negation	!	
+{lab.ui}/layout_editor/editor_page.js	2474	survived	return	l.id === removed	undefined
+{lab.ui}/layout_editor/editor_page.js	2474	survived	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	2474	survived	statement	showLayer('base')	void 0
+{lab.ui}/layout_editor/editor_page.js	2474	survived	string	'base'	''
+{lab.ui}/layout_editor/editor_page.js	2480	survived	string	'le-panel'	''
+{lab.ui}/layout_editor/editor_page.js	2480	survived	string	'le-layers'	''
+{lab.ui}/layout_editor/editor_page.js	2481	survived	string	'tools.layers'	''
+{lab.ui}/layout_editor/editor_page.js	2482	survived	string	'le-subpanels'	''
+{lab.ui}/layout_editor/editor_page.js	2488	survived	string	'nav_hold_placeholder'	''
+{lab.ui}/layout_editor/editor_page.js	2491	survived	string	'le-panel'	''
+{lab.ui}/layout_editor/editor_page.js	2491	survived	string	'le-navigation'	''
+{lab.ui}/layout_editor/editor_page.js	2492	survived	string	'tools.navigation'	''
+{lab.ui}/layout_editor/editor_page.js	2493	survived	string	'le-note'	''
+{lab.ui}/layout_editor/editor_page.js	2493	survived	string	'nav.note'	''
+{lab.ui}/layout_editor/editor_page.js	2494	survived	string	'le-buttons'	''
+{lab.ui}/layout_editor/editor_page.js	2495	survived	string	'le-inline'	''
+{lab.ui}/layout_editor/editor_page.js	2496	survived	string	'nav_hold'	''
+{lab.ui}/layout_editor/editor_page.js	2507	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2509	survived	string	'btn.nav_import'	''
+{lab.ui}/layout_editor/editor_page.js	2511	survived	return	root.querySelector('#le-nav-file').click()	undefined
+{lab.ui}/layout_editor/editor_page.js	2519	survived	string	'le-panel'	''
+{lab.ui}/layout_editor/editor_page.js	2522	survived	string	'le-buttons'	''
+{lab.ui}/layout_editor/editor_page.js	2523	survived	string	'le-inline'	''
+{lab.ui}/layout_editor/editor_page.js	2524	survived	string	'sticker.size'	''
+{lab.ui}/layout_editor/editor_page.js	2526	survived	string	'number'	''
+{lab.ui}/layout_editor/editor_page.js	2531	survived	condition	state.stickerMm === null	false
+{lab.ui}/layout_editor/editor_page.js	2531	survived	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	2535	survived	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	2543	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	2545	survived	string	'primary'	''
+{lab.ui}/layout_editor/editor_page.js	2565	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	2577	survived	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	2594	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	2606	survived	condition	!version.base	false
+{lab.ui}/layout_editor/editor_page.js	2623	survived-partial	condition	version.from !== undefined	true
+{lab.ui}/layout_editor/editor_page.js	2657	survived	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	2662	survived	statement	resetView(next, null)	void 0
+{lab.ui}/layout_editor/editor_page.js	2682	survived	condition	version.from === undefined	false
 {lab.ui}/home_row/script.js	225	survived	condition	state.reason	true
 {lab.ui}/home_row/script.js	283	uncovered	return	[]	undefined
 {lab.ui}/home_row/script.js	302	survived	condition	value === NOTHING	false
