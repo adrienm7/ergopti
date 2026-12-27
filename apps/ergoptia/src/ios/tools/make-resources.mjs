@@ -102,16 +102,29 @@ function named(name) {
 	return found;
 }
 
-/** Every row of the shared pages, by its id. */
+/** Every row of the shared pages by its id, and every slot as « slot:name ». */
 function sharedRows() {
 	const rows = new Map();
 	const visit = (value) => {
 		if (!value || typeof value !== 'object') return;
-		if (value.type && value.id) rows.set(value.id, value);
+		if (value.type) rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, value);
 		else Object.values(value).forEach(visit);
 	};
 	visit(common('settings/pages').pages);
 	return rows;
+}
+
+/** Stops when a shared row is neither used nor left out on purpose, or when one left out is gone. */
+function checkSkipped(shared, used, skipped) {
+	const left = Object.values(skipped).flatMap((names) => Object.keys(names));
+	const wrong = [
+		...[...shared.keys()]
+			.filter((name) => !used.has(name) && !left.includes(name))
+			.map((name) => `${name} is shared, but neither used nor skipped`),
+		...left.filter((name) => !shared.has(name)).map((name) => `${name} is skipped, but not shared`),
+		...left.filter((name) => used.has(name)).map((name) => `${name} is both used and skipped`)
+	];
+	if (wrong.length) throw new Error(`settings.toml:\n  ${wrong.join('\n  ')}`);
 }
 
 /** A row as the keyboard reads it: its choices and its default written out. */
@@ -139,12 +152,15 @@ function completed(own, shared) {
 
 /** The settings, checked once here rather than on each phone. */
 function settings() {
-	const { pages } = parse(fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8'));
+	const { pages, skipped } = parse(
+		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
+	);
 	const shared = sharedRows();
 	for (const page of pages) page.rows = page.rows.map((row) => completed(row, shared));
 	const rows = pages.flatMap((page) => page.rows);
 	const ids = new Set(rows.map((row) => row.id));
 	if (ids.size !== rows.length) throw new Error('settings.toml: two rows have the same id');
+	checkSkipped(shared, ids, skipped);
 	for (const row of rows) {
 		// A condition on a setting iOS does not have is that of its default, which holds.
 		if (row.when && !ids.has(row.when.id)) delete row.when;
