@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 11:00 (Paris) from what is on GitHub; dev is `4da5260fb9`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 11:10 (Paris) from what is on GitHub; dev is `4da5260fb9`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -127,6 +127,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Still in their hook at 10:48: `metrics-macos` (18 commits after `4e95a6520a`) and `ai-linux` (`56347ef798`, after `27ae46fa24`): read the heads of their branches.
 - A `git push` checks the folder it is run from: run it with the pushed commit checked out and nothing modified.
 - `metrics-macos`: `24aed03de6` on GitHub, session archived. 86.92 % on 56 files of 69 before part of the tests; 13 files never measured in full.
+- `ai-linux` stopped, `27ae46fa24` on `mutation/ai-linux-end` (key masking on three systems: take `63ffbb4ca3`, `3d2283cc1c`, `9b44035f9b`, `f8a2ad44de`, `8c226ba560`, `27ae46fa24` together), and `56347ef798` on `mutation/actions-macos-engine-after`. **Bring the key masking to dev among the first.** All languages together, 46 configurations have broad equivalents: 2,951 entries, 11,342 mutants.
 
 ## Branches
 
