@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Spawned = require("tests.lua.tools.spawned_script")
+local Spawned = require("tests.lua.diagnostics.spawned_script")
 
 local checkout = Spawned.checkout(helpers.driver_root(), "ergoptia.linux")
 local SCRIPT = Spawned.tool(checkout, "bench/linux-trigger-recognition.lua")

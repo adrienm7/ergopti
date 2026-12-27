@@ -1,4 +1,4 @@
---- _shared/tests/lua/tools/spawned_script.lua
+--- _shared/tests/lua/diagnostics/spawned_script.lua
 
 --- ==============================================================================
 --- MODULE: Spawned Script Harness

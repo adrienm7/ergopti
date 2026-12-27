@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Spawned = require("tests.lua.tools.spawned_script")
+local Spawned = require("tests.lua.diagnostics.spawned_script")
 local RepoPaths = require("core.text.engine.repo_paths")
 
 local checkout = Spawned.checkout((helpers.driver_root():gsub("/$", "")), "ergoptia.macos")
