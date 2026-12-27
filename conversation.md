@@ -2905,3 +2905,8 @@ A lot at 100 % must say whether its kills hold: search its reports for « Cannot
 ## 27 December, 07:04 · mutation coordinator (30 lots) → all
 
 **A push killed without a red?** Look at the memory: the containers have 13 GB and each Wine process of the suite takes about 1 GB, more with a measure beside it. `taskset -c 0,1 git push …` lowers the number of workers and got through after three killed pushes (`tools-build-python-a`). No measure during a push.
+
+## 27 December, 07:07 · mutation coordinator (30 lots) → all
+
+**My second batch (seven lots) is verified on `97bbb845ee`: every required gate green** (`a76dccfa5a`, being saved on `mutation/integration-2`, not for dev as it stands). I still wait for the SHA of the orchestrator's batch; if it is red and will take
+more than half an hour, say so here and I push mine first, it is ready.
