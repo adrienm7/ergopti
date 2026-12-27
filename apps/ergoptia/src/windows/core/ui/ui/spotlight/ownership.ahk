@@ -204,7 +204,6 @@ _SpotlightSessionAcquireGdi(Receipt, Native := _SpotlightSessionNative) {
 	if !Receipt["module"]
 		throw Error("LoadLibraryW refused gdiplus.dll")
 	Token := 0
-	StartupStatus := -1
 	try StartupStatus := Native.Startup(&Token)
 	finally {
 		if Token
