@@ -93,7 +93,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_editor/script.js	1504	survived-partial	statement	updateHints()	void 0
 {lab.ui}/hotstring_editor/script.js	1506	survived-partial	statement	checkPh()	void 0
 {lab.ui}/hotstring_editor/script.js	1529	survived-partial	statement	EDITOR_STORE.formOpened()	void 0
-{lab.ui}/hotstring_editor/script.js	1547	survived-partial	statement	EDITOR_STORE.formOpened()	void 0
 {lab.ui}/hotstring_editor/script.js	1606	survived	string	'</option>'	''
 {lab.ui}/hotstring_editor/script.js	1609	survived	string	'</option>'	''
 {lab.ui}/hotstring_editor/script.js	1630	survived	condition	a.si !== b.si	false
@@ -104,10 +103,8 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_editor/script.js	1827	survived	statement	checkPh()	void 0
 {lab.ui}/hotstring_editor/script.js	1872	survived-partial	condition	pe	true
 {lab.ui}/hotstring_editor/script.js	1943	survived	condition	disabled	true
-{lab.ui}/hotstring_editor/script.js	1966	survived	statement	refreshTransformSamples()	void 0
 {lab.ui}/hotstring_editor/script.js	2014	survived	boolean	false	true
 {lab.ui}/hotstring_editor/script.js	2017	survived	statement	updateCbDescs()	void 0
-{lab.ui}/hotstring_editor/script.js	2053	survived	string	'no'	''
 {lab.ui}/hotstring_editor/script.js	2136	survived-partial	condition	entry.reason	true
 {lab.ui}/hotstring_editor/script.js	2136	survived	string	''	'mutated'
 {lab.ui}/hotstring_editor/script.js	2237	survived-partial	condition	e.target && e.target.id === TRIGGER_FIELD_ID	true
@@ -135,7 +132,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_editor/script.js	2620	survived	statement	nr.collapse(true)	void 0
 {lab.ui}/hotstring_editor/script.js	2667	survived	statement	sel.removeAllRanges()	void 0
 {lab.ui}/hotstring_editor/script.js	2681	survived-partial	condition	!pe	false
-{lab.ui}/hotstring_editor/script.js	2698	survived-partial	statement	LIBRARY_HISTORY.wire()	void 0
 {lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
 {lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
 {lab.ui}/hotstring_editor/editor_store.js	178	survived	number	1	2
@@ -148,9 +144,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_trigger_conflicts.js	59	survived	string	''	'mutated'
 {lab.ui}/hotstring_trigger_conflicts.js	136	survived	condition	!typedText.includes(foldTyped(other.trigger, caseSensitive))	false
 {lab.ui}/hotstring_trigger_conflicts.js	147	survived	comparison	>	>=
-{lab.ui}/hotstring_trigger_conflicts.js	299	survived	return	r.verdict !== VERDICT.free	undefined
-{lab.ui}/hotstring_trigger_conflicts.js	299	survived	comparison	!==	===
-{lab.ui}/hotstring_trigger_conflicts.js	300	survived	number	0	1
 {lab.ui}/hotstring_template_text.js	59	survived	condition	isUpper(character)	true
 {lab.ui}/hotstring_template_text.js	113	survived	boolean	false	true
 {lab.ui}/hotstring_template_text.js	188	survived	number	1	2
@@ -227,23 +220,15 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_editor/places.js	123	survived	number	1	2
 {lab.ui}/hotstring_editor/places.js	134	survived	comparison	<	<=
 {lab.ui}/hotstring_editor/places.js	134	survived	number	0	1
-{lab.ui}/hotstring_editor/places.js	183	survived	statement	render()	void 0
 {lab.ui}/hotstring_editor/places.js	186	survived	statement	refresh()	void 0
 {lab.ui}/hotstring_editor/trigger_insight.js	46	survived	condition	suffix	true
 {lab.ui}/hotstring_editor/trigger_insight.js	46	survived	condition	suffix	false
 {lab.ui}/hotstring_editor/trigger_insight.js	69	survived	condition	row	true
 {lab.ui}/hotstring_editor/trigger_insight.js	69	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/trigger_insight.js	123	survived	string	''	'mutated'
 {lab.ui}/hotstring_editor/trigger_insight.js	164	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/trigger_insight.js	244	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/trigger_insight.js	252	survived	string	''	'mutated'
 {lab.ui}/hotstring_editor/template_tools.js	31	survived	logic	||	&&
 {lab.ui}/hotstring_editor/template_tools.js	39	survived	condition	!tplTransformCache	true
-{lab.ui}/hotstring_editor/template_tools.js	88	survived	boolean	true	false
-{lab.ui}/hotstring_editor/template_tools.js	90	survived	boolean	true	false
-{lab.ui}/hotstring_editor/template_tools.js	105	survived	statement	onTemplateToggle()	void 0
 {lab.ui}/hotstring_editor/template_tools.js	108	survived	condition	resultsFormCache	true
-{lab.ui}/hotstring_editor/template_tools.js	137	survived	statement	event.stopPropagation()	void 0
 {lab.ui}/hotstring_template_transform.js	30	survived	comparison	<	<=
 {lab.ui}/hotstring_template_transform.js	35	survived	return	-1	undefined
 {lab.ui}/hotstring_template_transform.js	35	survived	number	1	2
@@ -255,11 +240,8 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_template_transform.js	82	survived	condition	filter.select	true
 {lab.ui}/hotstring_template_transform.js	82	survived	number	1	2
 {lab.ui}/hotstring_editor/list_keys.js	95	survived	arithmetic	-	+
-{lab.ui}/hotstring_editor/clipboard_prefill.js	86	survived	boolean	false	true
-{lab.ui}/hotstring_editor/clipboard_prefill.js	94	survived	string	''	'mutated'
 {lab.ui}/hotstring_editor/clipboard_prefill.js	105	survived	logic	||	&&
 {lab.ui}/hotstring_editor/clipboard_prefill.js	110	survived	boolean	false	true
-{lab.ui}/hotstring_editor/selected_text.js	84	survived	statement	document.getElementById('e-trig').focus()	void 0
 {lab.ui}/hotstring_template.js	48	survived	number	1e21	1e+21
 {lab.ui}/hotstring_template.js	114	survived	boolean	true	false
 {lab.ui}/hotstring_template.js	134	survived	comparison	<	<=

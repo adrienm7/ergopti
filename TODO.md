@@ -32,8 +32,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `web-hotstring-editor` (branch `mutation/web-hotstring-editor-tests`, 27 December): 10,722 of 11,064
-      re-measured mutants killed (96.9 %). 26 survivors have no test nor equivalence reason; open: closing an
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `web-hotstring-editor` (branch `mutation/web-hotstring-editor-tests`, 27 December): 10,740 of 11,064
+      re-measured mutants killed (97.1 %). Every survivor has an equivalence reason; open: closing an
       unsaved form asks nothing (a missing feature). Resume with the commands of the lot page.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`

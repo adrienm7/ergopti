@@ -1430,6 +1430,8 @@
 		"test:mutation-editor-page-escape": "node ./tools/test/test-mutation-editor-page-escape.cjs",
 		"test:mutation-editor-page-placeholder": "node ./tools/test/test-mutation-editor-page-placeholder.cjs",
 		"test:mutation-editor-page-typing": "node ./tools/test/test-mutation-editor-page-typing.cjs",
+		"test:mutation-editor-page-last-survivors": "node ./tools/test/test-mutation-editor-page-last-survivors.cjs",
+		"test:mutation-editor-tools-last-survivors": "node ./tools/test/test-mutation-editor-tools-last-survivors.cjs",
 		"test:mutation-editor-store-backup": "node ./tools/test/test-mutation-editor-store-backup.cjs",
 		"test:mutation-editor-store-drafts": "node ./tools/test/test-mutation-editor-store-drafts.cjs",
 		"test:mutation-editor-store-history": "node ./tools/test/test-mutation-editor-store-history.cjs",

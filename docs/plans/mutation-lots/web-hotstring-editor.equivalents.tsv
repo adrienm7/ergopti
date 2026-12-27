@@ -336,3 +336,11 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/clipboard_prefill.js	110	boolean	false	true	the field is compared with empty only; the spelling flag never turns content into an empty string
 {lab.ui}/hotstring_editor/list_keys.js	95	arithmetic	-	+	focusAt clamps the last row to the list length
 {lab.ui}/hotstring_editor/space_marks.js	74	return	c	undefined	the result of replace() is discarded, only the side effects count
+{lab.ui}/hotstring_editor/script.js	837	condition	!br.nextSibling	true	only adds one more empty text node, which shows nothing and serializes to nothing; typed {Enter} then text saves the same
+{lab.ui}/hotstring_editor/script.js	837	negation	!		moves the empty text node to the other case; it shows nothing and serializes to nothing; typed {Enter} then text saves the same
+{lab.ui}/hotstring_editor/script.js	1247	condition	idx.length > now	true	a section with nothing left queues no batch, so the later drawing adds no row
+{lab.ui}/hotstring_editor/script.js	1485	condition	value.startsWith('a:')	true	differs only for no action chosen: action is '' instead of absent, and every reader tests its truth; tried a save, same payload
+{lab.ui}/hotstring_editor/script.js	1485	string	'a:'	''	differs only for no action chosen: action is '' instead of absent, and every reader tests its truth; tried a save, same payload
+{lab.ui}/hotstring_editor/script.js	1732	condition	rowIdentityMode	true	the extra origin_id in memory is written only in row identity mode; tried an import replace without it, same save payload
+{lab.ui}/hotstring_editor/script.js	2014	boolean	false	true	only respells {Enter} as {enter}, which the plain field reads back as the same Enter; tried clearing the box over an Enter and {key:left}
+{lab.ui}/hotstring_template_transform.js	82	condition	filter.select	true	indexOf(undefined) searches the text « undefined », which no filter's insert holds: -1 either way

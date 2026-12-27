@@ -1791,6 +1791,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-survivors.cjs"],
 			"repro": "node tools/test/test-mutation-editor-page-survivors.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-last-survivors",
+			"ordinal": 1281,
+			"name": "behavior of the editor page last survivors",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-last-survivors.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-last-survivors.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-last-survivors",
+			"ordinal": 1282,
+			"name": "behavior of the editor tools last survivors",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-last-survivors.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-last-survivors.cjs"
 		}
 	]
 }

@@ -4,15 +4,14 @@ Hotstring editor and its templates. Branch `mutation/web-hotstring-editor`. Test
 
 ## State and how to resume
 
-27 December, 12:00 (Paris time). Branch `mutation/web-hotstring-editor-tests` (not `mutation/web-hotstring-editor`).
+27 December (Paris time). Branch `mutation/web-hotstring-editor-tests` (not `mutation/web-hotstring-editor`).
 
-10,722 of 11,064 re-measured mutants killed (96.9 %). 342 survive, in
-[web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv): 316 match a reason of
-[web-hotstring-editor.equivalents.tsv](web-hotstring-editor.equivalents.tsv), 26 need a test or a reason
-(most in `hotstring_editor/script.js`, `template_tools.js` and `trigger_insight.js`). Bugs found are fixed,
+10,740 of 11,064 re-measured mutants killed (97.1 %). The 324 survivors, in
+[web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv), all match a reason of
+[web-hotstring-editor.equivalents.tsv](web-hotstring-editor.equivalents.tsv). Bugs found are fixed,
 each in its own `fix` commit.
 
-Left: the 26 above, then the final measure of the whole lot with `--check-equivalents`.
+Left: the final measure of the whole lot with `--check-equivalents`.
 
 The web tool of `mutation/measure-web` needs two repairs on top of the current `tools/mutation`: pass
 `root: sandbox.root` to `readNodeCoverage`, and remove the other lots' `*.web.json` (one names a moved file,
