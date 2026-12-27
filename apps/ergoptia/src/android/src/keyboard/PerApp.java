@@ -60,8 +60,9 @@ final class PerApp {
 
 	/** Remembers an application; those with a choice of their own are never dropped. */
 	static void see(SharedPreferences p, String app) {
+		// Asked at each field, nearly always for the application already first.
+		if (app.isEmpty() || p.getString(SEEN, "").startsWith(app + "\n")) return;
 		List<String> l = seen(p);
-		if (app.isEmpty() || (!l.isEmpty() && l.get(0).equals(app))) return;
 		l.remove(app);
 		l.add(0, app);
 		StringBuilder b = new StringBuilder();

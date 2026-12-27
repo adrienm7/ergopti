@@ -63,6 +63,7 @@ final class Predictor {
 	private UserWords user;
 	private List<String> elisions = new ArrayList<String>();
 	private KeyNeighbours keys = new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList());
+	private List<KeyNeighbours.Key> placed;
 	/** The letters just typed on the keys, and where each finger fell, x then y, in key widths. */
 	private final StringBuilder touched = new StringBuilder();
 	private final List<float[]> touches = new ArrayList<float[]>();
@@ -193,6 +194,9 @@ final class Predictor {
 
 	/** The keys as they stand now, in key widths. */
 	synchronized void keys(List<KeyNeighbours.Key> drawn) {
+		// The view gives the same list while the keys stand where they did.
+		if (drawn == placed) return;
+		placed = drawn;
 		keys = new KeyNeighbours(drawn);
 		if (engine != null) engine.setNeighbours(keys);
 	}

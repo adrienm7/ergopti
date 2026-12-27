@@ -262,13 +262,17 @@ final class Palette {
 	}
 
 	static double luminance(int c) {
-		double l = 0;
-		double[] w = { .0722, .7152, .2126 };
-		for (int i = 0; i < 3; i++) {
-			double v = ((c >> (i * 8)) & 255) / 255.0;
-			l += w[i] * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+		return .2126 * LIGHT[(c >> 16) & 255] + .7152 * LIGHT[(c >> 8) & 255] + .0722 * LIGHT[c & 255];
+	}
+
+	/** The light of each value of a channel: a theme asks some thousands of times how light a color is. */
+	private static final double[] LIGHT = new double[256];
+
+	static {
+		for (int i = 0; i < LIGHT.length; i++) {
+			double v = i / 255.0;
+			LIGHT[i] = v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
 		}
-		return l;
 	}
 
 	static double contrast(int a, int b) {

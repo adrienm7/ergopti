@@ -62,6 +62,12 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		invalidate();
 	}
 
+	/** Lets go of the picture or the video; the next refresh() reads it again. */
+	void release() {
+		clear();
+		stamp = "";
+	}
+
 	private void clear() {
 		stopVideo();
 		if (video != null) {
