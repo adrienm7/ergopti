@@ -20,7 +20,6 @@ session that writes the tests measures them too.
 | [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
 | [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
 | [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
-| [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |
 | [gestures-windows](gestures-windows.md)                   | windows                               |    16 |   6,812 |
 | [shortcuts-macos](shortcuts-macos.md)                     | macos                                 |    28 |  10,757 |
 | [shortcuts-lua](shortcuts-lua.md)                         | linux; common files in both Lua lanes |    41 |  11,551 |
