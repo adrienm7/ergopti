@@ -10,7 +10,9 @@
  * ROOT CAUSES:
  * 1. The keyboard was tested on its own branch alone: a change of the shared words or
  *    of the shared settings could break it on dev and no run would have said so.
- * 2. The Swift engine and the Java one are held together by the replay of the words,
+ * 2. A setting added to the shared pages stopped the iOS build on dev, and the push had
+ *    said nothing: a host without Swift skipped the whole build. The settings need none.
+ * 3. The Swift engine and the Java one are held together by the replay of the words,
  *    which skips Swift where no toolchain is: only the job of this gate always has one.
  * ==============================================================================
  */
@@ -18,6 +20,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
@@ -80,6 +83,13 @@ function checkJob() {
 	assert.ok(job.steps.every((step) => step['continue-on-error'] === undefined));
 }
 
+/** Each shared setting is used by the keyboard or left out with its reason, on any host. */
+function checkSettings() {
+	const tool = repoPaths.abs('ergoptia.ios', 'tools', 'make-resources.mjs');
+	const said = execFileSync(process.execPath, [tool, 'settings'], { encoding: 'utf8' });
+	assert.match(said, /^[1-9]\d* settings, checked\.$/m);
+}
+
 /** A host without Swift says so, and where to find it. */
 function checkHost() {
 	assert.match(Ios.unavailable(''), /swift not installed/);
@@ -88,5 +98,6 @@ function checkHost() {
 checkScope();
 checkPlan();
 checkJob();
+checkSettings();
 checkHost();
 console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`);

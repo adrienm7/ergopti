@@ -8,7 +8,9 @@
  * defaults and lists are those both phones share. Everything goes to out/, which
  * Git ignores.
  *
- * USAGE: node make-resources.mjs (needs a Swift toolchain)
+ * USAGE:
+ *   node make-resources.mjs           writes everything (needs a Swift toolchain)
+ *   node make-resources.mjs settings  only checks the settings, on any host
  * ==============================================================================
  */
 
@@ -155,8 +157,8 @@ function completed(own, shared) {
 	return { id, type, label, help, min, max, step, unit, when, ...row };
 }
 
-/** The settings, checked once here rather than on each phone. */
-function settings() {
+/** The pages of settings, checked once here rather than on each phone. */
+function checkedPages() {
 	const { pages, skipped } = parse(
 		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
 	);
@@ -178,17 +180,34 @@ function settings() {
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
 	}
+	return pages;
+}
+
+/** Writes the settings and what the tests compare them with; gives how many there are. */
+function settings() {
+	const pages = checkedPages();
 	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages }));
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
-	return ids.size;
+	return countOf(pages);
 }
 
-fs.rmSync(RESOURCES, { recursive: true, force: true });
-fs.mkdirSync(RESOURCES, { recursive: true });
-const count = settings();
-shared();
-words();
-console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);
+const countOf = (pages) => pages.flatMap((page) => page.rows).length;
+
+/** Writes all that the keyboard carries. */
+function everything() {
+	fs.rmSync(RESOURCES, { recursive: true, force: true });
+	fs.mkdirSync(RESOURCES, { recursive: true });
+	const count = settings();
+	shared();
+	words();
+	console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);
+}
+
+const [only, ...rest] = process.argv.slice(2);
+if (only === undefined) everything();
+else if (only === 'settings' && rest.length === 0)
+	console.log(`${countOf(checkedPages())} settings, checked.`);
+else throw new Error('usage: make-resources.mjs [settings]');
