@@ -233,14 +233,18 @@ public class Clavier
 
 	/** Whether the arrow and the globe of Android stay under the keys, instead of two buttons in our bar. */
 	static final String SIGNS_BELOW = "signsBelow";
-	/** Whether Android told how high its band is: from then on it always tells. */
+	/** Whether Android told how high its band is: from then on it always tells. Its version 14 draws it and tells nothing. */
 	private boolean banded;
+	/** The line of the gestures and the band, as Android last told them. */
+	private int line, band;
+	/** The view of its two signs in our window, or null. */
+	private View drawn;
 
 	/** Leaves the keys above what Android draws, and takes its two signs into our bar, which makes the keyboard less high. */
 	@android.annotation.TargetApi(30)
-	private void around(Frame f, android.view.WindowInsets w) {
-		int line = w.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom,
-			band = w.getInsets(android.view.WindowInsets.Type.captionBar()).bottom;
+	private void around(android.view.WindowInsets w) {
+		line = w.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
+		band = w.getInsets(android.view.WindowInsets.Type.captionBar()).bottom;
 		banded |= band > 0;
 		signs();
 		surroundings =
@@ -252,7 +256,12 @@ public class Clavier
 			band +
 			", " +
 			names(getWindow().getWindow().getDecorView());
-		f.clear(banded ? Math.max(line, band) : under(line));
+	}
+
+	/** The room of what Android draws under the keys: the line of the gestures alone, once its two signs are hidden. */
+	private int room() {
+		if (banded) return Math.max(line, band);
+		return view.signs ? line : under(line);
 	}
 
 	/**
@@ -261,9 +270,15 @@ public class Clavier
 	 * and when they are not found they stay below, with their room.
 	 */
 	private void signs() {
-		if (!banded) return;
+		if (Build.VERSION.SDK_INT < 30) return;
+		drawn = band(getWindow().getWindow().getDecorView());
+		if (banded || drawn != null || view.signs) takeSigns();
+		frame.clear(room());
+	}
+
+	@android.annotation.TargetApi(30)
+	private void takeSigns() {
 		SharedPreferences p = Store.prefs(this);
-		View drawn = band(getWindow().getWindow().getDecorView());
 		boolean ours = drawn != null && p.getBoolean("bar", true) && !p.getBoolean(SIGNS_BELOW, false);
 		android.view.WindowInsetsController c = getWindow().getWindow().getInsetsController();
 		if (c == null) return;
@@ -311,7 +326,7 @@ public class Clavier
 			new View.OnApplyWindowInsetsListener() {
 				@Override
 				public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets w) {
-					around((Frame) v, w);
+					around(w);
 					return w;
 				}
 			}
@@ -321,9 +336,13 @@ public class Clavier
 			new android.view.ViewTreeObserver.OnPreDrawListener() {
 				@Override
 				public boolean onPreDraw() {
-					View drawn = view.signs ? band(getWindow().getWindow().getDecorView()) : null;
-					if (drawn == null || drawn.getVisibility() == View.GONE) return true;
-					drawn.setVisibility(View.GONE);
+					if (Build.VERSION.SDK_INT < 30) return true;
+					View now = band(getWindow().getWindow().getDecorView());
+					// Its version 14 may add them after it told of its bars.
+					boolean late = now != drawn;
+					if (late) signs();
+					if (now == null || !view.signs || now.getVisibility() == View.GONE) return !late;
+					now.setVisibility(View.GONE);
 					return false;
 				}
 			}
