@@ -168,7 +168,7 @@ public final class Measure {
 				int withOne = length;
 				int withBar = length;
 				for (int typed = 0; typed < c.word.length() && withOne == length; typed++) {
-					Context at = new Context(c.context.first, c.context.second, c.word.substring(0, typed));
+					Context at = c.context.typing(c.word.substring(0, typed));
 					long before = System.nanoTime();
 					List<WordEngine.Suggestion> offers = engine.suggest(at, strength);
 					nanos.add(System.nanoTime() - before);
@@ -199,7 +199,7 @@ public final class Measure {
 		List<Long> nanos = new ArrayList<>();
 		for (Case c : cases) {
 			for (int typed = 0; typed < c.word.length(); typed++) {
-				Context at = new Context(c.context.first, c.context.second, c.word.substring(0, typed));
+				Context at = c.context.typing(c.word.substring(0, typed));
 				long before = System.nanoTime();
 				java.util.Map<Character, Float> shares = engine.nextLetters(at);
 				nanos.add(System.nanoTime() - before);
@@ -310,12 +310,12 @@ public final class Measure {
 						touches[2 * i] = meant.left + meant.width / 2 + (float) random.nextGaussian() * spread;
 						touches[2 * i + 1] = meant.top + meant.height / 2 + (float) random.nextGaussian() * spread;
 						java.util.Map<Character, Float> shares = weight == 0 ? null
-							: engine.nextLetters(new Context(c.context.first, c.context.second, out.toString()));
+							: engine.nextLetters(c.context.typing(out.toString()));
 						out.append(typed(keys, touches[2 * i], touches[2 * i + 1], shares, letters, weight, spread));
 					}
 					total += plain.length();
 					wrong += different(out.toString(), plain);
-					WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, out.toString()),
+					WordEngine.Correction made = engine.correct(c.context.typing(out.toString()),
 						Rules.Strength.NORMAL, touches);
 					wrongCorrected += different(made == null ? out.toString() : letters.fold(letters.toLower(made.text.replace(" ", ""))), plain);
 				}
@@ -393,7 +393,7 @@ public final class Measure {
 	private static void tally(WordEngine engine, Letters letters, Case c, String typed, Rules.Strength strength,
 		float[] touches, int[] counts) {
 		counts[0]++;
-		WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, typed), strength, touches);
+		WordEngine.Correction made = engine.correct(c.context.typing(typed), strength, touches);
 		if (made == null) return;
 		counts[c.word.equals(letters.toLower(made.text.replace(" ", ""))) && made.text.indexOf(' ') < 0 ? 1 : 2]++;
 	}

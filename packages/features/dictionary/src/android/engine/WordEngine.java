@@ -69,9 +69,11 @@ public final class WordEngine {
 	private volatile KeyNeighbours neighbours;
 
 	private final int step;
-	/** How much each witness counts when a word is corrected, and between two forms of one word. */
+	/** How much each witness counts when a word is corrected, between two forms of one word, and for the ends offered. */
 	private final Shares sentence;
 	private final Shares form;
+	private final Shares ending;
+	private final int compared;
 	private final int detected;
 	private final int maxForeign;
 	private final int unknown;
@@ -81,6 +83,7 @@ public final class WordEngine {
 	private final int newWordScore;
 	private final int pairScore;
 	private final int costNeighbour;
+	private final int costBrushed;
 	private final int costDoubled;
 	private final int costSwapped;
 	private final int costMissing;
@@ -137,6 +140,8 @@ public final class WordEngine {
 		step = rules.number("ranking.fallback_cost");
 		sentence = new Shares(rules, "sentence");
 		form = new Shares(rules, "form");
+		ending = new Shares(rules, "ending");
+		compared = rules.number("suggestion.compared");
 		detected = rules.number("detection.words");
 		maxForeign = rules.number("detection.max_cost");
 		unknown = rules.number("detection.unknown");
@@ -146,6 +151,7 @@ public final class WordEngine {
 		newWordScore = rules.number("learning.new_word_score");
 		pairScore = rules.number("learning.pair_score");
 		costNeighbour = rules.number("correction.cost_neighbour");
+		costBrushed = rules.number("correction.cost_brushed");
 		costDoubled = rules.number("correction.cost_doubled");
 		costSwapped = rules.number("correction.cost_swapped");
 		costMissing = rules.number("correction.cost_missing");
@@ -262,6 +268,14 @@ public final class WordEngine {
 		private int nextAnywhere;
 		/** The class of each word around, or -1 while it is not known; null when the grammar is not asked. */
 		private int[] around;
+		private Shares shares = sentence;
+
+		/** The place of a word being typed, which nothing follows yet. The start of a sentence says too little of its kind. */
+		Place(Vocabulary vocabulary, Context context, Map<String, Integer> learnedAfter, Shares shares) {
+			this(vocabulary, context, learnedAfter, (String) null);
+			this.shares = shares;
+			if (context.startsSentence()) around = null;
+		}
 
 		/** The place of a word to correct, where the grammar speaks too. */
 		Place(Vocabulary vocabulary, Context context, Map<String, Integer> learnedAfter, String following) {
@@ -290,7 +304,7 @@ public final class WordEngine {
 
 		/** Whether what stands after the word is known. */
 		boolean isFollowed() {
-			return around != null && around[AFTER] >= 0;
+			return around[AFTER] >= 0;
 		}
 
 		/** The same place when another word follows. */
@@ -316,7 +330,6 @@ public final class WordEngine {
 
 		/** What the words around say of a word by their kinds. */
 		private int agreement(int place) {
-			if (around == null) return 0;
 			int total = 0;
 			for (int i = 0; i < around.length; i++) if (around[i] >= 0) total += vocabulary.agreement(i, around[i], place);
 			return total;
@@ -337,7 +350,7 @@ public final class WordEngine {
 		}
 
 		int score(int place) {
-			return around == null ? known(place, vocabulary.word(place)) : weighed(place, sentence);
+			return around == null ? known(place, vocabulary.word(place)) : weighed(place, shares);
 		}
 
 		/**
@@ -430,7 +443,7 @@ public final class WordEngine {
 		Map<String, Integer> learnedAfter = user.after(context.second);
 		List<Place> places = new ArrayList<Place>();
 		for (Vocabulary vocabulary : languages) {
-			Place place = new Place(vocabulary, context, learnedAfter);
+			Place place = typed.isEmpty() ? new Place(vocabulary, context, learnedAfter) : new Place(vocabulary, context, learnedAfter, ending);
 			places.add(place);
 			if (typed.isEmpty()) offerNext(place, offers);
 			else offerEndings(place, typed, count, offers);
@@ -535,8 +548,9 @@ public final class WordEngine {
 			int word = named.words[i];
 			if (named.starts(i, plainBytes) && (!asksAccents || keepsAccents(typed, vocabulary.word(word)))) starting.keep(word, 0);
 		}
-		// One more than wanted: the typed word itself is not offered.
-		int[] best = new int[count + 1];
+		// One more than wanted, since the typed word itself is not offered; and more than that, since the most frequent
+		// ones are not always the kind of word that stands here.
+		int[] best = new int[Math.max(count + 1, compared)];
 		int found = 0;
 		int first = vocabulary.firstFold(plainBytes);
 		int end = vocabulary.endOfFolds(first, plainBytes, plainBytes.length);
@@ -714,6 +728,12 @@ public final class WordEngine {
 		return near.touching(typed, meant) ? costNeighbour : costOther;
 	}
 
+	/** What a letter too many costs when the finger aimed at the one beside it: nobody brushes a key in its middle. */
+	private int brushed(KeyNeighbours near, char typed, char aimed, float[] touches, int index) {
+		if (!near.touching(typed, aimed)) return costOther;
+		return touches == null ? costBrushed : Math.max(costNeighbour, costOf(near, typed, aimed, touches, index));
+	}
+
 	/** Every spelling one mistake away, with what the mistake costs. */
 	private void collectEdits(String word, String alphabet, float[] touches, Edit edit) {
 		KeyNeighbours near = neighbours;
@@ -724,10 +744,9 @@ public final class WordEngine {
 			char c = typed[i];
 			char before = i > 0 ? typed[i - 1] : 0;
 			char after = i + 1 < n ? typed[i + 1] : 0;
-			boolean slipped = near.touching(c, before) || near.touching(c, after);
 			System.arraycopy(typed, 0, tried, 0, i);
 			System.arraycopy(typed, i + 1, tried, i, n - i - 1);
-			edit.found(tried, n - 1, c == before || c == after ? costDoubled : slipped ? costNeighbour : costOther);
+			edit.found(tried, n - 1, c == before || c == after ? costDoubled : Math.min(brushed(near, c, before, touches, i), brushed(near, c, after, touches, i)));
 			System.arraycopy(typed, 0, tried, 0, n);
 			if (after != 0 && c != after) {
 				tried[i] = after;
@@ -801,7 +820,10 @@ public final class WordEngine {
 
 		void add(String candidate, String display, Kind reason, int value) {
 			// « d’ » leads to a word: it never stands before a space.
-			if (candidate.charAt(candidate.length() - 1) == Letters.APOSTROPHE) return;
+			if (candidate.charAt(candidate.length() - 1) != Letters.APOSTROPHE) take(candidate, display, reason, value);
+		}
+
+		void take(String candidate, String display, Kind reason, int value) {
 			if (candidate.equals(word)) {
 				if (value <= score) return;
 				// Two languages may write it otherwise (« Cloud », « cloud »): the likelier one says how.
@@ -823,8 +845,8 @@ public final class WordEngine {
 		final Offers offers = new Offers();
 
 		@Override
-		void add(String candidate, String display, Kind reason, int value) {
-			if (reason != null && candidate.charAt(candidate.length() - 1) != Letters.APOSTROPHE) offers.add(candidate, display, value);
+		void take(String candidate, String display, Kind reason, int value) {
+			offers.add(candidate, display, value);
 		}
 	}
 
@@ -919,7 +941,7 @@ public final class WordEngine {
 			boolean isFar = contest.isFar && contest.kind == Kind.EDIT;
 			boolean isFound = contest.kind != null && contest.score >= (isFar ? next == null ? minScoreFar : minScoreFarBefore : minScore);
 			String once = inside || isBrief ? null : withoutRepeat(typed);
-			int margin = rules.number("correction.margin" + marginOf(typed, isFar, next == null), strength);
+			int margin = rules.number("correction.margin" + marginOf(typed, isFar, next == null, touches == null), strength);
 			if (isFound && typed.length() > minLengthAccent + 1 && contest.word.equals(once)) margin /= 2;
 			// The accents alone, or two words that an apostrophe joins, are no guess between two.
 			boolean isSure = !isBrief && ((contest.kind == Kind.ACCENT && accented != null)
@@ -987,11 +1009,11 @@ public final class WordEngine {
 		}
 	}
 
-	/** Which margin a word that does not exist needs, by its length and while no next word tells more. */
-	private String marginOf(String typed, boolean isFar, boolean isAlone) {
+	/** Which margin a word that does not exist needs, by its length and while neither the next word nor the fingers tell more. */
+	private String marginOf(String typed, boolean isFar, boolean isAlone, boolean isBlind) {
 		if (typed.length() < minLengthAccent) return isAlone ? "_brief_alone" : "_brief";
 		if (!isAlone) return "";
-		return isFar ? "_far" : typed.length() == minLengthAccent ? "_short_alone" : "";
+		return isFar ? "_far" : isBlind && typed.length() == minLengthAccent ? "_short_alone" : "";
 	}
 
 	/** The words a hand writes one for the other, by how much proof they need: the names of the margins in context.toml. */
@@ -1108,8 +1130,13 @@ public final class WordEngine {
 			public int cost(char hit, char meant, int index) {
 				return costOf(near, hit, meant, fell, index);
 			}
+
+			@Override
+			public int brushed(char hit, char aimed, int index) {
+				return WordEngine.this.brushed(near, hit, aimed, fell, index);
+			}
 		};
-		new Distant(near, slip, costNeighbour, costDoubled, costSwapped, costMissing, costAdded)
+		new Distant(near, slip, costDoubled, costSwapped, costMissing, costAdded)
 			.find(vocabulary, plain, mistakes, costs);
 		for (int slot = 0; slot < costs.slots(); slot++) {
 			int word = costs.placeAt(slot);

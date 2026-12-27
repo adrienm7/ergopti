@@ -7,6 +7,7 @@
 - Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver »,
   « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.
 - A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).
+- The end offered to a word being typed fits the words before it: four to seven keys more saved out of a hundred.
 - Twice as many words with two mistakes are repaired before the next word, and right words change less often.
 - British spellings are right in English, and « a » is known.
 - Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned,

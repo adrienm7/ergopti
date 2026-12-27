@@ -13,27 +13,24 @@ final class Distant {
 	private static final int FAR = 1 << 20;
 	private static final int LETTERS = 26;
 
-	/** What it costs to have hit one key for another beside it. */
+	/** What it costs to have hit one key for another beside it, from where the finger fell. */
 	interface Slip {
 		int cost(char typed, char meant, int index);
+
+		/** The same for a letter too many beside the one aimed at. */
+		int brushed(char typed, char aimed, int index);
 	}
 
 	private final KeyNeighbours near;
 	private final Slip slip;
-	private final int neighbour;
 	private final int doubled;
 	private final int swapped;
 	private final int missing;
 	private final int added;
 
-	/**
-	 * @param slip What a key beside the right one costs, from where the finger fell.
-	 * @param neighbour The same for a letter too many, which a finger between two keys adds.
-	 */
-	Distant(KeyNeighbours near, Slip slip, int neighbour, int doubled, int swapped, int missing, int added) {
+	Distant(KeyNeighbours near, Slip slip, int doubled, int swapped, int missing, int added) {
 		this.near = near;
 		this.slip = slip;
-		this.neighbour = ONE + neighbour;
 		this.doubled = ONE + doubled;
 		this.swapped = ONE + swapped;
 		this.missing = ONE + missing;
@@ -93,7 +90,8 @@ final class Distant {
 		char after = i + 1 < typed.length ? (char) typed[i + 1] : 0;
 		char c = (char) typed[i];
 		if (c == before || c == after) return doubled;
-		return near.touching(c, before) || near.touching(c, after) ? neighbour : added;
+		if (!near.touching(c, before) && !near.touching(c, after)) return added;
+		return Math.min(added, ONE + Math.min(slip.brushed(c, before, i), slip.brushed(c, after, i)));
 	}
 
 	/**

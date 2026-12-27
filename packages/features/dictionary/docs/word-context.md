@@ -111,6 +111,15 @@ these sections is refused. The shares of each witness are in `[shares]` of `cont
 forms of one word the grammar counts most, since a rare form that was never seen before the next word
 proves nothing (« vous parlez allemand »).
 
+The kinds of words also choose which end of a word to offer, but at the start of a sentence, which says too
+little: « das Ha » offers « Haus » first. They brought nothing to the next word. Keys saved, in percent,
+before and with them:
+
+|                   | French      | French talk | English     | German      | Spanish     | Italian     | Portuguese  | Dutch       |
+| ----------------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| One suggestion    | 33.3 → 38.9 | 32.5 → 36.6 | 34.0 → 37.4 | 29.5 → 33.4 | 27.7 → 32.7 | 35.7 → 39.5 | 31.6 → 36.3 | 31.6 → 34.4 |
+| Three suggestions | 42.7 → 49.2 | 42.5 → 47.5 | 43.4 → 47.9 | 39.7 → 43.9 | 37.5 → 43.4 | 45.6 → 50.0 | 41.4 → 46.8 | 41.3 → 44.8 |
+
 Tried and left out: 256 or 512 classes (one or two more words repaired out of a hundred, for three to
 ten times the size), classes learned with the tables, positions further away, and tables of two
 classes together, which brought nothing on sentences kept aside.
@@ -124,26 +133,26 @@ kept aside. In percent, repaired once the next word or the end of the sentence i
 engine of 2026-12-26 then by this one. The thresholds were chosen on other sentences, never learned
 from either; some were then made stricter to keep the right words of these.
 
-|                               | French      | French talk | English     | German      | Spanish     | Italian    | Portuguese  | Dutch       |
-| ----------------------------- | ----------- | ----------- | ----------- | ----------- | ----------- | ---------- | ----------- | ----------- |
-| A letter left out             | 82 → 89     | 78 → 88     | 82 → 91     | 79 → 87     | 80 → 86     | 86 → 90    | 83 → 88     | 82 → 87     |
-| A letter twice                | 99 → 99     | 99 → 99     | 98 → 98     | 99 → 100    | 99 → 100    | 99 → 100   | 99 → 100    | 99 → 99     |
-| A letter three times          | 100 → 100   | 100 → 100   | 100 → 100   | 100 → 100   | 100 → 100   | 100 → 100  | 100 → 100   | 100 → 100   |
-| Two letters swapped           | 95 → 96     | 95 → 97     | 96 → 97     | 95 → 97     | 93 → 94     | 96 → 97    | 95 → 96     | 95 → 96     |
-| The key beside                | 93 → 95     | 96 → 97     | 95 → 97     | 96 → 97     | 92 → 94     | 96 → 97    | 95 → 96     | 95 → 96     |
-| The key beside too            | 96 → 97     | 98 → 98     | 98 → 98     | 97 → 98     | 95 → 96     | 98 → 98    | 96 → 97     | 97 → 98     |
-| Accents left out              | 79 → 88     | 77 → 87     |             | 83 → 86     | 70 → 77     | 78 → 85    | 86 → 91     |             |
-| Apostrophe left out           | 80 → 92     | 84 → 96     | 67 → 98     |             |             | 65 → 91    |             |             |
-| No space                      | 82 → 85     | 88 → 90     | 65 → 72     | 76 → 79     | 75 → 79     | 83 → 86    | 83 → 86     | 70 → 73     |
-| A space too many              | 0 → 92      | 0 → 94      | 1 → 95      | 0 → 94      | 1 → 94      | 1 → 96     | 1 → 94      | 1 → 93      |
-| Two mistakes                  | 48 → 61     | 46 → 62     | 51 → 61     | 44 → 55     | 45 → 58     | 53 → 64    | 49 → 60     | 47 → 55     |
-| Words that sound alike        | 38 → 62     | 42 → 66     | 13 → 51     | 3 → 26      | 8 → 26      | 8 → 48     | 11 → 50     | 11 → 34     |
-| Another word written          | 37 → 66     | 30 → 58     | 26 → 60     | 15 → 20     | 21 → 21     | 27 → 51    | 17 → 42     | 22 → 29     |
-| A word of two letters         | 95 → 96     | 92 → 93     | 86 → 87     | 91 → 94     | 96 → 97     | 94 → 99    | 91 → 95     | 85 → 89     |
-| Right words changed, of 1,000 | 3.02 → 1.83 | 2.15 → 2.11 | 0.62 → 0.61 | 0.87 → 0.73 | 0.58 → 0.44 | 0.7 → 0.44 | 1.56 → 1.56 | 0.93 → 0.54 |
+|                               | French      | French talk | English    | German     | Spanish     | Italian    | Portuguese  | Dutch       |
+| ----------------------------- | ----------- | ----------- | ---------- | ---------- | ----------- | ---------- | ----------- | ----------- |
+| A letter left out             | 82 → 89     | 78 → 89     | 82 → 92    | 79 → 88    | 80 → 86     | 86 → 91    | 83 → 89     | 82 → 88     |
+| A letter twice                | 99 → 99     | 99 → 99     | 98 → 100   | 99 → 100   | 99 → 100    | 99 → 100   | 99 → 100    | 99 → 99     |
+| A letter three times          | 100 → 100   | 100 → 100   | 100 → 100  | 100 → 100  | 100 → 100   | 100 → 100  | 100 → 100   | 100 → 100   |
+| Two letters swapped           | 95 → 97     | 95 → 98     | 96 → 98    | 95 → 98    | 93 → 95     | 96 → 97    | 95 → 96     | 95 → 97     |
+| The key beside                | 93 → 95     | 96 → 97     | 95 → 98    | 96 → 97    | 92 → 94     | 96 → 97    | 95 → 96     | 95 → 96     |
+| The key beside too            | 96 → 97     | 98 → 98     | 98 → 98    | 97 → 98    | 95 → 96     | 98 → 98    | 96 → 97     | 97 → 98     |
+| Accents left out              | 79 → 88     | 77 → 87     |            | 83 → 86    | 70 → 77     | 78 → 85    | 86 → 91     |             |
+| Apostrophe left out           | 80 → 92     | 84 → 97     | 67 → 98    |            |             | 65 → 92    |             |             |
+| No space                      | 82 → 85     | 88 → 90     | 65 → 72    | 76 → 79    | 75 → 80     | 83 → 86    | 83 → 86     | 70 → 73     |
+| A space too many              | 0 → 92      | 0 → 94      | 1 → 95     | 0 → 94     | 1 → 94      | 1 → 96     | 1 → 94      | 1 → 93      |
+| Two mistakes                  | 48 → 61     | 46 → 62     | 51 → 61    | 44 → 54    | 45 → 57     | 53 → 63    | 49 → 60     | 47 → 55     |
+| Words that sound alike        | 38 → 62     | 42 → 66     | 13 → 48    | 3 → 25     | 8 → 25      | 8 → 48     | 11 → 49     | 11 → 34     |
+| Another word written          | 37 → 66     | 30 → 58     | 26 → 60    | 15 → 20    | 21 → 21     | 27 → 51    | 17 → 42     | 22 → 29     |
+| A word of two letters         | 95 → 96     | 92 → 93     | 86 → 87    | 91 → 94    | 96 → 97     | 94 → 99    | 91 → 95     | 85 → 89     |
+| Right words changed, of 1,000 | 3.02 → 1.83 | 2.15 → 2.07 | 0.62 → 0.4 | 0.87 → 0.4 | 0.58 → 0.44 | 0.7 → 0.35 | 1.56 → 1.42 | 0.93 → 0.54 |
 
 - The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.
-- Before the next word is known, two mistakes are repaired for 40 % of the French words
+- Before the next word is known, two mistakes are repaired for 39 % of the French words
   (20 before) and words that exist are hardly touched.
 - « A space too many » needs a question of its own (`join`), which the keyboard has to ask.
 - Nobody can tell some of the words that sound alike apart (« je suis arrivé », « arrivée »): 100 % is

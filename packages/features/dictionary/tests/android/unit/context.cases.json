@@ -376,7 +376,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "je suis dés",
-			"answer": ["désolé", "désolée", "est"]
+			"answer": ["désolé", "désolée", "désormais"]
 		},
 		{
 			"languages": ["fr"],
@@ -418,7 +418,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "Je vais au res",
-			"answer": ["restaurant", "est", "Brésil"]
+			"answer": ["restaurant", "Brésil", "resto"]
 		},
 		{
 			"languages": ["fr"],
@@ -481,7 +481,7 @@
 			"keyboard": "qwerty",
 			"strength": "normal",
 			"before": "do yo",
-			"answer": ["you", "your", "you’re"]
+			"answer": ["you", "your", "yourself"]
 		},
 		{
 			"languages": ["en"],
@@ -495,7 +495,7 @@
 			"keyboard": "qwerty",
 			"strength": "normal",
 			"before": "I’m go",
-			"answer": ["going", "gonna", "good"]
+			"answer": ["going", "gonna", "got"]
 		},
 		{
 			"languages": ["fr"],
@@ -565,7 +565,7 @@
 			"keyboard": "qwertz",
 			"strength": "normal",
 			"before": "Str",
-			"answer": ["Straße", "Stadt", "Steht"]
+			"answer": ["Straße", "Steht", "Strand"]
 		},
 		{
 			"languages": ["de"],
@@ -586,7 +586,7 @@
 			"keyboard": "qwertz",
 			"strength": "normal",
 			"before": "das Ha",
-			"answer": ["Habe", "Haus", "Hat"]
+			"answer": ["Haus", "Habe", "Hat"]
 		},
 		{
 			"languages": ["de"],
@@ -2367,7 +2367,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["regarde", "également"]
+						"answer": ["regarde"]
 					}
 				},
 				{
@@ -2393,7 +2393,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["ergopti", "regarde", "également"]
+						"answer": ["ergopti", "regarde"]
 					}
 				},
 				{
@@ -2430,7 +2430,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["regarde", "également"]
+						"answer": ["regarde"]
 					}
 				},
 				{
@@ -2447,7 +2447,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["ergopti", "regarde", "également"]
+						"answer": ["ergopti", "regarde"]
 					}
 				}
 			]
@@ -2478,7 +2478,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange t",
-						"answer": ["tofu", "ta", "tes"]
+						"answer": ["tofu", "tes", "ta"]
 					}
 				}
 			]
@@ -2578,7 +2578,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["ergopti", "regarde", "également"]
+						"answer": ["ergopti", "regarde"]
 					}
 				},
 				{

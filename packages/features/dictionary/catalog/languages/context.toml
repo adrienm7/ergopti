@@ -15,6 +15,9 @@ fallback_cost = 4
 [shares]
 sentence = { before = 70, next = 70, grammar = 90 }
 form = { before = 60, next = 40, grammar = 180 }
+# And for the ends offered to the word being typed. For the next word the kinds
+# of words brought nothing.
+ending = { before = 100, next = 0, grammar = 120 }
 
 [detection]
 # Several languages: the last words typed tell which one this text is in. The
@@ -30,6 +33,8 @@ count = 3
 # A word is offered only when a choice scores at least this, by strength:
 # « quiet » interrupts seldom, « eager » nearly always offers something.
 min_score = { quiet = 65, normal = 40, eager = 25 }
+# How many of the most frequent ends of a word are compared in their context.
+compared = 16
 # From this many letters, a mistake among those typed is forgiven.
 min_length_mistake = 3
 
@@ -68,7 +73,8 @@ min_score_far_before = 20
 # once the next one is known, and before.
 margin_brief = { quiet = 16, normal = 9, eager = 5 }
 margin_brief_alone = { quiet = 28, normal = 18, eager = 12 }
-# A word of min_length_accent letters, before the next one is known (« ren »).
+# A word of min_length_accent letters, before the next one is known and when
+# nothing says where the fingers fell (« ren »).
 margin_short_alone = { quiet = 18, normal = 11, eager = 7 }
 # A word written without its accents (« regle », « concu ») is given them, from
 # this many letters. The best accented word has to be this far ahead only when
@@ -92,6 +98,9 @@ accent_foreign = 5
 # What each mistake costs: a letter of a key beside, a letter typed twice or
 # once instead of twice, two letters swapped, a missing letter, another letter.
 cost_neighbour = 4
+# A letter too many, of a key brushed beside the right one, when nothing says
+# where the finger fell (« chein » is not « hein »).
+cost_brushed = 12
 cost_doubled = 4
 cost_swapped = 5
 cost_missing = 9
@@ -239,7 +248,7 @@ glued = { cost_space = 10, min_part_score = 45 }
 pairs = { min_context = 5, min_count = 3 }
 triples = { min_context = 20, min_count = 4 }
 # The dictionary is American; what is written the British way is right too.
-spellings = ["is iz", "ys yz", "our or", "ll l", "tre ter", "ogue og", "ence ense", "ae e"]
+spellings = ["is iz", "ys yz", "our or", "lled led", "lling ling", "ller ler", "tre ter", "ogue og", "ence ense", "ae e"]
 # A word the dictionary forgot.
 vocabulary = { forgotten = ["a"] }
 chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]

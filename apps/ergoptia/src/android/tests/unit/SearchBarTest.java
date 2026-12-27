@@ -68,17 +68,14 @@ public class SearchBarTest extends Bench {
 			{ "aujourd'huii je travaile ", "aujourd'hui je travaille " },
 			{ "c'est vraimnet impotrant ", "c'est vraiment important " },
 			{ "jai mangé avec eux ", "j'ai mangé avec eux " },
+			{ "elle est a eux ", "elle est à eux " },
 		}) {
 			k.f.e.clear();
 			write(x[0]);
 			Assert.assertEquals(x[1], k.f.e.toString().replace('’', '\''));
 		}
 		// What is right stays, and so does what is written short on purpose.
-		for (String x : new String[] {
-			"il a la voiture ou il est la ",
-			"mdr svp viens et tkt je regarde la tv ",
-			"elle est a eux ",
-		}) {
+		for (String x : new String[] { "il a la voiture ou il est la ", "mdr svp viens et tkt je regarde la tv " }) {
 			k.f.e.clear();
 			write(x);
 			eq(x);

@@ -102,6 +102,11 @@ public final class Context {
 		return previous.equals(START) || previous.equals(BREAK) ? "" : older;
 	}
 
+	/** The same place in the text with other letters typed. */
+	Context typing(String letters) {
+		return new Context(third, first, second, letters, earlier);
+	}
+
 	/** The context of the previous word, for another one in its place; what stood further away is forgotten. */
 	Context ofPrevious() {
 		return new Context("", third, first.isEmpty() ? BREAK : first, "", Collections.<String>emptyList());
