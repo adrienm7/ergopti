@@ -239,9 +239,11 @@ Test("Dashboard blob: a read with a part missing is shown, never kept (blob-inco
 
 _PFB_Refused(Home) {
 	global _SharedDir
+	; Without its rules the log withholds every note, and they are read from the shared
+	; folder this test hides: read now, whatever ran before.
+	AssertTrue(_LoggerPrivacyConfig() is Map, "the log's privacy rules are read")
 	Saved := _SharedDir, Privacy := _LoggerPrivacyState(), Admitted := Privacy["root"]
 	try {
-		; The notes are still redacted by the rules admitted before
 		_SharedDir := Home.Root . "nothing", Privacy["root"] := _SharedDir
 		AssertEqual(0, KLPF_BuildAndWriteToPath("apps", Home.Root, Home.Root . "stage.json", Home.Log))
 		AssertEqual("the metrics database could not be built: " . KLRCache.schema_refusal, KLPFWorker.last_projection_refusal)

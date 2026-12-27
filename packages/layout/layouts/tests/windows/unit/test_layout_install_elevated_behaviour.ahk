@@ -115,7 +115,9 @@ _LIE_Loaded() {
 		AssertEqual("at_reboot", LayoutInstallSystemPorts(8, (Dll) => Dll)["delete_file"].Call(Path, false))
 		AssertTrue(FileExist(Path) != "", "a held image stays until then")
 		Pending := RegRead(KEY, "PendingFileRenameOperations", "")
-		AssertContains(Pending, Path, "and is queued for removal at the next start")
+		; Windows writes the full path, whatever short folder (RUNNER~1) it was given, and
+		; Wine the path as given: both end with this test's own folder and file.
+		AssertContains(Pending, SubStr(Path, StrLen(A_Temp) + 1), "and is queued for removal at the next start")
 	} finally {
 		if IsObject(Handle)
 			Handle.Close()

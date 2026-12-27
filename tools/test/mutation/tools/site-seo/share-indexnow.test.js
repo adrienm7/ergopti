@@ -56,7 +56,7 @@ test('the card SVG is exactly this', () => {
 	);
 	const text = (y, attributes, content) =>
 		`<text x="80" y="${y}" font-family="${font}" ${attributes}>${content}</text>`;
-	const title = 'font-size="64" font-weight="800" fill="#000003"';
+	const title = 'font-size="56" font-weight="800" fill="#000003"';
 	const description = 'font-size="30" fill="#000003" fill-opacity="0.78"';
 	assert.equal(
 		svg,
@@ -66,27 +66,30 @@ test('the card SVG is exactly this', () => {
 			'<rect x="0" y="0" width="16" height="630" fill="#000002"/>',
 			text(110, 'font-size="34" font-weight="700" fill="#000002"', 'A&amp;'),
 			text(200, title, 'First title words that run'),
-			text(276, title, 'over thirty characters &lt;here&gt;'),
-			text(382, description, 'd'.repeat(60)),
-			text(424, description, `${'e'.repeat(60)} &lt;`),
+			text(276, title, 'over thirty characters'),
+			text(352, title, '&lt;here&gt;'),
+			text(458, description, 'd'.repeat(60)),
+			text(500, description, `${'e'.repeat(60)} &lt;`),
 			text(570, 'font-size="28" fill="#000003" fill-opacity="0.6"', 'seo.test&amp;'),
 			'</svg>'
 		].join('\n')
 	);
 });
 
-test('the card wraps at 30 and 62 characters, three lines each', () => {
+test('the card wraps at 26 and 62 characters, three lines of title at most', () => {
 	const lines = (title, description) =>
 		shareCardSvg(C, { title, description, label: 'l' })
 			.split('\n')
 			.slice(4, -2)
 			.map((line) => />(.*)</.exec(line)[1]);
-	const t30 = `${'a'.repeat(28)} b`;
+	const t26 = `${'a'.repeat(24)} b`;
 	const d62 = `${'c'.repeat(60)} d`;
-	assert.deepEqual(lines(t30, d62), [t30, d62]);
-	assert.deepEqual(lines(`${t30}b`, `${d62}d`), ['a'.repeat(28), 'bb', 'c'.repeat(60), 'dd']);
+	assert.deepEqual(lines(t26, d62), [t26, d62]);
+	assert.deepEqual(lines(`${t26}b`, `${d62}d`), ['a'.repeat(24), 'bb', 'c'.repeat(60), 'dd']);
 	const long = (size, count) => Array.from({ length: count }, () => 'w'.repeat(size)).join(' ');
-	assert.equal(lines(long(30, 4), long(62, 4)).length, 6);
+	assert.equal(lines(long(26, 4), long(62, 4)).length, 5, 'three lines of title leave two');
+	assert.equal(lines(long(26, 2), long(62, 4)).length, 5);
+	assert.equal(lines(long(26, 1), long(62, 4)).length, 4, 'a description has three at most');
 });
 
 /** A page with a share image. */
@@ -216,6 +219,8 @@ test('a share card is written at the strongest PNG compression', async () => {
 	const { default: sharp } = await import('sharp');
 	const card = { title: 't', description: 'd', label: 'l' };
 	const svg = Buffer.from(shareCardSvg(C, card));
-	const smallest = await sharp(svg).png({ compressionLevel: 9 }).toBuffer();
+	const smallest = await sharp(svg)
+		.png({ palette: true, colours: 16, dither: 0, compressionLevel: 9 })
+		.toBuffer();
 	assert.ok((await renderShareCard(C, card)).equals(smallest));
 });

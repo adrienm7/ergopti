@@ -715,4 +715,24 @@ public final class Vocabulary {
 	int placeAtFold(int position) {
 		return byFold[position];
 	}
+
+	private volatile int[] signatures;
+
+	/** The letters of each folded word, by position: made the first time a word is far from every other. */
+	int[] signatures() {
+		int[] made = signatures;
+		if (made != null) return made;
+		made = new int[folds.count];
+		for (int i = 0; i < made.length; i++) made[i] = Distant.signature(folds.bytes, folds.starts[i], folds.starts[i + 1]);
+		signatures = made;
+		return made;
+	}
+
+	int foldLength(int position) {
+		return folds.starts[position + 1] - folds.starts[position];
+	}
+
+	byte foldByte(int position, int index) {
+		return folds.bytes[folds.starts[position] + index];
+	}
 }

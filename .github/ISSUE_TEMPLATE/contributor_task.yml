@@ -48,6 +48,7 @@ body:
         - shortcuts
         - site
         - tap-hold
+        - touch-keyboard
         - updater
         - video
         - workflows

@@ -132,6 +132,7 @@ Manager.set_daemon_state({ config = HotstringsConfig, input_capture_gate = Gate 
 local Bridge = require("hotstrings.ui.hotstring_editor.bridge")
 local APP, BRIDGE = "hotstring_editor", "hsEditor"
 local save_error = require("core.i18n.engine.i18n").get("editor.hotstrings.save_error")
+local save_reason = require("core.i18n.engine.i18n").get("editor.hotstrings.err_write")
 assert(type(save_error) == "string" and save_error ~= "" and save_error ~= "editor.hotstrings.save_error",
 	"the save error must have a translated label")
 
@@ -257,8 +258,8 @@ local function run()
 	chmod("555", "444")
 	save_entry("zqa", "Alpha")
 	local alerted = wait_js("String(document.getElementById('msg-modal').classList.contains('on'))")
-	check(alerted and eval("document.getElementById('msg-text').textContent") == save_error,
-		"the page shows the translated save error")
+	check(alerted and eval("document.getElementById('msg-text').textContent") == save_error .. "\n" .. save_reason,
+		"the page shows the translated save error and its reason")
 	check(personal_bytes() == PERSONAL_SOURCE, "the refused save leaves the file's bytes untouched")
 	-- The auto-close was posted right after the save; give it every chance to land.
 	wait_lua(function() return editor_toplevels() == 0 end)
