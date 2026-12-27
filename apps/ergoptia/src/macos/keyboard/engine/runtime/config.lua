@@ -1188,7 +1188,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 	-- spellings included; a reset replaces what macOS owns there too.
 	if not overwrite_corrupt then overlay_config(document, config_part, config_shapes) end
 	document_shapes = merged_shapes(document_shapes, config_shapes)
-	local config_rows
+	local config_rows, config_inverse_rows
 	local candidate_refusal = nil
 	local ok, payload = pcall(function()
 		local function table_at(parent, key)
@@ -1366,6 +1366,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			if next(mod_combos) == nil then document.mod_combos = nil end
 		end
 		config_rows = TapHoldFile.config_rows(config_part, document, document_shapes)
+		config_inverse_rows = TapHoldFile.config_rows(document, config_part, document_shapes)
 		-- Only an ordinary valid-source read owns the parsed identities. Explicit
 		-- resets, absent files and backed corrupt repair start a new shared file.
 		if reset_base then return TapHoldFile.encode_reset(reset_base.document, reset_base.shapes, document) end
@@ -1392,12 +1393,25 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 		local called, published, publish_detail, config_cleanup = pcall(writer().publish_if_unchanged,
 			config_source.path, config_candidate, FileSystem, prepared_source or config_expected)
 		companion = { path = config_source.path, source = config_expected, candidate = config_candidate,
-			verify_absence = true }
+			verify_absence = true, inverse_rows = config_inverse_rows }
+		-- The preferences compare their next save with the bytes they last saw.
+		companion.on_restored = function(previous, restored)
+			local Preferences = require("settings.engine.preferences.preferences")
+			if Preferences.source_snapshot(config_source.path) ~= nil
+				and Preferences.replace_source(config_source.path, previous, restored) ~= true then
+				Logger.warn(LOG, "The preferences did not adopt the restored '%s'.", config_source.path)
+			end
+		end
 		if type(config_cleanup) == "function" then companion.publication_cleanup = config_cleanup end
 		if not called or published ~= true then
 			Logger.error(LOG, "Cannot publish the tap-hold rows to '%s' — settings NOT saved.", config_source.path)
+			-- The shared writer answers a raise like a refusal, so only the file tells
+			-- whether these bytes reached it and are owed back.
+			local current, status = FileSystem.read_with_status(config_source.path)
+			local owed = status == "error" or (status == "ok" and current == config_candidate)
+			companion.effect_unproven = true
 			return false, tostring(called and publish_detail or published),
-				type(config_cleanup) == "function" and companion or nil
+				(type(config_cleanup) == "function" or owed) and companion or nil
 		end
 		adopt_config_publication(config_source.path, config_expected, config_candidate)
 	end
@@ -1407,13 +1421,22 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 	local receipt = { path = user_config_path, source = publication_source, candidate = payload, verify_absence = true,
 		companion = companion }
 	if type(retry_cleanup) == "function" then receipt.publication_cleanup = retry_cleanup end
+	-- A refusal without a cleanup is a proven no-effect: the bytes already are the
+	-- source, and only the companion is owed. Restoring this file as well would
+	-- wait for a candidate it never held and refuse every later setting. A writer
+	-- that raised proves nothing: the inverse then asks the file itself.
+	if not write_ok then
+		receipt.effect_unproven = true
+	elseif retry_cleanup == nil and written ~= true then
+		receipt.restored = true
+	end
 	if not write_ok or written ~= true then
 		Logger.error(LOG, "Cannot atomically publish user config to '%s' — settings NOT saved.",
 			user_config_path)
 		-- A refusal can follow publication. Only its exact native receipt can
 		-- distinguish that inverse from a proven no-effect cleanup on retry.
 		return false, tostring(write_ok and detail or written),
-			(type(retry_cleanup) == "function" or companion ~= nil) and receipt or nil
+			(type(retry_cleanup) == "function" or companion ~= nil or not write_ok) and receipt or nil
 	end
 	Logger.debug(LOG, "User config saved.")
 	return true, nil, receipt
