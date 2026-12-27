@@ -1096,6 +1096,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/test_accented_shortcuts_criterion.ahk"] := true
 		Names["unit/layouts/engine/test_accented_shortcuts_emit_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_digit_row_bindings.ahk"] := true
+		Names["unit/layouts/engine/test_game_and_shortcut_ports.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_keys_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_vision_behaviour.ahk"] := true
@@ -2765,6 +2766,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_criterion.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_emit_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_digit_row_bindings.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_and_shortcut_ports.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_keys_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_vision_behaviour.ahk

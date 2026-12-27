@@ -199,10 +199,10 @@ _GSP_ReferenceFolder() {
 	global _ConfigDir
 	Saved := IsSet(_ConfigDir) ? _ConfigDir : unset
 	try {
-		_ConfigDir := A_Temp . "\ergoptia-settings"
-		AssertEqual(A_Temp . "\ergoptia-settings\game_chat", _GCVL_Folder())
-		_ConfigDir := A_Temp . "\ergoptia-settings\"
-		AssertEqual(A_Temp . "\ergoptia-settings\game_chat", _GCVL_Folder(), "one separator, not two")
+		_ConfigDir := A_Temp . "\driver-settings"
+		AssertEqual(A_Temp . "\driver-settings\game_chat", _GCVL_Folder())
+		_ConfigDir := A_Temp . "\driver-settings\"
+		AssertEqual(A_Temp . "\driver-settings\game_chat", _GCVL_Folder(), "one separator, not two")
 	} finally _ConfigDir := IsSet(Saved) ? Saved : unset
 }
 Test("game chat ports: the chat references live in game_chat in the configuration folder", _GSP_ReferenceFolder)
