@@ -617,6 +617,8 @@ InstallSendNoOps()
 #Include unit/settings/engine/test_send_input_parameter.ahk
 #Include unit/settings/engine/test_shortcuts_cache_answers.ahk
 #Include unit/settings/ui/test_cleanup_session.ahk
+#Include unit/settings/ui/test_cleanup_confirmation.ahk
+#Include unit/settings/ui/test_cleanup_window_open.ahk
 #Include unit/diagnostics/ui/healthcheck/test_healthcheck_core.ahk
 #Include unit/diagnostics/ui/healthcheck/test_configuration.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection.ahk
