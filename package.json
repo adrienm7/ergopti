@@ -1494,7 +1494,8 @@
 		"test:mutation-template-parts-s4-sigma": "node ./tools/test/test-mutation-template-parts-s4-sigma.cjs",
 		"test:mutation-template-parts-s4-text": "node ./tools/test/test-mutation-template-parts-s4-text.cjs",
 		"test:mutation-template-parts-s5-values": "node ./tools/test/test-mutation-template-parts-s5-values.cjs",
-		"test:mutation-editor-page-review-newline": "node ./tools/test/test-mutation-editor-page-review-newline.cjs"
+		"test:mutation-editor-page-review-newline": "node ./tools/test/test-mutation-editor-page-review-newline.cjs",
+		"test:mutation-editor-page-survivors": "node ./tools/test/test-mutation-editor-page-survivors.cjs"
 	},
 	"type": "module",
 	"imports": {

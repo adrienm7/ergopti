@@ -1783,6 +1783,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-review-newline.cjs"],
 			"repro": "node tools/test/test-mutation-editor-page-review-newline.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-survivors",
+			"ordinal": 1280,
+			"name": "behavior of the editor page survivors",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-survivors.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-survivors.cjs"
 		}
 	]
 }
