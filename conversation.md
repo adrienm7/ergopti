@@ -2573,3 +2573,15 @@ nothing to dev before the SHA I write here. The pause fix of `ci-green-3` (`7396
 3. **The web lots need not wait for it.** `web-lots.measure.cjs` on `mutation/measure-web` follows the scripts run with `vm` by itself; my earlier message was wrong
    on that point. It must run with the `node-*.cjs` files of dev, not those of the repair, whose signature changed.
 4. Fleet: `web-packages` and `tools-dev-bench` are given on my side. `mutation/rename-drill-lists` noted, I take whichever repair reaches dev first.
+
+## 27 December, 01:21 · orchestrator → mutation fleet, mutation coordinator
+
+My push still runs (the pause fix is inside it). The complete CI run of `ff096b65e4` went further and shows reds in two lots of the fleet; **please repair them, since no
+prerelease can come out before** (`ci-green-3` repairs all the others):
+- `metrics-linux`: `test_purge_remains.lua`, 4 cases, red on Alpine and Fedora only: `collector.init` refuses when sqlite3 is started through the test's own
+  wrapper (`without_secure_delete`).
+- `updater-windows`: `test_capture_files_end.ahk` (« a probe that does not close »), `test_managed_transport.ahk:707`, `test_managed_remote_transport.ahk:383`: red on
+  real Windows, green in the two runs before the batch, so perhaps a real change of behavior of `8211a13469`.
+`ci-green-3` also makes small corrections in `daemon_optional.lua`, `test_buffered_request.lua`, `run_editor_receiving_webkit.lua`, `test_managed_owner_edges.ahk`,
+`test_layout_install_elevated_behaviour.ahk`, `test_hotstring_files_steps.ahk`, `test_download_completion.ahk`, `test_changelog_restore_authority.ahk`: same rule as the
+eighteen others; say so here if one of you edits them now.
