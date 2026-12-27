@@ -513,7 +513,7 @@ local function schedule_spotlight_timer(operation, field, delay, label, callback
 		slot.discard = true
 		cancel_spotlight_timer(operation, field)
 		Logger.error(LOG, "%s timer acquisition refused — %s.",
-			tostring(label), tostring(call_ok and committed or handle))
+			tostring(label), tostring(not call_ok and handle or committed))
 		return false
 	end
 	slot.committed = true

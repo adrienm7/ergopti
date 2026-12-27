@@ -259,7 +259,7 @@ local function schedule_text_timer(owner, delay, label, callback, completion)
 		entry.discard = true
 		if owner.timers[entry.id] == entry then cancel_text_timer(owner, entry) end
 		maybe_release_text_owner(owner)
-		return false, call_ok and committed or handle, entry
+		return false, not call_ok and handle or committed, entry
 	end
 	return true, nil, entry
 end

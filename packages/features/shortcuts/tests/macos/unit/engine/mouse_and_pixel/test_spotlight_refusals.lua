@@ -184,7 +184,7 @@ helpers.describe("spotlight timers", function()
 			answered = "timer acquisition exploded" },
 		{ name = "returns no handle", setup = function(handle) handle.no_handle = true end },
 		{ name = "is not committed", setup = function(handle) handle.committed = false end, cancels = 1,
-			answered = "refused — table" },
+			answered = "refused — false." },
 		{ name = "answers a truthy commit", setup = function(handle) handle.committed = 1 end, cancels = 1,
 			answered = "— 1." },
 	}) do
