@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:59 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:01 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -91,7 +91,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `core-windows-b`: `47146ce614` on GitHub; two faults of `logger.ahk` fixed (a rollback could empty the log of the day). The terminal output consumers are built by nothing: for Adrien.
 - `tools-diagnostics-rest`: Node files 100 % (5,225 mutants), pushed `9b31f1b787`; two Lua files left.
 - Suspicions given out: Windows key pairs (`combinations.ahk:1768`, `:1494`), Windows workflow editor binding, macOS AI pairs with the AI off, `owner.lua` nested start.
-- **First batch pushing to dev since 05:52** (`97bbb845ee`). Second batch in `wt2` holds seven lots: gestures-macos, tools-build-node, keyboard-macos-adapters, hotstrings-windows, web-dialogs, actions-macos-engine (`2c44f0b5cc`), keyboard-linux (`bb17e8f60e`); its record to finish (`js-0171 corpus-replayed`), then verify from the main clone. `actions-workflows-lua` comes after and adapts to `keyboard-linux`.
 - **`tools-diagnostics-python`: `48ee5bf46f`, 99.98 % of 35,181 mutants**, four bugs; merging dev and removing its page, final SHA to come; then `diagnostics-windows`.
 - `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). Still to come: `?instance=`, rest of `included()`, Lua order, AHK continuation sections.
 - `web-layout-editor`: `01acee5e6d`, ten of eleven files done, `editor_page.js` about 1,500 of 5,638 (about 7 hours).
@@ -99,6 +98,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tap-hold-windows`: `668bb654` on GitHub, hook green; final measure 8 of 12 files at 100 %, four slow ones left; three bugs. Windows refuses a dotted key (`keys.KeyF` under `[home_row]`) that macOS and Linux apply: given to `hotstrings-windows`.
 - `gestures-windows`: `ee49db05` on GitHub; screenshots 3 survivors of 1,564 and 186 equivalents to read; config 91.2 % (77 in the PowerShell worker, for a real Windows); final measure after the merge of dev.
 - `core-windows`: measuring with the repaired tool, nothing pushed yet.
+- **First batch on dev: `97bbb845ee`** (06:01). Second batch: seven lots, branch `batch-2v` of the main clone, being verified since 06:02.
 
 ## Branches
 
@@ -141,7 +141,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-maintainer-mutation-tests` | 27/12 05:38 | 99 | `d87d26a9c1` | docs(mutation): name the AutoHotkey include repair on the lot page |
 | `mutation/updater-lua-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
-| `mutation/web-hotstring-editor-tests` | 27/12 04:02 | 67 | `0e91f2b924` | test(editor): register the survivor tests and record their equivalents |
+| `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 05:31 | 90 | `01acee5e6d` | docs(tools): correct the time of the editor page figures |
 | `mutation/web-metrics-tests` | 27/12 05:03 | 133 | `bfd88e54b6` | test(metrics): record what the new dashboard checks read |
