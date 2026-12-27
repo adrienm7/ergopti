@@ -23,6 +23,9 @@ local COVERED = "/cache/metrics_purge_covered"
 local OLD_PURGE, NEW_PURGE = { utc = "2026-12-01 10:00:00" }, { utc = "2026-12-02 10:00:00" }
 local TOMBSTONE = '{"action":"metrics_purge","timestamp":"2026-12-03 10:00:00.000","utc":"2026-12-03 09:00:00.000"}'
 
+--- More slices than any case needs.
+local MOST_SLICES = 60
+
 --- The files, timers and log of one case.
 local function new_world()
 	return { files = { [MINE .. "data.sql"] = "a", [MINE .. "today.log"] = "{}\n", [THEIRS .. "data.sql"] = "b" },
@@ -38,6 +41,7 @@ local function install_files(world, set)
 	set("core.fs.adapters.file_system", {
 		read_with_status = function(path)
 			if world.unread[path] then return nil, "error" end
+			if world.vanished == path then return nil, "absent" end
 			return world.files[path], world.files[path] and "ok" or "absent"
 		end,
 		write = function(path, text)
@@ -50,6 +54,7 @@ local function install_files(world, set)
 		signature = function(path) return world.files[path] and "size " .. #world.files[path] end,
 		with_database = function(path, change)
 			world.database = path
+			if world.closed then return false end
 			change("cache")
 			return true
 		end,
@@ -67,7 +72,7 @@ local function install_files(world, set)
 end
 
 local function install_purge(world, set)
-	set("metrics.engine.journal.purge_copy", { stop = function() end,
+	set("metrics.engine.journal.purge_copy", { stop = function() world.stopped = (world.stopped or 0) + 1 end,
 		follow = function(paths_of) world.followed, world.paths_of = world.followed + 1, paths_of end,
 		set_closed_cache = function(paths) world.closed_cache = paths end })
 	set("metrics.engine.journal.purge_ledger", {
@@ -84,7 +89,10 @@ local function install_purge(world, set)
 		local path, clock = options.files.path, options.now_ms
 		world.read[#world.read + 1], world.clock, world.budget_ms = path, clock, options.budget_ms
 		local answers = world.ledgers[path] or { { "done", {} } }
-		return { step = function() return table.unpack(table.remove(answers, 1)) end }
+		-- The last answer stands: a ledger that failed keeps failing
+		return { step = function()
+			return table.unpack(#answers > 1 and table.remove(answers, 1) or answers[1])
+		end }
 	end })
 end
 
@@ -97,6 +105,7 @@ local function with_offline(body)
 		logger.error = function(source, template, ...)
 			world.errors[#world.errors + 1] = source .. ": " .. string.format(template, ...)
 		end
+		logger.debug = function(_, template) world.debugged = template end
 		set("core.logger.engine.logger", logger)
 		set("core.events.timer_scheduler", { now_ns = function() return 3e9 end,
 			after = function(delay, fire)
@@ -116,6 +125,7 @@ local function with_offline(body)
 				return not world.no_paths and PATHS or nil
 			end)
 			while world.timers[from] do
+				if #world.timers > MOST_SLICES then error("the pass never ends") end
 				if not world.timers[from].canceled then world.timers[from].fire() end
 				from = from + 1
 			end
@@ -164,11 +174,15 @@ helpers.describe("the purges read with the metrics off", function()
 		end)
 	end)
 
-	helpers.it("are not read again until a file changes", function()
+end)
+
+helpers.describe("the pass with the metrics off", function()
+	helpers.it("is not made again until a file changes", function()
 		with_offline(function(_, world)
 			world.ledgers = {}
 			world.start()
 			helpers.assert_eq({ #world.read, world.asked, world.owner, world.followed }, { 2, 0, nil, 1 }, "no purge: nothing is asked")
+			helpers.assert_nil(world.debugged, "the pass was recorded")
 			world.start()
 			helpers.assert_eq({ #world.read, world.followed }, { 2, 2 }, "the safety copy is still followed")
 			helpers.assert_eq({ world.paths_of(), world.paths_of(), world.asked }, { PATHS, PATHS, 1 })
@@ -178,7 +192,7 @@ helpers.describe("the purges read with the metrics off", function()
 		end)
 	end)
 
-	helpers.it("are not erased a second time when the cache covers them", function()
+	helpers.it("erases nothing a second time when the cache covers it", function()
 		with_offline(function(_, world)
 			world.is_covered = true
 			world.start()
@@ -187,7 +201,31 @@ helpers.describe("the purges read with the metrics off", function()
 		end)
 	end)
 
-	helpers.it("need no file at all", function()
+	helpers.it("erases when the cache cannot say whether it did", function()
+		with_offline(function(_, world)
+			world.is_covered, world.closed = true, true
+			world.start()
+			helpers.assert_eq(world.purges, { OLD_PURGE })
+		end)
+	end)
+
+	helpers.it("reads the folders of the devices only", function()
+		with_offline(function(_, world)
+			world.files["/m/by_device/./data.sql"], world.files["/m/by_device/../data.sql"] = "not one", "not one"
+			world.start()
+			helpers.assert_eq(world.read, { MINE .. "data.sql", THEIRS .. "data.sql" })
+		end)
+	end)
+
+	helpers.it("goes on when a journal is removed meanwhile", function()
+		with_offline(function(_, world)
+			world.vanished = MINE .. "today.log"
+			world.start()
+			helpers.assert_eq({ world.purges, world.errors }, { { OLD_PURGE }, {} })
+		end)
+	end)
+
+	helpers.it("does nothing without a file", function()
 		with_offline(function(_, world)
 			world.files = {}
 			world.start()
@@ -195,12 +233,13 @@ helpers.describe("the purges read with the metrics off", function()
 		end)
 	end)
 
-	helpers.it("are read again at the next start when the record is refused", function()
+	helpers.it("is made again at the next start when its record is refused", function()
 		with_offline(function(_, world)
 			world.ledgers, world.refuse_record = {}, true
 			world.start()
 			world.start()
 			helpers.assert_eq({ #world.read, world.followed, world.errors }, { 4, 2, {} })
+			helpers.assert_true(world.debugged:find("could not be recorded", 1, true) ~= nil, world.debugged)
 		end)
 	end)
 end)
@@ -232,7 +271,7 @@ helpers.describe("a pass with the metrics off that cannot go on", function()
 		with_offline(function(_, world)
 			world.no_paths = true
 			world.start()
-			helpers.assert_eq({ world.owner, world.files[COVERED] }, { nil, nil })
+			helpers.assert_eq({ world.owner, world.files[COVERED], world.errors }, { nil, nil, {} })
 		end)
 	end)
 
@@ -240,6 +279,7 @@ helpers.describe("a pass with the metrics off that cannot go on", function()
 		with_offline(function(_, world)
 			world.refuse_timer = true
 			world.start()
+			world.timers[1].fire()
 			helpers.assert_eq({ world.timers[1].canceled, #world.timers, world.owner }, { true, 1, nil })
 			world.refuse_timer, world.ledgers = false, { [MINE .. "data.sql"] = { { "done", { OLD_PURGE } } } }
 			world.start()
@@ -250,12 +290,12 @@ helpers.describe("a pass with the metrics off that cannot go on", function()
 	helpers.it("stops at once, and stops its rewrite, before a writer takes the files", function()
 		with_offline(function(offline, world)
 			offline.start("/m/", "/cache/", function() error("asked") end)
-			local before = world.canceled
+			local before, stopped = world.canceled, world.stopped
 			offline.cancel()
-			helpers.assert_eq({ world.timers[1].canceled, world.canceled }, { true, before + 1 })
+			helpers.assert_eq({ world.timers[1].canceled, world.canceled, world.stopped }, { true, before + 1, stopped + 1 })
 			local read = #world.read
 			world.timers[1].fire()
-			helpers.assert_eq({ #world.read, #world.timers }, { read, 1 }, "a late timer reads nothing")
+			helpers.assert_eq({ #world.read, #world.timers, world.errors }, { read, 1, {} }, "a late timer does nothing")
 			offline.cancel()
 			package.loaded["metrics.engine.journal.purge_ledger"] = nil
 			offline.cancel()

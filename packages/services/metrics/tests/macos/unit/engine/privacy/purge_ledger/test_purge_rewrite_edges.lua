@@ -19,6 +19,8 @@ local ROLLOVER = "\n-- === day rollover 2031-01-01 -> 2031-01-02 ===\n"
 local NEXT_ROLLOVER = "\n-- === day rollover 2031-01-02 -> 2031-01-03 ===\n"
 local BLOCK = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
 local LIMIT = 900
+--- Far more reads or looks at the clock than any case needs: a slice that goes on past it never ends.
+local MOST_READS, MOST_LOOKS = 500, 20000
 
 local function typed(ts, text)
 	return string.format("INSERT OR IGNORE INTO events_typing (device_id, id, ts, text, utc_offset_min) VALUES "
@@ -42,10 +44,11 @@ end
 --- @return table world { source, stage, published, wait, writes, reads, discards, step, run }
 local function open(source, options)
 	options = options or {}
-	local world = { source = source, stage = "", writes = 0, reads = 0, discards = 0 }
+	local world = { source = source, stage = "", looks = 0, writes = 0, reads = 0, discards = 0 }
 	local clock, files = 0, {}
 	function files.read(offset, count)
 		world.reads = world.reads + 1
+		if world.reads > MOST_READS then error("the ledger is read without end") end
 		return world.source:sub(offset + 1, offset + count)
 	end
 	function files.write(offset, text)
@@ -63,7 +66,12 @@ local function open(source, options)
 	end
 	world.ports = { files = files, purges = { PURGE }, budget_ms = options.budget_ms or math.huge,
 		is_idle = function() return true end,
-		now_ms = function() clock = clock + (options.frozen and 0 or 1) return clock end }
+		now_ms = function()
+			world.looks = world.looks + 1
+			if world.looks > MOST_LOOKS then error("a slice never ends") end
+			clock = clock + (options.frozen and 0 or 1)
+			return clock
+		end }
 	world.step = Rewrite.new(world.ports).step
 	--- @return string status, integer slices
 	function world.run()
