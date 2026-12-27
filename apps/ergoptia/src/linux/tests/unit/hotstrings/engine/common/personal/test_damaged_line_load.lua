@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local LOGGER = "core.logger.engine.logger"
-local RELOADED = { "hotstrings.engine.loader", "hotstrings.engine.catalogue.readable_source" }
+local RELOADED = { "hotstrings.engine.loader", "hotstrings.engine.catalogue.readable_source", "hotstrings.engine.catalogue.damaged_files" }
 
 local DAMAGED = {
 	{ name = "a half character", line = '"secretword" = { output = "\\uD800" }' },

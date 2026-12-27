@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local NOTIFIER = "platform.focus.application_notifier"
 local I18N = "core.i18n.engine.i18n"
-local RELOADED = { "hotstrings.engine.loader", "hotstrings.engine.catalogue.readable_source" }
+local RELOADED = { "hotstrings.engine.loader", "hotstrings.engine.catalogue.readable_source", "hotstrings.engine.catalogue.damaged_files" }
 local KEY = "dialog.hotstrings.lines_left_out"
 
 local function source(middle)
@@ -35,7 +35,7 @@ local function with_loader(body)
 	assert(os.execute("mkdir -p '" .. directory .. "'"))
 	local path = directory .. "/personal_hotstrings.toml"
 	local sent, previous = {}, {}
-	for _, module in ipairs({ NOTIFIER, I18N, RELOADED[1], RELOADED[2] }) do
+	for _, module in ipairs({ NOTIFIER, I18N, RELOADED[1], RELOADED[2], RELOADED[3] }) do
 		previous[module], package.loaded[module] = package.loaded[module], nil
 	end
 	package.loaded[NOTIFIER] = { send = function(text) sent[#sent + 1] = text; return true end }
@@ -47,7 +47,7 @@ local function with_loader(body)
 			return Loader.load_catalogue({ path })
 		end, sent)
 	end)
-	for _, module in ipairs({ NOTIFIER, I18N, RELOADED[1], RELOADED[2] }) do package.loaded[module] = previous[module] end
+	for _, module in ipairs({ NOTIFIER, I18N, RELOADED[1], RELOADED[2], RELOADED[3] }) do package.loaded[module] = previous[module] end
 	os.remove(path)
 	os.remove(directory)
 	if not ok then error(problem, 0) end

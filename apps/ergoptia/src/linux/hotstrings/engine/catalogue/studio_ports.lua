@@ -65,7 +65,7 @@ function M.ports(deps)
 		parse = function(path)
 			local document, committed = reader.parse(path)
 			local whole = committed == true and document or nil
-			local _, readable, found = require("hotstrings.engine.catalogue.readable_source").registered(path, whole)
+			local _, readable, found = require("hotstrings.engine.catalogue.damaged_files").registered(path, whole)
 			return readable, found
 		end,
 		terminators = {

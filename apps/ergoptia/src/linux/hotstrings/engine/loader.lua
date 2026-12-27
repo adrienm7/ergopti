@@ -42,7 +42,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local Reader = require("core.text.engine.toml.reader")
-local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
+local DamagedFiles = require("hotstrings.engine.catalogue.damaged_files")
 local Priority = require("hotstrings.engine.priority")
 local Paths  = require("core.fs.engine.paths")
 local NativeDirectory = require("core.fs.engine.native_directory")
@@ -217,7 +217,6 @@ function M.load(paths, options)
 	return catalogue.mappings
 end
 
-local function tell_user(text) return require("platform.focus.application_notifier").send(text, { level = "warning" }) end -- damaged file
 
 --- Loads hotstring definitions AND the metadata the menu needs to describe them.
 ---
@@ -272,13 +271,13 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		if prepared ~= nil then -- ours, about to be published: refused as a whole
 			ok, data, committed = pcall(Reader.parse_text, prepared)
 		else
-			ok, data, committed = ReadableSource.read(forced_group, path, Reader.parse, tell_user)
+			ok, data, committed = DamagedFiles.read(forced_group, path, Reader.parse)
 		end
 		if not ok or committed ~= true or type(data) ~= "table" then
 			errors = errors + 1
 			if inverse_receipt ~= nil then data = inverse and inverse[identity]
 			else data = _source_snapshots[identity] end
-			local shipped = not data and prepared == nil and ReadableSource.stand_in(forced_group, path, Reader.parse, tell_user)
+			local shipped = not data and prepared == nil and DamagedFiles.stand_in(forced_group, path, Reader.parse)
 			if shipped then
 				data = shipped
 			elseif data then

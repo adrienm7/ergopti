@@ -1238,7 +1238,7 @@ end
 local function carried_sections(path, sections)
 	local carried = {}
 	local ok, data, committed = pcall(TomlReader.parse, path)
-	local _, readable = require("hotstrings.engine.catalogue.readable_source").registered(path,
+	local _, readable = require("hotstrings.engine.catalogue.damaged_files").registered(path,
 		ok and committed == true and type(data) == "table" and data or nil)
 	data = readable
 	if not data or type(data.sections) ~= "table" then return carried end

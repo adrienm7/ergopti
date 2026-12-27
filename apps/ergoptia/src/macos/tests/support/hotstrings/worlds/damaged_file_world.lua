@@ -17,6 +17,7 @@ local OWNED = {
 	"hotstrings.engine.expander.state",
 	"hotstrings.engine.expander.utils",
 	"hotstrings.engine.catalogue.readable_source",
+	"hotstrings.engine.catalogue.damaged_files",
 	"core.text.engine.toml.reader",
 	"core.timing.engine.timings",
 	"core.ui.engine.notifications",

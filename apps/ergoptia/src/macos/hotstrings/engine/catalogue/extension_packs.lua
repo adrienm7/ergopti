@@ -335,7 +335,7 @@ end
 local function sections_left_by(section_sources, path)
 	if section_sources == nil then return nil end
 	local ok, data, committed = pcall(require("core.text.engine.toml.reader").parse, path)
-	local _, readable = require("hotstrings.engine.catalogue.readable_source").registered(path,
+	local _, readable = require("hotstrings.engine.catalogue.damaged_files").registered(path,
 		ok and committed == true and type(data) == "table" and data or nil)
 	local declared = readable and readable.sections or {}
 	local left = {}

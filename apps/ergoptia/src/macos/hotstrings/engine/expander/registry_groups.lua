@@ -49,9 +49,6 @@ local _publication_epoch = 0
 local _publication_owner
 local _owned_rebuild
 
---- The notice of a damaged hotstring file.
-local function tell_user(text) return require("core.ui.engine.notifications").notify(text, nil, "warning") end
-
 --- Advances a token that journal rollback never rewinds.
 --- @param kind string|nil Exact derived callback, or a committed source mutation.
 function M.note_registry_mutation(kind)
@@ -653,7 +650,7 @@ local function merge_section_sources(data, section_sources, toml_reader)
 		placed[name] = true
 	end
 	for _, source in ipairs(section_sources) do
-		local bound, names, refusal = require("hotstrings.engine.catalogue.readable_source").bound(source, toml_reader.parse, tell_user)
+		local bound, names, refusal = require("hotstrings.engine.catalogue.damaged_files").bound(source, toml_reader.parse)
 		if refusal then Logger.error(LOG, "%s", refusal) end
 		local bound_meta = type(bound.meta) == "table" and bound.meta or {}
 		for _, name in ipairs(names) do
@@ -716,7 +713,7 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 			ok, data, committed = pcall(require("core.text.engine.toml_codec.reader").parse_text, source_content)
 		else
 			-- A file we did not ship loses its damaged lines only.
-			ok, data, committed = require("hotstrings.engine.catalogue.readable_source").load(name, path, toml_reader.parse, tell_user)
+			ok, data, committed = require("hotstrings.engine.catalogue.damaged_files").load(name, path, toml_reader.parse)
 		end
 		if not ok or type(data) ~= "table" or committed ~= true then
 			Logger.error(LOG, "Failed to parse TOML '%s': %s.", path, tostring(data))

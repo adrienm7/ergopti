@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local Paths = require("core.fs.engine.paths")
 local CATALOGUE = "hotstrings/data/catalogue"
-local RELOADED = { "hotstrings.engine.loader", "hotstrings.engine.catalogue.readable_source" }
+local RELOADED = { "hotstrings.engine.loader", "hotstrings.engine.catalogue.readable_source", "hotstrings.engine.catalogue.damaged_files" }
 local NOTIFIER = "platform.focus.application_notifier"
 
 local function row(trigger) return '"' .. trigger .. '" = { output = "y" }' end
@@ -34,7 +34,7 @@ local function with_catalogue(body)
 	assert(os.execute("mkdir -p '" .. root .. "/shipped' '" .. root .. "/user'"))
 	write(root .. "/shipped/rolls.toml", source(row("zzshipped")))
 	local previous, shared = {}, Paths.shared
-	for _, module in ipairs({ NOTIFIER, RELOADED[1], RELOADED[2] }) do
+	for _, module in ipairs({ NOTIFIER, RELOADED[1], RELOADED[2], RELOADED[3] }) do
 		previous[module], package.loaded[module] = package.loaded[module], nil
 	end
 	package.loaded[NOTIFIER] = { send = function() return true end }
@@ -50,7 +50,7 @@ local function with_catalogue(body)
 		end, root)
 	end)
 	Paths.shared = shared
-	for _, module in ipairs({ NOTIFIER, RELOADED[1], RELOADED[2] }) do package.loaded[module] = previous[module] end
+	for _, module in ipairs({ NOTIFIER, RELOADED[1], RELOADED[2], RELOADED[3] }) do package.loaded[module] = previous[module] end
 	os.execute("rm -rf '" .. root .. "'")
 	if not ok then error(problem, 0) end
 end
