@@ -1602,6 +1602,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_action_picker_arguments.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_confirm.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_custody.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_custody_guards.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_messages.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_open.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_page.ahk"] := true
@@ -1612,6 +1613,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_action_picker_reopen.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_reset.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_slot.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_slot_typeface.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_teardown.ahk"] := true
 		Names["unit/shortcuts/ui/test_menu_shortcuts_dialog.ahk"] := true
 		Names["unit/shortcuts/ui/test_menu_shortcuts_extensions.ahk"] := true
@@ -3338,6 +3340,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_arguments.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_confirm.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_custody.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_custody_guards.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_open.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_page.ahk
@@ -3348,6 +3351,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reopen.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reset.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_slot.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_slot_typeface.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_teardown.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_dialog.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_extensions.ahk
