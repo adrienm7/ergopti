@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:40 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:41 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -87,7 +87,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`web-packages` ready: `b0db5d865e`** (every file 100 % of what can be observed, 110 equivalents read again), page and TSV stay; third batch. `web-hotstring-editor` `2e7244f2ff` in its final measure. `settings` started: `mutation/settings-end`.
 - For Adrien: his decision of 24 December (« One SendInput call stays in the Windows app », for an accepted prediction typed in a terminal) keeps code nothing calls today; entry in TODO.md of `mutation/core-windows-b-end`.
 - `core-windows.mutation.json` is shared: `core-windows-b` writes crypto, events, i18n, timing, logger, network, ui; `core-windows` the rest; both at the end. Stricter `DllCall` double: `tests/fixtures/core/stand_ins/references.ahk` (`05cbfa2b`).
-- **Damaged line on Linux and macOS corrected** (`0c72287a7a`, local, on `92485773c1`): one damaged line made Linux start with no hotstring at all, the shipped ones included (0 of 8,178), and macOS lose the personal group. Goes to `mutation/hotstrings-damaged-line`; then a message to the user and the personal copies of shipped categories.
+- **Damaged line on Linux and macOS corrected** (`0c72287a7a`, local, on `92485773c1`): one damaged line made Linux start with no hotstring at all, the shipped ones included (0 of 8,178), and macOS lose the personal group. Goes to `mutation/hotstrings-macos-end`, on top of `92485773c1`; then a message to the user and the personal copies of shipped categories.
 - `entry-points`: refused again at 06:06 (rights on `.git` left by root commands; `ahk-home-row-live` unstable, « uU » for « uUu »); pushed again at 06:08; its 28 and more commits are the only work not on GitHub. If refused again: push in slices.
 - `hotstrings-windows`: remarks of the review handled, `b5eb50a776d` in its last push checks (**one broken extension, or two for the same section, made Linux start with no hotstring**), then dotted keys on Windows (`a3f12d5ce65`, `474db4109a7`, `0ea2e016ac0`); SHA to come, third batch; then its measure.
 - **06:10: the orchestrator pushes first** (43 commits, ready about 06:50). The second batch waits for its SHA, is rebuilt on it (`git rebase --onto`, generated files again, record again), verified, then pushed. The checks running now on `batch-2v` only look for reds.
@@ -107,6 +107,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
 - `ai-linux`: first measure running (`mutation/ai-linux-end`). Priority there: mask the secrets a provider may repeat in its error before it is logged, on the three systems (`access_tokens.lua`, `token_exchange.ahk`); third batch.
 - `tools-dev-bench`: Node verdicts hold (300 of 3,514 judged again on a fresh install, 0 survived). `sync:ahk` correction in its push checks.
+- `actions-workflows-lua`: final push running (`887e3c001c`), SHA to come, third batch.
 
 ## Branches
 
