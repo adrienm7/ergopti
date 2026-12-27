@@ -2,6 +2,7 @@ Ergoptia is a free and open keyboard for people who care about how they type.
 
 TYPING
 • Hundreds of layouts: The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.
+• A word drawn with one finger: One finger slides from letter to letter without lifting, and the word is written.
 • A number pad: It opens by itself where only digits are expected.
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
 • Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.

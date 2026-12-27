@@ -180,8 +180,8 @@ refuses(
 );
 refuses(
 	'another feature that is not there either',
-	(copy, feature) => (feature('caps-word').systems.ios = { see: 'swipe-typing' }),
-	/sends to « swipe-typing » on ios/
+	(copy, feature) => (feature('caps-word').systems.ios = { see: 'gif-search' }),
+	/sends to « gif-search » on ios/
 );
 
 // =========================================

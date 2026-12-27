@@ -14253,6 +14253,26 @@
 			]
 		},
 		{
+			"name": "describe-a-feature",
+			"source": "docs/howto/describe-a-feature.md",
+			"title": "Describe a feature",
+			"summary": "What the app does is written once, in the `user-features.json` beside the module\nthat does it. The feature pages of the website, the user documentation, the lists\nof the README files and the texts of Google Play and the App Store are generated\nfrom it. A new setting, action heading, hotstring family, phone setting or module\nthat no feature describes fails `npm run test:user-features`, which names it.",
+			"sections": [
+				{
+					"heading": "Steps",
+					"markdown": "1. Open the `user-features.json` of the module, such as\n   `packages/features/hotstrings/user-features.json`. Its format is\n   `manifest/user-features.schema.json`.\n2. If an existing feature already says what the new setting does, add its path to\n   the `covers` of that feature: `settings` for a computer, `phone` for a row of the\n   phones' pages, `ios` for a row the iOS keyboard alone has. A row that repeats one\n   thing for each key, gesture or list is covered by a pattern in `repeats`.\n3. Otherwise add a feature: `id`, `category`, `importance` (1, a store text must name\n   it; 2, if there is room; 3, on the pages only), `since`, and in English and French\n   a name, one plain sentence, more details, an example and keywords. The French\n   addresses nobody. The system is called iOS, never iPhone or iPad: only the details may\n   name one of these devices, in a sentence about it.\n4. Do not write a system the settings already speak for: whether Windows or iOS has\n   it, and why not, is read from them. Write in `systems` only what no data says. A\n   reason is an id of `manifest/user-features.json`, which also holds the categories,\n   the facts of the project and the frame of the store texts.\n5. Give a new phone setting its English in\n   `packages/features/touch-keyboard/catalog/common/settings/en.json`.\n6. Never type a count, a list of languages or a product name: write `{n:shapes}`,\n   `{l:word_languages}` or `{@app}`.\n7. Run `npm run codegen:user-features`, then `npm run test:user-features`."
+				},
+				{
+					"heading": "Use the Internet on a phone",
+					"markdown": "The sentence that tells what the Internet is used for is composed from the source of\nthe Android keyboard: it counts and names the classes that go through `Web` or\n`Downloads`, with the sites the code names. A class that starts to download, a new\nsite, or a use that is gone fails `npm run test:user-features`. Name the class in\n`internet.uses` of `manifest/user-features.json`, with its sites and its words, and\n`since` when it comes with a later version. The iOS keyboard says it never uses the\nInternet: a Swift source that does fails too."
+				},
+				{
+					"heading": "Send the texts to the stores",
+					"markdown": "`apps/ergoptia/store/google-play/` and `apps/ergoptia/store/app-store/` are the\nmetadata folders of fastlane (`supply --metadata_path`, `deliver --metadata_path`).\nThe note of a version is what its features say of `since`."
+				}
+			]
+		},
+		{
 			"name": "publish-on-google-play",
 			"source": "docs/howto/publish-on-google-play.md",
 			"title": "Publish the Android keyboard on Google Play",
@@ -52863,7 +52883,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1310,
+			"js_checks": 1312,
 			"windows_ahk_files": 3684,
 			"macos_lua_files": 4978,
 			"linux_lua_files": 2946,

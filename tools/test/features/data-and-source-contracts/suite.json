@@ -1458,7 +1458,7 @@
 		},
 		{
 			"id": "user-features",
-			"ordinal": 1309,
+			"ordinal": 1311,
 			"name": "every feature of the app is described once, and nothing describes one it does not have",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features.cjs"],
@@ -1467,7 +1467,7 @@
 		},
 		{
 			"id": "user-features-lists",
-			"ordinal": 1310,
+			"ordinal": 1312,
 			"name": "the finder leads to a feature, and the full text of the site says each feature once",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],

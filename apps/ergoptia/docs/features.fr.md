@@ -23,12 +23,18 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Des centaines de dispositions](#phone-layouts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Un mot tracé d’un doigt](#swipe-typing) | Non | Non | Non | Oui | Pas encore |
+| [Un mot tracé d’un doigt](#swipe-typing) | Non | Non | Non | Oui | Oui |
+| [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Non |
+| [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Non |
+| [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Non |
+| [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Non |
 | [Un pavé numérique](#number-pad) | Non | Non | Non | Oui | Oui |
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
 | [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Pas encore |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Non |
+| [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Non |
 | [Une couche tant que la touche est maintenue](#layer-while-held) | Non | Non | Non | Oui | Pas encore |
 | [Vibration et son](#key-feedback) | Non | Non | Non | Oui | Oui |
 
@@ -53,6 +59,58 @@ Coupée au départ.
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
 Réglages : Écrire un mot en le traçant
+
+<a id="big-keys"></a>
+
+### Des claviers à grandes touches
+
+Peu de touches, deux à trois fois plus larges que d’habitude : un appui écrit une lettre, un glissé en écrit une plus rare. Ils sont parmi les dispositions, pour un pouce, pour deux ou pour un grand écran : grandes touches, nid d’abeille, roue. Avec neuf ou douze touches, chaque touche porte plusieurs lettres et les dictionnaires trouvent le mot. La longueur du glissé se règle. L’ordre des lettres s’apprend, sauf sur celui qui garde l’ordre d’Ergopti.
+
+Par exemple : Choisir « Neuf touches » dans les dispositions : un appui par lettre, et le mot est trouvé.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Seulement dans le clavier pour Android pour l’instant.
+
+Réglages : Longueur d’un glissé
+
+<a id="morse-keyboard"></a>
+
+### Le morse
+
+Une ou deux touches écrivent en morse, et la barre montre la lettre qui se forme. La barre montre aussi les lettres les plus courtes qui commencent pareil. Le silence qui termine une lettre, la durée d’un trait avec une seule touche et le son se règlent. Retour arrière reprend le dernier signal.
+
+Par exemple : Un point, un trait, puis un silence : « a » s’écrit.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Seulement dans le clavier pour Android pour l’instant.
+
+Réglages : Silence qui termine une lettre · Un appui devient un trait après · Son du point et du trait
+
+<a id="braille-keyboard"></a>
+
+### Le braille à six points
+
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.
+
+Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Seulement dans le clavier pour Android pour l’instant.
+
+Réglages : Attente des autres points
+
+<a id="one-button"></a>
+
+### Écrire avec un seul bouton
+
+Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit. Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.
+
+Par exemple : La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Seulement dans le clavier pour Android pour l’instant.
+
+Réglages : Durée de chaque étape
 
 <a id="number-pad"></a>
 
@@ -108,6 +166,28 @@ Réglages : Glisser sur une touche · Glisser sur Espace
 
 Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix. Chaque geste a une liste d’actions.
 
+<a id="finger-writing"></a>
+
+### Les lettres dessinées au doigt
+
+Un doigt dessine une lettre à la fois, en grand, et la lettre s’écrit. Tout est lu sur le téléphone : rien de ce qui est dessiné n’est gardé ni envoyé. Une touche passe aux chiffres, et le temps qui termine une lettre se règle. Une lettre peut être mal lue : Retour arrière, puis le même dessin, en donne une autre.
+
+Par exemple : Dessiner un « m » dans la zone, lever le doigt : « m » s’écrit.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Seulement dans le clavier pour Android pour l’instant.
+
+Réglages : Fin d’une lettre
+
+<a id="finger-chords"></a>
+
+### Les accords à huit doigts
+
+Sur un écran ouvert, un ou plusieurs doigts pressés ensemble écrivent une lettre. Un doigt écrit les huit lettres les plus fréquentes, deux ou trois ensemble écrivent les autres. Un accord est une lettre, jamais un mot entier.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Seulement dans le clavier pour Android pour l’instant.
+
 <a id="layer-while-held"></a>
 
 ### Une couche tant que la touche est maintenue
@@ -152,10 +232,11 @@ Réglages : Vibration · Son des touches
 | [Un rappel des abréviations oubliées](#hotstring-reminder) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [★ répète la dernière lettre](#repeat-key) | Oui | Oui | Oui | Oui | Oui |
 | [Quand commence un nouveau mot](#word-start) | Oui | Oui | Oui | Non | Non |
+| [Une espace après ★](#space-after-star) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
 | [« qu » en une touche](#write-qu) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des majuscules changées d’un coup](#change-case) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Des majuscules changées d’un coup](#change-case) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Majuscules et points](#automatic-capitals) | Non | Non | Non | Oui | Oui |
-| [Les noms connus](#known-names) | Non | Non | Non | Oui | Pas encore |
+| [Les noms connus](#known-names) | Non | Non | Non | Oui | Oui |
 | [Adresses e-mail](#email-addresses) | Non | Non | Non | Oui | Pas encore |
 | [Lecture à voix haute](#reading-aloud) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
 
@@ -163,13 +244,13 @@ Réglages : Vibration · Son des touches
 
 ### Abréviations
 
-Quelques lettres et la touche ★ écrivent une phrase entière, dans tous les programmes. Des listes de mots courants, de formules de travail, d’emojis, de symboles, de marques et de commandes Git sont prêtes, en français et en anglais. Chaque liste a son interrupteur, et la touche qui sert de ★ se choisit.
+Quelques lettres et la touche ★ écrivent une phrase entière, dans tous les programmes. Des listes de mots courants, de formules de travail, d’emojis, de symboles, de marques et de commandes Git sont prêtes, en français et en anglais. Chaque liste a son interrupteur, et la touche qui sert de ★ se choisit. Une espace peut suivre ce que ★ a écrit.
 
 Par exemple : cdt★ écrit « cordialement ».
 
 Coupée au départ.
 
-Réglages : Touche magique · Délai d’expansion · Hotstrings en chaîne (une expansion peut déclencher la suivante)
+Réglages : Touche magique · Délai d’expansion · Hotstrings en chaîne (une expansion peut déclencher la suivante) · Ajouter une espace après une expansion par ★
 
 <a id="personal-hotstrings"></a>
 
@@ -350,6 +431,16 @@ Une pause, un clic, une flèche ou un raccourci commence un nouveau mot. Chacun 
 
 Réglages : Nouveau mot après une pause · Un clic de souris commence un nouveau mot · Une flèche commence un nouveau mot · Un raccourci clavier commence un nouveau mot · Un tap ou un hold sur une touche tap-hold commence un nouveau mot
 
+<a id="space-after-star"></a>
+
+### Une espace après ★
+
+Une abréviation développée par ★ est suivie de son espace. La ponctuation, Entrée ou Retour arrière juste après reprend cette espace. Aucune n’est ajoutée dans une adresse ou un mot de passe.
+
+Par exemple : bjr★ écrit « bonjour » et une espace.
+
+Réglages : Espace après la touche ★
+
 <a id="write-qu"></a>
 
 ### « qu » en une touche
@@ -389,8 +480,9 @@ Réglages : Majuscule en début de phrase · Deux espaces font un point
 Les noms des contacts et des applications peuvent être proposés pendant la frappe. Ils ne sont alors jamais corrigés. Les deux sont coupés au départ, restent en mémoire, et ne sont écrits nulle part.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : Les contacts seulement.
 
-Réglages : Noms des applications
+Réglages : Noms des applications · Noms des contacts
 
 <a id="email-addresses"></a>
 
@@ -1256,6 +1348,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
+- **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)
 - **0.43.0**: [Le résultat d’un calcul](#phone-sums), [Des majuscules changées d’un coup](#change-case), [Les noms connus](#known-names), [Un correcteur pour les autres applications](#android-spell-checker), [Un téléphone couché](#screen-on-its-side), [Une batterie faible](#low-battery)

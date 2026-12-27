@@ -2,6 +2,7 @@ Ergoptia est un clavier gratuit et libre, pour qui tient à sa façon d’écrir
 
 TAPER
 • Des centaines de dispositions : Le clavier écrit en AZERTY, BÉPO, QWERTY, Ergopti ou dans une autre disposition de la bibliothèque.
+• Un mot tracé d’un doigt : Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit.
 • Un pavé numérique : Il s’ouvre seul là où seuls des chiffres sont attendus.
 • Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
 • Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
