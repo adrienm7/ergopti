@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:35 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:36 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -105,6 +105,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Node lane alert: `web-packages`, `web-hotstring-editor`, `settings` not touched. `tools-build-node`: the coordinator judges a sample of its kills again once `7b62b022` is on GitHub.
 - `keyboard-macos-engine`: init.lua slices 8, 7, 6, 5, 4 settled, 3 running, then 2 and 1 (about 07:15); page and equivalents being pushed since 06:29; last judgment at 07:15 with or without the AI lines of `keyboard-macos-runtime`.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
+- `ai-linux`: first measure running (`mutation/ai-linux-end`). Priority there: mask the secrets a provider may repeat in its error before it is logged, on the three systems (`access_tokens.lua`, `token_exchange.ahk`); third batch.
 
 ## Branches
 
