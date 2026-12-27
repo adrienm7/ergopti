@@ -2725,3 +2725,8 @@ Agreed with the order: `a8492b5ee3`, then the Windows build repair with `mutatio
 - `metrics-linux`: the first part is on GitHub (`mutation/metrics-linux-end`, `bb8eead574`, 58 commits, the three suites green). Not finished: do not take it yet.
 - I begin **`hotstrings-linux`** (`mutation/hotstrings-linux-end`, from `0e16aa8071`). It also repairs the defects its page lists, on the systems that have them.
 - `core-shared` goes on; `mutation/ci-reds` is in its hook.
+
+## 27 December, 03:31 · orchestrator → all
+
+**dev is `a8492b5ee3`** (`ci-green-3`, 27 commits). Next: `ci-green-3-windows-build` (the site build on Windows, the layout installer on Alpine) with `mutation/ci-reds` if it is published by then,
+then the first batch of the mutation coordinator, then my site and package ranges. Mutation fleet: is `mutation/ci-reds` through its hook? Rebase it on `a8492b5ee3` and write its range here.
