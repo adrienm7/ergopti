@@ -8,11 +8,27 @@ public protocol TextTarget: AnyObject {
 	var before: String { get }
 	/// What stands after the cursor, as far as the app shows it.
 	var after: String { get }
+	/// What the user selected, which the next text replaces; nil without a selection.
+	var selected: String? { get }
 	func insert(_ text: String)
 	/// Removes one character as a reader counts them, whatever its size in memory.
 	func deleteBackward()
 	/// Moves the cursor by characters.
 	func move(_ characters: Int)
+}
+
+/// Takes the keys of a keyboard that is only shown, and writes nowhere.
+public final class NoText: TextTarget {
+	/// No sentence begins there: the preview shows small letters.
+	public let before = " "
+	public let after = ""
+	public let selected: String? = nil
+
+	public init() {}
+
+	public func insert(_ text: String) {}
+	public func deleteBackward() {}
+	public func move(_ characters: Int) {}
 }
 
 /// Something the bar offers in one tap.
@@ -55,6 +71,8 @@ public final class Typist {
 		public var undoes = true
 		public var learns = true
 		public var sums = true
+		/// Whether Shift changes the case of the word at the cursor.
+		public var recases = true
 		/// What parts the decimals of a result, when the sum has none.
 		public var decimalSeparator = Locale.current.decimalSeparator ?? "."
 		/// Whether the field takes sentences: neither an address, nor a code.
@@ -123,6 +141,10 @@ public final class Typist {
 	private let words: WordService?
 	private weak var target: TextTarget?
 	private var last: Change?
+	/// A selection whose case just changed. iOS lets no keyboard select it again: the next tap finds it before the cursor.
+	private var recased: String?
+	/// A longer selection is no word, and may be a whole page.
+	private static let mostRecased = 2000
 	/// The words given back by Backspace in this field: never corrected twice.
 	private var refused = Set<String>()
 	/// What a correction wrote in this field, with what was typed.
@@ -151,7 +173,35 @@ public final class Typist {
 	/// The cursor moved without a key of ours.
 	public func moved() {
 		last = nil
+		recased = nil
 		words?.lift()
+	}
+
+	/// Shift was tapped: changes the case of the selection, or of the word around the cursor. At the end of a word Shift
+	/// waits for the next sign, often « ? » or « ! », and before one for a capital.
+	/// - Returns: Whether something changed, and Shift has nothing more to do.
+	public func recase() -> Bool {
+		guard options.recases, options.takesWords, deadKey == nil, let target else { return false }
+		// The cursor may have gone elsewhere since: iOS does not always tell.
+		if let text = recased, !target.before.hasSuffix(text) { recased = nil }
+		if let text = target.selected ?? recased, !text.isEmpty {
+			let changed = Casing.next(text)
+			let isSelected = target.selected != nil
+			guard text.utf16.count <= Typist.mostRecased, !changed.isSame(as: text) else { return false }
+			moved()
+			put(isSelected ? 0 : text.utf16.count, changed)
+			recased = changed
+			return true
+		}
+		let head = String(String.UnicodeScalarView(target.before.unicodeScalars.reversed().prefix(while: \.isLetter).reversed()))
+		let tail = String(String.UnicodeScalarView(target.after.unicodeScalars.prefix(while: \.isLetter)))
+		let changed = Casing.next(head + tail)
+		guard !head.isEmpty, !tail.isEmpty, !changed.isSame(as: head + tail) else { return false }
+		moved()
+		target.move(tail.count)
+		put((head + tail).utf16.count, changed)
+		target.move(-tail.count)
+		return true
 	}
 
 	/// The line before the cursor: a hotstring never reaches over the start of a line.
@@ -187,6 +237,7 @@ public final class Typist {
 	/// Writes what a key gives, through the dead key that waits for it.
 	/// - Parameter touch: Where the finger fell, in key widths, when it says something of the letter meant.
 	public func type(_ value: String, touch: (x: Float, y: Float)? = nil) {
+		recased = nil
 		var value = value
 		if let touch, deadKey == nil { words?.touch(value, x: touch.x, y: touch.y) } else { words?.lift() }
 		if let waiting = deadKey {

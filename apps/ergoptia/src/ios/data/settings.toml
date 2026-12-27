@@ -79,6 +79,7 @@ title = "Frappe"
 symbol = "hand.tap"
 rows = [
 	{ id = "caps" },
+	{ id = "shiftCase" },
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
 	{ id = "swipe" },
@@ -194,7 +195,6 @@ below = "the margin under the keys"
 veil = "see background"
 solid = "see background"
 "slot:contacts" = "iOS lends a keyboard the names of the contacts, which the word engine does not read yet"
-shiftCase = "changing the case of the word at the cursor"
 glideWords = "writing a word by drawing it over the keys"
 lowBattery = "doing less in the low power mode of iOS"
 sizesApart = "sizes of their own on a turned screen, where the rows get lower by themselves"

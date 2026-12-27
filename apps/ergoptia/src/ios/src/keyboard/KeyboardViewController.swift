@@ -17,6 +17,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 		var before: String { MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
 		var after: String { MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
+		var selected: String? { MainActor.assumeIsolated { proxy().selectedText } }
 		func insert(_ text: String) { MainActor.assumeIsolated { proxy().insertText(text) } }
 		func move(_ characters: Int) {
 			MainActor.assumeIsolated { proxy().adjustTextPosition(byCharacterOffset: characters) }
