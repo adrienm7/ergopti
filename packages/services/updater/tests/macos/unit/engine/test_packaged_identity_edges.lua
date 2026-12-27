@@ -9,9 +9,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+
+-- The application's file name comes from the products manifest.
+local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
 local Log = require("tests.unit.updater.engine.updater_log_fixture")
 
-local BUNDLE = "fr.ergopti.ergoptia.hammerspoon"
+local BUNDLE = require("core.text.engine.identifiers").bundle_ids.hammerspoon
 local DEFAULTS = "updater/data/defaults.json"
 
 --- Loads a fresh facade.
@@ -167,8 +170,8 @@ helpers.describe("updater identity: a release's macOS archive", function()
 				return resolve(...)
 			end
 			local ok, err = pcall(function()
-				Updater.release_carries_platform(release("Ergoptia.app.zip"))
-				Updater.release_carries_platform(release("Ergoptia.app.zip"))
+				Updater.release_carries_platform(release(APP_NAME .. ".app.zip"))
+				Updater.release_carries_platform(release(APP_NAME .. ".app.zip"))
 			end)
 			Archives.resolve = resolve
 			helpers.assert_true(ok, tostring(err))
@@ -178,7 +181,7 @@ helpers.describe("updater identity: a release's macOS archive", function()
 
 	helpers.it("raises when the shared archive policy is refused", function()
 		with_identity({ defaults = '{"github":{"owner":"a","repo":"b"}}' }, function(Updater)
-			local ok, err = pcall(Updater.release_carries_platform, release("Ergoptia.app.zip"))
+			local ok, err = pcall(Updater.release_carries_platform, release(APP_NAME .. ".app.zip"))
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(err:match("^the shared release archive policy refused: .") ~= nil, err)
 		end)

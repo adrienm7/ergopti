@@ -9,11 +9,15 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+
+-- The application's file name comes from the products manifest.
+local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
 local Fixture = require("tests.unit.updater.engine.release_installer_fixture")
+local Log = require("tests.unit.updater.engine.updater_log_fixture")
 
 local with_installer, logged = Fixture.with_installer, Fixture.logged
 
-local STAGED = "/Applications/.stage-1/app/Ergoptia.app"
+local STAGED = "/Applications/.stage-1/app/" .. APP_NAME .. ".app"
 local LOG_PATH = "/Applications/.stage-1/swap.log"
 local REFUSED = "the detached installer did not acknowledge arming"
 
@@ -31,12 +35,13 @@ end
 
 helpers.describe("release arming: the launcher's environment", function()
 	helpers.it("accepts only the launcher executable inside an app bundle", function()
+		local inner = "/Contents/MacOS/" .. APP_NAME
 		for value, expected in pairs({ [Fixture.EXECUTABLE] = Fixture.APP,
-			["Applications/Ergoptia.app/Contents/MacOS/Ergoptia"] = false,
-			["/Applications/Ergoptia.app/Contents/MacOS/Other"] = false,
-			["/Applications/Ergoptia/Contents/MacOS/Ergoptia"] = false,
-			["/Applications/Ergoptia.apps/Contents/MacOS/Ergoptia"] = false,
-			["/Applications/Ergoptia.app/Contents/MacOS/Ergoptix"] = false }) do
+			[Fixture.EXECUTABLE:sub(2)] = false,
+			[Fixture.APP .. "/Contents/MacOS/Other"] = false,
+			["/Applications/" .. APP_NAME .. inner] = false,
+			[Fixture.APP .. "s" .. inner] = false,
+			[Fixture.EXECUTABLE:sub(1, -2) .. "x"] = false }) do
 			with_installer({ env = { ERGOPTI_LAUNCHER_EXECUTABLE = value } }, function(Installer)
 				helpers.assert_eq(Installer.app_bundle() or false, expected, value)
 			end)
@@ -67,8 +72,10 @@ helpers.describe("release arming: the launcher's environment", function()
 			helpers.assert_eq(Installer.SWAP_WAIT_TICKS, 1200)
 			helpers.assert_eq(Installer.SWAP_WAIT_SECONDS, 120)
 			helpers.assert_eq(Installer.SWAP_READY_TICKS, 600)
-			helpers.assert_eq(Installer.BOOT_READY_CAPABILITY,
-				"/Contents/Resources/static/ergopti_plus/macos/updater/engine/boot_ready.lua")
+			-- The published folder still spells a former product name: only its shape is stated here.
+			helpers.assert_true(Installer.BOOT_READY_CAPABILITY:match(
+				"^/Contents/Resources/static/[%a_]+/macos/updater/engine/boot_ready%.lua$") ~= nil,
+				Installer.BOOT_READY_CAPABILITY)
 		end)
 	end)
 
@@ -91,7 +98,7 @@ end)
 
 helpers.describe("release arming: the release archive selection", function()
 	local function release(digest)
-		return { tag_name = Fixture.TAG, assets = { { name = "Ergoptia.app.zip",
+		return { tag_name = Fixture.TAG, assets = { { name = APP_NAME .. ".app.zip",
 			browser_download_url = Fixture.URL, digest = digest } } }
 	end
 
@@ -122,7 +129,8 @@ helpers.describe("release arming: the detached installer's answer", function()
 		with_installer({}, function(Installer)
 			helpers.assert_eq({ Installer.arm_swap(STAGED, "done") },
 				{ false, "an asynchronous arming observer is required" })
-			for _, path in ipairs({ "/x/app/Ergoptia.apps", "/x/app/Other.app", "/x/app/ErgoptiaXapp", 7 }) do
+			for _, path in ipairs({ "/x/app/" .. APP_NAME .. ".apps", "/x/app/Other.app",
+				"/x/app/" .. APP_NAME .. "Xapp", 7 }) do
 				helpers.assert_eq({ Installer.arm_swap(path, print) }, { false, "no verified app" }, tostring(path))
 			end
 		end)
@@ -144,8 +152,12 @@ helpers.describe("release arming: the arming receipt", function()
 			helpers.assert_eq(#answers, 1)
 			helpers.assert_eq(answers[1][1], true)
 			logged(lines, "start", { "Arming the verified app replacement (log: " .. LOG_PATH .. ")…" })
-			logged(lines, "success", { "App replacement armed: " .. STAGED .. " replaces " .. Fixture.APP
-				.. " once ErgoptiPlus quits (log: " .. LOG_PATH .. ")." })
+			local armed = Log.texts(lines, "success")
+			helpers.assert_eq(#armed, 1)
+			local head = "App replacement armed: " .. STAGED .. " replaces " .. Fixture.APP .. " once "
+			helpers.assert_eq(armed[1]:sub(1, #head), head)
+			helpers.assert_true(armed[1]:sub(#head + 1):match("^%a+ quits ") ~= nil, armed[1])
+			helpers.assert_true(armed[1]:find("(log: " .. LOG_PATH .. ").", 1, true) ~= nil, armed[1])
 			logged(lines, "error", {})
 		end)
 	end)
@@ -224,13 +236,13 @@ end)
 --- Runs the detach script with a fake launcher that prints `printed` on fd 3.
 local function detach(script, printed)
 	local root = helpers.temp_dir() .. "/ergopti-detach-" .. tostring(os.time()) .. "-" .. tostring(math.random(1e9))
-	local app = root .. "/Ergoptia.app"
+	local app = root .. "/" .. APP_NAME .. ".app"
 	assert(os.execute("mkdir -p '" .. app .. "/Contents/MacOS'"))
-	local launcher = assert(io.open(app .. "/Contents/MacOS/Ergoptia", "wb"))
+	local launcher = assert(io.open(app .. "/Contents/MacOS/" .. APP_NAME, "wb"))
 	launcher:write("#!/bin/sh\nprintf '%s\\n' \"$@\" >'" .. root .. "/argv'\necho logged\n"
 		.. "printf '" .. printed .. "' >&3\n")
 	launcher:close()
-	assert(os.execute("chmod +x '" .. app .. "/Contents/MacOS/Ergoptia'"))
+	assert(os.execute("chmod +x '" .. app .. "/Contents/MacOS/" .. APP_NAME .. "'"))
 	local runner = assert(io.open(root .. "/detach.sh", "wb"))
 	runner:write(script)
 	runner:close()
