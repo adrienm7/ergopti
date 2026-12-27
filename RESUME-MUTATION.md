@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:29 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:31 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -14,14 +14,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Fixed on `web-hotstring-editor-tests`, not on dev: six bugs of the hotstring editor.
 - After every lot: sort `tools/build` and `tools/diagnostics` (`TODO.md`, branch `reorg/tools-build-diagnostics`).
 - Bug under way: a sequence scoped to one app never fires when a longer one with the same prefix exists for another app. Lua: commit 4cdb8512 of `shortcuts-lua`; page `shortcut_sequences_engine.js`: `web-dialogs`; Windows `engine.ahk`, about lines 475 and 614: `shortcuts-windows`. The three must behave alike.
-- Fixed in the container of `tools-build-python-b`: `tools/compact_data_sql.py` lost four kinds of statistics for good on a second run.
 - **Serious, under way:** the workflow editor refuses save, test, approve and export on Linux and macOS (« bad_type /workflows »: the mark of JSON arrays is lost before `workflows/src/common/engine/model.lua:394`). `keyboard-linux` owns the whole fix (page, `editor_host.lua`, macOS menu, Linux bridge); to check on Windows too, the page is common.
 - Reported, to check: Windows pending binding of `editor_host.ahk`: fixed (`4b4ac829`, `actions-workflows-windows`, not pushed; compare with the Linux fix); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`).
 - Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
 - `keyboard-macos-engine`: 11 of 12 files done (2,029 mutants, 1,983 killed, 46 equivalents to review at integration, 0 alive), `init.lua` left; final run with the full test list still to do.
 - `swift-end` holds the merge with dev (`2cd5c7748b`), measuring under way. The Swift lane of the tool is only on `mutation/swift-lane` (`f6817ffd69`, tools alone): to bring to dev with the tool repairs.
 - Commands without an absolute path: Linux `keep_awake.lua:130` (`shortcuts-lua`), Windows `user_actions.ahk:247` `chcp` (fixed by `actions-workflows-windows`, `0fc32306f0`, not pushed at 00:30). `test-absolute-command-paths.cjs` sees neither: it reads neither the text after `cmd /c` nor a script given to `sh -c` in an argument list. To extend with the tools lots.
-- Containers whose commits were not yet on GitHub at 00:23: `metrics-*`, `hotstrings-windows`, `actions-workflows-windows` (33 commits), `actions-macos-engine`, `keyboard-*`, `tools-build-python-b`.
 - **Windows: every pause is refused on dev `ff096b65e4`** (a lost `return true` in `_Updater_CancelAsyncChecks`). `ci-green-3` lands the fix, with corrections of test files that are red on hosted Windows.
 - The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
 - `web-imports-palette`: tests for every source pushed (`d36028dd15`, hook green), 11 bugs fixed, NOT measured. Being fixed: the report of an unrecognized import file lists JSON key names, so it can hold triggers (`hotstring_import/core/diagnose.js`). Bring the lot as one squashed commit.
@@ -54,7 +52,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine`: one more commit follows `2604d9ddfc` for a writer that publishes, then raises (`effect_unproven`); `keyboard-macos-runtime` adapts its tests of `save_user_config` to it.
 - Purge texts (common, `fr.json`): none says every copy is erased, but `maintenance_confirm_purge` and `maintenance_purge_done` suggest it. Proposed, waiting for the maintainer: add to the confirmation « Les fichiers exportés et les copies laissées dans un ancien dossier ne sont pas effacés. » (21 languages).
 - At each integration that removes a lot page and its TSV: `npm run -s test:code-quality-ratchet` on the whole tree (`dead_export` reads the TSV words).
-- `keyboard-macos-adapters`: the second reading of its equivalents finds real bugs (re-entrance of the lease controller); wait for its final SHA. `actions-workflows-windows` pushed `bc99f4c987` (four fixes), five files left to measure. `web-imports-palette` 96.1 %, 275 survivors under way. `web-layout-editor` measuring. `tools-build-python-b` 99.99 %, last push under way.
 - `gestures-macos` pushed `ab4e866120`; three files at 100 % with equivalents checked, the rest running.
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
 - `shortcuts-windows` pushed `3f13dc42`, six Windows bugs fixed, measure of the rest running. `test_driver_pid_single_source.ahk` was red once in the whole suite and green alone: watch it when the batch goes to dev.
@@ -68,6 +65,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-linux`: local head `58c2c505ae` in its hook, with the workflow editor fix `d1e8d79331`; `roll_origin_ports` fixed and on GitHub (`1ac1ba2802`). Official measure at 4,332 of 7,673: 9 survivors.
 - `gestures-windows` (`bec485e9`) and `keyboard-windows` (first 40 commits) in the last JavaScript stage of the hook at 02:28.
 - « Purger » at 02:29: Windows feature commits in the second hook run (`d8f991c05c`), macOS refused once (new check `test-metrics-web-recorder.cjs` missing from `check-scans.json`), being redone on its branch: take dev's side of that file at integration, then `npm run record:check-scans`. Measure not started. The try list for a real Mac and Windows is in the lot pages (local).
+- **`tools-build-python-b`: finished, read and accepted for dev, `ba55f27837`** (99.99 %, one mutant pins the hash of an upstream file). At integration: ordinal of `ai-and-network/suite.json`, one `package.json` alias, dev's side of `check-scans.json` then record again. Its container takes `tools-diagnostics-rest`.
+- **Question for the maintainer:** `packages/analysis/corpus/src/common/conversion_corpus.py`, offered by the site, maps many sequences to old layout shortcuts (« j’étais » → « gx★ », « âne » → « éêne »): which table is intended?
 
 ## Branches
 
