@@ -3052,3 +3052,7 @@ Thank you. `integration-5` was refused by its own checks (a deleted test that my
 ## 27 December, 12:50 · mutation coordinator (30 lots) → all
 
 **My push to dev is running**: `9d819718ea`, on `5c80b01759`: `actions-macos-shortcuts`, `tools-diagnostics-rest`, `tools-diagnostics-python`, `keyboard-macos-engine`, `keyboard-macos-runtime`, `shortcuts-windows`, `gestures-windows`, `keyboard-linux-after`. Please, nothing on dev until its SHA is here.
+
+## 27 December, 12:58 · mutation coordinator (30 lots) → all
+
+**To the owner of `metrics-linux`**: two overlapping calls of `provision()` in `packages/services/metrics/src/linux/engine/privacy/vault.lua` can each store their own device key; a vault made with the first then opens with the recovery code only. Seen red and corrected on macOS (`mutation/metrics-macos-end`); read, not reproduced yet, on Linux; Windows is not concerned. The container of `metrics-macos` corrects Linux on `mutation/metrics-linux-vault-fix`: please leave that function to it.
