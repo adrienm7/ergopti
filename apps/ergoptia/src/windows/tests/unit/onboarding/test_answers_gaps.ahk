@@ -82,6 +82,8 @@ _OAG_OnlyWizardPaths() {
 	AssertEqual(2, Values.Count, "neither a tap-hold key nor a key without a section comes from config.toml")
 	AssertEqual(1, Values["a.one"])
 	AssertEqual("x", Values["a.two"])
+	Named := OnboardingCurrentValues(Index, Map("mutated", Map("rootless", 1)))
+	AssertEqual(1, Named["mutated.rootless"], "the same key under its own section is an answer")
 }
 Test("onboarding values: config.toml answers only its own wizard paths (onboarding-answers-reading)", _OAG_OnlyWizardPaths)
 
