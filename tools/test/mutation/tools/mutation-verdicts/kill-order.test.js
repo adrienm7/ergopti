@@ -82,3 +82,24 @@ test('the ninth killer back counts no more than a test that never killed', () =>
 	for (const name of names) order.record('s', name);
 	assert.deepEqual(sorted(order, 's', ['k0', 'quick'], times), ['quick', 'k0']);
 });
+
+test('a kill recorded without a line and a sort without one both stand at line 0', () => {
+	// A lane that names no line must meet the killers it recorded the same way, so
+	// both defaults are the same line: a killer at 1 is farther than one at 0.
+	const order = new KillOrder();
+	const times = { unlined: 1, first: 1 };
+	order.record('s', 'unlined');
+	order.record('s', 'first', 1);
+	assert.deepEqual(sorted(order, 's', ['first', 'unlined'], times), ['unlined', 'first']);
+});
+
+test('a test that killed on two lines is remembered on both', () => {
+	// Killing again on another line must not forget the first kill, or the test
+	// would lose its place near the line it killed first.
+	const order = new KillOrder();
+	const times = { far: 1, near: 1 };
+	order.record('s', 'far', 10);
+	order.record('s', 'near', 5);
+	order.record('s', 'far', 0);
+	assert.deepEqual(order.sort('s', ['near', 'far'], described(times), 10), ['far', 'near']);
+});
