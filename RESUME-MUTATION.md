@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:53 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:54 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -81,6 +81,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `core-windows` begins in the container of `tools-build-node` (`mutation/core-windows-end`); `core-windows-b` goes on in the one of `keyboard-macos-adapters`.
 - `web-metrics`: complete measure about 95.4 % before the last tests (553 survivors of 12,150), `b1663fe920` on GitHub, nine commits being pushed; 231 equivalents to commit with the page.
 - `web-packages`: head `1005a38a64` (survivors handled, Android tools 99.09 % by the Node lane), pushed after `web-hotstring-editor` (`0e91f2b924`, in the hook since 04:03).
+- Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:58).
 
 ## Branches
 
