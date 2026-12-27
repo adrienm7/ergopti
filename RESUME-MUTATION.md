@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:44 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:46 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -52,7 +52,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - At each integration that removes a lot page and its TSV: `npm run -s test:code-quality-ratchet` on the whole tree (`dead_export` reads the TSV words).
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
 - `shortcuts-windows` pushed `3f13dc42`, six Windows bugs fixed, measure of the rest running. `test_driver_pid_single_source.ahk` was red once in the whole suite and green alone: watch it when the batch goes to dev.
-- **Node lane repair: read and accepted, first thing to bring to dev** (after the push of the other session): `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests`, as one squashed commit; redo `tools/data/check-scans.json` (`npm run record:check-scans`). Node lots may measure already with the three `node-*.cjs` files of `72b1049e93`, uncommitted.
 - `hotstrings-windows-end` on GitHub (`6b81b38f3e`, merged with `ff096b65e4`, hook passed). It changes the expectations of three TOML tests of dev: read that at integration. Tests of the 390 survivors follow, then the measure; 131 proposed equivalents to read closely.
 - At 02:05, new work still only in the containers: `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
 - `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
@@ -70,6 +69,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-macos` pushed `54e4e4b3f0`: 100 % on its 19 files with a reduced list of tests, 265 equivalents each read by another agent; the run with the full list is going. Dev not merged yet, page kept.
 - `gestures-windows` on GitHub (`bec485e9`, all green), later commits go to its `-wip` branch.
 - `keyboard-windows` (first 40 commits) still in the last JavaScript stage of the hook at 02:28.
+- **Node lane repair: NOT yet ready for dev.** `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests` still drop a script evaluated with `vm` under an absolute path (`scriptsOf` in `node-coverage.cjs` keeps only `file:` URLs): false survivors, real case `check-appimage-update.cjs:284`. A third commit is asked; then one squashed commit to dev, with the `check-scans` record made again.
 
 ## Branches
 
@@ -86,7 +86,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-windows-tests` | 27/12 02:05 | 39 | `bec485e95d` | test(gestures): keep the gesture child process helper in its own file |
 | `mutation/gestures-windows-wip` | 27/12 02:05 | 39 | `bec485e95d` | test(gestures): keep the gesture child process helper in its own file |
 | `mutation/hotstrings-windows-end` | 27/12 02:30 | 239 | `f1f72d6958` | chore(tests): record the new personal tests the preview masking check reads |
-| `mutation/keyboard-linux-tests` | 27/12 00:47 | 31 | `600525c8a3` | refactor(shortcuts): describe the workflow file dialogs in one table on Linux |
+| `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
 | `mutation/keyboard-macos-engine-tests` | 27/12 01:24 | 62 | `285ffd3e7c` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 02:27 | 53 | `c0e4e14970` | test(keyboard): fence a stopped CapsWord tap from the next watcher |
