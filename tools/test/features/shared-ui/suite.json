@@ -1289,6 +1289,54 @@
 			"cmd": "node",
 			"args": ["tools/test/test-editor-package.cjs"],
 			"repro": "npm run test:editor-package"
+		},
+		{
+			"id": "js-mutation-shared-data-caret",
+			"ordinal": 1225,
+			"name": "behavior of the shared data caret",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-caret.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-caret.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-pac-network",
+			"ordinal": 1226,
+			"name": "behavior of the shared data pac network",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-pac-network.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-pac-network.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-pac-time",
+			"ordinal": 1227,
+			"name": "behavior of the shared data pac time",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-pac-time.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-pac-time.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-profiles",
+			"ordinal": 1228,
+			"name": "behavior of the shared data profiles",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-profiles.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-profiles.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-prompt",
+			"ordinal": 1229,
+			"name": "behavior of the shared data prompt",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-prompt.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-prompt.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-tint",
+			"ordinal": 1230,
+			"name": "behavior of the shared data tint",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-tint.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-tint.cjs"
 		}
 	]
 }

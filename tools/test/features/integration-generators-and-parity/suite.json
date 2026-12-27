@@ -133,6 +133,158 @@
 			"cmd": "node",
 			"args": ["--test", "packages/layout/generator/tests/*/*/*.test.cjs"],
 			"repro": "npm run test:generator"
+		},
+		{
+			"id": "js-mutation-android-tools-assets",
+			"ordinal": 1203,
+			"name": "behavior of the android tools assets",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-assets.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-assets.cjs"
+		},
+		{
+			"id": "js-mutation-android-tools-build",
+			"ordinal": 1204,
+			"name": "behavior of the android tools build",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-build.cjs"
+		},
+		{
+			"id": "js-mutation-android-tools-hotstrings",
+			"ordinal": 1205,
+			"name": "behavior of the android tools hotstrings",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-hotstrings.cjs"
+		},
+		{
+			"id": "js-mutation-android-tools-resources",
+			"ordinal": 1206,
+			"name": "behavior of the android tools resources",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-resources.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-descriptor",
+			"ordinal": 1207,
+			"name": "behavior of the kbd dll image descriptor",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-descriptor.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-descriptor.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-edges",
+			"ordinal": 1208,
+			"name": "behavior of the kbd dll image edges",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-edges.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-edges.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-layout",
+			"ordinal": 1209,
+			"name": "behavior of the kbd dll image layout",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-layout.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-layout.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-parse",
+			"ordinal": 1210,
+			"name": "behavior of the kbd dll image parse",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-parse.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-parse.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-tables",
+			"ordinal": 1211,
+			"name": "behavior of the kbd dll image tables",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-tables.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-tables.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-writer",
+			"ordinal": 1212,
+			"name": "behavior of the kbd dll image writer",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-writer.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-writer.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-emit-build",
+			"ordinal": 1213,
+			"name": "behavior of the kbd emit build",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-emit-build.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-emit-build.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-emit-c",
+			"ordinal": 1214,
+			"name": "behavior of the kbd emit c",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-emit-c.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-emit-c.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-emit-installer",
+			"ordinal": 1215,
+			"name": "behavior of the kbd emit installer",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-emit-installer.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-emit-installer.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-caps",
+			"ordinal": 1216,
+			"name": "behavior of the kbd source caps",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-caps.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-caps.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-constants",
+			"ordinal": 1217,
+			"name": "behavior of the kbd source constants",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-constants.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-constants.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-dead",
+			"ordinal": 1218,
+			"name": "behavior of the kbd source dead",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-dead.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-dead.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-from",
+			"ordinal": 1219,
+			"name": "behavior of the kbd source from",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-from.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-from.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-ini",
+			"ordinal": 1220,
+			"name": "behavior of the kbd source ini",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-ini.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-ini.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-to",
+			"ordinal": 1221,
+			"name": "behavior of the kbd source to",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-to.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-to.cjs"
 		}
 	]
 }
