@@ -1097,6 +1097,563 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "The same value is assigned."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not _writer_ok then TomlWriter = nil end",
+			"original": "not _writer_ok",
+			"replacement": "false",
+			"reason": "set_enabled refuses any writer that is not a table, so the load error string left here is never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not _writer_ok then TomlWriter = nil end",
+			"original": "TomlWriter = nil",
+			"replacement": "do end",
+			"reason": "set_enabled refuses any writer that is not a table, so the load error string left here is never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "and type(slot) == \"string\" and slot ~= \"\" and not slot:find(\"__\", 1, true),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "plain-find flag on a needle without Lua pattern magic characters: same result"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if type(index) ~= \"number\" or index < 1 or index % 1 ~= 0 or index > expected",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "redundant with the following rawequal check: a key that is not a genuine index has a nil recorded value and a non-nil slot, so it is refused anyway"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if type(index) ~= \"number\" or index < 1 or index % 1 ~= 0 or index > expected",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "redundant with the following rawequal check: a key that is not a genuine index has a nil recorded value and a non-nil slot, so it is refused anyway"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if meta.parameter then M.ACTION_PARAMETER_SPECS[action_name] = meta.parameter end",
+			"original": "meta.parameter",
+			"replacement": "true",
+			"reason": "assigning a nil parameter kind stores nothing"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if called and (result == true or result == 0) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "run_background's result is read by no caller"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "run_background's result is read by no caller"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return TextUtils.shell_quote(value or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no caller passes nil to shell_quote or url_encode_query"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return TextUtils.percent_encode(tostring(value or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no caller passes nil to shell_quote or url_encode_query"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the dispatcher discards a builtin handler's return value"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "the dispatcher discards a builtin handler's return value"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "the dispatcher discards a builtin handler's return value"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end",
+			"original": "(_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "unreachable: execute_action and dispatch_gesture refuse the same click toggle under the same condition just before, with no call in between that can change it"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "unreachable: execute_action and dispatch_gesture refuse the same click toggle under the same condition just before, with no call in between that can change it"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "unreachable: execute_action and dispatch_gesture refuse the same click toggle under the same condition just before, with no call in between that can change it"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end",
+			"original": "(_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "unreachable: execute_action and dispatch_gesture refuse the same click toggle under the same condition just before, with no call in between that can change it"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "unreachable: execute_action and dispatch_gesture refuse the same click toggle under the same condition just before, with no call in between that can change it"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "unreachable: execute_action and dispatch_gesture refuse the same click toggle under the same condition just before, with no call in between that can change it"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "the dispatcher discards a builtin handler's return value"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not action_name or action_name == \"none\" then return end",
+			"original": "not action_name or action_name == \"none\"",
+			"replacement": "false",
+			"reason": "unreachable: both callers already refuse a nil action and 'none'"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not action_name or action_name == \"none\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "unreachable: both callers already refuse a nil action and 'none'"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not action_name or action_name == \"none\" then return end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "unreachable: both callers already refuse a nil action and 'none'"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if command then BackgroundCommands.run(command, action_name) end",
+			"original": "command",
+			"replacement": "true",
+			"reason": "command_for returns a string or raises"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not ok or type(Shell.has_command) ~= \"function\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "local function: callers take two values, so one nil or two is the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if Shell.has_command(tool, true) then return true, nil end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the real has_command ignores its second argument; true and nil both leave the action enabled (only false disables)"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if Shell.has_command(tool, true) then return true, nil end",
+			"original": "true, nil",
+			"replacement": "nil",
+			"reason": "the real has_command ignores its second argument; true and nil both leave the action enabled (only false disables)"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not ok or type(Display.kind) ~= \"function\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "local function: callers take two values, so one nil or two is the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if kind == Display.X11 then return true, nil end",
+			"original": "kind == Display.X11",
+			"replacement": "false",
+			"reason": "nil instead of true still leaves the action enabled (only false disables)"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if kind == Display.X11 then return true, nil end",
+			"original": "true, nil",
+			"replacement": "nil",
+			"reason": "nil instead of true still leaves the action enabled (only false disables)"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "local function: callers take two values, so one nil or two is the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if backend then return true, nil end",
+			"original": "true, nil",
+			"replacement": "nil",
+			"reason": "local function: callers read 'true' and 'true, nil' alike"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "local function: callers take two values, so one nil or two is the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if require(\"core.fs.adapters.file_manager_folder\").supported_installed() then return true, nil end",
+			"original": "true, nil",
+			"replacement": "nil",
+			"reason": "local function: callers read 'true' and 'true, nil' alike"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return true, nil",
+			"original": "true, nil",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "local function: callers read 'true' and 'true, nil' alike"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if tool then hint = hint:gsub(\"{1}\", function() return tool end) end",
+			"original": "tool",
+			"replacement": "true",
+			"reason": "gsub whose replacement function returns nil keeps the match, so the hint is unchanged"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "local _parameter_delivery_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a counter only compared for equality; its start value and step cannot be seen"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "local _program_revision = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a counter only compared for equality; its start value and step cannot be seen"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not called then return false end",
+			"original": "not called",
+			"replacement": "false",
+			"reason": "a raising read leaves status nil, which differs from the source status, so false is returned either way"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if retire_clicks then pcall(retire_clicks) end",
+			"original": "retire_clicks",
+			"replacement": "true",
+			"reason": "pcall of a nil retire_clicks fails silently"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
+			"original": "_gesture_click_fence == owner",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
+			"original": "_gesture_click_fence == owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
+			"original": "_gesture_click_fence == owner",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
+			"original": "_gesture_click_fence == owner",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not M.DEFAULT_GESTURES[slot] and not _actions[slot] then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "every gesture slot has both a default and a current action, and no other slot has either"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "a counter only compared for equality; its start value and step cannot be seen"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "plain-find flag on a needle without Lua pattern magic characters: same result"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "plain-find flag on a needle without Lua pattern magic characters: same result"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "return tostring(binding or \"\") .. \"__\" .. tostring(action_name or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "occurrence 2 only matters for a nil action name, and no stored key can name the action 'mutated'"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if section == \"key_combination_chords\" then return KeyCombinations.capture_chord(binding, action) end",
+			"original": "section == \"key_combination_chords\"",
+			"replacement": "true",
+			"reason": "combination_guard is only called for the tap or the chord section"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "notify()",
+			"original": "notify()",
+			"replacement": "do end",
+			"reason": "every settlement callback already calls notify after setting its flag, so the last call never delivers anything"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "or binding_action(binding, \"alt_tab_monitor\") ~= \"alt_tab_monitor\" or tap_guard() ~= true then return false end",
+			"original": "\"alt_tab_monitor\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "the tap-hold branch of binding_action ignores the expected action"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "or type(action_name) ~= \"string\" or type(value) ~= \"string\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "every validator refuses a non-text value without raising, and a non-text action name has no parameter kind, so a later clause returns nil anyway"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if M.get_action_parameter_spec(action) == \"program\" then return label end",
+			"original": "M.get_action_parameter_spec(action) == \"program\"",
+			"replacement": "false",
+			"reason": "ParameterLabel.for_spec returns the plain label for a program, so falling through gives the same text"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if M.get_action_parameter_spec(action) == \"program\" then return label end",
+			"original": "\"program\"",
+			"replacement": "\"\"",
+			"reason": "ParameterLabel.for_spec returns the plain label for a program, so falling through gives the same text"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not binding or not action or not M.validate_action_parameter(action, value) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "split_action_parameter_key returns both a binding and an action or neither, so « or » and « and » of their absence agree"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (not action or action == \"none\") and not tap and dominant and direction:find(\"_\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no gesture direction starts with an underscore, so searching from the second character finds the same ones"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if (not action or action == \"none\") and not tap and dominant and direction:find(\"_\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle « _ » has no pattern magic, so plain and pattern searches agree"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "local key = table.concat(listed, \" \")",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "every listed path is a /dev/input/eventN node, so joining them without a separator stays unambiguous"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if gesture then M.dispatch_gesture(gesture) end",
+			"original": "gesture",
+			"replacement": "true",
+			"reason": "dispatch_gesture returns false at once for a value that is not a table"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "local called, acknowledged, detail = false, nil, \"reader close is unavailable\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "with no close function the refusal is the same: detail is chosen either way and the acknowledgment is nil"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if type(slot) == \"string\" then",
+			"original": "type(slot) == \"string\"",
+			"replacement": "true",
+			"reason": "a decoded TOML key is a string or an array index, and an index finds no manifest entry, so the mode is left unchanged"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "if not M.is_assignable(action) then",
+			"original": "not M.is_assignable(action)",
+			"replacement": "false",
+			"reason": "walk_user_config only visits an action that is_assignable already accepted, so this branch is unreachable"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "Logger.warn(LOG, \"Unknown action '%s' for slot '%s' in config.toml — ignored.\",",
+			"original": "Logger.warn(LOG, \"Unknown action '%s' for slot '%s' in config.toml — ignored.\",\n\t\t\t\t\ttostring(action), tostring(slot))",
+			"replacement": "do end",
+			"reason": "walk_user_config only visits an action that is_assignable already accepted, so this line never runs (the call spans two source lines)"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_parameter_delivery_epoch = _parameter_delivery_epoch + 1",
+			"original": "_parameter_delivery_epoch = _parameter_delivery_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "an acquired lease is seen through the owner itself, and releasing it advances the epoch again"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_parameter_delivery_epoch = _parameter_delivery_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_parameter_delivery_epoch = _parameter_delivery_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 7,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 8,
+			"reason": "the counter is only compared for equality with a captured value, so any strictly increasing step behaves the same"
 		}
 	]
 }
