@@ -36,6 +36,16 @@ class _CWAL_Spy {
 	Call(*) => this.Calls += 1
 }
 
+; Waits for a timer of its own, armed last and due after every timer a test may
+; have left running: AutoHotkey runs those that are due in the order they were armed.
+_CWAL_LetTimersRun() {
+	Witness := _CWAL_Spy(), Started := A_TickCount
+	SetTimer(Witness, -60)
+	while Witness.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(5)
+	AssertEqual(1, Witness.Calls, "the host runs its timers")
+}
+
 ; Puts spies where the running activation holds its two timers, which are stopped.
 _CWAL_SpyTimers() {
 	for Name in ["idle", "motion"] {
@@ -57,7 +67,7 @@ _CWAL_DisarmStopsItsTimers() {
 		AssertFalse(CapsWordAutoOffDisarm(Before - 1), "an older activation disarms nothing")
 		AssertTrue(CapsWordAutoOff.Armed is Map && CapsWordAutoOff.IdleRunning)
 		AssertTrue(CapsWordAutoOffDisarm() > Before, "each activation is newer than the last")
-		Sleep(80)
+		_CWAL_LetTimersRun()
 		for Name, Spy in Spies
 			AssertEqual(0, Spy.Calls, "the " . Name . " timer is stopped")
 		AssertEqual("", CapsWordAutoOff.Armed)
@@ -227,7 +237,7 @@ _CWAL_KeyDuringARestart() {
 		_CWAO_ArmWith([], Map(), 3600)
 		CapsWordAutoOff.ModsFn := Restart
 		_CapsWordAutoOff_OnKeyDown(CapsWordAutoOff.Generation, 0, 0x41, 0)
-		Sleep(50)
+		_CWAL_LetTimersRun()
 		AssertEqual(0, Spies["idle"].Calls, "the letter does not restart the new delay")
 	} finally {
 		CapsWordAutoOff.ModsFn := Saved
@@ -253,7 +263,7 @@ _CWAL_DelayThatRanOut() {
 		_CapsWordAutoOff_OnIdle(CapsWordAutoOff.Generation)
 		Suspend(false)
 		_CapsWordAutoOff_OnKeyDown(CapsWordAutoOff.Generation, 0, 0x41, 0)
-		Sleep(50)
+		_CWAL_LetTimersRun()
 		AssertEqual(1, Spies["idle"].Calls, "one that ran out during a pause is not started again")
 	} finally {
 		Suspend(false)
