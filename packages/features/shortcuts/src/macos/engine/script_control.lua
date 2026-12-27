@@ -47,6 +47,7 @@ local GestActions = require("gestures.engine.actions")
 local KeyState  = require("platform.input.key_state")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
 local ScriptChords = require("keyboard.engine.layers.script_chords")
+local AiActions = require("shortcuts.engine.ai_actions")
 local ChordCatalogue = require("keyboard.engine.layers.script_chord_catalogue")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
@@ -1570,6 +1571,19 @@ local function log_shortcut_if_available(label)
 	end
 end
 
+--- The slots' actions as the chords run them now: an AI action is unarmed while
+--- the AI is off, so its chord is the application's again.
+--- @return table actions Slot id -> action id.
+--- @return boolean chords_on The chords' switch.
+local function armed_chords()
+	local actions, chords_on = chord_state()
+	local armed = {}
+	for slot_id, action in pairs(actions) do
+		armed[slot_id] = AiActions.blocked(action) and "none" or action
+	end
+	return armed, chords_on
+end
+
 --- Whether a chord slot runs its action now: the switch is on, the slot holds
 --- an action and, while paused, a script-management one.
 --- @param slot_id string A catalogue slot id.
@@ -1577,7 +1591,7 @@ end
 --- @return boolean runs
 local function slot_runs(slot_id, paused)
 	if paused == nil then paused = _is_paused end
-	local actions, chords_on = chord_state()
+	local actions, chords_on = armed_chords()
 	return ScriptChords.runs(ChordCatalogue.get(), actions[slot_id], chords_on, paused)
 end
 
@@ -2060,7 +2074,7 @@ end
 --- of every regeneration (tap_hold/engine set_script_chords_source).
 --- @return table plan { normal = slot -> true, paused = slot -> true }
 function M.karabiner_chords()
-	local plan = ScriptChords.plan(ChordCatalogue.get(), chord_state())
+	local plan = ScriptChords.plan(ChordCatalogue.get(), armed_chords())
 	_karabiner_plan_key = plan_key(plan)
 	return plan
 end
@@ -2075,7 +2089,7 @@ sync_karabiner_chords = function()
 		or type(_karabiner) ~= "table" or type(_karabiner.regenerate) ~= "function" then
 		return
 	end
-	local plan = ScriptChords.plan(ChordCatalogue.get(), chord_state())
+	local plan = ScriptChords.plan(ChordCatalogue.get(), armed_chords())
 	if plan_key(plan) == _karabiner_plan_key then return end
 	_karabiner_sync_queued = true
 	local ok_schedule, handle, committed = pcall(TimerScheduler.after, 0, function()
@@ -2271,5 +2285,9 @@ function M.stop()
 	if not ok then error(result, 0) end
 	return result
 end
+
+-- The AI switch arms or releases the chords bound to an AI action, the
+-- remapper's rules included.
+AiActions.subscribe("script_control", function() sync_karabiner_chords() end)
 
 return M
