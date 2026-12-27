@@ -248,6 +248,9 @@ _WorkflowFocusApp(App, Done) {
 
 ; Whether the active window belongs to App: its process name equals or holds it.
 _WorkflowAppFront(App, Done) {
+	; A name from an empty variable names no application, and InStr refuses an empty needle.
+	if App == ""
+		return Done.Call(true, false)
 	Front := StrLower(WMGetFocused()["process"])
 	Wanted := StrLower(App)
 	Done.Call(true, Front != "" && (Front == _WorkflowProcessName(Wanted) || InStr(Front, Wanted, true) > 0))
