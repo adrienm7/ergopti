@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:39 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:40 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -106,6 +106,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine`: init.lua slices 8, 7, 6, 5, 4 settled, 3 running, then 2 and 1 (about 07:15); page and equivalents being pushed since 06:29; last judgment at 07:15 with or without the AI lines of `keyboard-macos-runtime`.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
 - `ai-linux`: first measure running (`mutation/ai-linux-end`). Priority there: mask the secrets a provider may repeat in its error before it is logged, on the three systems (`access_tokens.lua`, `token_exchange.ahk`); third batch.
+- `tools-dev-bench`: Node verdicts hold (300 of 3,514 judged again on a fresh install, 0 survived). `sync:ahk` correction in its push checks.
 
 ## Branches
 
@@ -128,8 +129,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/hotstrings-windows-end` | 27/12 05:22 | 261 | `6d86690a05` | docs(hotstrings): list what to try on a real Windows |
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
-| `mutation/keyboard-macos-engine-tests` | 27/12 02:55 | 86 | `886384550e` | chore(site): count the new keyboard tests |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 04:53 | 77 | `caef18b858` | chore(site): count the new keyboard tests |
+| `mutation/keyboard-macos-engine-tests` | 27/12 06:28 | 89 | `aba2373e52` | docs(mutation): record the official shards of the keyboard engine |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 06:17 | 80 | `c10738186d` | refactor(keyboard): name the AI switch's listener as its log does |
 | `mutation/keyboard-windows-tests` | 27/12 04:57 | 61 | `a07810e702` | refactor(keyboard): end a key chord wait without queueing its key |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
