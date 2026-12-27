@@ -749,6 +749,262 @@
 			"original": "\"Actual SDK recipe inventory differs\"",
 			"replacement": "\"\"",
 			"reason": "the set holds exactly four recipes and observer-project.yml is neither a /project.yml path nor the duktape recipe, so adding it always makes five"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "tick(deadline)",
+			"original": "tick(deadline)",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "the next call, current_inputs, checks the same deadline before reading anything and refuses under the same code; only the origin line of the refusal log differs"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "observations = tuple(observations)",
+			"original": "observations = tuple(observations)",
+			"replacement": "pass",
+			"reason": "the observations are only compared to another list built the same way and never changed, so a list compares as the tuple does"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and 0 < len(leaf.data) <= 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "_ordinary already refused a certificate over 1 MiB on the line that read it, so no longer certificate reaches this bound"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and 0 < len(leaf.data) <= 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "_ordinary already refused a certificate over 1 MiB on the line that read it, so no longer certificate reaches this bound"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_ordinary(public_leaf, public_leaf.parent, 1024 * 1024) == leaf",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "a certificate that grew past the bound is refused identity_changed either way: by the read, or by the comparison with the retained one"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_ordinary(public_leaf, public_leaf.parent, 1024 * 1024) == leaf",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "a certificate that grew past the bound is refused identity_changed either way: by the read, or by the comparison with the retained one"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and keychain.resolve(strict=True) == keychain",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "a keychain that cannot be resolved strictly also fails the lstat that follows, and both refusals are identity_changed"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "directories, key=lambda pair: (pair[0].count(\"/\"), pair[0])",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "every key this gives still sorts a folder after its parent; only the order among folders that do not contain each other can change, and nothing reads that order"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "directories, key=lambda pair: (pair[0].count(\"/\"), pair[0])",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "every key this gives still sorts a folder after its parent; only the order among folders that do not contain each other can change, and nothing reads that order"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "directories, key=lambda pair: (pair[0].count(\"/\"), pair[0])",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "every key this gives still sorts a folder after its parent; only the order among folders that do not contain each other can change, and nothing reads that order"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "signed.resolve(strict=True) == signed",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "a path that cannot be resolved strictly also fails the lstat right after it, and an OSError is refused signed_inventory as well"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "directory.resolve(strict=True) == directory",
+			"original": "True",
+			"replacement": "False",
+			"reason": "a path that cannot be resolved strictly also fails the lstat right after it, and an OSError is refused signed_inventory as well"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "0 < count <= min(65536, len(original.data) - offset),",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "os.write never reports more bytes than it was given, at most 65536; a false count also fails the size check under the same code"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "require(primaries <= set(held), \"signed_inventory\")",
+			"original": "require(primaries <= set(held), \"signed_inventory\")",
+			"replacement": "pass",
+			"reason": "the unsigned custody refuses a product without its program at capture (tried: refusal « inventory »), so held always contains the three programs and many other files"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "require(primaries <= set(held), \"signed_inventory\")",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the unsigned custody refuses a product without its program at capture (tried: refusal « inventory »), so held always contains the three programs and many other files"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "require(primaries <= set(held), \"signed_inventory\")",
+			"original": "\"signed_inventory\"",
+			"replacement": "\"\"",
+			"reason": "the unsigned custody refuses a product without its program at capture (tried: refusal « inventory »), so held always contains the three programs and many other files"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if executable",
+			"original": "executable",
+			"replacement": "True",
+			"reason": "the only product without an executable is a plain file, and no entry can exist below a file, so its extra known names match nothing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "signed.resolve(strict=True) == signed",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "a path that cannot be resolved strictly also fails the lstat right after it, and an OSError is refused signed_inventory as well"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and work.resolve(strict=True) == work",
+			"original": "True",
+			"replacement": "False",
+			"reason": "a path that cannot be resolved strictly also fails the lstat right after it, and an OSError is refused signed_inventory as well"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "flush=True,",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 6,
+			"reason": "print ends the line and stderr is line buffered, so the flush changes nothing that is written"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "require(known, \"signed_inventory\")",
+			"original": "require(known, \"signed_inventory\")",
+			"replacement": "pass",
+			"reason": "an unknown entry is still refused signed_inventory: by the file checks, or by accept, which compares the names of the tree with the expected ones"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and path.resolve(strict=True) == path,",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "the entry was just listed and lstat read it; if it vanishes between, its later read or listing refuses signed_inventory too"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "flush=True,",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 7,
+			"reason": "print ends the line and stderr is line buffered, so the flush changes nothing that is written"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "+ \",\".join(sorted(set(actual_files) - allowed_files))",
+			"original": "\",\"",
+			"replacement": "\"\"",
+			"reason": "the list of extra files never holds two names: a signature folder is only accepted with its file, so only the file of the current target can be new"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "flush=True,",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 8,
+			"reason": "print ends the line and stderr is line buffered, so the flush changes nothing that is written"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "require(",
+			"original": "require(\n                                len(found) < 10 and entry.name in signature_work, \"signature_leaf\"\n                            )",
+			"replacement": "pass",
+			"reason": "an unknown or surplus entry is read, then fails found == signature_work under the same signature_leaf code"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(found) < 10 and entry.name in signature_work, \"signature_leaf\"",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "only the names of signature_work are admitted and there are ten at most, so this bound is never the one that refuses"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(found) < 10 and entry.name in signature_work, \"signature_leaf\"",
+			"original": "10",
+			"replacement": "11",
+			"reason": "only the names of signature_work are admitted and there are ten at most, so this bound is never the one that refuses"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(found) < 10 and entry.name in signature_work, \"signature_leaf\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an unknown entry admitted by the count still fails found == signature_work under the same signature_leaf code"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "found[entry.name] = _ordinary(work / entry.name, work, 1024 * 1024)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "a leaf over the bound is refused signature_leaf either way: by the read, or by the comparison with the retained one"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "found[entry.name] = _ordinary(work / entry.name, work, 1024 * 1024)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "a leaf over the bound is refused signature_leaf either way: by the read, or by the comparison with the retained one"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if target_primary is None:",
+			"original": "target_primary is None",
+			"replacement": "False",
+			"reason": "with no primary and no resources, accept(None, None) does what accept() does"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "observation = _ordinary(path, work, 1024 * 1024)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "the certificate must equal the pinned one, at most 1 MiB, and both the read bound and that comparison refuse signature_leaf"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "observation = _ordinary(path, work, 1024 * 1024)",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "the certificate must equal the pinned one, at most 1 MiB, and both the read bound and that comparison refuse signature_leaf"
 		}
 	]
 }
