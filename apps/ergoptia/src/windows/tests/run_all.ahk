@@ -612,6 +612,8 @@ InstallSendNoOps()
 #Include unit/settings/engine/scope/test_scope_state_patches.ahk
 #Include unit/settings/engine/scope/test_scope_commit_live.ahk
 #Include unit/settings/engine/scope/test_scope_receipts.ahk
+#Include unit/settings/engine/scope/test_scope_build_refusals.ahk
+#Include unit/settings/engine/scope/test_scope_outcome_reports.ahk
 #Include unit/settings/engine/test_send_input_parameter.ahk
 #Include unit/settings/engine/test_shortcuts_cache_answers.ahk
 #Include unit/settings/ui/test_cleanup_session.ahk
@@ -1106,11 +1108,15 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/transition/test_journal_refusals.ahk
 #Include unit/settings/engine/publication/test_write_lease_answers.ahk
 #Include unit/settings/engine/publication/test_registry_cache_answers.ahk
+#Include unit/settings/engine/publication/test_registry_cache_reports.ahk
 #Include unit/settings/engine/preferences/test_feature_locator_writes.ahk
+#Include unit/settings/engine/preferences/test_feature_write_reports.ahk
 #Include unit/settings/engine/preferences/test_feature_state_values.ahk
 #Include unit/settings/engine/preferences/test_personal_inventory.ahk
 #Include unit/settings/engine/test_program_parameter_refusals.ahk
 #Include unit/settings/engine/test_metrics_section_values.ahk
+#Include unit/settings/engine/test_metrics_save_answers.ahk
+#Include unit/settings/engine/test_send_input_emission.ahk
 #Include unit/settings/engine/test_registry_values.ahk
 #Include unit/settings/engine/registry/test_registry_reports.ahk
 #Include unit/settings/engine/registry/test_registry_native_answers.ahk
