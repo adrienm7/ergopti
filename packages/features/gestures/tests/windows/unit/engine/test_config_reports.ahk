@@ -357,3 +357,30 @@ _GCR_SetupStarts() {
 	AssertContains(Log, "Auto-configuring touchpad gestures via registry")
 }
 Test("gestures: the automatic setup says it started (gesture-auto-configure)", _GCR_SetupStarts)
+
+
+
+
+
+; =============================
+; =============================
+; ======= 8/ Reading ==========
+; =============================
+; =============================
+
+; "_" is the file's "not set" mark: the slot keeps what it has, without a warning.
+_GCR_Unset() {
+	global GestureAssignments, GestureActionParameters, _IniCache
+	Saved := [GestureAssignments, GestureActionParameters, _IniCache]
+	Slot := GestureSlotIds()[1]
+	try {
+		GestureAssignments := Map(Slot, "copy")
+		_IniCache := Map("gestures", Map(Slot, "_"))
+		Log := UpdaterLog_Of(GesturesReadConfig)
+		AssertEqual("copy", GestureAssignments[Slot])
+		AssertFalse(InStr(Log, "unknown action"))
+	} finally {
+		GestureAssignments := Saved[1], GestureActionParameters := Saved[2], _IniCache := Saved[3]
+	}
+}
+Test("gestures: an unset slot keeps its assignment silently (gesture-read)", _GCR_Unset)
