@@ -16,46 +16,12 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { rel } = require('#paths');
 const h = require('./lib/harness.cjs');
 const r = require('./lib/repo.cjs');
+const { METHOD, TEST_FILE, WORKER_FILE, EXTRA, checkout } = require('./lib/lease-checkout.cjs');
 const lease = h.fresh('lease_silence_xctest_evidence.cjs');
 
-const REPO = path.resolve(h.TOOLS, '..');
-const METHOD = 'testRealInnerSilenceExitZeroBecomesOuterFailureAfterReady';
-const TEST_FILE = `${r.TESTS}/RemapLeaseWorkerTests.swift`;
-const WORKER_FILE = `${r.LAUNCHER}/Sources/${h.MODULE}/RemapLeaseWorker.swift`;
-const EXTRA = [
-	rel('github.workflows', 'ci-macos.yml'),
-	rel('tools', 'diagnostics', 'lease_silence_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'run_lease_silence_native.sh'),
-	rel('tools', 'diagnostics', 'lease_silence_swift_child.sh'),
-	rel('tools.test', 'test-lease-silence-xctest-evidence.cjs'),
-	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
-	rel('tools.lib', 'closed-json.cjs')
-];
 const EPOCH = { candidate: r.CANDIDATE, run_id: '7', run_attempt: '2', architecture: 'arm64' };
-
-/** A clean checkout on the admitted arm64 runner. */
-function checkout(t) {
-	const files = {};
-	for (const file of [TEST_FILE, WORKER_FILE])
-		files[file] = fs.readFileSync(path.join(REPO, file), 'utf8');
-	for (const extra of EXTRA) files[extra] = extra + '\n';
-	const repository = r.repository(t, files);
-	h.patch(t, process, { platform: 'darwin', arch: 'arm64' });
-	h.patch(t, process.env, {
-		RUNNER_ARCH: 'ARM64',
-		GITHUB_ACTIONS: 'true',
-		GITHUB_EVENT_NAME: 'workflow_dispatch',
-		ERGOPTI_DEV_RELEASE_RELEASE: 'false',
-		GITHUB_SHA: r.CANDIDATE,
-		GITHUB_RUN_ID: '7',
-		GITHUB_RUN_ATTEMPT: '2'
-	});
-	return repository;
-}
 
 test('the receipt refuses a changed native method or test-only role', (t) => {
 	const { root } = checkout(t);
