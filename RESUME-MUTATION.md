@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:48 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:54 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -69,12 +69,14 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Node lane repair: NOT yet ready for dev.** `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests` still drop a script evaluated with `vm` under an absolute path (`scriptsOf` in `node-coverage.cjs` keeps only `file:` URLs): false survivors, real case `check-appimage-update.cjs:284`. A third commit is asked; then one squashed commit to dev, with the `check-scans` record made again.
 - `keyboard-linux` all on GitHub (`58c2c505ae`), seven fixes read and accepted (workflow editor `d1e8d79331`, struck key lost while saving `9f282e5b2f`, four memory leaks). Official measure continues: 4,323 killed of 4,332, about 3,340 to go; then it merges the new dev and closes.
 - **`actions-workflows-lua`: finished, `8b0e3cc8`**, 100 % of 8,020 mutants with a reduced list of tests; shipped code read and accepted, six bugs fixed. Waits only for a second reading of its 162 equivalents by fresh agents: take the SHA that follows. Goes to dev BEFORE `keyboard-linux`, which adapts `workflow_editor_host_contract.lua`. Its container also takes `hotstrings-macos` (`mutation/hotstrings-macos-end`).
+- **Windows lane fault, confirmed:** `included()` in `tools/mutation/ahk-runner.cjs` does not resolve `#Include %A_ScriptDir%/../…` (48 lines in the tests under `packages/`): the sources only a discarded test includes are lost, hence a fatal start or false survivors. `tools-maintainer-mutation` repairs it after the Node `vm` fault. Workaround: include the missing sources in `run_all.ahk` locally, uncommitted.
+- `hotstrings-windows-end` pushed `f1f72d6958` (tests of the 390 survivors), measuring. At integration: remove its workaround in `run_all.ahk`; keep both corrections of `test_hotstring_files_steps.ahk` (`ci-green-3` changes it too); `npm run record:check-scans -- js-0219`.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
-| `mutation/actions-macos-engine-tests` | 27/12 01:37 | 64 | `4b123b5097` | test(actions): answer the shortcut transports with odd natives |
+| `mutation/actions-macos-engine-tests` | 27/12 02:06 | 70 | `9bdc097b1b` | test(actions): serve several dispatch cases from one world |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 01:49 | 68 | `2a67a0d9e9` | test(actions): parenthesis surround transaction release and refusals |
 | `mutation/actions-workflows-lua-tests` | 27/12 02:32 | 76 | `8b0e3cc895` | chore(test): record what two checks read for the closed mutation lot |
 | `mutation/actions-workflows-windows-tests` | 27/12 02:05 | 57 | `2737e24997` | test(actions): read the whole radio worker script |
@@ -84,12 +86,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-macos-tests` | 27/12 02:28 | 25 | `54e4e4b3f0` | docs(mutation): record the macOS gestures lot at 100 % on the gesture tests |
 | `mutation/gestures-windows-tests` | 27/12 02:05 | 39 | `bec485e95d` | test(gestures): keep the gesture child process helper in its own file |
 | `mutation/gestures-windows-wip` | 27/12 02:05 | 39 | `bec485e95d` | test(gestures): keep the gesture child process helper in its own file |
+| `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 02:30 | 239 | `f1f72d6958` | chore(tests): record the new personal tests the preview masking check reads |
 | `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
 | `mutation/keyboard-macos-engine-tests` | 27/12 01:24 | 62 | `285ffd3e7c` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 02:27 | 53 | `c0e4e14970` | test(keyboard): fence a stopped CapsWord tap from the next watcher |
-| `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/keyboard-windows-tests` | 27/12 01:32 | 40 | `eac979bc86` | fix(test): find a key file by its folder and pass a loop its own value |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
@@ -100,7 +103,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tap-hold-windows-tests` | 27/12 01:36 | 56 | `ef843fb1dc` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-python-a-tests` | 27/12 02:29 | 59 | `5fecdd42da` | test(tools): refuse a certificate folder linked during the remap admission |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-diagnostics-python-tests` | 27/12 02:02 | 28 | `26c9578185` | docs(mutation): date the diagnostics Python lot state |
+| `mutation/tools-diagnostics-python-tests` | 27/12 02:06 | 29 | `4cdbfc4efb` | chore(actions): delete the shortcut query script only the deleted probe used |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
