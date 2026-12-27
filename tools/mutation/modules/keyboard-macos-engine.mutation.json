@@ -5149,6 +5149,22 @@
 			"replacement": "and",
 			"occurrence": 2,
 			"reason": "The function runs only when a pending layout has just been taken up, and a pending layout is always marked on the current record: begin_lease_recovery creates it so, and each layout change sets it. So the flag is set here whenever a record exists."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _shutdown_requested or _state == nil",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Every write of _running = false or _shutdown_requested = true after init() also advances _lifecycle_epoch, which the last term of the same test compares, so a record of an ended lifecycle is refused either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled or recovery.in_flight",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "cancel_lease_recovery alone empties the slot and marks that same record canceled, and a new record is only made in an empty slot, so the two conditions always agree."
 		}
 	]
 }
