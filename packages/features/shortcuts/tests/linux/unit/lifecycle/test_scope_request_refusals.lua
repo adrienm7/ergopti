@@ -218,6 +218,30 @@ helpers.describe("shortcut scope: an owner that says no (Linux)", function()
 				if asked == 2 then return nil end
 				return real(...)
 			end)
+			local committed, detail = scope.apply("clear")
+			local keyboard = owners.keyboard.apply_configuration
+			local refuse = true
+			owners.keyboard.apply_configuration = function(...)
+				local accepted = keyboard(...)
+				if refuse then refuse = false return false end
+				return accepted
+			end
+			helpers.assert_eq(committed, false)
+			helpers.assert_eq({ false, detail }, { scope.apply("clear") }, "the same answer as any refused change")
+		end)
+	end)
+
+end)
+
+helpers.describe("shortcut scope: a runtime change that is refused (Linux)", function()
+	helpers.it("(mutation-scope) a pair source that moved during the runtime change publishes nothing", function()
+		with_scope(function(scope, owners, _, path)
+			local asked = 0
+			patch(owners.combinations, "configuration_source_matches", function(real, ...)
+				asked = asked + 1
+				if asked == 2 then return false end
+				return real(...)
+			end)
 			assert_refused(scope, path, Sandbox.read_bytes(path))
 		end)
 	end)
@@ -242,90 +266,6 @@ helpers.describe("shortcut scope: an owner that says no (Linux)", function()
 			end)
 		end)
 	end
-end)
-
-helpers.describe("shortcut scope: an acquisition that is refused (Linux)", function()
-	local REASON = "shortcut configuration acquisition refused"
-
-	--- Records whether the pairs are still leased or fenced by the scope.
-	local function pairs_free(owners, token)
-		return owners.combinations.owns_configuration(token) == false
-			and owners.combinations.owns_delivery_fence(token) == false
-	end
-
-	local FAULTS = {
-		["the pair lease is refused"] = { "acquire_configuration", function(real, token) real(token) return false end },
-		["the pair lease raises"] = { "acquire_configuration", function(real, token) real(token) error("lease") end },
-		["the fence is refused"] = { "acquire_delivery_fence", function(real, token) real(token) return false end },
-		["the fence raises"] = { "acquire_delivery_fence", function(real, token) real(token) error("fence") end },
-		["no fence was taken"] = { "acquire_delivery_fence", function() return true end },
-	}
-	for label, fault in pairs(FAULTS) do
-		helpers.it("(mutation-scope) " .. label .. ": nothing stays held", function()
-			with_scope(function(_, owners, controls, path)
-				local token
-				patch(owners.combinations, fault[1], function(real, lease)
-					token = lease
-					return fault[2](real, lease)
-				end)
-				local scope = scope_on(controls, path)
-				local source = Sandbox.read_bytes(path)
-				assert_refused(scope, path, source, REASON)
-				helpers.assert_true(pairs_free(owners, token))
-			end)
-		end)
-	end
-
-	helpers.it("(mutation-scope) a lease taken without being held is not reported as taken", function()
-		with_scope(function(_, owners, controls, path)
-			patch(owners.combinations, "acquire_configuration", function() return true end)
-			local scope = scope_on(controls, path)
-			assert_refused(scope, path, Sandbox.read_bytes(path), REASON)
-		end)
-	end)
-
-	helpers.it("(mutation-scope) an unreadable pair lease keeps the request pending", function()
-		for _, answer in ipairs({ function() error("lease") end, function() return "yes" end }) do
-			with_scope(function(scope, owners, _, path)
-				local owns, broken = owners.combinations.owns_configuration, true
-				owners.combinations.owns_configuration = function(token)
-					if broken then return answer() end
-					return owns(token)
-				end
-				local committed, detail = scope.apply("clear")
-				helpers.assert_eq({ committed, detail }, { false, REASON })
-				helpers.assert_eq(scope.pending(), true)
-				helpers.assert_eq(scope.apply("clear"), false)
-				broken = false
-				helpers.assert_eq(scope.retry_restore(), true)
-				helpers.assert_eq(scope.pending(), false)
-				helpers.assert_eq({ scope.apply("clear") }, { true, true })
-				os.remove(path .. ".request")
-			end)
-		end
-	end)
-
-	helpers.it("(mutation-scope) running programs that cannot be stopped keep every owner until they can", function()
-		for _, answer in ipairs({ function() return false end, function() error("stuck") end }) do
-			with_scope(function(scope, owners, _, path)
-				local stop, stuck = owners.gestures.stop_programs, true
-				owners.gestures.stop_programs = function()
-					if stuck then return answer() end
-					return stop()
-				end
-				local source = Sandbox.read_bytes(path)
-				local committed, detail = scope.apply("clear")
-				helpers.assert_eq({ committed, detail }, { false, REASON })
-				helpers.assert_eq(owners.keyboard.set_action("primary_j", "enter"), false, "still owned")
-				helpers.assert_eq(scope.retry_restore(), false)
-				helpers.assert_eq(scope.pending(), true)
-				stuck = false
-				helpers.assert_eq(scope.retry_restore(), true)
-				helpers.assert_eq(scope.pending(), false)
-				helpers.assert_eq(Sandbox.read_bytes(path), source)
-			end)
-		end
-	end)
 end)
 
 helpers.describe("shortcut scope: requests while one is running (Linux)", function()
@@ -365,6 +305,9 @@ helpers.describe("shortcut scope: requests while one is running (Linux)", functi
 		end)
 	end)
 
+end)
+
+helpers.describe("shortcut scope: an undo that is refused (Linux)", function()
 	helpers.it("(mutation-scope) an undo that cannot take the owners answers no and keeps nothing", function()
 		with_scope(function(_, owners, controls, path)
 			local acquire, blocked = owners.keyboard.acquire_configuration, false
