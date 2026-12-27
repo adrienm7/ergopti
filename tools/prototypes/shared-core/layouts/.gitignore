@@ -1,0 +1,5 @@
+# Written by gen.cjs, and the build.
+unicode_case_data.rs
+corpus.rs
+target
+Cargo.lock
