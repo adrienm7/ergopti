@@ -49,7 +49,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `tools-maintainer-mutation`: not finished; scores, what is left, tool repairs to make and how to resume are in
+      [its page](docs/plans/mutation-lots/tools-maintainer-mutation.md) (branch `mutation/tools-maintainer-mutation-tests`).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
