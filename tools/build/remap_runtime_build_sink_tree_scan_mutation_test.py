@@ -60,6 +60,17 @@ class Entries(Case):
         self.at_each_console_seal(lambda seal: seal.chmod(0o600))
         self.refused("signed_inventory")
 
+    def test_a_file_that_vanishes_as_it_is_read_is_refused_by_name(self):
+        usual = BUILD._ordinary
+
+        def vanishing(path, *arguments, **keywords):
+            if path.name == "ordinary.txt" and self.tree in path.parents:
+                path.unlink()
+            return usual(path, *arguments, **keywords)
+
+        self.patched(BUILD, "_ordinary", vanishing)
+        self.refused("signed_inventory")
+
 
 class Limits(Case):
     """The custody limits of the signed tree, set to what a whole tree needs."""
