@@ -1,0 +1,60 @@
+{
+	"_comment": "The pictures of the store page, in order: one of the website's pictures of the phone in one look, what is written above it, and what its field holds when that explains the bar. banner is written beside the logo.",
+	"pictures": [
+		{
+			"scene": "star",
+			"look": "dark",
+			"written": "bjr",
+			"fr-FR": "« bjr★ » écrit « bonjour »",
+			"en-US": "Type « bjr★ », get « bonjour »"
+		},
+		{
+			"scene": "list",
+			"look": "light",
+			"fr-FR": "Des centaines de dispositions",
+			"en-US": "Hundreds of layouts"
+		},
+		{
+			"scene": "accents",
+			"look": "dark",
+			"written": "Ma regle",
+			"fr-FR": "Les accents oubliés reviennent seuls",
+			"en-US": "Missing accents come back by themselves"
+		},
+		{
+			"scene": "drawn",
+			"look": "light",
+			"fr-FR": "Un mot se trace sans lever le doigt",
+			"en-US": "Draw a word without lifting"
+		},
+		{
+			"scene": "hands",
+			"look": "dark",
+			"fr-FR": "Deux moitiés sur un écran déplié",
+			"en-US": "Two halves on an unfolded screen"
+		},
+		{
+			"scene": "side",
+			"look": "light",
+			"fr-FR": "D’une seule main, des deux côtés",
+			"en-US": "One hand, on either side"
+		},
+		{
+			"scene": "themes",
+			"look": "dark",
+			"fr-FR": "Des thèmes et des couleurs au choix",
+			"en-US": "Themes and colors to choose from"
+		},
+		{
+			"scene": "sum",
+			"look": "light",
+			"written": "12,5 × 4 =",
+			"fr-FR": "Le résultat d’un calcul",
+			"en-US": "The result of a sum"
+		}
+	],
+	"banner": {
+		"fr-FR": "Clavier libre, toutes les dispositions",
+		"en-US": "A free keyboard, every layout"
+	}
+}

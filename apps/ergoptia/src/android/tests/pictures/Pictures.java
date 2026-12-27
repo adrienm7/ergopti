@@ -71,7 +71,7 @@ public class Pictures extends Bench {
 		offers("bonjour");
 		draw("star", look);
 		write("★");
-		eq("bonjour");
+		eq("bonjour ");
 
 		typed("Ma regle");
 		offers("règle");
