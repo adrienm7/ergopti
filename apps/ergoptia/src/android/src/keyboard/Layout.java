@@ -8,7 +8,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** One file of assets/layouts: four levels per physical key, and the dead keys. A value starting with \1 is a dead key. */
+/** One layout of the library (Packs) or of the user: four levels per physical key, and the dead keys. A value starting with \1 is a dead key. */
 final class Layout {
 
 	String id, name;

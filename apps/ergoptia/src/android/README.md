@@ -90,7 +90,7 @@ compare two versions, and a slow phone takes several times more.
 | One move of a floating keyboard           |            0 |         0 | 0.02 ms | 0.02 ms | 0.06 ms |
 
 Hidden, it wakes the phone zero times. An hour of typing leaves about 0.1 MiB, all of it caches that fill once. When Android lacks memory it gives back what can be read again (`Clavier.onTrimMemory`): 6 MiB of objects when words are drawn over the keys, which is off by default, and only 0.6 MiB of the 36.7 MiB of the whole process on an emulated Android 14 with the usual settings. The words of two
-languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 1.3 MiB, of which the layouts are 0.5 and the code 0.3.
+languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 0.9 MiB, of which the layouts are 0.2 and the code 0.3: they were 0.5 when each had a file of its own (`Packs`).
 The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
 their change means something. The settings used to make their first page twice and now make it once.
 
