@@ -630,7 +630,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [x] Pre-push verdict reuse (2026-12-18): a passing verdict is reused for the same patches rebased onto commits
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
-    - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
     - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
           rows holding those features' tests, each with the listed files (`tools/ci/scope/unit-scope.cjs`; AHK `--files`,
           Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
