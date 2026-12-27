@@ -76,6 +76,7 @@ const box = assetsSandbox({
 });
 const { asset, plant } = box;
 plant(`${APP}/out/assets/stale.txt`, 'from the last build');
+plant(`${APP}/out/languages/stale.gz`, 'from the last build');
 const before = box.snapshot();
 const made = box.make();
 assert.equal(made.status, 0, made.stderr);
@@ -170,8 +171,10 @@ assert.deepEqual(JSON.parse(asset('settings.json')), {
 // ===================================
 
 const after = box.snapshot();
-assert.ok(!(`${APP}/out/assets/stale.txt` in after), 'the last build leaves nothing');
-delete before[`${APP}/out/assets/stale.txt`];
+for (const stale of [`${APP}/out/assets/stale.txt`, `${APP}/out/languages/stale.gz`]) {
+	assert.ok(!(stale in after), `the last build leaves nothing: ${stale}`);
+	delete before[stale];
+}
 for (const [file, text] of Object.entries(before))
 	assert.equal(after[file], text, `${file} must be left as it was`);
 assert.deepEqual(
