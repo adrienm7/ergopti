@@ -185,13 +185,14 @@ test('many texts are checked, and nothing of the check stays', { skip }, () =>
 );
 
 // An interpreter that ends in time with status 0 can still have said more than the
-// buffer holds: Node then cuts the answers, and only its error says so.
+// buffer holds: Node then cuts the answers, and only its error says so. Just past
+// 64 MiB, under every larger size, so the buffer is held to its exact size too.
 test('a load check cut by the size of its answers is refused', { skip }, () =>
 	withRunner(RUNNER, {}, ({ lane, base }) => {
 		const flood = path.join(base, 'flood.sh');
 		fs.writeFileSync(
 			flood,
-			"#!/bin/sh\ntrap '' TERM\n/usr/bin/head -c 70000000 /dev/zero | /usr/bin/tr '\\0' '1'\nexit 0\n"
+			"#!/bin/sh\ntrap '' TERM\n/usr/bin/head -c 67150000 /dev/zero | /usr/bin/tr '\\0' '1'\nexit 0\n"
 		);
 		fs.chmodSync(flood, 0o755);
 		lane.interpreter = flood;
