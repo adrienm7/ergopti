@@ -61,6 +61,11 @@ public final class Letters {
 		return c < base.length ? base[c] : null;
 	}
 
+	/** The small letter of one letter, or 0 for what is no letter here; a straight apostrophe stays one. */
+	char small(char c) {
+		return c == '\'' || c == APOSTROPHE || baseOf(c) != null ? c : isCapital(c) ? lower[c] : 0;
+	}
+
 	/** Whether this is a capital with a small letter of its own. */
 	private boolean isCapital(char c) {
 		return c < lower.length && lower[c] != 0;
