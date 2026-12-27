@@ -19,11 +19,17 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       are repaired on `ci-green-3`; a job that ran and failed is never run again.
 - [ ] **Languages of the phone keyboard downloaded when chosen** (`keyboard-word-downloads`, after this batch), then the
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
-- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
-      (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
+- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
 - [ ] **Keyboard, next:** suggestions and correction with a Bluetooth keyboard, names of contacts and applications (each
       asked for, off by default), Android's spell checker, a swipe action for each direction, the case of the word at the
       cursor, the result of a sum, separate sizes upright and on its side, swipe typing last.
+- [ ] **Phone keyboard on real systems, what is left** (`android-real-systems`; Android 8, 14, 15 and 16 and the App Bundle
+      are done; `android-emulator.yml`, by hand): - Android 16, three buttons, screen on its side: after Home, the keyboard sometimes stays over the home screen (three
+      times in the runs of 2026-12-27). Open it upright, turn, press Home, several times with Gboard and with ours: if
+      ours alone stays, read `ImeTracker` in the log. - An emulated phone sometimes freezes while the App Bundle is installed (15 and 16); the cause is not known. - `ANDROID_CARRY_WORDS=1` for `build-apk.cjs` and `type-on-systems.cjs` adds the correction of « j’ai manger. »; it
+      waits for `keyboard-more`, which brings that build. - The pictures of the store page, light and dark, in French and English: 2 to 8 of the phone, an icon of 512 × 512, a
+      banner of 1024 × 500. - `docs/howto/publish-on-google-play.md` and the texts of `store/`: the download of the words, `READ_CONTACTS`,
+      `ACCESS_NETWORK_STATE` and the spell checker, once that code is on `dev`. A public privacy policy is missing.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
@@ -701,9 +707,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
       `private` flags go in one last commit, just before the maintainer publishes each first version.
-- [ ] **Phone keyboard on Google Play:** decide whether to publish there. A new application must come as an App Bundle
-      ([Android](https://developer.android.com/guide/app-bundle)), which our build does not make yet; the access to the
-      photos may be refused; the Data safety form has to name the words sent by the search of GIFs.
+- [ ] **Phone keyboard on Google Play:** decide whether to publish there. The App Bundle is built and proven; the steps, the
+      forms and two choices are in [Publish on Google Play](docs/howto/publish-on-google-play.md): a version without the
+      access to the photos, which Google may refuse, and our signing key given to Google before the first release.
 - [ ] **Terms of GIPHY:** read them before publication, since their page refused to open from the cloud. Is « Powered By
       GIPHY » in letters enough, or is the official mark needed? May each user bring a key?
 - [ ] **Phone keyboard on Android 15 or 16:** try it with the gestures and with the three buttons, upright and on its side:

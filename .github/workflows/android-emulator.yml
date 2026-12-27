@@ -3,21 +3,12 @@
 # Types with the Android keyboard on emulated phones, from the oldest Android the
 # app accepts to the newest: with gestures and with three buttons, upright and on
 # the side, then with the APKs made from the App Bundle, then in the fields of
-# real applications. One push that changes how it
-# is tested is one run; nothing else starts it. It holds no secret: the app is
-# signed with a key made for the run alone.
+# real applications. Only a person starts it, before a version for instance. It
+# holds no secret: the app is signed with a key made for the run alone.
 
 name: Android emulator
 
 on:
-  push:
-    branches: [android-real-systems]
-    paths:
-      - .github/workflows/android-emulator.yml
-      - apps/*/src/android/tests/device/**
-      - apps/*/src/android/tools/phone.cjs
-      - apps/*/src/android/tools/type-*.cjs
-      - apps/*/src/android/tools/build-*.cjs
   workflow_dispatch:
 
 permissions:
@@ -51,20 +42,10 @@ jobs:
           sudo python3 tools/ci/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
           npm ci --ignore-scripts
 
-      # For this branch alone: the keyboard of another branch, judged by the tests of this one
-      - uses: actions/checkout@v4
-        with:
-          ref: cbf2695d40a86815d27812ca54a6928fc2bff13c
-          path: .other
-
       - name: Build both with one key of their own
         run: |
           set -euo pipefail
-          ln -s "$PWD/node_modules" .other/node_modules
-          other="$(echo .other/apps/*/src/android)"
-          sed -i "s/'-0', 'arsc'\]/'-0', 'arsc'], ...['--output-text-symbols', 'out']/" "$other/tools/build-apk.cjs"
-          ANDROID_CARRY_WORDS=1 node "$other/tools/build-apk.cjs" --test-key
-          cp -r "$other/out" "$(echo apps/*/src/android)/out"
+          node apps/*/src/android/tools/build-apk.cjs --test-key
           node apps/*/src/android/tools/build-probe.cjs
 
       - name: Keep them for the phones
@@ -141,37 +122,7 @@ jobs:
 
       - name: Type with each bar, upright and on the side
         timeout-minutes: 20
-        env:
-          ANDROID_CARRY_WORDS: '1'
         run: node apps/*/src/android/tools/type-on-systems.cjs
-
-      # For this branch alone: turned with the keyboard open, then Home: which keyboards stay?
-      - name: Compare what stays over the home screen
-        if: always() && steps.phone.outcome == 'success' && matrix.api >= 35
-        timeout-minutes: 8
-        run: |
-          set -uo pipefail
-          out="$(echo apps/*/src/android)/out/systems"
-          field="$(adb shell pm list packages | tr -d '\r' | sed -n 's/^package:\(.*[.]probe\)$/\1/p')/probe.Field"
-          for keyboard in $(adb shell ime list -s | tr -d '\r' | grep -E 'LatinIME|Clavier'); do
-            name="$(basename "$keyboard" | tr -d '.')"
-            for turn in 1 2 3 4; do
-              adb shell wm user-rotation lock 0
-              adb shell ime set "$keyboard" > /dev/null
-              sleep 2
-              adb shell am start -W -n "$field" > /dev/null
-              adb shell am broadcast -a probe.FIELD --es what show > /dev/null
-              sleep 3
-              adb shell wm user-rotation lock 1
-              sleep 4
-              adb exec-out screencap -p > "$out/home-$name-$turn-open.png"
-              adb shell input keyevent KEYCODE_HOME
-              sleep 6
-              echo "$name, try $turn: $(adb shell dumpsys input_method | tr -d '\r' | grep -oE 'mInputShown=[a-z]+|mWindowVisible=[a-z]+|mDecorViewVisible=[a-z]+' | sort -u | tr '\n' ' ')"
-              adb exec-out screencap -p > "$out/home-$name-$turn-home.png"
-            done
-          done
-          adb shell wm user-rotation lock 0
 
       - name: Install from the App Bundle and type
         timeout-minutes: 5
