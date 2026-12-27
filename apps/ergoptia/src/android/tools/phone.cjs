@@ -22,10 +22,12 @@ const APP = `${manifest.reverse_dns.current}.clavier`;
 const SERVICE = `${APP}/keyboard.Clavier`;
 const WAIT_MS = 1000;
 const TRIES = 20;
+/** An emulated phone sometimes freezes; without a limit, adb then waits until the whole run is stopped. */
+const FROZEN_MS = 120000;
 
 /** Runs adb; its output, or an error that says what it said. */
 function adb(args, options = {}) {
-	const result = spawnSync('adb', args, { maxBuffer: 64 << 20, ...options });
+	const result = spawnSync('adb', args, { maxBuffer: 64 << 20, timeout: FROZEN_MS, ...options });
 	if (result.error) throw result.error;
 	if (result.status !== 0)
 		throw new Error(`adb ${args.join(' ')} failed: ${result.stderr}${result.stdout}`);
