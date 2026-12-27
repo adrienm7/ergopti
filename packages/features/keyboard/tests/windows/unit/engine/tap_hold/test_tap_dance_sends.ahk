@@ -346,3 +346,14 @@ _THTD_HoldsThatAreActions() {
 	AssertEqual("2:ctrl+hyper 2:+ 2:escape ", Asked)
 }
 Test("tap dance: a hold that is no modifier runs as an action (tap-dance-hold)", _THTD_HoldsThatAreActions)
+
+; A command tapped starts a new word for the hotstrings. A tap set to nothing is
+; no command: the word typed around it still expands.
+_THTD_SilentTapInAWord() {
+	Tap() {
+		_THTD_Live(Map("caps_lock", Map("tap_action", "none", _THTD_TapField(2), "escape")),
+			(World) => _THTD_Press(World, ["down", 0, "caps_lock"], ["up", 60, "caps_lock"], ["tick", 261]))
+	}
+	AssertEqual("ax", _HEWR_Run(Map("tap_hold_resets_word", true), Tap, "x"))
+}
+Test("tap dance: a tap set to nothing leaves the word being typed open (tap-dance-taps)", _THTD_SilentTapInAWord)
