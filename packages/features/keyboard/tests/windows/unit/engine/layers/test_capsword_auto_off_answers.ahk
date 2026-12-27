@@ -67,7 +67,7 @@ _CWAA_EveryKeyHasItsName() {
 		AssertEqual("sent key " . Name, _CWAA_SentKey("{" . Key . "}"), Key . " sent")
 		AssertEqual("key " . Name, _CWAA_PressedKey(GetKeyVK(Key)), Key . " pressed")
 	}
-	AssertEqual("", _CWAA_PressedKey(0x14), "Caps Lock has its own owner")
+	AssertEqual("", _CWAA_PressedKey(0x14, ["ctrl"]), "Caps Lock has its own owner, whatever is held with it")
 }
 Test("capsword auto-off: every key that types nothing ends CapsWord under its own name", _CWAA_EveryKeyHasItsName)
 
@@ -83,9 +83,11 @@ Test("capsword auto-off: a modifier, injected text and the menu mask end nothing
 _CWAA_SentKeystrokes() {
 	Rows := [["{Left 3}", "sent key left"], ["{Space}", "sent key vk20"], ["{Tab}", "sent key vk9"], ["{Enter}", "sent key vkd"],
 		["{Shift Down}", ""], ["x", ""], ["{F13}{Backspace}", "sent key backspace"], ["{Left}{F5}", "sent key left"],
-		["^{Space}", "sent key vk20"], ["{Blind}{Up}", "sent key up"], ["{Blind}", ""]]
+		["^{Space}", "sent key vk20"], ["{Blind}{Up}", "sent key up"], ["{Blind}", ""],
+		["{F13}{Delete}", "sent key delete"], ["{Backspace}{Delete}", "sent key backspace"]]
 	for Row in Rows
 		AssertEqual(Row[2], _CWAA_SentKey(Row[1]), Row[1])
+	AssertEqual("", _CWAA_SentKey("{Blind}", ["ctrl"]), "no key is no shortcut")
 }
 Test("capsword auto-off: of several keys sent at once, the one that deletes names them, else the first", _CWAA_SentKeystrokes)
 
@@ -149,17 +151,22 @@ _CWAA_IsHeld(Held, Name) {
 Test("capsword auto-off: AltGr is one modifier on every layout, right Alt is Alt only without one", _CWAA_HeldModifiers)
 
 _CWAA_TapKeys() {
+	global CapsWordEnabled
 	Ends := (On, KeyId, Action := "", Mods := []) => _CWAA_WithTap(On, KeyId, Action, Mods)
 	AssertEqual(1, Ends(Map("deletion", 1), "backspace"), "a key without action is judged as itself")
 	AssertEqual(0, Ends(Map(), "backspace"))
 	for KeyId in ["left_shift", "right_ctrl", "left_alt", "win", "alt_gr", "right_shift"]
-		AssertEqual(0, Ends(Map("shortcut", 1, "other_key", 0), KeyId), KeyId . " alone is a modifier")
+		AssertEqual(0, Ends(Map("shortcut", 1, "other_key", 1), KeyId), KeyId . " alone is a modifier")
 	AssertEqual(1, Ends(Map("deletion", 1), "left_shift", "backspace"), "a configured action decides")
 	try {
-		_CWAO_ArmWith([])
+		_CWAO_ArmWith(["space"], Map(), 0, Map("deletion", 1))
+		AssertTrue(CapsWordAutoOffEndsOnNativeKey("space"), "control: a checked Space ends it")
 		_CWAO_ClearFlag()
 		AssertFalse(CapsWordAutoOffEndsOnTap("backspace", ""), "nothing ends when CapsWord is off")
 		AssertFalse(CapsWordAutoOffEndsOnNativeKey("space"))
+		CapsWordAutoOffDisarm()
+		CapsWordEnabled := true
+		AssertFalse(CapsWordAutoOffEndsOnTap("backspace", ""), "nor before its listeners are armed")
 	} finally
 		_CWAO_Reset()
 }
@@ -210,6 +217,11 @@ _CWAA_ReasonsAreLogged() {
 	for Row in Rows
 		AssertEqual(Row[2], _CWAA_Ended(Row[1]))
 	AssertEqual("", _CWAA_Ended(() => CapsWordAutoOffObserveOutput(5)), "no text, no delimiter")
+	AssertEqual("pointer middle_click", _CWAA_Ended(() => _CapsWordAutoOff_OnPointer(CapsWordAutoOff.Generation, "middle_click")))
+	AssertEqual("no keystroke for 3600000 ms", _CWAA_Ended(() => _CapsWordAutoOff_OnIdle(CapsWordAutoOff.Generation)))
+	AssertEqual("pointer pointer_motion", _CWAA_Ended(() => _CapsWordAutoOff_OnMotionPoll(CapsWordAutoOff.Generation)))
+	AssertEqual("", _CWAA_Ended(() => _CapsWordAutoOffRunJudged(() => CapsWordAutoOffObserveKeystroke("{F5}"))),
+		"a key an action already judged sends is not judged again")
 	AssertEqual("U+0020 U+00E9", _CapsWordAutoOffDescribe(" " . Chr(0xE9)))
 	AssertEqual(7, CapsWordAutoOffRunAction("copy", () => 7), "the action's own answer comes back")
 	AssertEqual(8, CapsWordAutoOffRunShortcut(() => 8))
