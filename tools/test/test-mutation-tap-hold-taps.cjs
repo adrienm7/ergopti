@@ -226,6 +226,11 @@ test('a catalogue action names its key, unless it is not armed now', async () =>
 		{ tapBlocked: () => true }
 	);
 	assert.equal(play(none, '+caps_lock@0 -caps_lock@100'), '+left_ctrl -left_ctrl');
+	const shift = await engineOf(
+		{ caps_lock: { tap: 'one_shot_shift' } },
+		{ ...(await layout()), tapBlocked: () => true }
+	);
+	assert.equal(play(shift, '+caps_lock@0'), 'arm', 'the one-shot Shift is no catalogue action');
 	const key = await engineOf({ caps_lock: { tap: 'enter' } }, { tapBlocked: () => true });
 	assert.equal(play(key, '+caps_lock@0'), '+enter -enter');
 });
