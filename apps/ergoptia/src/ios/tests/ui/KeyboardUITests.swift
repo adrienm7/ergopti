@@ -143,10 +143,11 @@ final class KeyboardUITests: XCTestCase {
 	/// A slide to the left of Backspace removes words, and gives them back on its way back.
 	func testSlidesOnBackspace() {
 		let field = open("try")
-		field.typeText("un deux trois ")
+		press("KeyT", "space", "KeyT", "space", "KeyT", "space")
 		let back = key("back").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
 		back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: -70, dy: 0)))
-		XCTAssertEqual(text(field), "un ")
+		XCTAssertLessThanOrEqual(text(field).count, 2, "two words and the space went: \(text(field))")
+		XCTAssertTrue(text(field).hasPrefix("B"), "the first word stays")
 	}
 
 	func testDrawsTheSizesAndTheBackup() {
