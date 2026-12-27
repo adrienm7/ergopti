@@ -7481,15 +7481,17 @@ function M.init(file_system)
 	-- here would intercept or mutate a personal Karabiner setup while Ergopti is
 	-- disabled/starting; READY starts them through start_lease_bound_inputs().
 
+	-- A quit ends this lifecycle before the watcher stops: a change seen in
+	-- between must not bind shortcuts again.
+	local input_source_epoch = _lifecycle_epoch
 	local input_source_watcher_started = timed("start_input_source_watcher", function()
 		return Watchers.start_input_source_watcher(function(layout_name)
 			run_async_step("Input-source callback", function()
-				local epoch = _lifecycle_epoch
-				if not is_current_lifecycle(epoch) then return end
+				if not is_current_lifecycle(input_source_epoch) then return end
 				_layout_event_serial = _layout_event_serial + 1
 				Logger.start(LOG, "Layout change detected — scheduling settled refresh for layout '%s'…",
 					tostring(layout_name))
-				schedule_layout_refresh(layout_name, "Layout-change", epoch)
+				schedule_layout_refresh(layout_name, "Layout-change", input_source_epoch)
 			end)
 		end)
 	end)
