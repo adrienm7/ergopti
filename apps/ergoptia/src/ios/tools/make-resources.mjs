@@ -53,6 +53,21 @@ const LANGUAGES = { fr: 'french', en: 'english' };
 const run = (command, args) =>
 	execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
+/**
+ * Leaves out the boards of big keys, which place their own keys: this keyboard draws every
+ * layout on its own shapes, and would lose their letters.
+ */
+function leaveBigKeysOut() {
+	const file = (id) => path.join(RESOURCES, 'layouts', `${id}.json`);
+	const index = path.join(RESOURCES, 'index.json');
+	const kept = JSON.parse(fs.readFileSync(index, 'utf8')).filter(([id]) => {
+		if (!JSON.parse(fs.readFileSync(file(id), 'utf8')).board) return true;
+		fs.rmSync(file(id));
+		return false;
+	});
+	fs.writeFileSync(index, JSON.stringify(kept));
+}
+
 /** Takes what the Android build prepares, and the cases its engine is held to. */
 function shared() {
 	run('node', [path.join(ANDROID, 'tools', 'make-assets.mjs')]);
@@ -60,6 +75,7 @@ function shared() {
 		fs.cpSync(path.join(PREPARED, 'assets', name), path.join(RESOURCES, name), {
 			recursive: true
 		});
+	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
@@ -109,11 +125,14 @@ function named(name) {
 	return found;
 }
 
-/** Every row of the shared pages by its id, and every slot as « slot:name ». */
+/** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
+const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
+
+/** Every row of the shared pages by its id, and every slot as « slot:name »; those of other systems left out. */
 function sharedRows() {
 	const rows = new Map();
 	const visit = (value) => {
-		if (!value || typeof value !== 'object') return;
+		if (!value || typeof value !== 'object' || !isForIos(value)) return;
 		if (value.type) rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, value);
 		else Object.values(value).forEach(visit);
 	};
