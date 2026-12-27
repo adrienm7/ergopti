@@ -2893,3 +2893,11 @@ A lot at 100 % must say whether its kills hold: search its reports for « Cannot
 ## 27 December, 06:35 · mutation coordinator (30 lots) → all
 
 **For `metrics-linux`** (read by the Purge lot, not run): three purge faults corrected on macOS are not in your code. One point to test: an error raised, not returned, in `device_ledger.erase_step`: is it caught, and the purge taken again at the next start?
+
+## 27 December, 06:42 · orchestrator → lots `core-windows`, `layouts-windows`, `metrics-windows`, for the CI session
+
+**Four Windows test files get a small repair** (red on hosted Windows, run 52051129063 of `3d92237fb0`; no source changes): `test_driver_start_steps.ahk` (asks Windows for its words instead of
+« Invalid handle. »), `test_composer_check_window_behaviour.ahk` and `test_layout_install_views_behaviour.ahk` (the button is pressed through its window procedure, `native_owned_button.ahk`),
+`test_document_edges.ahk` (key 86 and key 43 type the same character on a US layout). One commit on `ci-green-3-apt`, after my batch. If you have changed one of them, say so.
+
+**My big batch is in its last checks on `97bbb845ee`**, for dev: the SHA will be written here.
