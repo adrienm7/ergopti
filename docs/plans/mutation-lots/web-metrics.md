@@ -146,6 +146,29 @@ A second reader made one short pass: most of `data.js` between lines 1600 and 22
 
 New tests: `tools/test/test-mutation-metrics-*.cjs` and `test-mutation-screen-time-state-*.cjs`.
 
+Second reading, 27 December evening (two fresh readers for each of the 367 entries of
+`web-metrics.equivalents.tsv`; the line numbers of `table.js` there are 4 above the current file from line 506
+on, written before `f66cc8fdeb`). Refuted, each with the input that shows it (write the test, or settle which
+occurrence survives from the measure's offsets first, since several lines hold the same literal twice):
+
+- `metrics_apps/cards.js` 54 and 89 (`0` to `1`): a total of 1 ms shows « 0 % » for the active share and the
+  productivity score. 126 (`sessions.count > 0` to `true`, `>` to `>=`): an active session total with no
+  session count shows a mean of Infinity.
+- `metrics_typing/data.js` 1092, 2601, 2694, 2727 (`0` to `1` in `x > 0 ? … : 0`): one bigram, one word typed
+  once, one delay, one burst; 2697 (`0` to `1`): Linux rounds `sum` and `sumsq` apart (`sqlite_writer.lua`
+  lines 1673 and 1674), so one delay has a variance; 2562 (`15` to `16`) if it is the bucket value. Only with
+  data no driver writes (a count of `1e309`, a NaN count, a negative or fractional burst bucket): 1303,
+  2601 and 2727 (`true`, `>=`), 2723, 3351.
+- `metrics_typing/heatmap_win.js` 294 (`&&` to `||`): a `sc_kb` that is not an object drops the key counts.
+- `metrics_typing/table.js` 440 and 1647: a key-code named `constructor`, which `merge_dict` keeps on purpose,
+  reaches `KEY_POSITIONS` and `KEY_FINGER` as the inherited `Object` function; with a search typed the table
+  stops drawing (`build_searchable_key` calls `toLowerCase` on it). **Likely a real bug: look up those tables
+  with `Object.hasOwn`.** 623 (first `!`): a `[F16]` key disappears if it is not the second `!` that survives.
+  1531, 1532, 1535, 1536 (`';'` to `''`): only the raw `style` text of the tooltip cell loses its last `;`.
+- Reasons to reword: `metrics_apps/state.js` 548 and 559 (`day_first` and `day_last` are written, never read),
+  `metrics_typing/format.js` 273 (`cfg` is read only under `is_mod && cfg`), `table.js` 1725 (space is
+  already a control label), 1840 (`format_number` reads « 1.00 » and « 1.000 » alike).
+
 Left: finish the measure of `data.js`; settle the survivors with no reason; refute the
 equivalents not yet reread; `verify-change --range=origin/dev..HEAD`; then remove this page and its TSVs.
 
