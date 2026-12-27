@@ -16,8 +16,10 @@ Corrections of the shipped code, each in its own commit with a test seen red fir
 6. say why Karabiner could not be switched off
 7. count only the key combinations that are set
 8. ignore a layout change once Ergopti is quitting
+9. end a regeneration whose lease token raises
+10. recover a lease lost while a new layout settles
 
-State on 27 December, 02:34 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 02:52 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -35,12 +37,13 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 
 - Corrected: a settings edit whose rules could not be deployed left `config.toml` at the refused values; a `tap_hold.toml` held by another program locked every keyboard setting until the next launch.
 - Corrected, each with its test: a settings write that raised could leave the refused values on the disk; a layout change while the guardian awaited its approval ended the recovery for good; a resume overtaken by a quit was told that it had succeeded; a refused disable could be explained by « ready »; the log counted combinations never set; a layout change during a quit could bind shortcuts again.
+- Corrected too: a lease lost while a new layout settles never came back; a lease token that raised left a regeneration unanswered.
 - Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
 - Open, minor: an accent inside a flag emoji counts as one cursor step (`composed_text.lua`, Windows counts two); pinned in `test_composed_text_boundaries.lua`.
 - Removed: the navigation inventory of the remap bridge and its observer, dead since the physical shortcuts editor went (maintainer decision of 2026-12-01).
 - To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
 
-The equivalents were argued from the code; the run with `--check-equivalents` that judges them again is still to do. Those with an `occurrence` only fit a run of the whole file: on a slice by lines they can leave out another mutant. The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second reading: they are a shutdown guard that its only provider cannot reach today.
+Three readers who had written none of the equivalents tried to refute each of them (27 December): 23 fell and have a test or left with dead code. The run with `--check-equivalents` over the whole lot is still to do. An `occurrence` only fits a run of the whole file.
 
 ### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
 
@@ -58,9 +61,12 @@ The equivalents were argued from the code; the run with `--check-equivalents` th
   saw each survive, --check-equivalents was not run. A run limited by LINES counts occurrences among its own lines only, so entries can miss their mutant
   there: a1_renum.cjs renumbers them for such a run.
 
+- The six equivalents a second reader refuted (424, 425, 426, 468, 478, 484) are killed by test_enable_saved_twice.lua and test_enabled_outcome_lines.lua
+  (one-process screening, not the lane). a1.equivalents.json still lists them and the removed navigation inventory: the lot's configuration is right, not it.
+
 **Left**
 
-- Add the entries of a1.equivalents.json to the lot's configuration, then the lane's full run.
+- The lane's full run.
 
 **For a successor**
 
@@ -92,11 +98,20 @@ Good to know: some mutants of 1278, 1334-1337, 6443 and 6594 are killed only by 
 (layout/test_activation_layout_barrier_layout_fenced_activation_intent.lua, layout/test_virtual_keyboard_choice_source.lua,
 enable_transaction/test_bulk_owner_snapshots.lua): keep them in the test list. Two small suspected bugs: a2.bugs.md.
 
+Second round: the six refuted equivalents (review ids 85, 86, 276, 312, 313, 332) are killed by
+regeneration/test_layout_reentry.lua (quick harness, 6/6).
+
 ### Lease and guardian recovery: `init.lua` 432-493, 644-1179, 1541-2845
 
 **Agent 3: lease and guardian recovery (engine/init.lua 432-493, 644-1179, 1541-2845)**
 
 All tests are committed on lot-a3 (last commit 6dde3cae72), green, quality 0. Nothing is under way.
+
+**Third pass (review of the equivalents)**
+
+- Bug fixed in begin_lease_recovery with test_loss_during_layout_change.lua (1a59b118ed): a lease lost while a layout settles is recovered.
+- test_guardian_wait_reentry.lua kills 594, 600, 601, 612 and 685. 677, 686 and 699 are equivalent, new reasons in review/A.reworded.json.
+- a3.equivalents.json is out of date: the lot's configuration is the reference.
 
 **Second pass (the 198 alive of the report, 221 lines in a3q/left.json, plus 17 mutants of 1162-1179: 238 mutants)**
 

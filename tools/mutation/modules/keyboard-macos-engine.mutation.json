@@ -3017,7 +3017,7 @@
 			"original": "wait.contexts = {}",
 			"replacement": "do end",
 			"occurrence": 1,
-			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+			"reason": "The wait has left _guardian_regeneration_wait. Only settle_probe can still walk its contexts, after a poll that could not be armed, and there each one is settled and holds no callback."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3613,7 +3613,7 @@
 			"source": "and wait.cancelled ~= true",
 			"original": "and",
 			"replacement": "or",
-			"reason": "A wait leaves the slot, is marked canceled and loses its timer and question together. A late callback is then stopped by its own timer or question check, which always answers first."
+			"reason": "A canceled wait fails the canceled test, and only a replayed one is judged otherwise. Its question has been answered, so start_guardian_regeneration_probe returns true before it asks: the controller protects the callback and returns its handle after an answer."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3651,21 +3651,21 @@
 			"source": "duplicate.callbacks = {}",
 			"original": "duplicate.callbacks = {}",
 			"replacement": "do end",
-			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+			"reason": "The duplicate is in no wait and has left _regeneration_contexts. Its only later reader, restart_deferred_layout_regeneration, reads settled alone, and settle returns at once for a settled context."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "duplicate.attempt_finished = true",
 			"original": "duplicate.attempt_finished = true",
 			"replacement": "do end",
-			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+			"reason": "The duplicate is in no wait and has left _regeneration_contexts. Its only later reader, restart_deferred_layout_regeneration, reads settled alone."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "duplicate.attempt_finished = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+			"reason": "The duplicate is in no wait and has left _regeneration_contexts. Its only later reader, restart_deferred_layout_regeneration, reads settled alone."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3759,7 +3759,7 @@
 			"source": "if not context.settled and context.intent == \"enable\"",
 			"original": "and",
 			"replacement": "or",
-			"reason": "While the switch is being turned on, every other rebuild is refused, so an unsettled context of the wait is always the one of that transaction."
+			"reason": "While the switch is being turned on, an unsettled context of the wait is always the one of that transaction: a public rebuild is refused, and the only production caller of M.resume, script_control, first needs a committed pause, which ends or outlives the enable."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3773,7 +3773,7 @@
 			"source": "if not retained then return end",
 			"original": "not retained",
 			"replacement": "false",
-			"reason": "A transaction being turned on that is not in this wait has none: every other rebuild is refused meanwhile, so no wait is answered then."
+			"reason": "A transaction being turned on that is not in this wait leaves no wait to answer: a public rebuild is refused meanwhile, and the only production caller of M.resume, script_control, first needs a committed pause, which ends or outlives the enable."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3846,7 +3846,7 @@
 			"original": "not guardian_regeneration_wait_is_current(wait)\n\t\tor wait.probe ~= nil or wait.timer ~= nil",
 			"replacement": "false",
 			"occurrence": 1,
-			"reason": "Each caller has just checked that the wait is current and emptied its question and timer, so the guard never answers."
+			"reason": "Each caller has emptied the question and the timer and checked that the wait is current. Only the guardian notice runs in between, and what it calls changes no lifecycle, so the guard never answers."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3854,7 +3854,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "Each caller has just checked that the wait is current and emptied its question and timer, so the guard never answers."
+			"reason": "Each caller has emptied the question and the timer and checked that the wait is current. Only the guardian notice runs in between, and what it calls changes no lifecycle, so the guard never answers."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3862,7 +3862,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 2,
-			"reason": "Each caller has just checked that the wait is current and emptied its question and timer, so the guard never answers."
+			"reason": "Each caller has emptied the question and the timer and checked that the wait is current. Only the guardian notice runs in between, and what it calls changes no lifecycle, so the guard never answers."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4032,7 +4032,7 @@
 			"source": "and retained.capability == context.capability",
 			"original": "and",
 			"replacement": "or",
-			"reason": "The intent is derived from the capability, so two contexts with the same intent have the same capability and one with another intent differs in both."
+			"reason": "The intent is derived from the capability, so two contexts with the same intent have the same capability and one with another intent differs in both. The enabled_transaction compared next cannot separate two of them either: two resumes with different ones cannot share a wait."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4208,7 +4208,7 @@
 			"original": "recovery.waiting_for_layout = true",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "The flag is already set: a layout change sets it on the current record, and a record created during one starts with it."
+			"reason": "The flag is already set: a layout change sets it on the current record, and begin_lease_recovery creates a record with it while a layout is pending, also when its fence is not over."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -5133,6 +5133,22 @@
 			"original": "Logger.debug(LOG, \"Tap-to-combo transaction requested.\")",
 			"replacement": "do end",
 			"reason": "a pure progress line at debug level: the edit's own outcome, or the error that names its refusal, is asserted for every command"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A pending layout is always marked on the current record as waiting_for_layout, which the list tests first: begin_lease_recovery creates it so, a layout change sets it, and a phase that settles inside that change replays the layout, which sets it, before it schedules the series. An ended lifecycle has emptied _lease_recovery."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not recovery or recovery.cancelled or not recovery.waiting_for_layout then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The function runs only when a pending layout has just been taken up, and a pending layout is always marked on the current record: begin_lease_recovery creates it so, and each layout change sets it. So the flag is set here whenever a record exists."
 		}
 	]
 }
