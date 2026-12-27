@@ -1138,6 +1138,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/registry/test_inline_callback.ahk"] := true
 		Names["unit/layouts/engine/registry/test_installed_record_corpora.ahk"] := true
 		Names["unit/layouts/engine/registry/test_late_poll.ahk"] := true
+		Names["unit/layouts/engine/registry/test_layout_editor_long_and_broken_entries.ahk"] := true
 		Names["unit/layouts/engine/registry/test_layout_editor_reads_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_layout_editor_window_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_manager_early_show.ahk"] := true
@@ -2860,6 +2861,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_inline_callback.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_installed_record_corpora.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_late_poll.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_layout_editor_long_and_broken_entries.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_layout_editor_reads_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_layout_editor_window_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_manager_early_show.ahk
