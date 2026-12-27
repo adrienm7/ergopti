@@ -82,7 +82,7 @@ public class GifsTest extends Bench {
 				.putString(Web.KEY + "giphy", "secret")
 				.commit();
 			ShadowLooper.idleMainLooper();
-			after("le chat");
+			after("le chat ");
 			lay();
 			shot(fr, "gif_bar");
 			Assert.assertFalse(((RectF) g("gifBox")).isEmpty());
