@@ -33,6 +33,7 @@ local LOG             = "gestures.click"
 -- Delay to ignore the spurious mouseUp from the gesture’s own finger-lift
 local CLICK_COOLDOWN_SEC = Timings.sec("gestures", "click_cooldown_ms")
 local DEFAULT_ACTION_PARENT = "gestures"
+local KEY_WATCHER_LOST = "the key watcher stopped meanwhile"
 
 local rightClickHeld = false
 local leftClickHeld  = false
@@ -855,6 +856,10 @@ local function acquire_hold(side, parent, binding)
 	if not hold_acquisition_is_current(attempt) then
 		return reject_hold_acquisition(side, "acquisition superseded during drag start", attempt)
 	end
+	-- The other click may have ended inside a call above, and its watcher with it
+	if not owns_new_key_watcher and click_key_watcher_committed ~= true then
+		return reject_hold_acquisition(side, KEY_WATCHER_LOST, attempt)
+	end
 
 	-- Both required taps are proven active before either visible state is exposed
 	if owns_new_key_watcher then
@@ -871,6 +876,9 @@ local function acquire_hold(side, parent, binding)
 	attempt.mouse_down_boundary = true
 	local down_posted, post_error = post_mouse_event(down_event)
 	attempt.mouse_event = nil
+	if down_posted and click_key_watcher_committed ~= true then
+		down_posted, post_error = false, KEY_WATCHER_LOST
+	end
 	if not down_posted or not hold_acquisition_is_current(attempt) then
 		-- post() may throw after handing the event to Quartz; a compensating mouseUp
 		-- makes that uncertainty safe before the taps are rolled back
