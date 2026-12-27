@@ -45,17 +45,10 @@ helpers.describe("Window switch: what the children are told", function()
 		{ "/tmp when the session names none", nil, "/tmp" },
 	}) do
 		helpers.it("makes its folder in " .. case[1], function()
-			local getenv = os.getenv
-			os.getenv = function(name)
-				if name == "TMPDIR" then return case[2] end
-				return getenv(name)
-			end
-			local ok, failure = pcall(Rig.with, nil, function(rig)
+			Rig.with({ temporary = case[2] }, function(rig)
 				rig.run()
 				helpers.assert_eq(rig.templates, { case[3] .. "/ergopti-window-XXXXXX" })
 			end)
-			os.getenv = getenv
-			if not ok then error(failure, 0) end
 		end)
 	end
 end)

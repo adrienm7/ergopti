@@ -103,13 +103,20 @@ function M.new(options)
 	return rig
 end
 
---- Runs a case with an X11 display, then restores the one that was set.
---- @param options table|nil See M.new.
+--- Runs a case with an X11 display, then restores the one that was set. The session
+--- names no temporary folder of its own, whatever the machine says: the containers of
+--- the distributions name one, and every case then looked for its files elsewhere.
+--- @param options table|nil See M.new; `temporary` is the folder TMPDIR names.
 --- @param body function body(rig)
 function M.with(options, body)
-	local previous = Display.kind()
+	local previous, getenv = Display.kind(), os.getenv
 	Display._set_for_test(Display.X11, "window switch rig")
+	os.getenv = function(name)
+		if name == "TMPDIR" then return options and options.temporary end
+		return getenv(name)
+	end
 	local ok, failure = pcall(function() body(M.new(options)) end)
+	os.getenv = getenv
 	Display._set_for_test(previous, "restored")
 	if not ok then error(failure, 0) end
 end
