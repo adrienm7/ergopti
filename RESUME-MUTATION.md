@@ -110,9 +110,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Batch 3 assembled** on `a76dccfa5a` (local branch `batch-3`, `7a84e48bce`): `keyboard-windows` `209769ed2d`, `actions-workflows-lua` `887e3c001c`, `web-packages` `b0db5d865e`, the Linux Encryptor (`ebdea875db`, its files only), the AHK sync refusal `72a1c3c897`, updater corrections (`953d73acbe` `fdcf6567a5` `05df650cbd` `c74738fd26`), `hotstrings-windows` second part (`6d86690a05e..0596598548`). Lua suites running. Still to do: check record (the same SHAs with `rec3.cjs`), whole verification.
 - `keyboard-macos-engine`: `1de1acf221` on GitHub, the guards and a real lease bug (a "Stop" of the menu could be undone by a late answer) pushing; judgment running; `init.lua` has 7,598 lines, limit 7,600.
 - `ai-linux`: nothing of its own on GitHub yet; key masking done (`63ffbb4ca3`), push refused by two structure rules, being repaired; 5,553 mutants never judged being measured.
-- `updater-lua`: new Linux bug, an update asked while paused blocks every later download window, being corrected. `settings`: `2fbb8ca263` pushing. `web-hotstring-editor`: `2e02e7a629` pushing (preview of a power of no number). `shortcuts-windows`: `db33cc17` in the hook.
+- `updater-lua`: new Linux bug, an update asked while paused blocks every later download window, corrected (`594120b4da`, next push). `settings`: `2fbb8ca263` pushing. `web-hotstring-editor`: `2e02e7a629` pushing (preview of a power of no number). `shortcuts-windows`: `db33cc17` in the hook.
 - Product question for Adrien: on Linux the menu refuses an update while paused, the update window accepts it.
 - **Tool**: `6eb8649e` (`tools-maintainer-mutation`) holds the Node and Lua repairs; `9111a20c` the Windows one. To verify still: `judgeStage`.
+- `tools-build-node`: a sample of 400 kills to judge again with `6eb8649e`, asked of `tools-diagnostics-rest`. `settings-windows` is being written on `mutation/keyboard-macos-runtime-tests`. Only `layouts-windows` has no container.
 
 ## Branches
 
