@@ -4,7 +4,24 @@ Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: 
 
 ## Progress
 
-On branch `mutation/tools-build-python-a-tests`, 27 December, about 09:10 (Paris). Measured with
+**27 December, evening** (branch `mutation/tools-build-python-a-end`, dev merged): the final run of
+`remap_runtime_build.py` with `--check-equivalents` and the repaired tool of
+`mutation/tools-maintainer-mutation-end` gave **92.77 %** of 4,296 mutants (3,950 killed, 156 survivors,
+152 no test reaches). Since then: four test files (`remap_runtime_build_survivors_*_mutation_test.py`)
+kill 86 of them, 214 entries are listed in the configuration, and a second reader refused 10 proposed
+entries, now killed too. The mutants left after that:
+
+- three `resolve(strict=True)` in `observe_products` (lines 3095, 3145, 3147): a missing or dangling
+  source root or `xcrun` raises a raw `FileNotFoundError`, so `main` writes no refusal receipt; the
+  mutant turns it into a `source_identity` refusal. A test would pin the gap: the fix belongs with the
+  `validate_plist` one below (same digest chain);
+- 156 mutants in code that cannot run, listed with that reason: `_DistributionSink` after its refused
+  `snapshot_inputs` (`remap_runtime_distribution.py` was never committed, see `--export-owned` below) and
+  the `staged_image` branches after the early return of `_compile_product_images`.
+
+The run that confirms this score is to be read from `--report` of the last command below.
+
+Earlier, on branch `mutation/tools-build-python-a-tests`, 27 December, about 09:10 (Paris). Measured with
 `--check-equivalents` and no budget; the 129 equivalents are listed in the configuration.
 
 Fourteen files are at 100 % (`--check-equivalents`, no budget, 27 December); each of the 129 listed
