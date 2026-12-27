@@ -25,8 +25,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Systems = require('./type-on-systems.cjs');
-const { OUT, SERVICE, adb, shell, sleep, turnTo } = Phone;
-const { MODES, SETTLE_MS, TURNS, ask, openPage } = Systems;
+const { OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo } = Phone;
+const { MODES, SETTLE_MS, TURNS } = Systems;
 
 const COMPARED = path.join(OUT, 'compared');
 /** How many times each keyboard does each thing. */
@@ -37,6 +37,11 @@ const SETTLED_MS = 4000;
 const BYTES = 4;
 /** The part of the height where any keyboard has keys, above the bar of Android. */
 const FOOT = { from: 0.7, to: 0.88, step: 7 };
+/** A point of the field that no keyboard covers and no bar of Android either, as a share of the height. */
+const FIELD = 0.28;
+/** What tells whether Android means to bring the keyboard back to a page. */
+const BELIEFS =
+	/mLastImeShown|mInputShown|mShowRequested|mWindowVisible|mDecorViewVisible|mImeWindowVis|imeInputTarget|imeControlTarget|mServerVisible|mClientVisible|type=ime|mRequestedVisibleTypes|hasImeSurface/;
 /** The page, the line under its field and their edges. */
 const PLAIN = 8;
 
@@ -71,21 +76,40 @@ function keyed(raw) {
 /** Whether a person sees the keyboard over the page of the test. */
 const seen = () => there() && keyed(adb(['exec-out', 'screencap']));
 
-/** Opens a page with its keyboard, asked for as a person who presses the field does. */
-function open(page, field) {
+/** The size of the screen, the way it is turned. */
+function size() {
+	const raw = adb(['exec-out', 'screencap']);
+	return { width: raw.readUInt32LE(0), height: raw.readUInt32LE(4) };
+}
+
+/**
+ * Opens a page and presses its field, which fills it: both keyboards are asked for the same way,
+ * and as a person does, whether Android had already brought them back or not.
+ */
+function open(page) {
 	openPage(page);
-	for (let i = 0; i < 3 && !seen(); i++) {
-		ask(field, 'show');
-		sleep(SETTLE_MS);
-	}
+	sleep(SETTLE_MS);
+	const { width, height } = size();
+	tap({ x: Math.round(width / 2), y: Math.round(height * FIELD) });
+	sleep(SETTLE_MS);
 	return seen();
+}
+
+/** What Android believes of the keyboard, for who looks for the cause of a loss. */
+const believed = [];
+function note(when) {
+	const lines = [
+		...shell('dumpsys', 'window').split('\n'),
+		...shell('dumpsys', 'input_method').split('\n')
+	].filter((line) => BELIEFS.test(line));
+	believed.push(`== ${when}`, ...lines);
 }
 
 /** What each keyboard does; each says whether the keyboard was where it had to be. */
 const DEEDS = {
 	'leaves the Home screen free, on its side'(api) {
 		turnTo(api, TURNS[1]);
-		if (!open('Field', 'FIELD')) return null;
+		if (!open('Field')) return null;
 		shell('input', 'keyevent', 'KEYCODE_HOME');
 		sleep(SETTLED_MS);
 		return !there();
@@ -94,20 +118,22 @@ const DEEDS = {
 		turnTo(api, TURNS[1]);
 		shell('input', 'keyevent', 'KEYCODE_HOME');
 		sleep(SETTLE_MS);
-		return open('Field', 'FIELD');
+		return open('Field');
 	},
 	'stays with a page that turns'(api) {
 		turnTo(api, TURNS[0]);
-		if (!open('Field', 'FIELD')) return null;
+		if (!open('Field')) return null;
 		turnTo(api, TURNS[1]);
 		sleep(SETTLED_MS);
 		return seen();
 	},
 	'stays with a page made anew'(api) {
 		turnTo(api, TURNS[0]);
-		if (!open('Remade', 'REMADE')) return null;
+		if (!open('Remade')) return null;
+		note('before the turn');
 		turnTo(api, TURNS[1]);
 		sleep(SETTLED_MS);
+		note('after the turn');
 		return seen();
 	}
 };
@@ -119,6 +145,10 @@ function count(api) {
 		const said = Array.from({ length: TIMES }, () => act(api)).filter((good) => good !== null);
 		counts[deed] = { good: said.filter(Boolean).length, tried: said.length };
 	}
+	// Android forgets a turn asked from the Home screen, and the next test found the phone on its side
+	openPage('Field');
+	turnTo(api, TURNS[0]);
+	sleep(SETTLE_MS);
 	shell('input', 'keyevent', 'KEYCODE_HOME');
 	return counts;
 }
@@ -148,11 +178,12 @@ function main() {
 		shell('ime', 'enable', keyboard);
 		shell('ime', 'set', keyboard);
 		sleep(SETTLE_MS);
+		believed.push(`==== ${keyboard}`);
 		table[keyboard] = count(api);
 		for (const [deed, { good, tried }] of Object.entries(table[keyboard]))
 			console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
 	}
-	turnTo(api, TURNS[0]);
+	fs.writeFileSync(path.join(COMPARED, 'believed.txt'), believed.join('\n'));
 	fs.writeFileSync(path.join(COMPARED, 'results.json'), JSON.stringify(table, null, '\t'));
 	if (Object.values(table[other]).every(({ good }) => good === 0))
 		throw new Error(`${other} does nothing well: the comparison sees no keyboard`);

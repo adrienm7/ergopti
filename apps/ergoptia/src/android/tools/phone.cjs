@@ -61,6 +61,17 @@ function turnTo(api, { rotation }) {
 	else shell('settings', 'put', 'system', 'user_rotation', rotation);
 }
 
+/** Before it, « am start -W » waits for ever when the page is there already, behind the Home screen for instance. */
+const OPENS_AND_SAYS_SINCE = 29;
+const OPENED_MS = 1500;
+
+/** Opens a page of the probe, and waits until it is there. */
+function openPage(page) {
+	const says = Number(shell('getprop', 'ro.build.version.sdk')) >= OPENS_AND_SAYS_SINCE;
+	shell('am', 'start', ...(says ? ['-W'] : []), '-n', `${APP}.probe/probe.${page}`);
+	if (!says) sleep(OPENED_MS);
+}
+
 /** The keyboards Android knows. */
 const keyboards = () => shell('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
 
@@ -141,6 +152,7 @@ module.exports = Object.freeze({
 		keepWhy,
 		keyboards,
 		listen,
+		openPage,
 		shell,
 		sleep,
 		tap,
