@@ -149,69 +149,69 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/metrics/ui/metrics_typing/init.lua	969	survived-at-sample	logic	or	and
 {ergoptia.macos}/metrics/ui/metrics_typing/init.lua	999	survived-at-sample	condition	generation ~= _generation or M._wv ~= webview	false
 {ergoptia.macos}/metrics/ui/metrics_typing/init.lua	1058	survived-at-sample	number	0	1
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	35	survived	string	"metrics_typing.projection"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	35	killed-by-later-test	string	"metrics_typing.projection"	""
 {ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	91	equivalent-recorded	string	""	"mutated"
 {ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	91	equivalent-recorded	string	"open"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	91	survived	string	"\1"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	92	survived	string	"\2"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	139	survived	assignment	_manifest = nil	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	141	survived	statement	Logger.info(LOG, "Cached typing projections dropped.")	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	162	survived	condition	not value	true
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	162	survived	condition	not value	false
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	162	survived	negation	not	
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	163	survived	statement	Logger.warn(LOG, "Past-data fingerprint through %s unavailable (%s); cached projections are rebuilt.",\n\t\t\t\t\tthrough, tostring(err))	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	166	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	190	survived	condition	date <= _manifest.through	true
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	192	survived	assignment	encoded[date] = _manifest.json[date]	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	196	survived	statement	Logger.debug(LOG, "Manifest reused through %s; reading from %s.", _manifest.through, read_from)	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	204	survived	assignment	encoded[date] = nil	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	207	survived	condition	not encoded[date]	true
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	262	survived	statement	Logger.info(LOG, "N-gram history projected from scratch through %s (%s).", through,\n\t\t\t\t\tcached and "past data changed" or "no cached projection")	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	263	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	263	survived	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	91	killed-by-later-test	string	"\1"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	92	killed-by-later-test	string	"\2"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	139	killed-by-later-test	assignment	_manifest = nil	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	141	killed-by-later-test	statement	Logger.info(LOG, "Cached typing projections dropped.")	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	162	killed-by-later-test	condition	not value	true
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	162	killed-by-later-test	condition	not value	false
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	162	killed-by-later-test	negation	not	
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	163	killed-by-later-test	statement	Logger.warn(LOG, "Past-data fingerprint through %s unavailable (%s); cached projections are rebuilt.",\n\t\t\t\t\tthrough, tostring(err))	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	166	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	190	killed-by-later-test	condition	date <= _manifest.through	true
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	192	killed-by-later-test	assignment	encoded[date] = _manifest.json[date]	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	196	killed-by-later-test	statement	Logger.debug(LOG, "Manifest reused through %s; reading from %s.", _manifest.through, read_from)	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	204	killed-by-later-test	assignment	encoded[date] = nil	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	207	killed-by-later-test	condition	not encoded[date]	true
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	262	killed-by-later-test	statement	Logger.info(LOG, "N-gram history projected from scratch through %s (%s).", through,\n\t\t\t\t\tcached and "past data changed" or "no cached projection")	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	263	killed-by-later-test	logic	and	or
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	263	killed-by-later-test	logic	or	and
 {ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	276	equivalent-recorded	assignment	serial = nil	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	278	survived	number	1	2
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	279	survived	condition	_ranges[index].key == key	true
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	291	survived	comparison	>	>=
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	291	survived	negation	not	
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	294	survived	condition	start_date and start_date > first	false
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	278	killed-by-later-test	number	1	2
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	279	killed-by-later-test	condition	_ranges[index].key == key	true
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	291	killed-by-later-test	comparison	>	>=
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	291	killed-by-later-test	negation	not	
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	294	killed-by-later-test	condition	start_date and start_date > first	false
 {ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	294	equivalent-recorded	comparison	>	>=
-{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	294	survived	assignment	first = start_date	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	29	survived	string	"metrics_typing.snapshot"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	49	survived	string	'{"manifest":'	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	97	survived	number	1	2
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	294	killed-by-later-test	assignment	first = start_date	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	29	killed-by-later-test	string	"metrics_typing.snapshot"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	49	killed-by-later-test	string	'{"manifest":'	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	97	killed-by-later-test	number	1	2
 {ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	97	equivalent-recorded	boolean	true	false
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	98	survived	return	nil, "missing header"	nil
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	98	survived	string	"missing header"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	100	survived	condition	magic ~= MAGIC	false
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	100	survived	return	nil, "unknown or legacy format"	nil
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	100	survived	string	"unknown or legacy format"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	101	survived	return	nil, "format version " .. tostring(version)	nil
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	101	survived	string	"format version "	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	103	survived	return	nil, "payload length mismatch"	nil
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	103	survived	string	"payload length mismatch"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	104	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	105	survived	return	nil, "payload is not a publication object"	nil
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	105	survived	string	"payload is not a publication object"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	survived	condition	not stamp or stamp <= 0	false
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	survived	comparison	<=	<
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	survived	return	nil, "invalid timestamp"	nil
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	survived	string	"invalid timestamp"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	131	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	131	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	142	survived	statement	Logger.debug(LOG, "Typing metrics snapshot loaded (%d bytes).", #snapshot.payload)	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	153	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	154	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	157	survived	statement	report_snapshot_save_failure("validation")	do end
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	157	survived	string	"validation"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	162	survived	string	"open"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	162	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	170	survived	string	"write and close"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	170	survived	string	"close"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	176	survived	string	"rename"	""
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	177	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	180	survived	statement	Logger.debug(LOG, "Typing metrics snapshot saved (%d bytes).", #payload)	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	98	killed-by-later-test	return	nil, "missing header"	nil
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	98	killed-by-later-test	string	"missing header"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	100	killed-by-later-test	condition	magic ~= MAGIC	false
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	100	killed-by-later-test	return	nil, "unknown or legacy format"	nil
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	100	killed-by-later-test	string	"unknown or legacy format"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	101	killed-by-later-test	return	nil, "format version " .. tostring(version)	nil
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	101	killed-by-later-test	string	"format version "	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	103	killed-by-later-test	return	nil, "payload length mismatch"	nil
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	103	killed-by-later-test	string	"payload length mismatch"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	104	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	105	killed-by-later-test	return	nil, "payload is not a publication object"	nil
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	105	killed-by-later-test	string	"payload is not a publication object"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	killed-by-later-test	condition	not stamp or stamp <= 0	false
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	killed-by-later-test	comparison	<=	<
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	killed-by-later-test	return	nil, "invalid timestamp"	nil
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	108	killed-by-later-test	string	"invalid timestamp"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	131	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	131	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	142	killed-by-later-test	statement	Logger.debug(LOG, "Typing metrics snapshot loaded (%d bytes).", #snapshot.payload)	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	153	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	154	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	157	killed-by-later-test	statement	report_snapshot_save_failure("validation")	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	157	killed-by-later-test	string	"validation"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	162	killed-by-later-test	string	"open"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	162	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	170	killed-by-later-test	string	"write and close"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	170	killed-by-later-test	string	"close"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	176	killed-by-later-test	string	"rename"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	177	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	180	killed-by-later-test	statement	Logger.debug(LOG, "Typing metrics snapshot saved (%d bytes).", #payload)	do end
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	23	killed-by-later-test	string	"wpm_menubar"	""
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	33	equivalent-recorded	number	0	1
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	40	killed-by-later-test	condition	_retired_releasing	false
@@ -672,30 +672,30 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_capture.lua	486	survived-at-sample	string	"Physical hold clock was revoked"	""
 {metrics}/src/macos/engine/capture/physical_capture.lua	668	survived-at-sample	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_capture.lua	928	survived-at-sample	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_clock.lua	16	survived	string	"Invalid physical clock timebase"	""
-{metrics}/src/macos/engine/capture/physical_clock.lua	18	survived	string	"Missing physical clock timebase"	""
-{metrics}/src/macos/engine/capture/physical_clock.lua	19	survived	assignment	numer, denom = math.tointeger(numer), math.tointeger(denom)	do end
-{metrics}/src/macos/engine/capture/physical_clock.lua	23	survived	comparison	<	<=
-{metrics}/src/macos/engine/capture/physical_clock.lua	23	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_clock.lua	24	survived	string	"Invalid physical clock timestamp"	""
-{metrics}/src/macos/engine/capture/physical_clock.lua	42	survived	statement	assert(#decimal < #maximum or (#decimal == #maximum and decimal <= maximum),\n\t\t\t"Physical clock timestamp exceeds host integer range")	do end
-{metrics}/src/macos/engine/capture/physical_clock.lua	42	survived	comparison	<	<=
-{metrics}/src/macos/engine/capture/physical_clock.lua	42	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_clock.lua	43	survived	string	"Physical clock timestamp exceeds host integer range"	""
+{metrics}/src/macos/engine/capture/physical_clock.lua	16	killed-by-later-test	string	"Invalid physical clock timebase"	""
+{metrics}/src/macos/engine/capture/physical_clock.lua	18	killed-by-later-test	string	"Missing physical clock timebase"	""
+{metrics}/src/macos/engine/capture/physical_clock.lua	19	killed-by-later-test	assignment	numer, denom = math.tointeger(numer), math.tointeger(denom)	do end
+{metrics}/src/macos/engine/capture/physical_clock.lua	23	killed-by-later-test	comparison	<	<=
+{metrics}/src/macos/engine/capture/physical_clock.lua	23	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_clock.lua	24	killed-by-later-test	string	"Invalid physical clock timestamp"	""
+{metrics}/src/macos/engine/capture/physical_clock.lua	42	killed-by-later-test	statement	assert(#decimal < #maximum or (#decimal == #maximum and decimal <= maximum),\n\t\t\t"Physical clock timestamp exceeds host integer range")	do end
+{metrics}/src/macos/engine/capture/physical_clock.lua	42	killed-by-later-test	comparison	<	<=
+{metrics}/src/macos/engine/capture/physical_clock.lua	42	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_clock.lua	43	killed-by-later-test	string	"Physical clock timestamp exceeds host integer range"	""
 {metrics}/src/macos/engine/capture/physical_clock.lua	44	equivalent-recorded	string	"Physical clock timestamp is not exact"	""
 {metrics}/src/macos/engine/capture/physical_context.lua	10	equivalent-recorded	return	value	nil
-{metrics}/src/macos/engine/capture/physical_context.lua	20	survived	statement	assert(type(format_epoch) == "function", "Missing physical context timestamp formatter")	do end
-{metrics}/src/macos/engine/capture/physical_context.lua	20	survived	string	"Missing physical context timestamp formatter"	""
-{metrics}/src/macos/engine/capture/physical_context.lua	34	survived	statement	timestamp(observed_ns)	do end
-{metrics}/src/macos/engine/capture/physical_context.lua	38	survived	statement	assert(type(context) == "table" and type(context.allowed) == "boolean", "Missing physical privacy decision")	do end
-{metrics}/src/macos/engine/capture/physical_context.lua	38	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_context.lua	38	survived	string	"Missing physical privacy decision"	""
-{metrics}/src/macos/engine/capture/physical_context.lua	43	survived	string	"Invalid physical context wall clock"	""
-{metrics}/src/macos/engine/capture/physical_context.lua	54	survived	statement	timestamp(original_ns)	do end
-{metrics}/src/macos/engine/capture/physical_context.lua	81	survived	number	2	3
-{metrics}/src/macos/engine/capture/physical_context.lua	93	survived	condition	not ok	false
-{metrics}/src/macos/engine/capture/physical_context.lua	93	survived	statement	error(context, 0)	do end
-{metrics}/src/macos/engine/capture/physical_context.lua	93	survived	number	0	1
+{metrics}/src/macos/engine/capture/physical_context.lua	20	killed-by-later-test	statement	assert(type(format_epoch) == "function", "Missing physical context timestamp formatter")	do end
+{metrics}/src/macos/engine/capture/physical_context.lua	20	killed-by-later-test	string	"Missing physical context timestamp formatter"	""
+{metrics}/src/macos/engine/capture/physical_context.lua	34	killed-by-later-test	statement	timestamp(observed_ns)	do end
+{metrics}/src/macos/engine/capture/physical_context.lua	38	killed-by-later-test	statement	assert(type(context) == "table" and type(context.allowed) == "boolean", "Missing physical privacy decision")	do end
+{metrics}/src/macos/engine/capture/physical_context.lua	38	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_context.lua	38	killed-by-later-test	string	"Missing physical privacy decision"	""
+{metrics}/src/macos/engine/capture/physical_context.lua	43	killed-by-later-test	string	"Invalid physical context wall clock"	""
+{metrics}/src/macos/engine/capture/physical_context.lua	54	killed-by-later-test	statement	timestamp(original_ns)	do end
+{metrics}/src/macos/engine/capture/physical_context.lua	81	killed-by-later-test	number	2	3
+{metrics}/src/macos/engine/capture/physical_context.lua	93	killed-by-later-test	condition	not ok	false
+{metrics}/src/macos/engine/capture/physical_context.lua	93	killed-by-later-test	statement	error(context, 0)	do end
+{metrics}/src/macos/engine/capture/physical_context.lua	93	killed-by-later-test	number	0	1
 {metrics}/src/macos/engine/capture/physical_context.lua	94	equivalent-recorded	statement	assert(active, "Physical context owner was revoked during formatting")	do end
 {metrics}/src/macos/engine/capture/physical_context.lua	94	equivalent-recorded	string	"Physical context owner was revoked during formatting"	""
 {metrics}/src/macos/engine/capture/physical_delivery.lua	18	survived	condition	left.page ~= right.page	false
@@ -2036,31 +2036,31 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/privacy/vault.lua	94	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/privacy/vault.lua	100	killed-by-later-test	condition	written ~= true	false
 {metrics}/src/macos/engine/privacy/vault.lua	100	killed-by-later-test	return	nil, tostring(reason)	nil
-{metrics}/src/macos/engine/privacy/vault.lua	113	survived	string	"the metrics vault needs an absolute HOME"	""
-{metrics}/src/macos/engine/privacy/vault.lua	114	survived	string	"/"	""
+{metrics}/src/macos/engine/privacy/vault.lua	113	killed-by-later-test	string	"the metrics vault needs an absolute HOME"	""
+{metrics}/src/macos/engine/privacy/vault.lua	114	killed-by-later-test	string	"/"	""
 {metrics}/src/macos/engine/privacy/vault.lua	121	survived	condition	_device_key == false	false
 {metrics}/src/macos/engine/privacy/vault.lua	121	survived	boolean	false	true
-{metrics}/src/macos/engine/privacy/vault.lua	126	survived	return	nil, "the device key is provisioned in the Keychain before a vault is created or opened"	nil
-{metrics}/src/macos/engine/privacy/vault.lua	126	survived	string	"the device key is provisioned in the Keychain before a vault is created or opened"	""
-{metrics}/src/macos/engine/privacy/vault.lua	141	survived	string	"the Keychain refused the device key ("	""
-{metrics}/src/macos/engine/privacy/vault.lua	141	survived	string	")"	""
-{metrics}/src/macos/engine/privacy/vault.lua	154	survived	statement	Logger.info(LOG, "Metrics vault %s%s.", state, locked and (" (" .. locked .. ")") or "")	do end
-{metrics}/src/macos/engine/privacy/vault.lua	154	survived	logic	or	and
-{metrics}/src/macos/engine/privacy/vault.lua	176	survived	string	"the metrics vault is already open"	""
-{metrics}/src/macos/engine/privacy/vault.lua	177	survived	string	"the metrics vault needs its folder"	""
+{metrics}/src/macos/engine/privacy/vault.lua	126	killed-by-later-test	return	nil, "the device key is provisioned in the Keychain before a vault is created or opened"	nil
+{metrics}/src/macos/engine/privacy/vault.lua	126	killed-by-later-test	string	"the device key is provisioned in the Keychain before a vault is created or opened"	""
+{metrics}/src/macos/engine/privacy/vault.lua	141	killed-by-later-test	string	"the Keychain refused the device key ("	""
+{metrics}/src/macos/engine/privacy/vault.lua	141	killed-by-later-test	string	")"	""
+{metrics}/src/macos/engine/privacy/vault.lua	154	killed-by-later-test	statement	Logger.info(LOG, "Metrics vault %s%s.", state, locked and (" (" .. locked .. ")") or "")	do end
+{metrics}/src/macos/engine/privacy/vault.lua	154	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/privacy/vault.lua	176	killed-by-later-test	string	"the metrics vault is already open"	""
+{metrics}/src/macos/engine/privacy/vault.lua	177	killed-by-later-test	string	"the metrics vault needs its folder"	""
 {metrics}/src/macos/engine/privacy/vault.lua	188	killed-by-later-test	return	read_text(own_path(COPY_FILE))	nil
-{metrics}/src/macos/engine/privacy/vault.lua	192	survived	statement	Logger.start(LOG, "Opening the metrics vault…")	do end
-{metrics}/src/macos/engine/privacy/vault.lua	196	survived	statement	Logger.success(LOG, "Metrics vault absent.")	do end
-{metrics}/src/macos/engine/privacy/vault.lua	199	survived	boolean	false	true
-{metrics}/src/macos/engine/privacy/vault.lua	209	survived	string	"the Keychain has not answered"	""
-{metrics}/src/macos/engine/privacy/vault.lua	228	survived	boolean	false	true
-{metrics}/src/macos/engine/privacy/vault.lua	232	survived	statement	Logger.error(LOG, "The Keychain refused the metrics vault device key (%s).", tostring(reason))	do end
-{metrics}/src/macos/engine/privacy/vault.lua	233	survived	boolean	true	false
-{metrics}/src/macos/engine/privacy/vault.lua	233	survived	string	"the Keychain refused the device key ("	""
-{metrics}/src/macos/engine/privacy/vault.lua	233	survived	string	")"	""
-{metrics}/src/macos/engine/privacy/vault.lua	245	survived	condition	_refused and not asked	false
-{metrics}/src/macos/engine/privacy/vault.lua	246	survived	condition	_device_key == false	false
-{metrics}/src/macos/engine/privacy/vault.lua	246	survived	boolean	false	true
+{metrics}/src/macos/engine/privacy/vault.lua	192	killed-by-later-test	statement	Logger.start(LOG, "Opening the metrics vault…")	do end
+{metrics}/src/macos/engine/privacy/vault.lua	196	killed-by-later-test	statement	Logger.success(LOG, "Metrics vault absent.")	do end
+{metrics}/src/macos/engine/privacy/vault.lua	199	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/privacy/vault.lua	209	killed-by-later-test	string	"the Keychain has not answered"	""
+{metrics}/src/macos/engine/privacy/vault.lua	228	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/privacy/vault.lua	232	killed-by-later-test	statement	Logger.error(LOG, "The Keychain refused the metrics vault device key (%s).", tostring(reason))	do end
+{metrics}/src/macos/engine/privacy/vault.lua	233	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/privacy/vault.lua	233	killed-by-later-test	string	"the Keychain refused the device key ("	""
+{metrics}/src/macos/engine/privacy/vault.lua	233	killed-by-later-test	string	")"	""
+{metrics}/src/macos/engine/privacy/vault.lua	245	killed-by-later-test	condition	_refused and not asked	false
+{metrics}/src/macos/engine/privacy/vault.lua	246	killed-by-later-test	condition	_device_key == false	false
+{metrics}/src/macos/engine/privacy/vault.lua	246	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/reader/export.lua	40	survived-at-sample	string	"keystats.export"	""
 {metrics}/src/macos/engine/reader/export.lua	281	survived-at-sample	return	nil, false	nil
 {metrics}/src/macos/engine/reader/export.lua	344	survived-at-sample	condition	ch == "*" and chunk:sub(i + 1, i + 1) == "/"	true
