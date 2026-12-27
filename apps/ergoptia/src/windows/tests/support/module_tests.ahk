@@ -1539,6 +1539,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_adapter.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_document_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk"] := true
+		Names["unit/shortcuts/engine/take_note/test_takenote_native_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_request_admission.ahk"] := true
 		Names["unit/shortcuts/engine/test_accented_shortcuts.ahk"] := true
@@ -3273,6 +3274,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_adapter.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_document_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_probe_decisions.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_request_admission.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_accented_shortcuts.ahk
