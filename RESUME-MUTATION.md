@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 08:24 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 08:40 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -114,6 +114,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine`: `99d9ca1e2b`, read and accepted for the next batch (final judgment still running). `keyboard-macos-runtime` goes right after it, with its two net lines of `init.lua` (asked).
 - `tap-hold` `a5e9b4906b`: **do not take**, its slow roll correction types some letters twice; the repair is on its way.
 - `metrics-macos` `4e95a6520a` on GitHub (Purge and cache corrected), measure at 38 files of 67. `tools-build-node`: 426 kills judged again, none false: closed. `shortcuts-lua` `9ca99a67`: 100 %, last checks running.
+- **Next batch adds**: `shortcuts-windows` `0ab6cbba` (100 %, read), `tools-diagnostics-python` is now `e337813cde`, `keyboard-linux-after` `c9e2485841`, `keyboard-macos-runtime` `3c0132bc3f` after the engine (its push is to be confirmed). The container of `shortcuts-windows` now shares `hotstrings-windows` on `mutation/hotstrings-windows-b-end`.
+- **Broad equivalents** (found by `ai-linux`): an entry without `occurrence` covers every mutant of the same line and change, so a real survivor can hide. On dev, Lua only: 2,070 such entries, 8,010 places (ai-macos-models, platform-lua, ai-macos-api, hotstrings-macos, diagnostics, hotstrings-linux). The tool must refuse them (`tools-maintainer-mutation`), then these closed lots are judged again: a work to share out.
 
 ## Branches
 
@@ -122,20 +124,20 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-macos-engine-tests` | 27/12 05:07 | 83 | `07dedb00f2` | docs(mutation): close the actions-macos-engine lot |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 07:34 | 114 | `0f1372a558` | docs(actions): close the macOS shortcut actions mutation lot |
 | `mutation/actions-workflows-lua-tests` | 27/12 06:27 | 90 | `887e3c001c` | refactor(actions): drop the redundant unspecified address case |
-| `mutation/actions-workflows-windows-tests` | 27/12 05:35 | 91 | `cfabbfbd14` | test(actions): cover the pointer and monitor queries the system refuses |
+| `mutation/actions-workflows-windows-tests` | 27/12 06:39 | 99 | `8dd3329cd6` | test(actions): list the equivalent mutants of the Windows actions and workflows lot |
 | `mutation/ai-linux-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/core-windows-b-end` | 27/12 07:29 | 64 | `4cdc552683` | chore(site): refresh the count of Windows tests |
-| `mutation/core-windows-end` | 27/12 07:41 | 8 | `4b8dc379d0` | chore(site): refresh the count of Windows tests |
+| `mutation/core-windows-end` | 27/12 08:08 | 11 | `60b99d19a2` | chore(site): refresh the count of Windows tests |
 | `mutation/diagnostics-windows-end` | 27/12 07:16 | 0 | `16b5a1b8e5` | test(tools): record what the checks read after the merge |
-| `mutation/entry-points-tests` | 27/12 06:53 | 34 | `ebdea875db` | docs(tools): update the Encryptor scores of the entry points lot |
+| `mutation/entry-points-tests` | 27/12 08:14 | 38 | `d8c0ff4b89` | test(mutation): leave the entry file equivalents to the lot page |
 | `mutation/gestures-linux-tests` | 27/12 06:31 | 61 | `03a84669d9` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
 | `mutation/gestures-windows-tests` | 27/12 07:36 | 77 | `6c285e3422` | test(gestures): keep unproven race guards out of the equivalents and add the settings ones |
 | `mutation/gestures-windows-wip` | 27/12 07:36 | 77 | `6c285e3422` | test(gestures): keep unproven race guards out of the equivalents and add the settings ones |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/hotstrings-windows-end` | 27/12 06:50 | 280 | `0596598548` | chore: drop the inventory entry of a binding table that is gone |
+| `mutation/hotstrings-windows-end` | 27/12 08:27 | 281 | `25bb7b6b80` | docs(mutation): give the first scores of the Windows hotstrings |
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 07:28 | 103 | `99d9ca1e2b` | test(keyboard): share the helpers that start a second bridge |
@@ -144,7 +146,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 07:39 | 183 | `4e95a6520a` | fix(metrics): refresh the safety copy when no macOS cache can answer |
 | `mutation/metrics-windows-end` | 27/12 05:59 | 276 | `703e6227be` | test(mutation): record the equivalents of the Windows metrics journal |
-| `mutation/settings-end` | 27/12 06:59 | 7 | `2fbb8ca263` | test(settings): keep the test folders within bounds and share a stub |
+| `mutation/settings-end` | 27/12 08:03 | 9 | `e0370faa4d` | test(settings): cover refusal positions and a cleanup scan that finishes out of order |
 | `mutation/shortcuts-lua-tests` | 27/12 07:29 | 80 | `9ca99a67ea` | test(shortcuts): list the equivalent mutants of the auto-click matcher |
 | `mutation/shortcuts-macos-tests` | 27/12 06:09 | 81 | `7c7b874ea6` | chore: merge dev into the macOS shortcuts mutation lot |
 | `mutation/shortcuts-windows-tests` | 27/12 07:57 | 84 | `0ab6cbbac7` | docs(tools): close the Windows shortcuts mutation lot at 100 % |
@@ -152,10 +154,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tap-hold-end` | 27/12 06:30 | 16 | `a5e9b4906b` | test(tap-hold): read the product name of the tray file from the manifest |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
-| `mutation/tools-build-python-a-tests` | 27/12 08:09 | 91 | `4ca80e05b8` | test(tools): refuse a signed file that vanishes as it is read |
+| `mutation/tools-build-python-a-tests` | 27/12 08:19 | 92 | `2ae0e6788b` | test(tools): list the equivalent mutants of the runtime builders |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
-| `mutation/tools-diagnostics-python-tests` | 27/12 07:02 | 48 | `2f8da2b4c9` | test(tools): record the remaining reads of the new diagnostics files |
+| `mutation/tools-diagnostics-python-tests` | 27/12 08:17 | 49 | `e337813cde` | test(diagnostics): bring the outdated tests back to the current code |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 07:23 | 62 | `716b89788d` | chore(site): regenerate the test counts at the end of the diagnostics lot |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 07:03 | 104 | `6eb8649ea6` | test(tools): record what the Lua lane tests read |
 | `mutation/updater-lua-end` | 27/12 06:55 | 26 | `25e60fd1ef` | test(updater): settle the installer child and signal mutants |
