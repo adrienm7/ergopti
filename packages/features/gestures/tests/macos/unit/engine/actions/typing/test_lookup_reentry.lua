@@ -57,3 +57,77 @@ helpers.describe("the pause of an unknown feature", function()
 		helpers.assert_eq(w.actions.trigger_lookup("shortcut_bindings"), true)
 	end)
 end)
+
+helpers.describe("a lookup paused while its click is built", function()
+	--- Follows every event prepared for a lookup until it is posted or discarded.
+	--- @return function open Answers how many are still held.
+	local function follow_events(w)
+		local held = {}
+		local prepare, discard, post = w.input.prepare_mouse_event, w.input.discard_mouse_event, w.input.post_mouse_event
+		w.input.prepare_mouse_event = function(...)
+			local event, detail = prepare(...)
+			if event then held[event] = true end
+			return event, detail
+		end
+		w.input.discard_mouse_event = function(event)
+			local settled = discard(event)
+			if settled then held[event] = nil end
+			return settled
+		end
+		w.input.post_mouse_event = function(event)
+			local settled, detail = post(event)
+			if settled then held[event] = nil end
+			return settled, detail
+		end
+		return function()
+			local count = 0
+			for _ in pairs(held) do count = count + 1 end
+			return count
+		end
+	end
+
+	--- Runs a step once, when macOS builds one event of the click.
+	local function while_building(w, wanted, step)
+		local build = w.hs.eventtap.event.newMouseEvent
+		w.hs.eventtap.event.newMouseEvent = function(event_type, ...)
+			if event_type == wanted then
+				w.hs.eventtap.event.newMouseEvent = build
+				step()
+			end
+			return build(event_type, ...)
+		end
+	end
+
+	for wanted, phase in ipairs({ "press", "release" }) do
+		it("discards both events when it comes with the " .. phase, function(w)
+			local open = follow_events(w)
+			while_building(w, wanted, function() w.actions.force_cleanup(GESTURES) end)
+			helpers.assert_eq(w.actions.trigger_lookup(), false)
+			helpers.assert_eq({ open(), #w.calls.mouse_post_attempts, #w.log }, { 0, 0, 0 })
+			helpers.assert_true(w.actions.force_cleanup(GESTURES))
+		end)
+
+		it("clicks nothing when another lookup comes with the " .. phase, function(w)
+			local open = follow_events(w)
+			local second
+			while_building(w, wanted, function() second = w.actions.trigger_lookup() end)
+			helpers.assert_eq(w.actions.trigger_lookup(), false)
+			helpers.assert_eq({ open(), #w.calls.mouse_post_attempts, second }, { 0, 0, false })
+			helpers.assert_eq(w.actions.trigger_lookup(), true)
+			helpers.assert_eq(open(), 0)
+		end)
+	end
+
+	it("builds nothing when the pause was lifted while the pointer was read", function(w)
+		local open = follow_events(w)
+		local read = w.hs.mouse.absolutePosition
+		w.hs.mouse.absolutePosition = function(...)
+			w.hs.mouse.absolutePosition = read
+			helpers.assert_true(w.actions.force_cleanup(GESTURES))
+			helpers.assert_true(w.actions.resume_after_cleanup(GESTURES))
+			return read(...)
+		end
+		helpers.assert_eq(w.actions.trigger_lookup(), false)
+		helpers.assert_eq({ open(), #w.calls.mouse_post_attempts }, { 0, 0 })
+	end)
+end)

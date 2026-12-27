@@ -469,7 +469,7 @@ function M.trigger_lookup(explicit_parent)
 			tostring(position_or_error))
 		return false
 	end
-	if not aux_admission_open(parent) then
+	if not aux_admission_open(parent) or operation.authorized ~= true then
 		cleanup_lookup_operation(parent)
 		return false
 	end
@@ -483,19 +483,20 @@ function M.trigger_lookup(explicit_parent)
 			tostring(event_types_or_error))
 		return false
 	end
+	operation.boundary_active = true -- A re-entrant cleanup waits for both events
 	local down_event, down_error = construct_lookup_mouse_event(
 		event_types_or_error.rightMouseDown, position_or_error, parent, "down")
 	operation.down_event = down_event
 	local up_event, up_error = construct_lookup_mouse_event(
 		event_types_or_error.rightMouseUp, position_or_error, parent, "up")
-	operation.up_event = up_event
+	operation.up_event, operation.boundary_active = up_event, false
 	if down_event == nil or up_event == nil then
 		cleanup_lookup_operation(parent)
 		Logger.error(LOG, "Dictionary lookup mouse event construction failed: %s / %s.",
 			tostring(down_error), tostring(up_error))
 		return false
 	end
-	if not aux_admission_open(parent) then
+	if not aux_admission_open(parent) or operation.authorized ~= true then
 		cleanup_lookup_operation(parent)
 		return false
 	end
