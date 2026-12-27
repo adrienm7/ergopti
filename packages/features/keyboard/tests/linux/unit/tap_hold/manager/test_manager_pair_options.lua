@@ -89,5 +89,30 @@ local function vouching_cases()
 	end)
 end
 
+local function replaced_cases()
+	helpers.it("vouches for the options of the source in force, and again for a restored one", function()
+		World.session({ config = PAIR .. CHORD, public_chords = true }, function(s, world)
+			local manager, first = s.manager, { owner = s.owner, options = world.pair.options }
+			local snapshot = manager.configuration_snapshot()
+			assert(manager.reload())
+			local second = { owner = manager.configuration_snapshot().combinations, options = world.pair.options }
+			local function vouched()
+				local answers = {}
+				for _, owner in ipairs({ first.owner, second.owner }) do
+					for _, options in ipairs({ first.options, second.options }) do
+						answers[#answers + 1] = manager.managed_pair_options_current(owner, options)
+					end
+				end
+				return answers
+			end
+			helpers.assert_eq(vouched(), { false, false, false, true })
+			assert(manager.restore_configuration(snapshot))
+			first.options = world.pair.options
+			helpers.assert_eq(vouched(), { true, false, false, false })
+		end)
+	end)
+end
+
 helpers.describe("tap-hold manager: a change while an engine leaves (manager-pair-options)", leaving_cases)
 helpers.describe("tap-hold manager: the pair options it vouches for (manager-pair-options)", vouching_cases)
+helpers.describe("tap-hold manager: options of a replaced source (manager-pair-options)", replaced_cases)
