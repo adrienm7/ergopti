@@ -1,5 +1,5 @@
 {
-	"note": "Proposed by the agents that wrote the tests, read by nobody else yet: refute each one before it goes to tools/mutation/modules/settings-windows.mutation.json.",
+	"note": "Proposed by the agents that wrote the tests, read by nobody else yet: refute each one before it goes to the configuration of the lot.",
 	"equivalents": [
 		{
 			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
