@@ -705,7 +705,7 @@ InstallSendNoOps()
 #Include unit/settings/data/test_number_row_decisions.ahk
 #Include unit/settings/data/test_rows_registry_reading.ahk
 #Include unit/settings/data/test_pause_switch_targets.ahk
-#Include unit/core/network/adapters/test_managed_failure_policy_refusals.ahk
+#Include unit/core/network/refusals/test_managed_failure_policy_refusals.ahk
 #Include unit/settings/engine/migration/test_obsolete_parent_collisions.ahk
 #Include unit/settings/engine/publication/test_binding_identity_publications.ahk
 #Include unit/settings/engine/scope/test_menus.ahk
