@@ -60,8 +60,13 @@ State() {
 ; Runs Body against the real auto_click.ahk with the recorders; returns their lines.
 _TACX_Run(Body) {
 	global _SharedDir
-	Source := _SharedDir . "\..\windows\shortcuts\engine\auto_click.ahk"
-	AssertTrue(FileExist(Source) != "", "the module must exist at " . Source)
+	Source := ""
+	; Found by name, so that moving the module does not break the test.
+	Loop Files, _SharedDir . "\..\windows\*", "FR" {
+		if A_LoopFileName = "auto_click.ahk"
+			Source := A_LoopFileFullPath
+	}
+	AssertTrue(Source != "", "the driver keeps the auto-click module")
 	Base := A_Temp . "\ergopti_tacx_" . A_TickCount . "_" . Random(1000, 9999)
 	Script := Base . ".ahk", Output := Base . ".txt"
 	Code := "#Requires AutoHotkey v2.0`n#Warn All, Off`n#Include " . Source . "`n" . _TACX_Stubs()
