@@ -184,7 +184,9 @@ helpers.describe("★ key slot: proofs that may no longer act", function()
 			helpers.assert_eq(#w.state.actions, 0)
 		end)
 	end)
+end)
 
+helpers.describe("★ key slot: late events and retired slots", function()
 	helpers.it("(star-replaced) reads no source for a late event of an inactive slot", function()
 		World.run(function(w)
 			local bind, late = w.registrar.bind_conditional, nil
