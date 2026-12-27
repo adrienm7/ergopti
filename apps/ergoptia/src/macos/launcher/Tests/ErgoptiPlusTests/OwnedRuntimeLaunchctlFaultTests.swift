@@ -46,20 +46,48 @@ final class OwnedRuntimeLaunchctlFaultTests: XCTestCase {
 		XCTAssertTrue(program.protected)
 	}
 
+	/// The streams go away once the folder and the program are open, so the pipe takes their numbers.
 	func testItRunsWithoutAnyStandardStream() throws {
 		let path = try program("echo answer")
 		fflush(nil)
 		let saved = [STDIN_FILENO, STDOUT_FILENO, STDERR_FILENO].map { dup($0) }
 		XCTAssertTrue(saved.allSatisfy { $0 > STDERR_FILENO })
-		var observed: (status: Int32, bytes: Data, timedOut: Bool)?
-		for count in [1, 3] {
-			(0..<Int32(count)).forEach { _ = close($0) }
-			observed = try? run(path)
+		for count in [1, 2, 3] {
+			var asked = 0
+			let observed = try? run(path, admission: { _, _ in
+				asked += 1
+				if asked == 1 { (0..<Int32(count)).forEach { _ = close($0) } }
+			})
 			for (number, copy) in saved.enumerated() { dup2(copy, Int32(number)) }
 			XCTAssertEqual(observed?.status, 0, "\(count) closed")
 			XCTAssertEqual(observed.map { String(decoding: $0.bytes, as: UTF8.self) }, "answer\n", "\(count) closed")
 		}
 		saved.forEach { _ = close($0) }
+	}
+
+	/// Descriptors run out between the program's admission and its start, one step later each time.
+	func testDescriptorsRunningOutBeforeTheStartLeaveNothingOpen() throws {
+		let path = try program(":")
+		var former = rlimit()
+		XCTAssertEqual(getrlimit(RLIMIT_NOFILE, &former), 0)
+		let files = openFileCount()
+		var succeeded = false
+		for spare in 0...8 {
+			var asked = 0
+			let worked = (try? run(path, admission: { _, _ in
+				asked += 1
+				guard asked == 1 else { return }
+				let next = dup(STDIN_FILENO)
+				close(next)
+				var tight = former
+				tight.rlim_cur = rlim_t(Int(next) + spare)
+				XCTAssertEqual(setrlimit(RLIMIT_NOFILE, &tight), 0)
+			})) != nil
+			XCTAssertEqual(setrlimit(RLIMIT_NOFILE, &former), 0)
+			succeeded = succeeded || worked
+			XCTAssertEqual(openFileCount(), files, "\(spare) spare")
+		}
+		XCTAssertTrue(succeeded)
 	}
 
 	/// Every number of free descriptors up to enough: nothing is left open and nothing is admitted without a real one.
