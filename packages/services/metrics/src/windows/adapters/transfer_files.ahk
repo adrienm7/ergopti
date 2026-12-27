@@ -124,13 +124,13 @@ _KL_TransferFiles_RequireListed(Folder) {
 		return
 	; WIN32_FIND_DATAW
 	Found := Buffer(592)
-	Search := DllCall("FindFirstFileW", "Str", Folder . "\*", "Ptr", Found, "Ptr")
-	if Search == -1 {
+	Opened := DllCall("FindFirstFileW", "Str", Folder . "\*", "Ptr", Found, "Ptr")
+	if Opened == -1 {
 		Refusal := OSError(A_LastError)
 		Refusal.Reason := KL_TRANSFER_UNREADABLE_FOLDER
 		throw Refusal
 	}
-	DllCall("FindClose", "Ptr", Search)
+	DllCall("FindClose", "Ptr", Opened)
 }
 
 ; The names in a folder, empty when it does not exist. Throws when Windows refuses
