@@ -159,6 +159,8 @@ test('each kind of key follows its own box', async () => {
 	assert.equal(caps.endsOnChord(all, ['ctrl', 'shift']), true);
 	assert.equal(caps.endsOnChord(all, ['shift', 'altgr']), false);
 	assert.equal(caps.endsOnChord(await only('deletion'), ['ctrl']), false);
+	const noDelimiter = await policyOf({ terminators: [] });
+	assert.equal(caps.endsOnKeystroke(noDelimiter, 'tab', []), false, 'its own box, not other_key');
 	assert.throws(() => caps.endsOnKeystroke(all, '', []), /named key/);
 	assert.throws(() => caps.endsOnKeystroke(all, 4, []), /named key/);
 	assert.throws(() => caps.endsOnChord(all, 'ctrl'), /held modifiers are required/);

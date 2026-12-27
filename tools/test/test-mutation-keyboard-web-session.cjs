@@ -151,7 +151,7 @@ test('the magic key doubles a letter in the middle of a word only', async () => 
 
 test('a second magic key is no repeat, even when it is a letter', async () => {
 	const api = await repeat();
-	assert.deepEqual(api.repeatKey('aùù', 'ù', { delimiterChars: new Set() }), { fires: false });
+	assert.deepEqual(api.repeatKey('ajj', 'j', { delimiterChars: new Set() }), { fires: false });
 });
 
 test('the layout that types gives the magic key its character', async () => {
