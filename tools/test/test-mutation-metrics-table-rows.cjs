@@ -54,6 +54,9 @@ table.tHead = { rows: [{}, {}] };
 
 run('draw_more_rows()');
 assert.equal(body.appended, 0, 'before the first drawing there is no row to add');
+// A language landing before the data redraws the button too.
+run('show_more_rows_button()');
+assert.equal(button.hidden, true, 'and no button offers any');
 
 page.setData({ w: words(450) });
 page.show('w');

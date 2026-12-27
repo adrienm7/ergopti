@@ -111,7 +111,6 @@ file	line	operator	original	replacement	reason
 {lab.ui}/metrics_typing/table.js	1897	logic	&&	||	the manifest is parsed JSON, whose only values passing typeof object and not array are plain objects
 {lab.ui}/metrics_typing/table.js	1918	string	''	'mutated'	dates start with a digit, which sorts before 'mutated', so no date is past that end
 {lab.ui}/metrics_typing/table_rows.js	28	string	''	'mutated'	before a first drawing count is 0 and the view key is JSON ('[...]'), so no initial view/drawn/count/rows_html value is ever read
-{lab.ui}/metrics_typing/table_rows.js	28	number	0	1	before a first drawing count is 0 and the view key is JSON ('[...]'), so no initial view/drawn/count/rows_html value is ever read
 {lab.ui}/metrics_typing/table_rows.js	28	string	''	'mutated'	before a first drawing count is 0 and the view key is JSON ('[...]'), so no initial view/drawn/count/rows_html value is ever read
 {lab.ui}/metrics_typing/table_rows.js	40	number	0	1	the reached count only feeds Math.max(reached, 200), so 0 and 1 give the same batch
 {lab.ui}/metrics_typing/find_bar.js	18	sign	-		initial index is overwritten by the full scan, which the first non-empty query always runs
