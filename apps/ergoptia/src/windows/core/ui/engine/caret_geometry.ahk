@@ -102,7 +102,6 @@ CaretGeomIsPlausible(Rect, Frame, MaxHeight) {
 CaretGeomToDriver(Rect, Monitors) {
 	MidY := Rect.Y + Rect.H / 2
 	Nearest := 0
-	NearestDistance := 0
 	for Monitor in Monitors {
 		P := Monitor.Physical
 		Distance := Max(P.X - Rect.X, 0, Rect.X - (P.X + P.W - 1))
