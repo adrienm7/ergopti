@@ -251,6 +251,13 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ## Remaining code work
 
+### All systems
+
+- [ ] **Stop sending the action picker texts it no longer reads** (2026-12-27). Its language editor was removed (the host's
+      own input box owns that entry), yet the three drivers still send `languageChoices`, `languageLabel` and the
+      `llm_language` prompt and error. `test-windows-rewrite-prompt-wiring.cjs` and the macOS
+      `test_keyboard_slots_row_data.lua` still require them; the input box keeps using the prompt and error strings.
+
 ### macOS
 
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
