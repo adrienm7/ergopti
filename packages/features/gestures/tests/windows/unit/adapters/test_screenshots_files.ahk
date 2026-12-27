@@ -129,6 +129,53 @@ _GShot_CopiedFull(World, Root) {
 }
 Test("screenshots files: the full screen is copied", _GShot_Real(_GShot_CopiedFull))
 
+; The color of one pixel of a saved image, as 0xBBGGRR.
+_GShot_PngPixel(Path, X, Y) {
+	Bitmap := LoadPicture(Path)
+	Screen := DllCall("CreateCompatibleDC", "Ptr", 0, "Ptr")
+	try {
+		Previous := DllCall("SelectObject", "Ptr", Screen, "Ptr", Bitmap, "Ptr")
+		try return DllCall("GetPixel", "Ptr", Screen, "Int", X, "Int", Y, "UInt")
+		finally DllCall("SelectObject", "Ptr", Screen, "Ptr", Previous)
+	} finally {
+		DllCall("DeleteDC", "Ptr", Screen)
+		DllCall("DeleteObject", "Ptr", Bitmap)
+	}
+}
+
+; One monitor at the origin reports the same number for the left and the top of
+; the virtual screen, so the system is made to report a rectangle of its own:
+; the one a red window covers.
+_GShot_ReportedRectangle(World, Root) {
+	Red := 0x0000FF
+	Window := Gui("-Caption +AlwaysOnTop -DPIScale", "gshot rectangle")
+	try {
+		Window.BackColor := "FF0000"
+		Window.Show("x40 y50 w321 h213")
+		_GShot_WaitFor(() => _GShot_ScreenShows(360, 262, Red))
+		Reported := Map(76, 40, 77, 50, 78, 321, 79, 213)
+		SysGet.DefineProp("Call", {Call: (Self, Metric) => Reported[Metric]})
+		try GestureScreenshotFullscreen("save")
+		finally SysGet.DeleteProp("Call")
+		_GShot_WaitFor(() => World.Notes.Length > 0)
+		Path := World.Notes[1]["title"]
+		Size := _GShot_PngSize(Path)
+		AssertEqual(321, Size[1])
+		AssertEqual(213, Size[2])
+		AssertEqual(Red, _GShot_PngPixel(Path, 0, 0), "the image starts at the reported left and top")
+		AssertEqual(Red, _GShot_PngPixel(Path, 320, 212), "and ends at the reported far corner")
+		_GShot_WaitFor(() => GestureScreenshotWorkerState.jobs.Count == 0)
+	} finally Window.Destroy()
+}
+Test("screenshots files: the full screen is the rectangle the system reports",
+	_GShot_Real(_GShot_ReportedRectangle))
+
+_GShot_ScreenShows(X, Y, Color) {
+	Screen := DllCall("GetDC", "Ptr", 0, "Ptr")
+	try return DllCall("GetPixel", "Ptr", Screen, "Int", X, "Int", Y, "UInt") = Color
+	finally DllCall("ReleaseDC", "Ptr", 0, "Ptr", Screen)
+}
+
 _GShot_ActiveWindow(Mode, World, Root) {
 	Window := Gui("+AlwaysOnTop -DPIScale", "gshot fixture")
 	try {
