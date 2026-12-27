@@ -45,6 +45,8 @@ local function assert_restored(w, label)
 	helpers.assert_eq(w.desk.redraws, 0, label)
 end
 
+local function all_on(w, names) return w.custom().all_sections_on(w.ctx, names) end
+
 helpers.describe("personal hotstrings menu: category transaction", function()
 	helpers.it("switches gates, sections and each external module once", function()
 		World.run(function(w)
@@ -107,7 +109,9 @@ helpers.describe("personal hotstrings menu: category transaction", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("personal hotstrings menu: scope admission", function()
 	helpers.it("refuses before any write when a module cannot be captured", function()
 		local broken = {
 			["unknown module"] = function(w) w.ctx.module_sections.alpha.other = "unknown" end,
@@ -164,8 +168,6 @@ helpers.describe("personal hotstrings menu: category transaction", function()
 end)
 
 helpers.describe("personal hotstrings menu: all sections checkbox", function()
-	local function all_on(w, names) return w.custom().all_sections_on(w.ctx, names) end
-
 	helpers.it("is on only when every gate, section and module is on", function()
 		World.run(function(w)
 			world(w)

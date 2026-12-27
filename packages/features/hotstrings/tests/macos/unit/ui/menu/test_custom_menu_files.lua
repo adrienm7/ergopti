@@ -13,6 +13,14 @@ local Rows = require("tests.support.hotstrings.menu_world.rows")
 
 local function file_row(w, title) return Rows.get({ w.build(nil) }, title) end
 
+local function controls(w, id_title)
+	return Rows.children(file_row(w, id_title or "work"))
+end
+local function control(w, key) return Rows.get(controls(w), key) end
+local function filed(w, options)
+	return w.file({ "work.toml" }, { { name = "one", count = 4 } }, options)
+end
+
 helpers.describe("personal hotstrings menu: extra file tree", function()
 	helpers.it("nests files in counted folders, folders first, each level sorted", function()
 		World.run(function(w)
@@ -77,14 +85,6 @@ helpers.describe("personal hotstrings menu: extra file tree", function()
 end)
 
 helpers.describe("personal hotstrings menu: one file's controls", function()
-	local function controls(w, id_title)
-		return Rows.children(file_row(w, id_title or "work"))
-	end
-	local function control(w, key) return Rows.get(controls(w), key) end
-	local function filed(w, options)
-		return w.file({ "work.toml" }, { { name = "one", count = 4 } }, options)
-	end
-
 	helpers.it("draws the controls, the file row and the sections of a current source", function()
 		World.run(function(w)
 			local id = filed(w)
@@ -143,7 +143,9 @@ helpers.describe("personal hotstrings menu: one file's controls", function()
 			helpers.assert_eq(control(w, "menu.common.enabled").disabled, true, "no binding")
 		end)
 	end)
+end)
 
+helpers.describe("personal hotstrings menu: one file's gate", function()
 	helpers.it("switches the file gate off through the engine and the save", function()
 		World.run(function(w)
 			local id = filed(w)

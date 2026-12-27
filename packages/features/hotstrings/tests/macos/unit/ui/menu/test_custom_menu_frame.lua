@@ -27,6 +27,9 @@ local function caption(w, default_name)
 	return Rows.title(Rows.get({ w.build(COUNTS) }, "Default: "))
 end
 
+local function row(w, title) return Rows.get({ w.build(COUNTS) }, title) end
+local function calls(w) return w.editor_calls end
+
 helpers.describe("personal hotstrings menu: whole frame", function()
 	helpers.it("draws the counted parent, the controls, the picker and every section", function()
 		World.run(function(w)
@@ -68,7 +71,9 @@ helpers.describe("personal hotstrings menu: whole frame", function()
 			helpers.assert_true(Rows.find(rows, "<Cee>") ~= nil, "picker and section rows")
 		end)
 	end)
+end)
 
+helpers.describe("personal hotstrings menu: gates and ticks", function()
 	helpers.it("grays the sections of a switched-off group and unchecks an empty family", function()
 		World.run(function(w)
 			w.group("personal", { { name = "one", count = 1 } }, false)
@@ -115,7 +120,9 @@ helpers.describe("personal hotstrings menu: whole frame", function()
 			helpers.assert_eq(w.build({ group_counts = { custom = 1 } }).checked, nil)
 		end)
 	end)
+end)
 
+helpers.describe("personal hotstrings menu: empty frames", function()
 	helpers.it("draws only the controls when nothing is loaded", function()
 		World.run(function(w)
 			w.ctx.hotfile_paths = nil
@@ -193,9 +200,6 @@ helpers.describe("personal hotstrings menu: default section caption", function()
 end)
 
 helpers.describe("personal hotstrings menu: controls", function()
-	local function row(w, title) return Rows.get({ w.build(COUNTS) }, title) end
-	local function calls(w) return w.editor_calls end
-
 	helpers.it("opens the editor and its import dialog after the menu closed", function()
 		World.run(function(w)
 			standard(w)
@@ -272,7 +276,9 @@ helpers.describe("personal hotstrings menu: controls", function()
 			helpers.assert_eq(#w.desk.deferred, 0)
 		end)
 	end)
+end)
 
+helpers.describe("personal hotstrings menu: saved preferences", function()
 	helpers.it("toggles close-on-add, tells the editor, saves and redraws", function()
 		World.run(function(w)
 			standard(w)
