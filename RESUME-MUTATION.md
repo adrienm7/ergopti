@@ -70,6 +70,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Order of the pushes to dev, agreed at 03:18: `ci-green-3` (`a8492b5ee3`), then the Windows build repair with `mutation/ci-reds`, then the first batch of the coordinator.
 - `web-packages` pushed `f78ff2ba22` (tests, one bug fixed), not measured yet. `web-hotstring-editor`: measure at 6,800 of 10,987.
 - `keyboard-windows` all on GitHub (`ff923fb890`): its 46 files measured at 100 % one by one; final measure on the assembled branch done for 21 files (100 %), running for 25. Not the final SHA.
+- At 03:28: `web-dialogs` (last push 00:50), `tools-dev-bench`, `tools-build-node`, `hotstrings-macos`, `core-windows-b` and most of `entry-points` are still only in their containers. `keyboard-windows` has four agents trying to refute its 418 equivalents.
 
 ## Branches
 
