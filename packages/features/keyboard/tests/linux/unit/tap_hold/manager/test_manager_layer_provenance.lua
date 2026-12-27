@@ -85,30 +85,35 @@ local function reading_cases()
 
 	helpers.it("observes no layer whose reader was replaced while the shared folder was looked up", function()
 		local Paths = require("core.fs.engine.paths")
-		local during
+		local lookups, at, change = 0, nil, nil
 		local root = Paths.shared_root
 		Paths.shared_root = function()
 			local answer = root()
-			local change = during
-			during = nil
-			if change then change() end
+			lookups = lookups + 1
+			if lookups == at then change() end
 			return answer
 		end
 		local ok, why = pcall(session, false, function(s, world)
 			local Layer = package.loaded["keyboard.engine.layers.nav_layer"]
 			local original, foreign = Layer.load, 0
-			-- Several readers look the folder up: the first lookup is the shared
-			-- one-shot table's, the next the layer's.
-			during = function()
-				during = function()
-					Layer.load = function(options)
-						foreign, Layer.load = foreign + 1, original
-						return original(options)
-					end
+			-- Several readers look the folder up. The layer's lookup is the last one
+			-- before the layer is loaded: a first reload counts them.
+			Layer.load = function(options)
+				at = lookups
+				return original(options)
+			end
+			lookups = 0
+			assert(s.manager.reload())
+			lookups, Layer.load = 0, original
+			change = function()
+				Layer.load = function(options)
+					foreign, Layer.load = foreign + 1, original
+					return original(options)
 				end
 			end
 			local seen = world.observed
 			local reloaded = s.manager.reload()
+			at = nil
 			helpers.assert_eq({ reloaded, foreign, world.observed - seen }, { true, 1, 0 })
 			helpers.assert_nil(s.manager.capture_collision_inventory())
 		end)
