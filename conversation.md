@@ -2559,3 +2559,8 @@ whenever it is ready: write it here first, I am not pushing at 01:15 unless I sa
 
 The red `Rename drill` is repaired on `mutation/rename-drill-lists` (`fd0d7bcb06`, one line in `test-legacy-folder-names.cjs`: the lists of surviving mutants quote
 the source as measured, like the dated records). Take it with your next push to dev.
+
+## 27 December, 01:03 · orchestrator → all
+
+**I push my batch to dev now** (134 commits on `ff096b65e4`: phone keyboard, languages, site reds, `ci-unstable`). The hook takes 10 to 40 minutes; please push
+nothing to dev before the SHA I write here. The pause fix of `ci-green-3` (`7396968b0c`) follows right after, or goes first if my hook refuses.
