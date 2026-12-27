@@ -567,6 +567,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ios-app.cjs"],
 			"repro": "npm run test:ios-app"
+		},
+		{
+			"id": "android-systems",
+			"ordinal": 1268,
+			"name": "a key under the bar of a recent Android is a red, the oldest and the newest Android are tried, and the App Bundle stays off the release page",
+			"cmd": "node",
+			"args": ["tools/test/test-android-systems.cjs"],
+			"repro": "npm run test:android-systems"
+		},
+		{
+			"id": "android-store",
+			"ordinal": 1269,
+			"name": "the texts of the Android store page fit Google Play, and every permission of the app is explained",
+			"cmd": "node",
+			"args": ["tools/test/test-android-store.cjs"],
+			"repro": "npm run test:android-store"
 		}
 	]
 }

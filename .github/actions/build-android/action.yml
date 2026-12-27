@@ -5,6 +5,8 @@
 # board, the keyboard itself under Robolectric), with their coverage held to a
 # floor. For a release it then signs the APK with the one key of the app and
 # uploads it with its checksum, and the languages it downloads, as assets-android.
+# The App Bundle of the same build, signed with the same key, stays with the run
+# as android-app-bundle: only Google Play can use it, so the release does not offer it.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
 # ci-release.yml and prerelease-fast.yml run it for a release.
 # The caller checks out the source and sets Node up. A caller that releases
@@ -130,6 +132,15 @@ runs:
           ${{ runner.temp }}/android-apk/*-android-words-*.gz
         if-no-files-found: error
         retention-days: 7
+
+    - name: Keep the App Bundle for Google Play
+      if: inputs.release == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: android-app-bundle
+        path: ${{ runner.temp }}/android-apk/*-android.aab
+        if-no-files-found: error
+        retention-days: 90
 
     - name: Say that the release goes on without the APK
       if: failure() && inputs.release == 'true' && steps.key.outcome == 'success'
