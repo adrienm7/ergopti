@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:30 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:31 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -57,7 +57,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:54).
 - The container of the coordinator restarted at 04:19 and 05:02: both times only the running check was lost. Several lots saw the same; checks already passed on the same commit are taken again.
 - `keyboard-macos-engine`: `886384550e` on GitHub (hook passed; `test_duration_transaction.ahk` red, red on its base `ff096b65e4` too, but not seen red in the whole suite on the newer dev `0e16aa8071`; 244 Windows files not run). `init.lua` measured in eight slices on exactly that commit: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4 --report=init-<i>.json`. 1: container of `updater-lua`; 2 and 3: container of `keyboard-linux` (which then takes `tap-hold`); 8 down to 4: its own.
-- `gestures-linux` pushed `fca63a8d72`: 20 of 21 files measured, 89 to 100 %, 141 equivalents not yet checked again; `manager.lua` at 252 of 3,631. The tool does not see the coverage of a constant table under LuaJIT: false survivors in `combo_emitter`, killed by hand.
 - `shortcuts-lua`: `8b6e9ef613` on GitHub, six more commits in the hook since about 05:11; its container restarted three times.
 - Trap: a `git worktree` has a `.git` file with an absolute Linux path that Wine cannot read (`test_entry_boot` red). Verify and push from a real clone.
 - Tool defects given to `tools-maintainer-mutation`: Node modules imported with a query; `included()` of `ahk-runner.cjs`; text of an AHK continuation section woven as code (`radio_actions.ahk:41`); constant tables without coverage under LuaJIT.
@@ -105,6 +104,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `web-metrics`: nine bugs, dev merged (`b4ac138e6c`), push in checks, then final measure.
 - `actions-workflows-windows`: `286dcdae86` on GitHub, `b1b7d035c7` local next; 95 survivors in notes/programs being refuted, 5 not testable here.
 - Purge: Windows `78b0624949` on GitHub, about 9,000 mutants never judged; macOS `01c50b2870` pushing since 05:44, 28 of 67 files judged; three more purge corrections (`848f3ed07c`, `3ea334d366`, `3dea28f3c9`) not read yet.
+- `gestures-linux`: `5200f6e3a0` on GitHub, all 21 files scored; manager.lua 95.0 %, 182 survivors in hand; then equivalents and the final SHA.
+- Node lane alert: `web-packages`, `web-hotstring-editor`, `settings` not touched. `tools-build-node`: the coordinator judges a sample of its kills again once `7b62b022` is on GitHub.
 
 ## Branches
 
