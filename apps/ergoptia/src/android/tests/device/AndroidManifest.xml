@@ -12,23 +12,5 @@
       </intent-filter>
       <meta-data android:name="android.view.im" android:resource="@xml/plain"/>
     </service>
-    <service android:name="probe.Low" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
-      <intent-filter>
-        <action android:name="android.view.InputMethod"/>
-      </intent-filter>
-      <meta-data android:name="android.view.im" android:resource="@xml/plain"/>
-    </service>
-    <service android:name="probe.Asking" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
-      <intent-filter>
-        <action android:name="android.view.InputMethod"/>
-      </intent-filter>
-      <meta-data android:name="android.view.im" android:resource="@xml/plain"/>
-    </service>
-    <service android:name="probe.Barless" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
-      <intent-filter>
-        <action android:name="android.view.InputMethod"/>
-      </intent-filter>
-      <meta-data android:name="android.view.im" android:resource="@xml/plain"/>
-    </service>
   </application>
 </manifest>

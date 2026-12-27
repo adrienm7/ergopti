@@ -34,11 +34,8 @@ const TIMES = 8;
 /** The time after which a keyboard still there, or still away, stays so. */
 const SETTLED_MS = 4000;
 const ANEW = 'stays with a page made anew';
-/**
- * The least a keyboard may be: with the whole screen of a phone on its side or without, then with one
- * thing ours does too. They tell the part of Android, and of each of these things.
- */
-const BARE = ['Plain', 'Low', 'Asking', 'Barless'].map((name) => `${APP}.probe/probe.${name}`);
+/** The least a keyboard may be: what it does badly too is the part of Android. */
+const BARE = `${APP}.probe/probe.Plain`;
 /** One point of a picture without a format. */
 const BYTES = 4;
 /** The part of the height where any keyboard has keys, above the bar of Android. */
@@ -198,12 +195,12 @@ function main() {
 	Systems.useMode(gestures);
 	const table = {};
 	tellMore(api);
-	for (const keyboard of [other, SERVICE, ...BARE]) {
+	for (const keyboard of [other, SERVICE, BARE]) {
 		shell('ime', 'enable', keyboard);
 		shell('ime', 'set', keyboard);
 		sleep(SETTLE_MS);
 		believed.push(`==== ${keyboard}`);
-		table[keyboard] = count(api, BARE.includes(keyboard) ? [ANEW] : undefined);
+		table[keyboard] = count(api, keyboard === BARE ? [ANEW] : undefined);
 		for (const [deed, { good, tried }] of Object.entries(table[keyboard]))
 			console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
 	}
