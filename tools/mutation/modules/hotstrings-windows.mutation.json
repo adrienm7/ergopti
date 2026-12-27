@@ -74,21 +74,80 @@
 			"source": "_HCW_BuildResetAllPlan(CategoryList, SectionsFn := 0, PersonalFields := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 1,
+			"reason": "SectionsFn is only tested with HasMethod(SectionsFn, \"Call\") on the next line, which is false for 1 as for 0, so _HCW_GetSections replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "_HCW_BuildResetAllPlan(CategoryList, SectionsFn := 0, PersonalFields := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "PersonalFields is replaced by _PersonalTomlOverrideFields() whenever it is not an Array, and neither 0 nor 1 is an Array."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
 			"source": "_HCW_RunWriteBatch(WriteFns, ReconcileFn := 0, SuccessFn := 0, FailureFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 1,
+			"reason": "ReconcileFn is only tested with HasMethod(ReconcileFn, \"Call\") in _HCW_RunOutcomeCallback, which is false for 1 as for 0, so no callback runs and the outcome is unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "_HCW_RunWriteBatch(WriteFns, ReconcileFn := 0, SuccessFn := 0, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "SuccessFn is only tested with HasMethod(SuccessFn, \"Call\") in _HCW_RunOutcomeCallback, which is false for 1 as for 0, so no callback runs and the outcome is unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "_HCW_RunWriteBatch(WriteFns, ReconcileFn := 0, SuccessFn := 0, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "FailureFn is only tested with HasMethod(FailureFn, \"Call\") in _HCW_RunOutcomeCallback, which is false for 1 as for 0, so no callback runs and the outcome is unchanged."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 1,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HCWWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HCWWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HCWWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HCWWeb_Close is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HCWWeb_Reset is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
@@ -123,7 +182,24 @@
 			"source": "\"personal_tree_boundary\", (*) => false, \"personal_custom_boundary\", (*) => false, \"personal_empty\", (*) => false),",
 			"original": "false",
 			"replacement": "true",
-			"reason": "A line with nothing after it is not drawn: the menu was read without a file of its own."
+			"occurrence": 1,
+			"reason": "The added separator is followed only by sections or a tree that are empty here, so it ends the menu, or doubles the one before it, and MenuRenderer_Build removes it with _MR_NormalizeSeparators."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "\"personal_tree_boundary\", (*) => false, \"personal_custom_boundary\", (*) => false, \"personal_empty\", (*) => false),",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Nothing follows this separator in the frame, since personal_custom_sections is empty and personal_empty is off, and MenuRenderer_Build removes a trailing separator with _MR_NormalizeSeparators."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "\"personal_tree_boundary\", (*) => false, \"personal_custom_boundary\", (*) => false, \"personal_empty\", (*) => false),",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The included hotstring_personal_empty section holds one label declared for Linux only with unavailable = hide, so on Windows it adds no row whether it is asked for or not."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -158,7 +234,8 @@
 			"source": "FolderCount := FolderPositive ? FmtCount(FolderTotal) . \"\" : \"\",",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Read only when the folder has working hotstrings: an empty folder was drawn."
+			"occurrence": 2,
+			"reason": "FolderCount takes this value only when the folder total is not positive, and MenuRenderer_PersonalFolderParentRow then formats the name alone and only checks that the count is a String."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -194,13 +271,6 @@
 			"original": "==",
 			"replacement": "!==",
 			"reason": "A state nobody gives reads as not ready, as the one given: the row is gray either way."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
-			"source": "Getters := Map(\"personal_folder_file_boundary\", (*) => SubfolderRows.Length > 0 && FileRows.Length > 0)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "An empty folder adds no row, and a line with nothing on one side is not drawn: a folder without either was drawn."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -256,21 +326,72 @@
 			"source": "PersonalPath := IsSet(ScriptInformation) ? ScriptInformation.Get(\"PersonalTomlPath\", \"\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "FileExist answers nothing for an empty path as for an unknown one: a menu without a personal file was built."
+			"occurrence": 1,
+			"reason": "On this line the fallback for a missing PersonalTomlPath key only reaches the comparison with \"\" and FileExist; no file of the replacement name lies in the working directory, so the total still counts no personal file."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "PersonalPath := IsSet(ScriptInformation) ? ScriptInformation.Get(\"PersonalTomlPath\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "On this line the fallback for an unset ScriptInformation only reaches the comparison with \"\" and FileExist; no file of the replacement name lies in the working directory, so the total still counts no personal file."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "PersonalPath := IsSet(ScriptInformation) ? ScriptInformation.Get(\"PersonalTomlPath\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "On this line the fallback for a missing PersonalTomlPath key only reaches the comparison with \"\" and FileExist; no file of the replacement name lies in the working directory, so the menu still draws no row for the main personal file."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "PersonalPath := IsSet(ScriptInformation) ? ScriptInformation.Get(\"PersonalTomlPath\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "On this line the fallback for an unset ScriptInformation only reaches the comparison with \"\" and FileExist; no file of the replacement name lies in the working directory, so the menu still draws no row for the main personal file."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 1,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HS_ComputeGrandTotal is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HS_ComputeGrandTotal is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HS_ComputeGrandTotal is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HS_InvalidateCaches is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
-			"reason": "Only a key struck between two lines of plain memory would show it; no input of a test can fall there."
+			"occurrence": 3,
+			"reason": "PreviousCritical already holds the caller's setting, and an interrupting thread ends before this one resumes, leaving the owner at this calculation or 0; writing 0 afterwards gives the same state without the lock."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -291,7 +412,24 @@
 			"source": "_HS_CategoryDelayAnswer(Cat, Text, SetterFn := 0, ClearFn := 0, RebuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 1,
+			"reason": "SetterFn is only tested with HasMethod(SetterFn, \"Call\") in _HS_CommitDelayOverride, which is false for 1 as for 0, so HotstringsSetOverride still stores the delay."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "_HS_CategoryDelayAnswer(Cat, Text, SetterFn := 0, ClearFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "ClearFn is only tested with HasMethod(ClearFn, \"Call\") in _HS_ClearDelayOverride, which is false for 1 as for 0, so HotstringsClearOverride still removes the delay."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "_HS_CategoryDelayAnswer(Cat, Text, SetterFn := 0, ClearFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "RebuildFn is only tested with HasMethod(RebuildFn, \"Call\") in _HS_RebuildAfterDelayChange, which is false for 1 as for 0, so RebuildHotstringsLive still runs."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -312,56 +450,104 @@
 			"source": "_HS_ClearDelayOverride(Cat, ClearFn := 0, RebuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 1,
+			"reason": "ClearFn is only tested with HasMethod(ClearFn, \"Call\") in this function, which is false for 1 as for 0, so HotstringsClearOverride still removes the delay."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "_HS_ClearDelayOverride(Cat, ClearFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "RebuildFn is only tested with HasMethod(RebuildFn, \"Call\") in _HS_RebuildAfterDelayChange, which is false for 1 as for 0, so RebuildHotstringsLive still runs."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "_HS_CommitBaseDelay(Value, SetterFn := 0, RebuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 1,
+			"reason": "SetterFn is only tested with HasMethod(SetterFn, \"Call\") in this function, which is false for 1 as for 0, so HotstringsSetBaseDelay still stores the delay."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "_HS_CommitBaseDelay(Value, SetterFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "RebuildFn is only tested with HasMethod(RebuildFn, \"Call\") in _HS_RebuildAfterDelayChange, which is false for 1 as for 0, so RebuildHotstringsLive still runs."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "_HS_CommitDelayOverride(Cat, Value, SetterFn := 0, RebuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 1,
+			"reason": "SetterFn is only tested with HasMethod(SetterFn, \"Call\") in this function, which is false for 1 as for 0, so HotstringsSetOverride still stores the delay."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "_HS_CommitDelayOverride(Cat, Value, SetterFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "RebuildFn is only tested with HasMethod(RebuildFn, \"Call\") in _HS_RebuildAfterDelayChange, which is false for 1 as for 0, so RebuildHotstringsLive still runs."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "_HS_DelimCommit(CommitFn, NotifyFn := 0, NoticeFn := 0, RebuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 1,
+			"reason": "NotifyFn is only tested with HasMethod(NotifyFn, \"Call\") in this function, which is false for 1 as for 0, so NotifierSend still shows the notice and the tray is still rebuilt."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "_HS_DelimCommit(CommitFn, NotifyFn := 0, NoticeFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "NoticeFn is only tested with IsObject, which is false for 1 as for 0, so the generic saved notice is still shown."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "_HS_DelimCommit(CommitFn, NotifyFn := 0, NoticeFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "RebuildFn is only tested with HasMethod(RebuildFn, \"Call\") in this function, which is false for 1 as for 0, so the choice still falls to NotifyFn and RebuildTrayMenu."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "_HS_DelimReset(WriterFn := 0, NotifyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 2,
+			"reason": "NotifyFn is only tested with HasMethod(NotifyFn, \"Call\") in _HS_DelimCommit, which is false for 1 as for 0, so NotifierSend still shows the notice and the tray is still rebuilt."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "_HS_DelimSetAll(Enable, WriterFn := 0, NotifyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 2,
+			"reason": "NotifyFn is only tested with HasMethod(NotifyFn, \"Call\") in _HS_DelimCommit, which is false for 1 as for 0, so NotifierSend still shows the notice and the tray is still rebuilt."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "_HS_DelimToggleEntry(Key, WriterFn := 0, NotifyFn := 0, Label := \"\") {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Used only when it can be called, and neither 0 nor 1 can: called without it."
+			"occurrence": 2,
+			"reason": "NotifyFn is only tested with HasMethod in _HS_DelimCommit and with IsObject in _NotifierDeliver, both false for 1 as for 0, so NotifierSend still shows the notice."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "_HS_GrandTotalReadOwner := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Compared with one object only: 0 and 1 are both another."
+			"occurrence": 2,
+			"reason": "After an invalidation this global is only compared with the object of a running count, and neither 0 nor 1 equals an object, so that count is still not kept."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -435,22 +621,8 @@
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
-			"source": "if !(Magic is Map) || !(Colored is Map) || !(Glyphs is Map) || !(Announce is Map)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The next declaration refuses what is not a row list, and the answer is the same empty list: each step was refused in turn."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "if !(PackRows is Array)",
 			"original": "!(PackRows is Array)",
-			"replacement": "(false)",
-			"reason": "The next declaration refuses what is not a row list, and the answer is the same empty list: each step was refused in turn."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
-			"source": "if !(Row is Map)",
-			"original": "!(Row is Map)",
 			"replacement": "(false)",
 			"reason": "The next declaration refuses what is not a row list, and the answer is the same empty list: each step was refused in turn."
 		},
@@ -460,13 +632,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Only an Array or a Map is accepted next: a declaration that is absent was read."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
-			"source": "if !(Sub is Array)",
-			"original": "!(Sub is Array)",
-			"replacement": "(false)",
-			"reason": "The next declaration refuses what is not a row list, and the answer is the same empty list: each step was refused in turn."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -501,21 +666,16 @@
 			"source": "if (PersonalPath != \"\" and FileExist(PersonalPath)) {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "FileExist answers nothing for an empty path as for an unknown one: a menu without a personal file was built."
+			"occurrence": 1,
+			"reason": "An empty path now reaches FileExist, which answers \"\" for it, so the condition stays false; the configured personal path is a full path and never equals the replacement text."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
 			"source": "if (PersonalPath != \"\" and FileExist(PersonalPath)) {",
-			"original": "(PersonalPath != \"\" and FileExist(PersonalPath))",
-			"replacement": "(true)",
-			"reason": "FileExist answers nothing for an empty path as for an unknown one: a menu without a personal file was built."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
-			"source": "if (PersonalPath != \"\" and FileExist(PersonalPath)) {",
-			"original": "and",
-			"replacement": "or",
-			"reason": "FileExist answers nothing for an empty path as for an unknown one: a menu without a personal file was built."
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An empty path now reaches FileExist, which answers \"\" for it, so the condition stays false; the configured personal path is a full path and never equals the replacement text."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -641,7 +801,8 @@
 			"source": "if _HS_GrandTotalReadOwner == ReadOwner",
 			"original": "_HS_GrandTotalReadOwner == ReadOwner",
 			"replacement": "(true)",
-			"reason": "The only other value then is 0, which the next line writes: a count changed while it was made was tried."
+			"occurrence": 2,
+			"reason": "Here the owner is either this count's own object or 0: a count or an invalidation that interrupted this one has already ended and set 0. Writing 0 in every case gives the same state."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -666,24 +827,99 @@
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
-			"source": "AuthorizeFn := 0, NotifyFn := 0, ReloadFn := 0, EditorSource := unset) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 2,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
-			"source": "_PiEdWeb_Save(Values, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_Reset is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_BeginSubscriptions is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_Subscribe is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_Subscribe is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_RetireHost is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_RetryRetiredHosts is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_RetryRetiredHosts is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _PiEdWeb_RetryRetiredHosts is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
@@ -714,18 +950,44 @@
 			"reason": "The answer for a key that is missing: no number is of the wanted type, tried without the key."
 		},
 		{
-			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk",
-			"source": "_EditorPrefSet(Key, Value, WriterFn := 0, NotifyFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HsEdWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 2,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HsEdWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HsEdWeb_TryOpen is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HsEdWeb_Close is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HsEdWeb_Reset is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{hotstrings}/src/windows/data/catalogue/personal_scope.ahk",
@@ -809,7 +1071,8 @@
 			"source": "if !(Family is Map) || !(Family.Get(\"base\", 0) is Map) || Family[\"base\"].Count == 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The answer for a key that is missing: no number is of the wanted type, tried without the key."
+			"occurrence": 1,
+			"reason": "This default is only tested with \"is Map\", and 1 is no more a Map than 0, so a family without \"base\" is still refused."
 		},
 		{
 			"file": "{hotstrings}/src/windows/data/magic_key.ahk",
@@ -830,7 +1093,32 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 1,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in HotstringsCacheEnsure is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in HotstringsCacheEnsure is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in HotstringsCacheEnsure is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in HotstringsCacheEnsure is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
@@ -858,21 +1146,48 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 1,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HotstringsOverridesMigrateLegacyDelays is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
-			"source": "WriterFn := 0, ReplaceFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HotstringsOverridesMigrateLegacyDelays is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in HotstringsSetBaseDelay is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _HotstringsConfigReloadOwned is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
 			"source": "WriterFn, ReplaceFn, RetiredLegacy := 0, ExpectedSource := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Left out means 0, and every reader asks « is it a function » or « is it a Map »: 1 is neither."
+			"occurrence": 1,
+			"reason": "RetiredLegacy is only read after IsObject in _HotstringsOverrideSourceIsRepresentable, and neither 0 nor 1 is an object, so old delimiter strings are refused in the same way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "WriterFn, ReplaceFn, RetiredLegacy := 0, ExpectedSource := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_SaveOverrides only keeps ExpectedSource when IsObject is true; for 0 as for 1 it reads the receipt of the candidate itself."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
@@ -976,7 +1291,16 @@
 			"source": "? Document[\"autocorrection\"].Get(\"caps\", 0) : 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The answer for a key that is missing: it is asked with « is Map », and 1 is no more a Map than 0."
+			"occurrence": 1,
+			"reason": "Legacy is only used after \"if Legacy is Map\", and 1 is no more a Map than 0, so a table without \"caps\" is still skipped."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
+			"source": "? Document[\"autocorrection\"].Get(\"caps\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This value stands for a document without an autocorrection table; Legacy is only used after \"if Legacy is Map\", and neither 0 nor 1 is a Map."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
@@ -990,7 +1314,16 @@
 			"source": "Common := (Hotstrings is Map) ? Hotstrings.Get(\"autocorrection\", 0) : 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The answer for a key that is missing: it is asked with « is Map », and 1 is no more a Map than 0."
+			"occurrence": 1,
+			"reason": "The next line returns \"\" unless Common is a Map, and 1 is no more a Map than 0, so a tree without \"autocorrection\" is still not refused."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
+			"source": "Common := (Hotstrings is Map) ? Hotstrings.Get(\"autocorrection\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This value stands for a feature tree without a hotstrings Map; the next line returns \"\" for it because neither 0 nor 1 is a Map."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
@@ -1025,14 +1358,32 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 1,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _SaveOverrides is held with the same 16 ms setting and gets the same previous value back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical treats an empty string exactly like \"On\", so this span in _SaveOverrides is held with the same 16 ms setting and gets the same previous value back."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
 			"source": "TargetPath := unset, AuthorizeFn := 0, PublishFn := 0, RetiredLegacy := 0, ExpectedSource := 0, NativeOwnerToken := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 3,
+			"reason": "RetiredLegacy is only passed to _HotstringsOverrideSourceIsRepresentable, which asks IsObject before reading it, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "TargetPath := unset, AuthorizeFn := 0, PublishFn := 0, RetiredLegacy := 0, ExpectedSource := 0, NativeOwnerToken := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "ExpectedSource is only kept when IsObject is true; for 0 as for 1 it is replaced by the receipt of the source being saved."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
@@ -1046,14 +1397,40 @@
 			"source": "|| (Snapshot.Get(\"status\", \"\") != FS_STATUS_OK && Snapshot.Get(\"status\", \"\") != FS_STATUS_ABSENT)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+			"occurrence": 1,
+			"reason": "This default is compared only with FS_STATUS_OK (\"ok\"). A receipt without a status differs from it with either text, so the ValueError is thrown both ways."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "|| (Snapshot.Get(\"status\", \"\") != FS_STATUS_OK && Snapshot.Get(\"status\", \"\") != FS_STATUS_ABSENT)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This default is compared only with FS_STATUS_ABSENT (\"absent\"). A receipt without a status differs from it with either text, so the ValueError is thrown both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
 			"source": "_HotstringsOverrideReadDocument(Path, &Records := 0, &Physical := 0, &Snapshot := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "An optional output: Snapshot, Records and Physical are assigned before they are read, on both paths."
+			"occurrence": 1,
+			"reason": "Records is an output: the absent branch and TOML_ParseDocument both assign it before any read. Only _ParseGlobalKey leaves it out, and it never sees the value."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "_HotstringsOverrideReadDocument(Path, &Records := 0, &Physical := 0, &Snapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Physical is an output: the absent branch and TOML_ParseDocument both assign it before any read. Only _ParseGlobalKey leaves it out, and it never sees the value."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "_HotstringsOverrideReadDocument(Path, &Records := 0, &Physical := 0, &Snapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The first statement of the function assigns Snapshot from FSReadWithStatus, so its default is overwritten before any read."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
@@ -1247,13 +1624,6 @@
 			"reason": "Record.Section comes from TOML_ParseDocument, which parsed the same header strictly and refuses the file otherwise; the loose reading gives it the same parts."
 		},
 		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
-			"source": "return \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Read only when it is an object, which neither text is."
-		},
-		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "&& Expected.Get(\"configured_key\", \"\") == Observed[\"configured_key\"]",
 			"original": "\"\"",
@@ -1286,35 +1656,48 @@
 			"source": "AuthorizeFn := 0, ExistingOwner := 0, OpeningSource := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 1,
+			"reason": "WritePersonalToml only binds AuthorizeFn into _PersonalTomlAuthorizeOwnedWrite, which asks HasMethod(AuthorizeFn, \"Call\"). Neither 0 nor 1 has it, so the write is allowed both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "CompletionFn := 0, OpeningSource := 0) {",
+			"source": "AuthorizeFn := 0, ExistingOwner := 0, OpeningSource := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 2,
+			"reason": "ExistingOwner is read only through \"ExistingOwner is Object\". Neither 0 nor 1 is one, so the function takes and releases its own lease both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "DeleteFn := 0, AuthorizeFn := 0, PublishFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 2,
+			"reason": "Both publication paths of _PersonalTomlWriteAtomic read AuthorizeFn only through HasMethod(AuthorizeFn, \"Call\"). Neither 0 nor 1 has it, so the write counts as authorized both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "ExistingOwner := 0, PublishFn := 0, EditorSource := unset) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 1,
+			"reason": "WritePersonalInfoToml reads ExistingOwner only through \"ExistingOwner is Object\". Neither 0 nor 1 is one, so it takes and releases its own lease both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "OpeningSource := 0, OwnerToken := 0, PreservationSource := 0, BeforeNativeFn := 0, PersonalInfoSource := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 3,
+			"reason": "PreservationSource is read only through \"PreservationSource is Map\", here and in the preflight and admission it is bound into. Neither 0 nor 1 is a Map."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "OpeningSource := 0, OwnerToken := 0, PreservationSource := 0, BeforeNativeFn := 0, PersonalInfoSource := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "PersonalInfoSource is read only through \"PersonalInfoSource is Map\", here and in the preflight and admission it is bound into. Neither 0 nor 1 is a Map."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1328,14 +1711,264 @@
 			"source": "PreservationSource := 0, PersonalInfoSource := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Left out means 0, and every reader asks « is it a function » or « is it a Map »: 1 is neither."
+			"occurrence": 1,
+			"reason": "_PersonalTomlNativeAdmission reads PreservationSource only through \"PreservationSource is Map\". Neither 0 nor 1 is a Map, so the path check is skipped both ways."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreservationSource := 0, PersonalInfoSource := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_PersonalTomlNativeAdmission reads PersonalInfoSource only through \"PersonalInfoSource is Map\". Neither 0 nor 1 is a Map, so the identity check is skipped both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+			"occurrence": 1,
+			"reason": "ReadPersonalToml looks at its cache here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "ReadPersonalToml resolves the path and takes its read generation here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "ReadPersonalToml marks a file whose opening image was refused as unreadable here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "ReadPersonalToml publishes the empty result of a missing file here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "ReadPersonalToml marks a file that failed to read as unreadable here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "ReadPersonalToml clears the unreadable mark after a good read here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "ReadPersonalToml publishes the parsed result in its cache here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "_PersonalTomlInvalidateCaches drops the cached models here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "_PersonalTomlHeldPreflight asks the authorization callback here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "_PersonalTomlHeldPreflight rechecks the editor window here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "_PersonalTomlHeldPreflight rechecks the lease and the configured path here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "_PersonalTomlHeldPreflight rechecks the personal-information source here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "_PersonalTomlWriteAtomic asks the authorization callback of the stage path here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "_PersonalTomlWriteAtomic rechecks the editor window of the stage path here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "_PersonalTomlWriteAtomic rechecks the lease and path of the stage path here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "_PersonalTomlWriteAtomic calls the live publisher here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "_PersonalTomlWriteAtomic records the saved text in the opening source here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "ReadPersonalInfoToml looks at its cache and retains the current maps here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "ReadPersonalInfoToml marks a failed file as unreadable here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "ReadPersonalInfoToml publishes the parsed maps here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "PersonalInfoCommitValues clones the maps it will change here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "_PersonalInfoCaptureEditorSource captures the maps and their source here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "_PersonalInfoReplaceUnchanged rechecks the source before the replace here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "_PersonalTomlQueueLiveRequest queues the pending request here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "_PersonalTomlSetResyncOwned updates the resync obligation here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "_PersonalTomlPublishRequestOwned reads the resync obligation here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "_PersonalTomlClaimPendingOrRelease claims the next request or releases the lease here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 28,
+			"reason": "_PersonalTomlTryPublishRequest takes the lease here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
+			"reason": "_PersonalTomlTryPublishRequest releases a lease left behind by an exception here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 30,
+			"reason": "PersonalTomlCommitAndReload clones the model here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 31,
+			"reason": "PersonalTomlCommitAndReload takes the next generation number here. An empty argument turns Critical on with the same interval as \"On\" and returns the same previous setting, so the section stays uninterrupted and is restored alike."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1349,14 +1982,8 @@
 			"source": "ReplaceFn := 0, DeleteFn := 0, AuthorizeFn := 0, BeforeNativeFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "ReplaceFn := 0, DeleteFn := 0, AuthorizeFn := 0, ReloadFn := 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 3,
+			"reason": "_PersonalTomlCommitPatch only binds AuthorizeFn into _PersonalTomlAuthorizeOwnedWrite, which asks HasMethod(AuthorizeFn, \"Call\"). Neither 0 nor 1 has it."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1370,7 +1997,8 @@
 			"source": "WriterFn := 0, ReplaceFn := 0, DeleteFn := 0, AuthorizeFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 4,
+			"reason": "WritePersonalInfoToml only binds AuthorizeFn into _PersonalTomlAuthorizeOwnedWrite, which asks HasMethod(AuthorizeFn, \"Call\"). Neither 0 nor 1 has it."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1391,14 +2019,24 @@
 			"source": "_PersonalTomlCleanupStage(StagePath, DeleteFn := 0, WarnFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 1,
+			"reason": "_PersonalTomlCleanupStage reads DeleteFn only through HasMethod(DeleteFn, \"Call\"). Neither 0 nor 1 has it, so FSDelete runs both ways."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "_PersonalTomlCleanupStage(StagePath, DeleteFn := 0, WarnFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_PersonalTomlCleanupStage reads WarnFn only through HasMethod(WarnFn, \"Call\"). Neither 0 nor 1 has it, so LoggerWarn reports the residue both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "_PersonalTomlCommitPatch(FilePath, BuildFn, ReaderFn := 0, WriterFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+			"occurrence": 1,
+			"reason": "_PersonalTomlCommitPatch reads ReaderFn only through HasMethod(ReaderFn, \"Call\"). Neither 0 nor 1 has it, so ReadTomlFile reads the file both ways."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1412,7 +2050,8 @@
 			"source": "if Source.Get(\"path\", \"\") is String && Source[\"path\"] != \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+			"occurrence": 1,
+			"reason": "Both defaults are Strings, so a source without a path passes the type test either way. Reading Source[\"path\"] next then throws the same missing-key error."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1903,7 +2542,8 @@
 			"source": "|| Entry.Get(\"priority\", \"\") != Actual[Index].Get(\"priority\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+			"occurrence": 2,
+			"reason": "Actual comes from ReadPersonalToml, and both places that build a row there always set \"priority\" (empty when unset), so this default is never used."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/scope.ahk",
@@ -1938,7 +2578,8 @@
 			"source": "_TypographyLayer := { Data: 0, Engine: 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Both are read only as objects: a layer that is off was tried with 0 and 1."
+			"occurrence": 2,
+			"reason": "Every reader tests Engine with IsObject, and TypographyLayer_Apply sets it to 0 again before anything else, so the first value only ever means \"no engine\"."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/typography/layer.ahk",
@@ -1959,14 +2600,16 @@
 			"source": "AfterName := _Typography_EndsName(Engine, SubStr(Word, A_Index - 1, 1))",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Read through its first character: a longer piece answers the same, and an underscore already made the word code."
+			"occurrence": 2,
+			"reason": "A longer piece starts with the same character, and Ord reads only that one. No range of \"letters\" holds a surrogate or a supplementary character, so the test depends only on the first UTF-16 unit. An underscore before this position already returned true through word_chars."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
 			"source": "Engine.HeldIsFresh := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "A forgotten text is empty, and an empty one is never asked whether it is fresh: 549 texts give the same edits."
+			"occurrence": 1,
+			"reason": "Held is emptied just before, and only Typography_Hold can fill it again, which sets HeldIsFresh to true itself. The flag is read only when Held is not empty."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
@@ -1980,14 +2623,48 @@
 			"source": "Engine.Last := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Read only as an object: 549 texts give the same screen and the same edits."
+			"occurrence": 1,
+			"reason": "After Typography_Forget, Engine.Last is read only through IsObject, in Typography_Hold and Typography_Undone. Neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
+			"source": "Engine.Last := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Typography_Typed clears the last edit here, and Typography_Hold and Typography_Undone read it only through IsObject. Neither 0 nor 1 is an object."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
 			"source": "Engine.Provisional := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Read only as an object: 549 texts give the same screen and the same edits."
+			"occurrence": 1,
+			"reason": "After Typography_Forget, Provisional is read only through IsObject, in Typography_Typed, _Typography_Settle and _Typography_NoteQuote. Neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
+			"source": "Engine.Provisional := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The conversion is dropped at a place the user restored. The next character reads Provisional only through IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
+			"source": "Engine.Provisional := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "_Typography_Settle already holds the old record in a local variable. The field is read afterwards only through IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
+			"source": "Engine.Provisional := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The conversion is dropped because the caret is in code. The next character reads Provisional only through IsObject, and neither 0 nor 1 is an object."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
@@ -2015,7 +2692,8 @@
 			"source": "Prev := SubStr(Text, Position - 1, 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Read through its first character: a longer piece answers the same, and an underscore already made the word code."
+			"occurrence": 2,
+			"reason": "Prev is read only by _Typography_IsLetter and _Typography_IsDigit, which use Ord, the first character. No range of \"letters\" holds a surrogate or a supplementary character, so the test depends only on the first UTF-16 unit."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
@@ -2029,7 +2707,8 @@
 			"source": "if Char == \".\" && AfterName && _Typography_EndsName(Engine, SubStr(Word, A_Index + 1, 1))",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Read through its first character: a longer piece answers the same, and an underscore already made the word code."
+			"occurrence": 2,
+			"reason": "A longer piece starts with the same character, and Ord reads only that one. No range of \"letters\" holds a surrogate or a supplementary character, so the test depends only on the first UTF-16 unit. An underscore after the dot makes the word code at the next turn of the loop, through word_chars."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk",
@@ -2043,7 +2722,8 @@
 			"source": "while _Typography_IsLetter(Engine, SubStr(Text, Start - 1, 1))",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Read through its first character: a longer piece answers the same, and an underscore already made the word code."
+			"occurrence": 2,
+			"reason": "_Typography_IsLetter uses Ord, the first character of the piece. No range of \"letters\" holds a surrogate or a supplementary character, so the test depends only on the first UTF-16 unit. Before the start of the text the piece is empty either way."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/dynamic/user_code.ahk",
@@ -2281,14 +2961,32 @@
 			"source": "return 0",
 			"original": "0",
 			"replacement": "\"\"",
-			"reason": "Read only when it is an object."
+			"occurrence": 1,
+			"reason": "_HotstringOpportunity_Producer finds no rule for the text. Its only caller, HotstringOpportunity_Find, tests the answer with IsObject, and an empty text is not an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/opportunity.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Every rule for the text was blocked or gives another casing. The only caller, HotstringOpportunity_Find, tests the answer with IsObject, and an empty text is not an object."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/expander/opportunity.ahk",
 			"source": "return 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Read only when it is an object."
+			"occurrence": 1,
+			"reason": "_HotstringOpportunity_Producer finds no rule for the text. Its only caller, HotstringOpportunity_Find, tests the answer with IsObject, and 1 is not an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/opportunity.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every rule for the text was blocked or gives another casing. The only caller, HotstringOpportunity_Find, tests the answer with IsObject, and 1 is not an object."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/expander/opportunity.ahk",
@@ -3072,7 +3770,16 @@
 			"source": "Left := { t: \"binary\", op: Operator, left: Left, right: Right }",
 			"original": "\"binary\"",
 			"replacement": "\"\"",
-			"reason": "The last kind of node, which no comparison names."
+			"occurrence": 1,
+			"reason": "_HsTplCalcEvaluate compares a kind only with \"number\", \"negate\" and \"call\". An empty kind from _HsTplCalcProduct still falls through to the operator branch."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/calc.ahk",
+			"source": "Left := { t: \"binary\", op: Operator, left: Left, right: Right }",
+			"original": "\"binary\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "_HsTplCalcEvaluate compares a kind only with \"number\", \"negate\" and \"call\". An empty kind from _HsTplCalcSum still falls through to the operator branch."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/calc.ahk",
@@ -3107,7 +3814,16 @@
 			"source": "if (_HsTplIsNaN(Value) || Abs(Value) >= HSTPL_CALC_INTEGRAL_FLOOR)",
 			"original": ">=",
 			"replacement": ">",
-			"reason": "At the limit itself both ways give the number back."
+			"occurrence": 1,
+			"reason": "They differ only at exactly plus or minus 2^53, which is whole: Float(Floor(Value)) gives the same double back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/calc.ahk",
+			"source": "if (_HsTplIsNaN(Value) || Abs(Value) >= HSTPL_CALC_INTEGRAL_FLOOR)",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "They differ only at exactly plus or minus 2^53, which is whole: Float(Ceil(Value)) gives the same double back."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/calc.ahk",
@@ -3121,7 +3837,16 @@
 			"source": "return ((Magnitude > 1) == (Right > 0)) ? _HsTplInfinity() : 0.0",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "1 and 0 were answered before this line, and the infinite powers of the test give the same."
+			"occurrence": 1,
+			"reason": "They differ only when Magnitude is 1, and the line just above already returned 1.0 for that."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/calc.ahk",
+			"source": "return ((Magnitude > 1) == (Right > 0)) ? _HsTplInfinity() : 0.0",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "They differ only when Right is 0, but this branch runs only for an infinite Right."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/calc.ahk",
