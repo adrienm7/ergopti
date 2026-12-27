@@ -30,7 +30,14 @@ class Floating extends FrameLayout {
 				}
 			}
 		);
+		// Over the bars that float in the page too.
+		setElevation(8 * dp);
 		panel = new ScrollView(c);
+		// A menu longer than the page would look complete without its bar.
+		panel.setScrollbarFadingEnabled(false);
+		if (android.os.Build.VERSION.SDK_INT >= 29) panel.setVerticalScrollbarThumbDrawable(
+			Ui.shape(Palette.readable(colors.dim, colors.special, Palette.SIGN), 2 * dp)
+		);
 		panel.setBackground(Page.floating(c, colors));
 		panel.setElevation(6 * dp);
 		addView(panel, new LayoutParams(-2, -2));

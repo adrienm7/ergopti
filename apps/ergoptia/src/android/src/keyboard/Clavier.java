@@ -33,6 +33,7 @@ public class Clavier
 		Emojis.Host,
 		ClipPage.Host,
 		Clips.Place,
+		ClipTips.To,
 		Captures.Host,
 		Gifs.Host,
 		Chooser.Host,
@@ -92,7 +93,12 @@ public class Clavier
 		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
 		readEmojis();
-		clips = new Clips(this, this);
+		clips = Clips.starting(this, this);
+		clips.then = new Runnable() {
+			public void run() {
+				captured();
+			}
+		};
 		learnedWords = Learned.reading(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
@@ -1646,7 +1652,7 @@ public class Clavier
 			return;
 		}
 		if (captures.picture != null && !locked) {
-			final boolean direct = image(captures.mime);
+			final boolean direct = takes(captures.mime);
 			l.add(
 				new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) {
 					public void run() {
@@ -1678,15 +1684,8 @@ public class Clavier
 		else if (!w.equals(token)) token = "";
 		seen = around();
 		if (!sparing) view.likely.putAll(words.next(before()));
-		final String copied = clips.fresh();
-		if (w.isEmpty() && copied != null) l.add(
-			new Tip(Icons.CLIPS, Clips.brief(copied), null) {
-				public void run() {
-					clips.used();
-					paste(copied);
-				}
-			}
-		);
+		if (w.isEmpty()) ClipTips.add(l, Store.prefs(this), clips, this);
+		else ClipTips.named(l, clips, w, this);
 		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
 		if (
@@ -1865,25 +1864,7 @@ public class Clavier
 				}
 			}
 		);
-		final String copied = locked ? null : clips.fresh(),
-			code = Pad.code(copied);
-		if (code != null) l.add(
-			new Tip(Icons.CLIPS, code, null) {
-				public void run() {
-					clips.used();
-					put(0, code);
-					done();
-				}
-			}
-		);
-		else if (copied != null && !secret && copied.trim().matches("[\\d+*#., /:()-]{1,30}")) l.add(
-			new Tip(Icons.CLIPS, copied.trim(), null) {
-				public void run() {
-					clips.used();
-					paste(copied.trim());
-				}
-			}
-		);
+		if (!locked) ClipTips.digits(l, clips, secret, Pad.of(getCurrentInputEditorInfo().inputType), this);
 	}
 
 	/** The cursor put back inside a word, or on one that Space corrected: offers what the word could be instead. */
@@ -2383,8 +2364,15 @@ public class Clavier
 		}
 	}
 
+	@Override
+	public void instead(int letters, String text) {
+		last = null;
+		put(letters, text);
+		done();
+	}
+
 	/** Whether the application takes an image straight into its field. */
-	private boolean image(String mime) {
+	public boolean takes(String mime) {
 		EditorInfo a = getCurrentInputEditorInfo();
 		if (a == null || a.contentMimeTypes == null) return false;
 		for (String m : a.contentMimeTypes) if (android.content.ClipDescription.compareMimeTypes(mime, m)) return true;
@@ -2401,7 +2389,7 @@ public class Clavier
 			clips,
 			new Captures.Given() {
 				public void got(java.io.File f, String mime) {
-					if (here == visit) give(f, mime, direct, "Capture d’écran", "Capture copiée : colle-la dans le champ");
+					if (here == visit) give(f, mime, direct, "Capture d’écran", "Capture copiée : à coller dans le champ");
 				}
 
 				public void lost() {
@@ -2439,7 +2427,14 @@ public class Clavier
 	public void picture(Clips.Clip k) {
 		closeList();
 		last = null;
-		give(clips.picture(k), k.mime, image(k.mime), "Capture d’écran", "Capture copiée : colle-la dans le champ");
+		boolean image = ClipPictures.is(k);
+		give(
+			clips.picture(k),
+			k.mime,
+			takes(k.mime),
+			image ? "Image" : "Capture d’écran",
+			image ? "Image copiée : à coller dans le champ" : "Capture copiée : à coller dans le champ"
+		);
 	}
 
 	@Override
@@ -2708,7 +2703,7 @@ public class Clavier
 		try {
 			java.io.File f = Web.ready(this, b);
 			close();
-			give(f, mime, image(mime), "Image", "Image copiée : colle-la dans le champ");
+			give(f, mime, takes(mime), "Image", "Image copiée : à coller dans le champ");
 		} catch (java.io.IOException e) {
 			said("Image illisible");
 		}

@@ -47,8 +47,20 @@ final class ClipChips extends HorizontalScrollView {
 	}
 
 	/** The filters these texts can answer. */
-	void show(List<Clips.Clip> all) {
+	void show(List<Clips.Clip> all, List<String> groups) {
 		row.removeAllViews();
+		for (final String g : groups)
+			chip(
+				g,
+				null,
+				g.equals(filter.group),
+				new OnClickListener() {
+					public void onClick(View v) {
+						filter.group = v.isSelected() ? null : g;
+						host.filtered();
+					}
+				}
+			);
 		days("Aujourd’hui", 0, 1);
 		days("Hier", 1, 1);
 		days("7 jours", WEEK - 1, WEEK);

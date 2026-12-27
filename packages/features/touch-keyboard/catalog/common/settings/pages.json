@@ -939,11 +939,67 @@
 					},
 					{
 						"type": "choice",
+						"id": "clipMost",
+						"label": "Nombre de textes gardés",
+						"help": "Les plus anciens partent les premiers ; un texte épinglé reste",
+						"choices": "clipboard.counts",
+						"default": 1000
+					},
+					{
+						"type": "choice",
+						"id": "clipJoin",
+						"label": "Copies collées ensemble",
+						"help": "Se change aussi pendant le choix de plusieurs copies",
+						"choices": "clipboard.joins",
+						"default": "line"
+					},
+					{
+						"type": "switch",
+						"id": "clipPictures",
+						"label": "Garder les images copiées",
+						"help": "Celles que copient les autres applications, dans le téléphone seulement. Un appui les redonne à un champ qui prend les images",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesMost",
+						"label": "Nombre d’images gardées",
+						"help": "Les plus anciennes partent les premières ; 256 Mo au plus en tout, 16 Mo pour une image",
+						"choices": "clipboard.pictureCounts",
+						"default": 50,
+						"when": { "id": "clipPictures", "in": [true] }
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesDays",
+						"label": "Durée des images copiées",
+						"help": "Une image épinglée reste",
+						"choices": "clipboard.pictureDays",
+						"default": 7,
+						"when": { "id": "clipPictures", "in": [true] }
+					},
+					{
+						"type": "choice",
 						"id": "clipStyle",
 						"label": "Présentation des copies",
 						"help": "Se change aussi depuis la page du presse-papiers",
 						"choices": "clipboard.styles",
 						"default": "cards"
+					},
+					{
+						"type": "switch",
+						"id": "clipParts",
+						"label": "Proposer une partie de la copie",
+						"help": "Lien, adresse, téléphone, code, date ou montant trouvé dans le texte copié, à coller seul depuis la barre",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "clipClean",
+						"label": "Liens sans traceurs",
+						"help": "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid ». Un appui long sur la copie colle le lien d’origine",
+						"default": false
 					}
 				]
 			}

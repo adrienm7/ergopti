@@ -1,0 +1,249 @@
+package keyboard;
+
+import android.content.ClipData;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
+
+/**
+ * The pictures copied in other applications, kept beside the texts when the user asks for it. They are copied whole, so
+ * that a GIF still moves, off the thread that draws; what is too heavy or is no picture is left where it was.
+ */
+final class ClipPictures {
+
+	static final String ON = "clipPictures",
+		MOST = "clipPicturesMost",
+		DAYS = "clipPicturesDays",
+		/** How the files of these begin; those of the screenshots begin otherwise. */
+		NAME = "image-";
+	private static final String PART = ".part";
+	private static final int COMING_MS = 60000;
+	private static final int USUAL_MOST = Shared.Clipboard.PICTURES_USUAL_COUNT,
+		USUAL_DAYS = Shared.Clipboard.PICTURES_USUAL_DAYS,
+		HEAVIEST = Shared.Clipboard.PICTURES_HEAVIEST,
+		TOGETHER = Shared.Clipboard.PICTURES_HEAVIEST_TOGETHER,
+		SIDE = Shared.Clipboard.PICTURES_THUMBNAIL_SIDE;
+	/** The files Android reads as pictures and that applications take: the end of their name, and their type. */
+	private static final String[][] TYPES = {
+		{ "png", "image/png" },
+		{ "jpg", "image/jpeg" },
+		{ "jpeg", "image/jpeg" },
+		{ "webp", "image/webp" },
+		{ "gif", "image/gif" },
+		{ "heic", "image/heic" },
+		{ "avif", "image/avif" },
+	};
+	private static final ThreadFactory NAMED = new ThreadFactory() {
+		public Thread newThread(Runnable r) {
+			return new Thread(r, "copied pictures");
+		}
+	};
+
+	/** What is told on the thread that draws. */
+	interface Done {
+		/** @param same The line of the same picture copied before, or null. */
+		void kept(Clips.Clip k, Clips.Clip same, Bitmap small);
+	}
+
+	private final Context c;
+	private final Clips clips;
+	private final Handler hand = new Handler(Looper.getMainLooper());
+	private final ExecutorService work = Executors.newSingleThreadExecutor(NAMED);
+
+	ClipPictures(Context c, Clips clips) {
+		this.c = c;
+		this.clips = clips;
+	}
+
+	void close() {
+		work.shutdown();
+	}
+
+	static boolean on(Context c) {
+		return Store.prefs(c).getBoolean(ON, false);
+	}
+
+	/** The type of a file by the end of its name. */
+	static String mime(String name) {
+		for (String[] t : TYPES) if (name.endsWith("." + t[0])) return t[1];
+		return TYPES[0][1];
+	}
+
+	/** Whether this is a picture copied elsewhere, and no screenshot. */
+	static boolean is(Clips.Clip k) {
+		return k.picture.startsWith(NAME);
+	}
+
+	/** How many days one is kept, beside the limit of every copy; 0 for no limit of its own. */
+	static int days(Context c) {
+		return Store.prefs(c).getInt(DAYS, USUAL_DAYS);
+	}
+
+	/** The pictures to forget, the oldest first, so that those left are neither too many nor too heavy; the list has the last copy first. */
+	List<Clips.Clip> extra(List<Clips.Clip> all) {
+		int left = Store.prefs(c).getInt(MOST, USUAL_MOST);
+		long heavy = 0;
+		List<Clips.Clip> l = new ArrayList<Clips.Clip>();
+		for (Clips.Clip k : all) {
+			if (!is(k) || k.pinned) continue;
+			heavy += clips.picture(k).length();
+			if (--left < 0 || heavy > TOGETHER) l.add(k);
+		}
+		return l;
+	}
+
+	/** Keeps the pictures of a copy, if they are any; the line of each is made now, where the user is. */
+	void copied(ClipData d, final Done then) {
+		if (!on(c) || work.isShutdown()) return;
+		boolean said = d.getDescription() != null && d.getDescription().hasMimeType("image/*");
+		final List<Clips.Clip> known = new ArrayList<Clips.Clip>();
+		for (Clips.Clip k : clips.all) if (is(k)) known.add(k);
+		for (int i = 0; i < d.getItemCount(); i++) {
+			final Uri u = d.getItemAt(i).getUri();
+			// What this keyboard gave itself is in the history already.
+			if (u == null || !"content".equals(u.getScheme()) || Partage.authority(c).equals(u.getAuthority())) continue;
+			final Clips.Clip k = clips.begin();
+			final boolean sure = said;
+			// Two of one copy would have the same name.
+			final long at = k.at + i;
+			work.execute(
+				new Runnable() {
+					public void run() {
+						keep(u, sure, k, at, known, then);
+					}
+				}
+			);
+		}
+	}
+
+	private void keep(Uri u, boolean sure, final Clips.Clip k, long at, List<Clips.Clip> known, final Done then) {
+		final File part = new File(Clips.pictures(c), NAME + at + PART),
+			tiny = new File(Clips.pictures(c), NAME + at + PART + PART);
+		try {
+			String type = sure ? "image/" : c.getContentResolver().getType(u);
+			if (type == null || !type.startsWith("image/")) return;
+			copy(Captures.open(c.getContentResolver(), u), part);
+			String end = end(part);
+			Bitmap b = end == null ? null : small(part, SIDE);
+			if (b == null) throw new IOException("no picture");
+			k.picture = NAME + at + "." + end;
+			k.mime = mime(k.picture);
+			final Clips.Clip same = same(part, known);
+			OutputStream out = new FileOutputStream(tiny);
+			try {
+				// A picture with holes stays one, or they would turn black.
+				b.compress(
+					b.hasAlpha() ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG,
+					Shared.Clipboard.THUMBNAIL_JPEG_QUALITY,
+					out
+				);
+			} finally {
+				out.close();
+			}
+			final Bitmap small = b;
+			hand.post(
+				new Runnable() {
+					public void run() {
+						// Their names are given with their line, or a cleaning in between would find files that no line names.
+						if (part.renameTo(clips.picture(k)) && tiny.renameTo(clips.thumbnail(k))) then.kept(k, same, small);
+						else Log.w("Clavier", "copied picture not kept");
+					}
+				}
+			);
+		} catch (IOException e) {
+			Log.w("Clavier", "copied picture not kept: " + e.getMessage());
+			if (part.exists() && !part.delete()) Log.w("Clavier", "part of a picture not deleted");
+		} catch (SecurityException e) {
+			Log.w("Clavier", "copied picture out of reach");
+		}
+	}
+
+	/** Whether this file is on its way: it has no line yet, and no cleaning may take it. One a stopped keyboard left is old. */
+	static boolean coming(File f) {
+		return f.getName().endsWith(PART) && System.currentTimeMillis() - f.lastModified() < COMING_MS;
+	}
+
+	private void copy(InputStream in, File to) throws IOException {
+		try {
+			to.getParentFile().mkdirs();
+			OutputStream out = new FileOutputStream(to);
+			try {
+				byte[] b = new byte[65536];
+				int n;
+				long all = 0;
+				while ((n = in.read(b)) > 0) {
+					if ((all += n) > HEAVIEST) throw new IOException("too heavy");
+					out.write(b, 0, n);
+				}
+			} finally {
+				out.close();
+			}
+		} finally {
+			in.close();
+		}
+	}
+
+	/** What a picture is by its first bytes, whatever its application said: the end of its name, or null for another file. */
+	static String end(File f) throws IOException {
+		byte[] b = new byte[12];
+		InputStream in = new FileInputStream(f);
+		try {
+			if (in.read(b) < b.length) return null;
+		} finally {
+			in.close();
+		}
+		String s = new String(b, "ISO-8859-1");
+		if (s.startsWith("\u0089PNG")) return "png";
+		if (s.startsWith("\u00ff\u00d8\u00ff")) return "jpg";
+		if (s.startsWith("GIF8")) return "gif";
+		if (s.startsWith("RIFF") && s.endsWith("WEBP")) return "webp";
+		if (s.startsWith("ftypavi", 4)) return "avif";
+		return s.startsWith("ftyphei", 4) || s.startsWith("ftypmif1", 4) ? "heic" : null;
+	}
+
+	/** A picture read so that its longest side is near this one, or null when Android cannot read it. */
+	static Bitmap small(File f, int side) throws IOException {
+		BitmapFactory.Options o = new BitmapFactory.Options();
+		o.inJustDecodeBounds = true;
+		BitmapFactory.decodeFile(f.getPath(), o);
+		return Captures.small(new FileInputStream(f), Math.max(1, Math.max(o.outWidth, o.outHeight) / side));
+	}
+
+	/** The line whose file holds the same bytes, or null. */
+	private Clips.Clip same(File f, List<Clips.Clip> known) throws IOException {
+		for (Clips.Clip k : known) if (clips.picture(k).length() == f.length() && equal(f, clips.picture(k))) return k;
+		return null;
+	}
+
+	private static boolean equal(File a, File b) throws IOException {
+		InputStream x = new BufferedInputStream(new FileInputStream(a));
+		try {
+			InputStream y = new BufferedInputStream(new FileInputStream(b));
+			try {
+				int n;
+				while ((n = x.read()) == y.read()) if (n < 0) return true;
+				return false;
+			} finally {
+				y.close();
+			}
+		} finally {
+			x.close();
+		}
+	}
+}

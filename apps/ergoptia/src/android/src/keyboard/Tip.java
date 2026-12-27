@@ -7,6 +7,8 @@ abstract class Tip implements Runnable {
 
 	final String hint, label;
 	final Bitmap picture;
+	/** The drawing that says where it comes from; null for none. */
+	String icon;
 	/** Whether Space will write it. */
 	boolean sure;
 	/** What is left to type for a hotstring to write it, « ★ » most often; null when this is no hotstring. */
@@ -25,5 +27,6 @@ abstract class Tip implements Runnable {
 		this.hint = hint;
 		this.label = label;
 		this.picture = picture;
+		icon = hint.equals(Icons.CLIPS) ? hint : null;
 	}
 }

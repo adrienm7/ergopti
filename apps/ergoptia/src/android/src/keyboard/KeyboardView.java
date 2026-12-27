@@ -1562,8 +1562,7 @@ final class KeyboardView extends View {
 				p.setTypeface(face);
 				p.setTextSize(14 * dp);
 				float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
-				boolean copied = e.hint.equals(Icons.CLIPS);
-				if (copied) pic = 24 * dp;
+				if (e.icon != null) pic = 24 * dp;
 				// Only the hotstring that the star key writes right now wears its colors and its sign; what Space will write, those
 				// of Enter and the sign of Space. What was typed is only recalled when the user asks for it.
 				boolean magic = e.starred();
@@ -1610,7 +1609,7 @@ final class KeyboardView extends View {
 					new RectF(x + 8 * dp, top + 5 * dp, x + 6 * dp + pic, bottom - 5 * dp),
 					p
 				);
-				if (copied) Icons.draw(c, Icons.CLIPS, x + 20 * dp, r.centerY(), 20 * dp, colors.ink, false);
+				if (e.icon != null) Icons.draw(c, e.icon, x + 20 * dp, r.centerY(), 20 * dp, colors.ink, false);
 				float at = x + beside + pic + wider / 2;
 				if (number > 0) {
 					number(c, at + (NUMBER * dp) / 2, r.centerY(), digit(drawn.size()));
@@ -1622,7 +1621,16 @@ final class KeyboardView extends View {
 				drawn.add(e);
 				x = r.right + 5 * dp;
 			}
-			if (pass > 0 || fit >= wanted || most <= TIP_LEAST * dp || (typing && shownTools)) continue;
+			if (pass > 0 || fit >= wanted || (typing && shownTools)) continue;
+			if (most <= TIP_LEAST * dp) {
+				if (changes || fit == 0) continue;
+				// So many do not fit, however short: those that do are cut no more than they need.
+				wanted = fit;
+				most = TIP_WIDEST * dp;
+				fit = 0;
+				pass--;
+				continue;
+			}
 			if (changes && narrow) continue; // What does not fit is left out: a cut action would not say what it does.
 			narrow = true;
 			if (!changes) most -= TIP_STEP * dp;
