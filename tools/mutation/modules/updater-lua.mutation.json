@@ -8,6 +8,7 @@
 				"{ergoptia.linux}/updater/ui/**/*.lua"
 			],
 			"tests": [
+				"{updater.package}/tests/linux/unit/**/test_*.lua",
 				"{ergoptia.linux}/tests/unit/{updater,menu/about}/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/{lifecycle,network}/**/*.lua",
 				"!{updater.package}/tests/linux/unit/engine/check/test_manager_resolves_complete_standalone.lua",
@@ -22,6 +23,7 @@
 				"{ergoptia.macos}/updater/ui/**/*.lua"
 			],
 			"tests": [
+				"{updater.package}/tests/macos/unit/**/test_*.lua",
 				"{ergoptia.macos}/tests/unit/{updater,menu/ui/about}/**/*.lua",
 				"{ergoptia.macos}/tests/unit/core/{lifecycle,network,ui/dialogs}/**/*.lua"
 			]
