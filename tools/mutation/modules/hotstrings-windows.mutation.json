@@ -823,7 +823,7 @@
 			"source": "if IsSet(HSE_AdvanceRuntimeDecisionGeneration)",
 			"original": "IsSet(HSE_AdvanceRuntimeDecisionGeneration)",
 			"replacement": "(true)",
-			"reason": "The driver and its tests always load the matcher, which defines this function, so IsSet answers yes; only a script that loads this file without the matcher could tell."
+			"reason": "app_scope.ahk is included by matcher/engine_main.ahk alone, the file that defines the function: the name is set wherever this code runs."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
@@ -961,7 +961,8 @@
 			"source": "Own := HOTSTRINGS_CATEGORY_DEFAULT_GLYPHS.Get(StrLower(CategoryName), { Glyph: \"\", NameKey: \"\" })",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A text that is no symbol or no dotted key is skipped like the empty one, and the shared default answers; only the value of a file is reported as refused."
+			"reason": "An empty name of a label or one that names none is skipped the same way, and the shared default answers.",
+			"occurrence": 2
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
@@ -1094,42 +1095,8 @@
 			"source": "if InheritedCritical",
 			"original": "InheritedCritical",
 			"replacement": "(true)",
-			"reason": "Critical(\"Off\") and Critical(0) change nothing in a thread that was not critical, tried by every save of the tests."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
-			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
-			"original": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
-			"replacement": "",
-			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
-			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
-			"original": "1",
-			"replacement": "2",
-			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
-			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
-			"original": "4",
-			"replacement": "5",
-			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
-			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
-			"original": "==",
-			"replacement": "!==",
-			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
-			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
-			"original": "\"ext.\"",
-			"replacement": "\"\"",
-			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
+			"reason": "Critical(\"Off\") and Critical(0) change nothing in a thread that was not critical, tried by every save of the tests.",
+			"occurrence": 1
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
@@ -1271,14 +1238,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "TOML_ParseKeyPath never answers an empty path: it raises when there is no segment, and the catch above answers."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
-			"source": "try Parts := TOML_ParseKeyPath(Header, true)",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "Only headers that _PersonalFileMetadataHeader already parsed strictly reach this line, and the loose reading gives those the same parts."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
@@ -3843,22 +3802,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
-			"source": "if (Type(Value) != \"String\" or Value == \"\") {",
-			"original": "(Type(Value) != \"String\" or Value == \"\")",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "PersonalInfoMaskValue returns an empty value and one that is no text unchanged, as this guard does: tried with both, on a public and a private field, with and without rules."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
-			"source": "if (Type(Value) != \"String\" or Value == \"\") {",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "PersonalInfoMaskValue returns an empty value and one that is no text unchanged, as this guard does: tried with both, on a public and a private field, with and without rules. With « and » the guard never holds."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
 			"source": "return PersonalInfoMaskValue(Value, \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -3876,14 +3819,14 @@
 			"source": "if (Ch == \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The only caller passes one character, and the empty text is refused by the next line: tried with it."
+			"reason": "The parameter is one character: every one of them, and the empty text, answers the same. Only the seven letters « mutated » differ, and they are no character."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
 			"source": "return Letter != \"\" and StrUpper(Letter) == Letter and StrLower(Letter) !== Letter",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The empty text has the same lower and upper form, so the last comparison refuses it too, and every caller passes one letter."
+			"reason": "The parameter is one letter, and the reader of the file drops an alias of another length; the last comparison refuses the empty text. Only the word « mutated » itself differs."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
@@ -3936,14 +3879,6 @@
 			"replacement": "(false)",
 			"occurrence": 3,
 			"reason": "A session that is over cannot be reset by its own number, so the cleanup says no refusal is to be told: tried by closing the window while the browser refuses."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
-			"source": "if !_HCWWeb_StartupCurrent(SessionEpoch, g)",
-			"original": "!_HCWWeb_StartupCurrent(SessionEpoch, g)",
-			"replacement": "(false)",
-			"occurrence": 14,
-			"reason": "Only the text of the seed is built before the same check three lines below: tried by closing at the mapping."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
@@ -4013,14 +3948,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
-			"source": "_HCWWeb_Reset(ExpectedEpoch := 0, Window := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "The window is only read with a session number, and every caller that gives one gives its window too."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
 			"source": "if IsSet(RetiredController)",
 			"original": "IsSet(RetiredController)",
 			"replacement": "(true)",
@@ -4069,7 +3996,7 @@
 			"source": "_PiEdWeb_TryOpen(&FailureReason := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Written from the browser check before anything reads it: every way to open was tried."
+			"reason": "A default is used only when the caller leaves the output out, and nobody can read it then."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
@@ -4160,14 +4087,6 @@
 			"original": "IsSet(Controller)",
 			"replacement": "(true)",
 			"reason": "Closing an unset browser raises inside the « try » of the next line: tried by refusing the window and the browser."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"occurrence": 4,
-			"reason": "The four values are read in one expression that calls nothing: only another thread between two of them could tell, which no test can place there."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
