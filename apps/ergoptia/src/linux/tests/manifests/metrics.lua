@@ -91,6 +91,7 @@ return {
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_admission",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_aggregates",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_counters",
+	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_doubtful_folder",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_faults",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_flush",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_flush_receipts",
