@@ -55,6 +55,7 @@ test('each option is read into its own setting', () => {
 	});
 	const set = ['--set', 'display=A = B', '--set', 'slug=b'];
 	assert.deepEqual(parseArgs(['--product', 'app', ...set]).set, { display: 'A = B', slug: 'b' });
+	assert.deepEqual(parseArgs(['--product', 'app', '--set', 'display==']).set, { display: '=' });
 	assert.deepEqual(parseArgs(['--reverse-dns-to-target']), {
 		...NOTHING,
 		reverseDnsToTarget: true
