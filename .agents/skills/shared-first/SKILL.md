@@ -26,9 +26,9 @@ which call its own APIs. The plan and its figures are in
    deciding) is written once. The maintainer chose (27 December 2026) one
    Rust core, the crate `ergopti_core`, called by JNI on Android, a static
    library on iOS, the one Windows DLL through `DllCall`, a Lua C module on
-   macOS, LuaJIT FFI on Linux and WebAssembly on the site. Until that crate
-   lands in packages/core/ergopti-core, the proof lives in
-   `tools/prototypes/shared-core/sums/`. Never start a new port of an engine
+   macOS, LuaJIT FFI on Linux and WebAssembly on the site. It lives in
+   `packages/core/ergopti-core` (the sums first; its README says how to add an
+   engine and its adapters). Never start a new port of an engine
    into a system language. A port already in progress keeps its shared cases,
    so the core can replace it.
 3. **Is it glue?** Hooks, injection, windows, menus, files and permissions

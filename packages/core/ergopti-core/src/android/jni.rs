@@ -1,4 +1,4 @@
-// tools/prototypes/shared-core/sums/core/src/jni.rs
+// packages/core/ergopti-core/src/android/jni.rs
 
 //! ==============================================================================
 //! MODULE: Sums core for the JVM (Android keyboard)

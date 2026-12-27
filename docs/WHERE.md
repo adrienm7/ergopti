@@ -141,6 +141,12 @@ Composes the web adapters into one live emulation of the app that turns physical
 - Change the demo page the site can embed: [`packages/features/emulator/src/web/demo`](../packages/features/emulator/src/web/demo)
 - Change a demo sample text or label: [`packages/features/emulator/catalog/languages/english/demo.json`](../packages/features/emulator/catalog/languages/english/demo.json)
 
+### ergopti-core
+
+The one implementation of every engine the systems share, in Rust: the sums first, called by JNI, a static library, a DLL, a Lua module, LuaJIT FFI and WebAssembly. (package, `@ergopti/ergopti-core`)
+
+- The module: [`packages/core/ergopti-core`](../packages/core/ergopti-core)
+
 ### ergotype
 
 The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window. (app, `@ergopti/ergotype`)

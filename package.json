@@ -737,6 +737,7 @@
 		"test:adapter-only-folders": "node ./tools/test/test-adapter-only-folders.cjs",
 		"test:cross-language-duplicates": "node ./tools/test/test-cross-language-duplicates.cjs",
 		"test:phone-setting-ids": "node ./tools/test/test-phone-setting-ids.cjs",
+		"test:ergopti-core": "node ./tools/test/test-ergopti-core.cjs",
 		"test:format-java": "node ./tools/test/test-format-java.cjs",
 		"test:android-app": "node ./tools/test/test-android-app.cjs",
 		"test:android-store": "node ./tools/test/test-android-store.cjs",

@@ -63,11 +63,11 @@ const CONSTANTS = Object.freeze({
 		'gm'
 	),
 	'.lua': new RegExp(
-		String.raw`^\s*(?:local\s+)?([A-Z][A-Z0-9_]{2,})\s*=\s*(${NUMBER})\s*,?\s*$`,
+		String.raw`^[ \t]*(?:local\s+)?([A-Z][A-Z0-9_]{2,})\s*=\s*(${NUMBER})\s*,?\s*$`,
 		'gm'
 	),
 	'.ahk': new RegExp(
-		String.raw`^\s*(?:global\s+|(?:static)\s+)?([A-Z][A-Z0-9_]{2,})\s*:=\s*(${NUMBER})\s*$`,
+		String.raw`^[ \t]*(?:global\s+|(?:static)\s+)?([A-Z][A-Z0-9_]{2,})\s*:=\s*(${NUMBER})\s*$`,
 		'gm'
 	),
 	'.js': new RegExp(String.raw`\bconst\s+([A-Z][A-Z0-9_]{2,})\s*=\s*(${NUMBER})\s*;?\s*$`, 'gm')

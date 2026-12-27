@@ -1,4 +1,4 @@
--- tools/prototypes/shared-core/sums/bindings/lua_everywhere_bench.lua
+-- packages/core/ergopti-core/tests/common/integration/bindings/lua_everywhere_bench.lua
 
 --- ==============================================================================
 --- MODULE: Option (b) measure: one Lua engine run by every interpreter

@@ -19,7 +19,7 @@
 			"data": [],
 			"vectors": [
 				"{hotstrings}/tests/common/unit/template_vectors.json",
-				"{tools}/prototypes/shared-core/sums/sum_vectors.json"
+				"{packages}/core/ergopti-core/tests/common/unit/sum_vectors.json"
 			]
 		},
 		{

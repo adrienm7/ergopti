@@ -1491,6 +1491,15 @@
 			"args": ["tools/test/test-phone-setting-ids.cjs"],
 			"repro": "npm run test:phone-setting-ids",
 			"always": true
+		},
+		{
+			"id": "ergopti-core",
+			"ordinal": 1315,
+			"name": "the shared Rust core gives every result of its shared case files",
+			"cmd": "node",
+			"args": ["tools/test/test-ergopti-core.cjs"],
+			"repro": "npm run test:ergopti-core",
+			"requires": ["cargo"]
 		}
 	]
 }
