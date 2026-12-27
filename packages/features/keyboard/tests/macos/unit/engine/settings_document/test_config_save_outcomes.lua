@@ -91,6 +91,27 @@ local function kept_cases()
 		helpers.assert_eq(saved(META, "[mod_combos]\nsimultaneous_threshold_ms = 900\n", { simultaneous_threshold_ms = 60 })[2],
 			"[mod_combos]\nsimultaneous_threshold_ms = 60\n")
 	end)
+end
+
+local function candidate_cases()
+	helpers.it("passes over a key or combination it cannot place while nothing is bound to it", function()
+		local nothing = { tap = "none", hold = "none", combo = "none" }
+		helpers.assert_eq(saved(META, nil, { tap_hold_config = { retired_key = { tap = "none", hold = "none" } },
+			mod_combos_config = { retired_pair = nothing } }), { META })
+	end)
+
+	helpers.it("leaves alone a master switch section read as no table", function()
+		World.with(META, nil, function(world)
+			local read = world.config._read_config_part
+			world.config._read_config_part = function(path)
+				local _, source = read(path)
+				return { category_enabled = "on" }, source, nil
+			end
+			local ok = World.save(world, state_of(world))
+			world.config._read_config_part = read
+			helpers.assert_eq({ ok, World.said(world, "error") }, { true, {} })
+		end)
+	end)
 
 	helpers.it("changes a one-shot timeout and a lone-tap window already set", function()
 		helpers.assert_eq(saved(META, "[tap_holds]\nlone_modifier_tap_max_ms = 300\nsticky_timeout_ms = 7\n",
@@ -187,6 +208,16 @@ local function reset_cases()
 					{ _meta = { schema_version = 1 }, tap_hold = { time_activation_seconds = 0.2 } })
 			end)
 		end
+	end)
+
+	helpers.it("a reset writes the same new file over none as over bytes that do not parse", function()
+		local written = {}
+		for index, bytes in ipairs({ "= =", false }) do
+			local changes = { tap_hold_config = { escape = { tap = "copy", timeout_ms = 0 } }, tap_hold_timeout_ms = 1234.5 }
+			written[index] = saved(bytes or nil, nil, changes, true)[1]
+		end
+		helpers.assert_contains(written[1], "time_activation_seconds = 0\n")
+		helpers.assert_eq(written[2], written[1])
 	end)
 
 	helpers.it("rewrites a file that does not parse once its bytes are backed up, and says so", function()
@@ -349,6 +380,7 @@ end
 
 helpers.describe("Remap settings save: what is written (config-save-outcomes)", written_cases)
 helpers.describe("Remap settings save: what is kept or removed (config-save-outcomes)", kept_cases)
+helpers.describe("Remap settings save: what the candidate holds (config-save-outcomes)", candidate_cases)
 helpers.describe("Remap settings save: the keyboards editor (config-save-outcomes)", editor_cases)
 helpers.describe("Remap settings save: resets (config-save-outcomes)", reset_cases)
 helpers.describe("Remap settings save: receipts (config-save-outcomes)", receipt_cases)
