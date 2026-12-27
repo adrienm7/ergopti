@@ -24,6 +24,13 @@ helpers.describe("absolute pointer motion: a refused coordinate", function()
 		helpers.assert_contains(tostring(detail), "absolute_motion: a numeric coordinate is required")
 		helpers.assert_contains(tostring(detail), "test_absolute_motion_refusal.lua:" .. line .. ":")
 	end)
+
+	helpers.it("never takes another axis for a pointer movement, however its value changes", function()
+		local tracker = AbsoluteMotion.new()
+		-- 24 is ABS_PRESSURE: a finger pressing harder has not moved.
+		helpers.assert_eq(tracker.observe("p", 24, 10), false)
+		helpers.assert_eq(tracker.observe("p", 24, 90), false)
+	end)
 end)
 
 return true
