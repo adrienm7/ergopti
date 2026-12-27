@@ -2,28 +2,34 @@
 
 Maintainer scripts, the mutation tool itself, search-engine and preview scripts. Branch `mutation/tools-maintainer-mutation`. Tests: node. Rules: [README.md](README.md).
 
-## Progress (27 December)
+## Progress (27 December, stopped for lack of quota)
 
-- **Tool faults, fixed and tested:** the node lane gives the mutant to a script a check
-  evaluates itself (on disk only then; `72b1049e93`); Node then Lua lane no longer stops
-  with `EISDIR`; a closed folder no longer loses the report; a stopped test leaves no
-  detached process; a checkout whose `node_modules` is a link no longer crashes;
-  the AutoHotkey lane finds what a test includes from `%A_ScriptDir%`.
-- **Tests** are under `{tools.test}/mutation/tools/`, one folder per task.
-- **Last measured** (tests added after most of these numbers are not yet measured):
+- **Tool repairs on the branch, each with its test:** node lane (scripts evaluated with `vm`, by a
+  bare path, a `sourceURL` or a `?query`; on disk only then; a truncated V8 report), `EISDIR`,
+  `EACCES`, processes left behind, linked `node_modules`, `@scope` packages a mutant could
+  empty, the Lua lane (constant tables, killers of long runs), a Python server that hung, the
+  AutoHotkey lane (`%A_ScriptDir%` includes, left-out module tests, continuation sections, red
+  files named, a kill confirmed before it counts, `--rejudge-unnamed`), and broad equivalents:
+  an entry without `occurrence` now holds only if every mutant it names survives.
+- **Still to repair in the tool:** `web-lots.measure.cjs` (branch `mutation/measure-web`) calls
+  `readNodeCoverage` without `log` and `root`; a killed AutoHotkey run leaves a locked session
+  folder; about 3,000 broad entries in 47 configurations must be narrowed
+  (`tools/mutation/broad-equivalents.cjs` lists them).
+- **Scores last measured** (tests added after most of them are not measured; the last agents
+  were stopped before their report, so these can only be low):
 
-| Task                         | Files and score                                                                                                                                                                                                                        |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maintainer-scaffolds`       | 97.56 % of 861, the 21 left judged equivalent. Done.                                                                                                                                                                                   |
-| `site-seo`, `social-preview` | only mutants judged equivalent are left. Done.                                                                                                                                                                                         |
-| `maintainer-moves`           | split 97.73, rename 96.26, move-folder 93.49, move-to-package 82.74                                                                                                                                                                    |
-| `maintainer-live`            | list 99.41, steps 96.64, config 96.30, typing 97.37, session 94.39, tray 92.90, use 81.54; `windows-live-checks.cjs` never measured                                                                                                    |
-| `mutation-verdicts`          | verdicts 100, equivalents 98.15, kill-order 96.77, node-mutants 96.09, python_mutants.py 95.99, config 95.65, mutants 95.28, lanes 94.44, shell-mutants 93.98, tokens 93.94, cache 88.46, python-mutants 57.14; `run.cjs` has no score |
-| `mutation-lanes`             | node-coverage 99.10, node-hook 95.83, node-lane 91.98, node-checks 90.00, sandbox 86.96, lua-lane 83.40, node-sandbox 82.80; python, go and shell lanes, process-tree, `go/*.go` and `modules/*` not measured                          |
+| Task                         | Files and score                                                                                                                                                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| scaffolds and pins           | 97.56 of 861, the 21 left judged equivalent. Done                                                                                                                                                                                 |
+| `site-seo`, `social-preview` | only mutants judged equivalent are left. Done                                                                                                                                                                                     |
+| live checks                  | tray 100, typing 100, entry 99.42, list 99.41, session 98.93, steps 98.47, use 98.46, config 96.30; only equivalents left but in `list`                                                                                           |
+| folder movers                | split 97.73 (equivalents), rename 96.26, move-folder 93.49, move-to-package 82.74                                                                                                                                                 |
+| verdicts and listers         | verdicts 100, equivalents 98.15, kill-order 96.77, node-mutants 96.09, python_mutants 95.99, config 95.65, mutants 95.28, lanes 94.44, shell-mutants 93.98, tokens 93.94, cache 88.46, python-mutants 57.14, run.cjs not finished |
+| lanes                        | node-coverage 99.10, node-hook 95.83, node-lane 91.98, node-checks 90.00, sandbox 86.96, lua-lane 83.40, node-sandbox 82.80; the others not reported                                                                              |
 
-- **Left to do:** measure again, file by file; then list the equivalents in the
-  configuration (none is listed yet), `run.cjs` and `windows-live-checks.cjs` first among
-  the unmeasured. The Go lane's checks exceed `--check-ceiling=30`: raise it for them.
+- **Left to do:** measure every file again, one at a time; write the equivalents into the
+  configuration (none is listed yet) and judge them with `--check-equivalents`; `ahk-*.cjs`
+  and `modules/*` are not measured. The Go lane's checks need `--check-ceiling=120`.
 - **Known and not fixed:** a prepared `README.fr.md` with the wrong number of prints stops a
   package move after the files moved; the splitter accepts `--range a...b` then fails; a
   `../` chain ending in a slash is not re-pointed.
