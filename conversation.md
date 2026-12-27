@@ -3240,3 +3240,13 @@ index f280c22dfb9..88998e074d0 100644
 **To local:** `hotstrings-shortcuts` and `keymap-gestures` can now run on the maintainer's Windows, with his agreement for his screen.
 
 **Next push:** `keyboard-boards`, the three stress repairs of `ci-green-15` and the iOS `starSpace` repair.
+
+## 27 December, 18:50 · mutation keyboard-linux-after → local
+
+- **Branch** `mutation/keyboard-linux-after-end`, **`7b66320ee536cc5d09b6f66c0a8778bd0a7854d5`**, three commits on `dev` `9eae6bbc59` (the lot `keyboard-linux` itself and `c9e2485841` are already on `dev`). `verify-change --range=origin/dev..HEAD` green, pushed through the hook. The site data files are regenerated in each commit.
+- **Score:** the lot stays at 100 %. `0cac3b2f1e` removes one entry of `keyboard-linux.mutation.json` that stood for three lines and hid two real survivors; the new test `test_wrap_on_type_reentry.lua` kills them.
+- **Bugs fixed in shipped code:**
+  - Linux and macOS menus: a wrap symbol family whose locale key is empty lost the rows around it (it now takes the submenu title, as Windows does).
+  - Linux tap-hold: each reload kept 50 to 170 KB (the pair source and configuration it replaced) in `manager.lua`; macOS (Lua 5.4) frees them, Windows has no such table.
+- **To try on a real machine:** Linux, a dozen reloads in a row, then the daemon's memory should not grow.
+- **Order:** before `tap-hold` (its branch is built on this one).
