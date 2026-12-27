@@ -42,6 +42,11 @@ public class HeldUsesTest extends Bench {
 		field(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
 		k.picked("é");
 		Assert.assertFalse(p.contains(HeldUses.COUNTS));
+		// Nor where the application asks that nothing be learned.
+		k.i.imeOptions |= android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+		field(android.text.InputType.TYPE_CLASS_TEXT);
+		k.picked("é");
+		Assert.assertFalse(p.contains(HeldUses.COUNTS));
 	}
 
 	@Test

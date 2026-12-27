@@ -18,10 +18,21 @@ const TOUCH = `${repoPaths.rel('packages')}/features/touch-keyboard/catalog/comm
 // The sandbox names its folders by path id.
 const CLIPBOARD = 'clipboard.package/catalog/common/clipboard.json';
 
+const WRAPS = 'ergoptia.shared/keyboard/data/wrap_symbols/wrap_symbols.json';
+const WRAPS_DATA = {
+	groups: [
+		{
+			...{ i18n: 'menu.shortcuts.wrap_group_quotes', default_enabled: true },
+			pairs: [{ left: '«', right: '»' }]
+		}
+	]
+};
+
 const SHARED = {
 	shapes: { key_width: 2 },
 	arrangements: { names: ['azerty'] },
 	look: { accent: '#0a0b0c', themes: [{ id: 'dark', name: 'Dark' }] },
+	typing: { titles: ['M'] },
 	practice: { words: ['est'] },
 	morse: { dot: 100 },
 	braille: { cells: ['a'] },
@@ -56,6 +67,7 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/hotstrings.json`, { families });
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
+	json(WRAPS, WRAPS_DATA);
 }
 
 module.exports = { plantSharedData, TOUCH };

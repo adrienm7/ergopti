@@ -204,6 +204,8 @@ checkWords(languages, '.gz', 'none');
 assert.equal(fs.readdirSync(languages).length, LANGUAGES.length);
 assert.equal(asset('words/charset.txt'), 'abc\n');
 assert.equal(asset('words/context.toml'), 'weight = 1\n');
+for (const [language, folder] of LANGUAGES)
+	assert.equal(asset(`words/never_${language}.txt`), `coarse in ${folder}\n`);
 
 const line = (id, language, numbers) => [id, language, ...numbers].join('\t');
 const first = ['10.13', '1.00', '2.00', '3.00', '4.00', '5.00', '6.00'];

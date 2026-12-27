@@ -75,6 +75,17 @@ public class QuietTest extends Bench {
 		Assert.assertFalse(v.quiet);
 	}
 
+	/** A screen reader presses it as a finger does. */
+	@Test
+	public void aScreenReaderPressesIt() throws Exception {
+		open();
+		android.view.accessibility.AccessibilityNodeProvider all = v.getAccessibilityNodeProvider();
+		int i = 0;
+		while (!name(all.createAccessibilityNodeInfo(i)).startsWith("Laisser mon texte")) i++;
+		all.performAction(i, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null);
+		Assert.assertTrue(v.quiet);
+	}
+
 	/** On the narrowest phones three words come first: the arrow leads to the button, which stays once it is on. */
 	@Test
 	@Config(qualifiers = "w320dp-h640dp-port-xhdpi")

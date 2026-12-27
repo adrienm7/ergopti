@@ -173,6 +173,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 			DICTIONARY(language).replaceAll('\\n', '\n')
 		);
 		plant(`${CATALOG}/languages/${folder}/context.txt`, `context of ${folder}\n`);
+		plant(`${CATALOG}/languages/${folder}/never_suggested.txt`, `coarse in ${folder}\n`);
 	}
 	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
 	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');

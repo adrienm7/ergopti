@@ -117,6 +117,9 @@ public class CountryTest extends Bench {
 		k.f.e.clear();
 		write("je crois ");
 		Assert.assertEquals("fr", g("written"));
+		field(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+		write("je crois ");
+		Assert.assertNull("a password tells nothing", g("written"));
 		java.util.Set<Integer> all = new java.util.HashSet<Integer>();
 		for (String[] l : Languages.ALL) {
 			int color = v.colors.language(l[0]);

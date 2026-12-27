@@ -356,6 +356,9 @@ public class WordDataTest {
 		Assert.assertNull(corrected(french, "fr", "oh putain", "il"));
 		// A letter held too long: the user wrote the word.
 		Assert.assertEquals("putain", corrected(french, "fr", "oh puttain", "il"));
+		// Any other letter too many is a mistake, and its correction would be a coarse word nobody wrote.
+		for (String typed : new String[] { "xputain", "putaxin", "putainx" })
+			Assert.assertNull(typed, corrected(french, "fr", "oh " + typed, "il"));
 		Assert.assertNull(joined(french, "bon jour"));
 		Assert.assertNull(mended(french, "bon,our", null, null));
 		Context at = Context.of("oh pu", rules().elisions("fr"), letters());

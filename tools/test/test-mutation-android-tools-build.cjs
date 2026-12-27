@@ -69,6 +69,7 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			'apksigner',
 			[
 				...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
+				...['--min-sdk-version', '26', '--v1-signing-enabled', 'false'],
 				...['--out', apk, 'out/aligned.apk']
 			],
 			inApp
