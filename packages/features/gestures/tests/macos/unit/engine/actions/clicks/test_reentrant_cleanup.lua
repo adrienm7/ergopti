@@ -92,6 +92,23 @@ helpers.describe("a key watcher stuck by a click taken inside a release", functi
 	end)
 end)
 
+helpers.describe("a key watcher stuck by a release inside a finger lift", function()
+	helpers.it("stays owed by the feature that asked for it", function()
+		Desk.run(function(Click, desk)
+			Click.toggle_left_click(OWNER)
+			desk.on["stop:1"] = Desk.refusal("false")
+			desk.now = desk.now + 10
+			desk.taps[2].callback({ getType = function()
+				Click.toggle_left_click(OWNER)
+				return Desk.TYPES.leftMouseUp
+			end })
+			helpers.assert_eq(desk.held().left, false)
+			helpers.assert_eq(Click.force_cleanup(SIBLING), true, "the other feature owes nothing")
+			helpers.assert_eq(Click.force_cleanup(OWNER), false)
+		end)
+	end)
+end)
+
 helpers.describe("a constructor that answers something else than a tap", function()
 	helpers.it("is refused, and never taken for a tap that stopped", function()
 		for index = 1, 2 do

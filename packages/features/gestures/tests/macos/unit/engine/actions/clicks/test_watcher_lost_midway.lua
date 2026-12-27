@@ -51,6 +51,11 @@ for _, first in ipairs({ "left", "right" }) do
 						helpers.assert_eq(interrupt(Click, desk, first, at, release), false, at)
 						Desk.assert_released(desk, at)
 						Desk.assert_one_line(desk, "error", { "watcher" }, at)
+						local pressed = 0
+						for _, received in ipairs(desk.received) do
+							if received == TYPES[second .. "MouseDown"] then pressed = pressed + 1 end
+						end
+						helpers.assert_eq(pressed, at == "post:down" and 1 or 0, at .. ": no press without a watcher")
 						helpers.assert_eq(Click["toggle_" .. second .. "_click"](OWNER), true, at)
 						desk.press_key()
 						Desk.assert_released(desk, "a key after " .. at)

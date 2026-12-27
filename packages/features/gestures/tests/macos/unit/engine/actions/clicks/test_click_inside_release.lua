@@ -125,7 +125,7 @@ for _, side in ipairs({ "left", "right" }) do
 				desk.classify = function() error("unreadable event", 0) end
 				local ok, err = pcall(desk.press_key)
 				helpers.assert_eq(ok, false)
-				helpers.assert_contains(tostring(err), "unreadable event")
+				helpers.assert_eq(err, "unreadable event", "what was raised comes out untouched")
 				helpers.assert_eq(Click["toggle_" .. OTHER[side] .. "_click"](OWNER), true)
 			end)
 		end)
