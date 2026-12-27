@@ -82,7 +82,10 @@ final class Predictor {
 			@Override
 			public void run() {
 				try {
-					read(Store.waited(learned).memory(), turn);
+					String known = Store.waited(learned).memory();
+					Opening.begins(Opening.WORDS);
+					read(known, turn);
+					if (ready() && !loaded.isEmpty()) Opening.ends(Opening.WORDS);
 				} catch (IOException e) {
 					throw new IllegalStateException("words", e);
 				}

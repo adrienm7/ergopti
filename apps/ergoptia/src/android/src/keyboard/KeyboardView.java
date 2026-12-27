@@ -1133,6 +1133,12 @@ final class KeyboardView extends View {
 	@Override
 	protected void onDraw(Canvas c) {
 		if (board == null) return;
+		if (!still) Opening.begins(Opening.DRAWN);
+		paint(c);
+		if (!still) Opening.ends(Opening.DRAWN);
+	}
+
+	private void paint(Canvas c) {
 		if (still) drawBar(c);
 		else bar().draw(c);
 		spoken.told();

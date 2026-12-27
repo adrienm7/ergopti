@@ -30,6 +30,7 @@ const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { frameTimes, memoryOf, processorOf, spread } = require(
 	path.join(TOOLS, 'measure-frames.cjs')
 );
+const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -179,7 +180,8 @@ function checkSystems() {
 		'type-on-systems.cjs',
 		'type-from-bundle.cjs',
 		'type-in-fields.cjs',
-		'measure-frames.cjs'
+		'measure-frames.cjs',
+		'measure-opening.cjs'
 	])
 		assert.ok(commands.includes(script), script);
 }
@@ -206,6 +208,12 @@ function checkMeasures() {
 	assert.equal(memoryOf('  TOTAL PSS:    51234   TOTAL RSS: 90000'), 51234);
 	assert.equal(memoryOf('   TOTAL    41234    30000'), 41234, 'as an older Android writes it');
 	assert.throws(() => memoryOf('No process found'), /No process found/);
+	const opening = (ms) =>
+		stepsOf(`created 0 ${ms}000;view ${ms}000 ${ms}500;shown 0 1000;drawn 0 2000;words 1000 9000`);
+	assert.deepEqual(opening(4).view, { took: 0.5, at: 4.5 }, 'microseconds became milliseconds');
+	const rows = table([opening(4), opening(6), opening(20)]);
+	assert.deepEqual(rows.mainThread, { median: 9.5, worst: 23.5 }, 'the words are read beside');
+	assert.deepEqual(rows.wordsReadyAt, { median: 9, worst: 9 });
 	const fields = ['S', ...Array.from({ length: 10 }, () => '0'), '7', '5', '99'];
 	assert.equal(processorOf(`12 (a name) of it) ${fields.join(' ')}`), 120);
 }

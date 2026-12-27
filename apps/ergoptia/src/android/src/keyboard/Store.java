@@ -328,7 +328,10 @@ final class Store {
 		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
 			new Callable<Hotstrings>() {
 				public Hotstrings call() {
-					return hotstrings(c);
+					Opening.begins(Opening.HOTSTRINGS);
+					Hotstrings h = hotstrings(c);
+					Opening.ends(Opening.HOTSTRINGS);
+					return h;
 				}
 			}
 		);
