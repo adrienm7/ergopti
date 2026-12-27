@@ -1,11 +1,11 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4075,
-		"total": 17552,
-		"complex_function": 3017,
+		"files": 4074,
+		"total": 17550,
+		"complex_function": 3016,
 		"dead_export": 427,
-		"long_function": 4874,
+		"long_function": 4873,
 		"duplicate_block": 3294,
 		"long_file": 5632,
 		"import_cycle": 308
@@ -6483,10 +6483,6 @@
 			"long_function": 1
 		},
 		"packages/features/actions/src/macos/adapters/apple_shortcuts_native.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"packages/features/actions/src/macos/adapters/apple_shortcuts_query.js": {
 			"complex_function": 1,
 			"long_function": 1
 		},

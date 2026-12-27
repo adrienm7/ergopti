@@ -954,10 +954,6 @@
 			"from": ["{actions}/src/macos/adapters/screen_text_native.lua"]
 		},
 		{
-			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts_query.js",
-			"from": ["{actions}/src/macos/adapters/apple_shortcuts_query.js"]
-		},
-		{
 			"to": "{ergoptia.linux}/gestures/engine/background_commands.lua",
 			"from": ["{actions}/src/linux/engine/background_commands.lua"]
 		},

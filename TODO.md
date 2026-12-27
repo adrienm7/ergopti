@@ -77,6 +77,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
         hand and « Stop » while the keyboard is being rebuilt.
+- [ ] **Diagnostics left by the mutation lot `tools-diagnostics-python`** (2026-12-27, all under `tools/diagnostics`):
+  - [ ] `hs274_native_build.py` lines 716, 992, 1117: a missing directory raises `FileNotFoundError`, not a typed
+        refusal. Sealed by digest in `tools/build` (lot `tools-build-python-a`).
+  - [ ] Stale source pins, none attesting a Mac trial, no command re-pins after review: `number_row_current_network_causal.py`
+        (`FIXED_SOURCE_PINS`, `CURRENT_NETWORK_ROLES`), the number-row preparer, generator and their fixtures, `INPUTS` of
+        `run_installed_sdk_software_controls.py`. The frozen run 38086232014 fixtures are not stale: keep them.
+  - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
+        (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
