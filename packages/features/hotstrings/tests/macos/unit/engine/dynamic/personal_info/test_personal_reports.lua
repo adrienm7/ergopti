@@ -142,8 +142,9 @@ helpers.describe("personal info: replacing without tools (personal-info-fallback
 		end
 		local w = started({ without = { "inject_dynamic" }, strokes = false })
 		w.combo("p")
-		helpers.assert_eq(last_error(w),
-			"Personal data injection failed: personal-info fallback field could not be dispatched.")
+		local _, positions = last_error(w):gsub("%.lua:%d+:", "")
+		helpers.assert_eq(positions, 1, "the dispatch failure is rethrown as it was raised")
+		helpers.assert_true(last_error(w):find("fallback field could not be dispatched", 1, true) ~= nil)
 	end)
 
 	helpers.it("sends every fallback key without a delay (personal-info-fallbacks)", function()
