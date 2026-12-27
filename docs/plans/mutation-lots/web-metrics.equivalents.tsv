@@ -1,0 +1,232 @@
+file	line	operator	original	replacement	reason
+{lab.ui}/metrics_typing/table.js	154	condition	show_manual	true	get_source_mode_flags always returns show_manual: true
+{lab.ui}/metrics_typing/table.js	211	number	0	1	the errors counter of a modifier result is never copied into a table row
+{lab.ui}/metrics_typing/table.js	228	number	0	1	the errors counter of a modifier result is never copied into a table row
+{lab.ui}/metrics_typing/table.js	246	comparison	>	>=	the extra or lost short parts are never in MODIFIER_ORDER (shortest is 'fn'), so the filtered modifiers are the same
+{lab.ui}/metrics_typing/table.js	246	number	0	1	the extra or lost short parts are never in MODIFIER_ORDER (shortest is 'fn'), so the filtered modifiers are the same
+{lab.ui}/metrics_typing/table.js	258	number	0	1	the errors counter of a modifier result is never copied into a table row
+{lab.ui}/metrics_typing/table.js	267	arithmetic	+=	-=	the errors counter of a modifier result is never copied into a table row
+{lab.ui}/metrics_typing/table.js	267	logic	||	&&	the errors counter of a modifier result is never copied into a table row
+{lab.ui}/metrics_typing/table.js	267	number	0	1	the errors counter of a modifier result is never copied into a table row
+{lab.ui}/metrics_typing/table.js	303	number	0	1	the last two gradient stops share one colour, so any threshold in [0,50) paints the same red
+{lab.ui}/metrics_typing/table.js	321	comparison	>=	>	at the first threshold the interpolation returns exactly the first colour
+{lab.ui}/metrics_typing/table.js	325	comparison	>=	>	at a threshold the next segment interpolates to the same colour (t=1)
+{lab.ui}/metrics_typing/table.js	365	condition	!finger	false	a key without a finger has no FINGER_HOME entry either, so the next guard returns
+{lab.ui}/metrics_typing/table.js	367	condition	!home	false	every finger of the keycode data has a home key, so the guard is only reached with a home
+{lab.ui}/metrics_typing/table.js	380	condition	char_name.length === 1	true	the lowercased name is always set and looked up first, so the exact-case entry is never read
+{lab.ui}/metrics_typing/table.js	380	condition	char_name.length === 1	false	the lowercased name is always set and looked up first, so the exact-case entry is never read
+{lab.ui}/metrics_typing/table.js	380	comparison	===	!==	the lowercased name is always set and looked up first, so the exact-case entry is never read
+{lab.ui}/metrics_typing/table.js	380	number	1	2	the lowercased name is always set and looked up first, so the exact-case entry is never read
+{lab.ui}/metrics_typing/table.js	438	condition	!pos || !finger	false	every finger has a position and a home, so the next guard (line 440) gives the same null
+{lab.ui}/metrics_typing/table.js	438	logic	||	&&	every finger has a position and a home, so the next guard (line 440) gives the same null
+{lab.ui}/metrics_typing/table.js	440	condition	!home	false	line 438 already returned for a missing finger and every finger has a home
+{lab.ui}/metrics_typing/table.js	451	comparison	>	>=	an empty part has no km entry and is filtered out by the undefined filter
+{lab.ui}/metrics_typing/table.js	479	string	'2000'	''	an empty default parses to NaN, which the || 2000 turns into the same 2000
+{lab.ui}/metrics_typing/table.js	487	string	'mods'	''	modifier names built from MODIFIER_ORDER hold no control character, so the text-tab filter drops nothing
+{lab.ui}/metrics_typing/table.js	511	string	/^\[[^\]]+\]$/i	/(?!)/	differs only for a lone sc key written '[<control character>]', which no logger writes; asserting it would pin a control char shown in a text tab
+{lab.ui}/metrics_typing/table.js	512	condition	!is_bracket_marker	true	differs only for a lone sc key written '[<control character>]', which no logger writes; asserting it would pin a control char shown in a text tab
+{lab.ui}/metrics_typing/table.js	512	condition	!is_bracket_marker	false	plain tokens never hold a control character, so never filtering changes nothing
+{lab.ui}/metrics_typing/table.js	512	negation	!		differs only for a lone sc key written '[<control character>]', which no logger writes; asserting it would pin a control char shown in a text tab
+{lab.ui}/metrics_typing/table.js	515	number	0	1	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
+{lab.ui}/metrics_typing/table.js	516	return	cp < 32 || cp === 127 || cp === 0xfeff	undefined	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
+{lab.ui}/metrics_typing/table.js	516	logic	||	&&	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
+{lab.ui}/metrics_typing/table.js	516	logic	||	&&	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
+{lab.ui}/metrics_typing/table.js	516	number	0xfeff	65280	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
+{lab.ui}/metrics_typing/table.js	518	condition	has_ctrl	false	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
+{lab.ui}/metrics_typing/table.js	527	number	0	1	the errors counter of a character is never copied into a table row
+{lab.ui}/metrics_typing/table.js	537	arithmetic	+=	-=	the errors counter of a character is never copied into a table row
+{lab.ui}/metrics_typing/table.js	537	logic	||	&&	the errors counter of a character is never copied into a table row
+{lab.ui}/metrics_typing/table.js	537	number	0	1	the errors counter of a character is never copied into a table row
+{lab.ui}/metrics_typing/table.js	588	comparison	>	>=	with an empty layout every name falls back to KEYCODE_NAMES anyway
+{lab.ui}/metrics_typing/table.js	609	string	'c'	''	differs only for a lone sc key written '[<control character>]', which no logger writes; asserting it would pin a control char shown in a text tab
+{lab.ui}/metrics_typing/table.js	620	condition	app_state.current_tab === 'c'	false	every key of the characters tab is one code point, a marker or a control-key name, so the defensive guard never fires
+{lab.ui}/metrics_typing/table.js	620	string	'c'	''	every key of the characters tab is one code point, a marker or a control-key name, so the defensive guard never fires
+{lab.ui}/metrics_typing/table.js	623	condition	!is_bracket && !is_ctrl_name && Array.from(k).length !== 1	false	every key of the characters tab is one code point, a marker or a control-key name, so the defensive guard never fires
+{lab.ui}/metrics_typing/table.js	623	negation	!		every key of the characters tab is one code point, a marker or a control-key name, so the defensive guard never fires
+{lab.ui}/metrics_typing/table.js	636	number	0	1	an average of 1 ms is under the 10 ms floor and shows as 0, like 0
+{lab.ui}/metrics_typing/table.js	666	number	0	1	freq is overwritten for every row before it is read
+{lab.ui}/metrics_typing/table.js	804	comparison	>	>=	a row without manual presses has avg 0 and an avg is either 0 or at least 10, so the boundary changes nothing
+{lab.ui}/metrics_typing/table.js	804	number	0	1	a row without manual presses has avg 0 and an avg is either 0 or at least 10, so the boundary changes nothing
+{lab.ui}/metrics_typing/table.js	812	comparison	>	>=	a row counting 0 adds 0 to both sums
+{lab.ui}/metrics_typing/table.js	817	condition	g_man > 0	true	with no weight the division is 0/0 = NaN, which the column hides like 0
+{lab.ui}/metrics_typing/table.js	817	comparison	>	>=	with no weight the division is 0/0 = NaN, which the column hides like 0
+{lab.ui}/metrics_typing/table.js	818	condition	g_wpm_n > 0	true	with no weight the division is 0/0 = NaN, which the column hides like 0
+{lab.ui}/metrics_typing/table.js	818	comparison	>	>=	with no weight the division is 0/0 = NaN, which the column hides like 0
+{lab.ui}/metrics_typing/table.js	819	condition	g_acc_n > 0	true	with no weight the division is 0/0 = NaN, which the column hides like 0
+{lab.ui}/metrics_typing/table.js	819	comparison	>	>=	with no weight the division is 0/0 = NaN, which the column hides like 0
+{lab.ui}/metrics_typing/table.js	840	string	'presses'	''	the waiting-drawing name only has to differ from the other names, and '' still does
+{lab.ui}/metrics_typing/table.js	844	string	'table'	''	the waiting-drawing name only has to differ from the other names, and '' still does
+{lab.ui}/metrics_typing/table.js	943	number	1	2	with every count at most 1, a count of 1 takes the full accent for a maximum of 1 or 2
+{lab.ui}/metrics_typing/table.js	948	comparison	>	>=	assigning an equal maximum changes nothing
+{lab.ui}/metrics_typing/table.js	987	condition	!sc_key.includes('+')	false	a shortcut without '+' splits into one part, so it has either no modifier or no key and returns anyway
+{lab.ui}/metrics_typing/table.js	987	string	'+'	''	a shortcut without '+' splits into one part, so it has either no modifier or no key and returns anyway
+{lab.ui}/metrics_typing/table.js	1012	statement	Object.entries(kc_name_map).forEach(([kc_str, label]) => { kc_chars[kc_str] = label; })	void 0	kc_chars is written and never read (dead code)
+{lab.ui}/metrics_typing/table.js	1020	number	1	2	each bigram key is unique, so there is never an earlier value to add to
+{lab.ui}/metrics_typing/table.js	1028	condition	grand_total > 0	true	the heatmap returns early without a positive press, so grand_total is always above 0
+{lab.ui}/metrics_typing/table.js	1028	comparison	>	>=	the heatmap returns early without a positive press, so grand_total is always above 0
+{lab.ui}/metrics_typing/table.js	1028	string	'0.00'	''	the heatmap returns early without a positive press, so grand_total is always above 0
+{lab.ui}/metrics_typing/table.js	1062	condition	mod_sorted.length > 0	true	a key has a modifier map only once it holds at least one combination
+{lab.ui}/metrics_typing/table.js	1062	comparison	>	>=	a key has a modifier map only once it holds at least one combination
+{lab.ui}/metrics_typing/table.js	1072	condition	label_raw && label_raw.length === 1	true	follow_map is keyed by single characters, so a longer or empty label finds no follower either way
+{lab.ui}/metrics_typing/table.js	1072	logic	&&	||	follow_map is keyed by single characters, so a longer or empty label finds no follower either way
+{lab.ui}/metrics_typing/table.js	1078	condition	top3.length > 0	true	a follower map exists only with at least one follower
+{lab.ui}/metrics_typing/table.js	1078	comparison	>	>=	a follower map exists only with at least one follower
+{lab.ui}/metrics_typing/table.js	1118	number	1.5	2.5	Return's left edge and width are recomputed from its right edge, which does not depend on the width
+{lab.ui}/metrics_typing/table.js	1133	number	63	64	a 1u key anchored right sits where a centred one does (x-0.5)
+{lab.ui}/metrics_typing/table.js	1133	string	'right'	''	a 1u key anchored right sits where a centred one does (x-0.5)
+{lab.ui}/metrics_typing/table.js	1299	string	'text'	''	keyviz treats any cell kind other than control or dead as text
+{lab.ui}/metrics_typing/table.js	1435	number	1	2	with every count at most 1, a count of 1 takes the full accent for a maximum of 1 or 2
+{lab.ui}/metrics_typing/table.js	1437	comparison	>	>=	assigning an equal maximum changes nothing
+{lab.ui}/metrics_typing/table.js	1441	comparison	>	>=	with an empty layout every name falls back to KEYCODE_NAMES anyway
+{lab.ui}/metrics_typing/table.js	1478	condition	this_col	true	no SFB_COLUMNS value is undefined, so a key without a column finds no finger mate either way
+{lab.ui}/metrics_typing/table.js	1502	condition	all_rows.length > 0	true	the rows always hold the key itself
+{lab.ui}/metrics_typing/table.js	1502	comparison	>	>=	the rows always hold the key itself
+{lab.ui}/metrics_typing/table.js	1531	string	';'	''	the trailing semicolon ends a style attribute, where CSS does not need it
+{lab.ui}/metrics_typing/table.js	1532	string	';'	''	the trailing semicolon ends a style attribute, where CSS does not need it
+{lab.ui}/metrics_typing/table.js	1535	string	';'	''	the trailing semicolon ends a style attribute, where CSS does not need it
+{lab.ui}/metrics_typing/table.js	1536	string	';'	''	the trailing semicolon ends a style attribute, where CSS does not need it
+{lab.ui}/metrics_typing/table.js	1634	condition	app_state.render_timer	true	cancelAnimationFrame ignores an unknown id
+{lab.ui}/metrics_typing/table.js	1647	condition	app_state.search_query	true	an empty query matches every row at position 0, so the list is unchanged
+{lab.ui}/metrics_typing/table.js	1664	condition	app_state.search_query	true	without a query every position is Infinity, so the column sort decides
+{lab.ui}/metrics_typing/table.js	1695	string	'sc_bg'	''	the two-shortcut tabs are drawn by their own earlier branch and never show control chips
+{lab.ui}/metrics_typing/table.js	1695	string	'sc_tg'	''	the two-shortcut tabs are drawn by their own earlier branch and never show control chips
+{lab.ui}/metrics_typing/table.js	1695	string	'sc_qg'	''	the two-shortcut tabs are drawn by their own earlier branch and never show control chips
+{lab.ui}/metrics_typing/table.js	1695	string	'sc_pg'	''	the two-shortcut tabs are drawn by their own earlier branch and never show control chips
+{lab.ui}/metrics_typing/table.js	1724	condition	item.key.length === 1	true	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1724	condition	item.key.length === 1	false	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1724	comparison	===	!==	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1724	number	1	2	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1724	number	0	1	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1724	number	1	2	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1725	comparison	>=	>	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1725	number	0	1	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1725	comparison	<	<=	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1725	number	32	33	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1725	logic	||	&&	keys holding a control character never reach a control chip (text tabs filter them, sc and kc draw otherwise), so is_nonprint is always false
+{lab.ui}/metrics_typing/table.js	1733	logic	||	&&	a key in CONTROL_KEY_LABELS has its lowercase form there too, so the second test adds nothing
+{lab.ui}/metrics_typing/table.js	1741	comparison	>	>=	with an empty layout every name falls back to KEYCODE_NAMES anyway
+{lab.ui}/metrics_typing/table.js	1779	condition	is_nonprint	true	every control label has a symbol and is_nonprint is never true, so this fallback is unreachable
+{lab.ui}/metrics_typing/table.js	1779	condition	is_nonprint	false	every control label has a symbol and is_nonprint is never true, so this fallback is unreachable
+{lab.ui}/metrics_typing/table.js	1780	logic	??	&&	every control label has a symbol and is_nonprint is never true, so this fallback is unreachable
+{lab.ui}/metrics_typing/table.js	1781	string	`\\x${single_code.toString(16).toUpperCase().padStart(2, '0')}`	``	every control label has a symbol and is_nonprint is never true, so this fallback is unreachable
+{lab.ui}/metrics_typing/table.js	1781	number	16	17	every control label has a symbol and is_nonprint is never true, so this fallback is unreachable
+{lab.ui}/metrics_typing/table.js	1781	number	2	3	every control label has a symbol and is_nonprint is never true, so this fallback is unreachable
+{lab.ui}/metrics_typing/table.js	1781	string	'0'	''	every control label has a symbol and is_nonprint is never true, so this fallback is unreachable
+{lab.ui}/metrics_typing/table.js	1805	number	0	1	an average is 0 or at least 10 ms, so > 0 and > 1 agree
+{lab.ui}/metrics_typing/table.js	1819	logic	||	&&	a row has rep null exactly on the tabs without a repetition column
+{lab.ui}/metrics_typing/table.js	1840	comparison	<	<=	no whole count times a key travel gives exactly 1 km
+{lab.ui}/metrics_typing/table.js	1897	logic	&&	||	the manifest is parsed JSON, whose only values passing typeof object and not array are plain objects
+{lab.ui}/metrics_typing/table.js	1918	string	''	'mutated'	dates start with a digit, which sorts before 'mutated', so no date is past that end
+{lab.ui}/metrics_typing/table_rows.js	28	string	''	'mutated'	before a first drawing count is 0 and the view key is JSON ('[...]'), so no initial view/drawn/count/rows_html value is ever read
+{lab.ui}/metrics_typing/table_rows.js	28	number	0	1	before a first drawing count is 0 and the view key is JSON ('[...]'), so no initial view/drawn/count/rows_html value is ever read
+{lab.ui}/metrics_typing/table_rows.js	28	string	''	'mutated'	before a first drawing count is 0 and the view key is JSON ('[...]'), so no initial view/drawn/count/rows_html value is ever read
+{lab.ui}/metrics_typing/table_rows.js	40	number	0	1	the reached count only feeds Math.max(reached, 200), so 0 and 1 give the same batch
+{lab.ui}/metrics_typing/find_bar.js	18	sign	-		initial index is overwritten by the full scan, which the first non-empty query always runs
+{lab.ui}/metrics_typing/find_bar.js	18	number	1	2	initial index is overwritten by the full scan, which the first non-empty query always runs
+{lab.ui}/metrics_typing/find_bar.js	19	string	''	'mutated'	an initial "mutated" query with no match is treated as lost and rescans from scratch, the same result
+{lab.ui}/metrics_typing/find_bar.js	43	sign	-		the next search scans (new query or no match) and assigns the index before reading it
+{lab.ui}/metrics_typing/find_bar.js	43	number	1	2	the next search scans (new query or no match) and assigns the index before reading it
+{lab.ui}/metrics_typing/find_bar.js	187	sign	-		the next search scans (new query or no match) and assigns the index before reading it
+{lab.ui}/metrics_typing/find_bar.js	187	number	1	2	the next search scans (new query or no match) and assigns the index before reading it
+{lab.ui}/metrics_typing/find_bar.js	44	string	''	'mutated'	a "mutated" query left with no match is treated as lost and rescans from scratch, the same result
+{lab.ui}/metrics_typing/find_bar.js	188	string	''	'mutated'	a "mutated" query left with no match is treated as lost and rescans from scratch, the same result
+{lab.ui}/metrics_typing/find_bar.js	201	sign	-		with no match the index is not read: the next call scans and assigns it
+{lab.ui}/metrics_typing/find_bar.js	201	number	1	2	with no match the index is not read: the next call scans and assigns it
+{lab.ui}/metrics_typing/find_bar.js	219	sign	-		with no match the index is not read: the next call scans and assigns it
+{lab.ui}/metrics_typing/find_bar.js	219	number	1	2	with no match the index is not read: the next call scans and assigns it
+{lab.ui}/metrics_typing/find_bar.js	56	condition	!parent	false	every mark returned by document.querySelectorAll is attached, so has a parent
+{lab.ui}/metrics_typing/find_bar.js	78	condition	!parent	false	a text node walked under document.body always has a parent element
+{lab.ui}/metrics_typing/find_bar.js	78	return	NodeFilter.FILTER_REJECT	undefined	a text node walked under document.body always has a parent element
+{lab.ui}/metrics_typing/find_bar.js	81	string	'input'	''	an input is a void element: it never has a text child to skip
+{lab.ui}/metrics_typing/find_bar.js	82	return	NodeFilter.FILTER_REJECT	undefined	a TreeWalker filter answering undefined coerces to 0, which also leaves a text node out
+{lab.ui}/metrics_typing/find_bar.js	86	return	NodeFilter.FILTER_REJECT	undefined	a TreeWalker filter answering undefined coerces to 0, which also leaves a text node out
+{lab.ui}/metrics_typing/find_bar.js	108	condition	lower_text.length !== text.length	true	lower-casing never shrinks a code unit, so equal lengths make the offset map the identity
+{lab.ui}/metrics_typing/find_bar.js	152	condition	idx < 0 || idx >= _find_matches.length	false	the only callers pass an index inside the matches; outside it the contains() guard returns anyway
+{lab.ui}/metrics_typing/find_bar.js	152	logic	||	&&	the only callers pass an index inside the matches; outside it the contains() guard returns anyway
+{lab.ui}/metrics_typing/find_bar.js	152	comparison	>=	>	the only callers pass an index inside the matches; outside it the contains() guard returns anyway
+{lab.ui}/metrics_typing/find_bar.js	155	condition	!document.contains(current)	false	every call follows a scan or an on-page check, so the current mark is always in the document
+{lab.ui}/metrics_typing/modal.js	50	arithmetic	+	-	subtracting the code unit negates the int32 hash at every step, and Math.abs gives the same palette index
+{lab.ui}/metrics_typing/state.js	531	condition	UI_PAUSE_BUCKETS_MS.includes(pause_thresh)	false	for a listed threshold the fallback loop picks that same value (largest bucket <= it)
+{lab.ui}/metrics_typing/state.js	534	comparison	<=	<	a value equal to a bucket has already returned on line 531
+{lab.ui}/metrics_typing/filters.js	79	condition	val === 'today'	false	'today' matches none of the else branches, so start stays today either way
+{lab.ui}/metrics_typing/filters.js	79	string	'today'	''	'today' matches none of the else branches, so start stays today either way
+{lab.ui}/metrics_typing/filters.js	94	sign	-		val is '3m' or '6m', where slice(0, 1) and slice(0, -1) both give the digit
+{lab.ui}/metrics_typing/maintenance.js	177	string	''	'mutated'	any default other than 'held'/'recorded' selects the same done/failed text
+{lab.ui}/metrics_typing/heatmap_win.js	294	logic	&&	||	differs only for a null sc_kb (drivers write an object or omit it), where both branches return the same entries
+{lab.ui}/metrics_typing/time_axis.js	86	number	0	1	with no day, a span of 0 or 1 both give max(1, ceil(span / most)) = 1
+{lab.ui}/metrics_typing/time_axis.js	123	condition	typeof font_cfg === 'object'	true	a non-object font has no .size, so both fall back to 12
+{lab.ui}/metrics_typing/hotstring_habit.js	26	number	0	1	render_hotstring_habit_kpi assigns it before any ranking can be drawn
+{lab.ui}/metrics_typing/hotstring_usage.js	36	string	''	'mutated'	the first update compares it with a JSON selection or key, which never equals either value
+{lab.ui}/metrics_typing/hotstring_usage.js	37	string	''	'mutated'	the first update compares it with a JSON selection or key, which never equals either value
+{lab.ui}/metrics_typing/hotstring_usage.js	44	string	''	'mutated'	read only while a request is active, and sending one assigns it
+{lab.ui}/metrics_typing/hotstring_usage.js	49	boolean	false	true	every path to the first request sets wanted (first update or retry) before reading it
+{lab.ui}/metrics_typing/hotstring_usage.js	102	condition	_hotstring_usage.visible	true	request_hotstring_usage itself returns when the card is not visible; only a no-op retry timer differs
+{lab.ui}/metrics_typing/key_tokens.js	21	number	1	2	no token of two characters starts with '['
+{lab.ui}/metrics_typing/key_tokens.js	47	condition	closing < 0	false	closing is -1 or past the '[', and slice(index, 0) or any non-marker spelling yields the same '['
+{lab.ui}/metrics_typing/key_tokens.js	47	comparison	<	<=	closing is -1 or past the '[', and slice(index, 0) or any non-marker spelling yields the same '['
+{lab.ui}/metrics_typing/key_tokens.js	47	number	0	1	closing is -1 or past the '[', and slice(index, 0) or any non-marker spelling yields the same '['
+{lab.ui}/metrics_typing/key_tokens.js	47	string	''	'mutated'	closing is -1 or past the '[', and slice(index, 0) or any non-marker spelling yields the same '['
+{lab.ui}/metrics_typing/format.js	67	condition	Number.isInteger(value)	false	Intl prints an integer the same with 0 or up to 20 fraction digits
+{lab.ui}/metrics_typing/format.js	89	logic	||	&&	null formats to '0' through Intl anyway
+{lab.ui}/metrics_typing/format.js	113	logic	||	&&	null formats to '0' through Intl anyway
+{lab.ui}/metrics_typing/format.js	219	condition	i >= 0	true	mod_idx is only given modifiers, so indexOf is never negative
+{lab.ui}/metrics_typing/format.js	219	number	999	1000	mod_idx is only given modifiers, so indexOf is never negative
+{lab.ui}/metrics_typing/format.js	264	condition	parts.length === 0	false	an empty list maps and joins to '' as the early return does
+{lab.ui}/metrics_typing/format.js	273	condition	is_mod	true	every name in MODIFIER_ORDER has a MODIFIER_CONFIG entry and cfg is null otherwise
+{lab.ui}/metrics_typing/format.js	279	logic	&&	||	every name in MODIFIER_ORDER has a MODIFIER_CONFIG entry and cfg is null otherwise
+{lab.ui}/metrics_typing/format.js	341	condition	denom === 0	false	for two or more points n*sum(x^2) - sum(x)^2 is always positive
+{lab.ui}/metrics_typing/format.js	341	return	stable_svg	undefined	for two or more points n*sum(x^2) - sum(x)^2 is always positive
+{lab.ui}/metrics_typing/format.js	90	condition	typeof num === 'string'	true	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_typing/format.js	90	condition	typeof num === 'string'	false	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_typing/format.js	90	comparison	===	!==	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_typing/format.js	90	string	'string'	''	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_typing/format.js	114	condition	typeof num === 'string'	true	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_typing/format.js	114	condition	typeof num === 'string'	false	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_typing/format.js	114	comparison	===	!==	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_typing/format.js	114	string	'string'	''	callers pass numbers or toFixed() strings, which parseFloat and Intl read alike (they differ only for '', hex or -0 inputs, never passed)
+{lab.ui}/metrics_apps/cards.js	54	condition	time.focus_ms > 0	true	share is read only when focus_ms > 0, so the fallback value and the branch at 0 are never shown
+{lab.ui}/metrics_apps/cards.js	54	comparison	>	>=	share is read only when focus_ms > 0, so the fallback value and the branch at 0 are never shown
+{lab.ui}/metrics_apps/cards.js	54	number	0	1	share is read only when focus_ms > 0, so the fallback value and the branch at 0 are never shown
+{lab.ui}/metrics_apps/cards.js	89	condition	time > 0	true	score is read only when time > 0, so the fallback value and the branch at 0 are never shown
+{lab.ui}/metrics_apps/cards.js	89	comparison	>	>=	score is read only when time > 0, so the fallback value and the branch at 0 are never shown
+{lab.ui}/metrics_apps/cards.js	89	number	0	1	score is read only when time > 0, so the fallback value and the branch at 0 are never shown
+{lab.ui}/metrics_apps/cards.js	126	condition	sessions.count > 0	true	with no session the total is 0, and NaN > 0 is false like 0 > 0
+{lab.ui}/metrics_apps/cards.js	126	comparison	>	>=	with no session the total is 0, and NaN > 0 is false like 0 > 0
+{lab.ui}/metrics_apps/cards.js	172	number	0	1	the first day never follows another, so current is reassigned before it is read
+{lab.ui}/metrics_apps/cards.js	192	string	''	'mutated'	parseInt of '' and of 'mutated' are both NaN
+{lab.ui}/metrics_apps/cards.js	337	string	''	'mutated'	no locale's kpi_no_switch text holds {n}
+{lab.ui}/metrics_answer_parts.js	32	comparison	>	>=	a single day is never a year after itself
+{lab.ui}/metrics_apps/helpers.js	62	condition	console && typeof console[fn] === 'function'	true	calling a missing console method throws inside the try, which is swallowed
+{lab.ui}/metrics_apps/helpers.js	62	logic	&&	||	calling a missing console method throws inside the try, which is swallowed
+{lab.ui}/metrics_apps/helpers.js	168	condition	CATEGORY_IDS.has(catName)	false	an id reaches the final return unchanged: no locale label or default-category alias is an id
+{lab.ui}/metrics_apps/helpers.js	195	comparison	>=	>	exactly one minute prints the same through either branch
+{lab.ui}/metrics_apps/helpers.js	206	number	0	1	the maximum is only compared with one hour, so a floor of 0 or 1 decides alike
+{lab.ui}/metrics_apps/main.js	142	string	'Général'	''	getAppCategory always returns a non-empty translated type, so the fallback never applies
+{lab.ui}/metrics_apps/state.js	7	number	1	2	both -1 and -2 sit below every valid revision (>= 0)
+{lab.ui}/metrics_apps/state.js	8	number	1	2	both -1 and -2 sit below every valid revision (>= 0)
+{lab.ui}/metrics_apps/state.js	254	number	0	1	no recorded day sits at ordinal 0, and every period but all overwrites it
+{lab.ui}/metrics_apps/state.js	257	condition	Object.prototype.hasOwnProperty.call(METRICS_PERIOD_DAYS, currentPeriod)	true	for a period outside the table the start becomes NaN, which excludes no day, like 0
+{lab.ui}/metrics_apps/state.js	316	number	0	1	the fallback sits behind a guard that makes the value truthy, so it is never used
+{lab.ui}/metrics_apps/state.js	421	number	0	1	the fallback sits behind a guard that makes the value truthy, so it is never used
+{lab.ui}/metrics_apps/state.js	428	number	0	1	the fallback sits behind a guard that makes the value truthy, so it is never used
+{lab.ui}/metrics_apps/state.js	319	comparison	<	<=	replacing the battery bound with an equal value changes nothing
+{lab.ui}/metrics_apps/state.js	324	comparison	>	>=	replacing the battery bound with an equal value changes nothing
+{lab.ui}/metrics_apps/state.js	355	string	'Général'	''	getAppCategory always returns a non-empty translated type
+{lab.ui}/metrics_apps/state.js	605	string	'Général'	''	getAppCategory always returns a non-empty translated type
+{lab.ui}/metrics_apps/state.js	630	string	'Général'	''	getAppCategory always returns a non-empty translated type
+{lab.ui}/metrics_apps/state.js	384	comparison	>	>=	a positive char count implies a positive total, and a zero count adds 0 ms either way
+{lab.ui}/metrics_apps/state.js	384	comparison	>	>=	a positive char count implies a positive total, and a zero count adds 0 ms either way
+{lab.ui}/metrics_apps/state.js	594	comparison	>	>=	a positive char count implies a positive total, and a zero count adds 0 ms either way
+{lab.ui}/metrics_apps/state.js	594	comparison	>	>=	a positive char count implies a positive total, and a zero count adds 0 ms either way
+{lab.ui}/metrics_apps/state.js	670	comparison	>	>=	a positive char count implies a positive total, and a zero count adds 0 ms either way
+{lab.ui}/metrics_apps/state.js	670	comparison	>	>=	a positive char count implies a positive total, and a zero count adds 0 ms either way
+{lab.ui}/metrics_apps/state.js	515	number	0	1	a fallback of 0 or 1 ms is below the long-session threshold alike
+{lab.ui}/metrics_apps/state.js	543	number	5	6	the string is exactly HH:MM, so slice(3, 6) equals slice(3, 5)
+{lab.ui}/metrics_apps/state.js	554	number	5	6	the string is exactly HH:MM, so slice(3, 6) equals slice(3, 5)
+{lab.ui}/metrics_apps/state.js	548	comparison	<	<=	an equal time of the same day makes an identical candidate
+{lab.ui}/metrics_apps/state.js	559	comparison	>	>=	an equal time of the same day makes an identical candidate
+{lab.ui}/metrics_apps/state.js	639	number	5	6	the string is exactly HH:MM, so a longer slice reads the same minutes
+{lab.ui}/metrics_apps/state.js	643	number	5	6	the string is exactly HH:MM, so a longer slice reads the same minutes
+{lab.ui}/metrics_apps/state.js	640	comparison	<	<=	writing an equal minute changes nothing
+{lab.ui}/metrics_apps/state.js	644	comparison	>	>=	writing an equal minute changes nothing
+{lab.ui}/metrics_apps/state.js	652	number	0	1	an unset or zero score compares < 0 false with a fallback of 0 or 1

@@ -134,49 +134,32 @@ Imitate: test-metrics-hotstrings.cjs, test-windows-metrics-range-bridge.cjs.
 
 None established by the measure; it only runs the existing checks.
 
-## Status, 27 December, 01:05 (Paris)
+## Status, 27 December, 05:00 (Paris)
+
+Official measure run on all 24 files without `--sample`: about 95.4 % (553 survivors
+of about 12,150 judged). It predates the last tests; the survivors are being judged
+again, and `web-metrics.survivors.tsv` is the last report.
+
+`web-metrics.equivalents.tsv` gives a reason for 231 survivors of every file but
+`data.js`. A second reader still has to try to refute each one. Four of them
+(`table.js` 511, 512, 609) differ only for a lone control-character shortcut key that
+no logger writes.
 
 New tests: `tools/test/test-mutation-metrics-*.cjs` and `test-mutation-screen-time-state-*.cjs`.
-Scores below come from a private judge running only the new tests of a file, with the
-node lane's operators; the lot's official measure has not been run.
 
-| Source                                                                      | Killed / judged                    |
-| --------------------------------------------------------------------------- | ---------------------------------- |
-| `metrics_typing/maintenance.js`, `filters.js`, `modal.js`, `state.js`       | 107/108, 151/154, 168/170, 897/899 |
-| `metrics_typing/time_axis.js`, `find_bar.js`, `main.js`                     | 166/168, 179/204, 186/186          |
-| `metrics_typing/hotstring_habit.js`, `hotstring_usage.js`, `heatmap_win.js` | 224/225, 100/105, 355/356          |
-| `metrics_typing/format.js`, `key_tokens.js`, `answers/*.js`                 | 256/274, 38/43, 24/24              |
-| `metrics_apps/cards.js`, `metrics_answer_parts.js`, `metrics_numbers.js`    | 598/609, 97/98, 59/59              |
-| `metrics_apps/modal.js`, `main.js`, `helpers.js`, `state.js`                | 230/230, 289/290, 172/180, 910/940 |
+Left: refute the equivalents; settle the survivors, `data.js` first; merge `dev`; final
+measure; `verify-change --range=origin/dev..HEAD`; then remove this page and its TSVs.
 
-The survivors of these files were judged unobservable (none is recorded in an
-`equivalents` list yet).
+Fixed with a red test, on the three systems (shared pages): find in page lost a match
+redrawn after the current one; key popups, row count and finger distance note were
+French in every language; a popup closed a bold tag it had not opened.
 
-`metrics_typing/data.js` (ranges judged one by one, approximate): lines 1-800 about
-1,070 / 1,190, 836-2000 about 990 / 1,110, 2000-3385 about 1,830 / 1,920, 3386-3753 a
-sample. `metrics_typing/table.js`: every line judged, the survivors read as
-equivalent; `table_rows.js` 47 / 52.
-
-Left: judge `data.js` lines 800-835 and 3753-3794; run the official measure without
-`--sample` and kill or record what it lists (in particular `data.js` 726-799 and
-3387-3744, `table.js` 380, 840 and 844, which are not proven equivalent); record the
-equivalents; `verify-change --range=origin/dev..HEAD`; then remove this page and its TSV.
-
-Bugs found, not fixed (the pages are shared by the three systems):
-
-- the finger-travel distance tooltip is French in every language
-  (`metrics_typing/state.js`, `FINGER_DISTANCE_TOOLTIP_HTML`);
-- find in page: after a partial redraw, Enter can select a match no longer on the page
-  (`metrics_typing/find_bar.js`, `find_in_page`; read in the code, not reproduced);
-- the key popup and the row counter of the tables are French in every language
-  (`metrics_typing/table.js`: « Presses », « Combos modificateurs », « Top lettres
-  suivantes », « des taps », « des holds », « Espace », « ligne(s) »);
-- a closing `</b>` without its opening tag in the key popup (`table.js`, `key_tip_freq`);
-- to check: the SFB card's hotstring share may also count other synthetic text
-  (`data.js`, `item.o`).
+To check: the SFB card's hotstring share may also count other synthetic text
+(`data.js`, `item.o`).
 
 To resume: the measure scripts and `web-metrics.web.json` are on
 `origin/mutation/measure-web` under `tools/mutation/modules/` (use them, do not commit
-them); then `node tools/mutation/modules/web-lots.measure.cjs web-metrics.web.json`.
+them); run as a user with the pinned Node,
+`node tools/mutation/modules/web-lots.measure.cjs web-metrics.web.json --retrace`.
 Every new test needs its `package.json` script, its `suite.json` entry and
 `npm run record:check-scans -- --moved-since=origin/dev`, or the pre-push hook refuses it.
