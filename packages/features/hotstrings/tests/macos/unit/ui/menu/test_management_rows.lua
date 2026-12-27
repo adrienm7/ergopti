@@ -27,6 +27,15 @@ local function captions_refused(change)
 	return built
 end
 
+local function titles(rows) return Rows.titles(rows) end
+local function catalogue(w)
+	local keys = {}
+	for _, def in ipairs(w.km.get_terminator_defs()) do
+		keys[#keys + 1] = def.type == "separator" and "-" or ("terminators.label_" .. def.key)
+	end
+	return keys
+end
+
 helpers.describe("hotstring parameters: declarations", function()
 	helpers.it("draws nothing unless the five delay captions are plain texts", function()
 		for label, change in pairs({
@@ -80,7 +89,9 @@ helpers.describe("hotstring parameters: declarations", function()
 			helpers.assert_nil(Rows.find(w.build(), KEYS .. "magic_key_prefix"))
 		end)
 	end)
+end)
 
+helpers.describe("hotstring parameters: parents and logs", function()
 	helpers.it("leaves every parent and bulk command usable", function()
 		World.run(function(w)
 			local menu = w.build()
@@ -134,16 +145,6 @@ helpers.describe("hotstring parameters: declarations", function()
 end)
 
 helpers.describe("hotstring parameters: delimiter lists", function()
-	local function titles(rows) return Rows.titles(rows) end
-
-	local function catalogue(w)
-		local keys = {}
-		for _, def in ipairs(w.km.get_terminator_defs()) do
-			keys[#keys + 1] = def.type == "separator" and "-" or ("terminators.label_" .. def.key)
-		end
-		return keys
-	end
-
 	helpers.it("keeps the catalogue order and dividers above the custom rows", function()
 		World.run(function(w)
 			local rows = titles(w.submenu("word_expanders"))

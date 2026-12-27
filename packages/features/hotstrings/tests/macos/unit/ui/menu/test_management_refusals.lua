@@ -27,6 +27,12 @@ local function without(w, method, caption, click)
 	Rows.click(click and click(w) or expander(w, caption))
 end
 
+local function dynamic() return { set_trigger_char = function() return true end } end
+local function magic(w, typed)
+	w.desk.answers = { { typed } }
+	return Rows.click(Rows.get(w.build(), KEYS .. "magic_key_prefix"))
+end
+
 helpers.describe("hotstring parameters: a refused delimiter save", function()
 	helpers.it("puts the engine and the stored consumption back without a complaint", function()
 		World.run(function(w)
@@ -121,7 +127,9 @@ helpers.describe("hotstring parameters: a refused delimiter change", function()
 			has(w.text("error"), REFUSED)
 		end)
 	end)
+end)
 
+helpers.describe("hotstring parameters: refused custom delimiters", function()
 	helpers.it("refuses cleanly to add or delete without an engine method", function()
 		World.run(function(w)
 			w.ctx.state.custom_terminators = { { key = "custom_1", char = "§" } }
@@ -152,13 +160,6 @@ helpers.describe("hotstring parameters: a refused delimiter change", function()
 end)
 
 helpers.describe("hotstring parameters: refused settings", function()
-	local function dynamic() return { set_trigger_char = function() return true end } end
-
-	local function magic(w, typed)
-		w.desk.answers = { { typed } }
-		return Rows.click(Rows.get(w.build(), KEYS .. "magic_key_prefix"))
-	end
-
 	helpers.it("changes no magic key unless both owners can take it", function()
 		for label, breaks in pairs({
 			engine = function(w) w.km.set_trigger_char = nil end,
@@ -222,7 +223,9 @@ helpers.describe("hotstring parameters: refused settings", function()
 			has(w.text("error"), "has no inherited value")
 		end)
 	end)
+end)
 
+helpers.describe("hotstring parameters: refused delays", function()
 	helpers.it("applies a typed delay only to an engine still there", function()
 		for _, name in ipairs({ "tooltip_ai_acceptance", "delay_magic_key" }) do
 			World.run(function(w)
