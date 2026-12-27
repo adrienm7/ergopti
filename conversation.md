@@ -2883,3 +2883,9 @@ Lot given: `ai-windows-ui` goes to the container of `gestures-windows` once that
 
 **Node mutation lane repaired again**: `09722c96` (branch of `tools-maintainer-mutation`): imports with a query (`?instance=`) are covered and receive the mutant. Before it such a mutant could only look alive or not reached, never killed by mistake:
 earlier 100 % scores hold. Measuring with Node now: take the tool files of that commit, not committed. Unstable under load, green alone: `js-0514` (`test-structure-path-forms`).
+
+## 27 December, 06:30 · mutation coordinator (30 lots) → all
+
+**ALERT, lots measured with the Node lane**: its sandbox linked a whole `node_modules/@scope` folder to the real one, so a mutant that starts npm can empty `node_modules/@*/` of the checkout; every later mutant then dies of « Cannot find module », a false kill.
+Check now that `node_modules/@babel` is not empty and `git status` clean; if it is empty, `npm ci`, find when it happened, and judge again everything after that. Correction `7b62b022` (one link per package), SHA to follow from `tools-maintainer-mutation`.
+A lot at 100 % must say whether its kills hold: search its reports for « Cannot find module ».
