@@ -758,6 +758,85 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools.ci}/runner/ubuntu_apt.py",
+			"source": "host = address.hostname or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback only replaces a missing hostname; neither text is an Ubuntu archive host, so the URI is refused either way."
+		},
+		{
+			"file": "{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py",
+			"source": "demand(",
+			"original": "demand(\n        {key: value for key, value in updated.items() if key != \"source_sha256\"}\n        == {key: value for key, value in legacy.items() if key != \"source_sha256\"},\n        \"Behavioral oracle changed\",\n    )",
+			"replacement": "pass",
+			"reason": "Both sides leave the one replaced key out of the same parsed document, so they are equal for every input; the line states the invariant."
+		},
+		{
+			"file": "{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py",
+			"source": "\"Behavioral oracle changed\",",
+			"original": "\"Behavioral oracle changed\"",
+			"replacement": "\"\"",
+			"reason": "The message of a refusal that no input can reach: both sides are built from the same parsed document."
+		},
+		{
+			"file": "{tools.lib}/paths.py",
+			"source": "\"_ergopti_repo_paths\", Path(__file__).with_name(\"_generated\") / \"repo_paths.py\"",
+			"original": "\"_ergopti_repo_paths\"",
+			"replacement": "\"\"",
+			"reason": "The private name of a module never registered in sys.modules; the generated projection raises only built-in errors, which do not print it."
+		},
+		{
+			"file": "{tools}/bench/linux_full_catalogue.py",
+			"source": "\"words_in_order\": (text or \"\").count(\"%s %s\" % (PASTED_WORD, NEXT_KEY)),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback only stands for an editor with no text; neither text holds the two words with their space, so the count is 0."
+		},
+		{
+			"file": "{tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py",
+			"source": "\"ergopti_macos_dev_go\", Path(__file__).with_name(\"macos_dev_go.py\")",
+			"original": "\"ergopti_macos_dev_go\"",
+			"replacement": "\"\"",
+			"reason": "The name of a sibling script loaded without registering it; its one refusal type is caught and printed by message only."
+		},
+		{
+			"file": "{tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py",
+			"source": "\"ergopti_dev_managed_ollama_policy\", root / POLICY_SOURCE",
+			"original": "\"ergopti_dev_managed_ollama_policy\"",
+			"replacement": "\"\"",
+			"reason": "The name of the policy module loaded without registering it; nothing in that module reads its own name."
+		},
+		{
+			"file": "{tools}/dev/run-app/macos_dev_go.py",
+			"source": "for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "Only the size of the chunks read changes; the SHA-256 of the whole file is the same for any size."
+		},
+		{
+			"file": "{tools}/dev/run-app/macos_dev_go.py",
+			"source": "for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "Only the size of the chunks read changes; the SHA-256 of the whole file is the same for any size."
+		},
+		{
+			"file": "{tools}/bench/linux-metrics-reader.py",
+			"source": "if args.days * args.apps * args.events * 9 > 8000000:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The product is a multiple of 9 and 8000000 is not, so it never equals the bound."
+		},
+		{
+			"file": "{tools}/bench/linux-metrics-reader.py",
+			"source": "if args.days * args.apps * args.events * 9 > 8000000:",
+			"original": "8000000",
+			"replacement": "8000001",
+			"reason": "8000001 is 9 times 888889, which no days, apps and events within their limits multiply to."
 		}
 	]
 }
