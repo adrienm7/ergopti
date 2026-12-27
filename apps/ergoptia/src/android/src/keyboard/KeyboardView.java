@@ -244,6 +244,7 @@ final class KeyboardView extends View {
 			Icons.STAND,
 			Icons.WORLD,
 			Icons.HIDE,
+			Icons.PASSWORDS,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -259,6 +260,7 @@ final class KeyboardView extends View {
 			"À une main ou flottant",
 			"Changer de clavier",
 			"Masquer le clavier",
+			"Gestionnaire de mots de passe",
 		};
 	/** The button of the copied texts in the bar. */
 	static final int CLIPS_TOOL = 4;
@@ -268,7 +270,8 @@ final class KeyboardView extends View {
 		STAND_TOOL = 10;
 	/** The two signs of Android, when they are here instead of under the keys. */
 	static final int KEYBOARDS_TOOL = 11,
-		HIDE_TOOL = 12;
+		HIDE_TOOL = 12,
+		PASSWORDS_TOOL = 13;
 	boolean signs;
 	/** Whether the field is for a password: no letter shows over the finger, for whoever looks at the screen. */
 	boolean discreet;
@@ -295,7 +298,7 @@ final class KeyboardView extends View {
 	static final int NUMBERS = 10;
 	/** The buttons of the bar stay close together, wide enough for a finger. */
 	private static final int TOOL_WIDEST = 52;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
+	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7, PASSWORDS_TOOL };
 	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(
 		4,
 		6,
@@ -541,7 +544,7 @@ final class KeyboardView extends View {
 					key.place,
 					new Runnable() {
 						public void run() {
-							host.value(v);
+							gives(k, v);
 						}
 					}
 				)
@@ -574,7 +577,7 @@ final class KeyboardView extends View {
 					new Runnable() {
 						public void run() {
 							fingers.remove(READER);
-							host.value(f.pick.get(at));
+							gives(f.key, f.pick.get(at));
 							invalidate();
 						}
 					}
@@ -828,6 +831,14 @@ final class KeyboardView extends View {
 		stale |= pad != null || padded;
 	}
 
+	/** What the field asks for beside Space, or null. */
+	private FieldKeys.Kind field;
+
+	void field(FieldKeys.Kind kind) {
+		stale |= kind != field;
+		field = kind;
+	}
+
 	/** Goes from the digits to the letters and back. */
 	void padOrLetters() {
 		lettered = !lettered;
@@ -957,6 +968,7 @@ final class KeyboardView extends View {
 			Center.draw(board, center, units);
 		}
 		if (!padded) Modifiers.row(board, s, mode);
+		if (!padded && !sym && s.getBoolean(FieldKeys.ON, true)) FieldKeys.fit(board, field);
 		if (!padded && s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
 		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
 		aims.at(
@@ -2009,10 +2021,15 @@ final class KeyboardView extends View {
 		switch (e.getActionMasked()) {
 			case MotionEvent.ACTION_DOWN:
 			case MotionEvent.ACTION_POINTER_DOWN:
+				if (Palm.refuses(prefs(), e, i, getWidth(), getResources().getDisplayMetrics())) break;
 				down(id, e.getX(i), e.getY(i));
 				break;
 			case MotionEvent.ACTION_MOVE:
-				for (int j = 0; j < e.getPointerCount(); j++) if (!draw(fingers.get(e.getPointerId(j)), e, j)) slide(
+				for (int j = 0; j < e.getPointerCount(); j++) if (
+					fingers.containsKey(e.getPointerId(j)) &&
+					Palm.refuses(prefs(), e, j, getWidth(), getResources().getDisplayMetrics())
+				) drop(e.getPointerId(j));
+				else if (!draw(fingers.get(e.getPointerId(j)), e, j)) slide(
 					fingers.get(e.getPointerId(j)),
 					e.getX(j),
 					e.getY(j)
@@ -2020,6 +2037,7 @@ final class KeyboardView extends View {
 				break;
 			case MotionEvent.ACTION_UP:
 			case MotionEvent.ACTION_POINTER_UP:
+				if (Palm.takenBack(e)) drop(id);
 				up(id);
 				break;
 			case MotionEvent.ACTION_CANCEL:
@@ -2030,6 +2048,21 @@ final class KeyboardView extends View {
 		}
 		invalidate();
 		return true;
+	}
+
+	/** Forgets a finger that was a palm: its key is not written. */
+	private void drop(int id) {
+		Finger f = fingers.remove(id);
+		if (f == null) return;
+		if (f.hold != null) hand.removeCallbacks(f.hold);
+		if (repeat != null) hand.removeCallbacks(repeat);
+		repeat = null;
+		if (f.inside) {
+			// The layer it held is that of before.
+			if (f.key.kind == Board.SHIFT) shift = (int) f.y;
+			else alt = (int) f.y;
+		}
+		if (group.remove(f)) flush();
 	}
 
 	void stop() {
@@ -2318,6 +2351,12 @@ final class KeyboardView extends View {
 		invalidate();
 	}
 
+	/** Writes what was picked over this key: whole when the key itself writes a text. */
+	private void gives(Board.Key k, String v) {
+		if (k.label != null) host.paste(v);
+		else host.value(v);
+	}
+
 	/** What a long press on a key offers, its own sign first. */
 	private List<String> picks(Board.Key k) {
 		Set<String> s = new LinkedHashSet<String>();
@@ -2325,6 +2364,7 @@ final class KeyboardView extends View {
 		if (now != null) s.add(now);
 		if (k.kind == Board.CHAR) for (int l : new int[] { 1, 2, 3, 0 })
 			if (layout.at(k.code, l) != null) s.add(layout.at(k.code, l));
+		if (k.kind == Board.TEXT) s.addAll(FieldKeys.more(k.code, padded() ? pad : null));
 		if (now != null) for (String a : ACCENTS)
 			if (a.startsWith(Hotstrings.lower(now))) for (int i = 1; i < a.length(); i++) {
 				String q = a.substring(i, i + 1);
@@ -2481,7 +2521,7 @@ final class KeyboardView extends View {
 		if (f.pick != null) {
 			String v = f.pick.get(f.at);
 			f.pick = null;
-			host.value(v);
+			gives(f.key, v);
 			return;
 		}
 		long t = SystemClock.uptimeMillis();

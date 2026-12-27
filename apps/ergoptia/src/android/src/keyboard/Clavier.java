@@ -679,6 +679,7 @@ public class Clavier
 		view.mods.clear();
 		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));
+		view.field(FieldKeys.of(a));
 		numbers = Pad.of(a.inputType) != null;
 		drawable();
 		others = null;
@@ -1212,6 +1213,7 @@ public class Clavier
 		else if (i == 10) stands();
 		else if (i == KeyboardView.KEYBOARDS_TOOL) nextKeyboard();
 		else if (i == KeyboardView.HIDE_TOOL) hide();
+		else if (i == KeyboardView.PASSWORDS_TOOL) passwords(c);
 		else if (i == 8) emojis();
 		else if (i == 9) gifs();
 		else if (i == 4) clips();
@@ -1230,6 +1232,13 @@ public class Clavier
 			int paste = Store.prefs(this).getBoolean(PLAIN_PASTE, false) ? android.R.id.pasteAsPlainText : android.R.id.paste;
 			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, paste }[i]);
 		}
+	}
+
+	/** Asks Android to fill the field: it shows the manager the user chose, and the keyboard reads nothing of it. */
+	private void passwords(InputConnection c) {
+		android.view.autofill.AutofillManager m = getSystemService(android.view.autofill.AutofillManager.class);
+		if (m == null || !m.isEnabled()) said("Aucun gestionnaire de mots de passe choisi dans Android");
+		else c.performContextMenuAction(android.R.id.autofill);
 	}
 
 	/** Whether « Coller » leaves out bold, colors and sizes. */
