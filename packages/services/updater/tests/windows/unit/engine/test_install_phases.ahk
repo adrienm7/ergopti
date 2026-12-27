@@ -95,6 +95,11 @@ Test("updater install: a failure is shown where the install was asked", _TIPH_Fa
 
 _TIPH_Build(Url := "u", Worker := "w.ps1", More*) => _Updater_BuildStagingTransport(Worker, "s.ps1", Url, "d", "n", "p", "c", 1, 2, More*)
 
+; What a variable takes in the environment every later process inherits: 0 once
+; it is gone, 1 for one left empty. Names are never reused, and Windows
+; PowerShell compiles nothing once the names alone pass 65535 characters.
+_TIPH_EnvironmentSize(Name) => DllCall("Kernel32\GetEnvironmentVariableW", "Str", Name, "Ptr", 0, "UInt", 0, "UInt")
+
 _TIPH_Inherited() {
 	global UPDATER_STAGING_ENV_MAX_CHARS
 	Transport := _TIPH_Build()
@@ -125,7 +130,7 @@ _TIPH_Inherited() {
 	} finally
 		_Updater_ClearStagingTransport(Transport)
 	for Pair in Transport.Environment
-		AssertEqual("", EnvGet(Pair.Name))
+		AssertEqual(0, _TIPH_EnvironmentSize(Pair.Name), Pair.Name)
 	_Updater_ClearStagingTransport(0)
 }
 Test("updater install: the download process inherits its data under one name", _TIPH_Inherited)
@@ -157,14 +162,14 @@ _TIPH_Captured() {
 		AssertEqual("Curl capture transport has already been initialized.", Refusal("c"))
 	} finally
 		_Updater_ClearStagingTransport(Transport)
-	AssertEqual("", EnvGet(Transport.Prefix . "_CURL_CAPTURE"))
+	AssertEqual(0, _TIPH_EnvironmentSize(Transport.Prefix . "_CURL_CAPTURE"))
 }
 Test("updater install: the download folder travels once, whole", _TIPH_Captured)
 
 _TIPH_HalfInherited() {
 	Set := [], Cleared := []
-	Put(Name, Value := "") {
-		if Value == ""
+	Put(Name, Value?) {
+		if !IsSet(Value)
 			return Cleared.Push(Name)
 		if Set.Length == 2
 			throw OSError(8)
