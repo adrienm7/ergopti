@@ -1026,6 +1026,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/ui/test_personal_info_browser_release.ahk"] := true
 		Names["unit/hotstrings/ui/test_personal_info_openings.ahk"] := true
 		Names["unit/hotstrings/ui/test_personal_info_page.ahk"] := true
+		Names["unit/hotstrings/ui/test_personal_info_refused_thread.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_azerty_fake_lctrl.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_chord_debounce.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_combos_stand_down.ahk"] := true
@@ -2743,6 +2744,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_personal_info_browser_release.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_personal_info_openings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_personal_info_page.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_personal_info_refused_thread.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_azerty_fake_lctrl.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_chord_debounce.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_combos_stand_down.ahk
